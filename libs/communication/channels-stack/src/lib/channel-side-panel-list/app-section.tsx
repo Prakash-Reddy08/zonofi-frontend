@@ -25,37 +25,37 @@ export const AppSection: React.FC = () => {
   const appChannels = Object.values(useAppSelector(getAllAppChannels));
   const [open, setOpen] = React.useState(true);
   const getAppChannelItem = (channel: ChannelDetails) => {
-    const { appId, id } = channel;
+    const { appId, id, emojiId } = channel;
     switch (appId) {
       case 'CLMAPP01':
         return {
           id,
           name: 'Returns',
-          emojiCode: '1f519',
+          emojiId,
         };
       case 'LERAPP01':
         return {
           id,
           name: 'Ledger',
-          emojiCode: '1f4d6',
+          emojiId,
         };
       case 'ORDAPP01':
         return {
           id,
           name: 'Orders',
-          emojiCode: '1f4e6',
+          emojiId,
         };
       case 'PRODUCTAPP':
         return {
           id,
           name: 'Catalogue & Schemes',
-          emojiCode: '1f389',
+          emojiId,
         };
       case 'SCHEMEAPP':
         return {
           id,
           name: 'Catalogue & Schemes',
-          emojiCode: '1f389',
+          emojiId,
         };
       default:
         return null;
@@ -124,7 +124,7 @@ export const AppSection: React.FC = () => {
               }}
             >
               <ListItemIcon style={listItemIconStyle}>
-                <Emoji size={16} unified={channel?.emojiCode || ''} />
+                <Emoji size={16} unified={channel?.emojiId || ''} />
               </ListItemIcon>
               <ListItemText
                 disableTypography={true}

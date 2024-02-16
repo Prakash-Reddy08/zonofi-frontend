@@ -27,10 +27,13 @@ export interface DrawerInput {
   label: string;
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
+  inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
+  customBlock?: boolean;
 }
 
 export interface DrawerBlock {
-  inputs: DrawerInput[];
+  inputs?: DrawerInput[];
+  customBlock?: string;
 }
 
 export interface DrawerSection {
@@ -393,22 +396,21 @@ export type BulkCfaCoulmnkey =
   | 'cfaName'
   | 'cfaCode'
   | 'mobileNumber'
-  | 'emailId'
-  | 'postalCode'
-  | 'stateCode'
-  | 'countryCode'
-  | 'cityName'
+  | 'email'
+  | 'pinCode'
+  | 'state'
+  | 'city'
   | 'actions';
 
 export type BulkDivisionColumnkey =
-  | 'divisionName'
-  | 'code'
-  | 'headerDivision'
+  | 'subCategoryName'
+  | 'subCategoryCode'
+  | 'categoryName'
   | 'actions';
 
 export type BulkHeadDivisionColumnKey =
-  | 'headerDivisionName'
-  | 'code'
+  | 'categoryName'
+  | 'categoryCode'
   | 'actions';
 
 export type CfaSelectCustomerColumnKey =
@@ -693,6 +695,7 @@ export type CustomerDraftReturnColumnKey =
 export type LedgerColumnKey =
   | 'documentNumber'
   | 'date'
+  | 'division'
   | 'documentType'
   | 'credited'
   | 'debited'
@@ -795,7 +798,8 @@ export type TableKey =
   | 'bulkCfaUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
-  | 'bulkHeadDivisionUpload';
+  | 'bulkHeadDivisionUpload'
+  | 'paymentTransaction';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -866,6 +870,15 @@ export type CFAListColumnKey =
   | 'divisions'
   | 'customers'
   | 'options';
+
+export type PaymentTransactionKey =
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceNumber'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
 
 export interface ColumnConfig {
   name: string;
@@ -1007,8 +1020,10 @@ export interface FileUploadOutput {
   file: File;
   lastModified: number;
   size: number;
+  data: any;
   type?: string;
 }
+
 
 interface CartButton {
   background: string;
@@ -1028,6 +1043,16 @@ export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
   zonoDigital = 'zonoDigital',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
 }
 
 export interface TagStyle {
@@ -1418,6 +1443,7 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
   channelName: string;
   type: string;
   isActive: boolean;

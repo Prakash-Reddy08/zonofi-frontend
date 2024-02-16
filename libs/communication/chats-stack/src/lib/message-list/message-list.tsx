@@ -55,7 +55,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchingMessages,
     getTime,
     getUser,
-    isOwnMessage,
     messages,
     paginationEnd,
     prevChannel,
@@ -255,12 +254,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     getTime,
     getUser,
     handleOpenReactions,
-    isOwnMessage,
     listProps: {
       bubbleRenderer: props.bubbleRenderer,
       enableReactions: props.enableReactions,
       extraActionsRenderer: props.extraActionsRenderer,
-      fileRenderer: props.fileRenderer,
       filter: props.filter,
       messageRenderer: props.messageRenderer,
       reactionsPicker: props.reactionsPicker,
@@ -324,22 +321,19 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
                 {groupedMessages[date].map((message) => (
                   <React.Fragment key={message.timetoken}>
                     {message.isFirstOfDate && (
-                      <div className="pn-msg__dateSeparator">
-                        <div className="pn-msg__dateSeparator__line" />
-                        <div className="pn-msg__dateSeparator__text">
+                      <div className="dateSeparator">
+                        <div className="dateSeparator__line" />
+                        <div className="dateSeparator__text">
                           {displayDateTime(date, 'date')}
-                          <Icon
-                            type="entypo"
-                            name="chevron-small-down"
-                            size={12}
-                            color={'#808285'}
-                            style={{ marginLeft: 5 }}
-                          />
                         </div>
-                        <div className="pn-msg__dateSeparator__line" />
+                        <div className="dateSeparator__line" />
                       </div>
                     )}
-                    <MessageListItem envelope={message} {...messageItemProps} />
+                    <MessageListItem
+                      envelope={message}
+                      scrollToBottom={scrollToBottom}
+                      allowActions={true}
+                    />
                   </React.Fragment>
                 ))}
               </React.Fragment>

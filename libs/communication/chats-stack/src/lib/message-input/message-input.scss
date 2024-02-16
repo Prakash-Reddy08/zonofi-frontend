@@ -37,14 +37,14 @@
   --msg-input__textarea--focus__outline: none;
   --msg-input__textarea__background: transparent;
   --msg-input--disabled__textarea__background: var(
-    --chat--light__background--3
+    --chat--light__background--2
   );
   --msg-input__textarea__border: 1px solid transparent;
   --msg-input--disabled__textarea__border: 1px solid transparent;
   --msg-input__textarea__borderRadius: 20px;
   --msg-input__textarea__boxShadow: none;
   --msg-input__textarea__color: var(--chat--light__color--1);
-  --msg-input__textarea__fontFamily: var(--chat__fontFamily);
+  --msg-input__textarea__fontFamily: var(--chat__font-regular);
   --msg-input__textarea__fontSize: 14px;
   --msg-input__textarea__lineHeight: 28px;
   --msg-input__textarea__outline: none;

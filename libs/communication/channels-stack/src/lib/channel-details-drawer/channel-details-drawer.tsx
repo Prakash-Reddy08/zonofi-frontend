@@ -5,6 +5,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
   titleTruncate,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
@@ -16,7 +17,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import WarningModal from '../warning-modal/warning-modal';
 import { ChannelMediaView } from '../channel-media-view/channel-media-view';
@@ -58,7 +58,13 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
-    if (currentChannel?.type !== ChannelTypeEnum.THREAD) {
+    const threadTypes = [
+      ChannelTypeEnum.THREAD,
+      ChannelTypeEnum.ISSUETHREAD,
+      ChannelTypeEnum.CUSTOMERTHREAD,
+    ] as string[];
+
+    if (!threadTypes.includes(currentChannel?.type)) {
       actions.push('leave');
       if (currentChannel?.role === 'ADMIN') {
         actions.push('delete');

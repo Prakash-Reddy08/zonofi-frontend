@@ -31,7 +31,7 @@ import {
   CustomersGroupsScreen,
   DivisionScreen,
   PaymentDetailsScreen,
-  ProductsBulkUploadScreen,
+  BulkUploadScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -43,7 +43,6 @@ import {
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { BulkUploadScreen } from '@zonofi/commerce-masters-stack';
 
 export const AppNavigator = () => {
   const location = useLocation();

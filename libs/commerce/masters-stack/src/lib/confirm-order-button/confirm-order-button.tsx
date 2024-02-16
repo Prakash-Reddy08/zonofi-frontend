@@ -37,14 +37,70 @@ export const ConfirmOrderButton: React.FC<{
     return coNo?.length < 10;
   }, [coNo]);
 
+  if (isUndefined(selectedIds) || selectedIds?.length === 0) {
+    return (
+      <CustomPopUp
+        icon={
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              borderRadius: 4,
+              paddingTop: 8,
+              paddingBottom: 8,
+              paddingLeft: 12,
+              paddingRight: 12,
+              marginLeft: 10,
+              justifyContent: 'center',
+              cursor: 'pointer',
+              backgroundColor: '#80828580',
+            }}
+          >
+            <div
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color: '#eee',
+              }}
+            >
+              Confirm (0)
+            </div>
+            <Icon
+              type="material"
+              name="check-circle"
+              color={colors.white.color}
+              size={16}
+              style={{ marginLeft: 8 }}
+            />
+          </div>
+        }
+        event={'hover'}
+        arrow={true}
+        color={'#9399B0'}
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+        content={
+          <span
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: colors.white.color,
+            }}
+          >
+            Select the product to assign CO number
+          </span>
+        }
+      />
+    );
+  }
+
   return (
     <CustomPopUp
       event={'click'}
       position={'bottom right'}
       popupRef={coPopUpRef}
-      disabled={
-        !isUndefined(selectedIds) && selectedIds?.length > 0 ? false : true
-      }
       icon={
         <div
           style={{
@@ -58,20 +114,14 @@ export const ConfirmOrderButton: React.FC<{
             marginLeft: 10,
             justifyContent: 'center',
             cursor: 'pointer',
-            backgroundColor:
-              !isUndefined(selectedIds) && selectedIds?.length > 0
-                ? '#4481B4'
-                : '#80828580',
+            backgroundColor: '#4481B4',
           }}
         >
           <div
             style={{
               ...theme.fontConfig.bold,
               fontSize: 16,
-              color:
-                !isUndefined(selectedIds) && selectedIds?.length > 0
-                  ? colors.white.color
-                  : '#eee',
+              color: colors.white.color,
             }}
           >
             Confirm {`(${selectedIds?.length})`}

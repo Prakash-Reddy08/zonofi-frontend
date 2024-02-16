@@ -46,7 +46,7 @@ import {
 import { useJsonToCsv } from 'react-json-csv';
 import {
   CustomerSearchCard,
-  UploadHeader,
+  BulkUploadHeader,
 } from '@zonofi/commerce-masters-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Hoverable } from 'react-native-web-hover';
@@ -183,7 +183,11 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const columnConfig = useAppSelector(
     getConfigByTableKey(
-      entity === 'CFA_MASTER' ? 'bulkCfaUpload' : 'bulkDivisionUpload'
+      entity === 'CFA_MASTER'
+        ? 'bulkCfaUpload'
+        : entity === 'DIVISION_MASTER'
+        ? 'bulkDivisionUpload'
+        : 'bulkHeadDivisionUpload'
     )
   );
   const selectedConfig: any = {
@@ -383,40 +387,35 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item', item);
-      return entity === 'CFA_MASTER'
-        ? {
-            rowNo: index + 1,
-            cfaName: {
-              companyName: item?.supplierName,
-              profilePic: item?.profilePic,
-              status: '',
-              textOverflowLimit: 40,
-              isHyperLink: false,
-              swapIcon: true,
-            },
-            cfaCode: item?.fulfillmentLocationCode
-              ? item?.fulfillmentLocationCode
-              : '',
-            mobileNumber: item?.mobileNumber
-              ? item?.mobileNumber
-              : item?.phone
-              ? item?.phone
-              : '',
-            emailId: item?.email ? item?.email : '',
-            postalCode: item?.postalCode ? item?.postalCode : '',
-            stateCode: item?.stateCode ? item?.stateCode : '',
-            countryCode: item?.country ? item?.country : '',
-            cityName: item?.cityName ? item?.cityName : '',
-            taskStatus: item?.status ? getTaskTag(item?.status) : '',
-          }
-        : {
-            rowNo: index + 1,
-            code: item?.code,
-            divisionName: item?.divisionName,
-            headerDivision: item?.headDivisionCode,
-            taskStatus: item?.status ? getTaskTag(item?.status) : '',
-          };
+      return {
+        rowNo: index + 1,
+        cfaName: {
+          companyName: item?.supplierName,
+          profilePic: item?.profilePic,
+          status: '',
+          textOverflowLimit: 40,
+          isHyperLink: false,
+          swapIcon: true,
+        },
+        cfaCode: item?.fulfillmentLocationCode
+          ? item?.fulfillmentLocationCode
+          : '',
+        mobileNumber: item?.mobileNumber
+          ? item?.mobileNumber
+          : item?.phone
+          ? item?.phone
+          : '',
+        email: item?.email ? item?.email : '',
+        pinCode: item?.postalCode ? item?.postalCode : '',
+        state: item?.stateCode ? item?.stateCode : '',
+        country: item?.country ? item?.country : '',
+        city: item?.cityName ? item?.cityName : '',
+        taskStatus: item?.status ? getTaskTag(item?.status) : '',
+        code: item?.code,
+        divisionName: item?.divisionName,
+        headerDivision: item?.headDivisionCode,
+        headerDivisionName: item?.name,
+      };
     });
   };
 
@@ -439,7 +438,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   return (
     <>
-      <UploadHeader
+      <BulkUploadHeader
         goBack={() => navigate(-1)}
         goBackText={`${fileName}`}
         redirectToMapping={false}

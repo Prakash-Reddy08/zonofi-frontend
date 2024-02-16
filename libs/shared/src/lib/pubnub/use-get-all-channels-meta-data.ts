@@ -1,12 +1,11 @@
 import Pubnub from 'pubnub';
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { ChannelMetadata } from '../types';
+import { ChannelMetadata, ChannelTypeEnum } from '../types';
 import _ from 'lodash';
 
 export const useGetAllChannelsMetaData = (
   pubnub: Pubnub,
-  workspaceId?: string,
-  type?: 'issuethread'
+  workspaceId?: string
 ) => {
   const [channelMetadata, setChannelMetadata] = useState<
     Record<string, ChannelMetadata>
@@ -17,11 +16,11 @@ export const useGetAllChannelsMetaData = (
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
     const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
-    const filterType = type ? `channel.custom.type == "${type}"` : '';
+    const filterType = `channel.custom.type == "issuethread" || channel.custom.type == "customerthread"`;
 
     const filter =
       filterId && filterType
-        ? `${filterId} && ${filterType}`
+        ? `${filterId} && (${filterType})`
         : filterId || filterType;
 
     while (hasNextPage) {
@@ -42,7 +41,6 @@ export const useGetAllChannelsMetaData = (
           setChannelMetadata((currentMetadata) => {
             const newMetadata = { ...currentMetadata };
             response.data.forEach((item) => {
-              const itemCustom = item?.custom as any;
               if (item?.channel?.id && (item.channel as any)?.['custom']) {
                 const channel = item.channel as any;
                 const channelCustom = channel?.['custom'];
@@ -53,12 +51,21 @@ export const useGetAllChannelsMetaData = (
                 if (_.isUndefined(channelCustom['isActive'])) {
                   channelCustom['isActive'] = true;
                 }
+                const type =
+                  channelCustom['type'] === 'issuethread'
+                    ? ChannelTypeEnum.ISSUETHREAD
+                    : channelCustom['type'] === 'customerthread'
+                    ? ChannelTypeEnum.CUSTOMERTHREAD
+                    : ChannelTypeEnum.THREAD;
                 newMetadata[item.channel.id] = {
                   id: item.channel.id,
                   channelName: (channelCustom['title'] ||
                     channelCustom['description']) as string,
-                  type: itemCustom?.['type'] as string,
+                  type,
                   latestMessage: channelCustom['latestMessage'] as string,
+                  latestTransactionMessage: channelCustom[
+                    'latestTransactionMessage'
+                  ] as string,
                   latestMessageTimeToken: channelCustom[
                     'latestMessageTimeToken'
                   ] as string,
@@ -82,7 +89,7 @@ export const useGetAllChannelsMetaData = (
         hasNextPage = false;
       }
     }
-  }, [pubnub, type, workspaceId]);
+  }, [pubnub, workspaceId]);
 
   useEffect(() => {
     if (pubnub) {

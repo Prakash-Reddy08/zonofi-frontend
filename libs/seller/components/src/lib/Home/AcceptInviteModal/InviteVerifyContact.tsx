@@ -1,5 +1,8 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../../Assets';
+import CountDown from 'react-native-countdown-component';
+import Icon from 'react-native-easy-icon';
 import {
   Button,
   Strings,
@@ -7,41 +10,38 @@ import {
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SVGS } from '../../Assets';
 import {
   CodeField,
   Cursor,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import _ from 'lodash';
-import CountDown from 'react-native-countdown-component';
 import {
-  PrincipalInvite,
+  getEmailOtp,
   getOtp,
-  getWorkspaceId,
-  useAcceptPrincipalInviteMutation,
   useAppSelector,
   useResendOTPMutation,
   useVerifyOTPPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
 
 const CELL_COUNT = 4;
 const RESEND_COUNTER_SECONDS = 120;
 
 export interface InviteVerifyContactProps {
-  selectedInvite: PrincipalInvite;
-  setConnected: (value: boolean) => void;
+  contact: string;
+  contactType: 'mobile' | 'email';
+  onContactVerified: (verifiedContactType: 'mobile' | 'email') => any;
+  isLoading: boolean;
 }
 
 export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
-  selectedInvite,
-  setConnected,
+  contact,
+  contactType,
+  onContactVerified,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [heading, setHeading] = useState('Verify Mobile Number');
   const [value, setValue] = useState('');
   const [key, setKey] = useState(0);
   const [locked, setLocked] = useState(false);
@@ -53,15 +53,19 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const otpFromStore = useAppSelector(getOtp);
-  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
-    useAcceptPrincipalInviteMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const otpFromStoreEmail = useAppSelector(getEmailOtp);
 
   useEffect(() => {
-    if (otpFromStore) {
-      setValue(otpFromStore);
+    if (contactType === 'mobile') {
+      if (otpFromStore) {
+        setValue(otpFromStore);
+      }
+    } else {
+      if (otpFromStoreEmail) {
+        setValue(otpFromStoreEmail);
+      }
     }
-  }, [otpFromStore]);
+  }, [otpFromStore, otpFromStoreEmail, contactType]);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -75,21 +79,39 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   });
 
   const resendOTPInput = () => {
-    resendOtp({
-      authChannel: 'mobile',
-      mobile: `091${selectedInvite?.phone?.slice(3)}`,
-    });
-    setValue('');
-    setKey(key + 1);
+    if (contactType === 'mobile') {
+      resendOtp({
+        authChannel: 'mobile',
+        mobile: contact,
+      });
+      setValue('');
+      setKey(key + 1);
+    } else {
+      resendOtp({
+        authChannel: 'email',
+        email: contact,
+      });
+      setValue('');
+      setKey(key + 1);
+    }
   };
 
   const onSubmit = () => {
-    verifyUser({
-      authChannel: 'mobile',
-      mobile: `${selectedInvite?.phone}`,
-      otp: value,
-      mfaStatus: false,
-    });
+    if (contactType === 'mobile') {
+      verifyUser({
+        authChannel: 'mobile',
+        mobile: contact,
+        otp: value,
+        mfaStatus: false,
+      });
+    } else {
+      verifyUser({
+        authChannel: 'email',
+        email: contact,
+        otp: value,
+        mfaStatus: false,
+      });
+    }
   };
 
   useEffect(() => {
@@ -104,23 +126,9 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   useEffect(() => {
     if (verifyUserResponse?.isSuccess && verifyUserResponse?.data) {
       console.log(verifyUserResponse?.data);
-      acceptPrincipalInvite({
-        inviteId: selectedInvite?.id,
-        workspaceId: workspaceId,
-      });
+      onContactVerified(contactType);
     }
   }, [verifyUserResponse]);
-
-  useEffect(() => {
-    if (
-      acceptPrincipalInviteResponse?.isSuccess &&
-      acceptPrincipalInviteResponse?.data
-    ) {
-      if (acceptPrincipalInviteResponse?.data?.success) {
-        setConnected(true);
-      }
-    }
-  }, [acceptPrincipalInviteResponse]);
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
@@ -149,6 +157,22 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
     }
   }, [resendOTPResponse]);
 
+  const isBtnDisabled = useMemo(() => {
+    return (
+      isOTPInputEmpty ||
+      locked ||
+      resendOTPResponse?.isLoading ||
+      verifyUserResponse?.isLoading ||
+      isLoading
+    );
+  }, [
+    isOTPInputEmpty,
+    locked,
+    resendOTPResponse?.isLoading,
+    verifyUserResponse?.isLoading,
+    isLoading,
+  ]);
+
   return (
     <View style={styles.root}>
       <Image
@@ -169,7 +193,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
             { ...theme.fontConfig.bold, color: colors.eerieBlack.teritiary },
           ]}
         >
-          {heading}
+          {`Verify ${contactType === 'mobile' ? 'Mobile Number' : 'Email'}`}
         </Text>
         <Text
           style={[
@@ -180,7 +204,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
           {Strings.WE_SENT_CODE_ON}
         </Text>
         <Text style={styles.phoneNumber}>
-          {'+91 ' + selectedInvite?.phone?.slice(3)}
+          {contactType === 'mobile' ? '+91 ' + contact?.slice(3) : contact}
         </Text>
         <Text
           style={[
@@ -208,7 +232,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
               style={[
                 styles.cell,
                 isFocused && styles.focusCell,
-                !_.isEmpty(false) && {
+                !isEmpty(false) && {
                   borderColor: colors.venetianRed.color,
                 },
                 { marginLeft: index === 0 ? 0 : 10 },
@@ -274,19 +298,16 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty || locked}
-        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        disabled={isBtnDisabled}
+        text="Verify"
+        variant={!isBtnDisabled ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Connect"
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              !isOTPInputEmpty && !locked
-                ? colors.white.color
-                : colors.gray.primary,
+            color: !isBtnDisabled ? colors.white.color : colors.gray.primary,
           },
         ]}
         onPress={onSubmit}

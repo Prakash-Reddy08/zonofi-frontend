@@ -11,7 +11,15 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   },
   date: {
     name: 'Date',
-    // sortField: 'transactionDate',
+    sortField: 'date',
+  },
+  division: {
+    name: 'Division',
+    headerExtra: {
+      type: 'info',
+      details: '',
+      title: '  Division',
+    },
   },
   documentType: {
     name: 'Document Type',
@@ -29,6 +37,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       details: 'Credited amount: Invoice & Debit Note Transaction',
       title: 'CREDITED',
     },
+    sortField: 'credited',
   },
   debited: {
     name: 'Debited',
@@ -38,6 +47,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       details: 'Debited amount: Payment & Credit Note Transaction',
       title: 'DEBITED',
     },
+    sortField: 'debited',
   },
   balance: {
     name: 'Balance',
@@ -47,6 +57,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       details: 'Remaining amount to pay',
       title: 'BALANCE',
     },
+    sortField: 'balance',
   },
   action: {
     name: '',

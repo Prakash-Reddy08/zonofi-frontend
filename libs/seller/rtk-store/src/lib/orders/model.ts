@@ -1013,6 +1013,7 @@ export interface UploadOrderFileResponse {
   isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
+
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1566,6 +1567,8 @@ export interface EditLineData {
   deleted?: boolean;
   moqError?: boolean;
   status?: string;
+  unitPrice?: number;
+  unitPriceWithTax?: number;
   tax?: string;
   orderSaving?: string;
   promotionIds?: string[];

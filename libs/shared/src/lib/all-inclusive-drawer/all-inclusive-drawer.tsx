@@ -73,7 +73,7 @@ export const AllInclusiveDrawer = ({
       default:
         return '-';
     }
-  }, [type]);
+  }, [type, drawerName]);
 
   return (
     <Drawer

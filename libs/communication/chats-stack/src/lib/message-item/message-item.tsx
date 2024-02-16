@@ -1,0 +1,224 @@
+import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import React, { useState } from 'react';
+import './message-item.scss';
+import { usePubNub } from 'pubnub-react';
+import {
+  COMMS_SVGS,
+  findThreadIdByUUID,
+  isOwnMessage,
+} from '@zonofi/communication-components';
+import { Avatar } from '../avatar';
+import { displayDateTime } from '@zonofi/comms-helpers';
+import { DisplayMessage } from './display-message';
+import { MessageType } from '@zonofi/shared';
+import Pubnub from 'pubnub';
+import { MessageActions } from './message-actions';
+import { ForwardMessage } from '../forward-message';
+import { AddThreadMembers } from '@zonofi/comms-channels-stack';
+import Icon from 'react-native-easy-icon';
+import MessageThread from './message-thread';
+
+interface MessageItemProps {
+  envelope: MessageEnvelope;
+  isSubMessage?: boolean;
+  scrollToBottom?: () => void;
+  allowActions?: boolean;
+}
+
+export const MessageItem: React.FC<MessageItemProps> = ({
+  envelope,
+  isSubMessage = false,
+  scrollToBottom,
+  allowActions = false,
+}) => {
+  const pubnub = usePubNub();
+  const [openForwardModal, setOpenForwardModal] = useState(false);
+  const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
+    useState(false);
+  const [isEdit, setIsEdit] = useState(false);
+
+  const { message, uuid, publisher, timetoken, actions } = envelope || {};
+  const { type } = message || {};
+
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  if (deleted) return null;
+
+  const msgUuid = uuid || publisher || '';
+  const isIssueThread = type === MessageType.ISSUE;
+  const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
+
+  return (
+    <>
+      <div className={getElementClass('pn-msg', isOwn)} key={timetoken}>
+        {isIssueThread && <div className="issue-thread-marker" />}
+        <div className={getElementClass('message-container', isOwn)}>
+          <MessageContent
+            pubnub={pubnub}
+            envelope={envelope}
+            isSubMessage={isSubMessage}
+            scrollToBottom={scrollToBottom}
+            allowActions={allowActions}
+            isEdit={isEdit}
+            onCloseEdit={() => setIsEdit(false)}
+          />
+        </div>
+        {allowActions && (
+          <MessageActions
+            envelope={envelope}
+            onForwardMessage={() => setOpenForwardModal(true)}
+            onEditMessage={() => setIsEdit(true)}
+            onCreateThread={() => setAddThreadMembersDrawerOpen(true)}
+          />
+        )}
+      </div>
+      <ForwardMessage
+        openModal={openForwardModal}
+        onClose={() => setOpenForwardModal(false)}
+        envelope={envelope}
+      />
+      <AddThreadMembers
+        messageEnvelope={envelope}
+        open={addThreadMembersDrawerOpen}
+        onClose={() => {
+          setAddThreadMembersDrawerOpen(false);
+        }}
+        tabSelection="customers"
+        displayMessage={<MessageItem envelope={envelope} />}
+      />
+    </>
+  );
+};
+
+interface MessageContentProps extends MessageItemProps {
+  pubnub: Pubnub;
+  isEdit: boolean;
+  onCloseEdit?: () => void;
+}
+
+const MessageContent: React.FC<MessageContentProps> = ({
+  pubnub,
+  envelope,
+  isSubMessage = false,
+  scrollToBottom,
+  allowActions,
+  isEdit,
+  onCloseEdit,
+}) => {
+  const { message, uuid, publisher, timetoken, channel, actions } =
+    envelope || {};
+
+  const { user, type, sType } = message || {};
+  const { id, fName, avatar } = user || {};
+
+  const msgUuid = uuid || publisher || '';
+  const isIssueThread = type === MessageType.ISSUE;
+  const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
+  const messageType = isIssueThread ? sType : type;
+  const isForwarded = messageType === MessageType.FORWARD;
+  const isEdited = actions?.['updated'];
+  const delivered =
+    actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
+  const seen =
+    actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+  const ownThread = findThreadIdByUUID(actions, pubnub.getUUID());
+
+  return (
+    <>
+      {isSubMessage && (
+        <div className="forwarded-msg">
+          <COMMS_SVGS.ForwardArrow height={16} width={16} /> Forwarded Message
+        </div>
+      )}
+      <div
+        className={`${getElementClass('current-msg', isOwn)} ${
+          isSubMessage ? 'forwarded-marker' : ''
+        }`}
+      >
+        {!isSubMessage && user && (
+          <div className={getElementClass('user-sign', isOwn)}>
+            <Avatar
+              id={id}
+              size="mini"
+              title={fName}
+              imgUrl={avatar?.contentUrl}
+            />
+            <div className="username">{user?.fName}</div>
+          </div>
+        )}
+        <div
+          className={`${getElementClass('current-msg__main', isOwn)} ${
+            isSubMessage ? 'current-msg__main__subMessage' : ''
+          }`}
+        >
+          <DisplayMessage
+            messageType={messageType}
+            className={getElementClass('bubble', isOwn)}
+            message={message}
+            channel={channel}
+            actions={actions}
+            timetoken={timetoken as string}
+            scrollToBottom={scrollToBottom}
+            allowActions={allowActions}
+            isEdit={isEdit}
+            onCloseEdit={onCloseEdit}
+          />
+          {isForwarded && (
+            <MessageContent
+              pubnub={pubnub}
+              envelope={message.data as MessageEnvelope}
+              isSubMessage={isForwarded}
+              scrollToBottom={scrollToBottom}
+              isEdit={false}
+            />
+          )}
+          {!isSubMessage && (
+            <div className={getElementClass('footer', isOwn)}>
+              {displayDateTime(String(timetoken), 'time')}
+              {isEdited && (
+                <>
+                  <Icon
+                    name="dot-single"
+                    type="entypo"
+                    size={12}
+                    color="#808285"
+                  />
+                  <span className="edited">Edited</span>
+                </>
+              )}
+              {isOwn && (
+                <>
+                  <Icon
+                    name="dot-single"
+                    type="entypo"
+                    size={12}
+                    color="#808285"
+                  />
+                  <span>
+                    <COMMS_SVGS.Eye
+                      height={6}
+                      width={12}
+                      style={{ marginRight: 4 }}
+                    />
+                    {`${seen}/${delivered}`}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+        {!isSubMessage && allowActions && ownThread && (
+          <MessageThread
+            threadId={ownThread?.threadId}
+            timeToken={ownThread?.timeToken}
+          />
+        )}
+      </div>
+    </>
+  );
+};
+
+const getElementClass = (className: string, isOwn: boolean) => {
+  if (isOwn) {
+    return `${className} ${className}__own`;
+  } else return className;
+};

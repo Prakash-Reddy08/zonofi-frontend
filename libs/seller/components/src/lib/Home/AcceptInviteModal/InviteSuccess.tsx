@@ -95,7 +95,7 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({
       <View style={[styles.buttons]}>
         <TouchableOpacity
           style={[styles.homeButton]}
-          onPress={() => navigate(ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path)}
+          onPress={() => navigate(ALL_ROUTES.HOME_PAGE.path)}
         >
           <Text
             style={[

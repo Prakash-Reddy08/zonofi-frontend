@@ -6,11 +6,8 @@ import {
   Thread,
   UpdateThreadStateResponse,
 } from './model';
-import {
-  ChannelTypeEnum,
-  updateCurrentChannel,
-  upsertChannel,
-} from '../channel';
+import { updateCurrentChannel, upsertChannel } from '../channel';
+import { ChannelTypeEnum } from '@zonofi/shared';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -38,7 +35,7 @@ export const threadApi = Api.injectEndpoints({
                 [id]: {
                   ...thread,
                   isActive: true,
-                  type: ChannelTypeEnum.THREAD,
+                  type: ChannelTypeEnum.ISSUETHREAD,
                   latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
                 },

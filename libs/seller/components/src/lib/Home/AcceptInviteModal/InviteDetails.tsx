@@ -1,118 +1,31 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import React, { useContext } from 'react';
 import {
   PrincipalInvite,
-  dispatch,
-  getWorkspaceId,
-  showToast,
-  useAcceptPrincipalInviteMutation,
+  getUserData,
   useAppSelector,
-  useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import {
-  Button,
-  ErrorVariants,
-  Strings,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
-  setConnected: (value: boolean) => void;
-  setVerifyContact: (value: boolean) => void;
+  onAcceptInvite: () => any;
+  isLoading: boolean;
 }
 
 export const InviteDetails: React.FC<InviteDetailsProps> = ({
   selectedInvite,
-  setConnected,
-  setVerifyContact,
+  onAcceptInvite,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
-  const [sendOTP, sendOTPResponse] = useSendOTPMutation();
-  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
-    useAcceptPrincipalInviteMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const numberNotVerified = selectedInvite?.isConflict;
-  const verifyContact = () => {
-    sendOTP({
-      mobile: `091${selectedInvite?.phone?.slice(3)}`,
-      authChannel: 'mobile',
-    });
-  };
-
-  const acceptInvite = () => {
-    acceptPrincipalInvite({
-      inviteId: selectedInvite?.id,
-      workspaceId: workspaceId,
-    });
-  };
-
-  useEffect(() => {
-    if (
-      acceptPrincipalInviteResponse?.isSuccess &&
-      acceptPrincipalInviteResponse?.data
-    ) {
-      if (acceptPrincipalInviteResponse?.data?.success) {
-        setConnected(true);
-      }
-    }
-  }, [acceptPrincipalInviteResponse]);
-
-  useEffect(() => {
-    if (sendOTPResponse?.data) {
-      setVerifyContact(true);
-      if (
-        sendOTPResponse?.data?.mobile?.message === Strings.OTP_MAX_LIMIT_MSG
-      ) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: sendOTPResponse?.data?.mobile?.message,
-            responseStatus: 'Error',
-            type: ErrorVariants.WARNING,
-          })
-        );
-      }
-    } else if (
-      sendOTPResponse?.isError &&
-      //@ts-ignore
-      sendOTPResponse?.error?.data?.statusCode == 422 &&
-      //@ts-ignore
-
-      sendOTPResponse?.error?.data?.message ===
-        `Team invite not found for requested mobile ${
-          '+91 ' + selectedInvite?.phone?.slice(3)
-        }`
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: sendOTPResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if ((sendOTPResponse?.error as any)?.data?.message) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: (sendOTPResponse?.error as any)?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [sendOTPResponse]);
+  const userData = useAppSelector(getUserData);
 
   const renderItem = (
     heading: string,
@@ -139,7 +52,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
           <Text
             style={[
               styles.detailsError,
-              { ...theme.fontConfig.regular, color: colors.persianRed.color },
+              { ...theme.fontConfig.medium, color: colors.persianRed.color },
             ]}
           >
             {icon}
@@ -156,7 +69,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         <Image
           source={{
             uri:
-              connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : '',
+              connectedPOD.pod === 'pharmConnect'
+                ? Z_SVGS.PharmarackVertical
+                : Z_SVGS.ZonoLogo,
           }}
           style={[
             // styles.logo1,
@@ -233,42 +148,46 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
             'Mobile Number',
             '+91 ' + selectedInvite?.phone?.slice(3),
             '48%',
-            numberNotVerified ? 'Mobile number not linked' : '',
-            <Icon
-              type="material-community"
-              name="new-box"
-              size={18}
-              style={{ marginRight: 2 }}
-            />
+            userData?.mobile !== selectedInvite?.phone ? 'Not Verified' : '',
+            userData?.mobile !== selectedInvite?.phone ? (
+              <Icon
+                type="material-community"
+                name="new-box"
+                size={18}
+                style={{ marginRight: 2 }}
+              />
+            ) : (
+              ''
+            )
           )}
           {renderItem(
             'Email Id',
             selectedInvite?.customerDetails?.email,
             '48%',
-            ''
+            userData?.email !== selectedInvite?.customerDetails?.email
+              ? 'Not Verified'
+              : '',
+            userData?.email !== selectedInvite?.customerDetails?.email ? (
+              <Icon
+                type="material-community"
+                name="new-box"
+                size={18}
+                style={{ marginRight: 2 }}
+              />
+            ) : (
+              ''
+            )
           )}
         </View>
-        {/* <Text
-          style={[
-            styles.note,
-            { ...theme.fontConfig.light, color: colors.eerieBlack.primary },
-          ]}
-        >
-          {Strings.ACCEPT_TEAM_INVITE_NOTE.replace('X', selectedInvite?.senderWorkspace?.spaceName)}
-        </Text> */}
       </View>
       <View style={styles.button}>
         <Button
-          variant="gradient"
-          text={
-            numberNotVerified
-              ? 'Verify ' + '+91 ' + selectedInvite?.phone?.slice(3)
-              : 'I Accept'
-          }
-          onPress={
-            numberNotVerified ? () => verifyContact() : () => acceptInvite()
-          }
+          variant={!isLoading ? 'gradient' : 'plain'}
+          text={isLoading ? 'Please Wait...' : 'Verify & Accept'}
+          onPress={onAcceptInvite}
+          disabled={isLoading}
           gradientColors={Object.values(theme.gradientButton)}
+          plainColor={colors.chineseWhite.primary}
           textStyle={[
             styles.buttonText,
             {
@@ -279,7 +198,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
           outerStyle={styles.buttonOuter}
         />
         <Text style={[styles.tandc, { color: colors.gray.primary }]}>
-          {numberNotVerified ? Strings.VERIFY_AND_AGREE : Strings.AGREE_T_AND_C}
+          {Strings.AGREE_T_AND_C}
           <TouchableOpacity onPress={() => {}}>
             <Text style={styles.tandcLink}>Terms & Conditions</Text>
           </TouchableOpacity>

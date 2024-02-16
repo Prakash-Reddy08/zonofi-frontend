@@ -30,7 +30,7 @@ interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
   getCfas: () => any;
-  cfaResponse: LocationDetails;
+  cfaResponse: LocationDetails | undefined;
   getCfaResponseIsLoading: boolean;
   bulkCfaEdit?: boolean;
   currentBulkEdit?: any;
@@ -169,7 +169,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
-  const { tabs } = useDrawer({
+  const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
@@ -193,6 +193,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let newCfa: CfaUpdateRequest = {
       supplierName: cfaDetails?.name,
       fulfillmentLocationCode: cfaDetails?.code,
@@ -229,7 +238,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       GSTNumber: bulkEditRow?.gstNumber,
       businessPan: bulkEditRow?.businessPan,
       pinCode: bulkEditRow?.pin,
-      state: bulkEditRow?.state?.label,
+      state: bulkEditRow?.state,
       country: bulkEditRow?.country,
       city: bulkEditRow?.city,
       mobileNumber: bulkEditRow?.phone ?? '',
@@ -271,13 +280,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   }, [cfaResponse, getCfaResponseIsLoading]);
 
   useEffect(() => {
+    setStateOptions([currentBulkEdit?.state]);
     if (bulkCfaEdit) {
-      // setStateOptions([
-      //   {
-      //     value: currentBulkEdit?.state?.value ?? '',
-      //     label: currentBulkEdit?.state?.label ?? '',
-      //   },
-      // ]);
       setBulkEditRow({
         name: currentBulkEdit?.name,
         code: currentBulkEdit?.code,
@@ -286,10 +290,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         address: currentBulkEdit?.address,
         pin: currentBulkEdit?.pin,
         city: currentBulkEdit?.city,
-        state: {
-          value: currentBulkEdit?.state?.value,
-          label: currentBulkEdit?.state?.label,
-        },
+        state: currentBulkEdit.state,
         country: currentBulkEdit?.country,
         divisions: currentBulkEdit?.divisions ?? '',
         customers: currentBulkEdit?.customers ?? '',

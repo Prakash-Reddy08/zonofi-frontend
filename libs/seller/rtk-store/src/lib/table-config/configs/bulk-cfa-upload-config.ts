@@ -10,27 +10,23 @@ export const bulkCfaUploadConfig: Record<BulkCfaCoulmnkey, ColumnConfig> = {
     field: 'avatarNameStatus',
     isHyperlink: false,
   },
-  cfaCode: { name: 'Cfa Code', field: 'component' },
-  mobileNumber: { name: 'Mobile Number', field: 'component' },
-  emailId: {
+  cfaCode: {
+    name: 'Cfa Code',
+  },
+  mobileNumber: {
+    name: 'Mobile Number',
+  },
+  email: {
     name: 'Email ID',
-    field: 'component',
   },
-  postalCode: {
+  pinCode: {
     name: 'Pin Code',
-    field: 'component',
   },
-  stateCode: {
+  state: {
     name: 'State',
-    field: 'component',
   },
-  countryCode: {
-    name: 'Country',
-    field: 'component',
-  },
-  cityName: {
+  city: {
     name: 'City',
-    field: 'component',
   },
   actions: {
     name: '',

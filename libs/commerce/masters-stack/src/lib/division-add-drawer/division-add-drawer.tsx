@@ -116,6 +116,12 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: e.target.value,
       };
     });
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
   };
 
   const onChangeDivision = (
@@ -131,20 +137,18 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: e.target.value,
       };
     });
-    if (setBulkDivisionRow) {
-      setBulkDivisionRow((prevState: any) => {
-        return {
-          ...prevState,
-          [name]: e.target.value,
-        };
-      });
-    }
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
   };
 
   const headDivisiondrawer = useDrawer({
     drawerConfig: headDivisionDrawerConfig,
     onChange: onChangeHeadDivision,
-    formDetails: activeHeadDivision,
+    formDetails: bulkDivisionEdit ? bulkDivisionRow : activeHeadDivision,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
@@ -178,14 +182,12 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: selectedOption,
       };
     });
-    if (setBulkDivisionRow) {
-      setBulkDivisionRow((prevState: any) => {
-        return {
-          ...prevState,
-          [name]: selectedOption,
-        };
-      });
-    }
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
   };
 
   const divisiondrawer = useDrawer({
@@ -246,6 +248,14 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitDivision = () => {
+    const validation = divisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeDivision?.name,
       companyCode: companyCode,
@@ -267,6 +277,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitHeadDivision = () => {
+    const validation = headDivisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeHeadDivision?.name,
       code: activeHeadDivision?.code,
@@ -287,7 +306,18 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitBulkEdit = () => {
-    handleBulkEdit && handleBulkEdit(bulkDivisionRow);
+    const obj =
+      selectedTab === 1
+        ? {
+            subCategoryName: bulkDivisionRow?.name,
+            subCategoryCode: bulkDivisionRow?.code,
+            categoryName: bulkDivisionRow?.headDivision,
+          }
+        : {
+            categoryName: bulkDivisionRow?.name ? bulkDivisionRow?.name : '',
+            categoryCode: bulkDivisionRow?.code,
+          };
+    handleBulkEdit && handleBulkEdit(obj);
     onCloseAddDivisionDrawer(true);
     setFormEdited(false);
   };
@@ -336,6 +366,9 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   }, [listHeadDivisionAPIResponse]);
 
   useEffect(() => {
+    if (selectedTab === 1) {
+      setHeadDivisionOptions([bulkDivisionData?.headDivision]);
+    }
     setBulkDivisionRow(bulkDivisionData);
   }, [bulkDivisionData]);
 
@@ -435,10 +468,10 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         }
         isBtnDisabled={false}
         onSubmit={
-          selectedTab === 0
-            ? onSubmitHeadDivision
-            : bulkDivisionEdit
+          bulkDivisionEdit
             ? onSubmitBulkEdit
+            : selectedTab === 0
+            ? onSubmitHeadDivision
             : onSubmitDivision
         }
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
