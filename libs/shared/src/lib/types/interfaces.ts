@@ -372,6 +372,41 @@ export type BulkImportsColumnKey =
   | 'taskStatus'
   | 'actions';
 
+export type BulkProductColumnKey =
+  | 'productName'
+  | 'description'
+  | 'skuCode'
+  | 'upcCode'
+  | 'hsnCode'
+  | 'headDivisionCode'
+  | 'divisionCode'
+  | 'manufacturingDate'
+  | 'expiryDate'
+  | 'expiryBeforeAfter'
+  | 'expiryPeriod'
+  | 'buyerPrice'
+  | 'sellerPrice'
+  | 'mrp'
+  | 'taxCategory'
+  | 'minOrderQuantity'
+  | 'maxOrderQuantity'
+  | 'baseUnitOfMeasurement'
+  | 'quantity'
+  | 'packSize'
+  | 'quantityMultiplier'
+  | 'currentStock'
+  | 'cfaInventory'
+  | 'sales'
+  | 'inventoryDays'
+  | 'sortOrder'
+  | 'shelfLife'
+  | 'conditions'
+  | 'warrantyInformation'
+  | 'grossWeight'
+  | 'netWeight'
+  | 'volume'
+  | 'action';
+
 export type BulkCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
@@ -801,7 +836,8 @@ export type TableKey =
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
-  | 'paymentTransaction';
+  | 'paymentTransaction'
+  | 'bulkProductUpload';
 
 export type BankAccountColumnKey =
   | 'bankName'

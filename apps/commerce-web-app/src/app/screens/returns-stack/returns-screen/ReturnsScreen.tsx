@@ -384,6 +384,9 @@ export const ReturnsScreen: React.FC = () => {
           body: body,
           hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+          params: {
+            sellerWorkspaceId: selectedPrincipal.sellerId,
+          },
         });
       }
     };

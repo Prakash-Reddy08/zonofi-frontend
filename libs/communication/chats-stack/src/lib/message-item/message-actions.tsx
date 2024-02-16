@@ -25,7 +25,11 @@ import {
   WarningModal,
   actionToastContent,
 } from '@zonofi/shared';
-import { COMMS_SVGS, isOwnMessage } from '@zonofi/communication-components';
+import {
+  COMMS_SVGS,
+  isOwnMessage,
+  updateMessageForThread,
+} from '@zonofi/communication-components';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 
 interface MessageActionsProps {
@@ -46,6 +50,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { message, actions, channel, timetoken, uuid, publisher } = envelope;
   const publishFunction = usePublishMessage(pubnub);
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const unReadMessagesCount =
@@ -129,12 +137,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       try {
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
-          const updatedMessage: MessagePayload = {
-            ...message,
-            sType: type,
-            type: MessageType.ISSUE,
-            chnType: 'TH',
-          };
+          const updatedMessage = updateMessageForThread(envelope);
           publishFunction.publishMessage(threadId, updatedMessage, uuid);
           pubnub.addMessageAction({
             channel: channel,
@@ -159,7 +162,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     } = {
       copy: {
         tooltip: 'Copy Message',
-        icon: <COMMS_SVGS.CopyIcon onClick={() => handleCopy(text || '')} />,
+        icon: (
+          <COMMS_SVGS.CopyIcon
+            onClick={() => handleCopy(editedText || text || '')}
+          />
+        ),
         condition: text?.length !== 0,
       },
       edit: {

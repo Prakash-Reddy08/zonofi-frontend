@@ -9,7 +9,6 @@ import {
   getConfigByTableKey,
   updateHeaderVisible,
   useAppSelector,
-  useSendBulkCustomersMutation,
   getWorkspaceId,
   getWorkspace,
   getSearchKey,
@@ -18,6 +17,7 @@ import {
   HeadDivisionFormDetails,
   useLazyGetHeadDivisionsQuery,
   getPrincipalWorkspaceDetails,
+  useBulkUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetLoggedInUserType,
@@ -68,7 +68,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [postBulk, cfasResponse] = useSendBulkCustomersMutation();
+  const [postBulk, cfasResponse] = useBulkUploadMutation();
 
   const columnConfig = useAppSelector(
     getConfigByTableKey(
@@ -409,16 +409,14 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           };
     });
 
-    const payload = {
+    postBulk({
       entity:
         screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEAD_DIVISION_MASTER',
       records: divisions?.length > 0 ? divisions : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id,
-    };
-
-    postBulk(payload);
+      workspaceId: workspaceId,
+    });
   };
 
   useEffect(() => {

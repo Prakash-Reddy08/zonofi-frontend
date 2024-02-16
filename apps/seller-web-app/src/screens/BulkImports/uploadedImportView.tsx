@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   Text,
   View,
@@ -181,15 +181,22 @@ export const UploadedBulkFileView: React.FC = () => {
     },
   ]);
 
-  const columnConfig = useAppSelector(
-    getConfigByTableKey(
-      entity === 'CFA_MASTER'
-        ? 'bulkCfaUpload'
-        : entity === 'DIVISION_MASTER'
-        ? 'bulkDivisionUpload'
-        : 'bulkHeadDivisionUpload'
-    )
-  );
+  const screenColumnConfig = useMemo(() => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return 'bulkCfaUpload';
+      case 'DIVISION_MASTER':
+        return 'bulkDivisionUpload';
+      case 'HEAD_DIVISION_MASTER':
+        return 'bulkHeadDivisionUpload';
+      case 'PRODUCT_MASTER':
+        return 'bulkProductUpload';
+      default:
+        return 'bulkCfaUpload';
+    }
+  }, [screen]);
+
+  const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
     ...columnConfig,

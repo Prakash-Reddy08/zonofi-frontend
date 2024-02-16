@@ -62,7 +62,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             size={16}
           />
         </div>
-        <div className="msg-card__header__text">{Parser(cardData?.header)}</div>
+        <div className={`msg-card__header__text__${variant}`}>
+          {Parser(cardData?.header)}
+        </div>
       </div>
       <div className="msg-card__content">
         <div className="msg-card__content__left">
