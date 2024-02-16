@@ -13,6 +13,7 @@ import {
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
+import backgroundImage from './chat_bg_image.png';
 import {
   useOuterClick,
   useIntersectionObserver,
@@ -289,7 +290,15 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
   return (
-    <div className={`pn-msg-list pn-msg-list--light`}>
+    <div
+      style={{
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundPosition: 'center',
+        backgroundRepeat: 'repeat',
+        backgroundSize: 'cover',
+      }}
+      className={`pn-msg-list pn-msg-list--light`}
+    >
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
