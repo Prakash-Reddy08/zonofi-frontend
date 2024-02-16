@@ -11,7 +11,13 @@ import {
   GetScheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Environment,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
@@ -37,6 +43,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     }
   };
 
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
@@ -258,7 +265,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
-                heading={'PTS'}
+                heading={isPharmConnect ? 'PTS' : 'Buyer Price'}
                 value={
                   schemeDetails?.pts.toString()
                     ? `₹ ${(Number(schemeDetails?.pts) / 100 ?? 0).toFixed(2)}`
@@ -270,7 +277,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <SchemeDetailsItem
-                heading={'PTR'}
+                heading={isPharmConnect ? 'PTR' : 'Seller Price'}
                 value={
                   schemeDetails?.ptr
                     ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}`
