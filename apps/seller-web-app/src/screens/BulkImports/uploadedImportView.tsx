@@ -191,10 +191,12 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkHeadDivisionUpload';
       case 'PRODUCT_MASTER':
         return 'bulkProductUpload';
+      case 'CUSTOMER_MASTER':
+        return 'bulkCustomerUpload';
       default:
         return 'bulkCfaUpload';
     }
-  }, [screen]);
+  }, [entity]);
 
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const selectedConfig: any = {
@@ -413,15 +415,46 @@ export const UploadedBulkFileView: React.FC = () => {
           ? item?.phone
           : '',
         email: item?.email ? item?.email : '',
-        pinCode: item?.postalCode ? item?.postalCode : '',
+        pinCode: item?.postalCode
+          ? item?.postalCode
+          : item?.pinCode
+          ? item?.pinCode
+          : '',
         state: item?.stateCode ? item?.stateCode : '',
         country: item?.country ? item?.country : '',
-        city: item?.cityName ? item?.cityName : '',
+        city: item?.cityName ? item?.cityName : item?.city ? item?.city : '',
         taskStatus: item?.status ? getTaskTag(item?.status) : '',
         code: item?.code,
         divisionName: item?.divisionName,
-        headerDivision: item?.headDivisionCode,
-        headerDivisionName: item?.name,
+        divisionCode: item?.code,
+        headDivisionName: item?.headDivisionCode
+          ? item?.headDivisionCode
+          : item?.name
+          ? item?.name
+          : '',
+        headDivisioncode: item?.code,
+        firmName: item?.companyName,
+        customerName: item?.name,
+        customerCode: item?.distributorCode,
+        gstNumber: item?.gstin,
+        cstNumber: item?.CSTNumber,
+        licenseNumber: item?.dlNumber,
+        licenseExpiryDate: item?.dlExpiry,
+        division: item?.cfa?.[0]?.divisionCodes
+          ?.map((i) => i?.label)
+          ?.join(','),
+        grossCreditLimit: item?.grossCreditLimit,
+        creditLimitPeriod: item?.creditLimitPeriod,
+        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+        addressLine1: item?.physicalAddress?.address1,
+        addressLine2: item?.physicalAddress?.address2,
+        shippingAddressIsSameAsPhysicalAddress:
+          item?.shippingAddressIsSameAsPhysicalAddress ?? '-',
+        shippingAddressLine1: item?.shippingAddress?.shippingAddress1,
+        shippingAddressLine2: item?.shippingAddress?.shippingAddress2,
+        shippingPinCode: item?.shippingAddress?.pincode,
+        shippingCity: item?.shippingAddress?.city,
+        shippingState: item?.shippingAddress?.state,
       };
     });
   };
@@ -429,12 +462,22 @@ export const UploadedBulkFileView: React.FC = () => {
   useEffect(() => {
     if (recordsResponse?.isSuccess) {
       const newParsedArray = recordsResponse?.data?.records?.map((i) => {
-        const newObj = {
+        let newObj = {
           ...i,
           entityObj: JSON.parse(i?.entityObj),
           status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
         };
-        return { ...newObj.entityObj?.data, status: newObj.status };
+        if (entity === 'CUSTOMER_MASTER') {
+          newObj = {
+            ...newObj,
+            ...newObj.entityObj?.data,
+            status: newObj?.status,
+            ...newObj.entityObj?.data?.customerDetails,
+          };
+          delete newObj.entityObj?.data.customerDetails;
+          return newObj;
+        }
+        return { ...newObj.entityObj?.data, status: newObj?.status };
       });
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
