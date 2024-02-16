@@ -25,5 +25,18 @@ export const bulkProductUploadConfig: Record<
   quantity: { name: 'Quantity' },
   packSize: { name: 'Pack Size' },
   quantityMultiplier: { name: 'Quantity Multiplier' },
+
+  currentStock: { name: 'Current Stock' },
+  cfaInventory: { name: 'CFA Inventory' },
+  sales: { name: 'Sales' },
+  inventoryDays: { name: 'Inventory Days' },
+  sortOrder: { name: 'Sort Order' },
+  shelfLife: { name: 'Shelf Life' },
+  conditions: { name: 'Conditions' },
+  warrantyInformation: { name: 'Warranty Information' },
+  grossWeight: { name: 'Gross Weight' },
+  netWeight: { name: 'Net Weight' },
+  volume: { name: 'Volume' },
+
   action: { name: '' },
 };

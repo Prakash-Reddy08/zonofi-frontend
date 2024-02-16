@@ -4,10 +4,13 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  CreateProductRequest,
   ProductUpload,
+  dispatch,
   getConfigByTableKey,
   getSearchKey,
   getWorkspace,
+  showToast,
   useAppSelector,
   useBulkUploadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -15,11 +18,14 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
+  CFA_COMMERCE_APP_ROUTES,
+  ErrorVariants,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -33,6 +39,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const navigate = useNavigate();
   const [sortBy, setSortBy] = useState('');
 
   const [pageNo, setPageNo] = useState(1);
@@ -51,9 +58,64 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const workspaceDetails = useAppSelector(getWorkspace);
 
   const uploadProducts = () => {
+    const records: CreateProductRequest[] = editableData?.map((item) => {
+      return {
+        parentSku: item?.skuCode,
+        name: item?.productName,
+        productVariants: [
+          {
+            name: item?.productName,
+            sku: item?.skuCode,
+            sortOrder: Number(item?.sortOrder),
+            shortName: item?.productName,
+            shortDescription: item?.description,
+            taxCategoryCode: item?.taxCategory,
+            hsnCode: item?.hsnCode,
+            baseUom: item?.baseUnitOfMeasurement,
+            packSize: Number(item?.packSize),
+            minOrderQty: Number(item?.minOrderQuantity),
+            maxOrderQty: Number(item?.maxOrderQuantity),
+            qtyMultiplier: Number(item?.quantityMultiplier),
+            grossWeight: Number(item?.grossWeight),
+            netWeight: Number(item?.netWeight),
+            volume: Number(item?.volume),
+            warrentyInformation: item?.warrantyInformation,
+            condition: item?.conditions,
+            facets: [],
+            MRP: Number(item?.mrp) * 100,
+            PTR: Number(item?.sellerPrice) * 100,
+            price: Number(item?.buyerPrice) * 100,
+            upcCode: item?.upcCode,
+            stock: Number(item?.currentStock),
+            ZINS: false,
+            listPrice: 0,
+            sales: Number(item?.sales),
+            minRemShelfLife: Number(item?.shelfLife),
+
+            expiryDate: item?.expiryDate,
+            manufacturingDate: item?.manufacturingDate,
+            bestBeforeOrAfter: item?.expiryBeforeAfter,
+            bestAfter: item?.expiryPeriod,
+            ean: '',
+            erpId: '',
+            erpUOM: '',
+            erpPriceUOM: '',
+            quantity: Number(item?.quantity) || 0,
+          },
+        ],
+        customFields: {},
+        productAttributes: [
+          {
+            baseUom: item?.baseUnitOfMeasurement ?? '0',
+            packSize: Number(item?.packSize),
+          },
+        ],
+      };
+    });
+
     bulkUploadAPI({
       entity: 'PRODUCT_MASTER',
-      records: editableData,
+      records: records,
       companyCode: workspaceDetails?.code,
       fileName: fileName ?? '',
       workspaceId: workspaceDetails?.id,
@@ -100,6 +162,18 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         quantity: item?.quantity,
         packSize: item?.packSize,
         quantityMultiplier: item?.quantityMultiplier,
+
+        currentStock: item?.currentStock,
+        cfaInventory: item?.cfaInventory,
+        sales: item?.sales,
+        inventoryDays: item?.inventoryDays,
+        sortOrder: item?.sortOrder,
+        shelfLife: item?.shelfLife,
+        conditions: item?.conditions,
+        warrantyInformation: item?.warrantyInformation,
+        grossWeight: item?.grossWeight,
+        netWeight: item?.netWeight,
+        volume: item?.volume,
       };
     });
   };
@@ -111,6 +185,18 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   useEffect(() => {
     if (bulkUploadAPIResponse?.isSuccess && bulkUploadAPIResponse?.data) {
       console.log('bulkUploadAPIResponse: ', bulkUploadAPIResponse);
+
+      dispatch(
+        showToast({
+          message: 'Bulk Products Uploaded!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setTimeout(() => {
+        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+      }, 1500);
     }
   }, [bulkUploadAPIResponse]);
 
