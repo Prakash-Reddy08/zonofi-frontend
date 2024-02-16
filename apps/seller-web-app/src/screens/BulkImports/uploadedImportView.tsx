@@ -1,23 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
-
+import { Text, View, StyleSheet } from 'react-native';
 import _ from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
   AllInclusiveTable,
   colors,
-  CustomSvg,
-  CustomPopUp,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 
 import {
@@ -25,12 +14,7 @@ import {
   getWorkspaceId,
   useLazyGetNotificationsQuery,
   useUpdateNotificationsMutation,
-  PartyType,
-  NotificationType,
-  AppId,
-  Notification_,
   getConfigByTableKey,
-  useLazyGetBulkImportsQuery,
   getWorkspace,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
@@ -49,10 +33,6 @@ import {
   BulkUploadHeader,
 } from '@zonofi/commerce-masters-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Hoverable } from 'react-native-web-hover';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { Pressable } from 'react-native';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const UploadedBulkFileView: React.FC = () => {
@@ -95,91 +75,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const headers: any = {};
 
-  const res = [
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Uploading',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ];
-
-  const [editableData, setEditableData] = useState<any>([
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Uploading',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ]);
+  const [editableData, setEditableData] = useState<any>([]);
 
   const screenColumnConfig = useMemo(() => {
     switch (entity) {
@@ -394,6 +290,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
+      console.log('item: ', item);
       return {
         rowNo: index + 1,
         cfaName: {
@@ -422,6 +319,43 @@ export const UploadedBulkFileView: React.FC = () => {
         divisionName: item?.divisionName,
         headerDivision: item?.headDivisionCode,
         headerDivisionName: item?.name,
+
+        productName: item?.name,
+
+        description: item?.productVariants_shortDescription,
+        skuCode: item?.productVariants?.[0]?.sku,
+        upcCode: item?.productVariants?.[0]?.upcCode,
+        hsnCode: item?.productVariants?.[0]?.hsnCode,
+        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate,
+        expiryDate: item?.productVariants?.[0]?.expiryDate,
+        expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
+        expiryPeriod: item?.productVariants?.[0]?.bestAfter,
+        buyerPrice: item?.productVariants?.[0]?.price,
+        sellerPrice: item?.productVariants?.[0]?.PTR,
+        mrp: item?.productVariants?.[0]?.MRP,
+        taxCategory: item?.productVariants?.[0]?.taxCategoryCode,
+        minOrderQuantity: item?.productVariants?.[0]?.minOrderQty,
+        maxOrderQuantity: item?.productVariants?.[0]?.maxOrderQty,
+        baseUnitOfMeasurement: item?.productVariants?.[0]?.baseUom,
+        quantity: item?.productVariants?.[0]?.quantity,
+        packSize: item?.productVariants?.[0]?.packSize,
+        quantityMultiplier: item?.productVariants?.[0]?.qtyMultiplier,
+
+        currentStock: item?.productVariants?.[0]?.stock,
+        cfaInventory: item?.productVariants?.[0]?.cfaInventory ?? '-',
+        sales: item?.productVariants?.[0]?.sales,
+        inventoryDays: item?.productVariants?.[0]?.inventoryDays ?? '-',
+        sortOrder: item?.productVariants?.[0]?.sortOrder,
+        shelfLife: item?.productVariants?.[0]?.minRemShelfLife,
+        conditions: item?.productVariants?.[0]?.condition,
+        warrantyInformation: item?.productVariants?.[0]?.warrentyInformation,
+        grossWeight: item?.productVariants?.[0]?.grossWeight,
+        netWeight: item?.productVariants?.[0]?.netWeight,
+        volume: item?.productVariants?.[0]?.volume ?? '-',
+
+
+        headDivisionCode: '-',
+        divisionCode: '-',
       };
     });
   };
@@ -500,11 +434,15 @@ export const UploadedBulkFileView: React.FC = () => {
             />
             <AppliedSmartFilterView />
           </View>
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowCellDataMap(editableData ?? []) ?? []}
-            wrapperClassName="fixActionColumn"
-          />
+          {recordsResponse?.isFetching ? (
+            <TableSkeleton columnCount={5} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(editableData ?? []) ?? []}
+              wrapperClassName="fixActionColumn"
+            />
+          )}
         </>
       </LinearGradientCard>
     </>
