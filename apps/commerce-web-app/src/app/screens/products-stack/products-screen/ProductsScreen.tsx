@@ -10,10 +10,6 @@ import {
   getConfigValue,
   Environment,
   CustomSvg,
-  AllInclusiveDrawer,
-  ErrorVariants,
-  Modal,
-  WarningModal,
   CustomPopUp,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -37,15 +33,11 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
-  getConfigByDrawerKey,
-  ProductFormDetails,
-  usePostProductDetailsMutation,
-  ProductVariantList,
-  showToast,
   getNavigateFunctions,
+  usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -80,6 +72,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
+  const [disableEnableProduct, disableEnableProductResponse] =
+    usePostProductDetailsMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -687,6 +681,28 @@ export const ProductsScreen: React.FC = () => {
     });
   };
 
+  const onClickDisableEnable = (selectedProductVariantId: number) => {
+    const selectedProduct = productsResponse?.data?.products?.find(
+      (product) => {
+        return (
+          product?.productVariants[0]?.productVariantId ===
+          selectedProductVariantId
+        );
+      }
+    );
+    console.log('selectedProduct: ', selectedProduct);
+    // disableEnableProduct({
+    //   workspaceId: '',
+    //   body: {
+    //     parentSku: selectedProduct?.productVariants?.[0]?.sku,
+    //     name: selectedProduct?.productVariants?.[0]?.name,
+    //     productVariants: [{ ...selectedProduct?.productVariants?.[0] }],
+    //     customFields: {},
+    //     productAttributes: [],
+    //   },
+    // });
+  };
+
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
@@ -812,6 +828,7 @@ export const ProductsScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
+                onClickDisableEnable={onClickDisableEnable}
               />
             ) : filterEmpty ? (
               <EmptyView

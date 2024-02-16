@@ -279,5 +279,12 @@ export const CustomersDrawerConfig: Record<
   },
   link: {
     tabName: 'CFA/Division',
+    sections: [
+      {
+        sectionName: '',
+        sectionId: 'cfaDivisionLink',
+        isCustomSection: true,
+      },
+    ],
   },
 };

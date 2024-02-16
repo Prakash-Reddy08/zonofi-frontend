@@ -137,7 +137,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           flexDirection: 'column',
           alignItems: 'stretch',
           flex: 1,
-          margin: 20,
+          // margin: 20,
         }}
       >
         <CustomerDrawerDivisionSection
@@ -299,7 +299,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingState: getStatesAPIResponse?.isLoading,
     },
     customSectionComponent: {
-      link: linkCustomComponent(),
+      cfaDivisionLink: linkCustomComponent(),
     },
     customBlockComponent: {
       addressCheckBox: (

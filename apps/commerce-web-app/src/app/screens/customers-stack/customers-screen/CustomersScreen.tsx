@@ -8,16 +8,11 @@ import {
   CustomerAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import {
-  useDrawer,
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -40,14 +35,11 @@ import {
   updateSearchKey,
   updateSearchActive,
   CustomerData,
-  getConfigByDrawerKey,
   useLazySearchCustomerQuery,
-  CustomerFormDetails,
   AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  AllInclusiveDrawer,
   Avatar,
   CustomPopUp,
   CustomSvg,
@@ -62,7 +54,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
-import { SelectChangeEvent } from '@mui/material';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 
