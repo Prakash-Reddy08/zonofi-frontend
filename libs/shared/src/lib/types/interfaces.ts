@@ -38,12 +38,14 @@ export interface DrawerBlock {
 
 export interface DrawerSection {
   sectionName: string;
-  blocks: DrawerBlock[];
+  sectionId?: string;
+  blocks?: DrawerBlock[];
+  isCustomSection?: boolean;
 }
 
 export interface DrawerConfigValues {
   tabName: string;
-  sections?: DrawerSection[];
+  sections: DrawerSection[];
 }
 
 export type DrawerKey =
