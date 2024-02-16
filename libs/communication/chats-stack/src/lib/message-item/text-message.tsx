@@ -70,7 +70,7 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
         className="edit__textarea"
         onInputChange={setText}
         onEnterPress={handleConfirm}
-        initialText={initialText}
+        initialText={text}
         rows={Math.ceil(initialText?.length / 100) || 1}
       />
       <div className="edit__options">
