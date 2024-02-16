@@ -30,7 +30,7 @@
   flex-direction: row;
 
   &:hover {
-    background: 'transparent'; 
+    background: 'transparent';
     // var(--msg-hover__background);
   }
 
@@ -38,11 +38,6 @@
     flex-direction: row-reverse;
   }
 
-￼
-￼  &__own {		￼  &__own {
-@@ -50,6 +51,7 @@
-￼  .message-container {		￼  .message-container {
-￼    display: flex;
   .issue-thread-marker {
     height: 30px;
     width: 15px;
