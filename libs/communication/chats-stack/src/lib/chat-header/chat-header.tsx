@@ -67,7 +67,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const namesString = customers
     ?.map((obj, index, array) =>
-      index === array.length - 1
+      index === array.length - 1 && teamMembers?.length === 0
         ? toTitleCase(obj?.companyName?.toLowerCase())
         : toTitleCase(obj?.companyName?.toLowerCase()) + ', '
     )
