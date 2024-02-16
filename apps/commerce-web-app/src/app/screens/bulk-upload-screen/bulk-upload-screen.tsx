@@ -7,6 +7,7 @@ import {
   BulkUploadCfa,
   BulkUploadDivision,
   BulkUploadHeader,
+  BulkUploadProduct,
   BulkUploadView,
 } from '@zonofi/commerce-masters-stack';
 
@@ -76,6 +77,11 @@ export const BulkUploadScreen: React.FC<any> = () => {
             convertedData={convertedData}
             fileName={fileName}
             screen={screen}
+          />
+        ) : screen === 'Products' ? (
+          <BulkUploadProduct
+            convertedData={convertedData}
+            fileName={fileName}
           />
         ) : null}
       </View>

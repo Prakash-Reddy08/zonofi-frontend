@@ -54,6 +54,15 @@ export interface AppParams {
   cartCount?: number;
 }
 
+export interface BulkUploadRequest {
+  entity: string;
+  records: any;
+  companyCode: string;
+  fileName: string;
+  workspaceId: string;
+}
+
+
 export interface NavigateFunctions {
   navigateToOrders: () => void;
   navigateToUploadOrderFromCreateOrderDropdown: () => void;

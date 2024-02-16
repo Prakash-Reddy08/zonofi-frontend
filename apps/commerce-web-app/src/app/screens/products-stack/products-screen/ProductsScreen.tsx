@@ -385,7 +385,7 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  const goToUploadOrder = () => {
+  const goToUploadProduct = () => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
@@ -478,7 +478,7 @@ export const ProductsScreen: React.FC = () => {
                     Add Product
                   </Text>
                 </Pressable>
-                <Pressable onPress={goToUploadOrder} style={[]}>
+                <Pressable onPress={goToUploadProduct} style={[]}>
                   <View style={[styles.listItem]}>
                     <CustomSvg
                       svg={SVGS.UploadIcon}

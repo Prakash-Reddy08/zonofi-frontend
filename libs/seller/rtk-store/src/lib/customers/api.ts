@@ -185,15 +185,6 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    sendBulkCustomers: builder.mutation<any, any>({
-      query(params: any) {
-        return {
-          url: `mdm-integration/uploadbatch`,
-          method: 'POST',
-          body: params,
-        };
-      },
-    }),
     sendSMSToCustomers: builder.mutation<
       SendSMSToCustomersResponse,
       SendSMSToCustomersRequest
@@ -514,7 +505,6 @@ export const {
   useGetCustomerPartyAccountQuery,
   useLazyGetCustomerPartyAccountQuery,
   useCreateCustomerReminderMutation,
-  useSendBulkCustomersMutation,
   useSendSMSToCustomersMutation,
   useLazyRemoveCustomerReminderQuery,
   useGetRemindersQuery,

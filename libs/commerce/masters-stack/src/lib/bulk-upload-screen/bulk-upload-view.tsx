@@ -1,5 +1,5 @@
 import { PNGS } from '@zonofi/commerce-design-system';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AlertMessage,
   Button,
@@ -65,15 +65,22 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
 
-  const columnConfig = useAppSelector(
-    getConfigByTableKey(
-      screen === 'Cfas'
-        ? 'bulkCfaUpload'
-        : screen === 'Divisions'
-        ? 'bulkDivisionUpload'
-        : 'bulkHeadDivisionUpload'
-    )
-  );
+  const screenColumnConfig = useMemo(() => {
+    switch (screen) {
+      case 'Cfas':
+        return 'bulkCfaUpload';
+      case 'Divisions':
+        return 'bulkDivisionUpload';
+      case 'Head Divisions':
+        return 'bulkHeadDivisionUpload';
+      case 'Products':
+        return 'bulkProductUpload';
+      default:
+        return 'bulkCfaUpload';
+    }
+  }, [screen]);
+
+  const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const selectedConfig = columnConfig;
 
   const [fileUploaded, setFileUploaded] = useState(false);
@@ -159,6 +166,12 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const fileKeys = data?.length > 0 ? Object?.keys(data?.[0]) : [];
       const configKeys =
         selectedConfig && Object.keys(selectedConfig).slice(0, -1);
+      console.log('fileKeys: ', fileKeys);
+      console.log('configKeys: ', configKeys);
+      console.log(
+        'configKeys?.every((i) => fileKeys?.includes(i));: ',
+        configKeys?.every((i) => fileKeys?.includes(i))
+      );
       validCsvHeaders = configKeys?.every((i) => fileKeys?.includes(i));
       if (!validCsvHeaders) {
         setFileUploaded(true);
@@ -188,57 +201,9 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
           return obj;
         });
       } else if (screen === 'Products') {
-        reformed = data?.map((i: any) => {
-          return {
-            ...i,
-            divisionCFACodes:
-              Object?.keys(i?.divisionCFACodes)?.length > 0
-                ? Object?.values(i?.divisionCFACodes)
-                : [],
-            productVariants:
-              Object?.keys(i?.productVariants)?.length > 0
-                ? Object?.values(i?.productVariants)?.map((item: any) => ({
-                    ...item,
-                    facets:
-                      Object?.keys(item?.facets)?.length > 0
-                        ? Object?.values(item?.facets)?.map((item: any) => ({
-                            ...item,
-                            facetValues:
-                              Object?.keys(item?.facetValues)?.length > 0
-                                ? Object?.values(item?.facetValues)
-                                : [],
-                          }))
-                        : [],
-                  }))
-                : [],
-          };
-        });
+        reformed = data;
       } else if (screen === 'Schemes') {
-        reformed = data?.map((i: any) => {
-          const skus: any = [];
-          const stateCodes: any = [];
-          const obj: any = {};
-          Object.entries(i).forEach(([key, value]) => {
-            if (key?.match('skus') && value) {
-              skus.push(value);
-            } else if (key?.match('stateCodes') && value) {
-              stateCodes.push(value);
-            } else {
-              if (key === 'stateCodes' && !obj[key]) {
-                obj[key] = [];
-              } else if (key === 'customerCodes' && !obj[key]) {
-                obj[key] = [];
-              } else {
-                obj[key] = value;
-              }
-            }
-          });
-          if (!Object.keys(i)?.includes('batchNo')) {
-            obj['skus'] = [...skus];
-          }
-          obj['stateCodes'] = [...stateCodes];
-          return obj;
-        });
+        reformed = data;
       } else if (screen === 'Head Divisions') {
         reformed = data;
       } else if (screen === 'Divisions') {
