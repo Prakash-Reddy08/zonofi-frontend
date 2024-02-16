@@ -52,12 +52,12 @@ export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const currentDate = new Date(moment().format())
+  const currentDate = new Date(moment().format());
 
   const addDays = (date: Date) => {
-    return date.setDate(date.getDate() + 1);
-  }
-
+    const date_ = new Date(date);
+    return date_.setDate(date_.getDate() + 1);
+  };
 
   const defaultInitialDates = {
     startDate:
@@ -316,7 +316,7 @@ export const CfaOrderScreen: React.FC = () => {
         ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate).format().toString()
+        ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
@@ -332,7 +332,11 @@ export const CfaOrderScreen: React.FC = () => {
 
   useEffect(() => {
     getFilters();
-  }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
