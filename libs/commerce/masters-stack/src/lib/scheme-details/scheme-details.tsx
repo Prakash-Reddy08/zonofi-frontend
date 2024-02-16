@@ -265,7 +265,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
-                heading={isPharmConnect ? 'PTS' : 'Buyer Price'}
+                heading={isPharmConnect ? 'PTS' : 'Buying Price'}
                 value={
                   schemeDetails?.pts.toString()
                     ? `₹ ${(Number(schemeDetails?.pts) / 100 ?? 0).toFixed(2)}`
@@ -277,7 +277,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <SchemeDetailsItem
-                heading={isPharmConnect ? 'PTR' : 'Seller Price'}
+                heading={isPharmConnect ? 'PTR' : 'Selling Price'}
                 value={
                   schemeDetails?.ptr
                     ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}`

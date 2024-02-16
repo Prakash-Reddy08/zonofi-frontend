@@ -1026,7 +1026,6 @@ export interface FileUploadOutput {
   type?: string;
 }
 
-
 interface CartButton {
   background: string;
   iconColor: string;
@@ -1188,6 +1187,7 @@ export interface Theme {
       secondary: string;
     };
     tab: string;
+    selectedTab: string;
   };
   tag: string;
   calendar: {

@@ -26,7 +26,6 @@ import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface Props {
-  onOpenDrawer: (id: number) => void;
   pageNo: number;
   pageSize: number;
   setStartRecord: Dispatch<SetStateAction<number>>;

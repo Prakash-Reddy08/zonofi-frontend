@@ -191,12 +191,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={isPharmConnect ? 'PTS' : 'Buyer Price'}
+                heading={isPharmConnect ? 'PTS' : 'Buying Price'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={isPharmConnect ? 'PTR' : 'Seller Price'}
+              heading={isPharmConnect ? 'PTR' : 'Selling Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
                   ? getFormattedAmount(productDetails.PTR / 100)

@@ -121,6 +121,7 @@ const appTheme: AppTheme = {
         secondary: colors.eerieBlack.color,
       },
       tab: colors.charlestonGreen.secondary,
+      selectedTab: colors.apple.secondary,
     },
     tag: colors.charlestonGreen.tertiary,
     calendar: {
@@ -567,6 +568,7 @@ const appTheme: AppTheme = {
         secondary: colors.antiFlashWhite.color,
       },
       tab: colors.white.color,
+      selectedTab: colors.apple.secondary,
     },
     tag: colors.white.color,
     calendar: {
@@ -1019,6 +1021,7 @@ const appTheme: AppTheme = {
           secondary: colors.antiFlashWhite.color,
         },
         tab: colors.white.color,
+        selectedTab: colors.zonoDigitalBlue.color,
       },
       tag: colors.white.color,
       calendar: {

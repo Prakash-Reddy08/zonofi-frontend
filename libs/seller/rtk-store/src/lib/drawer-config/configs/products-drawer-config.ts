@@ -129,7 +129,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'pts',
-                label: 'Buyer Price',
+                label: 'Buying Price',
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
@@ -138,7 +138,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'ptr',
-                label: 'Seller Price',
+                label: 'Selling Price',
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
