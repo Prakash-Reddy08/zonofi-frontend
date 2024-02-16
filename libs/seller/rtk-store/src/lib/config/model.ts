@@ -47,6 +47,12 @@ export enum CreditLimitStrategy {
     OVER_ALL_CREDIT_LIMIT = 'Over all credit limit'
 }
 
+export enum OrderSplitBy {
+    cfaDivision = 'cfa-division',
+    cfa = 'cfa',
+    cfaHeaderDivision = 'cfa-header-division'
+} 
+
 export interface Config {
     cfaApprovalRequired?: boolean;
     orderCutOffTime?: number;
@@ -57,7 +63,7 @@ export interface Config {
     displayCreditLimitOnCheckout?: boolean;
     displayCreditLimitStrategy?: CreditLimitStrategy;
     displayCreditLimitOnApproval?: boolean;
-
+    orderSplitBy?: OrderSplitBy
 
 }
 
