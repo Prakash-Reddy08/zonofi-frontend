@@ -71,6 +71,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     formData.append('file', uploadedFileDetails);
     const params: UploadReturnFileRequest = {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
       importSource: 'upload',
       parserType: 'C2D_RETURNS',
       cfaId: isCfa ? '' : selectedCfa?.id,
