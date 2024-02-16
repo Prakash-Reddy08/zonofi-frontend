@@ -30,7 +30,7 @@ interface CfaAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
   getCfas: () => any;
-  cfaResponse: LocationDetails;
+  cfaResponse: LocationDetails | undefined;
   getCfaResponseIsLoading: boolean;
   bulkCfaEdit?: boolean;
   currentBulkEdit?: any;
@@ -238,8 +238,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       GSTNumber: bulkEditRow?.gstNumber,
       businessPan: bulkEditRow?.businessPan,
       pinCode: bulkEditRow?.pin,
-      state: bulkEditRow?.state?.label,
-      stateCode: bulkEditRow?.state?.value,
+      state: bulkEditRow?.state,
       country: bulkEditRow?.country,
       city: bulkEditRow?.city,
       mobileNumber: bulkEditRow?.phone ?? '',

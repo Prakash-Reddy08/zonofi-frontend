@@ -128,6 +128,7 @@ import InventoryGreen from './svgs/InventoryGreen.svg';
 import SmallDropdown from './svgs/smallDropdown.svg';
 import Location from './svgs/location.svg';
 import LocationBlue from './svgs/locationBlue.svg';
+import ExtendIcon from './svgs/extended';
 import UpArrow from './svgs/upArrow.svg';
 
 export const SVGS = {
@@ -254,6 +255,7 @@ export const SVGS = {
   SmallDropdown: SmallDropdown,
   Location: Location,
   LocationBlue: LocationBlue,
+  ExtendIcon: ExtendIcon,
   UpArrow: UpArrow,
 };
 

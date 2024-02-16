@@ -1,6 +1,6 @@
 interface DropdownInputProps {
-  value: string[];
-  label: string[];
+  value: string;
+  label: string;
 }
 
 export interface CustomerFormDetails {
@@ -37,7 +37,8 @@ export interface CustomerFormDetails {
   };
   shippingCountry: string;
   cfa: CustomerSearchCFA[];
-  division: DropdownInputProps;
+  division: DropdownInputProps[];
+  shippingSameAsPhysical: boolean;
 }
 
 export interface InviteIds {

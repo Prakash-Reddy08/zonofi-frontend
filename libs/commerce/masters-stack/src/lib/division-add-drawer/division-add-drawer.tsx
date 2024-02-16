@@ -250,7 +250,6 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   const onSubmitDivision = () => {
     const validation = divisiondrawer?.inputValidator();
     if (!validation?.isValid) {
-      console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
@@ -307,7 +306,18 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitBulkEdit = () => {
-    handleBulkEdit && handleBulkEdit(bulkDivisionRow);
+    const obj =
+      selectedTab === 1
+        ? {
+            subCategoryName: bulkDivisionRow?.name,
+            subCategoryCode: bulkDivisionRow?.code,
+            categoryName: bulkDivisionRow?.headDivision,
+          }
+        : {
+            categoryName: bulkDivisionRow?.name ? bulkDivisionRow?.name : '',
+            categoryCode: bulkDivisionRow?.code,
+          };
+    handleBulkEdit && handleBulkEdit(obj);
     onCloseAddDivisionDrawer(true);
     setFormEdited(false);
   };
@@ -356,6 +366,9 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   }, [listHeadDivisionAPIResponse]);
 
   useEffect(() => {
+    if (selectedTab === 1) {
+      setHeadDivisionOptions([bulkDivisionData?.headDivision]);
+    }
     setBulkDivisionRow(bulkDivisionData);
   }, [bulkDivisionData]);
 

@@ -13,6 +13,14 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     name: 'Date',
     sortField: 'date',
   },
+  division: {
+    name: 'Division',
+    headerExtra: {
+      type: 'info',
+      details: '',
+      title: '  Division',
+    },
+  },
   documentType: {
     name: 'Document Type',
     headerExtra: {

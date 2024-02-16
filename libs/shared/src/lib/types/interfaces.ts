@@ -28,10 +28,12 @@ export interface DrawerInput {
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
   inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
+  customBlock?: boolean;
 }
 
 export interface DrawerBlock {
-  inputs: DrawerInput[];
+  inputs?: DrawerInput[];
+  customBlock?: string;
 }
 
 export interface DrawerSection {
@@ -176,7 +178,6 @@ export type CustomerTrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
-
 
 export type CustomerTeamInvitesColumnKey =
   | 'user'
@@ -395,22 +396,21 @@ export type BulkCfaCoulmnkey =
   | 'cfaName'
   | 'cfaCode'
   | 'mobileNumber'
-  | 'emailId'
-  | 'postalCode'
-  | 'stateCode'
-  | 'countryCode'
-  | 'cityName'
+  | 'email'
+  | 'pinCode'
+  | 'state'
+  | 'city'
   | 'actions';
 
 export type BulkDivisionColumnkey =
-  | 'divisionName'
-  | 'code'
-  | 'headerDivision'
+  | 'subCategoryName'
+  | 'subCategoryCode'
+  | 'categoryName'
   | 'actions';
 
 export type BulkHeadDivisionColumnKey =
-  | 'headerDivisionName'
-  | 'code'
+  | 'categoryName'
+  | 'categoryCode'
   | 'actions';
 
 export type CfaSelectCustomerColumnKey =
@@ -695,6 +695,7 @@ export type CustomerDraftReturnColumnKey =
 export type LedgerColumnKey =
   | 'documentNumber'
   | 'date'
+  | 'division'
   | 'documentType'
   | 'credited'
   | 'debited'
@@ -870,14 +871,14 @@ export type CFAListColumnKey =
   | 'customers'
   | 'options';
 
-export type PaymentTransactionKey = 
+export type PaymentTransactionKey =
   | 'invoiceDate'
   | 'dueDate'
-  | 'invoiceNumber' 
+  | 'invoiceNumber'
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'
-  | 'totalPending'
+  | 'totalPending';
 
 export interface ColumnConfig {
   name: string;
@@ -1019,8 +1020,10 @@ export interface FileUploadOutput {
   file: File;
   lastModified: number;
   size: number;
+  data: any;
   type?: string;
 }
+
 
 interface CartButton {
   background: string;
@@ -1040,6 +1043,16 @@ export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
   zonoDigital = 'zonoDigital',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
 }
 
 export interface TagStyle {
