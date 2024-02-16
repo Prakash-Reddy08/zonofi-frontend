@@ -394,6 +394,17 @@ export type BulkProductColumnKey =
   | 'quantity'
   | 'packSize'
   | 'quantityMultiplier'
+  | 'currentStock'
+  | 'cfaInventory'
+  | 'sales'
+  | 'inventoryDays'
+  | 'sortOrder'
+  | 'shelfLife'
+  | 'conditions'
+  | 'warrantyInformation'
+  | 'grossWeight'
+  | 'netWeight'
+  | 'volume'
   | 'action';
 
 export type BulkCustomersColumnKey =

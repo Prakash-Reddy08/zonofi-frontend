@@ -91,6 +91,18 @@ export interface ProductUpload {
   quantity: string;
   packSize: string;
   quantityMultiplier: string;
+
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  shelfLife: string;
+  conditions: string;
+  warrantyInformation: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
 }
 
 export interface CfaSummary {
