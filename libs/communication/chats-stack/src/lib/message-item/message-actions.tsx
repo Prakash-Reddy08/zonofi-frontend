@@ -26,7 +26,7 @@ import {
   actionToastContent,
 } from '@zonofi/shared';
 import { COMMS_SVGS, isOwnMessage } from '@zonofi/communication-components';
-import { publishMessage } from '@zonofi/comms-helpers';
+import { usePublishMessage } from '@zonofi/comms-helpers';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -45,6 +45,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const navigate = useNavigate();
 
   const { message, actions, channel, timetoken, uuid, publisher } = envelope;
+  const publishFunction = usePublishMessage(pubnub);
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const unReadMessagesCount =
@@ -134,7 +135,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             type: MessageType.ISSUE,
             chnType: 'TH',
           };
-          publishMessage(pubnub, threadId, updatedMessage, uuid, true);
+          publishFunction.publishMessage(threadId, updatedMessage, uuid);
           pubnub.addMessageAction({
             channel: channel,
             messageTimetoken: timetoken as string,
