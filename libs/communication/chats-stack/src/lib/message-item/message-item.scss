@@ -30,7 +30,8 @@
   flex-direction: row;
 
   &:hover {
-    background: var(--msg-hover__background);
+    background: 'transparent';
+    // var(--msg-hover__background);
   }
 
   &__own {
