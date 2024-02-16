@@ -58,6 +58,19 @@ const getEditableMappedData = (orderlines: LineData[]): EditLineData[] => {
   }));
 };
 
+/*
+ * @param {F} fn - The function to debounce.
+ * @param {number} t - The number of milliseconds to delay.
+ * @return {F} - The debounced version of the input function.
+ */
+function debounce<F extends (...args: any[]) => void>(fn: F, t: number): F {
+  let timer: ReturnType<typeof setTimeout>;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), t);
+  } as F;
+}
+
 export const ProductDetails: React.FC<ProductDetails> = ({
   orderData,
   orderId,
@@ -71,13 +84,10 @@ export const ProductDetails: React.FC<ProductDetails> = ({
   const [editableData, setEditableData] = React.useState<EditLineData[]>([]);
   const [editSearchValue, setEditSearchValue] = React.useState('');
   const [viewSearchValue, setViewSearchValue] = React.useState('');
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [productSearch, productSearchResponse] =
     useGetCfaProductsListMutation();
   const [isEdit, setIsEdit] = React.useState(false);
-  const inputValue = React.useMemo(
-    () => (isEdit ? editSearchValue : viewSearchValue),
-    [isEdit, editSearchValue, viewSearchValue]
-  );
 
   const filteredOrderLines = React.useMemo(
     () =>
@@ -191,13 +201,18 @@ export const ProductDetails: React.FC<ProductDetails> = ({
       },
     });
   };
-  const onSearchHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isEdit) {
-      setEditSearchValue(e.target.value);
-    } else {
-      setViewSearchValue(e.target.value);
-    }
-  };
+
+  const onSearchHandler = debounce(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (isEdit) {
+        setEditSearchValue(e.target.value);
+      } else {
+        setViewSearchValue(e.target.value);
+      }
+    },
+    isEdit ? 500 : 0
+  );
+
   const editModeActions = () => {
     return (
       <div
@@ -207,13 +222,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           alignItems: 'center',
         }}
       >
-        <div
-          style={{
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-          }}
-          onClick={onSaveChanges}
-        >
+        <div className="action-button" onClick={onSaveChanges}>
           <Icon
             color={colors.steelBlue.color}
             type="antdesign"
@@ -222,10 +231,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           />
         </div>
         <div
-          style={{
-            color: colors.gray.primary,
-            cursor: 'pointer',
-          }}
+          className="action-button"
           onClick={() => {
             setIsEdit(false);
           }}
@@ -243,10 +249,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
 
   const viewModeActions = () => (
     <div
-      style={{
-        color: colors.gray.primary,
-        cursor: 'pointer',
-      }}
+      className="action-button"
       onClick={() => {
         setIsEdit(true);
       }}
@@ -268,21 +271,33 @@ export const ProductDetails: React.FC<ProductDetails> = ({
     getProductSearch(editSearchValue);
   }, [editSearchValue]);
 
+  React.useEffect(() => {
+    if (searchInputRef.current) {
+      searchInputRef.current.value = '';
+    }
+    if (isEdit) {
+      setEditSearchValue('');
+    } else {
+      setViewSearchValue('');
+    }
+  }, [isEdit]);
+
   return (
     <main className="product-details-container">
       <section className="search-section">
         <input
           type="text"
           name="product search"
-          value={inputValue}
           onChange={onSearchHandler}
           placeholder="Search SKU, product name"
+          autoComplete="off"
+          ref={searchInputRef}
         />
         {loggedInUserType !== 'distributor' &&
           orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER &&
           (isEdit ? editModeActions() : viewModeActions())}
       </section>
-      <section className="product-card">
+      <section className="product-card-container">
         {editOrderResponse.isLoading ? (
           <LoadingSpinner />
         ) : isEdit ? (
