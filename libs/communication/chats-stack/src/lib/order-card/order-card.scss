@@ -46,6 +46,7 @@
     &__confirmed,
     &__approved {
       background: var(--header-green-background);
+      color: var(--tag-black__text);
     }
 
     &__billed {
@@ -119,7 +120,7 @@
         &__approved,
         &__confirmed {
           background: var(--tag-green__background);
-          color: var(--tag-green__text);
+          color: var(--tag-black__text);
         }
 
         &__waitingForCNF {

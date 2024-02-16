@@ -30,7 +30,8 @@
   flex-direction: row;
 
   &:hover {
-    background: var(--msg-hover__background);
+    background: 'transparent'; 
+    // var(--msg-hover__background);
   }
 
   &__own {
@@ -50,6 +51,7 @@
   .message-container {
     display: flex;
     flex-direction: row;
+    background: 'red';
 
     &__own {
       flex-direction: row-reverse;
@@ -58,6 +60,7 @@
     .current-msg {
       display: flex;
       flex-direction: column;
+      background: 'red';
 
       &__own {
         align-items: flex-end;
