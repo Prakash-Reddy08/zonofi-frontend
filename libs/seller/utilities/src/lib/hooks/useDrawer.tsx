@@ -26,7 +26,7 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
-import { isArray, isNaN } from 'lodash';
+import { isNaN } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -64,6 +64,7 @@ interface useDrawerProps {
   >;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
+  customSectionHeaderComponent?: Record<any, JSX.Element>;
   customBlockComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
@@ -82,6 +83,7 @@ export const useDrawer = ({
   dropdownOptions,
   customOptionsComponent,
   customSectionComponent,
+  customSectionHeaderComponent,
   customBlockComponent,
   refreshIcon,
   onOpenDropdown,
@@ -98,16 +100,6 @@ export const useDrawer = ({
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
     const tabSections = tabDetails?.sections;
-    const customSection = (customSectionComponent &&
-      customSectionComponent[tabKey]) || (
-      <div
-        style={{
-          flex: 1,
-        }}
-      >
-        Default View
-      </div>
-    );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       let prefix = null;
@@ -462,10 +454,14 @@ export const useDrawer = ({
               fontSize: 16,
               marginTop: 0,
               marginLeft: 5,
+              display: 'flex',
               ...theme.fontConfig.bold,
             }}
           >
             {section?.sectionName}
+            {customSectionHeaderComponent &&
+              section?.sectionId &&
+              customSectionHeaderComponent[section?.sectionId]}
           </p>
 
           {section?.blocks?.map((block, index) => {
@@ -491,6 +487,19 @@ export const useDrawer = ({
           }}
         >
           {tabSections?.map((section, index) => {
+            if (section?.isCustomSection && section?.sectionId) {
+              const customSection = (customSectionComponent &&
+                customSectionComponent[section?.sectionId]) || (
+                <div
+                  style={{
+                    flex: 1,
+                  }}
+                >
+                  Default View
+                </div>
+              );
+              return customSection;
+            }
             return drawerSection(section, tabSections?.length === index + 1);
           })}
         </div>
@@ -523,7 +532,7 @@ export const useDrawer = ({
           }
         />
       ),
-      tabView: isArray(tabSections) ? drawerForm(tabSections) : customSection,
+      tabView: drawerForm(tabSections),
     };
   });
 

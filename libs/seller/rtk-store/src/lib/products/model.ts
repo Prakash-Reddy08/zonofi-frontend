@@ -65,6 +65,7 @@ export interface ProductFormDetails {
   erpUOM?: string;
   erpEAN?: string;
   erpPriceUOM?: string;
+  enableErp: boolean;
 }
 
 export interface CfaSummary {
@@ -140,6 +141,8 @@ export interface ProductVariants {
   productVariantId: number;
   ean: string;
   erpId: any;
+  erpPriceUOM: string;
+  erpUOM: string;
   saleUOM: string;
   hsnCode: null | string;
   baseUom: null | string;

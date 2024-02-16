@@ -363,6 +363,7 @@ export const ProductsDrawerConfig: Record<
 
       {
         sectionName: 'ERP Details',
+        sectionId: 'erp',
         blocks: [
           {
             inputs: [
@@ -406,5 +407,12 @@ export const ProductsDrawerConfig: Record<
   },
   cfa: {
     tabName: 'CFA',
+    sections: [
+      {
+        sectionName: 'cfa',
+        sectionId: 'cfaLink',
+        isCustomSection: true,
+      },
+    ],
   },
 };
