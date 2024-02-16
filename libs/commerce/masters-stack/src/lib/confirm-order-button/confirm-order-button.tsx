@@ -27,12 +27,6 @@ export const ConfirmOrderButton: React.FC<{
     setCoNo(e.target.value);
   };
 
-  const onUploadInvoice = () => {};
-
-  const onConfirm = () => {
-    onConfirmOrder(coNo);
-  };
-
   const confirmDisabled = useMemo(() => {
     return coNo?.length < 10;
   }, [coNo]);
@@ -260,7 +254,7 @@ export const ConfirmOrderButton: React.FC<{
               cursor: 'pointer',
               backgroundColor: confirmDisabled ? '#80828580' : '#4481B4',
             }}
-            onClick={onConfirm}
+            onClick={confirmDisabled ? () => {} : () => onConfirmOrder(coNo)}
           >
             {isConfirming ? (
               <LoadingSpinner size={18} color={colors.white.color} />
