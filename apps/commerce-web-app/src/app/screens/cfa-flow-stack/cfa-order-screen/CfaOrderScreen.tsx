@@ -52,13 +52,19 @@ export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
+  const currentDate = new Date(moment().format())
+
+  const addDays = (date: Date) => {
+    return date.setDate(date.getDate() + 1);
+  }
+
 
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
         ? new Date(moment().subtract(30, 'days').format())
         : new Date(moment().subtract(7, 'days').format()),
-    endDate: new Date(moment().format()),
+    endDate: new Date(addDays(currentDate)),
   };
 
   const navigate = useNavigate();
@@ -97,6 +103,7 @@ export const CfaOrderScreen: React.FC = () => {
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
 
+  
   const handleNavigate = (
     id: number,
     customerId?: string,
@@ -142,7 +149,7 @@ export const CfaOrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate).format().toString()
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
           headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
@@ -190,7 +197,7 @@ export const CfaOrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate).format().toString()
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),

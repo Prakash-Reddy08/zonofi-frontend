@@ -74,13 +74,18 @@ export const OrderScreen: React.FC = () => {
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
+  const currentDate = new Date(moment().format())
+
+  const addDays = (date: Date) => {
+    return date.setDate(date.getDate() + 1);
+  }
 
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
         ? new Date(moment().subtract(30, 'days').format())
         : new Date(moment().subtract(7, 'days').format()),
-    endDate: new Date(moment().format()),
+        endDate: new Date(addDays(currentDate)),
   };
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
@@ -129,7 +134,7 @@ export const OrderScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const startDate = moment(defaultInitialDates.startDate).format().toString();
-  const endDate = moment(defaultInitialDates.endDate).format().toString();
+  const endDate = moment(addDays(defaultInitialDates.endDate)).format().toString();
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -245,7 +250,7 @@ export const OrderScreen: React.FC = () => {
             ? moment(dateSelectionRange?.startDate).format().toString()
             : startDate,
           endDate: !_.isEmpty(selectedDateFilters)
-            ? moment(dateSelectionRange?.endDate).format().toString()
+            ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
             : endDate,
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
@@ -347,7 +352,7 @@ export const OrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate).format().toString()
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
@@ -473,7 +478,7 @@ export const OrderScreen: React.FC = () => {
         const temp = selectedDateFilters.split('-');
         const selectionRange = {
           startDate: new Date(moment(temp[0]).format().toString()),
-          endDate: new Date(moment(temp[1]).format().toString()),
+          endDate: new Date(addDays(new Date(moment(temp[1]).format()))),
         };
         setDateSelectionRange(selectionRange);
         dispatch(
