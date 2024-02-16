@@ -1,25 +1,22 @@
-import {
-  BulkCustomersColumnKey,
-  ColumnConfig,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
+import { BulkCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
 
 export const bulkCustomerUploadConfig: Record<
   BulkCustomersColumnKey,
   ColumnConfig
 > = {
+  firmName: {
+    name: 'firmName',
+  },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
-    isHyperlink: false,
   },
   customerCode: {
     name: 'Customer Code',
   },
-  customerPhone: {
-    name: 'Customer Phone',
+  mobileNumber: {
+    name: 'Mobile Number',
   },
-  emailId: {
+  email: {
     name: 'Email ID',
   },
   gstNumber: {
@@ -29,44 +26,56 @@ export const bulkCustomerUploadConfig: Record<
   cstNumber: {
     name: 'CST Number',
   },
-  dlNumber: {
-    name: 'DL Number',
+  licenseNumber: {
+    name: 'License Number',
   },
-  dlExpiry: {
-    name: 'DL Expiry',
+  licenseExpiryDate: {
+    name: 'License Expiry Date',
   },
-  companyName: {
-    name: 'Company Name',
+  grossCreditLimit: {
+    name: 'Gross Credit Limit',
+  },
+  creditLimitPeriod: {
+    name: 'Credit Limit Period',
   },
   cfa: {
     name: 'CFA',
   },
-  shippingAddress1: {
-    name: 'Shipping Address 1',
+  division: {
+    name: 'Divisions',
   },
-  shippingAddress2: {
-    name: 'Shipping Address 2',
-  },
-  physicalAddress1: {
+  addressLine1: {
     name: 'Physical Address 1',
   },
-  physicalAddress2: {
+  addressLine2: {
     name: 'Physical Address 2',
   },
-  postalCode: {
-    name: 'Postal Code',
+  pinCode: {
+    name: 'Pin Code',
   },
-  stateCode: {
-    name: 'State Code',
+  state: {
+    name: 'State',
   },
-  countryCode: {
-    name: 'Country Code',
+  city: {
+    name: 'City',
   },
-  cityName: {
-    name: 'City Name',
+  shippingAddressIsSameAsPhysicalAddress: {
+    name: 'Shipping Address Same as Physical',
   },
-  actionLocking: {
-    name: '',
+  shippingAddressLine1: {
+    name: 'Shipping Address 1',
+  },
+  shippingAddressLine2: {
+    name: 'Shipping Address 2',
+  },
+  shippingPinCode: {
+    name: 'Shipping Pin Code',
+  },
+  shippingCity: {
+    name: 'Shipping City',
+  },
+  shippingState: {
+    name: 'Shipping State',
   },
   actions: {
     name: '',

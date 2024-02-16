@@ -401,7 +401,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       records: cfas?.length > 0 ? cfas : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id,
+      workspaceId: workspaceDetails?.businessDetails?.id ?? '',
     };
 
     postCfaBulk(payload);

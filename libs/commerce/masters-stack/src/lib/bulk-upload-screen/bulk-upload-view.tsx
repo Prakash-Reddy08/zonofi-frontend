@@ -76,7 +76,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       case 'Products':
         return 'bulkProductUpload';
       default:
-        return 'bulkCfaUpload';
+        return 'bulkCustomerUpload';
     }
   }, [screen]);
 
@@ -116,6 +116,10 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_DIVISION') || '';
   const head_division_sample_file_url =
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_HEADDIVISION') || '';
+  const customer_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_CUSTOMERS') || '';
+  const product_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_PRODUCTS') || '';
 
   const downloadSampleCsv = () => {
     if (screen === 'Cfas') {
@@ -124,6 +128,10 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       Linking.openURL(division_sample_file_url);
     } else if (screen === 'Head Divisions') {
       Linking.openURL(head_division_sample_file_url);
+    } else if (screen === 'Customers') {
+      Linking.openURL(customer_sample_file_url);
+    } else if (screen === 'Products') {
+      Linking.openURL(product_sample_file_url);
     }
   };
 
@@ -187,19 +195,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const data = convertToObjects(fileUploadResult?.output[0]?.data);
 
       let reformed = data;
-
       if (screen === 'Customers') {
-        reformed = data?.map((i: any) => {
-          const obj = {
-            ...i,
-            ...i?.customerDetails,
-            cfa: i?.cfa
-              ?.split(',')
-              ?.map((i: any) => ({ cfaCode: i, id: i, mainText: i })),
-          };
-          delete obj.customerDetails;
-          return obj;
-        });
+        reformed = data;
       } else if (screen === 'Products') {
         reformed = data;
       } else if (screen === 'Schemes') {
