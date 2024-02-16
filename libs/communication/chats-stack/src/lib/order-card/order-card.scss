@@ -37,6 +37,8 @@
     &__addingItems,
     &__submitted {
       background: #4481b4;
+            color: var(--chat--light__background--1);
+
     }
 
     &__waitingForCNF {
