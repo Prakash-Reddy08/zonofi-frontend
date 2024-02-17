@@ -112,7 +112,6 @@ export const OrderDetailsScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const workspaceId_ = useAppSelector(getWorkspaceId)
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
@@ -155,7 +154,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
       const payloadData = {
-        sellerWorkspaceId: workspaceId_,
+        sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
         startDate: moment(
           new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
