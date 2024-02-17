@@ -12,6 +12,8 @@ import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   CartPOFileDisplayData,
+  ConfigModule,
+  OrderSplitBy,
   POLineData,
   PoFile,
   dispatch,
@@ -20,6 +22,7 @@ import {
   showToast,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
+  useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
@@ -66,6 +69,19 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      module: ConfigModule.ORDER,
+      rollback: false,
+    });
+  }, []);
+
   const [groupedData, setGroupedData] = useState<
     {
       id: string;
@@ -87,13 +103,20 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
       (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
 
-    if (isCFAValid) {
-      cfaGroup.push(x);
-    } else if (isDivisionValid) {
-      divisionGroup.push(x);
-    } else {
-      discardedGroup.push(x);
-    }
+      if (
+        configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfa ||
+        configDetailsRes?.data?.config?.orderSplitBy ===
+          OrderSplitBy.cfaHeaderDivision
+      ) {
+        cfaGroup.push(x);
+      } else if (
+        configDetailsRes?.data?.config?.orderSplitBy ===
+        OrderSplitBy.cfaDivision
+      ) {
+        divisionGroup.push(x);
+      } else {
+        discardedGroup.push(x);
+      }
   });
   useEffect(() => {
     const divisionGroupedData = getGroupedLineData(
@@ -130,7 +153,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [orderData]);
+  }, [orderData, configDetailsRes]);
 
   const product = useMemo(() => {
     const selectedOrderIds =
