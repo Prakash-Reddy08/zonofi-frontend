@@ -105,6 +105,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       cfaGroup: POLineData[] = [],
       discardedGroup: POLineData[] = [];
 
+console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
     data.forEach((x) => {
       const isCFAValid =
         (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
