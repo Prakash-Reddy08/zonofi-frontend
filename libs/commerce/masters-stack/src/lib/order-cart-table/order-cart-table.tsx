@@ -87,6 +87,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       id: string;
       name: string;
       split: string;
+      creditLimit?: number;
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
@@ -157,7 +158,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderIds =
-      orderData.flatMap((x) => x.id) || orderData.flatMap((x) => x.product.sku);
+      orderData.flatMap((x) => x.id) || orderData.flatMap((x) => x?.product?.sku);
     const orderLineIds = orderData.flatMap((x) => x.orderLineId);
     const filteredProduct = orderData?.find(
       (x: POLineData) =>

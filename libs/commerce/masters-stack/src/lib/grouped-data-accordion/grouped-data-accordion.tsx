@@ -10,11 +10,14 @@ import {
   POLineData,
   PoFile,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   useAppSelector,
+  useGetCustomerLedgerMutation,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
 export interface ProductVariant {
   sku: string;
   translations: Translation[];
@@ -83,6 +86,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       id: string;
       name: string;
       split: string;
+      creditLimit?: number;
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
@@ -91,6 +95,10 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
+  const [fetch] = useGetCustomerLedgerMutation();
 
   useEffect(() => {
     getConfigDetails({
@@ -100,12 +108,33 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     });
   }, []);
 
+
+//   useEffect(() => {
+//     const divisionIds = []
+//     const payloadData = {
+//       sellerWorkspaceId: workspaceId,
+//       inviteId:
+//         selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+//       startDate: moment(
+//         new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+//       ).format('YYYY-MM-DD'),
+//       endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+//         'YYYY-MM-DD'
+//       ),
+//       searchKey: '',
+//       divisionId: '',
+//     };
+
+//     fetch(payloadData)
+//   })
+// },[]
+  
+
   const getSplittedData = (data: POLineData[]) => {
     const divisionGroup: POLineData[] = [],
       cfaGroup: POLineData[] = [],
       discardedGroup: POLineData[] = [];
 
-console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
     data.forEach((x) => {
       const isCFAValid =
         (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
@@ -137,8 +166,7 @@ console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
       discardedGroup,
     };
   };
-
-  useEffect(() => {
+  const setAllGroupedData = () => {
     let splittedData: SplittedData = {
       divisionGroup: [],
       cfaGroup: [],
@@ -154,6 +182,7 @@ console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
     ).map((x) => {
       return { ...x, split: 'DIV' };
     });
+
     const cfaGroupedData = getGroupedLineData(
       splittedData.cfaGroup,
       'CFA',
@@ -179,7 +208,11 @@ console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data, id, expandedId, configDetailsRes]);
+  }
+
+  useEffect(() => {
+    setAllGroupedData()
+  }, [id, expandedId, configDetailsRes]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
@@ -195,6 +228,7 @@ console.log('orderSplitBy', configDetailsRes?.data?.config?.orderSplitBy)
             expanded={expandedIds.includes(index)}
             segment={item.split}
             poFileId={poFileId}
+            creditLimit={item?.creditLimit}
             data={item.subRows}
             poFileImportSource={poFile.importSource}
           />
