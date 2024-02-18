@@ -1410,6 +1410,7 @@ export interface DownloadOrderInvoiceRequest {
   downloadFormat: string;
   startDate: string;
   endDate: string;
+  includeHeaders: boolean;
 }
 
 export interface TrackPODetailsRequest {

@@ -48,6 +48,7 @@ export const InVoiceItem = ({
             downloadFormat: 'text/csv',
             startDate: '',
             endDate: '',
+            includeHeaders: false
           },
         });
       }}

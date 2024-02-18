@@ -51,6 +51,11 @@ enum DownloadType {
   AIOCD = 'AIOCD',
 }
 
+enum SelectedType {
+  WITH_HEADER = 'WITH_HEADER',
+  WITHOUT_HEADER = 'WITHOUT_HEADER',
+}
+
 export const InvoiceDownloadAction: React.FC<Props> = ({
   downLoadOptions,
   docNumber = '',
@@ -63,9 +68,11 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const [downloadType, setDownloadType] = useState<DownloadType>(
     DownloadType.AIOCD
   );
+  const [includeHeaders, setIncludeHeaders] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
+  const [selectedId, setSelectedIds] = useState(SelectedType.WITHOUT_HEADER);
 
   const isDisable = selectedInvoiceIds?.some(
     (x) => x?.id === downLoadOptions?.invoiceIds[0]
@@ -101,6 +108,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           includePayment: true,
           startDate: '',
           endDate: '',
+          includeHeaders: includeHeaders,
         },
       });
       //@ts-ignore
@@ -129,30 +137,34 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const renderOptions = () => (
     <>
       <View style={{ marginLeft: -7, width: '100%' }}>
-        {/* <CheckListItem
-          listItem={{
-            id: DownloadType.AIOCD,
-            value: 'AIOCD Format (CSV)',
-            fontSize: 13,
-          }}
-          onPress={() => {
-            setDownloadType(DownloadType.AIOCD);
-          }}
-          selectedIds={[downloadType]}
-          showCheckIcon={true}
-        /> */}
-      </View>
-      <View style={{ marginLeft: -2, width: '100%' }}>
         <CheckListItem
           listItem={{
-            id: DownloadType.AIOCD,
-            value: 'Universal CSV Invoice',
+            id: SelectedType.WITHOUT_HEADER,
+            value: 'Universal CSV without header',
+            width: '100%',
             fontSize: 13,
           }}
           onPress={() => {
-            setDownloadType(DownloadType.IL);
+            setSelectedIds(SelectedType.WITHOUT_HEADER);
+            setIncludeHeaders(false);
           }}
-          selectedIds={[downloadType]}
+          selectedIds={[selectedId]}
+          showCheckIcon={true}
+        />
+      </View>
+      <View style={{ marginLeft: -7, width: '100%' }}>
+        <CheckListItem
+          listItem={{
+            id: SelectedType.WITH_HEADER,
+            value: 'Universal CSV with header',
+            width: '100%',
+            fontSize: 13,
+          }}
+          onPress={() => {
+            setSelectedIds(SelectedType.WITH_HEADER);
+            setIncludeHeaders(true);
+          }}
+          selectedIds={[selectedId]}
           showCheckIcon={true}
         />
       </View>
@@ -166,6 +178,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         body: {
           ...downLoadOptions,
           downloadType: downloadType,
+          includeHeaders: includeHeaders,
         },
       });
   };
@@ -182,41 +195,19 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       }
       right={
         <View
-          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 460 }}
+          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 580 }}
         >
-          {/* <CheckListItem
-            listItem={{
-              id: DownloadType.AIOCD,
-              value: 'AIOCD Format (CSV)',
-              fontSize: 13,
-              icon: (
-                <Image
-                  source={{
-                    uri:
-                      downloadType === DownloadType.AIOCD
-                        ? SVGS.Checked
-                        : SVGS.CheckBox,
-                  }}
-                  style={styles.checkBox}
-                />
-              ),
-            }}
-            showCheckIcon={false}
-            onPress={() => {
-              setDownloadType(DownloadType.AIOCD);
-            }}
-            selectedIds={[downloadType]}
-          /> */}
           <CheckListItem
             listItem={{
-              id: DownloadType.AIOCD,
-              value: 'Universal CSV Invoice',
+              id: SelectedType.WITHOUT_HEADER,
+              value: 'Universal CSV without header',
               fontSize: 13,
+              width: 'auto',
               icon: (
                 <Image
                   source={{
                     uri:
-                      downloadType === DownloadType.IL
+                      selectedId === SelectedType.WITHOUT_HEADER
                         ? SVGS.Checked
                         : SVGS.CheckBox,
                   }}
@@ -224,11 +215,37 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 />
               ),
             }}
-            showCheckIcon={false}
             onPress={() => {
-              setDownloadType(DownloadType.IL);
+              setSelectedIds(SelectedType.WITHOUT_HEADER);
+              setIncludeHeaders(false);
             }}
-            selectedIds={[downloadType]}
+            selectedIds={[selectedId]}
+            showCheckIcon={false}
+          />
+          <CheckListItem
+            listItem={{
+              id: SelectedType.WITH_HEADER,
+              value: 'Universal CSV with header',
+              fontSize: 13,
+              width: 'auto',
+              icon: (
+                <Image
+                  source={{
+                    uri:
+                      selectedId === SelectedType.WITH_HEADER
+                        ? SVGS.Checked
+                        : SVGS.CheckBox,
+                  }}
+                  style={styles.checkBox}
+                />
+              ),
+            }}
+            onPress={() => {
+              setSelectedIds(SelectedType.WITH_HEADER);
+              setIncludeHeaders(true);
+            }}
+            selectedIds={[selectedId]}
+            showCheckIcon={false}
           />
 
           <Button
@@ -262,7 +279,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           />
         </View>
       }
-      top={'66%'}
+      top={'60%'}
     />
   ) : (
     <TouchableOpacity disabled={fromDetails ? false : isDisable}>
@@ -308,7 +325,14 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         content={
-          <View style={{ backgroundColor: theme.primary, padding: 10, width: 170 }}>
+          <View
+            style={{
+              backgroundColor: theme.primary,
+              padding: 10,
+              width: 215,
+              paddingRight: 15,
+            }}
+          >
             {fromDetails ? (
               <>
                 <Text
@@ -376,7 +400,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                     padding: 6,
                     borderRadius: 4,
                     width: 132,
-                    alignSelf: 'center',
+                    alignSelf: 'flex-start',
+                    marginLeft: 5,
                   }}
                   textStyle={[
                     {
