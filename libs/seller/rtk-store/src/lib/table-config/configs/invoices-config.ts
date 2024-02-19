@@ -35,11 +35,7 @@ export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   },
   paymentId: {
     name: 'Payment ID',
-  },
-  ptr: {
-    name: 'PTR',
-    isAdditional: true,
-    isVisible: false,
+    isComponent: true,
   },
   orderNumber: {
     name: 'Order Number',
