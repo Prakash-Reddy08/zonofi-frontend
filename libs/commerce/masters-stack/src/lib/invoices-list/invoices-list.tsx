@@ -301,6 +301,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         amountPaid: item?.paidAmount,
         paymentId:
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
+        ptr: item?.ptr ?? '-',
         orderNumber: renderOrderNumbers(item?.refOrderNumber) ?? '-',
         action: (
           <InvoiceDownloadAction

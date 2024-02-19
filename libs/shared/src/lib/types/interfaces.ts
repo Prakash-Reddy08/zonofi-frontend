@@ -753,6 +753,7 @@ export type InvoicesColumnKey =
   | 'amountPaid'
   | 'paymentId'
   | 'action'
+  | 'ptr'
   | 'orderNumber'
   | 'coNumber';
 
