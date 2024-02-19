@@ -53,7 +53,6 @@ import {
   CreditLimitStrategy,
   ConfigModule,
   getWorkspaceId,
-  useGetCustomerDivisionCreditLimitMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -123,8 +122,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
-  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
-    useGetCustomerDivisionCreditLimitMutation();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
@@ -156,13 +153,21 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
-      getCustomerDivisionCreditLimit({
+      const payloadData = {
         sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
+        startDate: moment(
+          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
         divisionId: !_.isEmpty(response?.data?.divisions)
           ? response?.data?.divisions[0]?.divisionId
           : '',
-      });
+        searchKey: '',
+      };
+      fetchCustomerLedger(payloadData);
     }
   }, [response]);
 
@@ -191,6 +196,23 @@ export const OrderDetailsScreen: React.FC = () => {
   const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
   const coPopUpRef = useRef<any>();
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
+  const isEditable =
+    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+      OrderStatusEnum.SUBMITTED ||
+    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -240,25 +262,30 @@ export const OrderDetailsScreen: React.FC = () => {
       : 'customer';
 
   const uploadColumnConfigKey =
-    loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
-
-  const orderEditKey =
-    location?.state?.importSource === 'manual' || importSource === 'manual'
-      ? 'orderEdit'
-      : 'orderEditUpload';
-
-  const orderEditColumnConfig = useAppSelector(
-    getConfigByTableKey(orderEditKey)
-  );
+    loggedInUserType === 'cfa'
+      ? isEditable
+        ? 'cfaOrderDetailsUpload'
+        : 'orderDetailsUploadCon'
+      : 'orderDetailsUpload';
 
   const uploadOrderConfig = useAppSelector(
     getConfigByTableKey(uploadColumnConfigKey)
   );
-  const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
+  const manualColumnConfigKey =
+    loggedInUserType === 'cfa' && !isEditable
+      ? 'orderDetailsDefault'
+      : `${loggedInUserType}OrderDetailsDefault`;
+
+  const manualDefaultConfig = useAppSelector(
+    getConfigByTableKey('orderDetailsDefault')
+  );
+  const manualOrderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'manual' || importSource === 'manual'
-      ? orderConfig
+      ? loggedInUserType === 'cfa' && !isEditable
+        ? manualDefaultConfig
+        : manualOrderConfig
       : uploadOrderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -796,17 +823,6 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const getStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case 'SUBMITTEDBYCUSTOMER':
-        return 'SUBMITTED';
-      case 'APPROVED':
-        return 'APPROVED BY CFA';
-      default:
-        return status;
-    }
-  };
-
   const onDownloadOrder = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
@@ -1220,7 +1236,6 @@ export const OrderDetailsScreen: React.FC = () => {
         erpOrderNumber: coNo,
       });
     });
-    console.log('orderLines: ', orderLines);
     updateCoNumber({
       body: [
         {
@@ -1363,11 +1378,7 @@ export const OrderDetailsScreen: React.FC = () => {
         <View style={{ paddingLeft: 18, paddingRight: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={
-              isEdit
-                ? ['search', 'filter', 'other']
-                : ['search', 'filter', 'columns']
-            }
+            right={['search', 'filter', 'columns', 'other']}
             heading={{ text: 'Order Details' }}
             filter={{
               listInputItemOptions:
@@ -1388,7 +1399,7 @@ export const OrderDetailsScreen: React.FC = () => {
               searchActiveScreen: searchScreenName,
             }}
             extraJSXElements={
-              isEdit
+              isEditable
                 ? [
                     <Pressable
                       onPress={() => {
@@ -1428,7 +1439,9 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: `${loginType}OrderDetailsDefault`,
+                    key: isEditable
+                      ? `${loginType}OrderDetailsDefault`
+                      : 'orderDetailsDefault',
                     toggleColumn: val.key,
                   })
                 );
@@ -1450,58 +1463,23 @@ export const OrderDetailsScreen: React.FC = () => {
               <TableSkeleton columnCount={5} />
             </View>
           ) : !_.isEmpty(filteredData) ? (
-            isEdit ? (
-              !_.isEmpty(filteredEditableData) ? (
-                <OrderEditList
-                  data={filteredEditableData}
-                  setData={setEditableData}
-                  updateEditableData={updateEditableData}
-                  setSelectedId={setSelectedId}
-                  setIsOpen={setIsOpenProductDetails}
-                  importSource={importSource}
-                  poFileId={response?.data?.poFile?.id}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  //@ts-ignore
-                  columnConfig={
-                    importSource === 'manual'
-                      ? Object.fromEntries(
-                          Object.entries(orderEditColumnConfig).filter(
-                            ([key]) =>
-                              !key.includes('multiMapping') &&
-                              !key.includes('uploadedQty')
-                          )
-                        )
-                      : orderEditColumnConfig
-                  }
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  header={
-                    filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
-                  }
-                  subHeader={''}
-                />
-              )
-            ) : (
-              <OrderDetailsList
-                data={filteredData}
-                response={response}
-                setSelectedId={setSelectedId}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                setIsOpen={setIsOpenProductDetails}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
-                defaultSelectOrderItems={defaultSelectOrderItems}
-              />
-            )
+            <OrderDetailsList
+              data={filteredData}
+              response={response}
+              setData={setEditableData}
+              updateEditableData={updateEditableData}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setIsOpen={setIsOpenProductDetails}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              defaultSelectOrderItems={defaultSelectOrderItems}
+              isEditable={isEditable}
+              poFileId={response?.data?.poFile?.id}
+            />
           ) : (
             <EmptyView
               image={SVGS.NoProducts}

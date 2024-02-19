@@ -17,7 +17,7 @@ import {
   Environment,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { LineData, OrderData } from '@zonofi/seller-rtk-store';
+import { EditLineData, LineData, OrderData } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
@@ -31,6 +31,7 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
+import { ReplaceProduct } from '../replace-product/replace-product';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -46,12 +47,24 @@ export interface OrderDetailsListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   defaultSelectOrderItems: boolean;
+  isEditable?: boolean;
+  setData: (value: EditLineData[]) => void;
+  poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
 }
 
 export interface QuantityInfo {
   uploadedQty: number;
   orderedQty: number;
   minOrderQty: number;
+}
+interface activeEditLine {
+  id: number;
+  active: boolean;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -67,12 +80,19 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
   defaultSelectOrderItems,
+  isEditable,
+  updateEditableData,
+  poFileId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
+    id: 0,
+    active: false,
+  });
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -112,6 +132,39 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       />
     </ProtectedTouchableOpacity>
   );
+
+  const getFilteredObj = (line: LineData): EditLineData => ({
+    sequence: line?.sequence,
+    skuCode: line?.productVariant?.sku,
+    uploadedProductName: line?.uploadedProductName,
+    productTitle: {
+      text: line?.productVariant?.translations[0]?.name,
+      promotionId: line?.promotionIds?.length
+        ? Number(line?.promotionIds[0])
+        : 0,
+    },
+    pts: Number(line?.unitPrice),
+    uploadedQty: line?.uploadedQty,
+    multiMapping: line?.isMultiMappingAvailable?.toString(),
+    orderedAmt: Number(line?.proratedLinePriceWithTax),
+    productVariantId: line?.productVariant?.id,
+    id: line?.id,
+    newQty: line?.quantity,
+    orderLineId: line?.id,
+    poFileLineId: line?.poFileLineId,
+    isEdited: false,
+    divisionId: line?.divisionId,
+    divisionName: line?.divisionName,
+    minOrderQty: line?.minOrderQty || 1,
+    remapped: false,
+    deleted: false,
+    moqError: false,
+  });
+
+  const getFilteredList = (line: LineData[]): EditLineData[] => {
+    const filteredList = line.map((item: LineData) => getFilteredObj(item));
+    return filteredList;
+  };
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -238,6 +291,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            textOverflowLimit={17}
           />
         ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
@@ -272,27 +326,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item.uploadedQty
             : '-'
           : '-',
-        orderedQty: (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-                marginRight: 2,
-              }}
-            >
-              {item?.quantity}
-            </Text>
-            {response?.data?.poFile?.importSource !== 'manual' && (
-              <ProductQuantityInfo
-                orderedQty={item?.quantity ?? 0}
-                uploadedQty={item?.uploadedQty ?? 0}
-                minOrderQty={item?.minOrderQty ?? 0}
-              />
-            )}
-          </View>
-        ),
+        orderedQty: {
+          product: getFilteredObj(item),
+          productInOrder: getFilteredObj(item),
+          setOrderData: updateEditableData,
+          showDelete: false,
+          editable:
+            isEditable &&
+            isActiveEditLine?.id === item?.id &&
+            isActiveEditLine?.active,
+          showInfo: response?.data?.poFile?.importSource !== 'manual',
+        },
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -304,6 +348,55 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         invoicedValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
+        actions: isEditable ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
+              <>
+                {response?.data?.poFile?.importSource !== 'manual' &&
+                  item?.poFileLineId && (
+                    <ReplaceProduct
+                      currentLineData={getFilteredObj(item)}
+                      parentListData={getFilteredList(data)}
+                      poFileId={poFileId}
+                      updateEditableData={updateEditableData}
+                    />
+                  )}
+
+                <div
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    updateEditableData(
+                      'deleteLine',
+                      item?.productVariant?.id,
+                      getFilteredObj(item)
+                    );
+                  }}
+                >
+                  <Image
+                    source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
+                </div>
+              </>
+            ) : (
+              <div
+                style={{ cursor: 'pointer', marginRight: 6 }}
+                onClick={() => {
+                  setIsActiveEditLine({
+                    id: item?.id,
+                    active: true,
+                  });
+                }}
+              >
+                <SVGS.Pencil />
+              </div>
+            )}
+          </View>
+        ) : null,
         fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
