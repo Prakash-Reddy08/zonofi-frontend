@@ -49,7 +49,6 @@ export const AppNavigator = () => {
   const navigate = useNavigate();
 
   const userPermissions = useAppSelector(getUserPermissions);
-
   const permissionWrapper = (
     permissions: Array<string>,
     Children: React.FC
@@ -120,7 +119,7 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: permissionWrapper(
-            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.permissions,
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
             PaymentDetailsScreen
           ),
         }))
