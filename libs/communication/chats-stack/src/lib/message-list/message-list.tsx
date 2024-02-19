@@ -322,9 +322,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
-            {!isThread && (!props.fetchMessages || !fetchingMessages) && (
-              <WelcomeMessage addCustomerModal={props.addCustomerModal} />
-            )}
+            {!isThread &&
+              (!props.fetchMessages || !fetchingMessages) &&
+              messages.length === 0 && (
+                <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+              )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
                 {groupedMessages[date].map((message) => (

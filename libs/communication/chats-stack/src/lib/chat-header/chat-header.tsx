@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
@@ -102,8 +103,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="pn-header__left__text">{title}</div>
           {/* {isApp && <div className="pn-header__left__about">{subText}</div>} */}
           {isApp && (
-            <div className="pn-header__left__about__2">
-              {namesString + namesString2}
+            <div
+              style={
+                {
+                  // textOverflow: 'ellipsis',
+                }
+              }
+              className="pn-header__left__about__2"
+            >
+              <CustomEllipsis
+                content={namesString + namesString2}
+                maxLength={160}
+                disableHoverText={true}
+                // underline={
+                //   !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+                // }
+                // postScript={'&'}
+              />
+              {/* {namesString + namesString2} */}
             </div>
           )}
         </div>
