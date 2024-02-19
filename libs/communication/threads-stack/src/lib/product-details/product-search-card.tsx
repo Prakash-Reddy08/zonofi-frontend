@@ -36,15 +36,13 @@ export const ProductSearchCard: React.FC<Props> = ({
 
   const dblClickHandle = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsDragReady(!isDragReady);
-    console.log('dblClick');
   };
 
   const onMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    console.log('leave => ');
     setIsDragReady(false);
   };
+
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    // console.log('isDragReady ', isDragReady);
     if (cardRef.current) {
       const rect = cardRef.current.getBoundingClientRect();
       const cardCenterX = rect.left + rect.width / 2;
