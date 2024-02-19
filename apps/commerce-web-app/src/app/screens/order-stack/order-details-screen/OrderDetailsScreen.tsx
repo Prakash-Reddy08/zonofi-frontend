@@ -122,6 +122,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
+  const [selectedProductVariantId, setSelectedProductVariantId] = useState(0);
 
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
@@ -867,6 +868,7 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
+    setSelectedProductVariantId(productVariantId);
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.productVariantId === productVariantId
     );
@@ -896,17 +898,8 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         break;
       case 'deleteLine':
-        setEditableData((prevState) => {
-          return prevState?.map((data) =>
-            data?.productVariantId === productVariantId
-              ? {
-                  ...data,
-                  isEdited: true,
-                  deleted: true,
-                }
-              : data
-          );
-        });
+        setActiveModalType('deleteLine');
+        setShowWarningModal(true);
         break;
       case 'errorLine':
         setEditableData(
@@ -1183,6 +1176,32 @@ export const OrderDetailsScreen: React.FC = () => {
         btnRightText: 'Done',
         btnRightOnClick: () => setShowWarningModal(false),
       });
+    } else if (activeModalType === 'deleteLine') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to delete this product?',
+        singleBtn: false,
+        btnLeftText: 'Remove',
+        btnLeftOnClick: () => {
+          setEditableData((prevState) => {
+            return prevState?.map((data) =>
+              data?.productVariantId === selectedProductVariantId
+                ? {
+                    ...data,
+                    isEdited: true,
+                    deleted: true,
+                  }
+                : data
+            );
+          });
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Cancel',
+        btnRightOnClick: () => {
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
@@ -1358,15 +1377,6 @@ export const OrderDetailsScreen: React.FC = () => {
         isCfaView={cfaView}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
-        // onDownload={
-        //   response?.data?.poFile?.importSource === 'upload'
-        //     ? () =>
-        //         downloadPoFileDetails({
-        //           workspaceId,
-        //           poFileId: response?.data?.poFile.id,
-        //         })
-        //     : undefined
-        // }
       />
       <LinearGradientCard
         cardStyle={{
