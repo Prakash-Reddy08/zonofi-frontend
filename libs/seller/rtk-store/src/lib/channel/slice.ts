@@ -56,6 +56,7 @@ export interface CommsState {
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
   viewOrderDrawer: { state: boolean; orderId: number; customerId: string };
+  threadTabNavigationValue: ChannelTypeEnum;
 }
 
 export const initialCommsState: CommsState = {
@@ -88,6 +89,7 @@ export const initialCommsState: CommsState = {
     orderId: 0,
     customerId: '',
   },
+  threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
 };
 
 export const commsSlice = createSlice({
@@ -182,6 +184,13 @@ export const commsSlice = createSlice({
       const tempData = state.actionToastData;
       state.actionToastData = { ...tempData, visibility: action.payload };
     },
+    updateThreadTabNavigationValue(
+      state,
+      action: PayloadAction<ChannelTypeEnum>
+    ) {
+      state.threadTabNavigationValue = action.payload;
+    },
+
     upsertChannel(
       state,
       action: PayloadAction<Record<string, Partial<ChannelDetails>>>
@@ -359,6 +368,7 @@ export const {
   updateIsCreateNewThread,
   toggleViewOpenThreads,
   updateViewOrderDrawerState,
+  updateThreadTabNavigationValue,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -445,4 +455,9 @@ export const getViewOpenThreadsState = createSelector(
 export const getViewOrderDrawerState = createSelector(
   getCommsSliceState,
   (state) => state.viewOrderDrawer
+);
+
+export const getThreadTabNavigationValue = createSelector(
+  getCommsSliceState,
+  (state) => state.threadTabNavigationValue
 );
