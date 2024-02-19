@@ -40,7 +40,7 @@ interface ProductAddDrawerProps {
   getProducts: () => any;
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
-  productDetailsDivisionSummary: ProductDivisionSummary;
+  productDetailsDivisionSummary: ProductDivisionSummary | undefined;
 }
 
 export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({

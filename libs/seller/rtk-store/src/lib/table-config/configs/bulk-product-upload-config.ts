@@ -38,5 +38,7 @@ export const bulkProductUploadConfig: Record<
   netWeight: { name: 'Net Weight' },
   volume: { name: 'Volume' },
 
-  action: { name: '' },
+  cfaCodes: { name: 'CFA Codes' },
+
+  action: { name: '', field: 'component' },
 };
