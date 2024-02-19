@@ -53,6 +53,7 @@ import {
   CreditLimitStrategy,
   ConfigModule,
   getWorkspaceId,
+  useGetCustomerDivisionCreditLimitMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -122,6 +123,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
+  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
+    useGetCustomerDivisionCreditLimitMutation();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
@@ -153,21 +156,13 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
-      const payloadData = {
+      getCustomerDivisionCreditLimit({
         sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
-        startDate: moment(
-          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        ).format('YYYY-MM-DD'),
-        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-          'YYYY-MM-DD'
-        ),
         divisionId: !_.isEmpty(response?.data?.divisions)
           ? response?.data?.divisions[0]?.divisionId
           : '',
-        searchKey: '',
-      };
-      fetchCustomerLedger(payloadData);
+      });
     }
   }, [response]);
 

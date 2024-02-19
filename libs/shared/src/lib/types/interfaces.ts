@@ -771,7 +771,9 @@ export type InvoiceDetailsColumnKey =
   | 'coNo'
   | 'mrp'
   | 'freeQuantity'
-  | 'bouncedQuantity';
+  | 'bouncedQuantity'
+  | 'ptr'
+  ;
 
 export type TableKey =
   | 'cfaTrackPO'
