@@ -2,7 +2,6 @@ import React, {
   FC,
   ReactElement,
   UIEvent,
-  cloneElement,
   useCallback,
   useEffect,
   useRef,
@@ -15,20 +14,18 @@ import {
 } from '@zonofi/communication-components';
 import backgroundImage from './chat_bg_image.png';
 import {
-  useOuterClick,
   useIntersectionObserver,
   useMutationObserver,
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
-import _ from 'lodash';
+import _, { isEqual } from 'lodash';
 import { displayDateTime } from '@zonofi/comms-helpers';
-import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
+import { MessageItem } from '../message-item';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -49,27 +46,18 @@ export type MessageListProps = CommonMessageListProps & {
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const {
-    addReaction,
     channel,
-    emojiPickerShown,
     fetchHistory,
     fetchingMessages,
-    getTime,
-    getUser,
     messages,
     paginationEnd,
     prevChannel,
     prevMessages,
     pubnub,
-    reactingToMessage,
-    removeReaction,
     scrolledBottom,
-    setEmojiPickerShown,
-    setReactingToMessage,
     setScrolledBottom,
     setUnreadMessages,
     unreadMessages,
-    users,
     initMessagesLoaded,
     isThread,
   } = useMessageListCore(props);
@@ -295,3 +283,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     </div>
   );
 };
+
+const MessageListItem = React.memo(MessageItem, (prev, next) => {
+  if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
+  if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
+
+  return true;
+});
