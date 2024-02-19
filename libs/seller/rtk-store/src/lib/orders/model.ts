@@ -10,6 +10,11 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+interface Divisions {
+  divisionId: string;
+  divisionName: string;
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -40,7 +45,7 @@ export interface CreateOrderResponse {
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
-  divisions?: any;
+  divisions?: Divisions[];
   userType?: OrderedUserType;
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;

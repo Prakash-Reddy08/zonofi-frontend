@@ -5,8 +5,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import {
   BulkUploadCfa,
+  BulkUploadCustomer,
   BulkUploadDivision,
   BulkUploadHeader,
+  BulkUploadProduct,
   BulkUploadView,
 } from '@zonofi/commerce-masters-stack';
 
@@ -73,6 +75,17 @@ export const BulkUploadScreen: React.FC<any> = () => {
           />
         ) : screen === 'Head Divisions' ? (
           <BulkUploadDivision
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
+        ) : screen === 'Products' ? (
+          <BulkUploadProduct
+            convertedData={convertedData}
+            fileName={fileName}
+          />
+        ) : screen === 'Customers' ? (
+          <BulkUploadCustomer
             convertedData={convertedData}
             fileName={fileName}
             screen={screen}

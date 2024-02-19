@@ -119,25 +119,11 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
-    const filteredConfig = isZonoDigital
-      ? {
-          ...productsConfig,
-          pts: {
-            ...productsConfig?.pts,
-            name: 'Buyer Price',
-          },
-          ptr: {
-            ...productsConfig?.ptr,
-            name: 'Seller Price',
-          },
-        }
-      : productsConfig;
-
     if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = filteredConfig;
+      const { action, ...rest } = productsConfig;
       return rest;
     } else {
-      return filteredConfig;
+      return productsConfig;
     }
   }, [isZonoDigital]);
 
@@ -385,7 +371,7 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  const goToUploadOrder = () => {
+  const goToUploadProduct = () => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
@@ -478,7 +464,7 @@ export const ProductsScreen: React.FC = () => {
                     Add Product
                   </Text>
                 </Pressable>
-                <Pressable onPress={goToUploadOrder} style={[]}>
+                <Pressable onPress={goToUploadProduct} style={[]}>
                   <View style={[styles.listItem]}>
                     <CustomSvg
                       svg={SVGS.UploadIcon}
@@ -858,7 +844,6 @@ export const ProductsScreen: React.FC = () => {
               setEndRecord={setEndRecordRecProducts}
               setStartRecord={setStartRecordRecProducts}
               setTotalRecord={setTotalRecordsRecProducts}
-              onOpenDrawer={onOpenDrawer}
             />
           )}
         </LinearGradientCard>

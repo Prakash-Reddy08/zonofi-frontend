@@ -103,7 +103,7 @@ export const ThreadsListScreen: React.FC = () => {
           flex: 1,
           padding: 0,
           height: '100%',
-          minHeight: '91.2vh',
+          // minHeight: '91.2vh',
         }}
       >
         <main style={styles.main}>

@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 
 import {
@@ -81,38 +82,7 @@ export const BulkImports: React.FC = () => {
 
   const { saveAsCsv } = useJsonToCsv();
 
-  const [editableData, setEditableData] = useState<any>([
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Processing',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ]);
+  const [editableData, setEditableData] = useState<any>([]);
 
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
@@ -204,19 +174,33 @@ export const BulkImports: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      const csvArray = fileDataResponse?.data?.records?.map(function (el) {
+      let data = fileDataResponse?.data?.records ?? [];
+      if (fileDataResponse?.data?.records[0]?.customerDetails) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.customerDetails,
+            ...i?.customerDetails?.physicalAddress,
+            ...i?.customerDetails?.shippingAddress,
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+          };
+
+          delete newObj.creditLimitDetails;
+          delete newObj.customerDetails;
+          delete newObj.phone2;
+          delete newObj.physicalAddress;
+          delete newObj.shippingAddress;
+          return newObj;
+        });
+      }
+
+      const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
-        const emptyKeys =
-          Object.keys(val)?.filter(
-            (key) => val[key] === '' || val[key] === null
-          ) ?? [];
+
         Object.keys(val).map(function (key) {
-          if (
-            // !Array.isArray(val[key]) &&
-            // !emptyKeys.includes(key) &&
-            key?.toLowerCase() !== 'workspaceid'
-          ) {
-            // val[key] = val[key];
+          if (key?.toLowerCase() !== 'workspaceid') {
+            // eslint-disable-next-line no-self-assign
+            val[key] = val[key];
             headers[key] = _.startCase(key);
           }
         });
@@ -630,11 +614,15 @@ export const BulkImports: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(editableData ?? []) ?? []}
-          wrapperClassName="fixActionColumn"
-        />
+        {importsResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+        )}
       </>
     </LinearGradientCard>
   );

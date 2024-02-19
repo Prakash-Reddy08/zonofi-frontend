@@ -9,7 +9,6 @@ import {
   getConfigByTableKey,
   updateHeaderVisible,
   useAppSelector,
-  useSendBulkCustomersMutation,
   getWorkspaceId,
   getWorkspace,
   getSearchKey,
@@ -18,6 +17,7 @@ import {
   HeadDivisionFormDetails,
   useLazyGetHeadDivisionsQuery,
   getPrincipalWorkspaceDetails,
+  useBulkUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetLoggedInUserType,
@@ -54,10 +54,10 @@ interface BulkDivisionsProps {
 }
 
 interface DivisionUpload {
-  subCategoryName?: string;
-  subCategoryCode?: string;
-  categoryName?: string;
-  categoryCode?: string;
+  divisionName?: string;
+  divisionCode?: string;
+  headDivisionName?: string;
+  headDivisionCode?: string;
 }
 
 export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
@@ -68,7 +68,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [postBulk, cfasResponse] = useSendBulkCustomersMutation();
+  const [postBulk, cfasResponse] = useBulkUploadMutation();
 
   const columnConfig = useAppSelector(
     getConfigByTableKey(
@@ -191,19 +191,19 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       const selectedDivision = headDivisionOptions?.find((division) => {
         return (
           division?.label?.toLowerCase()?.trim() ===
-          item?.categoryName?.toString()?.toLowerCase()?.trim()
+          item?.headDivisionName?.toString()?.toLowerCase()?.trim()
         );
       });
       if (selectedDivision) {
         return {
           ...item,
-          categoryName: selectedDivision,
+          headDivisionName: selectedDivision,
           country: 'IN',
         };
       }
       return {
         ...item,
-        categoryName: {},
+        headDivisionName: {},
         country: 'IN',
       };
     });
@@ -211,7 +211,9 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   };
 
   useEffect(() => {
-    parseData();
+    if (screen === 'Divisions') {
+      parseData();
+    }
   }, [convertedData, headDivisionOptions]);
 
   useEffect(() => {
@@ -278,10 +280,11 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const getRowCellDataMap = (data: DivisionUpload[]) => {
     return data?.map((item: any, index: number) => {
       return {
-        subCategoryName: item?.subCategoryName ? item?.subCategoryName : '',
-        categoryName: item?.categoryName?.label ?? '',
-        subCategoryCode: item?.subCategoryCode ? item?.subCategoryCode : '',
-        categoryCode: item?.categoryCode ? item?.categoryCode : '',
+        divisionName: item?.divisionName ? item?.divisionName : '',
+        headDivisionName:
+          item?.headDivisionName?.label ?? item?.headDivisionName,
+        divisionCode: item?.divisionCode ? item?.divisionCode : '',
+        headDivisionCode: item?.headDivisionCode ? item?.headDivisionCode : '',
         actions: (
           <View
             style={{
@@ -308,13 +311,13 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
                 setCurrentEdit(
                   screen === 'Divisions'
                     ? {
-                        name: item?.subCategoryName,
-                        code: item?.subCategoryCode,
-                        headDivision: item?.categoryName,
+                        name: item?.divisionName,
+                        code: item?.divisionCode,
+                        headDivision: item?.headDivisionName,
                       }
                     : {
-                        name: item?.categoryName ?? '',
-                        code: item?.categoryCode ?? '',
+                        name: item?.headDivisionName ?? '',
+                        code: item?.headDivisionCode ?? '',
                       }
                 );
               }}
@@ -391,34 +394,32 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       return screen === 'Divisions'
         ? {
             companyCode: companyCode,
-            divisionName: i?.subCategoryName ? i?.subCategoryName : '',
-            code: i?.subCategoryCode ? i?.subCategoryCode : '',
+            divisionName: i?.divisionName ? i?.divisionName : '',
+            code: i?.divisionCode ? i?.divisionCode : '',
             isActive: true,
             stateCode: '',
-            headDivisionCode: i?.categoryName?.value
-              ? i?.categoryName?.value
+            headDivisionCode: i?.headDivisionName?.value
+              ? i?.headDivisionName?.value
               : '',
             isDefault: false,
           }
         : {
             companyCode: companyCode,
-            name: i?.categoryName ? i?.categoryName : '',
-            code: i?.categoryCode ? i?.categoryCode : '',
+            name: i?.headDivisionName ? i?.headDivisionName : '',
+            code: i?.headDivisionCode ? i?.headDivisionCode : '',
             isActive: true,
             isDefault: false,
           };
     });
 
-    const payload = {
+    postBulk({
       entity:
         screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEAD_DIVISION_MASTER',
       records: divisions?.length > 0 ? divisions : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id,
-    };
-
-    postBulk(payload);
+      workspaceId: workspaceId,
+    });
   };
 
   useEffect(() => {

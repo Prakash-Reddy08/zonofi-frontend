@@ -47,7 +47,6 @@ interface Props {
   isProductsReset: boolean;
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
-  onOpenDrawer: (productId: number) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
   selectedCfa: DropDownOptions | undefined;
@@ -121,7 +120,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
   isError,
   isUninitialized,
   isProductsReset,
-  onOpenDrawer,
   columnConfig,
   error,
   selectedCfa,

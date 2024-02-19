@@ -1,19 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  AccordionItem,
-  CustomAccordianList,
-  colors,
-} from '@zonofi/shared';
+import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
 import {
   CartPOFileDisplayData,
+  ConfigModule,
+  OrderSplitBy,
   POLineData,
   PoFile,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  useAppSelector,
+  useGetCustomerLedgerMutation,
+  useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
 export interface ProductVariant {
   sku: string;
   translations: Translation[];
@@ -82,10 +86,49 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       id: string;
       name: string;
       split: string;
+      creditLimit?: number;
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
+  const [fetch] = useGetCustomerLedgerMutation();
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      module: ConfigModule.ORDER,
+      rollback: false,
+    });
+  }, []);
+
+
+//   useEffect(() => {
+//     const divisionIds = []
+//     const payloadData = {
+//       sellerWorkspaceId: workspaceId,
+//       inviteId:
+//         selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+//       startDate: moment(
+//         new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+//       ).format('YYYY-MM-DD'),
+//       endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+//         'YYYY-MM-DD'
+//       ),
+//       searchKey: '',
+//       divisionId: '',
+//     };
+
+//     fetch(payloadData)
+//   })
+// },[]
+  
 
   const getSplittedData = (data: POLineData[]) => {
     const divisionGroup: POLineData[] = [],
@@ -101,9 +144,16 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
         (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
         (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
 
-      if (isCFAValid) {
+      if (
+        configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfa ||
+        configDetailsRes?.data?.config?.orderSplitBy ===
+          OrderSplitBy.cfaHeaderDivision
+      ) {
         cfaGroup.push(x);
-      } else if (isDivisionValid) {
+      } else if (
+        configDetailsRes?.data?.config?.orderSplitBy ===
+        OrderSplitBy.cfaDivision
+      ) {
         divisionGroup.push(x);
       } else {
         discardedGroup.push(x);
@@ -116,8 +166,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       discardedGroup,
     };
   };
-
-  useEffect(() => {
+  const setAllGroupedData = () => {
     let splittedData: SplittedData = {
       divisionGroup: [],
       cfaGroup: [],
@@ -133,6 +182,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     ).map((x) => {
       return { ...x, split: 'DIV' };
     });
+
     const cfaGroupedData = getGroupedLineData(
       splittedData.cfaGroup,
       'CFA',
@@ -158,7 +208,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data, id, expandedId]);
+  }
+
+  useEffect(() => {
+    setAllGroupedData()
+  }, [id, expandedId, configDetailsRes]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
@@ -174,6 +228,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
             expanded={expandedIds.includes(index)}
             segment={item.split}
             poFileId={poFileId}
+            creditLimit={item?.creditLimit}
             data={item.subRows}
             poFileImportSource={poFile.importSource}
           />

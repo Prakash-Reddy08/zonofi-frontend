@@ -5,7 +5,7 @@ import {
   updateHeaderVisible,
   useAppSelector,
   CustomerData as CData,
-  useSendBulkCustomersMutation,
+  useBulkUploadMutation,
   getWorkspaceId,
   getWorkspace,
   getSearchKey,
@@ -67,7 +67,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [postCfaBulk, cfasResponse] = useSendBulkCustomersMutation();
+  const [postCfaBulk, cfasResponse] = useBulkUploadMutation();
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkCfaUpload'));
   const selectedConfig = columnConfig;
@@ -401,7 +401,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       records: cfas?.length > 0 ? cfas : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id,
+      workspaceId: workspaceDetails?.businessDetails?.id ?? '',
     };
 
     postCfaBulk(payload);

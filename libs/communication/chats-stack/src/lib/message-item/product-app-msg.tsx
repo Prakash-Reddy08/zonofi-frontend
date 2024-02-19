@@ -1,7 +1,9 @@
 import {
+  Environment,
   Tag,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
   globalStyles,
 } from '@zonofi/shared';
@@ -13,6 +15,7 @@ interface ProductAppMsg {}
 export const ProductAppMsg: React.FC<ProductAppMsg> = () => {
   const { theme } = React.useContext(ThemeContext);
   const [isExpand, setIsExpand] = React.useState(false);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const productInfo = [
     {
       header: 'SKU: T6VUZGUV86',
@@ -20,11 +23,11 @@ export const ProductAppMsg: React.FC<ProductAppMsg> = () => {
       isOffer: true,
     },
     {
-      header: 'PTS',
+      header: isPharmConnect ? 'PTS' : 'Buying Price',
       value: getFormattedAmount(70),
     },
     {
-      header: 'PTR',
+      header: isPharmConnect ? 'PTR': 'Selling Price',
       value: getFormattedAmount(75),
     },
     {

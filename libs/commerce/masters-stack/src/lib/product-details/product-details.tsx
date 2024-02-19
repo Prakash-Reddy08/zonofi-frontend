@@ -40,7 +40,6 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   const userType = useGetLoggedInUserType();
   const isDev = getConfigValue('APP_ENV') === 'DEV';
-  
 
   const renderDescription = () =>
     `Are you sure you want to ${
@@ -192,12 +191,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={isPharmConnect ? 'PTS' : 'Buyer Price'}
+                heading={isPharmConnect ? 'PTS' : 'Buying Price'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={isPharmConnect ? 'PTR' : 'Seller Price'}
+              heading={isPharmConnect ? 'PTR' : 'Selling Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
                   ? getFormattedAmount(productDetails.PTR / 100)
@@ -249,137 +248,147 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       ),
       divider: true,
     },
-    {
-      heading: 'Facets',
-      value: productDetails?.facets?.map((item) => (
-        <View style={styles.row}>
-          <View style={styles.width}>
-            <DetailsItem
-              heading={item?.name}
-              value={
-                item?.values?.map((x) =>
-                  !_.isUndefined(x?.facetValue) ? x?.facetValue.toString() : ''
-                )[0]
-              }
-            />
-          </View>
-        </View>
-      )),
-      divider: true,
-    },
-    {
-      heading: 'ZINS',
-      value: (
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            paddingLeft: 10,
-          }}
-        >
-          <Text
-            style={{
-              color: theme.status.danger,
-              fontWeight: theme.fontConfig.regular.fontWeight,
-            }}
-          >
-            {productDetails?.ZINS ? 'Applied' : 'Not Applied'}
-          </Text>
-          <CustomPopUp
-            icon={
-              <Icon
-                type={'material'}
-                name={'info'}
-                color={colors.steelBlue.color}
-                style={{
-                  fontSize: 15,
-                }}
-              />
-            }
-            iconStyles={{
-              width: 100,
-            }}
-            event="hover"
-            arrow={true}
-            color={theme.primary}
-            content={
+    ...(isPharmConnect
+      ? [
+          {
+            heading: 'Facets',
+            value: productDetails?.facets?.map((item) => (
+              <View style={styles.row}>
+                <View style={styles.width}>
+                  <DetailsItem
+                    heading={item?.name}
+                    value={
+                      item?.values?.map((x) =>
+                        !_.isUndefined(x?.facetValue)
+                          ? x?.facetValue.toString()
+                          : ''
+                      )[0]
+                    }
+                  />
+                </View>
+              </View>
+            )),
+            divider: true,
+          },
+        ]
+      : []),
+    ...(isPharmConnect
+      ? [
+          {
+            heading: 'ZINS',
+            value: (
               <View
-                style={[
-                  { backgroundColor: theme.primary },
-                  {
-                    padding: 16,
-                    width: 250,
-                    shadowColor: colors.black.color,
-                    shadowOpacity: 0.08,
-                    shadowRadius: 12,
-                    shadowOffset: { height: 4, width: 0 },
-                  },
-                ]}
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  paddingLeft: 10,
+                }}
               >
                 <Text
-                  style={[
-                    {
-                      ...theme.fontConfig.bold,
-                      color: theme.filter.text,
-                    },
-                    { letterSpacing: 1, fontSize: 10 },
-                  ]}
+                  style={{
+                    color: theme.status.danger,
+                    fontWeight: theme.fontConfig.regular.fontWeight,
+                  }}
                 >
-                  ZINS
+                  {productDetails?.ZINS ? 'Applied' : 'Not Applied'}
                 </Text>
-                {productDetails?.ZINS ? (
-                  <>
-                    <Text
+                <CustomPopUp
+                  icon={
+                    <Icon
+                      type={'material'}
+                      name={'info'}
+                      color={colors.steelBlue.color}
                       style={{
-                        color: theme.status.danger,
-                        fontWeight: theme.fontConfig.bold.fontWeight,
-                        fontSize: 14,
-                        paddingTop: 12,
+                        fontSize: 15,
                       }}
+                    />
+                  }
+                  iconStyles={{
+                    width: 100,
+                  }}
+                  event="hover"
+                  arrow={true}
+                  color={theme.primary}
+                  content={
+                    <View
+                      style={[
+                        { backgroundColor: theme.primary },
+                        {
+                          padding: 16,
+                          width: 250,
+                          shadowColor: colors.black.color,
+                          shadowOpacity: 0.08,
+                          shadowRadius: 12,
+                          shadowOffset: { height: 4, width: 0 },
+                        },
+                      ]}
                     >
-                      Applied:
-                    </Text>
-                    <Text
-                      style={{
-                        ...theme.fontConfig.regular,
-                        color: theme.text.primary,
-                        fontSize: 16,
-                        paddingTop: 5,
-                      }}
-                    >
-                      {Strings.ZINS_APPLIED_VALUE}
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    <Text
-                      style={{
-                        fontWeight: theme.fontConfig.bold.fontWeight,
-                        fontSize: 14,
-                        paddingTop: 12,
-                      }}
-                    >
-                      Not Applied:
-                    </Text>
-                    <Text
-                      style={{
-                        ...theme.fontConfig.regular,
-                        color: theme.text.primary,
-                        fontSize: 16,
-                        paddingTop: 5,
-                      }}
-                    >
-                      {Strings.ZINS_NOT_APPLIED_VALUE}
-                    </Text>
-                  </>
-                )}
+                      <Text
+                        style={[
+                          {
+                            ...theme.fontConfig.bold,
+                            color: theme.filter.text,
+                          },
+                          { letterSpacing: 1, fontSize: 10 },
+                        ]}
+                      >
+                        ZINS
+                      </Text>
+                      {productDetails?.ZINS ? (
+                        <>
+                          <Text
+                            style={{
+                              color: theme.status.danger,
+                              fontWeight: theme.fontConfig.bold.fontWeight,
+                              fontSize: 14,
+                              paddingTop: 12,
+                            }}
+                          >
+                            Applied:
+                          </Text>
+                          <Text
+                            style={{
+                              ...theme.fontConfig.regular,
+                              color: theme.text.primary,
+                              fontSize: 16,
+                              paddingTop: 5,
+                            }}
+                          >
+                            {Strings.ZINS_APPLIED_VALUE}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text
+                            style={{
+                              fontWeight: theme.fontConfig.bold.fontWeight,
+                              fontSize: 14,
+                              paddingTop: 12,
+                            }}
+                          >
+                            Not Applied:
+                          </Text>
+                          <Text
+                            style={{
+                              ...theme.fontConfig.regular,
+                              color: theme.text.primary,
+                              fontSize: 16,
+                              paddingTop: 5,
+                            }}
+                          >
+                            {Strings.ZINS_NOT_APPLIED_VALUE}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                  }
+                />
               </View>
-            }
-          />
-        </View>
-      ),
-      divider: false,
-    },
+            ),
+            divider: false,
+          },
+        ]
+      : []),
   ];
   return (
     <>

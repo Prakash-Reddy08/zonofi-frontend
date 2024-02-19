@@ -185,15 +185,6 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    sendBulkCustomers: builder.mutation<any, any>({
-      query(params: any) {
-        return {
-          url: `mdm-integration/uploadbatch`,
-          method: 'POST',
-          body: params,
-        };
-      },
-    }),
     sendSMSToCustomers: builder.mutation<
       SendSMSToCustomersResponse,
       SendSMSToCustomersRequest
@@ -387,24 +378,6 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getBulkImports: builder.query<any, any>({
-      query(arg) {
-        return {
-          url: `mdm-integration/uploadbatch/allUploadedBatches`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
-    getBulkImportData: builder.query<any, any>({
-      query(arg) {
-        return {
-          url: `mdm-integration/uploadbatch/allRecordsOfUploadedBatch`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
     getuploadedFileData: builder.query<any, any>({
       query(arg) {
         return {
@@ -514,7 +487,6 @@ export const {
   useGetCustomerPartyAccountQuery,
   useLazyGetCustomerPartyAccountQuery,
   useCreateCustomerReminderMutation,
-  useSendBulkCustomersMutation,
   useSendSMSToCustomersMutation,
   useLazyRemoveCustomerReminderQuery,
   useGetRemindersQuery,
@@ -534,8 +506,6 @@ export const {
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
-  useLazyGetBulkImportsQuery,
-  useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
