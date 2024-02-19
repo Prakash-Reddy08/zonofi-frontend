@@ -17,7 +17,7 @@ import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
-import { FileUploadOutput, MessageType } from '@zonofi/shared';
+import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
 import { MessagePreview } from './message-preview';
 import { TextInput } from '../text-input';
 
@@ -31,6 +31,7 @@ export type MessageInputProps = CommonMessageInputProps & {
   /** Callback to handle an event when the key is pressed in textarea. */
   onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   hidden?: boolean;
+  openActionDrawer: (type: ChatActionType, subHeading: string | any) => any;
 } & Omit<
     DetailedHTMLProps<
       TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -54,7 +55,8 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const { disabled, draftMessage, typingIndicator, hidden } = props;
+  const { disabled, draftMessage, typingIndicator, hidden, openActionDrawer } =
+    props;
 
   const {
     file,
@@ -132,7 +134,10 @@ export const MessageInput: FC<MessageInputProps> = (
 
   return (
     <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
-      <MessageOptionsMenu handleFileChange={handleFileChange} />
+      <MessageOptionsMenu
+        handleFileChange={handleFileChange}
+        openActionDrawer={openActionDrawer}
+      />
       <div className="wrapper">
         <TextInput
           className="msg-input__textarea"
