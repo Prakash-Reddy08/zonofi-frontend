@@ -164,6 +164,22 @@ export const UploadedBulkFileView: React.FC = () => {
         });
       }
 
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
       const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
 
@@ -374,7 +390,6 @@ export const UploadedBulkFileView: React.FC = () => {
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
 
-
         headDivisionCode: '-',
         // divisionCode: '-',
         divisionCode: item?.code,
@@ -422,7 +437,6 @@ export const UploadedBulkFileView: React.FC = () => {
           newObj = {
             ...newObj,
             ...newObj.entityObj?.data,
-            status: newObj?.status,
             ...newObj.entityObj?.data?.customerDetails,
           };
           delete newObj.entityObj?.data.customerDetails;
