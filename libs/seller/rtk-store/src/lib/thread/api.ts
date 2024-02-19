@@ -6,7 +6,11 @@ import {
   Thread,
   UpdateThreadStateResponse,
 } from './model';
-import { updateCurrentChannel, upsertChannel } from '../channel';
+import {
+  updateCurrentChannel,
+  updateThreadTabNavigationValue,
+  upsertChannel,
+} from '../channel';
 import { ChannelTypeEnum } from '@zonofi/shared';
 
 export const threadApi = Api.injectEndpoints({
@@ -40,6 +44,9 @@ export const threadApi = Api.injectEndpoints({
                   latestMessageTimeToken: Date.now() + '0000',
                 },
               })
+            );
+            dispatch(
+              updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
             );
             dispatch(updateCurrentChannel(id));
           })
