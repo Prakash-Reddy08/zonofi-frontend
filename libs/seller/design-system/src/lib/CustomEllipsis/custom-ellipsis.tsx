@@ -14,18 +14,22 @@ interface CustomEllipsisProps {
   content: string;
   underline?: boolean;
   postScript?: string;
+  maxLength?: number;
+  disableHoverText?: boolean;
 }
 
 export const CustomEllipsis: FC<CustomEllipsisProps> = ({
   content,
   underline,
   postScript,
+  maxLength,
+  disableHoverText,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const maxLength = 45;
+  const mL = maxLength ? maxLength : 45;
 
-  if (content.length < maxLength) {
+  if (content.length < mL || disableHoverText) {
     return (
       <span>
         <span
@@ -39,7 +43,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
             color: underline ? theme.table.underline : theme.text.primary,
           }}
         >
-          {content}
+          {titleTruncate(content ?? '-', mL)}
         </span>
         <span> {postScript ?? ''}</span>
       </span>
@@ -63,7 +67,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {titleTruncate(content ?? '-', maxLength)}
+              {titleTruncate(content ?? '-', mL)}
             </span>
             <span> {postScript ?? ''}</span>
           </span>
