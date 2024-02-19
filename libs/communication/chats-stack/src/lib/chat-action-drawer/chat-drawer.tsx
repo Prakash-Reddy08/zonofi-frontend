@@ -11,8 +11,7 @@ interface ChatDrawerProps {
   subHeadingText: string | any;
   isLoading: boolean;
   onSearch: (searchKey: string) => any;
-  listOptions: any[];
-  renderItemCard: (item: any) => JSX.Element;
+  renderItemCards: () => JSX.Element[] | JSX.Element;
   showFooter: boolean;
   footerCard: () => JSX.Element;
 }
@@ -24,15 +23,11 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
   subHeadingText,
   isLoading,
   onSearch,
-  listOptions,
-  renderItemCard,
+  renderItemCards,
   showFooter,
   footerCard,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-
-  console.log('listOptions: ', listOptions);
-  console.log('renderItemCard: ', renderItemCard);
 
   return (
     <Drawer
@@ -134,9 +129,7 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
               padding: 20,
             }}
           >
-            {listOptions?.map((item) => {
-              return renderItemCard(item);
-            })}
+            {renderItemCards()}
           </div>
           {showFooter ? (
             <div
@@ -148,7 +141,7 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
                 boxShadow: 'rgba(0, 0, 0, 0.1) 0px -6px 20px',
               }}
             >
-              {footerCard}
+              {footerCard()}
             </div>
           ) : null}
         </div>

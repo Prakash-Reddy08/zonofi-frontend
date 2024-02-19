@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
 import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import {
@@ -27,17 +27,29 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   const [listOptions, setListOptions] = useState<any[]>([]);
   const [showFooter, setShowFooter] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
+  const [selectedOptions, setSelectedOptions] = useState([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [productsListAPI, productsListAPIResponse] =
     useGetProductsListMutation();
 
-  const renderItemCard = (item) => {
-    // if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
-    return <ChatActionProductCard product={item} />;
-    // }
-    // return <></>;
+  const renderItemCards = () => {
+    if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
+      return (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {listOptions?.map((item) => {
+            return <ChatActionProductCard product={item} />;
+          })}
+        </div>
+      );
+    }
+    return <></>;
   };
 
   const renderFooter = () => {
@@ -65,7 +77,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
         });
       }
     }
-  }, [actionDrawer, searchKey]);
+  }, [actionDrawer?.open, searchKey]);
 
   useEffect(() => {
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
@@ -79,10 +91,9 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
       onCloseDrawer={onCloseDrawer}
       headingText={actionDrawer?.type}
       subHeadingText={actionDrawer?.subHeading}
-      isLoading={false}
+      isLoading={productsListAPIResponse?.isLoading}
       onSearch={onSearch}
-      listOptions={listOptions}
-      renderItemCard={renderItemCard}
+      renderItemCards={renderItemCards}
       showFooter={showFooter}
       footerCard={renderFooter}
     />
