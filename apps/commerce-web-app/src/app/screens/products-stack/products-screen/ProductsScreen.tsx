@@ -35,6 +35,7 @@ import {
   clearAppliedFilter,
   getNavigateFunctions,
   usePostProductDetailsMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
@@ -77,6 +78,7 @@ export const ProductsScreen: React.FC = () => {
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
@@ -604,6 +606,12 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [location.state]);
 
+  useEffect(() => {
+    if (disableEnableProductResponse.isSuccess) {
+      getProducts();
+    }
+  }, [disableEnableProductResponse]);
+
   const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const renderSearchCard = (
@@ -665,16 +673,24 @@ export const ProductsScreen: React.FC = () => {
       }
     );
     console.log('selectedProduct: ', selectedProduct);
-    // disableEnableProduct({
-    //   workspaceId: '',
-    //   body: {
-    //     parentSku: selectedProduct?.productVariants?.[0]?.sku,
-    //     name: selectedProduct?.productVariants?.[0]?.name,
-    //     productVariants: [{ ...selectedProduct?.productVariants?.[0] }],
-    //     customFields: {},
-    //     productAttributes: [],
-    //   },
-    // });
+    disableEnableProduct({
+      workspaceId,
+      body: {
+        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        name: selectedProduct?.productVariants?.[0]?.name,
+        productVariants: [
+          {
+            ...selectedProduct?.productVariants?.[0],
+            quantity: Number(
+              selectedProduct?.productVariants?.[0]?.quantity ?? 0
+            ),
+            enabled: !selectedProduct?.productVariants?.[0]?.enabled,
+          },
+        ],
+        customFields: {},
+        productAttributes: [],
+      },
+    });
   };
 
   const onOpenDrawer = (id: number) => {
