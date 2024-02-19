@@ -111,16 +111,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               }
               className="pn-header__left__about__2"
             >
-              <CustomEllipsis
-                content={namesString + namesString2}
-                maxLength={160}
-                disableHoverText={true}
-                // underline={
-                //   !_.isUndefined(cfaName) || !_.isUndefined(customerName)
-                // }
-                // postScript={'&'}
-              />
-              {/* {namesString + namesString2} */}
+              {typeof (namesString + namesString2) === 'string' && (
+                <CustomEllipsis
+                  content={namesString + namesString2}
+                  maxLength={160}
+                  disableHoverText={true}
+                  customTextStyle={{
+                    fontSize: 12,
+                    color: 'var(--chat--light__color--2)',
+                    fontWeight: 400,
+                    marginTop: 4,
+                  }}
+                />
+              )}
             </div>
           )}
         </div>

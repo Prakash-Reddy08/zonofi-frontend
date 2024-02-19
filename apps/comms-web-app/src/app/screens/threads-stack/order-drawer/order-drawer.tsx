@@ -148,7 +148,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
         <>
           <OrderSummary
             status={orderData?.status || ''}
-            skuCount={orderData?.skucount.toString() || ''}
+            skuCount={orderData?.skucount?.toString() || ''}
             schemeSavings={getFormattedAmount(Number(orderData?.discount))}
             netOrderValue={getFormattedAmount(
               Number(orderData?.subTotalWithTax)
