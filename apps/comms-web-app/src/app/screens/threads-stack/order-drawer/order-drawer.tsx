@@ -24,6 +24,7 @@ import {
 import { OrderActionButton } from './order-action-button';
 import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { isEmpty } from 'lodash';
 
 interface OrderDrawerProps {
   onClose: () => void;
@@ -53,7 +54,9 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
   const getOrder = () => {
     fetch({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      workspaceId: !isEmpty(selectedPrincipal?.principalWorkspaceId)
+        ? selectedPrincipal?.principalWorkspaceId
+        : workspaceId,
       orderId,
       dispatchFilters: false,
       body: {

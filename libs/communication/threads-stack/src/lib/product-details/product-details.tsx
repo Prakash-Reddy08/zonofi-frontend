@@ -85,6 +85,8 @@ export const ProductDetails: React.FC<ProductDetails> = ({
   const [editSearchValue, setEditSearchValue] = React.useState('');
   const [viewSearchValue, setViewSearchValue] = React.useState('');
   const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const productDetailsRef = React.useRef<HTMLElement>(null);
+
   const [productSearch, productSearchResponse] =
     useGetCfaProductsListMutation();
   const [isEdit, setIsEdit] = React.useState(false);
@@ -107,7 +109,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData
-  ) => {
+  ): void => {
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.productVariantId === productVariantId
     );
@@ -283,7 +285,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
   }, [isEdit]);
 
   return (
-    <main className="product-details-container">
+    <main className="product-details-container" ref={productDetailsRef}>
       <section className="search-section">
         <input
           type="text"
@@ -316,21 +318,27 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           ))
         )}
       </section>
-      {isEdit &&
-        editSearchValue &&
-        !isEmpty(productSearchResponse.data?.products) && (
-          <ProductSearchCard
-            productData={productSearchResponse.data?.products ?? []}
-            updateEditableData={updateEditableData}
-            editlines={editableData}
-            customerId={customerId}
-          />
+      <ProductSearchCard
+        topPosition={
+          productDetailsRef.current?.getBoundingClientRect().y || 220
+        }
+        leftPosition={
+          productDetailsRef.current?.getBoundingClientRect().x || 240
+        }
+        containerWidth={
+          productDetailsRef.current?.getBoundingClientRect().width || 180
+        }
+        productData={productSearchResponse.data?.products ?? []}
+        updateEditableData={updateEditableData}
+        editlines={editableData}
+        customerId={customerId}
+        isVisible={Boolean(
+          isEdit &&
+            editSearchValue &&
+            !isEmpty(productSearchResponse.data?.products)
         )}
-      {editSearchValue && productSearchResponse.isLoading && (
-        <div className="product-search-card">
-          <LoadingSpinner />
-        </div>
-      )}
+        isLoading={Boolean(editSearchValue && productSearchResponse.isLoading)}
+      />
     </main>
   );
 };
