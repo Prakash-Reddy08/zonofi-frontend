@@ -19,13 +19,16 @@ import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
   ErrorVariants,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
+import { ProductAddDrawer } from '../product-add-drawer/product-add-drawer';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -38,20 +41,28 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const navigate = useNavigate();
-  const [sortBy, setSortBy] = useState('');
 
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+  const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
-
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [editableData, setEditableData] = useState<ProductUpload[]>([]);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [selectedProductToEdit, setSelectedProductToEdit] = useState<any>();
+  const [selectedProductToEditIndex, setSelectedProductToEditIndex] =
+    useState<number>();
 
   const searchText = useAppSelector(getSearchKey);
-  const [sortDirection, setSortDirection] = useState('ASC');
 
   const [bulkUploadAPI, bulkUploadAPIResponse] = useBulkUploadMutation();
 
@@ -59,6 +70,19 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   const uploadProducts = () => {
     const records: CreateProductRequest[] = editableData?.map((item) => {
+      let divisionCFACodes: any[] = [];
+      if (item?.cfaCodes?.length) {
+        item?.cfaCodes?.split(',')?.forEach((cfaCode) => {
+          divisionCFACodes?.push({
+            cfaCode: cfaCode,
+            divisionCode: item?.divisionCode,
+          });
+        });
+      } else {
+        divisionCFACodes?.push({
+          divisionCode: item?.divisionCode,
+        });
+      }
       return {
         parentSku: item?.skuCode,
         name: item?.productName,
@@ -110,6 +134,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             packSize: Number(item?.packSize),
           },
         ],
+        divisionCFACodes: divisionCFACodes,
       };
     });
 
@@ -129,6 +154,13 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     setPageNo(1);
   };
 
+  const handleDelete = (selectedItemIndex: number) => {
+    const newData = editableData?.filter(
+      (product: ProductUpload, index: number) => index !== selectedItemIndex
+    );
+    setEditableData(newData);
+  };
+
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -139,7 +171,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   );
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
-    return data?.map((item) => {
+    return data?.map((item, index) => {
       return {
         productName: item?.productName,
         description: item?.description,
@@ -174,6 +206,137 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         grossWeight: item?.grossWeight,
         netWeight: item?.netWeight,
         volume: item?.volume,
+        cfaCodes: item?.cfaCodes,
+        action: (
+          <View style={{ display: 'flex', flexDirection: 'row' }}>
+            <TouchableOpacity
+              style={[
+                {
+                  display: 'flex',
+                  flexDirection: 'row',
+                  paddingVertical: 8,
+                  paddingHorizontal: 15,
+                  borderRadius: 4,
+                  alignItems: 'center',
+                  backgroundColor: 'inherit',
+                },
+              ]}
+              onPress={() => {
+                setIsOpenDrawer({ open: true, type: 'edit' });
+                setSelectedProductToEditIndex(index);
+                setSelectedProductToEdit([
+                  {
+                    parentSku: '',
+                    enabled: true,
+                    id: 0,
+                    productVariants: [
+                      {
+                        facets: [],
+                        taxCategory: {
+                          name: editableData[index]?.taxCategory,
+                        },
+                        price: editableData[index]?.buyerPrice,
+                        MRP: editableData[index]?.mrp,
+                        PTR: editableData[index]?.sellerPrice,
+                        sku: editableData[index]?.skuCode,
+                        sortOrder: editableData[index]?.sortOrder,
+                        name: editableData[index]?.productName,
+                        shortName: '',
+                        shortDescription: editableData[index]?.description,
+                        hsnCode: editableData[index]?.hsnCode,
+                        upcCode: editableData[index]?.upcCode,
+                        baseUom: editableData[index]?.baseUnitOfMeasurement,
+                        quantity: editableData[index]?.quantity,
+                        warrentyInformation:
+                          editableData[index]?.warrantyInformation,
+                        condition: editableData[index]?.conditions,
+                        packSize: editableData[index]?.packSize,
+                        manufacturingDate:
+                          editableData[index]?.manufacturingDate,
+                        expiryDate: editableData[index]?.expiryDate,
+                        bestBeforeOrAfter:
+                          editableData[index]?.expiryBeforeAfter,
+                        bestAfter: editableData[index]?.expiryPeriod,
+                        minOrderQty: editableData[index]?.minOrderQuantity,
+                        maxOrderQty: editableData[index]?.maxOrderQuantity,
+                        minRemShelfLife: editableData[index]?.shelfLife,
+                        qtyMultiplier: editableData[index]?.quantityMultiplier,
+                        grossWeight: editableData[index]?.grossWeight,
+                        netWeight: editableData[index]?.netWeight,
+                        volume: editableData[index]?.volume,
+                        division: [
+                          {
+                            divisionCode: editableData[index]?.divisionCode,
+                          },
+                        ],
+                        cfas: [],
+                        stock: editableData[index]?.currentStock,
+                        sales: editableData[index]?.sales,
+                      },
+                    ],
+                  },
+                ]);
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.CreateIcon}
+                colors={{
+                  fill: theme.secondary,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    fontSize: 14,
+                    marginLeft: 5,
+                    color: theme.secondary,
+                    ...theme.fontConfig.regular,
+                  },
+                ]}
+              >
+                Edit
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                {
+                  display: 'flex',
+                  flexDirection: 'row',
+                  paddingVertical: 8,
+                  paddingHorizontal: 15,
+                  borderRadius: 4,
+                  alignItems: 'center',
+                  backgroundColor: 'inherit',
+                },
+              ]}
+              onPress={() => handleDelete(index)}
+            >
+              <Icon
+                type={'antdesign'}
+                name={'delete'}
+                size={18}
+                style={{
+                  color: '#C93532',
+                  marginTop: 2,
+                  marginLeft: 3,
+                  fontWeight: 'bold',
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    fontSize: 14,
+                    marginLeft: 5,
+                    color: '#C93532',
+                    marginTop: 3,
+                  },
+                ]}
+              >
+                Delete
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ),
       };
     });
   };
@@ -270,6 +433,14 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           ]}
         />
       </View>
+      <ProductAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        getProducts={() => {}}
+        productDetailsResponse={selectedProductToEdit}
+        productDetailsDivisionSummary={undefined}
+        productDetailsResponseIsLoading={false}
+        setIsOpenDrawer={setIsOpenDrawer}
+      />
     </>
   );
 };

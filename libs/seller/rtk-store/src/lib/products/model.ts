@@ -103,6 +103,7 @@ export interface ProductUpload {
   grossWeight: string;
   netWeight: string;
   volume: string;
+  cfaCodes: string;
 }
 
 export interface CfaSummary {
@@ -236,12 +237,12 @@ export interface Promotion {
 }
 
 export interface ProductsTaxCategory {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   name: string;
   code?: string;
-  isDefault: boolean;
-  id: number;
+  isDefault?: boolean;
+  id?: number;
 }
 
 export interface ProductsRequestBody {

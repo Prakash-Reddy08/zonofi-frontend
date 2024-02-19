@@ -323,6 +323,18 @@ export const UploadedBulkFileView: React.FC = () => {
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
       console.log('item: ', item);
+      let divisionCode = '-';
+      let cfaCodes;
+      if (item?.divisionCFACodes?.length) {
+        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+      }
+      if (item?.divisionCFACodes?.length) {
+        item?.divisionCFACodes?.map((i) => {
+          cfaCodes = cfaCodes ? cfaCodes + ',' + i?.cfaCode : i?.cfaCode;
+        });
+      } else {
+        cfaCodes = '-';
+      }
       return {
         rowNo: index + 1,
         cfaName: {
@@ -392,7 +404,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
         headDivisionCode: '-',
         // divisionCode: '-',
-        divisionCode: item?.code,
+        divisionCode: item?.code || divisionCode,
         headDivisionName: item?.headDivisionCode
           ? item?.headDivisionCode
           : item?.name
@@ -421,6 +433,7 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingPinCode: item?.shippingAddress?.pincode,
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
+        cfaCodes: cfaCodes,
       };
     });
   };
