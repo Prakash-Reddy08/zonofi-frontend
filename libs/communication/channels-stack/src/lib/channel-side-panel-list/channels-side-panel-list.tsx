@@ -950,10 +950,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         overflowY: 'auto',
         borderColor: '#BFC0C2',
         borderStyle: 'solid',
-        borderLeftWidth: 1,
+        borderLeftWidth: 0,
         borderTopWidth: 0,
         // borderTopWidth: 1,
-        borderBottomWidth: 1,
+        borderBottomWidth: 0,
         borderRightWidth: 0,
       }}
     >

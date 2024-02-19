@@ -169,10 +169,11 @@ export const ChannelsListLeftContainer = (
         // borderTopWidth: 1,
         borderBottomWidth: 1,
         borderRightWidth: 0,
+        background: 'white',
       }}
     >
-      <ChannelsSidePanelHeader />
-      {/* <ChannelsSidePanelSearch /> */}
+      {/* <ChannelsSidePanelHeader /> */}
+      <ChannelsSidePanelSearch />
       <ChannelsSidePanelList
         setSelectedFolderIdForCreateChannel={
           setSelectedFolderIdForCreateChannel
