@@ -26,11 +26,6 @@ import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface Props {
-  pageNo: number;
-  pageSize: number;
-  setStartRecord: Dispatch<SetStateAction<number>>;
-  setEndRecord: Dispatch<SetStateAction<number>>;
-  setTotalRecord: Dispatch<SetStateAction<number>>;
 }
 
 const sortProductsData = (
@@ -65,11 +60,6 @@ const sortProductsData = (
 };
 
 export const RecommendedProducts = ({
-  pageNo,
-  pageSize,
-  setStartRecord,
-  setEndRecord,
-  setTotalRecord,
 }: Props) => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
@@ -161,9 +151,6 @@ export const RecommendedProducts = ({
 
   // side- effects
   useEffect(() => {
-    setStartRecord(productsResponse.data?.startRecord ?? 0);
-    setEndRecord(productsResponse.data?.endRecord ?? 0);
-    setTotalRecord(productsResponse.data?.totalRecords ?? 0);
 
     if (productsResponse.isSuccess) {
       setInputData(productsResponse.data?.recommendedProducts);
@@ -213,8 +200,6 @@ export const RecommendedProducts = ({
   return (
     <>
       <OrderGenerationForm
-        pageNo={pageNo}
-        pageSize={pageSize}
         getProducts={getProducts}
         selectedSalesDay={selectedSalesDay}
         qtyMultiplier={qtyMultiplier}
