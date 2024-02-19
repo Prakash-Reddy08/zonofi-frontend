@@ -565,13 +565,13 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {isDownloading && (
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
-              <TouchableOpacity disabled={isDownloading}>
-                <DownloadButton
-                  invoices={invoices}
-                  onSubmit={() => onDownload && onDownload()}
-                  id={0}
-                />
-              </TouchableOpacity>
+            <TouchableOpacity disabled={isDownloading}>
+              <DownloadButton
+                invoices={invoices}
+                onSubmit={() => onDownload && onDownload()}
+                id={0}
+              />
+            </TouchableOpacity>
           </>
         )}
         {isCfaView &&
