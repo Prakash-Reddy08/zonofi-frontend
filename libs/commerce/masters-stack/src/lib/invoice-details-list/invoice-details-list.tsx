@@ -123,6 +123,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         taxAmount: item?.taxApplied ?? '-',
         invoicedAmount: item?.lineTotalWithTax ?? '-',
         orderId: item?.refOrderNumber ?? '-',
+        ptr: item?.InvoicePTR ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
         mrp: item?.InvoiceMRP ?? '-',

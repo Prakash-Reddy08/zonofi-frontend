@@ -358,10 +358,12 @@ export const LedgerScreen: React.FC = () => {
       thisFiscalEnd,
     };
   };
-
   const firstCardConfig = useMemo(() => {
     const heading =
-      ledgerSummaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
+      ledgerSummaryData?.outStandingBalance ||
+      summaryData?.outStandingBalance > 0
+        ? 'To Receive'
+        : 'To Pay';
 
     const color =
       heading === 'To Receive'
@@ -592,6 +594,7 @@ export const LedgerScreen: React.FC = () => {
         debitAmount: customer?.totalDebit,
         closingBalance: customer?.closingBalance,
         creditLimit: customer?.creditLimit,
+        outStandingBalance: customer?.outStandingBalance,
       });
     }
   }, [summaryResponse]);
