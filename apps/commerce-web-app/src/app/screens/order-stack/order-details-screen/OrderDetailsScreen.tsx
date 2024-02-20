@@ -54,6 +54,7 @@ import {
   ConfigModule,
   getWorkspaceId,
   CreateOrderResponse,
+  useGetCustomerDivisionCreditLimitMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -122,6 +123,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [saveChanges, saveChangesResponse] = useUpdateOrderByCfaMutation();
   const loggedInUserType = useGetLoggedInUserType();
+  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
+    useGetCustomerDivisionCreditLimitMutation();
+
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
   const [updatedData, setUpdatedData] = useState<{
@@ -221,6 +225,18 @@ export const OrderDetailsScreen: React.FC = () => {
     if (OrderDetailsSummaryRes?.data && OrderDetailsSummaryRes?.isSuccess)
       setOrderDetailsSummary(OrderDetailsSummaryRes?.data);
   }, [OrderDetailsSummaryRes?.data]);
+
+  useEffect(() => {
+    if (response?.data && response?.isSuccess) {
+      getCustomerDivisionCreditLimit({
+        sellerWorkspaceId: workspaceId,
+        inviteId: response?.data?.customerId,
+        divisionIds: !_.isEmpty(response?.data?.divisions)
+          ? [response?.data?.divisions[0]?.divisionId]
+          : [],
+      });
+    }
+  }, [response]);
 
   const isEditable =
     getStatus(orderDetailsSummary?.status) ===
@@ -634,7 +650,7 @@ export const OrderDetailsScreen: React.FC = () => {
         saveChangesResponse?.data?.order?.lines?.map((x) => x?.sequence) ?? [];
       const isIncludes = filteredData?.some(
         (x) =>
-          ids?.includes(x?.productVariant.id) ||
+          ids?.includes(x?.productVariant?.id) ||
           sequences?.includes(x?.sequence)
       );
       if (
@@ -1021,11 +1037,11 @@ export const OrderDetailsScreen: React.FC = () => {
         setReorderSuccessToast(true);
       }
       if (addToCartAPIResponse?.data?.errors.length !== 0) {
-        let failedProducts = [];
+        const failedProducts = [];
         addToCartAPIResponse?.data?.errors?.forEach((error) => {
-          let errStatus = error.msg;
-          let pvId = error.productVariantId;
-          let product = response?.data?.lines?.find((line) => {
+          const errStatus = error.msg;
+          const pvId = error.productVariantId;
+          const product = response?.data?.lines?.find((line) => {
             return line?.productVariant?.id === Number(pvId);
           });
           failedProducts.push({

@@ -41,12 +41,13 @@ export const ledgerApi = Api.injectEndpoints({
       query(
         CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest
       ) {
-        const { sellerWorkspaceId, ...otherParams } =
+        const { sellerWorkspaceId, inviteId, ...otherParams } =
           CustomerDivisionCreditLimitRequest;
         return {
           url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
-          method: 'GET',
-          params: otherParams,
+          method: 'POST',
+          params: {inviteId},
+          body: otherParams
         };
       },
     }),

@@ -37,7 +37,7 @@ export interface CustomerLedgerRequest {
 export interface CustomerDivisionCreditLimitRequest {
   sellerWorkspaceId: string;
   inviteId: string;
-  divisionId: string;
+  divisionIds: string[];
 }
 
 interface DivisionData {
