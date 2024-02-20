@@ -84,34 +84,38 @@ export const ChatActionProductCard: React.FC<{
       <div
         style={{
           display: 'flex',
+          justifyContent: 'space-between',
         }}
       >
-        {!isEdit &&
-          (isSelected ? (
-            <COMMS_SVGS.CheckboxChecked
-              style={{
-                marginRight: 10,
-                cursor: 'pointer',
-              }}
-              onClick={() => onCheckUnCheck(product)}
-            />
-          ) : (
-            <COMMS_SVGS.CheckboxUnchecked
-              style={{
-                marginRight: 10,
-                cursor: 'pointer',
-              }}
-              onClick={() => onCheckUnCheck(product)}
-            />
-          ))}
-        <span
-          style={{
-            fontSize: 12,
-            ...theme.fontConfig.semiBold,
-          }}
-        >
-          Price: ₹{(product?.productVariants?.[0]?.price / 100).toFixed(2)}
-        </span>
+        <div>
+          {!isEdit &&
+            (isSelected ? (
+              <COMMS_SVGS.CheckboxChecked
+                style={{
+                  marginRight: 10,
+                  cursor: 'pointer',
+                }}
+                onClick={() => onCheckUnCheck(product)}
+              />
+            ) : (
+              <COMMS_SVGS.CheckboxUnchecked
+                style={{
+                  marginRight: 10,
+                  cursor: 'pointer',
+                }}
+                onClick={() => onCheckUnCheck(product)}
+              />
+            ))}
+          <span
+            style={{
+              fontSize: 12,
+              ...theme.fontConfig.semiBold,
+            }}
+          >
+            Price: ₹{(product?.productVariants?.[0]?.price / 100).toFixed(2)}
+          </span>
+        </div>
+        <div></div>
       </div>
     </div>
   );
