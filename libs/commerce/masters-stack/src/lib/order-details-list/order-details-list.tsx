@@ -70,7 +70,7 @@ export interface QuantityInfo {
   orderedQty: number;
   minOrderQty: number;
 }
-interface activeEditLine {
+export interface activeEditLine {
   id: number;
   active: boolean;
 }

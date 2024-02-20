@@ -79,7 +79,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedTab = location.state && location.state.selectedTab;
-  const [isEdit, setIsEdit] = useState(false);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -341,6 +340,28 @@ export const PoOrderDetailsScreen: React.FC = () => {
         btnRightText: 'Done',
         btnRightOnClick: () => setShowWarningModal(false),
       });
+    } else if (activeModalType === 'deleteLine') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to delete this product?',
+        singleBtn: false,
+        btnLeftText: 'Remove',
+        btnLeftOnClick: () => {
+          setEditableData([
+            {
+              ...updatedData.updatedLine,
+              isEdited: true,
+              deleted: true,
+            },
+          ]);
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Cancel',
+        btnRightOnClick: () => {
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
@@ -368,17 +389,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
       updatePOFileResponse?.isSuccess &&
       _.isEmpty(updatePOFileResponse?.data?.errorsResponse?.flat())
     ) {
-      setIsEdit(false);
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      setActiveModalType('saveSuccess');
-      setShowWarningModal(true);
+
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
-      fetch(getPayload());
-      dispatch(updateSearchKey(''));
+      // fetch(getPayload());
+      // dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
-      setIsEdit(false);
     } else if (updatePOFileResponse?.isError) {
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
