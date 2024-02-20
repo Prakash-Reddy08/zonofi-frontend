@@ -403,6 +403,9 @@ const appTheme: AppTheme = {
     selectedTab: {
       color: colors.cyanAzure.color,
     },
+    blurBackground: {
+      color: colors.steelBlue.opacity10,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -857,6 +860,9 @@ const appTheme: AppTheme = {
     selectedTab: {
       color: colors.cyanAzure.color,
     },
+    blurBackground: {
+      color: colors.steelBlue.opacity10,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -1047,8 +1053,8 @@ const appTheme: AppTheme = {
       },
       filterButton: {
         selected: {
-          backgroundColor: colors.azureishWhite.primary,
-          borderColor: colors.cyanAzure.opacity25,
+          backgroundColor: colors.zonoDigitalBlue.opacity10,
+          borderColor: colors.zonoDigitalBlue.color,
         },
         unselected: {
           backgroundColor: 'transparent',
@@ -1314,6 +1320,9 @@ const appTheme: AppTheme = {
       },
       selectedTab: {
         color: colors.zonoDigitalBlue.color,
+      },
+      blurBackground: {
+        color: colors.zonoDigitalBlue.opacity10,
       },
       fontConfig: {
         bold: {
