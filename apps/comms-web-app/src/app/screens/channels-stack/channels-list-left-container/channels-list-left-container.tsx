@@ -27,9 +27,9 @@ export const ChannelsListLeftContainer = (
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
   const [createChannelModalOpen, setCreateChannelModalOpen] =
     React.useState(false);
-    const isUserPermittedToCreateChannel = useGetIsUserPermitted([
-      'channel_write',
-    ]);
+  const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+    'channel_write',
+  ]);
   const [createFolderModalOpen, setCreateFolderModalOpen] =
     React.useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
@@ -40,7 +40,11 @@ export const ChannelsListLeftContainer = (
     setSelectedFolderIdForCreateChannel,
   ] = React.useState('');
 
-  const createPopupItem = (name, icon, onClick) => (
+  const CreatePopupItem: React.FC<{
+    name: string;
+    icon: JSX.Element;
+    onClick: () => void;
+  }> = ({ name, icon, onClick }) => (
     <div
       style={{
         display: 'flex',
@@ -145,9 +149,14 @@ export const ChannelsListLeftContainer = (
               width: 180,
             }}
           >
-            {popupItemContent.map((item) =>
-              createPopupItem(item.name, item.icon, item.onClick)
-            )}
+            {popupItemContent.map(({ name, icon, onClick }, index) => (
+              <CreatePopupItem
+                key={index}
+                name={name}
+                icon={icon}
+                onClick={onClick}
+              />
+            ))}
           </div>
         </Popup>
       </div>
