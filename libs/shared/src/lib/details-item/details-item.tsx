@@ -11,7 +11,7 @@ import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
-  heading: string;
+  heading?: string;
   value?: string | number | JSX.Element;
   list?: JSX.Element;
   headingFont?: Font;
@@ -25,6 +25,7 @@ export interface DetailsItemProps {
   horizontalLine?: boolean;
   valueTextId?: string;
   fullAmount?: string;
+  marginVertical?: number;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -40,6 +41,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   headingColor,
   underline = false,
   horizontalLine = false,
+  marginVertical,
   valueTextId,
   fullAmount,
 }) => {
@@ -53,24 +55,26 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         style={[
           styles.container,
           {
-            marginVertical: padding ? 8 : 16,
+            marginVertical: marginVertical ?? (padding ? 8 : 16),
             flex: 1,
           },
         ]}
       >
-        <Text
-          style={[
-            headingFont ?? theme.fontConfig.bold,
-            {
-              color: headingColor ?? theme.text.primary,
-              paddingBottom: padding ? 0 : 4,
-              fontSize: headingFontSize ?? 12,
-            },
-            _.isUndefined(headingColor) && { opacity: 0.4 },
-          ]}
-        >
-          {heading}
-        </Text>
+        {heading && (
+          <Text
+            style={[
+              headingFont ?? theme.fontConfig.bold,
+              {
+                color: headingColor ?? theme.text.primary,
+                paddingBottom: padding ? 0 : 4,
+                fontSize: headingFontSize ?? 12,
+              },
+              _.isUndefined(headingColor) && { opacity: 0.4 },
+            ]}
+          >
+            {heading}
+          </Text>
+        )}
         {!_.isNull(value) || !_.isUndefined(value) ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text

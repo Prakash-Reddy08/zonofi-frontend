@@ -1,6 +1,6 @@
 import { Api } from '../api/root-api';
 import {
-  Thread,
+  ThreadOld,
   SearchedThreadResponse,
   Member2,
   CreateThreadResponse,
@@ -8,7 +8,7 @@ import {
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getThreads: builder.query<Thread[], number | void>({
+    getThreads: builder.query<ThreadOld[], number | void>({
       query(pageNumber) {
         return {
           url: `channels/threads?pageNo=${pageNumber}&pageSize=11`,

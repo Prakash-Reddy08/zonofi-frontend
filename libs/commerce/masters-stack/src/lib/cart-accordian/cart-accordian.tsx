@@ -3,8 +3,10 @@ import {
   ColumnConfig,
   ColumnKey,
   CustomAccordianList,
+  Environment,
   OrderImportSourceEnum,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
@@ -54,7 +56,10 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   getGroupedLineData,
   isDetailsLoading,
 }) => {
-  const columnConfig = useAppSelector(getConfigByTableKey('cart'));
+  
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('cart')
+  );
   const selectedTab = useAppSelector(getSelectedCartTab);
 
   const manaulOrderLines = useMemo(
@@ -72,9 +77,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   const displayData: AccordionItem[] = useMemo(() => {
     return orderData.map((item, index) => {
       return {
-        disabled: item.skuCount === 0 || ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-          item.status
-        ),
+        disabled:
+          item.skuCount === 0 ||
+          ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
         title: (
           <CartOrderTitle
             key={item?.id}

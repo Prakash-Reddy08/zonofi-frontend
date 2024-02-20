@@ -436,6 +436,7 @@ export interface CustomerRecordsEntity {
   physicalAddress?: string | null;
   companyName: string;
   stateId?: string | null;
+  stateName?: string | null;
   countryId?: string | null;
   mobile?: string | null;
   cityName?: string | null;

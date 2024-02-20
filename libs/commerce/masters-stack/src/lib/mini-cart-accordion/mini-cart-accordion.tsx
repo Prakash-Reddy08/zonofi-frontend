@@ -49,9 +49,9 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   const selectedTab = useAppSelector(getSelectedCartTab);
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: item.skuCount === 0 || ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-        item.status
-      ),
+      disabled:
+        item.skuCount === 0 ||
+        ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -141,6 +141,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   ) : selectedTab === OrderImportSourceEnum.MANUAL ? (
     <EmptyView
       image={SVGS.EmptyCart}
+      minHeight="20vh"
       header="Your cart is empty"
       subHeader="Search products from the above search bar and add items to the cart"
       action={{

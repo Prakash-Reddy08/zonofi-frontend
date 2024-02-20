@@ -12,7 +12,7 @@ export interface DetailsSummaryWrapperProps {
     level2: boolean;
   };
   displayItem: (item: SummaryItem) => JSX.Element;
-  containerWidth?: number
+  containerWidth?: number;
 }
 
 interface SummaryItem {
@@ -29,7 +29,6 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   divider,
   displayItem,
   containerWidth = 200,
-
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -80,10 +79,11 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
         paddingVertical: 10,
         paddingHorizontal: 8,
         flexDirection: 'row',
+        maxWidth: '110vw',
       }}
     >
       <View
-        style={{ flex: 1 }}
+        style={{ flex: 1,  overflow: 'scroll' }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
         {displayRow(data.upper)}
@@ -99,7 +99,13 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
 
       <TouchableOpacity
         onPress={() => setShowMore(!showMore)}
-        style={{ minWidth: 50, alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          minWidth: 30,
+          maxWidth: 30,
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          marginLeft: 10,
+        }}
       >
         <Icon
           type={'entypo'}

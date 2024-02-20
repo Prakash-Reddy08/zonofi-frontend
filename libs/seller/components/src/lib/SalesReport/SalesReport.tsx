@@ -75,13 +75,14 @@ const SalesReport = () => {
     if (loggedInUserType !== 'distributor') {
       fetchCfas({
         workspaceId: workspaceId,
+        eitherOr: false,
       });
       fetchDivisions({
         workspaceId: workspaceId,
         dispatchFilter: true,
-        eitherOr: true,
+        eitherOr: false,
       });
-      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
+      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: false });
     }
   }, []);
 
@@ -169,10 +170,12 @@ const SalesReport = () => {
               maxWidth: '100vw',
               justifyContent: 'flex-start',
               flexWrap: 'wrap',
+              maxHeight: '85vh'
             }}
           >
             <OTIFChart
               companyName={companyName}
+              minWidth={500}
             />
             <GaugeChart
               companyName={companyName}

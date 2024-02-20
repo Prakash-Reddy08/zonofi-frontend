@@ -48,6 +48,9 @@ export interface SelectDropDownProps {
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   width?: string | number;
+  crossColor?: string;
+  styledArrow?: boolean;
+  populateSelected?: any[];
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -70,11 +73,16 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   arrowSize,
   containerStyle,
   textStyle,
+  crossColor,
   width = '100%',
+  styledArrow = false,
+  populateSelected = [],
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<DropDownOptions[]>([]);
+  const [selectedItems, setSelectedItems] = useState<DropDownOptions[]>(
+    populateSelected ? populateSelected : []
+  );
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -315,18 +323,45 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                     />
                   )}
                 </View>
-                {!disabled && (
+                {!disabled && styledArrow ? (
+                  <View
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <View>
+                      <Icon
+                        type="entypo"
+                        name="cross"
+                        size={15}
+                        color={crossColor ? crossColor : colors.white.color}
+                        onPress={() => setSelectedItems([])}
+                      />
+                    </View>
+                    <View
+                      style={{
+                        position: 'relative',
+                        bottom: 3,
+                        paddingRight: 10,
+                      }}
+                    >
+                      {dropdownArrow()}
+                    </View>
+                  </View>
+                ) : !disabled ? (
                   <Icon
                     type="entypo"
                     name="cross"
                     size={15}
-                    color={colors.white.color}
+                    color={crossColor ? crossColor : colors.white.color}
                     onPress={() => setSelectedItems([])}
                   />
-                )}
+                ) : null}
               </View>
             </View>
-            {dropdownArrow()}
+            {!styledArrow ? dropdownArrow() : null}
           </View>
         ) : !inlineView ? (
           <View

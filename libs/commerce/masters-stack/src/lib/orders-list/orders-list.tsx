@@ -8,13 +8,13 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  OrderStatusTags,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
 import _ from 'lodash';
 import DownloadButton from '../download-button/download-button';
@@ -28,7 +28,11 @@ export interface OrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number, customerId?: string, importSource?: string) => void;
+  handleNavigate: (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => void;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -83,7 +87,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
-          navigate: () => handleNavigate(item.id, item?.customerId, item?.poFile?.importSource),
+          navigate: () =>
+            handleNavigate(
+              item.id,
+              item?.customerId,
+              item?.poFile?.importSource
+            ),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
@@ -121,9 +130,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         orderValue: getFormattedAmount(
-
           Number(item?.subTotal) + Number(item?.discount)
-
         ),
         divisions: item?.orderMetaData?.divisionName || '-',
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
@@ -169,6 +176,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
     />
   );
 };

@@ -13,7 +13,14 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
+import {
+  Environment,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  getConfigValue,
+  textInputValidate,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
 
@@ -25,6 +32,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const workspace = useAppSelector(getWorkspace);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [filteredAccessList, setFilteredAccessList] = useState<Permission[]>(
     []
   );
@@ -113,7 +121,11 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
           <View style={[styles.flexRow, { width: 60 }]}>
             <Image
               source={{
-                uri: readAccess ? SVGS.CheckBoxBlueSVG : SVGS.ChechBoxGreySVG,
+                uri: readAccess
+                  ? isPharmConnect
+                    ? SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxZonoBlue
+                  : SVGS.ChechBoxGreySVG,
               }}
               style={styles.checkBox}
             />
@@ -130,7 +142,11 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
           <View style={[styles.flexRow, { width: 60 }]}>
             <Image
               source={{
-                uri: writeAccess ? SVGS.CheckBoxBlueSVG : SVGS.ChechBoxGreySVG,
+                uri: writeAccess
+                  ? isPharmConnect
+                    ? SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxZonoBlue
+                  : SVGS.ChechBoxGreySVG,
               }}
               style={styles.checkBox}
             />
@@ -258,7 +274,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    minWidth: 430,
     width: '100%',
     height: 42,
     marginTop: 6,

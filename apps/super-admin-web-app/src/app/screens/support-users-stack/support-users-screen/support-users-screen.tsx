@@ -1,22 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import {
-  LinearGradientCard,
-  ListingPageBaseLayout,
-  ListingPageBodyBaseLayout,
-  TableSkeleton,
-  ThemeContext,
-} from '@zonofi/shared';
-import { useContext } from 'react';
-import { Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import {
-  RolesLeftContent,
-  RolesRightContent,
-} from '@zonofi/super-admin-components';
-import { TeamInvitesList } from 'libs/seller/components/src/lib/TeamInvites/TeamInviteList';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { SupportUserList } from './supportUsersList';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   getConfigByTableKey,
   getUserData,
@@ -26,8 +8,16 @@ import {
   useLazyGetUserSupportListQuery,
   useLazyGetWorkspaceRolesListQuery,
 } from '@zonofi/seller-rtk-store';
-import { xml } from 'd3';
+import {
+  LinearGradientCard,
+  TableSkeleton,
+  ThemeContext
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { SupportUserHeader } from './support-user-header';
+import { SupportUserList } from './supportUsersList';
 
 export const SupportUserScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

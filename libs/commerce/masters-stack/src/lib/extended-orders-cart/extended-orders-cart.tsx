@@ -24,8 +24,15 @@ import React, {
   useRef,
   useCallback,
   useMemo,
+  useEffect,
 } from 'react';
-import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
+import {
+  Environment,
+  OrderImportSourceEnum,
+  ThemeContext,
+  getConfigValue,
+  highlight,
+} from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -48,15 +55,20 @@ export interface ExtendedOrdersCartProps {
     poFileId: string,
     poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  cfaUpdatedPoFileId: string;
+  setCfaUpdatedPoFileId: (val: string) => any;
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  cfaUpdatedPoFileId,
+  setCfaUpdatedPoFileId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getExtendedCartState);
   const closeCart = () => {
@@ -107,7 +119,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.DTERP
+      (x) => x.importSource === OrderImportSourceEnum.DTERP || x.importSource === OrderImportSourceEnum.WHATSAPP
     );
     return dterpData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);
@@ -187,8 +199,18 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
-  const expandItem = (values: number[]) => {
-    if (
+  const expandItem = (values: number[], poFileId?: string) => {
+    if (poFileId) {
+      fetchPOFileDetails({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          pofileId: poFileId,
+          includeInCartItemsOnly: true,
+          includePromotion: true,
+        },
+      });
+      setCfaUpdatedPoFileId('');
+    } else if (
       selectedTab !== OrderImportSourceEnum.MANUAL &&
       values?.length &&
       cartData?.length
@@ -200,10 +222,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ? emailOrders
           : dterpOrders;
 
-      if (
-        selectedTabCartData[values[0]] &&
-        !selectedTabCartData[values[0]]?.lines
-      ) {
+      if (selectedTabCartData[values[0]]) {
         fetchPOFileDetails({
           workspaceId: selectedPrincipal.sellerId,
           body: {
@@ -213,8 +232,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           },
         });
       }
+      setExpandedId(values);
+    } else {
+      setExpandedId(values);
     }
-    setExpandedId(values);
   };
 
   React.useEffect(() => {
@@ -226,11 +247,18 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     }
   }, [responsePOFileDetails]);
 
+  useEffect(() => {
+    if (cfaUpdatedPoFileId?.length) {
+      expandItem([], cfaUpdatedPoFileId);
+    }
+  }, [cfaUpdatedPoFileId]);
+
   const onChangeTab = (tab: OrderImportSourceEnum) => {
     dispatch(updateCartTab(tab));
     setSelectedIds([]);
     setExpandedId([]);
   };
+
   return (
     <Modal
       show={showModal}
@@ -275,6 +303,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />
+        {/* {isPharmConnect && ( */}
         <View style={styles.zIndexNeg}>
           <CartTabs
             variant="separated"
@@ -284,6 +313,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             onChangeTab={onChangeTab}
           />
         </View>
+        {/* )} */}
         <View
           style={[
             { backgroundColor: theme.primary },

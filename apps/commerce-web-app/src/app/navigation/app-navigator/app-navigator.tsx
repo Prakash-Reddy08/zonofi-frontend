@@ -31,6 +31,7 @@ import {
   CustomersGroupsScreen,
   DivisionScreen,
   PaymentDetailsScreen,
+  BulkUploadScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -48,7 +49,6 @@ export const AppNavigator = () => {
   const navigate = useNavigate();
 
   const userPermissions = useAppSelector(getUserPermissions);
-
   const permissionWrapper = (
     permissions: Array<string>,
     Children: React.FC
@@ -76,13 +76,6 @@ export const AppNavigator = () => {
     <>
       <Routes>
         <Route
-          path={CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path}
-          element={permissionWrapper(
-            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
-            PoOrderDetailsScreen
-          )}
-        />
-        <Route
           path={CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path}
           element={permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
@@ -90,13 +83,25 @@ export const AppNavigator = () => {
           )}
         />
       </Routes>
+
+      {useRoutes(
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path,
+          CFA_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
+            PoOrderDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
-          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
@@ -114,7 +119,7 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: permissionWrapper(
-            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.permissions,
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
             PaymentDetailsScreen
           ),
         }))
@@ -167,8 +172,8 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
-          // CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          // PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
@@ -369,6 +374,44 @@ export const AppNavigator = () => {
             ),
           })
         )
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.HEAD_DIVISIONS_BULK_FILE_UPLOAD].map(
+          (path) => ({
+            path,
+            element: permissionWrapper([], BulkUploadScreen),
+          })
+        )
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.SCHEMES_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], BulkUploadScreen),
+        }))
       )}
     </>
   );

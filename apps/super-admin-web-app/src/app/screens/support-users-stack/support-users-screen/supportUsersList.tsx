@@ -11,27 +11,21 @@ import {
   hash,
   fontConfig,
   CustomPopUp,
-  Button,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   TeamMember,
-  getWorkspaceId,
   useAppSelector,
-  useUpdateTeamMemberInviteMutation,
-  UserType,
   getUserData,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
+import './style.css';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -172,7 +166,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  console.log('support user lists => ', teamInvitesList);
   const [selectedTab, setSelectedTab] = useState(0);
   const userType = useGetLoggedInUserType();
   const [modal, setModal] = useState(false);
@@ -477,8 +471,39 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
     />
   );
 
+  const supportListStyle: Record<string, React.CSSProperties> = {
+    actionMenu: {
+      backgroundColor: '#FFFFFF',
+      boxShadow: '0px 0px 20px #0000001F',
+      border: '1px solid #C9CCD680',
+      borderRadius: '4px',
+      paddingBlock: '4px',
+    },
+    actionMenuText: {
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      fontSize: 14,
+      color: '#1D1D22',
+    },
+  };
+
+  const actionMenuList = [
+    {
+      text: 'Edit User',
+      onClick: () => {},
+    },
+    {
+      text: 'Suspend User',
+      onClick: () => {},
+    },
+    {
+      text: 'Remove User',
+      onClick: () => {},
+    },
+  ];
+
   const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
-    return teamInvitesList.map((item: TeamMember) => {
+    console.log('teamInvitesList => ', teamInvitesList);
+    return teamInvitesList?.map((item: TeamMember) => {
       return {
         user: (
           <View style={styles.profileContainer}>
@@ -570,6 +595,42 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
         //       renderCustomPopup(item, item?.userType === 'CFA')}
         //   </View>
         // ),
+        manage: {
+          title: 'Manage',
+          isHyperLink: true,
+          navigate: () => {},
+        },
+        actions: (
+          <Popup
+            trigger={
+              <span
+                style={{
+                  color: '#9295a5',
+                  fontSize: 24,
+                  cursor: 'pointer',
+                }}
+              >
+                &#8942;
+              </span>
+            }
+            position={['left top']}
+            on={['hover']}
+            closeOnDocumentClick
+            nested
+          >
+            <div style={supportListStyle.actionMenu}>
+              {actionMenuList.map((menuItem) => (
+                <div
+                  className="tooltip-row"
+                  style={supportListStyle.actionMenuText}
+                  onClick={menuItem.onClick}
+                >
+                  {menuItem.text}
+                </div>
+              ))}
+            </div>
+          </Popup>
+        ),
       };
     });
   };
@@ -749,5 +810,19 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     marginLeft: 30,
+  },
+  paddingRow: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
   },
 });

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { Children, Ref, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -6,6 +6,13 @@ import {
   OrderStatusEnum,
   ThemeContext,
   CustomPopUp,
+  LoadingSpinner,
+  Modal,
+  Button,
+  OrderStatusTags,
+  SHARED_SVGS,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   View,
@@ -13,14 +20,28 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
+import { Hoverable } from 'react-native-web-hover';
+import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
+import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
+
+interface poFileDetails {
+  importSource: string;
+  documentDate: string;
+}
 export interface OrderDetailsHeaderProps {
   value?: string;
   tagRequired?: boolean;
@@ -29,12 +50,35 @@ export interface OrderDetailsHeaderProps {
   isCfaView: boolean;
   onSubmit?: () => void;
   onDownload?: () => void;
+  onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
   selectedIds?: number[];
   onReorder?: () => void;
   isReordering?: boolean;
   showReOrderIcon?: boolean;
+  isEdit?: boolean;
+  setIsEdit?: (value: boolean) => void;
+  isDataEmpty?: boolean;
+  onSaveChanges?: () => void;
+  savingChanges?: boolean;
+  openAuditLogs?: (value: boolean) => void;
+  disableSaveChanges?: boolean;
+  multiMappingAvailable?: boolean;
+  showOrderLogs?: boolean;
+  fromPoDetails?: boolean;
+  onConfirmOrder?: (coNo: string) => any;
+  unconfirmedLines?: boolean;
+  isConfirming?: boolean;
+  coPopUpRef: Ref<any>;
+  poFileDetails?: poFileDetails;
+}
+
+interface HoverableButtonProps {
+  child: any;
+  id: number;
+  disabled: boolean;
+  onClick: any;
 }
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
@@ -46,19 +90,38 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onSubmit,
   isDownloading = false,
   onDownload,
+  onPoFileDownload,
   invoices,
   selectedIds,
   onReorder,
   isReordering,
   showReOrderIcon = true,
+  isEdit,
+  setIsEdit,
+  isDataEmpty = true,
+  onSaveChanges,
+  savingChanges,
+  openAuditLogs,
+  disableSaveChanges,
+  multiMappingAvailable,
+  showOrderLogs = true,
+  fromPoDetails = false,
+  onConfirmOrder = () => {},
+  unconfirmedLines,
+  isConfirming,
+  coPopUpRef,
+  poFileDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [highlight, setHighlight] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [activeModalType, setActiveModalType] = useState('');
+
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
-    console.log('hui', selectedIds);
     if (selectedIds && selectedIds.length > 0) {
       return isReordering ? (
         <View style={styles.reorderButton}>
@@ -83,7 +146,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         </TouchableOpacity>
       );
     }
-    console.log(selectedIds, 'selectedIds', selectedIds);
+
     return (
       <CustomPopUp
         icon={
@@ -129,6 +192,222 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     );
   };
 
+  const HoverableButton = ({
+    child,
+    id,
+    disabled,
+    onClick,
+  }: HoverableButtonProps) => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 4,
+              borderWidth: 1,
+              paddingTop: 8,
+              paddingBottom: 8,
+              paddingRight: 12,
+              paddingLeft: 12,
+              marginRight: 10,
+              backgroundColor: hovered
+                ? colors.steelBlue.opacity10
+                : 'transparent',
+              borderColor: hovered ? colors.steelBlue.opacity50 : 'transparent',
+              cursor: 'pointer',
+            }}
+            onClick={onClick}
+            aria-disabled={disabled}
+          >
+            {child}
+          </div>
+        )}
+      </Hoverable>
+    );
+  };
+
+  const renderWarningModal = (content: {
+    type: 'warning' | 'success';
+    title: string;
+    description: string;
+    singleBtn: boolean;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            {content.type === 'warning' ? (
+              <Image
+                source={{ uri: SHARED_SVGS.WarningIcon }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.title}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.description}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          {content.singleBtn ? (
+            <Button
+              variant={'gradient'}
+              text={content.btnRightText}
+              onPress={content.btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyle}
+            />
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
+              >
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
+                >
+                  {content.btnLeftText}
+                </Text>
+              </TouchableOpacity>
+              <Button
+                variant={'gradient'}
+                text={content.btnRightText}
+                onPress={content.btnRightOnClick}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={styles.warningModalButtonOuterStyle}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  const onGoBack = () => {
+    if (isEdit && !disableSaveChanges) {
+      setShowModal(true);
+      setActiveModalType('cancel');
+    } else {
+      goBack();
+    }
+  };
+
+  const performActions = () => {
+    setIsEdit && setIsEdit(false);
+    setShowModal(false);
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
+    dispatch(clearAppliedFilter());
+  };
+
+  const getActiveModal = () => {
+    if (activeModalType === 'saveChanges') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description:
+          'You have made few changes in the order, which might effect in the total order value. Are you sure you want to save them?',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Save',
+        btnRightOnClick: () => {
+          onSaveChanges && onSaveChanges();
+          setShowModal(false);
+          dispatch(updateSearchActive(false));
+          dispatch(updateSearchKey(''));
+          dispatch(clearAppliedFilter());
+        },
+      });
+    } else if (activeModalType === 'acknowledge') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Multi Mapping Available',
+        description:
+          'One or more products contain multiple mapping. Are you sure you want to proceed to acknowledge the order?',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Proceed',
+        btnRightOnClick: onSubmit,
+      });
+    } else if (activeModalType === 'cancel') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description:
+          'You have made few changes in the order, Your changes will not be saved.',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Proceed',
+        btnRightOnClick: () => {
+          performActions();
+        },
+      });
+    }
+    return <></>;
+  };
+
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -136,7 +415,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           type={'entypo'}
           name={'chevron-thin-left'}
           style={{ marginRight: 6 }}
-          onPress={goBack}
+          onPress={onGoBack}
           size={16}
         />
         <Text
@@ -145,12 +424,22 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             fontSize: 16,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
-          onPress={goBack}
+          onPress={onGoBack}
         >
           {value}
         </Text>
+        <View style={{ marginLeft: 6 }}>
+          <OrderTypeTag
+            type={poFileDetails ? poFileDetails?.importSource : ''}
+            category="Order"
+            fileDateTime={poFileDetails && poFileDetails?.documentDate}
+            downloadFile={onPoFileDownload}
+            showInfo={poFileDetails?.importSource === 'upload'}
+          />
+        </View>
+
         {tagRequired && status && (
-          <View style={{ marginLeft: 20 }}>
+          <View style={{ marginLeft: 6 }}>
             <OrderStatusTags orderStatus={status} inList={false} />
           </View>
         )}
@@ -197,9 +486,36 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </TouchableOpacity>
         ) : (
           <>
+            {showOrderLogs && (
+              <HoverableButton
+                child={
+                  <>
+                    <CustomSvg
+                      svg={SVGS.TimeLine}
+                      colors={{ fill: theme.filter.highlight }}
+                    />
+                    <Text
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: theme.filter.highlight,
+                        lineHeight: 21,
+                        marginLeft: 8,
+                      }}
+                    >
+                      Order Log
+                    </Text>
+                  </>
+                }
+                id={8}
+                disabled={false}
+                onClick={() => openAuditLogs && openAuditLogs(true)}
+              />
+            )}
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+              !fromPoDetails && (
                 <TouchableOpacity
                   style={{
                     flexDirection: 'row',
@@ -209,7 +525,15 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                     paddingVertical: 8,
                     paddingHorizontal: 12,
                   }}
-                  onPress={onSubmit}
+                  onPress={() => {
+                    if (multiMappingAvailable) {
+                      setShowModal(true);
+                      setActiveModalType('acknowledge');
+                    } else {
+                      onSubmit && onSubmit();
+                    }
+                  }}
+                  disabled={isDataEmpty}
                 >
                   <Text
                     style={{
@@ -231,6 +555,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               )}
 
             {showReOrderIcon &&
+              !isEdit &&
               renderReorderButton(
                 SVGS.ReOrder,
                 0,
@@ -249,7 +574,32 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             </TouchableOpacity>
           </>
         )}
+        {isCfaView &&
+        isZonoDigital &&
+        (status === OrderStatusEnum.APPROVED_BY_CFA ||
+          status === OrderStatusEnum.APPROVED ||
+          (status === OrderStatusEnum.CONFIRMED && unconfirmedLines)) ? (
+          <ConfirmOrderButton
+            selectedIds={selectedIds || []}
+            onConfirmOrder={onConfirmOrder}
+            isConfirming={isConfirming}
+            coPopUpRef={coPopUpRef}
+          />
+        ) : null}
       </View>
+      <Modal
+        open={showModal}
+        onClickClose={() => setShowModal(false)}
+        modalContent={getActiveModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </LinearGradientCard>
   );
 };
@@ -266,11 +616,12 @@ const styles = EStyleSheet.create({
     paddingLeft: 16,
     paddingRight: 12,
     flexDirection: 'row',
+    maxWidth: '110vw',
     justifyContent: 'space-between',
   },
   left: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',
@@ -290,6 +641,58 @@ const styles = EStyleSheet.create({
     paddingHorizontal: 15,
     marginVertical: 10,
     marginHorizontal: 7,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    minWidth: 160,
+    justifyContent: 'center',
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
   },
 });
 export default OrderDetailsHeader;

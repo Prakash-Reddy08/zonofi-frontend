@@ -36,6 +36,7 @@ export const initialWorkspaceState: workspaceState = {
     role: '',
     isBuyer: false,
     isSeller: true,
+    code: '',
   },
   workspaces: [],
   selectedPrincipal: {
@@ -144,4 +145,9 @@ export const getWorkspaces = createSelector(
 export const getBrowseProductsStatus = createSelector(
   getWorkspaceState,
   (state) => state.browseProducts
+);
+
+export const getWorkspaceTimezone = createSelector(
+  getWorkspaceState,
+  (state) => state.workspace?.timeZone
 );

@@ -59,6 +59,18 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
     icon: SVGS.LedgerTabIcon,
   },
+  {
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    displayText: 'Channels',
+    permissions: [],
+    icon: SHARED_SVGS.channelsSideBarIcon,
+  },
+  {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    displayText: 'Threads',
+    permissions: [],
+    icon: SHARED_SVGS.threadsSideBarIcon,
+  },
 ];
 
 export const sidebarRightCustomerMap: SidebarRightMap = {

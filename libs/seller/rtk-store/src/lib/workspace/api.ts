@@ -10,6 +10,7 @@ import { updateChannels } from '../channels';
 import _ from 'lodash';
 import { addWorkspace } from './slice';
 import { updateLinkedWorkspaces } from '../linked-workspaces';
+import { updateUserProfile } from '../auth/slice';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -76,6 +77,7 @@ export const workspaceApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['workspace'],
     }),
     uploadWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
@@ -108,6 +110,15 @@ export const workspaceApi = Api.injectEndpoints({
           method: 'GET',
           params: params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(updateUserProfile(''));
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
   }),

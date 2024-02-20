@@ -69,7 +69,9 @@
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["apps/super-admin-web-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": [
+          "apps/super-admin-web-app/**/*.{ts,tsx,js,jsx}"
+        ]
       }
     },
     "test": {
@@ -93,6 +95,12 @@
         "production": {
           "buildTarget": "super-admin-web-app:build:production"
         }
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js super-admin && node scripts/rename-build-files.js super-admin"
       }
     }
   },

@@ -36,9 +36,20 @@ import {
   cartSummary,
   OrderSchemeSummaryRepsonse,
   OrderSchemeSummaryRequest,
+  UpdateOrderRequest,
+  UpdateOrderResponse,
+  SuggestedProducts,
+  OrderLogsRequest,
+  OrderLogsResponse,
+  OrderLogsTypes,
+  UpdatePoFileRequest,
+  UpdatePoFileResponse,
+  Audit,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
+import { updatePOFile, updatePOFileLine } from './slice';
+import moment from 'moment';
+import _ from 'lodash';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -139,6 +150,11 @@ export const ordersApi = Api.injectEndpoints({
                     return 'Acknowledged by CFA';
                   case 'WaitingForCNF':
                     return 'Waiting For CNF';
+                  case 'AddingItems':
+                    return 'In-Cart';
+                  case 'Mapped':
+                  case 'Mapping':
+                    return 'Draft';
                   default:
                     return status;
                 }
@@ -275,6 +291,54 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
+    updatePoFile: builder.mutation<
+      UpdatePoFileResponse,
+      {
+        inviteId: string;
+        body: UpdatePoFileRequest;
+        fetchPoDetails: boolean;
+      }
+    >({
+      query: (args) => {
+        return {
+          url: `commerce-v2/poFile/${args.inviteId}`,
+          method: 'PUT',
+          body: args.body,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request?.fetchPoDetails) {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.body.workpsaceId ?? '',
+                  body: {
+                    pofileId: request.body.poFileId ?? '',
+                    includeInCartItemsOnly: true,
+                    includePromotion: true,
+                  },
+                })
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(updatePOFile({ response }));
+                  }
+                });
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.body.workpsaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
+    }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
       query: (args) => {
         const { workspaceId, poFileImportSource, ...otherParams } = args;
@@ -297,30 +361,32 @@ export const ordersApi = Api.injectEndpoints({
                 },
                 workspaceId: request?.workspaceId,
               })
-            ).unwrap().then(() => {
-              //  for orders other than manual
-              if (
-                request?.poFileImportSource &&
-                request.poFileImportSource !== 'manual'
-              ) {
-                dispatch(
-                  ordersApi.endpoints.getTrackPODetails.initiate({
-                    workspaceId: request.workspaceId ?? '',
-                    body: {
-                      pofileId: request.poFileId ?? '',
-                      includeInCartItemsOnly: true,
-                      includePromotion: true
-                    },
-                  })
-                )
-                  .unwrap()
-                  .then((response) => {
-                    if (response) {
-                      dispatch(updatePOFile({ response }));
-                    }
-                  });
-              }
-            });
+            )
+              .unwrap()
+              .then(() => {
+                //  for orders other than manual
+                if (
+                  request?.poFileImportSource &&
+                  request.poFileImportSource !== 'manual'
+                ) {
+                  dispatch(
+                    ordersApi.endpoints.getTrackPODetails.initiate({
+                      workspaceId: request.workspaceId ?? '',
+                      body: {
+                        pofileId: request.poFileId ?? '',
+                        includeInCartItemsOnly: true,
+                        includePromotion: true,
+                      },
+                    })
+                  )
+                    .unwrap()
+                    .then((response) => {
+                      if (response) {
+                        dispatch(updatePOFile({ response }));
+                      }
+                    });
+                }
+              });
             //dispatch(closeCartModal());
           })
           .catch((x) => {
@@ -365,7 +431,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.body.poFileId ?? '',
                     includeInCartItemsOnly: true,
-                    includePromotion: true
+                    includePromotion: true,
                   },
                 })
               )
@@ -437,7 +503,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.poFileId ?? '',
                     includeInCartItemsOnly: true,
-                    includePromotion: true
+                    includePromotion: true,
                   },
                 })
               )
@@ -633,6 +699,30 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.orderStatus,
                 })
               );
+              const inputItems = response?.data?.lines
+                ?.filter((x) => x?.refOrderNumberL)
+                ?.map((y) => y?.refOrderNumberL)
+                ?.filter((item, index, array) => array.indexOf(item) === index);
+
+              const orderNumberInputItems = inputItems?.map((value) => ({
+                id: value,
+                value,
+              }));
+              if (!_.isEmpty(inputItems)) {
+                dispatch(
+                  addListInputItems({
+                    inputItems: orderNumberInputItems,
+                    key: ListInputItemOptions.orderNumber,
+                  })
+                );
+              } else {
+                dispatch(
+                  addListInputItems({
+                    inputItems: [],
+                    key: ListInputItemOptions.orderNumber,
+                  })
+                );
+              }
             }
           })
           .catch((error) => console.log(error));
@@ -721,6 +811,102 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+
+    updateOrderByCfa: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>(
+      {
+        query: (args) => ({
+          url: `commerce-v2/orders/updatedByCfa/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        }),
+      }
+    ),
+
+    suggestedMappingProducts: builder.mutation<
+      SuggestedProducts[],
+      {
+        workspaceId: string;
+        poFileLineId: string;
+        customerId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}`,
+        method: 'GET',
+      }),
+    }),
+
+    getOrdersLogs: builder.mutation<
+      { [key: string]: Audit[] },
+      OrderLogsRequest
+    >({
+      query: (args) => ({
+        url: `commerce-v2/order-logs`,
+        method: 'POST',
+        body: args,
+      }),
+      transformResponse: (res: OrderLogsResponse[]) => {
+        const formatTime = (inputDateString: string) => {
+          const inputDate = new Date(inputDateString);
+          const formattedTime = inputDate.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          });
+          return formattedTime;
+        };
+
+        const audits = res
+          ?.map((obj) => {
+            const data = obj.data?.map((x) => {
+              if (x?.action === OrderLogsTypes.REMAPPED) {
+                return {
+                  ...x,
+                  sequence: obj.sequence,
+                  productName: x.updatedFields?.productDetails?.name,
+                  sku: x.updatedFields?.productDetails?.sku,
+                  oldProductName: x.updatedFields?.oldProductDetails?.name,
+                  oldSku: x.updatedFields?.oldProductDetails?.sku,
+                };
+              } else {
+                return {
+                  ...x,
+                  sequence: obj.sequence,
+                  productName:
+                    obj.productDetails?.name ?? obj?.productDetails ?? '-',
+                  sku: obj?.productDetails?.sku ?? '-',
+                };
+              }
+            });
+            return { ...obj, data: data };
+          })
+          ?.map((data) => data?.data)
+          ?.flat()
+          ?.sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime() ||
+              parseInt(b.timestamp.slice(-3)) - parseInt(a.timestamp.slice(-3))
+          )
+          .map((c) => ({
+            ...c,
+            date: moment(new Date(c?.timestamp))
+              .format('Do MMM, YYYY')
+              ?.toUpperCase(),
+            time: formatTime(c?.timestamp),
+          }));
+        const groupedAudits = audits.reduce((acc: any, current) => {
+          const date = current.date;
+          if (!acc[date]) {
+            acc[date] = [];
+          }
+          acc[date].push(current);
+          return acc;
+        }, {});
+
+        return groupedAudits;
+      },
+    }),
   }),
 });
 
@@ -756,4 +942,8 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
+  useUpdateOrderByCfaMutation,
+  useSuggestedMappingProductsMutation,
+  useGetOrdersLogsMutation,
+  useUpdatePoFileMutation,
 } = ordersApi;

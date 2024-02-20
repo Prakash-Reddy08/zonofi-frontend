@@ -1,1 +1,1 @@
-export * from './MyAccount'
+export * from './Settings';

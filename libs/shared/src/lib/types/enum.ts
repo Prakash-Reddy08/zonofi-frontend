@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageType {
+export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -313,10 +313,11 @@ export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
   PHARM_CONNECT = 'PHARM_CONNECT',
+  ZONO_DIGITAL = 'zono-digital',
 }
 
 export enum OrderStatusEnum {
-  CREATED = 'Created',
+  CREATED = 'OrderCreated',
   ADDING_ITEMS = 'AddingItems',
   ARRANGING_PAYMENT = 'ArrangingPayment',
   PAYMENT_AUTHORIZED = 'PaymentAuthorized',
@@ -337,6 +338,7 @@ export enum OrderStatusEnum {
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
   MAPPED = 'MAPPED',
+  RE_MAPPED = 'RE_MAPPED',
   UNMAPPED = 'UNMAPPED',
   APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
@@ -351,6 +353,14 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
+  DRAFT = 'DRAFT',
+}
+
+export enum ReturnStatusEnum {
+  APPROVED = 'APPROVED',
+  SUBMITTED = 'SUBMITTED',
+  DRAFT = 'DRAFT',
+  INREVIEW = 'IN_REVIEW',
 }
 
 export enum HeadDivisionsEnum {
@@ -369,6 +379,7 @@ export enum OrderImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+  WHATSAPP = 'whatsapp',
 }
 
 export enum ReturnsTooltipTagsEnum {
@@ -446,7 +457,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  distributors ='Distributors',
+  distributors = 'Distributors',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -493,4 +504,61 @@ export enum Operator {
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
+}
+
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
+export enum MessageType {
+  TEXT = 'text',
+  FILE = 'file',
+  IMAGE = 'image',
+  FORWARD = 'forward',
+  ISSUE = 'issue',
+  ORDER = 'order',
+}
+
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+}
+
+export enum ChannelDetailsTabs {
+  ABOUT = 'about',
+  MEDIA = 'media',
+  MEMBERS = 'members',
+}
+
+export enum AssignAction {
+  TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+  TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
+}
+
+export enum MultiToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'CTH',
+  ISSUETHREAD = 'ITH',
+}
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
 }

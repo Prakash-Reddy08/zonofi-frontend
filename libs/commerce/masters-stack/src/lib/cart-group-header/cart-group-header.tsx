@@ -33,6 +33,7 @@ export interface CartGroupHeaderProps {
   data: CartPOFileDisplayData[];
   poFileId: string;
   poFileImportSource: string;
+  creditLimit?: number;
 }
 
 const labelColors = [
@@ -55,7 +56,8 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   segment = 'CFA',
   data,
   poFileId,
-  poFileImportSource
+  poFileImportSource,
+  creditLimit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -220,6 +222,17 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         >
           {`| ${skuCount} SKU’s`}
         </Text>
+        {segment === 'DIV' && !_.isUndefined(creditLimit) && (
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              color: theme.text.primary,
+              fontSize: 12,
+            }}
+          >
+            {` | Credit Limit ${creditLimit}`}
+          </Text>
+        )}
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => setOpenWarningModal(true)}

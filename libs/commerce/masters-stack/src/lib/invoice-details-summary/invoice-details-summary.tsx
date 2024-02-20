@@ -70,10 +70,12 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     !_.isUndefined(invoiceDetails?.paidAmount) &&
     !_.isNull(invoiceDetails?.paidAmount) &&
     !_.isNull(invoiceDetails?.invoiceAmount)
-      ? currencyFormat.format(
-          Number(invoiceDetails?.invoiceAmount) -
-            Number(invoiceDetails?.paidAmount)
-        ).replace('₹', '₹ ')
+      ? currencyFormat
+          .format(
+            Number(invoiceDetails?.invoiceAmount) -
+              Number(invoiceDetails?.paidAmount)
+          )
+          .replace('₹', '₹ ')
       : invoiceAmount;
 
   const invoiceDate =
@@ -127,7 +129,10 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       >
         {getContent('Received On', formatDate(paymentObj?.paymenDate))}
         {getContent('Txn Id', paymentObj?.paymentRefCode)}
-        {getContent('Amount', currencyFormat.format(paymentObj?.amountPaid).replace('₹', '₹ '))}
+        {getContent(
+          'Amount',
+          currencyFormat.format(paymentObj?.amountPaid).replace('₹', '₹ ')
+        )}
       </View>
     );
   };
@@ -144,7 +149,9 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       >
         {!_.isUndefined(invoiceDetails?.paidAmount) &&
         !_.isNull(invoiceDetails?.paidAmount)
-          ? currencyFormat.format(Number(invoiceDetails?.paidAmount)).replace('₹', '₹ ')
+          ? currencyFormat
+              .format(Number(invoiceDetails?.paidAmount))
+              .replace('₹', '₹ ')
           : '₹ 0.00'}
       </Text>
       {invoiceDetails?.payments?.length > 0 && (
@@ -277,11 +284,15 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           >
             {getContent(
               'Invoice Amount',
-              currencyFormat.format(invoiceDetails?.invoiceAmount).replace('₹', '₹ ')
+              currencyFormat
+                .format(invoiceDetails?.invoiceAmount)
+                .replace('₹', '₹ ')
             )}
             {getContent(
               'Tax',
-              currencyFormat.format(invoiceDetails?.taxApplied).replace('₹', '₹ ')
+              currencyFormat
+                .format(invoiceDetails?.taxApplied)
+                .replace('₹', '₹ ')
             )}
           </View>
         </View>
@@ -387,7 +398,8 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
             fontSize: 12,
           }}
         >
-          {!_.isNull(invoiceDetails?.LRDate) && !_.isUndefined(invoiceDetails?.LRDate)
+          {!_.isNull(invoiceDetails?.LRDate) &&
+          !_.isUndefined(invoiceDetails?.LRDate)
             ? `LR Date ${formatDate(invoiceDetails?.LRDate)}`
             : ''}
         </Text>
@@ -405,7 +417,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: itemWidth * size },
+          { width: 200 },
           item.id === 'netInvoiceValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
@@ -436,15 +448,22 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         borderRadius: 4,
         marginVertical: 10,
         padding: 8,
-        marginHorizontal: 10,
         height: 92,
+        width: '100%',
+        maxWidth: '110vw',
       }}
     >
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <View
-          style={{ flexDirection: 'row', alignItems: 'flex-start', height: 82 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            height: 82,
+            width: '100%',
+          }}
         >
           {upperSection.map((item) => displayData(item))}
         </View>

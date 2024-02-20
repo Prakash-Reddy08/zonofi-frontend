@@ -23,6 +23,14 @@ export const cfaSideBarList = [
     disable: false,
   },
   {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    permissions: PERMISSIONS_LIST.THREADS.permissions,
+    name: 'Threads',
+    icon: SVGS.ThreadsIcon,
+    sideHighlightPathKey: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    disable: false,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
     name: 'Products',

@@ -17,4 +17,8 @@ export const divisionConfig: Record<DivisionColumnKey, ColumnConfig> = {
   },
   headerDivisionCode: { name: 'Header Division Code', alignment: 'flex-end' },
   noOfCustomers: { name: 'No of Customers', alignment: 'flex-end' },
+  action: {
+    name: '',
+    field: 'component',
+  },
 };

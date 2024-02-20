@@ -8,3 +8,4 @@ export * from './get-started-screen/GetStartedScreen';
 export * from './gst-validation-screen/GstValidationScreen';
 export * from './dual-otp-screen/DualOtpScreen';
 export * from './add-auth-channel-screen/AddAuthChannelScreen';
+export * from './onboarding-screen/OnboardingScreen';

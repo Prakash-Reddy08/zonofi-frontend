@@ -44,7 +44,7 @@ export const InVoiceItem = ({
           workspaceId: principalWorkspaceDetails?.sellerId,
           body: {
             invoiceIds: [invoice.id || invoice.invoiceNumber],
-            downloadType: 'IL',
+            downloadType: 'AIOCD',
             downloadFormat: 'text/csv',
             startDate: '',
             endDate: '',

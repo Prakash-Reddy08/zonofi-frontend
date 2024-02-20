@@ -10,7 +10,6 @@ import { View } from 'react-native';
 import { AlertMessage } from '../../AlertMessage';
 import CustomSetting from './CustomSetting';
 import { isWeb } from '@zonofi/shared';
-import { NotificationSettings } from './NotificationSettings';
 const isWebPlatform = isWeb();
 
 const Container = (props) => {
@@ -50,7 +49,7 @@ const Container = (props) => {
   return (
     <View style={{width : '98.6%'}}>
       {isWebPlatform ? (
-        <NotificationSettings />
+        null
       ) : (
         <CustomSetting
           workspaceData={workspaceData}

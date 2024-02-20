@@ -11,7 +11,7 @@ export interface InitialState {
   amountToPay: number;
   filterText: string;
   customerSearch: boolean;
-  companyCodeMap: {};
+  companyCodeMap: Record<string, string>;
 }
 
 export const initialState: InitialState = {
@@ -72,8 +72,7 @@ export const invoiceSlice = createSlice({
       invoiceApi.endpoints.getCustomerInvoices.matchFulfilled,
       (state, actions) => {
         const ledgerDetailsResponse = actions.payload;
-        const temp = state.companyCodeMap;
-        //@ts-ignore
+        const temp = { ...state.companyCodeMap };
         temp[ledgerDetailsResponse?.customers[0]?.inviteId] =
           ledgerDetailsResponse?.customers[0]?.customerCode;
         state.companyCodeMap = temp;

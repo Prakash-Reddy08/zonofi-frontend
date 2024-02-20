@@ -1,69 +1,88 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  dispatch,
   getUser,
+  updateOtp,
+  updateToken,
+  useAddMfaChannelMutation,
   useAppSelector,
-  useUserSendOtpMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  Environment,
   InputField,
   SHARED_SVGS,
   Strings,
+  ThemeContext,
   colors,
   fontConfig,
+  getConfigValue,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface AddMobileFormProps {
-  email: string;
   navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
 }
 
 const MASK_PATTERN = '9999999999';
 
 export const AddMobileForm: React.FC<AddMobileFormProps> = ({
-  email,
   navigateToOtpScreen,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const [mobileNumber, setMobileNumber] = useState('');
+  const location = useLocation();
+
   const [isValid, setIsValid] = useState(false);
-  const [post, response] = useUserSendOtpMutation();
-  const userId = useAppSelector(getUser).id;
+  const [addMfaChannelAPI, addMfaChannelAPIResponse] =
+    useAddMfaChannelMutation();
+
   const [error, setError] = useState('');
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const emailUsedToAcceptInvite = location?.state?.email;
 
   const onSubmit = () => {
-    post({
-      authChannel: 'mobile',
+    addMfaChannelAPI({
+      email: emailUsedToAcceptInvite,
       mobile: `091${mobileNumber}`,
-      userId: userId,
     });
   };
 
   useEffect(() => {
-    if (response.isSuccess && response.data) {
-      if (response.data.mobile.sendOtp) {
-        setError('');
-        navigateToOtpScreen(mobileNumber, true);
-      } else if (response.data?.mobile?.message) {
-        setError(response.data.mobile.message);
+    if (addMfaChannelAPIResponse?.isSuccess) {
+      dispatch(updateToken(addMfaChannelAPIResponse?.data?.tempToken));
+      dispatch(updateOtp(addMfaChannelAPIResponse?.data?.otp?.toString()));
+
+      navigateToOtpScreen(mobileNumber, true);
+    } else {
+      if ((addMfaChannelAPIResponse?.error as any)?.data?.message) {
+        setError((addMfaChannelAPIResponse?.error as any)?.data?.message);
       }
     }
-  }, [response]);
+  }, [addMfaChannelAPIResponse]);
 
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
         </View>
         <View style={[styles.center, { width: wp(20) }]}>
           <Text style={styles.regular16}>
@@ -72,7 +91,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
         </View>
         <View style={[styles.center, { paddingVertical: hp(1) }]}>
           <Text style={styles.bold14}>{Strings.EMAIL}</Text>
-          <Text style={styles.regular14}>{email}</Text>
+          <Text style={styles.regular14}>{emailUsedToAcceptInvite}</Text>
           <View style={styles.rowCenter}>
             <img src={Z_SVGS.Verified} />
             <Text style={styles.regular12}>{Strings.VERIFIED}</Text>
@@ -102,7 +121,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
       <Button
         disabled={!isValid}
         variant={isValid ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}
         outerStyle={styles.buttonContainer}

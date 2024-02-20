@@ -1,0 +1,17 @@
+.tooltip-row {
+  padding-inline: 8px;
+  padding-block: 6px;
+  cursor: pointer;
+}
+
+.tooltip-row:hover {
+  background-color: #4481b41f;
+}
+
+.add-user:hover {
+  cursor: pointer;
+}
+.add-user:focus {
+  background-color: #4481b41a;
+  border: 1px solid #4481b480;
+}

@@ -7,8 +7,8 @@ import {
   Avatar,
   titleTruncate,
   CustomPopUp,
+  OrderStatusTags,
 } from '@zonofi/shared';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';

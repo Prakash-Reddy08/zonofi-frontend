@@ -62,7 +62,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
-        In order to unable or disable APP modules for CFA and Distributors.
+        In order to enable or disable APP modules for CFA and Distributors.
       </Text>
       <ScrollView
         showsHorizontalScrollIndicator={false}

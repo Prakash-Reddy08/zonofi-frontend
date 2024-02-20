@@ -67,14 +67,10 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-  const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaSelectCustomerConfig = useAppSelector(
     getConfigByTableKey('cfaSelectCustomer')
   );
   const [sortDirection, setSortDirection] = useState('ASC');
-  const updateIsAdditional = (key: any, value: boolean) => {
-    console.log(123);
-  };
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -297,16 +293,6 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
     listData = response?.data?.customers;
   }
 
-  const handleNavigate = () => {};
-  const columns = useReactTableCell(
-    cfaSelectCustomerConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
-
   const goBack = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -408,12 +394,10 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              columns={columns}
+              columnConfig={cfaSelectCustomerConfig}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              setColumnConfig={updateIsAdditional}
               navigate={navigate}
               showPlaceOrderColumn={true}
             />

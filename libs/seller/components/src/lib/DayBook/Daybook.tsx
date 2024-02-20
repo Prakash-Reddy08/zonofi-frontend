@@ -90,10 +90,10 @@ const Daybook = () => {
         height: '100%',
       }}
     >
-      {isApproved || connectedPOD.pod === 'Zono'  ? (
+      {isApproved || connectedPOD.pod === 'zono-india'  ? (
         <>
           <View style={styles.header}>
-          {connectedPOD.pod === 'Zono' && <ZonoMoneyHeader />}
+          {connectedPOD.pod === 'zono-india' && <ZonoMoneyHeader />}
             <Header
               getDateSelectedId={(dateSelectedId) => {
                 getDateFilter(

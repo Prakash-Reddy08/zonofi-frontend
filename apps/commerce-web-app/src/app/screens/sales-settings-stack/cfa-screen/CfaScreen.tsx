@@ -1,28 +1,6 @@
-import {
-  LinearGradientCard,
-  LoadingSpinner,
-  ThemeContext,
-  highlight,
-} from '@zonofi/shared';
-import React, { useState, useEffect, useContext } from 'react';
-import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
-  dispatch,
-  getAppliedFilters,
-  getPaginationKey,
-  getPrincipalWorkspaceDetails,
-  getSearchKey,
-  ListInputItemOptions,
-  Location,
-  updatePaginationKey,
-  UpdateProps,
-  useAppSelector,
-  useLazyGetAllLocationsQuery,
-} from '@zonofi/seller-rtk-store';
-import { View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
+  CfaAddDrawer,
   CfaDetailsDrawer,
   CfaList,
   CfaSearchCard,
@@ -31,6 +9,38 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import {
+  ListInputItemOptions,
+  Location,
+  UpdateProps,
+  dispatch,
+  getConfigByDrawerKey,
+  getNavigateFunctions,
+  getAppliedFilters,
+  getConfigByTableKey,
+  getPaginationKey,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  updatePaginationKey,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+  useLazyGetLocationDetailsByIdQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  CustomSvg,
+  Environment,
+  LinearGradientCard,
+  TableSkeleton,
+  ThemeContext,
+  colors,
+  getConfigValue,
+  highlight,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -39,6 +49,8 @@ export const CfaScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const [search, SearchResponse] = useLazyGetAllLocationsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
+  const [cfaDetailsAPI, cfaDetailsAPIResponse] =
+    useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -48,6 +60,21 @@ export const CfaScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const columnConfig = useAppSelector(getConfigByTableKey('listCfaConfig'));
+
+  const cfaListColumnConfig = React.useMemo(() => {
+    const { options, ...rest } = columnConfig;
+    return isZonoDigital ? columnConfig : rest;
+  }, [isZonoDigital]);
+
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -59,6 +86,13 @@ export const CfaScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToUploadCfa = () => {
+    return navigateFunctions.navigateToUploadCfa();
+  };
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getData = (filter?: { isActive?: boolean; stateId: any }) => {
     fetch({
@@ -130,8 +164,8 @@ export const CfaScreen: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length]);
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -202,103 +236,226 @@ export const CfaScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
+  const CreateCFADropdown = () => {
+    return (
+      <CustomPopUp
+        icon={
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
+              style={{
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
+              }}
+            >
+              + Add CFA&nbsp;
+              <CustomSvg
+                svg={SVGS.SmallDropdown}
+                colors={{
+                  fill: '#2C9AD9',
+                }}
+              />
+            </Text>
+          </View>
+        }
+        iconStyles={{
+          padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
+        }}
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[
+                {
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                },
+              ]}
+            >
+              <Icon
+                type={'feather'}
+                name={'plus-circle'}
+                size={18}
+                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+              />
+              <Text
+                style={[
+                  {
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Add CFA
+              </Text>
+            </Pressable>
+            <Pressable onPress={goToUploadCfa} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    {
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        }
+      />
+    );
+  };
+
+  const onClickEdit = (selectedCFAId: string) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    cfaDetailsAPI(selectedCFAId);
+  };
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1,}}
+    <LinearGradientCard
+      colors={Object.values(theme.table.linearGradient)}
+      cardStyle={{
+        flex: 1,
+        overflow: 'hidden',
+        borderRadius: 6,
+        marginHorizontal: 10,
+        marginBottom: 10,
+        marginTop: 10,
+      }}
     >
-      <LinearGradientCard
-        cardStyle={{
-          flex: 1,
-          width: '99%',
-          height: '97%',
-          borderRadius: 6,
-          marginHorizontal: 10,
-          marginBottom: 10,
-          marginTop: 10,
+      <View
+        style={{
+          zIndex: 99999,
+          paddingHorizontal: 20,
+          paddingVertical: 10,
         }}
       >
-        <View
-          style={{
-            zIndex: 99999,
-            paddingHorizontal: 20,
-            paddingVertical: 10,
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'other', 'break', 'pagination']}
+          heading={{ text: 'CFA' }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
           }}
-        >
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{ text: 'CFA' }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
-            }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfaStatus,
-                ListInputItemOptions.states,
-              ],
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: SearchResponse?.data?.cfas,
-              placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
-              showSearchCard: showSearchCard,
-              isLoading: SearchResponse?.isLoading,
-            }}
-          />
-          <AppliedSmartFilterView />
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfaStatus,
+              ListInputItemOptions.states,
+            ],
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: SearchResponse?.data?.cfas,
+            placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
+            showSearchCard: showSearchCard,
+            isLoading: SearchResponse?.isLoading,
+          }}
+          extraJSXElements={isZonoDigital ? [<CreateCFADropdown />] : []}
+        />
+        <AppliedSmartFilterView />
+      </View>
+      {response?.isLoading ? (
+        <View style={{ height: '83vh' }}>
+          <TableSkeleton columnCount={5} />
         </View>
-        {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            ></View>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <View style={{ height: '95%' }}>
-            {response?.data?.totalRecords > 0 ? (
-              <CfaList
-                onOpenDrawer={onOpenDrawer}
-                data={
-                  isSearchShow
-                    ? searchEnterResponse?.data?.cfas ?? []
-                    : response?.data?.cfas ?? []
-                }
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                sortBy={sortBy}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoCFA}
-                header={'No CFAs records found.'}
-                subHeader={''}
-              />
-            )}
-          </View>
-        )}
-      </LinearGradientCard>
+      ) : response?.data?.totalRecords > 0 ? (
+        <CfaList
+          onOpenDrawer={onOpenDrawer}
+          data={
+            isSearchShow
+              ? searchEnterResponse?.data?.cfas ?? []
+              : response?.data?.cfas ?? []
+          }
+          columnConfig={cfaListColumnConfig}
+          setSortBy={setSortBy}
+          sortDirection={sortDirection}
+          setSortDirection={setSortDirection}
+          onClickEdit={onClickEdit}
+        />
+      ) : (
+        <EmptyView
+          image={SVGS.NoCFA}
+          header={'No CFAs records found.'}
+          subHeader={''}
+          minHeight="83vh"
+        />
+      )}
       <CfaDetailsDrawer
         open={open}
         cfaCode={cfaCode}
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-    </LinearGradient>
+      <CfaAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCfas={getData}
+        cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
+        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
+      />
+    </LinearGradientCard>
   );
 };

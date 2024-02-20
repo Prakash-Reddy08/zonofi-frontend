@@ -1,0 +1,110 @@
+import _ from 'lodash';
+import { Api } from '../api';
+import {
+  CreateIssueThread,
+  SearchThreadsResponse,
+  Thread,
+  UpdateThreadStateResponse,
+} from './model';
+import {
+  updateCurrentChannel,
+  updateThreadTabNavigationValue,
+  upsertChannel,
+} from '../channel';
+import { ChannelTypeEnum } from '@zonofi/shared';
+
+export const threadApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    createIssueThread: builder.mutation<Thread | Thread[], CreateIssueThread>({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/issue`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            let thread: Thread;
+            if (_.isArray(data)) {
+              thread = data[0];
+            } else {
+              thread = data;
+            }
+            const { id, channelName } = thread;
+            dispatch(
+              upsertChannel({
+                [id]: {
+                  ...thread,
+                  isActive: true,
+                  type: ChannelTypeEnum.ISSUETHREAD,
+                  latestMessage: channelName,
+                  latestMessageTimeToken: Date.now() + '0000',
+                },
+              })
+            );
+            dispatch(
+              updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD)
+            );
+            dispatch(updateCurrentChannel(id));
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+    searchThreads: builder.query<
+      SearchThreadsResponse,
+      {
+        searchKey: string;
+        sellerWorkspaceId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    updateThreadState: builder.mutation<
+      UpdateThreadStateResponse,
+      {
+        sellerWorkspaceId: string;
+        isActive: boolean;
+        channelId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads`,
+          method: 'PUT',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const { id, isActive } = data;
+            dispatch(
+              upsertChannel({
+                [id]: {
+                  isActive,
+                },
+              })
+            );
+            dispatch(updateCurrentChannel(id));
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+  }),
+});
+
+export const {
+  useCreateIssueThreadMutation,
+  useLazySearchThreadsQuery,
+  useUpdateThreadStateMutation,
+} = threadApi;

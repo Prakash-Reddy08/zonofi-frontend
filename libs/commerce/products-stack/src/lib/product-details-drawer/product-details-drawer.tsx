@@ -1,10 +1,9 @@
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   facetDataObj,
   FacetListObj,
   FacetName,
-  Facets,
   getFacetsData,
   getPrincipalWorkspaceDetails,
   ProductDetailsInputData,
@@ -21,10 +20,11 @@ import {
   colors,
   DropDownOptions,
   ErrorVariants,
-  fontConfig,
+  TabNavigator,
   SelectDropDown,
   ThemeContext,
   titleTruncate,
+  DrawerTab,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';

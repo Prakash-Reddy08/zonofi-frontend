@@ -45,6 +45,11 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
     sortField: 'listPriceWithTax',
     alignment: 'flex-end',
   },
+  ptr: {
+    name: 'PTR',
+    isAdditional: true,
+    isVisible: false,
+  },
   orderId: {
     name: 'Order Id',
     isAdditional: true,

@@ -14,3 +14,5 @@ export * from './AcceptInviteModal';
 export * from './DistributorHome';
 export * from './CompanyHome';
 export * from './MFAEnabledModal';
+export * from './ZonoDigitalHome';
+export { default as NotificationPermissionPopUp } from './NotificationPermissionPopUp';

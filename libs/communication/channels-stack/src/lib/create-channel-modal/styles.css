@@ -1,0 +1,13 @@
+
+
+.emojiPickContainer > .div {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+em-emoji-picker {
+     border-color: #DFE0E0;
+        height: 270px;
+
+}

@@ -1,6 +1,6 @@
 import { User } from '../../lib';
 
-export interface Channel {
+export interface OldChannel {
   accessType?: string;
   id: string;
   appChannelIds?: null;
@@ -115,7 +115,7 @@ export interface MembersCount {
   count: number;
 }
 
-export interface ChannelMember {
+interface ChannelMember {
   addedUser: string;
   role: string;
 }

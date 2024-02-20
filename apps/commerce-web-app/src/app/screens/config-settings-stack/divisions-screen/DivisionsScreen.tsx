@@ -188,7 +188,9 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}>
+            <View
+              style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}
+            >
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'break', 'pagination']}
@@ -212,6 +214,8 @@ export const DivisionsScreen: React.FC = () => {
                   searchData: searchResponse?.data?.divisions,
                   renderSearchCard: renderSearchCard,
                   handleKeyEnter: () => {},
+                  showSearchCard: true,
+                  placeholderText: 'Search by Division Name',
                 }}
               />
               <AppliedSmartFilterView />
@@ -246,13 +250,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   cardStyle: {
-    flex: 1,
-    justifyContent: 'space-between',
-    width: '99%',
-    height: '98%',
-    borderRadius: 4,
-    marginHorizontal: 10,
-    marginBottom: 10,
+    marginLeft: 10,
     marginTop: 10,
+    paddingHorizontal: 20,
+    width: '98.6%',
+    height: '99%',
+    borderRadius: 4,
+    position: 'relative',
+    zIndex: 0,
   },
 });

@@ -28,9 +28,15 @@ export const productMappingConfig: Record<
   //   alignment: 'flex-end',
   //   sortField: 'currentStock'
   // },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
+    sortField: 'orderedQty',
+    isComponent: true,
   },
   packSize: {
     name: 'MOQ',

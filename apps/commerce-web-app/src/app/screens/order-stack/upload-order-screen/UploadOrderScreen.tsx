@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
@@ -8,12 +8,20 @@ import {
   getFileSize,
   Modal,
   checkIsValidFile,
+  SHARED_SVGS,
+  ExcelPreview,
 } from '@zonofi/shared';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import IframeComm from 'react-iframe-comm';
+interface fileData {
+  uri: string;
+  type: string;
+  data: any;
+}
 
 export interface UploadOrderScreenProps {
   fileUploaded: boolean;
@@ -21,6 +29,7 @@ export interface UploadOrderScreenProps {
   openFileSelector: () => void;
   uploadFile: () => void;
   cancelUpload: () => void;
+  fileData: fileData;
 }
 
 export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
@@ -29,6 +38,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   openFileSelector,
   uploadFile,
   cancelUpload,
+  fileData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,6 +49,27 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  const animations = () => {
+    if (fileUploaded && _.isEmpty(error)) {
+      Animated.timing(slideAnim, {
+        toValue: -200,
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: 0, // center
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  useEffect(() => {
+    animations();
+  }, [fileUploaded]);
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -60,7 +91,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,
@@ -148,7 +179,18 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
           },
         ]}
       >
-        <View style={styles.contentMain}>
+        <Animated.View
+          style={[
+            styles.contentMain,
+            {
+              transform: [
+                {
+                  translateX: slideAnim,
+                },
+              ],
+            },
+          ]}
+        >
           <View style={styles.contentSectionOne}>
             <Text
               style={[
@@ -297,9 +339,11 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
             onPress={uploadFile}
             gradientColors={Object.values(theme.gradientButton)}
             plainColor={theme.disabledButton.background}
+            style={styles.button}
             textStyle={[
               theme.fontConfig.bold,
               {
+                alignSelf: 'center',
                 color:
                   fileUploaded && _.isEmpty(error)
                     ? colors.white.color
@@ -307,7 +351,10 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
               },
             ]}
           />
-        </View>
+        </Animated.View>
+        {fileUploaded && _.isEmpty(error) && (
+          <ExcelPreview fileData={fileData} />
+        )}
       </View>
       <Modal
         open={cancelUploadWarningModal}
@@ -337,12 +384,20 @@ const styles = EStyleSheet.create({
     paddingVertical: '2%',
     borderRadius: 6,
     flex: 1,
+    minHeight: '89vh',
+    maxHeight: '89vh',
+    flexDirection: 'row',
     textAlign: 'center',
+    justifyContent: 'center',
   },
   contentMain: {
     width: '40%',
     height: '100%',
     alignSelf: 'center',
+
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    minHeight: '80vh',
   },
   contentSectionOne: {
     // flex: 1,
@@ -353,7 +408,8 @@ const styles = EStyleSheet.create({
     fontSize: 30,
   },
   contentSectionTwo: {
-    flex: 1,
+    // flex: 1,
+    height: '62.5%',
     textAlign: 'left',
   },
   fileBox: {
@@ -366,9 +422,12 @@ const styles = EStyleSheet.create({
     cursor: 'pointer',
   },
   button: {
-    padding: 15,
-    borderRadius: 6,
-    backgroundColor: '#DFE0E0',
+    marginBottom: 10,
+    minHeight: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+    borderRadius: 8,
   },
   nextStep: {
     color: '#9295A5',

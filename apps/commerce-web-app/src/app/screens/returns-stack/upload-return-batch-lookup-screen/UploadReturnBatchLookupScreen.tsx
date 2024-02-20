@@ -7,6 +7,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   Strings,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   UploadReturnFileRequest,
@@ -70,6 +71,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     formData.append('file', uploadedFileDetails);
     const params: UploadReturnFileRequest = {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
       importSource: 'upload',
       parserType: 'C2D_RETURNS',
       cfaId: isCfa ? '' : selectedCfa?.id,
@@ -177,7 +179,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,

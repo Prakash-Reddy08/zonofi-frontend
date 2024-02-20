@@ -1,3 +1,5 @@
+import { DocumentMimeTypes } from "@zonofi/seller-rtk-store";
+
 export enum FirmDetailsConstants {
   FIRMDETAILS = 'FIRMDETAILS',
   USERPROFILE = 'USERPROFILE',
@@ -14,6 +16,12 @@ export enum FirmDetailsConstants {
   GST_NAME = 'GST Name',
   CUSTOMSETTINGS = 'Custom Settings',
 }
+
+export const allowedDocumentTypes = [
+  DocumentMimeTypes.PDF,
+  DocumentMimeTypes.PNG,
+  DocumentMimeTypes.JPEG,
+];
 
 export const stateOptions = [
   'Andaman & Nicobar Islands',
@@ -68,3 +76,4 @@ export const timeZoneOptions = [
   'Europe/London',
   'America/New_York',
 ];
+

@@ -4,7 +4,7 @@ import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 export interface ProductDetailsSectionProps {
-  heading: string;
+  heading: string | JSX.Element;
   divider?: boolean;
   value?: JSX.Element | JSX.Element[];
 }
@@ -18,17 +18,22 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
   const { theme } = currentTheme;
   return (
     <View>
-      <Text
-        style={[
-          styles.heading,
-          {
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: theme.text.primary,
-          },
-        ]}
-      >
-        {heading}
-      </Text>
+      {typeof(heading) === 'string' ? (
+        <Text
+          style={[
+            styles.heading,
+            {
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {heading}
+        </Text>
+      ) : 
+         heading 
+      }
+
       {value}
       {divider && (
         <Divider
@@ -48,7 +53,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 const styles = EStyleSheet.create({
   heading: {
     fontSize: 16,
-    paddingLeft: 10
+    paddingLeft: 10,
   },
 });
 

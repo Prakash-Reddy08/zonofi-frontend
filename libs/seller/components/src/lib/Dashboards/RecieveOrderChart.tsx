@@ -284,7 +284,7 @@ export const ReceiveOrderChart = (props) => {
 
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
-    )[0];
+    );
     const workspaceId =
       loggedInUserType === 'distributor'
         ? !_.isEmpty(selectedPrincipal.sellerId)
@@ -398,7 +398,7 @@ export const ReceiveOrderChart = (props) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
-      containerStyles={{ maxWidth: '100%' }}
+      containerStyles={{ maxWidth: '100%', minWidth: '100%' }}
       updateSort={updateSort}
     />
   );

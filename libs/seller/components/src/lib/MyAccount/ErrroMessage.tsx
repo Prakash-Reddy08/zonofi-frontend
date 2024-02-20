@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
   errorMessage: {
     fontSize: 12,
     marginLeft: 2,
-    marginTop: 0
+    marginTop: 0,
+    marginBottom: 10
   },
 });

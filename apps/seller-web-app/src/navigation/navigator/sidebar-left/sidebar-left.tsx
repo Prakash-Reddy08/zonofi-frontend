@@ -1,30 +1,34 @@
-/* eslint-disable react/jsx-no-useless-fragment */
-import { rotate, transformOrigin } from '@shopify/react-native-skia';
 import {
   CustomAvatar,
   ProtectedTouchableOpacity,
-  Tooltip,
 } from '@zonofi/seller-components';
 import {
+  clearAllMessageData,
   clearAppliedFilter,
   clearSession,
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
-  getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
   getUserData,
   removeEvents,
   selectWorkspace,
+  updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { colors, imageTitle, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { truncate } from 'fs/promises';
-import React, { MutableRefObject, useContext, useState } from 'react';
+import {
+  colors,
+  Environment,
+  getConfigValue,
+  imageTitle,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { MutableRefObject, useContext } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -53,49 +57,44 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
-  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  return (
-    <>
-      {workspaces?.map((workspace, key) => {
-        return (
-          <TouchableOpacity
-            key={key}
-            style={{
-              justifyContent: 'center',
-              marginTop: 15,
-            }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
-            disabled={workspaces.length < 2}
-          >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={user.firstName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(user.firstName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
-            />
-          </TouchableOpacity>
-        );
-      })}
-    </>
-  );
+  return workspaces?.map((workspace, key) => {
+    return (
+      <TouchableOpacity
+        key={key}
+        style={{
+          justifyContent: 'center',
+          marginTop: 15,
+        }}
+        onPress={() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(clearSession());
+          dispatch(removeEvents());
+        }}
+        disabled={workspaces.length < 2}
+      >
+        <CustomAvatar
+          style={{
+            opacity: workspaceId === workspace.id ? 1 : 0.5,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          userName={user.firstName}
+          source={workspace?.profilePic ?? ''}
+          skipDownload={true}
+          title={imageTitle(user.firstName, 1)}
+          titleStyle={{
+            fontSize: 28,
+            alignSelf: 'center',
+            fontFamily: 'Fira Sans, sans-serif',
+            fontWeight: '900',
+          }}
+        />
+      </TouchableOpacity>
+    );
+  });
 };
 
 export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
@@ -107,9 +106,10 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSideBarKey = useGetSelectedSidebarKey();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const renderAppSideBar = () => {
-    const sideBarList = sideBarLeft(loggedInUser, tourRefs);
+    const sideBarList = sideBarLeft(loggedInUser, tourRefs, isPharmConnect);
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {
@@ -120,6 +120,8 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(updateCurrentChannel(''));
+      dispatch(clearAllMessageData());
     };
 
     const renderSideBarButton = ({
@@ -162,6 +164,31 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       const isHome =
         path?.includes('home') && displayText !== 'Principals' && isHighlighted;
 
+      const zonoDigitalButtonStyle: React.CSSProperties = {
+        width: '40px',
+        background: isHighlighted
+          ? 'linear-gradient(26deg, #E83535 0%, #8135E8 52%, #35A7E8 100%)'
+          : 'transparent',
+        boxShadow: isHighlighted && '0px 3px 6px #00000029',
+        borderRadius: isHighlighted && '40px',
+        paddingBlock: isHighlighted && 20,
+      };
+
+      const pharmConnectButtonStyle: React.CSSProperties = {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'column',
+        width: 48,
+        backgroundColor:
+          isHighlighted && displayText !== ''
+            ? theme.sideBar.background2
+            : 'transparent',
+        paddingBlock: isHighlighted && displayText !== '' ? 20 : 8,
+        borderTopLeftRadius: 12,
+        borderBottomLeftRadius: 12,
+      };
+
       return (
         <View
           style={{
@@ -171,28 +198,13 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
             flex: 1,
           }}
         >
-          <View
-            style={[
-              {
-                width: 48,
-                backgroundColor:
-                  isHighlighted && displayText !== ''
-                    ? theme.sideBar.background2
-                    : 'transparent',
-                // backgroundColor:
-                //   currentPath.includes(path) ||
-                //   currentPath.includes(sideHighlightPathKey)
-                //     ? theme.sideBar.foreground
-                //     : 'transparent',
-                justifyContent: 'center',
-                alignItems: 'center',
-                paddingVertical: isHighlighted && displayText !== '' ? 20 : 8,
-              },
-              { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
-            ]}
+          <div
+            style={
+              isPharmConnect ? pharmConnectButtonStyle : zonoDigitalButtonStyle
+            }
           >
             <View style={{ alignItems: 'center' }} ref={ref}>
-              {isHome ? (
+              {isHome && isPharmConnect ? (
                 <LinearGradient
                   colors={['#f08a00', '#ffc474']}
                   start={{ y: 1.0, x: 0.0 }}
@@ -245,55 +257,32 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                     ...theme.fontConfig.semiBold,
                   }}
                 >
-                  {/* <Text
-                // id={`sidebarDisplayText${key}`}
-                style={{
-                  color: theme.opacity.primary,
-                  textAlign: 'center',
-                  // transform: 'rotate(-90deg)',
-                  fontSize: 10,
-                  ...theme.fontConfig.bold,
-                  // paddingRight: 20,
-                }}
-                // style={[
-                //   {
-                //     color: theme.opacity.primary,
-                //     textAlign: 'center',
-
-                //     transform: [{ rotate: '-90deg' }],
-                //   },
-                //   { fontSize: 10, ...theme.fontConfig.bold },
-                // ]}
-              > */}
-                  {displayText}
-                  {/* </Text> */}
+                  {!isPharmConnect && isHome ? 'Home' : displayText}
                 </div>
               )}
             </View>
-          </View>
+          </div>
         </View>
       );
     };
 
     return sideBarList.map((prop, key) => {
       return (
-        <>
-          <ProtectedTouchableOpacity
-            key={key}
-            style={{ marginHorizontal: 0, marginTop: 8 }}
-            onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton({
-              displayText: prop.displayText,
-              icon: prop.icon,
-              iconHighlightPaths: prop.iconHighlightPaths,
-              key: prop.key,
-              path: prop.path,
-              dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
-              ref: prop.tourRef,
-            })}
-            // permissions={prop.permissions}
-          ></ProtectedTouchableOpacity>
-        </>
+        <ProtectedTouchableOpacity
+          key={key}
+          style={{ marginHorizontal: 0, marginTop: 8 }}
+          onPress={() => handleSideBarEntityClick(prop)}
+          children={renderSideBarButton({
+            displayText: prop.displayText,
+            icon: prop.icon,
+            iconHighlightPaths: prop.iconHighlightPaths,
+            key: prop.key,
+            path: prop.path,
+            dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
+            ref: prop.tourRef,
+          })}
+          // permissions={prop.permissions}
+        />
       );
     });
   };

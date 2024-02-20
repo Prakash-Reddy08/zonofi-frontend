@@ -10,6 +10,7 @@ import { handleResize } from '../helpers';
 interface DisplayCard {
   cardInfo: any;
   key: number;
+  selected: number;
 }
 
 interface DateRange {
@@ -36,7 +37,11 @@ const checkIsEqualTime = (
   return false;
 };
 
-export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
+export const DisplayCard: React.FC<DisplayCard> = ({
+  cardInfo,
+  key,
+  selected,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
   const popupRef = useRef<PopupActions>();
@@ -62,6 +67,8 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
           backgroundColor: cardInfo.backgroundColor,
           paddingHorizontal: 16,
           paddingVertical: 10,
+          marginRight: selected === 0 ? 20 : 0,
+          marginBottom: selected === 0 ? 20 : 0,
         },
       ]}
     >
@@ -254,12 +261,14 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '32%',
+    minWidth: 390,
     shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 20,
     borderColor: '#C9CCD6',
     borderWidth: 1,
     borderRadius: 8,
+    height: 120,
     // marginHorizontal: 20,
   },
   padHorizontal10: {

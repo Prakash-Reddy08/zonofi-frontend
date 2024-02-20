@@ -1,9 +1,7 @@
 import {
-  Channel,
+  OldChannel,
   getUserData,
-  addEvent,
   store,
-  Event,
   updateLastMessageTimeToken,
   workspaceApi,
   updateMessagesWithoutChannelID,
@@ -40,7 +38,7 @@ import {
 } from '../types';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import { MessageType } from '@zonofi/shared';
+import { PnGcmMessageType } from '@zonofi/shared';
 import { useFCMService } from './useFCMService';
 
 export const usePubNubService = () => {
@@ -81,7 +79,6 @@ export const usePubNubService = () => {
     timeToken: number
   ) => {
     try {
-      console.log(message?.pn_gcm?.data?.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));
 
       return realTimeMessagesStack[message?.pn_gcm?.data?.messageType](
@@ -213,7 +210,7 @@ export const usePubNubService = () => {
   };
 
   const getHistoryMessages = async (
-    channel: Channel,
+    channel: OldChannel,
     payload: PubnubPayloadHistory,
     updateHistoryStates: (response: any) => void
   ) => {
@@ -312,13 +309,15 @@ export const usePubNubService = () => {
           },
           eventDate: moment().toDate().toDateString(),
           eventId: uuidv4(),
-          messageType: MessageType.TEXT_MESSAGE,
+          messageType: PnGcmMessageType.TEXT_MESSAGE,
           addInfo: {
             channelId: entity.cId,
             type: entity.type,
             text: entity.text,
             senderId: entity.sId,
           } as MessageAdditionalInfo,
+          inviteId: '',
+          customerName: '',
         },
         android: {
           priority: 'high',
@@ -368,14 +367,14 @@ export const usePubNubService = () => {
   const realTimeMessagesStack: {
     [K: string]: (message: PubNubMessage, timeToken: number) => void;
   } = {
-    [MessageType.TEXT_MESSAGE]: processTextMessages,
-    [MessageType.TEXT]: processTextMessages,
-    [MessageType.TIMELINE]: processTimeLineMessages,
-    [MessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
-    [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
-    [MessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
-    [MessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
-    [MessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
+    [PnGcmMessageType.TEXT_MESSAGE]: processTextMessages,
+    [PnGcmMessageType.TEXT]: processTextMessages,
+    [PnGcmMessageType.TIMELINE]: processTimeLineMessages,
+    [PnGcmMessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
+    [PnGcmMessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
+    [PnGcmMessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
+    [PnGcmMessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
+    [PnGcmMessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
   };
 
   return {

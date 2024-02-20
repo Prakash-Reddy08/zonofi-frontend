@@ -299,14 +299,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
   };
 
-  if (!isUserPermittedToCreateOrder) {
-    const newColumnConfigKeyValue: ColumnConfig = {
-      ...columnConfig.customerSchemeCode,
-      isCheckboxField: false,
-    };
-    const columnKey: CustomerSchemesColumnKey = 'customerSchemeCode';
-    columnConfig[columnKey] = newColumnConfigKeyValue;
-  }
+  // if (!isUserPermittedToCreateOrder) {
+  //   const newColumnConfigKeyValue: ColumnConfig = {
+  //     ...columnConfig.customerSchemeCode,
+  //     isCheckboxField: false,
+  //   };
+  //   const columnKey: CustomerSchemesColumnKey = 'customerSchemeCode';
+  //   columnConfig[columnKey] = newColumnConfigKeyValue;
+  // }
 
   const columns = useReactTableCell(
     columnConfig,

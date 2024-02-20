@@ -9,14 +9,17 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
-import EStyleSheet from 'react-native-extended-stylesheet';
 
+import MuiModal from '@mui/material/Modal';
+import { colors } from '../colors/colors';
+import { ModalType } from '../types';
 export interface ModalProps {
   open: boolean;
   onClickClose: () => void;
   modalContent?: JSX.Element;
   customModalStyle?: StyleProp<ViewStyle>;
   customModalCloseButtonStyle?: StyleProp<TextStyle>;
+  type?: ModalType;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -25,11 +28,12 @@ export const Modal: React.FC<ModalProps> = ({
   modalContent,
   customModalStyle,
   customModalCloseButtonStyle,
+  type = ModalType.NATIVE,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  return (
+  return type === ModalType.NATIVE ? (
     <NativeModal
       transparent={true}
       visible={open}
@@ -58,10 +62,47 @@ export const Modal: React.FC<ModalProps> = ({
         </View>
       </View>
     </NativeModal>
+  ) : (
+    <MuiModal
+      sx={{
+        width: 548,
+        height: 495,
+        top: '20%',
+        left: '35%',
+      }}
+      open={open}
+      onClose={onClickClose}
+    >
+      <View
+        style={[
+          {
+            backgroundColor: colors.zonoWhite.color,
+            borderRadius: 10,
+            paddingVertical: 30,
+            paddingHorizontal: 40,
+          },
+          customModalStyle,
+        ]}
+      >
+        <Icon
+          onPress={onClickClose}
+          type="antdesign"
+          name="closecircleo"
+          size={25}
+          style={{
+            color: '#9295A5',
+            position: 'absolute',
+            right: 13,
+            top: 13,
+          }}
+        />
+        <View> {modalContent}</View>
+      </View>
+    </MuiModal>
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
     height: '100%',

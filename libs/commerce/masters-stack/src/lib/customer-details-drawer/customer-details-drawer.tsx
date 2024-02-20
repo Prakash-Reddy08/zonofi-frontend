@@ -1,5 +1,4 @@
-/* eslint-disable-next-line */
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -11,8 +10,11 @@ import {
   CustomerListStatusTag,
   LoadingSpinner,
   ThemeContext,
+  DrawerTab,
+  TabNavigator,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
-import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
@@ -46,6 +48,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
 
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const [isHovered, setIsHovered] = useState(false);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
@@ -57,7 +61,15 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text="Details"
           icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.DetailsGreen} />
+              ) : (
+                <img src={SVGS.DetailsBlue} />
+              )
+            ) : (
+              <img src={SVGS.Details} />
+            )
           }
         />
       ),
@@ -74,7 +86,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+          icon={
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.CFAGreen} />
+              ) : (
+                <img src={SVGS.CFAblue} />
+              )
+            ) : (
+              <img src={SVGS.CFA} />
+            )
+          }
         />
       ),
       tabView: (

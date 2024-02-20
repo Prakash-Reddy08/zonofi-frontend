@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
+import { Button, Modal, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
@@ -38,7 +38,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
         <View>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,

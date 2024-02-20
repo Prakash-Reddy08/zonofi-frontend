@@ -424,6 +424,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 10 }}>
           <CartButton
+            isHeader={true}
             summary={cartSummary}
             isLoading={response?.isLoading}
           />

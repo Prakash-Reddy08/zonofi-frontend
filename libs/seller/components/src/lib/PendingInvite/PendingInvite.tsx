@@ -87,7 +87,7 @@ export const PendingInvite: React.FC<InviteProps> = ({
       </View>
       <TouchableOpacity onPress={() => onAcceptInvite(selectedId)}>
         <LinearGradient
-          colors={['#4481B4', '#22415A']}
+          colors={Object.values(theme.gradientButton)}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
           style={styles.button}

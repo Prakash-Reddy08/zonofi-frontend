@@ -1,14 +1,18 @@
 /* eslint-disable-next-line */
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ALL_ROUTES,
+  LinearGradientCard,
+  TableSkeleton,
+} from '@zonofi/shared';
 import {
   useAppSelector,
   getConfigByTableKey,
   useLazyGetInvoiceDetailsQuery,
   useLazyGetCustomerInviteDetailsQuery,
-  useDownloadOrderInvoiceMutation,
   dispatch,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
@@ -23,10 +27,7 @@ import {
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-import {
-  CustomHeader,
-  AppliedSmartFilterView,
-} from '@zonofi/seller-design-system';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 export interface InvoiceDetailsProps {}
 
@@ -49,8 +50,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const invoiceId = searchParams.get('id') ?? '';
 
-  const [download, downloadResponse] = useDownloadOrderInvoiceMutation();
-
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
     getPaymentInvoiceById({
@@ -63,24 +62,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
-
-  React.useEffect(() => {
-    if (downloadResponse?.isSuccess) {
-      const blob = new Blob([downloadResponse?.data], { type: 'text/csv' });
-      const filename = `${response?.data?.docNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadResponse]);
-
-  const isDownLoading = useMemo(
-    () => downloadResponse.isLoading,
-    [downloadResponse]
-  );
 
   const getSortingList = (sortBy) => {
     let sortList;
@@ -101,35 +82,16 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       setInvoiceLines(response?.data?.lines);
   }, [response]);
 
-  const onDownload = () =>
-    download({
-      workspaceId: selectedPrincipal.sellerId,
-      body: {
-        invoiceIds: [invoiceId],
-        downloadType: 'IL',
-        downloadFormat: 'text/csv',
-        startDate: '',
-        endDate: '',
-      },
-    });
-
   React.useEffect(() => {
     if (searchParams.get('id')) {
       getData();
     }
   }, [searchParams]);
 
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        width: '100%',
-        overflow: 'hidden',
-        height: '100%',
-      }}
+      style={{ flex: 1, marginHorizontal: 10, height: '100%'}}
     >
       <InvoiceDetailsHeader
         title={response?.data?.docNumber}
@@ -150,28 +112,19 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           }
         }}
         status={response?.data?.invoiceStatus}
-        onDownload={onDownload}
-        isDownloading={isDownLoading}
       />
       <InvoiceDetailsSummary
         invoiceDetails={response?.data}
         paymentData={inviteResponse?.data}
         isLoading={response?.isLoading || inviteResponse?.isLoading}
       />
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          height: '100%',
-          marginHorizontal: 10,
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '7%', marginTop: 7, paddingHorizontal: 20 }}>
+        <View style={{ paddingLeft: 18, paddingRight: 12, marginVertical: 8 }}>
           <CustomHeader
             left={['heading']}
             right={['columns']}
@@ -190,18 +143,25 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           />
         </View>
         {/* <AppliedSmartFilterView /> */}
-        <InvoiceDetailsList
-          columnConfig={columnConfig}
-          invoiceLineData={invoiceLines}
-          sortDirection={sortDirection}
-          setSortDirection={setSortDirection}
-          setSortBy={setSortBy}
-          paymentData={inviteResponse?.data}
-          handleDownload={onDownload}
-          isDownloading={isDownLoading}
-          invoiceId={response?.data?.id ?? ''}
-        />
-      </LinearGradient>
+        {response?.isLoading ? (
+          <View style={{ height: '72vh' }}>
+            <TableSkeleton
+              columnCount={5}
+            />
+          </View>
+        ) : (
+          <View style={{ zIndex: 0, flex: 1}}>
+            <InvoiceDetailsList
+              columnConfig={columnConfig}
+              invoiceLineData={invoiceLines}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              setSortBy={setSortBy}
+              invoiceId={response?.data?.id ?? ''}
+            />
+          </View>
+        )}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };

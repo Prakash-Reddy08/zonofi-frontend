@@ -16,33 +16,39 @@ export interface AvatarProps {
 export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   title,
-  size = 25,
+  size = 32,
   cfa,
 }) => {
   const backGrounds = [
-    colors.pastelRed.color,
-    colors.chineseGold.color,
-    colors.middleBlue.color,
-    colors.acidGreen.color,
-    colors.titaniumYellow.color,
-    colors.seaGreenCrayola.color,
-    colors.vividOrchid.color,
-    colors.blue.color,
-    colors.byzontine.color,
-    colors.uclaBlue.color,
+    colors.lightGoldenrodYellow.color,
+    colors.paleLavenderPink.color,
+    colors.alabaster.color,
+    colors.roseQuartz.color,
+    colors.powderBlue.color,
+    colors.paleGreen.color,
+    colors.periwinkle.color,
+    colors.lightCyan.color,
+    colors.lightSteelBlue.color,
+    colors.antiqueWhite.color,
+    colors.lightGoldenrodYellow.color,
   ];
 
-  const cfaBackGrounds = [
-    colors.forestGreen.primary,
+  const textColors = [
+    colors.metallicSunburst.color,
+    colors.hollyHock.color,
+    colors.darkOliveGreen.color,
+    colors.maroon.color,
     colors.queenBlue.color,
-    colors.burntUmber.color,
-    colors.cadetBlue.primary,
     colors.palmLeaf.color,
-    colors.boysenBerry.color,
+    colors.navyBlue.color,
+    colors.mediumTeal.color,
+    colors.gunmetalGray.color,
+    colors.milkChocolate.color,
   ];
-  const bgColor = cfa
-    ? cfaBackGrounds[hash(title, cfaBackGrounds.length)]
-    : backGrounds[hash(title, backGrounds.length)];
+
+  const bgColor = backGrounds[hash(title, backGrounds.length)];
+  const index = backGrounds?.indexOf(bgColor);
+  const textColor = textColors[index];
 
   return profileUrl ? (
     <RNPAvatar.Image
@@ -56,9 +62,8 @@ export const Avatar: React.FC<AvatarProps> = ({
       label={cfa ? title?.slice(0, 2) : title[0]}
       size={hvp(size)}
       labelStyle={{
-        ...fontConfig.default.bold,
-        lineHeight: hvp(size) * 0.55,
-        color: colors.white.color,
+        ...fontConfig.default.regular,
+        color: textColor ?? colors.white.color,
       }}
       style={{ backgroundColor: bgColor }}
     />

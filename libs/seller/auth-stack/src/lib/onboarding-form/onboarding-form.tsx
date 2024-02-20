@@ -6,15 +6,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  Environment,
   SHARED_SVGS,
   Strings,
+  ThemeContext,
   checkWebConnectivity,
   colors,
   fontConfig,
+  getConfigValue,
   isNullOrUndefined,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -39,6 +42,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   navigateToOtpScreen,
   mobileLogin,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const inviteData = useAppSelector(getCustomerInvite);
   const [checked, setChecked] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -48,6 +52,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   useEffect(() => {
     if (!_.isUndefined(mobileLogin)) {
@@ -199,21 +204,30 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
       <View style={styles.outerContainer}>
         <View style={styles.container}>
           <View style={styles.center}>
-            <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+            <img
+              src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+              style={{
+                ...styles.brandLogo,
+                width: isPharmConnect ? '15vw' : '8vw',
+              }}
+              alt="logo"
+            />
           </View>
           <View style={styles.center}>
-            <View style={styles.rowCenter}>
+            <View style={{ ...styles.rowCenter, ...styles.marginB5 }}>
               <Text style={styles.regular20}>{Strings.HELLO}</Text>
               <Text style={styles.bold20}>{inviteData?.buyer.name}</Text>
             </View>
-            <View style={styles.rowCenter}>
+            <View style={{ ...styles.rowCenter, ...styles.marginB5 }}>
               <Text style={styles.regular14}>
                 {Strings.WELCOME_MESSAGE_1.slice(
                   0,
                   Strings.WELCOME_MESSAGE_1.indexOf('X')
                 )}
               </Text>
-              <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
+              <Text style={{ ...styles.bold14, ...styles.marginB5 }}>
+                {isPharmConnect ? Strings.PHARMCONNECT : Strings.ZONO_DIGITAL}
+              </Text>
               <Text style={styles.regular14}>
                 {Strings.WELCOME_MESSAGE_1.slice(
                   Strings.WELCOME_MESSAGE_1.indexOf('X') + 1
@@ -261,19 +275,39 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
               )}
             </TouchableOpacity>
             <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
-            <Text
-              style={[styles.regular14, styles.termsAndConditions]}
-              onPress={() => setShowTerms(true)}
-            >
-              {Strings.TERMS_AND_CONDITION}
+            {isPharmConnect ? (
+              <Text
+                style={[styles.regular14, styles.termsAndConditions]}
+                onPress={() => setShowTerms(true)}
+              >
+                {Strings.TERMS_AND_CONDITION}
+              </Text>
+            ) : (
+              <a
+                style={{
+                  fontSize: 14,
+                  // lineHeight: 20,
+                  color: '#34aa54',
+                  fontFamily: 'FiraSans-Regular',
+                  textDecorationLine: 'none',
+                }}
+                href="https://www.zonoapp.com/terms-of-use.html"
+                target="_blank"
+              >
+                Terms and Conditions
+              </a>
+            )}
+            <Text style={styles.regular14}>
+              {isPharmConnect
+                ? ` ${Strings.OF_PHARMARACK}`
+                : ` ${Strings.OF_ZONO_DIGITAL}`}
             </Text>
-            <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
           </View>
         </View>
         <Button
           disabled={!enable}
           variant={enable ? 'gradient' : 'plain'}
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          gradientColors={Object.values(theme.gradientButton)}
           plainColor={colors.chineseWhite.primary}
           text={Strings.GENERATE_OTP}
           outerStyle={[
@@ -332,6 +366,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  marginB5: {
+    marginBottom: 5,
+  },
   regular20: {
     fontSize: 20,
     lineHeight: 26,

@@ -1,0 +1,93 @@
+import React, { useContext } from 'react';
+import { Text, TouchableOpacity } from 'react-native';
+import { ThemeContext } from '../contexts/ThemeContext';
+import Icon from 'react-native-easy-icon';
+import { colors } from '../colors/colors';
+import { SHARED_SVGS } from '../assets';
+
+interface AddActionProps {
+  value?: number | string | null;
+  text?: string;
+  onPress: () => void;
+}
+
+export const AddAction: React.FC<AddActionProps> = ({
+  value = null,
+  text = 'Assign',
+  onPress,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const [isHovered, setIsHovered] = React.useState(false);
+
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
+
+  return value ? (
+    <div
+      onClick={onPress}
+      onMouseEnter={handlePressIn}
+      onMouseLeave={handlePressOut}
+      style={{
+        color: theme.secondary,
+        ...theme.fontConfig.medium,
+        fontSize: 14,
+        textDecoration: 'underline',
+        cursor: 'pointer',
+        backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
+        border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+        padding: 8,
+        display: 'flex',
+        gap: '4px',
+        borderRadius: 4,
+        width: 'fit-content',
+      }}
+    >
+      {value}
+    </div>
+  ) : (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+      }}
+      onClick={onPress}
+    >
+      <div
+        onMouseEnter={handlePressIn}
+        onMouseLeave={handlePressOut}
+        style={{
+          backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
+          border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+          padding: 8,
+          display: 'flex',
+          gap: '4px',
+          cursor: 'pointer',
+          borderRadius: 4,
+        }}
+      >
+        <Icon
+          type={'antdesign'}
+          name={'pluscircle'}
+          color={theme.secondary}
+          size={16}
+        />
+        <Text
+          style={[
+            {
+              color: theme.secondary,
+              ...theme.fontConfig.medium,
+              fontSize: 14,
+            },
+          ]}
+        >
+          {text}
+        </Text>
+      </div>
+    </div>
+  );
+};

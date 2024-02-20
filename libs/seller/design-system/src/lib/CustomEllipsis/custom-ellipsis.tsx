@@ -14,32 +14,42 @@ interface CustomEllipsisProps {
   content: string;
   underline?: boolean;
   postScript?: string;
+  maxLength?: number;
+  disableHoverText?: boolean;
+  customTextStyle?: React.CSSProperties;
 }
 
 export const CustomEllipsis: FC<CustomEllipsisProps> = ({
   content,
   underline,
   postScript,
+  maxLength,
+  disableHoverText,
+  customTextStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const maxLength = 45;
+  const mL = maxLength ? maxLength : 45;
 
-  if (content.length < maxLength) {
+  if (content.length < mL || disableHoverText) {
     return (
       <span>
         <span
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
-            width: '12rem',
-            whiteSpace: 'nowrap',
+          style={
+            customTextStyle
+              ? customTextStyle
+              : {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                  width: '12rem',
+                  whiteSpace: 'nowrap',
 
-            textDecoration: underline ? 'underline' : 'none',
-            color: underline ? theme.table.underline : theme.text.primary,
-          }}
+                  textDecoration: underline ? 'underline' : 'none',
+                  color: underline ? theme.table.underline : theme.text.primary,
+                }
+          }
         >
-          {content}
+          {titleTruncate(content ?? '-', mL)}
         </span>
         <span> {postScript ?? ''}</span>
       </span>
@@ -63,7 +73,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {titleTruncate(content ?? '-', maxLength)}
+              {titleTruncate(content ?? '-', mL)}
             </span>
             <span> {postScript ?? ''}</span>
           </span>

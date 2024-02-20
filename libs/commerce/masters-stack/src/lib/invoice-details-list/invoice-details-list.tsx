@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { CustomerInviteResponse, InvoiceLine } from '@zonofi/seller-rtk-store';
+import { InvoiceLine } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { InvoiceDetailsDrawer } from '../invoice-details-drawer/invoice-details-drawer';
 
@@ -19,9 +19,6 @@ interface InvoiceDetailsListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  handleDownload: () => void;
-  paymentData: CustomerInviteResponse;
-  isDownloading?: boolean;
 }
 
 export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
@@ -31,15 +28,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  handleDownload,
-  paymentData,
-  isDownloading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
   const [isOpenDrawer, setOpenDrawer] = useState(false);
-  const [selectedLine, setSelectedLine] = useState<InvoiceLine>()
+  const [selectedLine, setSelectedLine] = useState<InvoiceLine>();
 
   React.useEffect(() => {
     if (toast) {
@@ -64,10 +58,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
         skuCode: (
-          <TouchableOpacity onPress={() => {
-            setSelectedLine(item)
-            setOpenDrawer(true)
-            }}>
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedLine(item);
+              setOpenDrawer(true);
+            }}
+          >
             <Text
               style={{
                 color: theme.enableEdit ? theme.text.primary : theme.secondary,
@@ -90,12 +86,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.name ?? '-'}
+              {(item?.productTitle || item?.name) ?? '-'}
             </Text>
           </View>
         ),
         batchAndExpiryDate: (
-          <View style={{ flexDirection: 'column', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
             <Text
               style={{
                 color: theme.text.primary,
@@ -112,23 +108,25 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {!_.isNull(item?.batchExpiryDate) &&
-              !_.isUndefined(item?.batchExpiryDate)
-                ? formatDate(item?.batchExpiryDate)
+              {!_.isNull(item?.expiryDate) &&
+              !_.isUndefined(item?.expiryDate)
+                ? formatDate(item?.expiryDate)
                 : '-'}
             </Text>
           </View>
         ),
-        pts: item?.PTS ?? '-',
+        
+        pts: item?.listPrice ?? '-',
         orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',
         taxAmount: item?.taxApplied ?? '-',
         invoicedAmount: item?.lineTotalWithTax ?? '-',
         orderId: item?.refOrderNumber ?? '-',
+        ptr: item?.InvoicePTR ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
-        mrp: item?.MRP ?? '-',
+        mrp: item?.InvoiceMRP ?? '-',
         freeQuantity: item?.freeQuantity ?? '-',
         bouncedQuantity: item?.bouncedQuantity ?? '-',
       };
@@ -145,19 +143,18 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, zIndex: -1 }}>
+    <View style={{ flex: 1 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoiceLineData ?? []) ?? []}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
       <InvoiceDetailsDrawer
         open={isOpenDrawer}
         closeDrawer={() => setOpenDrawer(false)}
         lineData={selectedLine}
         invoiceId={invoiceId}
-        paymentData={paymentData}
-        handleDownload={handleDownload}
-        isDownloading={isDownloading}
       />
     </View>
   );

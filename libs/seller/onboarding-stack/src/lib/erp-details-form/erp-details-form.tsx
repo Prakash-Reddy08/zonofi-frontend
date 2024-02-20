@@ -1,15 +1,16 @@
 import {
   useAddErpDetailsMutation,
-  useUploadWorkspaceDocumentsMutation,
+  DocumentSubType,
+  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   InputField,
   Strings,
-  UploadOption,
   colors,
   fontConfig,
 } from '@zonofi/shared';
+import { UploadOption } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
@@ -18,17 +19,9 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-/* eslint-disable-next-line */
 export interface ErpDetailsFormProps {
   navigate: () => void;
   workspaceId: string;
-}
-
-enum DocumentSubType {
-  SAMPLE_ORDER = 'sample_order',
-  SAMPLE_RETURN_ORDER = 'sample_return_order',
-  SAMPLE_PRODUCT_MAPPING = 'sample_product_mapping',
-  SAMPLE_STOCK_INVENTORY = 'sample_stock_inventory',
 }
 
 export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
@@ -36,15 +29,10 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
   workspaceId,
 }) => {
   const [post, response] = useAddErpDetailsMutation();
-  const [upload] = useUploadWorkspaceDocumentsMutation();
+
   const [valid, setValid] = useState(false);
   const [error, setError] = useState(false);
-  const [fileUploaded, setFileUploaded] = useState({
-    [DocumentSubType.SAMPLE_ORDER]: false,
-    [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: false,
-    [DocumentSubType.SAMPLE_RETURN_ORDER]: false,
-    [DocumentSubType.SAMPLE_STOCK_INVENTORY]: false,
-  });
+
   const [data, setData] = useState<{
     erpName: string;
     erpVersion: string;
@@ -75,29 +63,13 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
     }
   }, [data]);
 
-  useEffect(() => {
-    if (Object.values(fileUploaded).some((x) => x) && !valid) {
-      setError(true);
-    } else {
-      setError(false);
-    }
-  }, [valid, fileUploaded]);
-
-  const onUpload = async (
-    type: DocumentSubType,
-    entityId: string,
-    mimeType: string
-  ) => {
-    const response = await upload({
-      workspaceId: workspaceId,
-      documentType: 'customer',
-      entityId: entityId,
-      mimeType: mimeType,
-      subType: type,
-      sequenceNo: '1',
-    }).unwrap();
-    return response.presignedUrl;
-  };
+  const allowedDocumentTypes = [
+    DocumentMimeTypes.CSV,
+    DocumentMimeTypes.PDF,
+    DocumentMimeTypes.TXT,
+    DocumentMimeTypes.XLS,
+    DocumentMimeTypes.XLSX,
+  ];
 
   return (
     <View>
@@ -106,6 +78,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           <InputField
             label={Strings.ERP_NAME}
             initialValue={data.erpName}
+            containerStyle={{width: 362}}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpName: text });
@@ -118,41 +91,24 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
 
           <UploadOption
             label={Strings.SAMPLE_ORDER_FILE}
-            getPresignedUrl={(mimeType: string) =>
-              onUpload(
-                DocumentSubType.SAMPLE_ORDER,
-                `${DocumentSubType.SAMPLE_ORDER}-${workspaceId}`,
-                mimeType
-              )
-            }
-            checkUpload={(value) =>
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.SAMPLE_ORDER]: value,
-              })
-            }
+            documentMimeTypes={allowedDocumentTypes}
+            docSubType={DocumentSubType.SAMPLE_ORDER}
+            containerStyles={{ width: 362, marginTop: 10 }}
+            edit={true}
           />
           <UploadOption
             label={Strings.SAMPLE_PRODUCT_MAPPING_FILE}
-            getPresignedUrl={(mimeType: string) =>
-              onUpload(
-                DocumentSubType.SAMPLE_PRODUCT_MAPPING,
-                `${DocumentSubType.SAMPLE_PRODUCT_MAPPING}-${workspaceId}`,
-                mimeType
-              )
-            }
-            checkUpload={(value) =>
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: value,
-              })
-            }
+            docSubType={DocumentSubType.SAMPLE_PRODUCT_MAPPING}
+            containerStyles={{ width: 362 }}
+            edit={true}
+            documentMimeTypes={allowedDocumentTypes}
           />
         </View>
         <View style={styles.right}>
           <InputField
             label={Strings.ERP_VERSION}
             initialValue={data.erpVersion}
+            containerStyle={{width: 362}}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpVersion: text });
@@ -164,35 +120,17 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           )}
           <UploadOption
             label={Strings.SAMPLE_RETURN_ORDER_FILE}
-            getPresignedUrl={(mimeType: string) =>
-              onUpload(
-                DocumentSubType.SAMPLE_RETURN_ORDER,
-                `${DocumentSubType.SAMPLE_RETURN_ORDER}-${workspaceId}`,
-                mimeType
-              )
-            }
-            checkUpload={(value) =>
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.SAMPLE_RETURN_ORDER]: value,
-              })
-            }
+            docSubType={DocumentSubType.SAMPLE_RETURN_ORDER}
+            containerStyles={{ width: 362, marginTop: 10 }}
+            edit={true}
+            documentMimeTypes={allowedDocumentTypes}
           />
           <UploadOption
             label={Strings.SAMPLE_STOCK_INVENTORY_FILE}
-            getPresignedUrl={(mimeType: string) =>
-              onUpload(
-                DocumentSubType.SAMPLE_STOCK_INVENTORY,
-                `${DocumentSubType.SAMPLE_STOCK_INVENTORY}-${workspaceId}`,
-                mimeType
-              )
-            }
-            checkUpload={(value) =>
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.SAMPLE_STOCK_INVENTORY]: value,
-              })
-            }
+            docSubType={DocumentSubType.SAMPLE_STOCK_INVENTORY}
+            documentMimeTypes={allowedDocumentTypes}
+            containerStyles={{ width: 362 }}
+            edit={true}
           />
         </View>
       </View>
@@ -218,9 +156,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginHorizontal: wp(5),
+    marginLeft: 20
   },
-  left: { paddingRight: wp(1), width: wp(25) },
-  right: { paddingLeft: wp(1), width: wp(25) },
+  left: { paddingRight: wp(1), width: wp(30) },
+  right: { paddingLeft: wp(0), width: wp(20) },
   button: {
     paddingVertical: hp(2),
     marginHorizontal: wp(25),

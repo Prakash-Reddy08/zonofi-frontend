@@ -80,11 +80,6 @@ module.exports = new Promise((resolve) => {
           'process.env.VERSION': JSON.stringify(packageJson.version),
         })
       );
-      config.plugins.push(
-        new CircularDependencyPlugin({
-          exclude: /node_modules/,
-        })
-      );
 
       config.plugins.push(
         new LodashModuleReplacementPlugin({

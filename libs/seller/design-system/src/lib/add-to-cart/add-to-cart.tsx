@@ -13,13 +13,16 @@ import {
   TextInput,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
+  Strings,
   ThemeContext,
+  TogglePopUp,
   colors,
 } from '@zonofi/shared';
 import _, { isFinite } from 'lodash';
@@ -37,6 +40,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
@@ -46,6 +50,9 @@ interface AddToCartProps {
   defaultMOQ?: number;
   fromCart?: boolean;
   keyboardItemMetaData?: KeyboardItemMetaData;
+  isQtyInfo?: boolean;
+  isMapped?: boolean;
+  remappedContent?: JSX.Element | null;
 }
 
 enum Action {
@@ -61,6 +68,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   fromCart,
   defaultMOQ,
   keyboardItemMetaData,
+  isQtyInfo,
+  isMapped,
+  remappedContent,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -225,6 +235,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (value < qtyMultiplier) {
         setMoqError(true);
         setIsEdit(false);
+        setQuantity(product.quantity?.toString());
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -261,6 +272,49 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     },
     [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
+
+  const renderProductQtyInfo = () => {
+    const systemModifiedQty =
+      Math.ceil(selectedOrder?.uploadedQty / minOrderQty) * minOrderQty;
+    const uploadedQty =
+      selectedOrder?.uploadedQty > 0 ? selectedOrder?.uploadedQty : '-';
+    if (
+      product?.quantity > systemModifiedQty ||
+      product?.quantity < systemModifiedQty
+    ) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`Order quantity has been modified from ${uploadedQty} to ${product?.quantity}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else if (systemModifiedQty > selectedOrder?.uploadedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`System automatically adjusted the quantity from ${uploadedQty} to ${product?.quantity} as the product failed to meet the minimum order quantity.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else return <View style={{ width: 16 }} />;
+  };
 
   const handleKeyPress = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
@@ -328,16 +382,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
+    if (response?.isSuccess && response?.data?.errors) {
+      if (!_.isEmpty(response?.data?.errors)) {
+        dispatchToast(
+          `${response?.data?.errors[0]?.msg}`,
+          'WARNING',
+          ErrorVariants.WARNING
+        );
+      }
     } else if (response?.isError) {
       if (
         (response?.error as any)?.data?.statusCode === 422 &&
@@ -345,6 +397,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
         setMoqError(true);
+        setQuantity(product.quantity?.toString());
       }
       dispatchToast(
         `${(response?.error as any)?.data?.message?.message}`,
@@ -463,7 +516,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       )}
     </View>
   ) : (
-    <>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {isQtyInfo && renderProductQtyInfo()}
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
           {!response?.isLoading && baseUOM}
@@ -525,10 +579,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 setQuantity(Number(value));
               }
             }}
+            onBlur={() => {
+              if (quantity !== product.quantity?.toString()) {
+                updateQuantity(quantity);
+              }
+            }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
             onFocus={() => setIsEdit(true)}
-            value={isEdit ? quantity : product.quantity.toString()}
+            value={isEdit ? quantity : product.quantity?.toString()}
             style={[
               styles.inputBox,
               {
@@ -567,16 +626,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             />
           </TouchableOpacity>
         </View>
+        {fromCart && isMapped && remappedContent && remappedContent}
         <TouchableOpacity
           onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
-          <Icon
-            type="feather"
-            name="trash-2"
-            color={colors.cadetGrey.color}
-            size={22}
-          />
+          <Image source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }} />
         </TouchableOpacity>
       </View>
       {moqError && (
@@ -612,7 +667,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           changeQuantityToCart(Action.remove);
         }}
       />
-    </>
+    </View>
   );
 };
 
@@ -626,6 +681,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     minWidth: 35,
+    marginLeft: 5,
   },
   infoIcon: {
     // cursor: 'pointer',

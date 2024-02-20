@@ -82,7 +82,7 @@ export const GaugeChart = (props) => {
 
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
-    )[0];
+    );
     const product_id = appliedFilters?.stringInputItem
       ? !_.isEmpty(
           appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
@@ -197,6 +197,7 @@ export const GaugeChart = (props) => {
           height: '100%',
           marginTop: 60,
           maxHeight: 300,
+          width: '100%',
         }}
       >
         <View>
@@ -245,6 +246,7 @@ export const GaugeChart = (props) => {
   return (
     <WrapperChartComponent
       headerText="Order Fulfillment Rate"
+      containerStyles={{ minWidth: 520, flexBasis: '36%' }}
       component={
         orderFulfilmentDataResponse?.isLoading ? (
           <View

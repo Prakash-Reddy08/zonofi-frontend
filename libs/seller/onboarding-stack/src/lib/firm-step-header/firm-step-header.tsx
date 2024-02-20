@@ -1,4 +1,10 @@
-import { Strings, colors, fontConfig } from '@zonofi/shared';
+import {
+  Environment,
+  Strings,
+  colors,
+  fontConfig,
+  getConfigValue,
+} from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -37,6 +43,8 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
     separatorFinishedColor: colors.apple.color,
     separatorUnFinishedColor: colors.metallicSilver.primaryShade,
   };
+
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const headingDetails = [
     {
@@ -113,10 +121,10 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
         )}
         <StepIndicator
           currentPosition={currentStep}
-          stepCount={isHideMapLocationStep ? 2 : 3}
+          stepCount={!isPharmconnect ? 1 : isHideMapLocationStep ? 2 : 3}
           customStyles={customStyles}
           renderStepIndicator={({ position, stepStatus }) =>
-            renderStepIndicator(position, stepStatus)
+            isPharmconnect ? renderStepIndicator(position, stepStatus) : null
           }
         />
         {currentStep !== 0 && (

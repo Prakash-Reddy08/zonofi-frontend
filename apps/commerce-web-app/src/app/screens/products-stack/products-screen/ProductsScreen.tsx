@@ -3,13 +3,16 @@ import {
   colors,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
   ComingSoon,
+  getConfigValue,
+  Environment,
+  CustomSvg,
+  CustomPopUp,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
   dispatch,
@@ -30,9 +33,12 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
+  getNavigateFunctions,
+  usePostProductDetailsMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -43,6 +49,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  ProductAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -50,7 +57,12 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
-import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+import { Hoverable } from 'react-native-web-hover';
+
+interface isOpenDrawerProps {
+  open: boolean;
+  type: 'edit' | 'details' | 'new';
+}
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -58,20 +70,32 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+
+  const [productDetailsAPI, productDetailsAPIResponse] =
+    useGetProductsListMutation();
+  const [disableEnableProduct, disableEnableProductResponse] =
+    usePostProductDetailsMutation();
+
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
   const userType = useGetLoggedInUserType();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -88,25 +112,27 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
-  const columnConfig = UseTableConfigSelector('Products');
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
-  //Recommended Products Variables
-  const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
-  const [startRecordRecProducts, setStartRecordRecProducts] = useState(0);
-  const [totalRecordsRecProducts, setTotalRecordsRecProducts] = useState(0);
-  const [recPageNo, setRecPageNo] = useState(1);
-  const [recPageSize, setRecPageSize] = useState(10);
+  const tabs =
+    userType !== 'distributor' || isZonoDigital
+      ? ['All']
+      : ['All', 'Recommended'];
+  const productsConfig = UseTableConfigSelector('Products');
+
+  const columnConfig = useMemo(() => {
+    if (!isZonoDigital && userType === 'principal') {
+      const { action, ...rest } = productsConfig;
+      return rest;
+    } else {
+      return productsConfig;
+    }
+  }, [isZonoDigital]);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
-    if (selectedTab === 0) {
-      setPageSize(pageSize);
-      setPageNo(1);
-    } else {
-      setRecPageSize(pageSize);
-      setRecPageNo(1);
-    }
+    setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const postAddToCartItems = () => {
@@ -139,7 +165,6 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
-      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -329,16 +354,136 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm' && searchKey?.length > 2) {
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
       fetchProducts(params);
     }
   };
 
+  const goToUploadProduct = () => {
+    return navigateFunctions.navigateToUploadProducts();
+  };
+
+  const CreateProductDropdown = () => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            icon={
+              <View
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                  }}
+                >
+                  + Add Products&nbsp;
+                  <CustomSvg
+                    svg={SVGS.SmallDropdown}
+                    colors={{
+                      fill: '#2C9AD9',
+                    }}
+                  />
+                </Text>
+              </View>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() =>
+                    setIsOpenDrawer({
+                      open: true,
+                      type: 'new',
+                    })
+                  }
+                  style={{
+                    flexDirection: 'row',
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      marginLeft: 5,
+                    }}
+                  >
+                    Add Product
+                  </Text>
+                </Pressable>
+                <Pressable onPress={goToUploadProduct} style={[]}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
+    );
+  };
+
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -461,6 +606,14 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [location.state]);
 
+  useEffect(() => {
+    if (disableEnableProductResponse.isSuccess) {
+      getProducts();
+    }
+  }, [disableEnableProductResponse]);
+
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -480,21 +633,73 @@ export const ProductsScreen: React.FC = () => {
         ]}
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
-        setIsOpen={setIsOpen}
+        setIsOpen={setIsOpenDeatilsDrawer}
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
+        isActiveForOrder={item?.isActiveForOrder}
       />
     );
   };
 
+  const onClickEdit = (selectedProductId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    productDetailsAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: selectedProductId,
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 10,
+        customerId: selectedPrincipal?.inviteId,
+      },
+    });
+  };
+
+  const onClickDisableEnable = (selectedProductVariantId: number) => {
+    const selectedProduct = productsResponse?.data?.products?.find(
+      (product) => {
+        return (
+          product?.productVariants[0]?.productVariantId ===
+          selectedProductVariantId
+        );
+      }
+    );
+    console.log('selectedProduct: ', selectedProduct);
+    disableEnableProduct({
+      workspaceId,
+      body: {
+        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        name: selectedProduct?.productVariants?.[0]?.name,
+        productVariants: [
+          {
+            ...selectedProduct?.productVariants?.[0],
+            quantity: Number(
+              selectedProduct?.productVariants?.[0]?.quantity ?? 0
+            ),
+            enabled: !selectedProduct?.productVariants?.[0]?.enabled,
+          },
+        ],
+        customFields: {},
+        productAttributes: [],
+      },
+    });
+  };
+
   const onOpenDrawer = (id: number) => {
-    setIsOpen(true);
+    setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
   };
 
   const onCloseDrawer = () => {
-    setIsOpen(false);
+    setIsOpenDeatilsDrawer(false);
     setSelectedId(0);
   };
 
@@ -503,7 +708,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -523,26 +728,14 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord:
-                selectedTab === 0
-                  ? activeResponse?.startRecord ?? 0
-                  : startRecordRecProducts,
-              endRecord:
-                selectedTab === 0
-                  ? activeResponse?.endRecord ?? 0
-                  : endRecordRecProducts,
-              totalRecords:
-                selectedTab === 0
-                  ? activeResponse?.total ?? 0
-                  : totalRecordsRecProducts,
-              setPageNo: selectedTab === 0 ? setPageNo : setRecPageNo,
-              pageNo: selectedTab === 0 ? pageNo : recPageNo,
-              lastPage:
-                selectedTab === 0
-                  ? Math.ceil(activeResponse?.total / pageSize)
-                  : Math.ceil(totalRecordsRecProducts / recPageSize),
+              startRecord: activeResponse?.startRecord ?? 0,
+              endRecord: activeResponse?.endRecord ?? 0,
+              totalRecords: activeResponse?.total ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(activeResponse?.total / pageSize),
               setPageSize: onSelectPage,
-              pageSize: selectedTab === 0 ? pageSize : recPageSize,
+              pageSize: pageSize,
             }}
             tabs={{
               setSelectedTab: setSelectedTab,
@@ -576,6 +769,11 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal'
+                ? [<CreateProductDropdown />]
+                : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -588,10 +786,12 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '83vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList
@@ -605,9 +805,12 @@ export const ProductsScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
+                onClickDisableEnable={onClickDisableEnable}
               />
             ) : filterEmpty ? (
               <EmptyView
+                minHeight={'85.5vh'}
                 image={SVGS.NoProducts}
                 header={'No products available.'}
                 subHeader={
@@ -616,6 +819,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : (
               <EmptyView
+                minHeight="85.5vh"
                 image={SVGS.NoProducts}
                 header={'No filtered products available.'}
                 subHeader={
@@ -623,16 +827,10 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : (
+          ) : isProdEnv ? (
             <ComingSoon featureName="Recommended order" />
-            // <RecommendedProducts
-            //   pageNo={recPageNo}
-            //   pageSize={recPageSize}
-            //   setEndRecord={setEndRecordRecProducts}
-            //   setStartRecord={setStartRecordRecProducts}
-            //   setTotalRecord={setTotalRecordsRecProducts}
-            //   onOpenDrawer={onOpenDrawer}
-            // />
+          ) : (
+            <RecommendedProducts />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
@@ -672,10 +870,21 @@ export const ProductsScreen: React.FC = () => {
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
-        open={isOpen}
+        open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+        fetchProducts={getProducts}
+      />
+      <ProductAddDrawer
+        getProducts={getProducts}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        productDetailsDivisionSummary={
+          productDetailsAPIResponse?.data?.divisionSummary[0]
+        }
+        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
   );
@@ -684,6 +893,17 @@ export const ProductsScreen: React.FC = () => {
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

@@ -10,6 +10,7 @@ interface CheckListItemProps {
     value: string;
     icon?: React.ReactChild;
     subHeader?: string;
+    fontSize?: number;
   };
   onPress: (id: string) => void;
   selectedIds: string[];
@@ -24,6 +25,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const fontSize = listItem.fontSize ? listItem.fontSize : 16;
   return (
     <TouchableOpacity
       onPress={() => {
@@ -39,9 +41,11 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           numberOfLines={1}
           style={[
             styles.regularText,
+
             {
               color: theme.text.primary,
               ...theme.fontConfig.regular,
+              fontSize,
             },
           ]}
         >
@@ -62,10 +66,11 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       </View>
       {showCheckIcon ? (
         selectedIds.includes(listItem.id) ? (
+          
           <Icon
             type="material"
             name="check-circle"
-            color={colors.jade.secondary}
+            color={colors.steelBlue.color}
             size={20}
           />
         ) : (

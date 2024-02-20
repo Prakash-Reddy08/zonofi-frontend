@@ -411,8 +411,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       } else {
         if (module === ConfigModule.ORDER) {
           value = camelToKebab(value);
-        } else {
-          value = camelCase(value);
+        } else if (module === ConfigModule.CREDIT_LIMIT) {
+          value = convertCamelCaseToRegularCase(value).slice(2)
         }
       }
       hierarchy = x.hierarchy;
@@ -669,14 +669,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           }
                           onOpen={() => {}}
                         />
-                        {/* <DropDown
-                            title={'Settings Name'}
-                            optionList={x.settingsNames}
-                            initialValue={[x.settingName]}
-                            onSelect={(id) =>
-                              onSetSettingsName(id, x.settingsNames)
-                            }
-                          /> */}
                       </View>
                       <View style={{ width: '49%' }}>
                         <SelectDynamicDropDown
@@ -712,14 +704,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           dropDownShown={!isSearchInput}
                           onOpen={() => {}}
                         />
-                        {/* <DropDown
-                            title={'Settings Value'}
-                            optionList={x.settingsValues}
-                            initialValue={[x.settingValue]}
-                            onSelect={(id) =>
-                              onSetSettingsValue(id, x.settingsValues)
-                            }
-                          /> */}
                       </View>
                     </View>
                     {/* <View style={styles.container2}>

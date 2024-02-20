@@ -14,21 +14,80 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput'
+  | 'datePicker';
+
+export interface DrawerInput {
+  inputType: DrawerInputTypes;
+  name: string;
+  required: boolean;
+  label: string;
+  placeholder?: string;
+  prefixType?: 'mobile' | 'currency';
+  inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
+  customBlock?: boolean;
+}
+
+export interface DrawerBlock {
+  inputs?: DrawerInput[];
+  customBlock?: string;
+}
+
+export interface DrawerSection {
+  sectionName: string;
+  sectionId?: string;
+  blocks?: DrawerBlock[];
+  isCustomSection?: boolean;
+}
+
+export interface DrawerConfigValues {
+  tabName: string;
+  sections: DrawerSection[];
+}
+
+export type DrawerKey =
+  | ProductDrawerKey
+  | CustomerDrawerKey
+  | CFADrawerKey
+  | HeadDivisionDrawerKey
+  | DivisionDrawerKey;
+
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
+
+export type DivisionDrawerKey = 'details';
+
+export type CustomerDrawerKey = 'details' | 'address' | 'link';
+
+export type CFADrawerKey = 'details';
+
+export type HeadDivisionDrawerKey = 'details';
+
 export type ColumnKey =
-  | TrackPOColumnKey
+  | CFATrackPOColumnKey
+  | CustomerTrackPOColumnKey
   | CustomerOrdersColumnKey
   | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomerSchemesColumnKey
   | CFASchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey
+  | OrderDetailsUploadColumnKey
+  | CfaOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsDefaultColumnKey
+  | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
-  | AssignedCustomersColumnKey;
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey
+  | CFATrackPODetailsColumnKey
+  | CustomerTrackPODetailsColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -107,7 +166,7 @@ export type CfaReturnsAllColumnKey =
   | 'download'
   | 'debitNote';
 
-export type TrackPOColumnKey =
+export type CustomerTrackPOColumnKey =
   | 'poNo'
   | 'orderDate'
   | 'status'
@@ -120,6 +179,7 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderedBy';
+export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
 
 export type CustomerTeamInvitesColumnKey =
   | 'user'
@@ -139,13 +199,16 @@ export type PrincipalTeamInvitesColumnKey =
   | 'role'
   | 'divisionsCFALocation'
   | 'status'
+  | 'customer'
   | 'actions';
 
 export type SupportUserColumnKey =
   | 'user'
+  | 'mobile'
   | 'email'
-  | 'assignedCustomers'
-  | 'actions';
+  | 'access'
+  | 'manage'
+  | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -270,9 +333,13 @@ export type DivisionColumnKey =
   | 'divisionCode'
   | 'headerDivisionName'
   | 'headerDivisionCode'
-  | 'noOfCustomers';
+  | 'noOfCustomers'
+  | 'action';
+
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
+  | 'customerSelection'
   | 'customerName'
   | 'status'
   | 'customerCode'
@@ -280,6 +347,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
@@ -292,6 +360,101 @@ export type CfaCustomersColumnKey =
   | 'gstNumber'
   | 'inCart';
 
+export type BulkImportsColumnKey =
+  | 'sNO'
+  | 'fileName'
+  | 'timeOfUpload'
+  | 'taskType'
+  | 'noOfRecords'
+  | 'processed'
+  | 'uploaded'
+  | 'failed'
+  | 'taskStatus'
+  | 'actions';
+
+export type BulkProductColumnKey =
+  | 'productName'
+  | 'description'
+  | 'skuCode'
+  | 'upcCode'
+  | 'hsnCode'
+  | 'headDivisionCode'
+  | 'divisionCode'
+  | 'manufacturingDate'
+  | 'expiryDate'
+  | 'expiryBeforeAfter'
+  | 'expiryPeriod'
+  | 'buyerPrice'
+  | 'sellerPrice'
+  | 'mrp'
+  | 'taxCategory'
+  | 'minOrderQuantity'
+  | 'maxOrderQuantity'
+  | 'baseUnitOfMeasurement'
+  | 'quantity'
+  | 'packSize'
+  | 'quantityMultiplier'
+  | 'currentStock'
+  | 'cfaInventory'
+  | 'sales'
+  | 'inventoryDays'
+  | 'sortOrder'
+  | 'shelfLife'
+  | 'conditions'
+  | 'warrantyInformation'
+  | 'grossWeight'
+  | 'netWeight'
+  | 'volume'
+  | 'action';
+
+export type BulkCustomersColumnKey =
+  | 'firmName'
+  | 'customerName'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'email'
+  | 'cfa'
+  | 'division'
+  | 'gstNumber'
+  | 'cstNumber'
+  | 'licenseNumber'
+  | 'licenseExpiryDate'
+  | 'grossCreditLimit'
+  | 'creditLimitPeriod'
+  | 'addressLine1'
+  | 'addressLine2'
+  | 'city'
+  | 'pinCode'
+  | 'state'
+  | 'shippingAddressIsSameAsPhysicalAddress'
+  | 'shippingAddressLine1'
+  | 'shippingAddressLine2'
+  | 'shippingPinCode'
+  | 'shippingCity'
+  | 'shippingState'
+  | 'actions';
+
+export type BulkCfaCoulmnkey =
+  | 'cfaName'
+  | 'cfaCode'
+  | 'mobileNumber'
+  | 'email'
+  | 'pinCode'
+  | 'state'
+  | 'city'
+  | 'actions';
+
+export type BulkDivisionColumnkey =
+  | 'divisionName'
+  | 'divisionCode'
+  | 'headDivisionName'
+  | 'actions';
+
+export type BulkHeadDivisionColumnKey =
+  | 'headDivisionName'
+  | 'headDivisionCode'
+  | 'actions';
+
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
   | 'status'
@@ -300,9 +463,12 @@ export type CfaSelectCustomerColumnKey =
   | 'gstNumber'
   | 'placeOrder';
 
-export type OrderDetailsColumnKey =
+export type OrderDetailsUploadColumnKey =
+  | 'sequence'
   | 'skuCode'
+  | 'dtProductTitle'
   | 'productTitle'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
@@ -329,6 +495,68 @@ export type OrderDetailsColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type CfaOrderDetailsUploadColumnKey =
+  | OrderDetailsUploadColumnKey
+  | 'actions'
+  | 'multiMapping';
+
+export type CfaOrderDetailsUploadColumnKey_ =
+  | OrderDetailsUploadColumnKey
+  | 'multiMapping';
+
+export type CustomerOrderDetailsDefaultColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type CfaOrderDetailsDefaultColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
+export type CfaOrderDetailsDefaultColumnKey_ =
+  CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -361,7 +589,7 @@ export type UploadOrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type TrackPODetailsColumnKey =
+export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
   | 'skuCode'
   | 'coNo'
@@ -377,6 +605,29 @@ export type TrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
+export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty'
+  | 'actions'
+  ;
+
+export type TrackPOEditColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'orderedQty';
 
 export type CartColumnKey =
   | 'skuCode'
@@ -387,6 +638,7 @@ export type CartColumnKey =
   | 'savings'
   | 'total'
   | 'packSize'
+  | 'uploadedQty'
   | 'moq'
   | 'action';
 
@@ -409,6 +661,7 @@ export type ProductsMappingColumnKey =
   | 'dtProductTitle'
   | 'pts'
   // | 'currentStock'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'packSize'
   | 'status';
@@ -428,6 +681,18 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CfaAddProductToOrderConfig =
+  | 'skuCodeSelection'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
+
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -437,7 +702,8 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'action';
 
 export type RecommendedProductsColumnKey =
   | 'skuCodeAndProductTitle'
@@ -481,6 +747,7 @@ export type CustomerDraftReturnColumnKey =
 export type LedgerColumnKey =
   | 'documentNumber'
   | 'date'
+  | 'division'
   | 'documentType'
   | 'credited'
   | 'debited'
@@ -514,21 +781,28 @@ export type InvoiceDetailsColumnKey =
   | 'coNo'
   | 'mrp'
   | 'freeQuantity'
-  | 'bouncedQuantity';
+  | 'bouncedQuantity'
+  | 'ptr';
 
 export type TableKey =
-  | 'trackPO'
+  | 'cfaTrackPO'
+  | 'customerTrackPO'
   | 'principalOrders'
   | 'customerOrders'
   | 'principalSchemes'
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetails'
+  | 'orderDetailsUpload'
+  | 'cfaOrderDetailsUpload'
+  | 'cfaOrderDetailsDefault'
+  | 'principalOrderDetailsDefault'
+  | 'customerOrderDetailsDefault'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'trackPODetails'
+  | 'cfaTrackPODetails'
+  | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
@@ -560,7 +834,27 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'supportUserManageAccess'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'bulkCustomerUpload'
+  | 'cfaAddProductToOrder'
+  | 'headDivisions'
+  | 'trackPoEdit'
+  | 'listCfaConfig'
+  | 'bulkCfaUpload'
+  | 'bulkUploadImportsConfig'
+  | 'bulkDivisionUpload'
+  | 'bulkHeadDivisionUpload'
+  | 'paymentTransaction'
+  | 'bulkProductUpload'
+  | 'orderDetailsUploadCon'
+  | 'orderDetailsDefault'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -581,6 +875,65 @@ export type SupportCustomersColumnKey =
   | 'customerCode'
   | 'select'
   | 'role';
+
+export type SupportUserManageAccessColumnKey =
+  | 'access'
+  | 'role'
+  | 'cfaLocation'
+  | 'expiryDate'
+  | 'action';
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  // | 'role'
+  // | 'state'
+  | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'action';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'mobile'
+  | 'status'
+  | 'role'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'city'
+  | 'state'
+  | 'role'
+  // | 'mobile'
+  // | 'status'
+  | 'action';
+
+export type CFAListColumnKey =
+  | 'cfaName'
+  | 'status'
+  | 'mobile'
+  | 'cfaCode'
+  | 'city'
+  | 'state'
+  | 'pincode'
+  | 'divisions'
+  | 'customers'
+  | 'options';
+
+export type PaymentTransactionKey =
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceNumber'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
 
 export interface ColumnConfig {
   name: string;
@@ -722,15 +1075,38 @@ export interface FileUploadOutput {
   file: File;
   lastModified: number;
   size: number;
+  data: any;
+  type?: string;
+}
+
+interface CartButton {
+  background: string;
+  iconColor: string;
+  bubbleColor: string;
+  textColor: string;
 }
 
 export interface AppTheme {
   dark: Theme;
   light: Theme;
+  zonoDigital: {
+    light: Theme;
+  };
 }
 export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
+  zonoDigital = 'zonoDigital',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
 }
 
 export interface TagStyle {
@@ -752,9 +1128,14 @@ export interface Theme {
     primary: string;
     secondary: string;
   };
+  background?: {
+    primary: string;
+    secondary: string;
+  };
   text: {
     primary: string;
     secondary: string;
+    tertiary: string;
   };
   dropDown: {
     background: string;
@@ -774,6 +1155,10 @@ export interface Theme {
     background: string;
     foreground: string;
     background2: string;
+    right: {
+      iconColor: string;
+      hoverIconColor: string;
+    };
   };
   feed: {
     background: string;
@@ -855,6 +1240,7 @@ export interface Theme {
       secondary: string;
     };
     tab: string;
+    selectedTab: string;
   };
   tag: string;
   calendar: {
@@ -976,6 +1362,8 @@ export interface Theme {
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
+    inCart: TagStyle;
+    draft: TagStyle;
   };
   returnStatusTags: {
     draft: TagStyle;
@@ -1013,6 +1401,11 @@ export interface Theme {
       border: string;
     };
   };
+  cartButton: CartButton;
+  headerCartButton: CartButton;
+  selectedTab: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -1025,6 +1418,34 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    thin?: Font;
+    ultraThin?: Font;
+  };
+}
+
+export interface ZonoTheme {
+  background: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
+  fontConfig: {
+    bold: Font;
+    medium: Font;
+    regular: Font;
+    italicRegular: Font;
+    light: Font;
+    thin: Font;
+    ultraThin: Font;
   };
 }
 
@@ -1070,4 +1491,20 @@ export interface FilterInputs {
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
+}
+
+export interface ChannelMetadata {
+  id: string;
+  description?: string;
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
+  channelName: string;
+  type: string;
+  isActive: boolean;
+}
+
+export interface UnreadMessageCount {
+  type: string;
+  count: number;
 }

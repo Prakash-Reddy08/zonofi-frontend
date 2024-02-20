@@ -6,17 +6,20 @@ export interface CfaUpdateRequest {
   GSTNumber: string;
   businessPan: string;
   postalCode: string;
+  stateCode?: string;
+  stateId?: string;
   workspaceId: string;
-  stateId: string;
   country: string;
   cityId?: string;
   phone?: string;
   state?: State;
   city?: City;
+  cityName?: string;
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   email?: string;
+  id?: string;
 }
 
 export interface CfaCustomerRequest {
@@ -57,6 +60,7 @@ export interface CfaRequest {
   pageSize?: number;
   searchKey?: string;
   sortDirection?: string;
+  eitherOr?: boolean;
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
@@ -87,6 +91,7 @@ export interface Location {
   isActive: boolean;
   divisionData: DivisionDaum[];
   city?: string;
+  cityName?: string;
 }
 export interface DivisionDaum {
   id: string;
@@ -122,13 +127,14 @@ export interface LocationDetails {
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   email: string;
+  cityName?: string;
 }
 
 export interface State {
-  id: string;
+  id?: string;
   name: string;
   stateCode: null | string;
-  isoCode: null | string;
+  isoCode?: null | string;
   gstStatecode: string;
   createdDate?: string | null;
   updatedDate?: string;
@@ -204,4 +210,24 @@ export interface CfaDivision {
 export interface UpdateProps {
   id: string;
   cfaCode: string;
+}
+
+export interface CfaFormDetails {
+  id?: string;
+  name: string;
+  code: string;
+  phone: string;
+  email: string;
+  address: string;
+  pin: string;
+  city: string;
+  state: {
+    label: string;
+    value: string;
+  };
+  country: string;
+  divisions: string;
+  customers: string;
+  gstNumber: string;
+  businessPan: string;
 }

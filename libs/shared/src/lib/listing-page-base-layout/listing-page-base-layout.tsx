@@ -25,6 +25,8 @@ export const ListingPageBaseLayout: React.FC<ListingPageBaseLayoutProps> = ({
         paddingTop: 0,
         height: '100%',
         marginTop: 8,
+        minHeight: '87.5vh',
+        maxWidth: '110vw'
       }}
     >
       {children}

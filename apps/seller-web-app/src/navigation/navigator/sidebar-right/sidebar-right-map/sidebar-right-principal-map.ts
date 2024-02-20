@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
@@ -76,6 +77,18 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
+  {
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    displayText: 'Channels',
+    permissions: [],
+    icon: SHARED_SVGS.channelsSideBarIcon,
+  },
+  {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    displayText: 'Threads',
+    permissions: [],
+    icon: SHARED_SVGS.threadsSideBarIcon,
+  },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
@@ -134,7 +147,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
-      displayText: 'Apps & Concent',
+      displayText: 'Apps & Consent',
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
       path: ALL_ROUTES.CONFIGURATIONS.path,
@@ -144,6 +157,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       permissions: [],
       icon: SVGS.Hierarchy,
       path: ALL_ROUTES.HIERARCHY_LIST.path,
+    },
+    {
+      displayText: 'Import',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarImportIcon,
+      path: ALL_ROUTES.BULK_IMPORTS.path,
     },
     {
       displayText: 'Config Settings',

@@ -1,6 +1,13 @@
 //@ts-nocheck
 import React, { useState, useRef, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
+} from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
@@ -41,6 +48,7 @@ export interface InputFieldProps {
   multiline?: boolean;
   numberOfLines?: number;
   containerStyle?: StyleProp<ViewStyle>;
+  errorStyles?: StyleProp<TextStyle>;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -72,9 +80,10 @@ export const InputField: React.FC<InputFieldProps> = ({
   multiline,
   numberOfLines,
   containerStyle,
+  errorStyles,
 }) => {
   const [text, setText] = useState(initialValue);
-  const [focus, setFocus] = useState(!_.isEmpty(prefix));
+  const [focus, setFocus] = useState(false);
   const { checkValue } = useInput();
   const [errors, setErrors] = useState('');
   const validate = (isValid: boolean, text: string) => {
@@ -198,7 +207,9 @@ export const InputField: React.FC<InputFieldProps> = ({
       />
       {displayError && (
         <View style={[styles.errorsContainer, { width: width }]}>
-          {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
+          {errors.length > 0 && (
+            <Text style={[styles.errors, errorStyles]}>{errors}</Text>
+          )}
         </View>
       )}
     </View>

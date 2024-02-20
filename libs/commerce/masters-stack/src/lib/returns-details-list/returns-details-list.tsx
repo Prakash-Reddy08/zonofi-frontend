@@ -245,6 +245,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
       <ProductDetailsDrawer
         open={openDrawer}

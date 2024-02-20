@@ -1,12 +1,10 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, OrderStatusTags } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
-
 
 export interface PODetailsSearchCardProps {
   id: string;
@@ -37,7 +35,8 @@ export const PODetailsSearchCard: React.FC<PODetailsSearchCardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(  id,
+  console.log(
+    id,
     date,
     title,
     pts,
@@ -46,8 +45,9 @@ export const PODetailsSearchCard: React.FC<PODetailsSearchCardProps> = ({
     orderedQty,
     invoiceAmt,
     invoicedItems,
-    enableDivider);
-   console.log('isSearchCard Rendering');
+    enableDivider
+  );
+  console.log('isSearchCard Rendering');
   return (
     <SearchCard
       left={
@@ -77,7 +77,6 @@ export const PODetailsSearchCard: React.FC<PODetailsSearchCardProps> = ({
       }
       right={<></>}
       enableDivider={enableDivider}
-      
     />
   );
 };

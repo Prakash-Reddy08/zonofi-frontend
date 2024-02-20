@@ -18,6 +18,7 @@ export interface FiltersState {
   searchKey?: string;
   searchKeyList?: string[];
   searchActive?: boolean;
+  searchActiveScreen?: string;
   pagination?: number;
 }
 
@@ -37,6 +38,7 @@ const initialState: FiltersState = {
   error: null,
   searchKey: '',
   searchActive: false,
+  searchActiveScreen: '',
   pagination: 20,
 };
 
@@ -59,7 +61,7 @@ export const filtersSlice = createSlice({
             return {
               id: x.id,
               value: x.value,
-              selected: false,
+              selected: x?.selected ?? false,
               parentId: x?.parentId,
               eitherOr: x?.eitherOr ?? false,
             };
@@ -67,7 +69,7 @@ export const filtersSlice = createSlice({
             return {
               id: x.id,
               value: x.value,
-              selected: false,
+              selected: x?.selected ?? false,
               eitherOr: x?.eitherOr ?? false,
             };
           }
@@ -229,6 +231,9 @@ export const filtersSlice = createSlice({
     },
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
+    },
+    updateSearchActiveScreen(state, action: PayloadAction<string>) {
+      state.searchActiveScreen = action.payload;
     },
     updatePaginationKey(state, action: PayloadAction<number>) {
       state.pagination = action.payload;
@@ -434,6 +439,7 @@ export const {
   updatePaginationKey,
   updateSearchKeyList,
   addSearchKeyToList,
+  updateSearchActiveScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -456,6 +462,11 @@ export const getSearchKey = createSelector(
 export const getSearchActive = createSelector(
   getFiltersSliceState,
   (state) => state?.searchActive
+);
+
+export const getSearchActiveScreen = createSelector(
+  getFiltersSliceState,
+  (state) => state?.searchActiveScreen
 );
 
 export const getPaginationKey = createSelector(

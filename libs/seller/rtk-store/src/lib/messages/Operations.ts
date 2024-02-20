@@ -1,7 +1,7 @@
 export {
   addMessages,
   removeMessages,
-  updateMessages,
+  updateMessagesOld,
   updateMessagesWithoutChannelID,
   upsertMessages,
   replaceAllMessages,

@@ -4,9 +4,6 @@ import { BackHandler } from 'react-native';
 import LoadingOverlay from '../LoadingOverlay';
 import Header from './header';
 import Sidebar from './sidebar';
-import FirmDetails from './FirmDetails/Container';
-import UserProfile from './UserProfile/Container';
-import GSTProfile from './GSTProfile/Container';
 import CustomSettings from './CustomSettings/Container';
 import { PaymentSettings } from './CustomSettings/PaymentSettings';
 import {
@@ -91,37 +88,8 @@ export default (props) => {
           throwError={throwError}
         />
       )}
-      {activeTab === FIRMDETAILS && (
-        <FirmDetails
-          setIsLoading={setIsLoading}
-          workspaceData={workspaceData}
-          workspaceId={workspaceId}
-          getWorkspace={getWorkspace}
-          updateWorkspaceDetails={updateWorkspaceDetails}
-          throwError={throwError}
-          hierarchyList={hierarchyList}
-        />
-      )}
 
       {activeTab === PAYMENTS && <PaymentSettings />}
-      {activeTab === USERPROFILE && (
-        <UserProfile
-          setIsLoading={setIsLoading}
-          userData={userData}
-          throwError={throwError}
-          updateUserToServer={updateUserToServer}
-        />
-      )}
-      {activeTab === GSTPROFILE && (
-        <GSTProfile
-          workspaceId={workspaceId}
-          setIsLoading={setIsLoading}
-          workspaceData={workspaceData}
-          throwError={throwError}
-          getWorkspace={getWorkspace}
-          updateWorkspaceCredentials={updateWorkspaceCredentials}
-        />
-      )}
       {activeTab === CUSTOMSETTINGS && (
         <CustomSettings
           setIsLoading={setIsLoading}

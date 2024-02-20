@@ -31,7 +31,20 @@ export interface CustomerLedgerRequest {
   searchKey?: string;
   sortBy?: string;
   sortDirection?: string;
+  divisionId?: string;
 }
+
+export interface CustomerDivisionCreditLimitRequest {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  divisionIds: string[];
+}
+
+interface DivisionData {
+  divisionId: string;
+  divisionName: string
+}
+
 
 export interface CustomerLedgerResponse {
   partyAccountBook: PartyAccountBook[];
@@ -40,6 +53,8 @@ export interface CustomerLedgerResponse {
   endRecord: number;
   statusCode: number;
   responseStatus: string;
+  divisionData: DivisionData[];
+  creditLimit: number;
 }
 
 export interface PartyAccountBook {
@@ -57,6 +72,7 @@ export interface PartyAccountBook {
   balance: number;
   transactionType: string;
   paymentId?: string;
+  divisionName?: string;
 }
 
 export interface Ledger {

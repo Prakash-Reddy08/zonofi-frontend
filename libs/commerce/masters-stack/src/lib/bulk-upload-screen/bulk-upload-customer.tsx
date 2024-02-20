@@ -1,0 +1,662 @@
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import {
+  CustomerFormDetails,
+  dispatch,
+  getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getWorkspace,
+  showToast,
+  useAppSelector,
+  useBulkUploadMutation,
+  useLazyGetAllLocationsQuery,
+  useLazyGetAllStatesQuery,
+  useLazyGetDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  AllInclusiveTable,
+  Button,
+  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  Environment,
+  ErrorVariants,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
+import dayjs from 'dayjs';
+import { useNavigate } from 'react-router-dom';
+
+interface BulkCustomerProps {
+  convertedData: any;
+  fileName: string;
+  screen: string;
+}
+
+interface customerUpload {
+  firmName: string;
+  customerName: string;
+  customerCode: string;
+  mobileNumber: string;
+  email: string;
+  cfa: string;
+  division: string;
+  gstNumber: string;
+  cstNumber: string;
+  licenseNumber: string;
+  licenseExpiryDate: string;
+  grossCreditLimit: string;
+  creditLimitPeriod: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  pinCode: string;
+  state: string;
+  shippingAddressIsSameAsPhysical: string | boolean;
+  shippingAddressLine1: string;
+  shippingAddressLine2: string;
+  shippingPinCode: string;
+  shippingCity: string;
+  shippingState: string;
+}
+
+export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
+  convertedData,
+  fileName,
+  screen,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const [sortBy, setSortBy] = useState('');
+  const searchText = useAppSelector(getSearchKey);
+
+  const [pageNo, setPageNo] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [editableData, setEditableData] = useState<customerUpload[]>([]);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [searchData, setSearchData] = useState([]);
+  const [sortDirection, setSortDirection] = useState('ASC');
+
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [postCustomerBulk, customersResponse] = useBulkUploadMutation();
+
+  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  const companyCode = workspaceDetails?.code;
+
+  const navigate = useNavigate();
+
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [shippingStateOptions, setShippingStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+
+  const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('bulkCustomerUpload')
+  );
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const handleNavigate = () => {
+    // navigate(-1);
+  };
+
+  const handleEdit = (data: customerUpload) => {
+    const newData = editableData?.map((i: any, index: number) => {
+      if (index === currentEditIndex) {
+        return data;
+      } else {
+        return i;
+      }
+    });
+    setEditableData(newData);
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+  };
+
+  const handleDelete = (ind: number) => {
+    const newData = editableData?.filter(
+      (i: customerUpload, index: number) => index !== ind
+    );
+    setEditableData(newData);
+  };
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return <></>;
+  };
+
+  const [currentEdit, setCurrentEdit] = useState<CustomerFormDetails>({
+    name: '',
+    code: '',
+    mobile: '',
+    email: '',
+    pin: '',
+    state: {
+      value: '',
+      label: '',
+    },
+    city: '',
+    gst: '',
+    cst: '',
+    dlNumber: '',
+    dlExpiry: '',
+    upDownCountry: '',
+    firmName: '',
+    creditLimit: '',
+    creditLimitPeriod: '',
+    address1: '',
+    address2: '',
+    shippingAddress1: '',
+    shippingAddress2: '',
+    shippingPin: '',
+    shippingCity: '',
+    shippingState: {
+      label: '',
+      value: '',
+    },
+    shippingCountry: 'IN',
+    country: 'IN',
+    cfa: [],
+    division: [],
+    shippingSameAsPhysical: false,
+  });
+
+  useEffect(() => {
+    getStatesAPI();
+    divisionsAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+    });
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: '',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (customersResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Bulk Customers Uploaded!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setTimeout(() => {
+        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+      }, 1500);
+    }
+  }, [customersResponse]);
+
+  useEffect(() => {
+    if (divisionsAPIResponse?.isSuccess) {
+      const divisionList = divisionsAPIResponse?.data?.divisions?.map(
+        (division) => {
+          return { value: division?.code, label: division?.name };
+        }
+      );
+      setDivisionDropdownOptions(divisionList);
+    }
+  }, [divisionsAPIResponse]);
+
+  const parseData = async () => {
+    const temp = convertedData?.map((item: any) => {
+      let reformedItem = item;
+
+      if (
+        item?.shippingAddressIsSameAsPhysicalAddress?.toLowerCase() === 'true'
+      ) {
+        reformedItem = {
+          ...item,
+          shippingAddressLine1: item?.addressLine1,
+          shippingAddressLine2: item?.addressLine2,
+          shippingCity: item?.city,
+          shippingState: item?.state,
+          shippingPinCode: item?.pinCode,
+        };
+      }
+
+      const selectedState = stateOptions?.find((state) => {
+        return (
+          state?.label?.toLowerCase()?.trim() ===
+          reformedItem?.state?.toString()?.toLowerCase()?.trim()
+        );
+      });
+      const selectedShippingState = shippingStateOptions?.find((state) => {
+        return (
+          state?.label?.toLowerCase()?.trim() ===
+          reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
+        );
+      });
+      const divisions = divisionDropdownOptions?.filter((i) =>
+        reformedItem?.division
+          ?.toLowerCase()
+          ?.trim()
+          ?.split(',')
+          ?.includes(i?.label?.trim()?.toLowerCase())
+      );
+      const cfas = cfaSearchAPIResponse?.data?.cfas
+        ?.filter((cfa) =>
+          reformedItem?.cfa
+            ?.toLowerCase()
+            ?.trim()
+            ?.split(',')
+            ?.includes(cfa?.supplierName?.trim()?.toLowerCase())
+        )
+        ?.map((i) => {
+          return {
+            cfaCode: i?.fulfillmentLocationCode,
+            divisions: i?.divisionData,
+            id: i?.id,
+            name: i?.supplierName,
+            salesOrg: '',
+          };
+        });
+      if (selectedState || selectedShippingState) {
+        return {
+          ...reformedItem,
+          state: selectedState,
+          shippingState: selectedShippingState,
+          division: divisions,
+          cfa: cfas,
+          country: 'IN',
+        };
+      }
+      return {
+        ...reformedItem,
+        state: {},
+        shippingState: {},
+        division: [],
+        cfa: [],
+        country: 'IN',
+      };
+    });
+    setEditableData(temp);
+  };
+
+  useEffect(() => {
+    parseData();
+  }, [
+    convertedData,
+    stateOptions,
+    shippingStateOptions,
+    divisionDropdownOptions,
+    cfaSearchAPIResponse,
+  ]);
+
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+        }
+      });
+      setStateOptions(list);
+      setShippingStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
+
+  const postCustomers = () => {
+    const customers = editableData?.map((item: any) => {
+      const newCfas = item?.cfa?.map((i: any) => {
+        return {
+          divisionCodes: item?.division,
+          cfaCode: i?.cfaCode,
+          salesOrg: i?.salesOrg,
+        };
+      });
+
+      return {
+        phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
+        phone2: '',
+        companyCode: companyCode,
+        isActive: true,
+        customerDetails: {
+          name: item?.customerName,
+          companyName: item?.firmName,
+          telephone: '091' + item?.mobileNumber,
+          email: item?.email,
+          CSTNumber: item?.cstNumber,
+          gstin: item?.gstNumber,
+          dlNumber: item?.licenseNumber,
+          dlExpiry: item?.licenseExpiryDate
+            ? dayjs(item?.licenseExpiryDate).format('YYYY-MM-DD')
+            : '',
+          distributorCode: item?.customerCode,
+          physicalAddress: {
+            address1: item?.addressLine1,
+            address2: item?.addressLine2,
+          },
+          shippingAddress: {
+            shippingAddress1: item?.shippingAddressLine1,
+            shippingAddress2: item?.shippingAddressLine2,
+            city: item?.shippingCity,
+            state: item?.shippingState?.label,
+            countryCode: item?.shippingCountry,
+            pincode: item?.shippingPinCode,
+          },
+          postalCode: item?.pinCode,
+          stateCode: item?.state?.value,
+          countryCode: 'IN',
+          cityName: item?.city,
+          grossCreditLimit: Number(item?.grossCreditLimit),
+          creditLimitPeriod: Number(item?.creditLimitPeriod),
+        },
+        cfa: newCfas,
+        creditLimitDetails: [],
+      };
+    });
+
+    const payload = {
+      entity: 'CUSTOMER_MASTER',
+      records: customers?.length > 0 ? customers : [],
+      companyCode: companyCode,
+      fileName: fileName ?? '',
+      workspaceId: workspaceDetails?.businessDetails?.id ?? '',
+    };
+
+    postCustomerBulk(payload);
+  };
+
+  const getRowCellDataMap = (data: customerUpload[]) => {
+    return data?.map((item: any, index: number) => {
+      return {
+        firmName: item?.firmName,
+        customerName: item?.customerName,
+        customerCode: item?.customerCode,
+        mobileNumber: item?.mobileNumber,
+        email: item?.email,
+        gstNumber: item?.gstNumber,
+        cstNumber: item?.cstNumber,
+        licenseNumber: item?.licenseNumber,
+        licenseExpiryDate: item?.licenseExpiryDate,
+        division: Array.isArray(item?.division)
+          ? item?.division?.map((i: any) => i?.label)?.join(',')
+          : item?.division,
+        grossCreditLimit: item?.grossCreditLimit,
+        creditLimitPeriod: item?.creditLimitPeriod,
+        cfa: Array.isArray(item?.cfa)
+          ? item?.cfa?.map((i: any) => i?.name)?.join(',')
+          : item?.cfa,
+        addressLine1: item?.addressLine1,
+        addressLine2: item?.addressLine2,
+        pinCode: item?.pinCode,
+        state: item?.state?.label,
+        city: item?.city,
+        shippingAddressIsSameAsPhysicalAddress:
+          item?.shippingAddressIsSameAsPhysicalAddress,
+        shippingAddressLine1: item?.shippingAddressLine1,
+        shippingAddressLine2: item?.shippingAddressLine2,
+        shippingPinCode: item?.shippingPinCode,
+        shippingCity: item?.shippingCity,
+        shippingState: item?.shippingState?.label,
+        actions: (
+          <View style={{ display: 'flex', flexDirection: 'row' }}>
+            <TouchableOpacity
+              style={[
+                {
+                  display: 'flex',
+                  flexDirection: 'row',
+                  paddingVertical: 8,
+                  paddingHorizontal: 15,
+                  borderRadius: 4,
+                  alignItems: 'center',
+                  backgroundColor: 'inherit',
+                },
+              ]}
+              onPress={() => {
+                setIsOpenDrawer({ open: true, type: 'edit' });
+                setCurrentEditIndex(index);
+                setCurrentEdit({
+                  name: item?.customerName,
+                  code: item?.customerCode,
+                  mobile: item?.mobileNumber,
+                  email: item?.email,
+                  pin: item?.pinCode,
+                  state: item?.state,
+                  city: item?.city,
+                  gst: item?.gstNumber,
+                  cst: item?.cstNumber,
+                  dlNumber: item?.licenseNumber,
+                  dlExpiry: item?.licenseExpiryDate,
+                  upDownCountry: item?.upDownCountry,
+                  firmName: item?.firmName,
+                  creditLimit: item?.grossCreditLimit,
+                  creditLimitPeriod: item?.creditLimitPeriod,
+                  address1: item?.addressLine1,
+                  address2: item?.addressLine2,
+                  shippingAddress1: item?.shippingAddressLine1,
+                  shippingAddress2: item?.shippingAddressLine2,
+                  shippingPin: item?.shippingPinCode,
+                  shippingCity: item?.shippingCity,
+                  shippingState: item?.shippingState,
+                  shippingCountry: 'IN',
+                  country: 'IN',
+                  cfa: item?.cfa,
+                  division: item?.division,
+                  shippingSameAsPhysical: ['true', 'false']?.includes(
+                    item?.shippingAddressIsSameAsPhysicalAddress?.toLowerCase()
+                  )
+                    ? Boolean(item?.shippingAddressIsSameAsPhysicalAddress)
+                    : false,
+                });
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.CreateIcon}
+                colors={{
+                  fill: isPharmConnect
+                    ? colors.steelBlue.color
+                    : theme.secondary,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    fontSize: 14,
+                    marginLeft: 5,
+                    color: isPharmConnect
+                      ? colors.steelBlue.color
+                      : theme.secondary,
+                    ...theme.fontConfig.regular,
+                  },
+                ]}
+              >
+                Edit
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                {
+                  display: 'flex',
+                  flexDirection: 'row',
+                  paddingVertical: 8,
+                  paddingHorizontal: 15,
+                  borderRadius: 4,
+                  alignItems: 'center',
+                  backgroundColor: 'inherit',
+                },
+              ]}
+              onPress={() => handleDelete(index)}
+            >
+              <Icon
+                type={'antdesign'}
+                name={'delete'}
+                size={18}
+                style={{
+                  color: '#C93532',
+                  marginTop: 2,
+                  marginLeft: 3,
+                  fontWeight: 'bold',
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    fontSize: 14,
+                    marginLeft: 5,
+                    color: '#C93532',
+                    marginTop: 3,
+                  },
+                ]}
+              >
+                Delete
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ),
+      };
+    });
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
+
+  useEffect(() => {
+    setEditableData(convertedData);
+  }, [convertedData]);
+
+  return (
+    <>
+      <View
+        style={{
+          paddingVertical: 5,
+          paddingHorizontal: 12,
+          backgroundColor: '#FFFFFF',
+        }}
+      >
+        <CustomHeader
+          left={['heading', 'other']}
+          right={['search', 'filter', 'break', 'pagination']}
+          heading={{
+            text: `Imported ${editableData?.length} ${screen}`,
+          }}
+          headingStyle={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          filter={{
+            listInputItemOptions: [],
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: searchData ?? [],
+            showSearchCard: showSearchCard,
+          }}
+        />
+        <AppliedSmartFilterView />
+      </View>
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(editableData ?? []) ?? []}
+        wrapperClassName="fixActionColumn"
+      />
+      <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
+        <Button
+          variant={'gradient'}
+          text={`Upload ${editableData?.length} ${screen}`}
+          onPress={() => postCustomers()}
+          disabled={editableData?.length === 0}
+          outerStyle={{ width: 150 }}
+          gradientColors={
+            editableData?.length === 0
+              ? [colors.grey.color, colors.grey.color]
+              : Object?.values(theme.gradientButton)
+          }
+          plainColor={theme.disabledButton.background}
+          textStyle={[
+            theme.fontConfig.bold,
+            {
+              textAlign: 'center',
+              color: colors.white.color,
+            },
+          ]}
+        />
+      </View>
+      <CustomerAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCustomers={() => null}
+        customerDetailsResponse={undefined}
+        getCustomerDetailsIsLoading={false}
+        getCustomerDetailsIsError={false}
+        bulkCustomerEdit={true}
+        currentBulkEdit={currentEdit}
+        handleBulkEdit={handleEdit}
+      />
+    </>
+  );
+};

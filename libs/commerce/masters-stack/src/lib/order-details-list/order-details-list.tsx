@@ -9,21 +9,34 @@ import {
   titleTruncate,
   colors,
   ThemeContext,
-  OrderDetailsColumnKey,
+  CfaOrderDetailsDefaultColumnKey,
+  TogglePopUp,
+  Strings,
+  ProductQuantityInfo,
+  getConfigValue,
+  Environment,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { LineData, OrderData } from '@zonofi/seller-rtk-store';
+import { EditLineData, LineData, OrderData } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _ from 'lodash';
+import _, { set } from 'lodash';
 import Popup from 'reactjs-popup';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
+import { TexWithTruncate } from '@zonofi/shared';
+import { ReplaceProduct } from '../replace-product/replace-product';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
+
 export interface OrderDetailsListProps {
   data: LineData[];
   response: any;
@@ -37,7 +50,61 @@ export interface OrderDetailsListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   defaultSelectOrderItems: boolean;
+  isEditable?: boolean;
+  setData: (value: EditLineData[]) => void;
+  poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  loadingStatus: {
+    onSaveLoading: boolean;
+    onSaveSuccess: boolean;
+    onSaveError: boolean;
+  };
 }
+
+export interface QuantityInfo {
+  uploadedQty: number;
+  orderedQty: number;
+  minOrderQty: number;
+}
+interface activeEditLine {
+  id: number;
+  active: boolean;
+}
+
+const getFilteredObj = (line: LineData): EditLineData => ({
+  sequence: line?.sequence,
+  skuCode: line?.productVariant?.sku,
+  uploadedProductName: line?.uploadedProductName,
+  productTitle: {
+    text: line?.productVariant?.translations[0]?.name,
+    promotionId: line?.promotionIds?.length ? Number(line?.promotionIds[0]) : 0,
+  },
+  pts: Number(line?.unitPrice),
+  uploadedQty: line?.uploadedQty,
+  multiMapping: line?.isMultiMappingAvailable?.toString(),
+  orderedAmt: Number(line?.proratedLinePriceWithTax),
+  productVariantId: line?.productVariant?.id,
+  id: line?.id,
+  newQty: line?.quantity,
+  orderLineId: line?.id,
+  poFileLineId: line?.poFileLineId,
+  isEdited: false,
+  divisionId: line?.divisionId,
+  divisionName: line?.divisionName,
+  minOrderQty: line?.minOrderQty || 1,
+  remapped: false,
+  deleted: false,
+  moqError: false,
+});
+
+export const getFilteredList = (line: LineData[]): EditLineData[] => {
+  const filteredList = line?.map((item: LineData) => getFilteredObj(item));
+  return filteredList;
+};
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
@@ -52,11 +119,79 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
   defaultSelectOrderItems,
+  isEditable,
+  updateEditableData,
+  poFileId,
+  loadingStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
+    id: 0,
+    active: false,
+  });
+  const [isShowCheckIcon, setIsShowCheckIcon] = useState(true);
+
+  const checkboxDisable = (item: any) => {
+    if (loggedInUserType === 'principal') {
+      return true;
+    }
+    if (isZonoDigital && loggedInUserType === 'cfa' && item?.erpOrderNumber) {
+      return true;
+    }
+    return false;
+  };
+
+  const renderImage = (item: LineData) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.id)
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
+          : setSelectedIds([...selectedIds, item?.id]);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+        opacity: checkboxDisable(item) ? 0.5 : 1,
+      }}
+      disabled={checkboxDisable(item)}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.id)
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
+
+  React.useEffect(() => {
+    if (loadingStatus?.onSaveSuccess) {
+      setTimeout(() => {
+        setIsShowCheckIcon(false);
+        setIsActiveEditLine({
+          id: 0,
+          active: false,
+        });
+      }, 2000);
+    }
+    if (loadingStatus?.onSaveLoading) {
+      setIsShowCheckIcon(true);
+    }
+  }, [loadingStatus]);
+
+  // React.useEffect(() => {
+
+  // },[loadingStatus])
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -148,102 +283,87 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     };
 
-    return orderItems.map((item) => {
+    const lineData = orderItems.map((item) => {
       return {
+        sequence: {
+          title:
+            item?.sequence === 0
+              ? item?.sequence + 1
+              : item?.sequence
+              ? item?.sequence + 1
+              : '-',
+          image: renderImage(item),
+          isHyperLink: false,
+          alignment: 'flex-end',
+        },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
-          image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
-              onPress={() => {
-                selectedIds?.includes(item?.id)
-                  ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
-                  : setSelectedIds([...selectedIds, item?.id]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-              disabled={loggedInUserType === 'principal' || false}
-            >
-              <Image
-                source={{
-                  uri: selectedIds?.includes(item?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              />
-            </ProtectedTouchableOpacity>
-          ),
+          image:
+            response?.data?.poFile?.importSource === 'manual' &&
+            renderImage(item),
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        productTitle: {
-          text: item?.productVariant?.translations[0]?.name,
-          // <>
-          //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
-          //     <CustomPopUp
-          //       icon={
-          //         <p
-          //           style={{
-          //             fontSize: 16,
-          //             color: theme.text.primary,
-          //             fontFamily: theme.fontConfig.regular.fontFamily,
-          //             padding: 0,
-          //             margin: 0,
-          //             marginBottom: 3,
-          //           }}
-          //         >
-          //           {titleTruncate(
-          //             item?.productVariant?.translations[0]?.name ?? '-',
-          //             20
-          //           )}
-          //         </p>
-          //       }
-          //       arrow={true}
-          //       color={'#9399B0'}
-          //       event={'hover'}
-          //       content={
-          //         <span
-          //           style={{
-          //             color: colors.white.color,
-          //             fontSize: 16,
-          //             ...theme.fontConfig.regular,
-          //           }}
-          //         >
-          //           {item?.productVariant?.translations[0]?.name}
-          //         </span>
-          //       }
-          //       padding={'10px'}
-          //       border={{
-          //         borderRadius: 3,
-          //       }}
-          //     />
-          //   ) : (
-          //     item?.productVariant?.translations[0]?.name
-          //   )}
-          // </>
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        dtProductTitle: (
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+        ),
+        productTitle: (
+          <TextWithOffer
+            text={item?.productVariant?.translations[0]?.name ?? '-'}
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+            textOverflowLimit={17}
+          />
+        ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
-        tax: `${getFormattedAmount(
-          Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`,
-        orderedQty: item?.quantity,
+        tax: (
+          <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {getFormattedAmount(
+                Number(item.linePriceWithTax) - Number(item.linePrice)
+              )}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 14,
+              }}
+            >
+              {item.taxLines && !_.isEmpty(item.taxLines)
+                ? `(${item.taxLines[0]?.taxCategory})`
+                : ''}
+            </Text>
+          </View>
+        ),
+        uploadedQty: item.uploadedQty
+          ? item.uploadedQty > 0
+            ? item.uploadedQty
+            : '-'
+          : '-',
+        orderedQty: {
+          product: getFilteredObj(item),
+          productInOrder: getFilteredObj(item),
+          setOrderData: updateEditableData,
+          showDelete: false,
+          editable:
+            isEditable &&
+            isActiveEditLine?.id === item?.id &&
+            isActiveEditLine?.active,
+          showInfo: response?.data?.poFile?.importSource !== 'manual',
+        },
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -255,6 +375,74 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         invoicedValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
+        actions: isEditable ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {loadingStatus?.onSaveLoading &&
+              isActiveEditLine?.id === item?.id && (
+                <LoadingSpinner
+                  size={'small'}
+                  color={'#6BBE4D'}
+                  containerStyle={{ marginRight: 4 }}
+                />
+              )}
+            {loadingStatus?.onSaveSuccess &&
+              isActiveEditLine?.id === item?.id &&
+              isShowCheckIcon && (
+                <Icon
+                  name="checkcircle"
+                  type="antdesign"
+                  size={20}
+                  color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
+                  style={{ marginLeft: 0, marginRight: 4 }}
+                />
+              )}
+            {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
+              <>
+                {response?.data?.poFile?.importSource !== 'manual' &&
+                  item?.poFileLineId && (
+                    <ReplaceProduct
+                      currentLineData={getFilteredObj(item)}
+                      parentListData={getFilteredList(data)}
+                      poFileId={poFileId}
+                      updateEditableData={updateEditableData}
+                    />
+                  )}
+
+                <div
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    updateEditableData(
+                      'deleteLine',
+                      item?.productVariant?.id,
+                      getFilteredObj(item)
+                    );
+                  }}
+                >
+                  <Image
+                    source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
+                </div>
+              </>
+            ) : (
+              <div
+                style={{ cursor: 'pointer', marginRight: 6 }}
+                onClick={() => {
+                  setIsActiveEditLine({
+                    id: item?.id,
+                    active: true,
+                  });
+                }}
+              >
+                <SVGS.Pencil />
+              </div>
+            )}
+          </View>
+        ) : null,
         fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
@@ -281,6 +469,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         actualValueOfPlacedItems: getFormattedAmount(
           Number(item?.quantity) * Number(item?.unitPrice)
         ),
+        multiMapping: item?.isMultiMappingAvailable?.toString(),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
@@ -299,19 +488,26 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-',
       };
     });
+
+    return lineData;
   };
 
-    const selectAllRows = () => {
-      if (loggedInUserType === 'principal') {
-        return;
-      }
-      const temp = data?.map((x: any) => x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(temp);
-      }
-    };
+  const selectAllRows = () => {
+    if (loggedInUserType === 'principal') {
+      return;
+    }
+    let temp = [];
+    if (isZonoDigital && loggedInUserType === 'cfa') {
+      temp = data?.filter((y) => !y.erpOrderNumber)?.map((x: any) => x?.id);
+    } else {
+      temp = data?.map((x: any) => x?.id);
+    }
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
 
   useEffect(() => {
     if (defaultSelectOrderItems) {
@@ -336,7 +532,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       ...columnConfig.skuCode,
       isCheckboxField: false,
     };
-    const columnKey: OrderDetailsColumnKey = 'skuCode';
+    const columnKey: CfaOrderDetailsDefaultColumnKey = 'skuCode';
     columnConfig[columnKey] = newColumnConfigKeyValue;
   }
   const columns = useReactTableCell(
@@ -354,6 +550,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
     </View>
   );

@@ -201,3 +201,34 @@ export interface EventRequestParams {
   pageNo: number;
   startDate: string;
 }
+
+export enum EntityEnum {
+  INVOICE = 'invoice',
+  ORDER = 'order',
+  LEDGER = 'ledger',
+  CUSTOMER = 'customer',
+  CHEQUE = 'cheque',
+  PRODUCT = 'product',
+  CLAIM = 'claim',
+  EINVOICE = 'eInvoice',
+  PAYMENT = 'payment',
+  SETTLEMENT = 'settlement',
+  USER = 'user',
+  INVITE = 'invite',
+  INVITE_DETAILS = 'inviteDetails',
+  GROUP = 'group',
+  CUSTOMER_GROUP = 'customerGroup',
+  TEAM_GROUP = 'teamGroup',
+  SUPPORT_TICKET = 'supportTicket',
+}
+
+export enum EventTypeEnum {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  RETRY = 'retry',
+  CANCEL = 'cancel',
+  COMPLETED = 'completed',
+  AWAITING = 'awaiting',
+  SUPPORT_TICKET_CREATE = 'createSupportTicket',
+}

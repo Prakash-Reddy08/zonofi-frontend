@@ -1,4 +1,4 @@
-import { MessageType } from '@zonofi/shared';
+import { PnGcmMessageType } from '@zonofi/shared';
 import { Message } from '@zonofi/seller-rtk-store';
 
 export interface UnpaidInvoiceItem {
@@ -156,7 +156,7 @@ export interface PushNotificationData {
   systemFirstName: string;
   path: string;
   params: string;
-  messageType: MessageType;
+  messageType: PnGcmMessageType;
   body: string;
   userId: string;
   imgUrl: string;

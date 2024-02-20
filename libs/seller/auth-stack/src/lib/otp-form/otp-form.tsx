@@ -1,11 +1,14 @@
 import {
   ALL_ROUTES,
+  Environment,
+  getConfigValue,
   SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
+  ThemeContext,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -32,16 +35,20 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
-  useUserSendOtpMutation,
   useVerifyOTPMutation,
   useLazyGetTeamInviteQuery,
   TeamInvite,
   useResendOTPMutation,
   getEmailOtp,
+  updateUserRoles,
+  updateLoginTime,
+  useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -54,6 +61,7 @@ export interface OtpFormProps {
 }
 
 const CELL_COUNT = 4;
+const RESEND_COUNTER_SECONDS = 120;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   navigateFunction,
@@ -63,6 +71,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const location = useLocation();
   const value = location?.state?.value;
   const isMobile = location?.state?.isMobile;
@@ -84,7 +93,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
-  const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
@@ -92,6 +100,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
+  const [getUserPermissions, getUserPermissionsResponse] =
+    useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -144,6 +157,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
+        // Update user roles
+        !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
+          dispatch(updateUserRoles(verifyUserResponse?.data?.workspaceRoles));
+        dispatch(updateLoginTime(moment().valueOf()));
+
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel
           navigateFunction('/add-mfa-channel', {
@@ -159,12 +177,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         } else if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
+          getMappedWorkspacesForSupportUser({
+            supportUserId: verifyUserResponse?.data?.id,
+          });
           dispatch(authenticate());
           navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
+          if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
+            getUserPermissions();
+          }
           fetchWorkspaces();
         }
       }
@@ -176,13 +200,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   const resendOTPInput = () => {
     isMobile
-      ? customerMobile
-        ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-        : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+      ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
       : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setError('');
@@ -216,13 +234,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         isMobile
-          ? customerMobile
-            ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-            : sendUserOtp({
-                authChannel: 'mobile',
-                mobile: `091${value}`,
-                userId: userId,
-              })
+          ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
           : sendOtp({ authChannel: 'email', email: value });
       } else {
         //@ts-ignore
@@ -230,8 +242,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       }
     }
     // handleOTPResponse(resendOTPResponse);
-    // handleOTPResponse(sendUserOTPResponse);
-  }, [resendOTPResponse, sendUserOTPResponse]);
+  }, [resendOTPResponse]);
 
   useEffect(() => {
     if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
@@ -356,8 +367,22 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [otpFromStore, emailOtpFromStore]);
 
   const isBtnDisabled = useMemo(() => {
-    return isOTPInputEmpty || locked || verifyUserResponse?.isLoading;
-  }, [isOTPInputEmpty, locked, verifyUserResponse]);
+    return (
+      isOTPInputEmpty ||
+      locked ||
+      verifyUserResponse?.isLoading ||
+      workspaces?.isLoading ||
+      workspaces?.isFetching ||
+      getUserPermissionsResponse?.isLoading ||
+      getUserPermissionsResponse?.isFetching
+    );
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyUserResponse,
+    workspaces,
+    getUserPermissionsResponse,
+  ]);
 
   const allowEmailLogin =
     invite &&
@@ -372,8 +397,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
-          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
+          <Text style={styles.regular16}>
+            {isPharmConnect
+              ? Strings.WELCOME_MESSAGE_3
+              : Strings.WELCOME_MESSAGE_ZONO_DIGITAL}
+          </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
@@ -400,7 +436,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               />
             )}
           </View>
-          <Text style={styles.regular14Light}>{Strings.FOUR_DIGIT_BELOW}</Text>
+          <Text style={styles.regular14Light}>
+            {Strings.FOUR_DIGIT_BELOW.replace(
+              'X',
+              isMobile ? 'mobile number' : 'email'
+            )}
+          </Text>
         </View>
         <CodeField
           {...props}
@@ -454,7 +495,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               {`${Strings.RESEND_OTP_IN} `}
               <CountDown
                 key={key}
-                until={locked ? 0 : 30}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
@@ -507,8 +548,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       <Button
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text={verifyUserResponse?.isLoading ? 'Verifying...' : 'Verify OTP'}
+        gradientColors={Object.values(theme.gradientButton)}
+        text={isBtnDisabled ? 'Verifying...' : 'Verify OTP'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[
@@ -560,6 +601,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     ...fontConfig.default.segoeRegular,
     color: colors.eerieBlack.teritiary,
+    paddingVertical: hp(1),
   },
   regular24: {
     fontSize: 24,

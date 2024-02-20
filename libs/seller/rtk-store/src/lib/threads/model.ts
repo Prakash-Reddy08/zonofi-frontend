@@ -1,4 +1,4 @@
-export interface Thread {
+export interface ThreadOld {
   id: string;
   spaceName: string;
   location: [];
@@ -176,7 +176,7 @@ export interface ThreadUser {
   address?: any;
 }
 
-export interface ThreadMember {
+export interface ThreadMembers {
   user: ThreadUser;
   id: string;
   role: string;
@@ -210,6 +210,6 @@ export interface CreateThreadResponse {
   parentChannelId?: any;
   channelType: string;
   channelSubType: string;
-  members: ThreadMember[];
+  members: ThreadMembers[];
   membersCount: ThreadMembersCount;
 }

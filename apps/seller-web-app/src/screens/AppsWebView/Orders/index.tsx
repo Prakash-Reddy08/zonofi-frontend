@@ -14,7 +14,7 @@ import {
   dispatch,
   store,
   getAllTokens,
-  getAllChannels,
+  getAllChannelsSelector,
   logOut,
   getWorkspaceId,
   getSelectedPrincipal,
@@ -60,7 +60,7 @@ const OrdersAppWebView = () => {
   // const salesPage =
   //   route?.name === 'orders' || route?.name === 'products' ? true : false;
 
-  const channel = getAllChannels()?.find(
+  const channel = getAllChannelsSelector()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
   );
 
@@ -75,7 +75,6 @@ const OrdersAppWebView = () => {
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
   const [download] = useLazyDownloadOrderDataQuery();
-
 
   useEffect(() => {
     if (selectedPrincipal) {

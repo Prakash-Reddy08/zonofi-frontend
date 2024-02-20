@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { PaymentSettings } from '@zonofi/seller-components';
+// import { PaymentSettings } from '@zonofi/seller-components';
 
 import { ThemeContext } from '@zonofi/shared';
 const PaymentSettingsLayout = () => {
@@ -20,7 +20,7 @@ const PaymentSettingsLayout = () => {
         flex: 1,
       }}
     >
-    <PaymentSettings />
+    {/* <PaymentSettings /> */}
     </LinearGradient>
   );
 };

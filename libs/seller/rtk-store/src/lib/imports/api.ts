@@ -12,7 +12,7 @@ export const importsApi = Api.injectEndpoints({
     getBatchesList: builder.query<BatchesListResponse, BatchesListRequest>({
       query(params: BatchesListRequest) {
         return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/list`,
+          url: `${getConfigValue('API_ENDPOINT')}api/batches/list`,
           method: 'GET',
           params: params,
         };
@@ -29,7 +29,7 @@ export const importsApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/logs`,
+          url: `${getConfigValue('API_ENDPOINT')}api/batches/logs`,
           method: 'GET',
           params: params,
           headers: {
@@ -51,9 +51,7 @@ export const importsApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT_INTEGRATION'
-          )}api/batches/bulk/logs`,
+          url: `${getConfigValue('API_ENDPOINT')}api/batches/bulk/logs`,
           method: 'GET',
           params: params,
           headers: {
@@ -67,9 +65,7 @@ export const importsApi = Api.injectEndpoints({
       query(payload: UploadCSVFileRequest) {
         const { uploadType, ...params } = payload;
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT_INTEGRATION'
-          )}api/upload/${uploadType}`,
+          url: `${getConfigValue('API_ENDPOINT')}api/upload/${uploadType}`,
           method: 'POST',
           headers: {
             workspaceId: params.workspaceId,

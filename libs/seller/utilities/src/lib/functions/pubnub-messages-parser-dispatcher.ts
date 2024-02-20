@@ -17,14 +17,14 @@ import {
   unreadMessegeObjectUpdateInTree,
   updateChannel,
   updateMediaItems,
-  updateMessages,
   getThreadById,
-  Channel,
+  OldChannel,
   updateThread,
   unreadMessageCountThread,
   getThreadsSorted,
+  updateMessagesOld,
 } from '@zonofi/seller-rtk-store';
-import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
+import { PnGcmMessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
@@ -43,7 +43,7 @@ export const parsePubNubMessage = (
   messages: Entity[] | Message[],
   timeToken: string | number,
   userId: string,
-  type?: MessageType
+  type?: PnGcmMessageType
 ) => {
   const channelsData: any[] = [];
   let mediaIDs: MediaItem[] = [];
@@ -104,16 +104,19 @@ export const parsePubNubMessage = (
   };
 };
 
-const getMessageContentType = (message: Message, messageType: MessageType) => {
+const getMessageContentType = (
+  message: Message,
+  messageType: PnGcmMessageType
+) => {
   if (message.media && !_.isEmpty(message.media)) {
     return message.media[0].mime.includes(MessageContentType.IMAGE)
       ? MessageContentType.IMAGE
       : MessageContentType.DOCUMENT;
   } else {
     switch (messageType) {
-      case MessageType.TEXT_MESSAGE:
+      case PnGcmMessageType.TEXT_MESSAGE:
         return MessageContentType.TEXT;
-      case MessageType.CHANNEL_MEMBER_CREATED:
+      case PnGcmMessageType.CHANNEL_MEMBER_CREATED:
         return MessageContentType.CLMC;
       default:
         return MessageContentType.TEXT;
@@ -170,7 +173,7 @@ const getMessageFromV1 = (message: any) => {
     _v: 2,
   } as Message;
   if (message.messageType === MessageContentType.ORDER) {
-    newMessage.data = getOrderItemsFromV1(message?.data);
+    newMessage.data = getOrderItemsFromV1(message?.data) as any;
   }
   if (message.messageType === MessageContentType.CLAIMS) {
     newMessage.data = getClaimItemsFromV1(message?.data);
@@ -195,7 +198,7 @@ const getOrderItemsFromV1 = (orderData: any) => {
     orderDate: orderData?.orderDate,
     billingRefNumber: orderData?.billingRefNumber,
     status: orderData?.status,
-  } as OrderMessage;
+  };
 };
 const getClaimItemsFromV1 = (claimData: any) => {
   return {
@@ -268,7 +271,7 @@ export const parseAndDispatchAddChannelMessages = (
 
     dispatch(
       message.thId
-        ? updateMessages(messagePayLoad)
+        ? updateMessagesOld(messagePayLoad)
         : addMessages(messagePayLoad)
     );
 
@@ -277,7 +280,7 @@ export const parseAndDispatchAddChannelMessages = (
       unreadMessageCountThread();
       getThreadsSorted();
     } else {
-      dispatch(updateChannel(updatedData as Channel));
+      dispatch(updateChannel(updatedData as OldChannel));
       unreadMessegeObjectUpdateInTree(updatedData);
     }
     sendMessages(messagesObj, receiver);
@@ -308,7 +311,7 @@ export const parseAndDispatchDeleteChannelMessages = async (
     messagesMap[parseInt(key)] = msg;
   }
   await dispatch(
-    updateMessages({
+    updateMessagesOld({
       channelID,
       messages: Object.values(messagesMap),
       userId,
@@ -395,7 +398,7 @@ const sendMessages = async (messages: Message[], receiver = false) => {
                 storageStatus: 'U',
               };
               dispatch(
-                updateMessages({
+                updateMessagesOld({
                   cId,
                   messages: [msgObj],
                 })

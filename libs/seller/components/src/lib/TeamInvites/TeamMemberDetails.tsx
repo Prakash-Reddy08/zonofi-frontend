@@ -30,9 +30,9 @@ import {
 } from '@zonofi/shared';
 
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import SelectDropDown from '../Settings/selectDropDown';
+import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
-import _, { stubFalse } from 'lodash';
+import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 interface TeamMembersDetails {
   teamMember: TeamMember;
@@ -192,15 +192,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const hasTwoAlphabets = (inputString) => {
     let alphabetCount = 0;
     for (let i = 0; i < inputString.length; i++) {
-        if (/[a-zA-Z]/.test(inputString[i])) {
-            alphabetCount++;
-            if (alphabetCount >= 2) {
-                return true;
-            }
+      if (/[a-zA-Z]/.test(inputString[i])) {
+        alphabetCount++;
+        if (alphabetCount >= 2) {
+          return true;
         }
+      }
     }
     return false;
-}
+  };
 
   const handleEmailValidation = () => {
     if (validateEmail(teamDetails.emailAdress)) {
@@ -218,7 +218,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         flexDirection: 'column',
         alignItems: 'center',
         marginTop: 8,
-        marginLeft: 20
+        marginLeft: 20,
       }}
     >
       <Icon
@@ -447,13 +447,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 { color: theme.text.primary },
               ]}
-              // placeHolderText="Enter Mobile Number"
               title="Mobile Number*"
               isMobileNumber
               countryCode={'+91 '}
@@ -527,13 +524,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 { color: theme.text.primary },
               ]}
-              // placeHolderText="Enter Email Address"
               title="Email Address"
               isCopy
               value={teamDetails?.emailAdress ?? ''}
@@ -617,21 +611,16 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             },
           ]}
-          titleActiveColor="#9295a5"
-          titleInactiveColor="#9295a5"
           textInputStyles={[
             styles.textInputStyle,
             { color: theme.text.primary },
           ]}
-          // placeHolderText="Enter Full Name"
           title="Full Name"
           value={teamDetails?.fullName ?? ''}
           onChangeText={(v) => {
             setIsDisable(false);
             setTeamDetails({ ...teamDetails, fullName: v });
           }}
-          titleActiveSize={14}
-          titleInActiveSize={18}
           disabled={!isEdit}
         />
         <View style={[styles.flexRow, { width: '100%' }]}>
@@ -640,25 +629,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               { flexDirection: 'column', width: '50%', marginRight: '1%' },
             ]}
           >
-            <Text
-              style={{
-                fontSize: 14,
-                color: theme.text.primary,
-                width: 40,
-                backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingHorizontal: 2,
-                marginBottom: -20,
-                marginLeft: 14,
-                zIndex: 42000,
-              }}
-            >
-              Role*
-            </Text>
             <SelectDropDown
               data={userRoleOptions}
               isEditTM={isEdit}
-              title=""
+              title="Role*"
               containerStyles={[
                 styles.selectContainerStyle,
                 {
@@ -666,13 +640,13 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   marginTop: 20,
                   marginRight: 18,
                   paddingLeft: 13,
-
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
               multiSelectStyle={{ width: '94%' }}
               disabled={!isEdit}
               labelStyles={{
+                marginLeft: -3,
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -830,4 +804,3 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
-

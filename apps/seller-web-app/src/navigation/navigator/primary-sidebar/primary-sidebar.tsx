@@ -7,7 +7,12 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
 import { Image, StyleSheet, View } from 'react-native';
-import { SHARED_SVGS, colors } from '@zonofi/shared';
+import {
+  Environment,
+  SHARED_SVGS,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -19,7 +24,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   rightSidebarTourRefs,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -34,9 +39,11 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <View style={styles.root}>
-        <View style={styles.brandLogoContainer}>
-          <img src={SHARED_SVGS.brandLogo} />
-        </View>
+        {isPharmConnect && (
+          <View style={styles.brandLogoContainer}>
+            <img src={SHARED_SVGS.brandLogo} />
+          </View>
+        )}
         <View style={styles.flexRow}>
           <SideBarLeft tourRefs={leftSidebarTourRefs} />
           {!['support', 'super-admin'].includes(loggedInUserType) && (

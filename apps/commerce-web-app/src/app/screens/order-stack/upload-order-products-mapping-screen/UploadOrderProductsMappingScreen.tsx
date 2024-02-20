@@ -5,6 +5,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   Modal,
+  SHARED_SVGS,
   Strings,
   ThemeContext,
   colors,
@@ -23,10 +24,21 @@ import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
+interface fileData {
+  uri: string;
+  type: string;
+  data: any;
+}
 
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -40,6 +52,12 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
   const [ticketCreated, setTicketCreated] = useState(false);
+  const [fileData, setFileData] = useState<fileData>({
+    uri: '',
+    type: '',
+    data: '',
+  });
+
   const navigate = useNavigate();
 
   const cfaView = useGetLoggedInUserType() === 'cfa';
@@ -48,6 +66,11 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     getDocumentAsync({})
       .then((result) => {
         const file = result?.output[0].file;
+        setFileData({
+          uri: result?.output[0].uri as string,
+          type: result?.output[0].file.type,
+          data: result?.output[0].data,
+        });
         setUploadedFileDetails(file);
         setFileUploaded(true);
       })
@@ -126,7 +149,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
-
+ 
   const renderUploadErrorModal = () => {
     return (
       <View>
@@ -142,7 +165,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,
@@ -274,13 +297,16 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         redirectToMapping={redirectToMapping}
       />
       {!redirectToMapping && (
-        <UploadOrderScreen
-          fileUploaded={fileUploaded}
-          uploadedFileDetails={uploadedFileDetails}
-          openFileSelector={openFileSelector}
-          uploadFile={uploadFile}
-          cancelUpload={cancelUpload}
-        />
+        <View style={{ flexDirection: 'row' }}>
+          <UploadOrderScreen
+            fileUploaded={fileUploaded}
+            uploadedFileDetails={uploadedFileDetails}
+            openFileSelector={openFileSelector}
+            uploadFile={uploadFile}
+            cancelUpload={cancelUpload}
+            fileData={fileData}
+          />
+        </View>
       )}
       {redirectToMapping && (
         <ProductsMappingScreen
@@ -289,6 +315,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
           goBack={goBack}
         />
       )}
+
       <Modal
         open={uploadErrorModal}
         onClickClose={() => {
@@ -360,5 +387,51 @@ const styles = EStyleSheet.create({
   },
   ticketId: {
     textDecorationLine: 'underline',
+  },
+  container: {
+    marginLeft: 30,
+    width: '99.5%',
+  },
+  tableContainer: {
+    flexDirection: 'column',
+    borderWidth: 1,
+    width: '101.5%',
+    borderColor: 'transparent',
+    overflow: 'scroll',
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    width: '100%',
+    borderLeftWidth: 1,
+    borderLeftColor: '#ccc',
+  },
+  headerCell: {
+    flex: 1,
+    padding: 10,
+    textAlign: 'center',
+    borderWidth: 1,
+    borderLeftWidth: 0,
+    borderColor: '#ccc',
+    minWidth: 100,
+    backgroundColor: '#f0f0f0',
+  },
+  tableBody: {
+    flexDirection: 'column',
+    width: '100%',
+    borderLeftWidth: 1,
+    borderColor: '#ccc',
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  cell: {
+    flex: 1,
+    padding: 10,
+    textAlign: 'center',
+    borderRightWidth: 1,
+    borderRightColor: '#ccc',
+    minWidth: 100,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
   },
 });

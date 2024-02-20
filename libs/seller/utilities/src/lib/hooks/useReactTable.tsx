@@ -22,8 +22,15 @@ import {
   NavigateLink,
   textInputValidate,
   Button,
+  AddAction,
+  TexWithTruncate,
+  getConfigBasedHeaderText,
 } from '@zonofi/shared';
-import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
+import {
+  AddToCart,
+  AddToOrder,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import {
   Image,
@@ -51,14 +58,12 @@ export const useReactTableCell = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
 
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
 
-    console.log(headerExtra);
     switch (type) {
       case 'info':
         const [info, setInfo] = useState(false);
@@ -73,6 +78,8 @@ export const useReactTableCell = (
                 color={info ? colors.steelBlue.color : colors.manatee.color}
                 style={{
                   fontSize: 15,
+                  marginLeft: 2,
+                  marginRight: -5,
                 }}
               />
             }
@@ -180,8 +187,6 @@ export const useReactTableCell = (
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
 
-    console.log(headerConfig);
-
     const extraElement = headerConfig.headerExtra;
 
     const headerStyles = EStyleSheet.create({
@@ -242,7 +247,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
 
-          {headerText}
+          {getConfigBasedHeaderText(headerText)}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}
@@ -314,6 +319,7 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+            alignment={value?.alignment}
           />
         );
       case 'checkboxText':
@@ -350,6 +356,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            onClickEdit={value.onClickEdit}
           />
         );
       case 'customerGroups':
@@ -365,6 +372,8 @@ export const useReactTableCell = (
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}
+            isHyperLink={value?.isHyperLink}
+            swapIcon={value?.swapIcon}
           />
         );
       case 'avatarName':
@@ -402,6 +411,13 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+          />
+        );
+      case 'texWithTruncate':
+        return (
+          <TexWithTruncate
+            title={value?.title}
+            promotionId={value?.promotionId ?? 0}
           />
         );
       case 'component':
@@ -509,6 +525,27 @@ export const useReactTableCell = (
               alignment={alignment}
             />
           </View>
+        );
+      case 'addToOrder':
+        return (
+          <AddToOrder
+            product={value?.product}
+            productInOrder={value?.productInOrder}
+            setOrderData={value?.setOrderData}
+            showDelete={value?.showDelete}
+            editable={value?.editable}
+            showInfo={value?.showInfo}
+            //@ts-ignore
+            alignment={alignment}
+          />
+        );
+      case 'addAction':
+        return (
+          <AddAction
+            text={value?.text}
+            value={value?.value}
+            onPress={value.onPress}
+          />
         );
 
       default:

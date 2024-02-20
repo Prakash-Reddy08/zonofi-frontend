@@ -19,6 +19,9 @@ import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './animations/animations.css';
+import { initializeApp } from '@firebase/app';
+import { firebaseConfig } from '../firebase.config';
+import { getMessaging } from '@firebase/messaging';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -33,7 +36,10 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
-const App = () => {
+globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
+globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
+
+export default () => {
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>
@@ -62,5 +68,3 @@ const App = () => {
     </SharedDataProvider>
   );
 };
-
-export default App;

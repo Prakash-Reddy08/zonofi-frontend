@@ -1,14 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   Button,
+  Environment,
   SHARED_SVGS,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
   Strings,
+  ThemeContext,
   colors,
   fontConfig,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
@@ -33,15 +36,19 @@ import {
   getIsAuthenticated,
   getOtp,
   getResendOtp,
+  updateLoginTime,
+  updateUserRoles,
   useAppSelector,
+  useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useResendOTPMutation,
-  useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
+import moment from 'moment';
 
 const CELL_COUNT = 4;
 
@@ -62,6 +69,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const [firstContactVerified, setFirstContactVerified] = useState(false);
@@ -87,13 +95,17 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+
   const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: otp,
@@ -279,15 +291,31 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (verifySecondContactResponse?.data?.role === 'support') {
-          dispatch(authenticate());
+        // Update user roles
+        !_.isEmpty(verifySecondContactResponse?.data?.workspaceRoles) &&
+          dispatch(
+            updateUserRoles(verifySecondContactResponse?.data?.workspaceRoles)
+          );
+        dispatch(updateLoginTime(moment().valueOf()));
 
+        if (verifySecondContactResponse?.data?.role === 'support') {
+          getMappedWorkspacesForSupportUser({
+            supportUserId: verifySecondContactResponse?.data?.id,
+          });
+          dispatch(authenticate());
           navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifySecondContactResponse?.data?.role === 'admin') {
           dispatch(authenticate());
 
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
+          if (
+            !['support', 'admin'].includes(
+              verifySecondContactResponse?.data?.role
+            )
+          ) {
+            getUserPermissions();
+          }
           fetchWorkspaces();
         }
       }
@@ -421,7 +449,14 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
           <Text
             style={[
               styles.regular14,
@@ -508,7 +543,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       <Button
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={
           verifyFirstContactResponse?.isLoading ||
           verifySecondContactResponse?.isLoading ||

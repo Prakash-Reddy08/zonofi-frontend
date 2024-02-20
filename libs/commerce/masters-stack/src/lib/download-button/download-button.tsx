@@ -3,11 +3,9 @@ import { CustomSvg, ThemeContext, CustomPopUp, colors } from '@zonofi/shared';
 import React, { useContext, useState, useRef } from 'react';
 import { FlatList } from 'react-native';
 import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { InVoiceItem } from './invoice-item';
 import { isEmpty } from 'lodash';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface DownloadButtonProps {
@@ -110,11 +108,11 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
             }}
           >
              <Image
-                source={{ uri: Z_SVGS.DownloadGrey }}
+                source={{ uri: SVGS.DownloadBlue }}
                 style={{
                   width: 16,
                   height: 16,
-                  marginRight: 4,
+                  marginRight: 6,
                 }}
               />
             <Text

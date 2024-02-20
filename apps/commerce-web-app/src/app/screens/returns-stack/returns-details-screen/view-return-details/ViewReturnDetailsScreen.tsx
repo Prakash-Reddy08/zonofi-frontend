@@ -27,6 +27,7 @@ import {
   useLazyDownloadReturnOrderFileQuery,
   getWorkspaceId,
   getSelectedCategory,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -37,7 +38,7 @@ import {
   ReturnsDetailsList,
 } from '@zonofi/commerce-masters-stack';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   UseTableConfigSelector,
@@ -94,6 +95,7 @@ export const ViewReturnDetailsScreen: React.FC<
   const [getReturnOrderFile, returnOrderFileResponse] =
     useLazyDownloadReturnOrderFileQuery();
   const category = useAppSelector(getSelectedCategory);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   // const [dateSelectionRange, setDateSelectionRange] = useState({
   //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
   //   endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -151,7 +153,13 @@ export const ViewReturnDetailsScreen: React.FC<
   };
 
   const downloadReturnOrderFile = () => {
-    getReturnOrderFile({ returnOrderId: returnDetails?.id, workspaceId });
+    getReturnOrderFile({
+      returnOrderId: returnDetails?.id,
+      workspaceId,
+      sellerWorkspaceId: isEmpty(selectedPrincipal.principalWorkspaceId)
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId,
+    });
   };
 
   useEffect(() => {

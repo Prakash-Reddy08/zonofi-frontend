@@ -1,7 +1,7 @@
 import { envConfig } from './envConfig';
 
 console.log(envConfig, 'RERE');
-let messageVersion = JSON.parse(envConfig.getConfigValue('MESSAGE_VERSION'));
+// let messageVersion = JSON.parse(envConfig.getConfigValue('MESSAGE_VERSION'));
 
 export const getConfigMessageType = (msgType) => {
   let messageTypes = {
@@ -44,7 +44,7 @@ export const getConfigMessageType = (msgType) => {
 
 export const getMessageTypeVersion = (msgType) => {
   const configMsgType = getConfigMessageType(msgType);
-  return messageVersion[configMsgType];
+  // return messageVersion[configMsgType];
 };
 
 export const isMessageTypeVersionSupported = (msgType, msgVersion) => {

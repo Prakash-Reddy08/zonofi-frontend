@@ -124,7 +124,7 @@ export const messagesSlice = createSlice({
 export const {
   addMessages,
   removeMessages,
-  updateMessages,
+  updateMessages: updateMessagesOld,
   upsertMessages,
   replaceAllMessages,
   updateMessagesWithoutChannelID,

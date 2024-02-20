@@ -1,0 +1,170 @@
+import React, {
+  ChangeEvent,
+  FC,
+  KeyboardEvent,
+  ReactElement,
+  useEffect,
+  useRef,
+  DetailedHTMLProps,
+  TextareaHTMLAttributes,
+} from 'react';
+import {
+  COMMS_SVGS,
+  CommonMessageInputProps,
+  useMessageInputCore,
+} from '@zonofi/communication-components';
+import { EmojiPickerElementProps } from '../types';
+import { useResizeObserver } from '../helpers';
+import './message-input.scss';
+import MessageOptionsMenu from './message-options-menu';
+import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
+import { MessagePreview } from './message-preview';
+import { TextInput } from '../text-input';
+
+export type MessageInputProps = CommonMessageInputProps & {
+  /** Option to hide the Send button. */
+  hideSendButton?: boolean;
+  /** Option to pass in an emoji picker if you want it to be rendered in the input. For more details, refer to the Emoji Pickers section in the docs. */
+  emojiPicker?: ReactElement<EmojiPickerElementProps>;
+  /** Callback to handle an event when the text value changes. */
+  onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
+  /** Callback to handle an event when the key is pressed in textarea. */
+  onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  hidden?: boolean;
+  openActionDrawer: (type: ChatActionType, subHeading: string | any) => any;
+} & Omit<
+    DetailedHTMLProps<
+      TextareaHTMLAttributes<HTMLTextAreaElement>,
+      HTMLTextAreaElement
+    >,
+    | 'className'
+    | 'data-testid'
+    | 'disabled'
+    | 'onChange'
+    | 'onKeyPress'
+    | 'placeholder'
+    | 'ref'
+    | 'rows'
+    | 'value'
+  >;
+
+/**
+ * Allows users to compose messages using text and emojis
+ * and automatically publish them on PubNub channels upon sending.
+ */
+export const MessageInput: FC<MessageInputProps> = (
+  props: MessageInputProps
+) => {
+  const { disabled, draftMessage, typingIndicator, hidden, openActionDrawer } =
+    props;
+
+  const {
+    file,
+    setFile,
+    isValidInputText,
+    loader,
+    sendMessage,
+    setText,
+    text,
+    startTypingIndicator,
+    stopTypingIndicator,
+    messageType,
+    setMessageType,
+  } = useMessageInputCore({
+    draftMessage,
+    typingIndicator,
+  });
+
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const resizeTextAreaEntry = useResizeObserver(inputRef);
+  const textAreaWidth = resizeTextAreaEntry?.contentRect.width;
+
+  /*
+  /* Helper functions
+  */
+
+  const autoSize = () => {
+    const input = inputRef.current;
+    if (!input) return;
+
+    setTimeout(() => {
+      input.style.cssText = `height: auto;`;
+      input.style.cssText = `height: ${input.scrollHeight}px;`;
+    }, 0);
+  };
+
+  /*
+  /* Event handlers
+  */
+
+  const handleInputChange = (newText: string) => {
+    if (typingIndicator) {
+      newText.length ? startTypingIndicator() : stopTypingIndicator();
+    }
+    setText(newText);
+  };
+
+  const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
+    try {
+      setMessageType(msgType);
+      setFile(file);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleRemoveFile = (index: number) => {
+    autoSize();
+    const updatedFiles = [...file];
+    updatedFiles.splice(index, 1);
+    setFile(updatedFiles);
+  };
+
+  const handleSendClick = () => {
+    sendMessage();
+  };
+
+  useEffect(() => {
+    autoSize();
+  }, [file, textAreaWidth, text]);
+
+  /*
+  /* Renderers
+  */
+
+  return (
+    <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
+      <MessageOptionsMenu
+        handleFileChange={handleFileChange}
+        openActionDrawer={openActionDrawer}
+      />
+      <div className="wrapper">
+        <TextInput
+          className="msg-input__textarea"
+          placeholder="Type message..."
+          onInputChange={handleInputChange}
+          onEnterPress={sendMessage}
+          initialText={text}
+          emojiEnabled={true}
+          rows={1}
+        />
+        {file?.length ? (
+          <MessagePreview
+            type={messageType}
+            files={file}
+            handleRemoveFile={handleRemoveFile}
+          />
+        ) : null}
+      </div>
+      <button
+        aria-label="Send"
+        className={`${isValidInputText() ? 'send__active' : 'send'}`}
+        disabled={loader || disabled}
+        onClick={handleSendClick}
+        title="Send"
+      >
+        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+      </button>
+    </div>
+  );
+};

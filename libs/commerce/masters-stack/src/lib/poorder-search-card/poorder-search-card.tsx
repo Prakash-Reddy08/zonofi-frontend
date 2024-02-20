@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, OrderStatusTags } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -10,7 +10,6 @@ import {
   updateSearchActive,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
 
 export interface PoorderSearchCardProps {
@@ -25,7 +24,7 @@ export interface PoorderSearchCardProps {
   invoiceAmt: string;
   enableDivider?: boolean;
   handleNavigate: (id: string) => void;
-  coNo?:string | number;
+  coNo?: string | number;
 }
 
 export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({

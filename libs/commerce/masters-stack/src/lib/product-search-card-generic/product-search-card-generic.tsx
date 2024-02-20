@@ -107,8 +107,8 @@ export const ProductSearchCardGeneric: React.FC<
         <Text
           style={{
             fontSize: 16,
-            fontWeight: '600',
             color: theme.text.primary,
+            ...theme.fontConfig.light,
           }}
           nativeID={'product-search-card-sku-text'}
         >

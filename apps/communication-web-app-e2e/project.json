@@ -26,5 +26,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["communication-web-app"]
+  "implicitDependencies": ["comms-web-app"]
 }

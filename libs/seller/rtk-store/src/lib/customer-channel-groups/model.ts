@@ -1,4 +1,4 @@
-import { Channel } from '../../lib';
+import { OldChannel } from '../../lib';
 
 export interface CustomerChannelGroupModel {
   customerGroupId: string;
@@ -8,7 +8,7 @@ export interface CustomerChannelGroupModel {
   updatedBy: string;
   updatedDate: string;
   workspaceId: string;
-  channels: Channel[];
+  channels: OldChannel[];
   customerGroups: CustomerChannelGroupModel[];
   isParent?: boolean;
   unreadMessageCount?: number;

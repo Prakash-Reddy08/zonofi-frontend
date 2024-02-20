@@ -43,8 +43,10 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import {
   CustomSvg,
+  Environment,
   ThemeContext,
   colors,
+  getConfigValue,
   textInputValidate,
 } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
@@ -65,6 +67,7 @@ interface SmartFilterProps {
   baseColor?: string;
   open?: boolean;
   setOpen?: (state: boolean) => void;
+  iconSize?: number;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -79,6 +82,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
+  iconSize = 30,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -91,8 +95,36 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
-  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type', 'By Alphabets'];
+  const optionNumOfColumnKeyList = ['By Alphabets'];
   const scrollViewRef = useRef() as any;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const importSource = [
+    {
+      id: 'upload',
+      value: 'Upload Order',
+      selected: false,
+      eitherOr: true,
+    },
+    ...(isPharmConnect
+      ? [
+          {
+            id: 'e-mail',
+            value: 'Email Order',
+            selected: false,
+            eitherOr: true,
+          },
+          {
+            id: 'dt-erp',
+            value: 'DT-ERP Order',
+            selected: false,
+            eitherOr: true,
+          },
+        ]
+      : []),
+  ];
+
   useEffect(() => {
     setRequiredKeys([
       ...(listInputItemOptions ?? []),
@@ -103,9 +135,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
-          case ListInputItemOptions.customers:
-            workspaceId && customersList({ workspaceId });
-            break;
           case ListInputItemOptions.groups:
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
@@ -113,10 +142,86 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            workspaceId && teamMemberList({ workspaceId });
+            workspaceId &&
+              teamMemberList({
+                workspaceId,
+                includeInactive: true,
+                includePendingInvites: true,
+              });
+            break;
+          case ListInputItemOptions.multiMapping:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.multiMapping,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.modifiedQty:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.modifiedQty,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.importSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.importSource,
+                inputItems: [
+                  {
+                    id: 'manual',
+                    value: 'Manual Order',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  ...importSource,
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.poImportSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.poImportSource,
+                inputItems: importSource,
+              })
+            );
             break;
           case ListInputItemOptions.distributors:
-            workspaceId && customersList({ workspaceId });
+            workspaceId &&
+              customersList({
+                workspaceId,
+                eitherOr: false,
+                dispatchFilter: true,
+              });
             break;
           case ListInputItemOptions.status:
             dispatch(
@@ -372,6 +477,85 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.teamMemberType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.teamMemberType,
+                inputItems: [
+                  { id: 'cfa', value: 'CFA', selected: false },
+                  { id: 'sales', value: 'Sales', selected: false },
+                  { id: 'member', value: 'Member', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.poOrderStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.poOrderStatus,
+                inputItems: [
+                  { id: 'MAPPED', value: 'Mapped', selected: false },
+                  { id: 'UNMAPPED', value: 'Un Mapped', selected: false },
+                  {
+                    id: 'PRODUCT_NOT_FOUND',
+                    value: 'Product Not Found',
+                    selected: false,
+                  },
+                  { id: 'LOCKED', value: 'Locked', selected: false },
+                  {
+                    id: 'MAPPING_FAILED',
+                    value: 'Mapping Failed',
+                    selected: false,
+                  },
+                  {
+                    id: 'ORDER_SUBMITTED',
+                    value: 'Order Submitted',
+                    selected: false,
+                  },
+                  { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.view:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.view,
+                inputItems: [
+                  {
+                    id: 'notAdded',
+                    value: 'Not Added',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'alreadyAdded',
+                    value: 'Already Added',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.alphabets:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.alphabets,
+                inputItems: [
+                  { id: 'a-c', value: 'A-C', selected: false, eitherOr: true },
+                  { id: 'd-f', value: 'D-F', selected: false, eitherOr: true },
+                  { id: 'g-i', value: 'G-I', selected: false, eitherOr: true },
+                  { id: 'j-l', value: 'J-L', selected: false, eitherOr: true },
+                  { id: 'm-p', value: 'M-P', selected: false, eitherOr: true },
+                  { id: 'q-s', value: 'Q-S', selected: false, eitherOr: true },
+                  { id: 't-v', value: 'T-V', selected: false, eitherOr: true },
+                  { id: 'w-z', value: 'W-Z', selected: false, eitherOr: true },
+                ],
+              })
+            );
+            break;
+
           default:
             break;
         }
@@ -404,7 +588,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage, selectedPrincipal, workspaceId]);
+  }, [salesPage, selectedPrincipal, workspaceId, listInputItemOptions]);
 
   const storeFilterInputs = useAppSelector(getFilters);
   const getBooleanInputItem = () => {
@@ -493,11 +677,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   }
                   // horizontal={true}
                   extraData={storeFilterInputs?.listInputItem[key]}
-                  numColumns={2}
+                  numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
                   // style={styles.listStyle}
                   renderItem={({ item }) => (
                     <SmartFilterCheckListItem
                       key={listKey}
+                      eitherOr={
+                        storeFilterInputs.listInputItem[key][0].eitherOr
+                      }
                       setSelectedValue={(id, value, isSelected) => {
                         const newValue = storeFilterInputs.listInputItem[
                           key
@@ -699,8 +886,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={30}
-                width={30}
+                height={iconSize}
+                width={iconSize}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}
@@ -724,7 +911,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         }}
         open={open}
         contentStyle={{
-          zIndex: 1500,
+          zIndex: 150000,
           boxShadow: '0px 2px 4px #00000014',
         }}
       >
@@ -799,7 +986,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             <Button
               variant="gradient"
-              gradientColors={Object.values(theme.gradientFilter)}
+              gradientColors={Object.values(theme.gradientButton)}
               text={'Apply Filter'}
               style={styles.button}
               textStyle={[

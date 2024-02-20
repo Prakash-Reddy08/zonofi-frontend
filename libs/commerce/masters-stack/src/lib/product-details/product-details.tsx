@@ -9,25 +9,43 @@ import {
   getFormattedAmount,
   CustomPopUp,
   Strings,
+  WarningModal,
+  Switch,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
+  lockProduct?: () => void | undefined;
+  isActiveForOrder: boolean;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
+  lockProduct,
+  isActiveForOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [info, setInfo] = useState(false);
-  console.log(productDetails?.MRP, 'productDetailsDivision');
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const [showWarningModal, setShowWarningModal] = useState(false);
+
+  const userType = useGetLoggedInUserType();
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
+
+  const renderDescription = () =>
+    `Are you sure you want to ${
+      !isActiveForOrder ? 'Unlock' : 'Lock'
+    } this product?`;
+
   const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
       <View
@@ -66,7 +84,53 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   };
   const data = [
     {
-      heading: 'Product Details',
+      heading: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={[
+              styles.heading,
+              {
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Product Details
+          </Text>
+          {userType === 'cfa' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon
+                name={'locked'}
+                type="fontisto"
+                size={16}
+                color="#4E4E4E"
+                style={{ marginRight: 5 }}
+              />
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginRight: 5,
+                }}
+              >
+                Lock For Order
+              </Text>
+              <Switch
+                isEnable={!isActiveForOrder}
+                onChange={() => setShowWarningModal(true)}
+                switchContainerStyles={{ marginTop: 2.5 }}
+              />
+            </View>
+          )}
+        </View>
+      ),
       value: (
         <View>
           <DetailsItem
@@ -127,12 +191,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={'PTS'}
+                heading={isPharmConnect ? 'PTS' : 'Buying Price'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={'PTR'}
+              heading={isPharmConnect ? 'PTR' : 'Selling Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
                   ? getFormattedAmount(productDetails.PTR / 100)
@@ -184,148 +248,177 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       ),
       divider: true,
     },
-    {
-      heading: 'Facets',
-      value: productDetails?.facets?.map((item) => (
-        <View style={styles.row}>
-          <View style={styles.width}>
-            <DetailsItem
-              heading={item?.name}
-              value={
-                item?.values?.map((x) =>
-                  !_.isUndefined(x?.facetValue) ? x?.facetValue.toString() : ''
-                )[0]
-              }
-            />
-          </View>
-        </View>
-      )),
-      divider: true,
-    },
-    {
-      heading: 'ZINS',
-      value: (
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            paddingLeft: 10,
-          }}
-        >
-          <Text
-            style={{
-              color: theme.status.danger,
-              fontWeight: theme.fontConfig.regular.fontWeight,
-            }}
-          >
-            {productDetails?.ZINS ? 'Applied' : 'Not Applied'}
-          </Text>
-          <CustomPopUp
-            icon={
-              <Icon
-                type={'material'}
-                name={'info'}
-                color={colors.steelBlue.color}
-                style={{
-                  fontSize: 15,
-                }}
-              />
-            }
-            iconStyles={{
-              width: 100,
-            }}
-            event="hover"
-            arrow={true}
-            color={theme.primary}
-            content={
+    ...(isPharmConnect
+      ? [
+          {
+            heading: 'Facets',
+            value: productDetails?.facets?.map((item) => (
+              <View style={styles.row}>
+                <View style={styles.width}>
+                  <DetailsItem
+                    heading={item?.name}
+                    value={
+                      item?.values?.map((x) =>
+                        !_.isUndefined(x?.facetValue)
+                          ? x?.facetValue.toString()
+                          : ''
+                      )[0]
+                    }
+                  />
+                </View>
+              </View>
+            )),
+            divider: true,
+          },
+        ]
+      : []),
+    ...(isPharmConnect
+      ? [
+          {
+            heading: 'ZINS',
+            value: (
               <View
-                style={[
-                  { backgroundColor: theme.primary },
-                  {
-                    padding: 16,
-                    width: 250,
-                    shadowColor: colors.black.color,
-                    shadowOpacity: 0.08,
-                    shadowRadius: 12,
-                    shadowOffset: { height: 4, width: 0 },
-                  },
-                ]}
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  paddingLeft: 10,
+                }}
               >
                 <Text
-                  style={[
-                    {
-                      ...theme.fontConfig.bold,
-                      color: theme.filter.text,
-                    },
-                    { letterSpacing: 1, fontSize: 10 },
-                  ]}
+                  style={{
+                    color: theme.status.danger,
+                    fontWeight: theme.fontConfig.regular.fontWeight,
+                  }}
                 >
-                  ZINS
+                  {productDetails?.ZINS ? 'Applied' : 'Not Applied'}
                 </Text>
-                {productDetails?.ZINS ? (
-                  <>
-                    <Text
+                <CustomPopUp
+                  icon={
+                    <Icon
+                      type={'material'}
+                      name={'info'}
+                      color={colors.steelBlue.color}
                       style={{
-                        color: theme.status.danger,
-                        fontWeight: theme.fontConfig.bold.fontWeight,
-                        fontSize: 14,
-                        paddingTop: 12,
+                        fontSize: 15,
                       }}
+                    />
+                  }
+                  iconStyles={{
+                    width: 100,
+                  }}
+                  event="hover"
+                  arrow={true}
+                  color={theme.primary}
+                  content={
+                    <View
+                      style={[
+                        { backgroundColor: theme.primary },
+                        {
+                          padding: 16,
+                          width: 250,
+                          shadowColor: colors.black.color,
+                          shadowOpacity: 0.08,
+                          shadowRadius: 12,
+                          shadowOffset: { height: 4, width: 0 },
+                        },
+                      ]}
                     >
-                      Applied:
-                    </Text>
-                    <Text
-                      style={{
-                        ...theme.fontConfig.regular,
-                        color: theme.text.primary,
-                        fontSize: 16,
-                        paddingTop: 5,
-                      }}
-                    >
-                      {Strings.ZINS_APPLIED_VALUE}
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    <Text
-                      style={{
-                        fontWeight: theme.fontConfig.bold.fontWeight,
-                        fontSize: 14,
-                        paddingTop: 12,
-                      }}
-                    >
-                      Not Applied:
-                    </Text>
-                    <Text
-                      style={{
-                        ...theme.fontConfig.regular,
-                        color: theme.text.primary,
-                        fontSize: 16,
-                        paddingTop: 5,
-                      }}
-                    >
-                      {Strings.ZINS_NOT_APPLIED_VALUE}
-                    </Text>
-                  </>
-                )}
+                      <Text
+                        style={[
+                          {
+                            ...theme.fontConfig.bold,
+                            color: theme.filter.text,
+                          },
+                          { letterSpacing: 1, fontSize: 10 },
+                        ]}
+                      >
+                        ZINS
+                      </Text>
+                      {productDetails?.ZINS ? (
+                        <>
+                          <Text
+                            style={{
+                              color: theme.status.danger,
+                              fontWeight: theme.fontConfig.bold.fontWeight,
+                              fontSize: 14,
+                              paddingTop: 12,
+                            }}
+                          >
+                            Applied:
+                          </Text>
+                          <Text
+                            style={{
+                              ...theme.fontConfig.regular,
+                              color: theme.text.primary,
+                              fontSize: 16,
+                              paddingTop: 5,
+                            }}
+                          >
+                            {Strings.ZINS_APPLIED_VALUE}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text
+                            style={{
+                              fontWeight: theme.fontConfig.bold.fontWeight,
+                              fontSize: 14,
+                              paddingTop: 12,
+                            }}
+                          >
+                            Not Applied:
+                          </Text>
+                          <Text
+                            style={{
+                              ...theme.fontConfig.regular,
+                              color: theme.text.primary,
+                              fontSize: 16,
+                              paddingTop: 5,
+                            }}
+                          >
+                            {Strings.ZINS_NOT_APPLIED_VALUE}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                  }
+                />
               </View>
-            }
-          />
-        </View>
-      ),
-      divider: false,
-    },
+            ),
+            divider: false,
+          },
+        ]
+      : []),
   ];
   return (
-    <ScrollView style={styles.container}>
-      {data.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
-    </ScrollView>
+    <>
+      <ScrollView style={styles.container}>
+        {data.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
+      <WarningModal
+        title={'Warning'}
+        show={showWarningModal}
+        onClickClose={() => {
+          setShowWarningModal(false);
+        }}
+        description={renderDescription()}
+        btnLeftText={'Cancel'}
+        btnLeftOnClick={() => {
+          setShowWarningModal(false);
+        }}
+        btnRightText={!isActiveForOrder ? 'Unlock' : 'Lock'}
+        btnRightOnClick={() => {
+          lockProduct && lockProduct();
+          setShowWarningModal(false);
+        }}
+      />
+    </>
   );
 };
 
@@ -336,6 +429,10 @@ const styles = EStyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 20,
     flex: 1,
+  },
+  heading: {
+    fontSize: 16,
+    paddingLeft: 10,
   },
   margin: { marginVertical: 25 },
   row: {

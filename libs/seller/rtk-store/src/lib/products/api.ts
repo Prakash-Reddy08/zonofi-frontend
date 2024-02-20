@@ -1,5 +1,8 @@
 import { Api } from '../api/root-api';
-import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   CreateProductRequest,
@@ -15,6 +18,7 @@ import {
   RecommendedProductsBody,
   UpdateRecommendedProductRequest,
   RecommendedProducts,
+  ProductLockRequest,
 } from './model';
 import { getQueryParams } from '@zonofi/shared';
 
@@ -148,7 +152,12 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     postProductDetails: builder.mutation<
-      { product: CreateProductResponse; status: string; statusCode: number },
+      {
+        product: CreateProductResponse;
+        status: string;
+        statusCode: number;
+        message: string;
+      },
       {
         body: CreateProductRequest;
         workspaceId: string;
@@ -159,6 +168,15 @@ export const productsApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+    }),
+    postProductsUpload: builder.mutation<any, any>({
+      query(params: any) {
+        return {
+          url: `mdm-integration/uploadbatch`,
+          method: 'POST',
+          body: params,
+        };
+      },
     }),
     getTaxCategory: builder.query<TaxCategoryResponse, string>({
       query(arg) {
@@ -188,14 +206,14 @@ export const productsApi = Api.injectEndpoints({
       RecommendedProductsResponse,
       {
         workspaceId: string;
-        body:  RecommendedProductsBody;
+        body: RecommendedProductsBody;
       }
     >({
       query: (args) => {
         return {
           url: `commerce-v2/recommended-products/${args.workspaceId}`,
           method: 'POST',
-          body: args.body
+          body: args.body,
         };
       },
     }),
@@ -209,6 +227,20 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+
+    updateProductLockByCfa: builder.mutation<
+      string,
+      {
+        workspaceId: string;
+        body: ProductLockRequest;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/productVariant/cfa/edit/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -216,9 +248,11 @@ export const {
   useGetProductsListMutation,
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
+  usePostProductsUploadMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
+  useUpdateProductLockByCfaMutation,
 } = productsApi;

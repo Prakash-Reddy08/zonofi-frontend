@@ -3,7 +3,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 export {
   addMessages,
   removeMessages,
-  updateMessages,
+  updateMessagesOld,
   updateMessagesWithoutChannelID,
   upsertMessages,
   replaceAllMessages,

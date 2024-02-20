@@ -1,11 +1,13 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
+  clearAllMessageData,
   clearAppliedFilter,
   dispatch,
+  getHasUnreadMessageData,
   getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
+  updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -16,23 +18,22 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
-  colors,
   CustomSvg,
-  SHARED_SVGS,
+  Environment,
+  getConfigValue,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { Image, StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
-import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
+import { PoweredBy } from '@zonofi/seller-design-system';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -40,6 +41,7 @@ interface SideBarRightProps {
 
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,6 +50,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
+  const hasUnreadMessages = useAppSelector(getHasUnreadMessageData);
 
   const kycStatus = useAppSelector(getKycStatus);
   const connectedPOD = useGetConnectedPOD();
@@ -84,6 +87,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(updateCurrentChannel(''));
+      dispatch(clearAllMessageData());
     };
 
     const renderSideBarButton = (
@@ -91,6 +96,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       isPrincipalsSelected
     ) => {
       let isHighlighted = false;
+      let unreadMarker = false;
       const currentPath = location.pathname;
 
       const { icon, path, pathMethod, displayText } = sidebarData;
@@ -126,6 +132,12 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
+      if (displayText === 'Channels') {
+        unreadMarker = hasUnreadMessages.channel;
+      }
+      if (displayText === 'Threads') {
+        unreadMarker = hasUnreadMessages.thread;
+      }
 
       return (
         <Hoverable>
@@ -138,6 +150,20 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 flex: 1,
               }}
             >
+              {unreadMarker && (
+                <View
+                  style={{
+                    height: 10,
+                    width: 10,
+                    borderRadius: 10,
+                    backgroundColor: 'red',
+                    position: 'absolute',
+                    zIndex: 1,
+                    top: 10,
+                    right: 20,
+                  }}
+                />
+              )}
               <View
                 style={[
                   {
@@ -153,8 +179,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <CustomSvg
                   colors={
                     isHighlighted
-                      ? { fill: colors.royalOrange.color }
-                      : { fill: theme.primary }
+                      ? { fill: theme.sideBar.right.hoverIconColor }
+                      : { fill: theme.sideBar.right.iconColor }
                   }
                   width={24}
                   height={24}
@@ -163,8 +189,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <Text
                   style={{
                     color: isHighlighted
-                      ? colors.royalOrange.color
-                      : theme.opacity.primary,
+                      ? theme.sideBar.right.hoverIconColor
+                      : theme.sideBar.right.iconColor,
                     textAlign: 'center',
                     fontSize: 12,
                     ...theme.fontConfig.semiBold,
@@ -191,11 +217,14 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     };
 
     const isPrincipalsSelected = selectedSidebarKey === 'principals';
+    const isShowPrincipalDropDown =
+      selectedSidebarKey === 'principals' ||
+      (loggedInUser === 'distributor' && selectedSidebarKey === 'home');
 
     return sideBarList?.map((prop, key) => {
       return (
         <>
-          {isPrincipalsSelected && key === 0 && (
+          {isShowPrincipalDropDown && key === 0 && (
             <PrincipalSelectionDropDownButton
               dt_tour_ref={tourRefs.dt_principal_selection}
             />
@@ -225,7 +254,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         {renderAppSideBar()}
       </ScrollView>
 
-      <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+      <PoweredBy />
     </View>
   );
 };

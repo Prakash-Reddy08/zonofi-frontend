@@ -67,6 +67,7 @@ export const getJSONDocumentAsync = async ({
   });
 };
 
+
 export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   const input = document.createElement('input');
   input.style.display = 'none';
@@ -76,6 +77,18 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   if (multiple) {
     input.setAttribute('multiple', 'multiple');
   }
+
+  const readFileAsArrayBuffer = (file: File) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      //@ts-ignore
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+
+
   document.body.appendChild(input);
   return new Promise<{
     type: string;
@@ -84,45 +97,58 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
     input.addEventListener('change', () => {
       const finalData: FileUploadOutput[] = [];
       if (input.files) {
-        const files = input.files || [];
-        for (let index = 0; index < files.length; index++) {
-          // eslint-disable-next-line no-undef
-          const reader = new FileReader();
-          reader.onerror = () => {
-            reject(
-              new Error(
-                'Failed to read the selected media because the operation failed.'
-              )
-            );
-          };
-          reader.onload = function ({ target }) {
-            if (!_.isNull(target)) {
-              const uri = target.result;
-              const targetFile = files[index];
-              finalData[index] = {
-                uri,
-                name: targetFile.name,
-                file: targetFile,
-                lastModified: targetFile.lastModified,
-                size: targetFile.size,
-              };
-              if (index === files.length - 1) {
-                resolve({
-                  type: 'success',
-                  output: finalData,
-                });
+        const files = Array.from(input.files); // Convert FileList to array
+
+        const processFile = (index: number) => {
+          if (index < files.length) {
+            const reader = new FileReader();
+
+            reader.onerror = (error) => {
+              console.error('Error reading file:', error);
+              reject(
+                new Error(
+                  'Failed to read the selected media because the operation failed.'
+                )
+              );
+            };
+
+            reader.onload = async ({ target }) => {
+              if (target) {
+                const uri = target.result as string;
+                const targetFile = files[index];
+
+                const data = await readFileAsArrayBuffer(targetFile);
+
+                finalData[index] = {
+                  uri,
+                  data: data,
+                  name: targetFile.name,
+                  file: targetFile,
+                  lastModified: targetFile.lastModified,
+                  size: targetFile.size,
+                };
+
+                processFile(index + 1);
               }
-            }
-          };
-          reader.readAsDataURL(files[index]);
-        }
+            };
+
+            reader.readAsDataURL(files[index]);
+          } else {
+            resolve({
+              type: 'success',
+              output: finalData,
+            });
+            document.body.removeChild(input);
+          }
+        };
+
+        processFile(0);
       } else {
         resolve({ type: 'cancel' });
+        document.body.removeChild(input);
       }
-
-      document.body.removeChild(input);
     });
-    // eslint-disable-next-line no-undef
+
     const event = new MouseEvent('click');
     input.dispatchEvent(event);
   });
@@ -153,6 +179,9 @@ export const getCSVDocumentAsync = async ({
         Array.from(input.files || []).every((f) => f.type === type)
       ) {
         const files = input.files || [];
+        const lastModified = files[0].lastModified;
+        const size = files[0].size;
+
         if (files.length) {
           for (let index = 0; index < files.length; index++) {
             //instantiate a FileReader for each file to read
@@ -169,6 +198,9 @@ export const getCSVDocumentAsync = async ({
               finalData[index] = {
                 data: result ? result : null,
                 name: !_.isNull(input.files) ? input.files[index].name : '',
+                lastModified,
+                size,
+                type: 'text/csv',
               };
               if (index === files.length - 1) {
                 resolve({

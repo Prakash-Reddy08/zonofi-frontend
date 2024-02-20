@@ -28,9 +28,12 @@ import {
   CustomerSummaryRequest,
   InActiveCustomerResponse,
   InActiveCustomerRequest,
+  CreateCustomerRequest,
+  AssignedMemberListRequest,
+  AssignTeamMemberOrCustomerRequest,
+  DeleteTeamMemberOrCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
-import { dispatch } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -45,6 +48,7 @@ import {
   updateMessageHistory,
 } from './slice';
 import { getQueryParams } from '@zonofi/shared';
+import { dispatch } from '../root';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -374,6 +378,15 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getuploadedFileData: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/uploadedBatchFile`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     assignCustomerGroups: builder.mutation<
       any,
       { workspaceId: string; body: any }
@@ -410,6 +423,59 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    createCustomer: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `customers/create/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    getAssignedMembersList: builder.query<
+      // AssignedMemberListResponse,
+      any,
+      AssignedMemberListRequest
+    >({
+      query(arg) {
+        return {
+          url: `team/customers`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    assignTeamMemberOrCustomer: builder.mutation<
+      any,
+      AssignTeamMemberOrCustomerRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `team-member/customer/${arg.workspaceId}`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    deleteTeamMemberOrCustomer: builder.mutation<
+      any,
+      DeleteTeamMemberOrCustomerRequest
+    >({
+      query(arg) {
+        return {
+          url: `team-member/customer/${arg.workspaceId}`,
+          method: 'Delete',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -440,7 +506,12 @@ export const {
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
+  useLazyGetuploadedFileDataQuery,
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
+  useCreateCustomerMutation,
+  useLazyGetAssignedMembersListQuery,
+  useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
 } = customersApi;

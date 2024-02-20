@@ -10,6 +10,7 @@ export const SUPER_ADMIN_ROUTES: any = {
 
 export const USERS_LIST: any = {
   USERS: '/support/users',
+  MANAGE_ACCESS: '/support/users/access',
 };
 
 export type allRoutesType = {
@@ -104,6 +105,12 @@ export const ALL_ROUTES: any = {
   COMMUNICATION_BASE_ROUTE: {
     path: '/admin/communication',
     permissions: ['channel_read'],
+    method: () => '/admin/communication',
+  },
+  THREAD_BASE_ROUTE: {
+    path: '/admin/thread',
+    permissions: [],
+    method: () => '/admin/thread',
   },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
@@ -150,6 +157,15 @@ export const ALL_ROUTES: any = {
   },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
   IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
+  BULK_IMPORTS: {
+    path: '/admin/bulk/imports',
+    permissions: ['settings_write'],
+  },
+  BULK_IMPORT_DETAILS: {
+    path: '/admin/bulk/import/details',
+    permissions: ['settings_read'],
+    isSellerPath: true,
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -334,6 +350,14 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
+  CHANNEL_INVITE_ACCEPT: {
+    path: '/channels/invite',
+    // method: (id: string, inviteId: string, principalName: string) =>
+    //   `/admin/principal/${principalName
+    //     .split(' ')
+    //     .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
+    // permissions: ['invoice_read'],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -453,6 +477,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/workspace-config',
     permissions: ['settings_write'],
   },
+
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
 
@@ -475,6 +500,9 @@ export const PERMISSIONS_LIST = {
   CHANNELS: {
     permissions: ['channel_read'],
   },
+  THREADS: {
+    permissions: [],
+  },
 
   // PRINCIPAL SETTINGS CASES
 };
@@ -487,6 +515,8 @@ export const ALL_ROUTES_VARIABLES = {
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
+  BULK_IMPORT_DETAILS: (data: any) =>
+    `/admin/bulk/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,
   HIERARCHY_GROUP_CREATE: (data: {

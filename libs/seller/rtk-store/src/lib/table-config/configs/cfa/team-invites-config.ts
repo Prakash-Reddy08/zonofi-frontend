@@ -1,22 +1,22 @@
-
 import { ColumnConfig, CFATeamInvitesColumnKey } from '@zonofi/shared';
 
-export const cfaTeamInvitesConfig: Record<CFATeamInvitesColumnKey, ColumnConfig> = {
+export const cfaTeamInvitesConfig: Record<
+  CFATeamInvitesColumnKey,
+  ColumnConfig
+> = {
   user: {
     name: 'User',
-    isComponent: true,
+    field: 'component',
   },
   role: {
     name: 'Role',
-    field: 'role',
   },
   divisionsCFALocation: {
     name: 'Divisions / CFA Location',
-    isComponent: true
+    field: 'component',
   },
   status: {
     name: 'Invite Status',
-    isComponent: true
   },
   actions: { name: '', alignment: 'flex-end' },
 };

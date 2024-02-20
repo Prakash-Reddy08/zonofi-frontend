@@ -46,7 +46,7 @@ const SelectDropDown = (props) => {
         </View>
       }
     >
-      {data.length > 0 && (
+      {data?.length > 0 && (
         <View style={styles.dropDownList}>
           {data.map((label, index) => {
             return (

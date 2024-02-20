@@ -87,7 +87,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
   useEffect(() => {
     if (linkedWorkspaceID && selectedPrincipal) {
-      if (connectedPOD.pod === 'Zono' && connectedPOD.version === 1) {
+      if (connectedPOD.pod === 'zono-india') {
         getBalance();
       } else {
         getNewLedger();

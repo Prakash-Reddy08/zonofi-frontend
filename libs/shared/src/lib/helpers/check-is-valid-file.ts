@@ -7,7 +7,7 @@ const ALLOWED_MIME_TYPES = [
   'application/pdf',
 ];
 
-export const checkIsValidFile = (file: File) => {
+export const checkIsValidFile = (file: File | any) => {
   if (!ALLOWED_MIME_TYPES.includes(file.type)) return false;
   const fileNameParts = file.name.split('.');
   if (fileNameParts.length === 2) return true;

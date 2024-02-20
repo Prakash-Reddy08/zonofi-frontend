@@ -4,7 +4,7 @@ import { RootState, store } from '@zonofi/seller-rtk-store';
 import { createSelector } from '@reduxjs/toolkit';
 import { Message } from './model';
 
-export const getAllMessages = () => {
+export const getAllMessagesOld = () => {
   return messagesNativeSelectors.selectEntities(
     store?.getState().messagesData.messages
   );

@@ -1,7 +1,13 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors, getFormattedAmount, highlight } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+  highlight,
+  OrderStatusTags,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -10,9 +16,7 @@ import {
   updateSearchActive,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
-
 
 export interface ReturnorderSearchCardProps {
   id: string;
@@ -25,7 +29,7 @@ export interface ReturnorderSearchCardProps {
   cfaName: string;
   enableDivider?: boolean;
   handleNavigate: (id: string) => void;
-  searchKey:string;
+  searchKey: string;
 }
 
 export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
@@ -39,7 +43,7 @@ export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
   cfaName,
   enableDivider,
   handleNavigate,
-  searchKey
+  searchKey,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,7 +71,8 @@ export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
               color: theme.text.primary,
             }}
           >{`SKU Count: ${skuCount} | Return Goods Value: ₹  ${getFormattedAmount(
-            Number(returnAmt))} | CFA Name : ${cfaName}`}</Text>
+            Number(returnAmt)
+          )} | CFA Name : ${cfaName}`}</Text>
         </View>
       }
       right={
@@ -100,6 +105,6 @@ export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
       enableDivider={enableDivider}
     />
   );
-}
+};
 
 export default ReturnorderSearchCard;

@@ -18,7 +18,6 @@ import {
   useUploadWorkspaceDocumentsMutation,
   getWorkspaceId,
   useAppSelector,
-  getUserData,
   useLazyGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
   User,
@@ -58,7 +57,6 @@ export const Profile: React.FC<ProfileProps> = ({
   const { theme } = currentTheme;
   const [percentCompleted, setPercentCompleted] = useState(0);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const userId = useAppSelector(getUserData).id;
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
 
@@ -75,7 +73,7 @@ export const Profile: React.FC<ProfileProps> = ({
     getProfile({
       sequenceNo: '1',
       subType: 'passport_photo',
-      entityId: userId,
+      entityId: workspaceId,
       workspaceId,
       documentType: 'customer',
     });
@@ -92,7 +90,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const onDelete = async () => {
     deleteProfile({
       documentType: 'customer',
-      entityId: userId,
+      entityId: workspaceId,
       subType: 'passport_photo',
       sequenceNo: '1',
       workspaceId,
@@ -244,7 +242,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const onUpload = async (media) => {
     const response = await upload({
       documentType: 'customer',
-      entityId: userId,
+      entityId: workspaceId,
       mimeType: media[0]?.mime,
       subType: 'passport_photo',
       sequenceNo: '1',

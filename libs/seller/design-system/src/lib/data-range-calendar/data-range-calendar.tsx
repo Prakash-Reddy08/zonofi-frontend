@@ -5,8 +5,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
-import './style.css';
-import { colors, ThemeContext } from '@zonofi/shared';
+import './style.scss';
+import {
+  colors,
+  Environment,
+  getConfigValue,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   dispatch,
   updateAppliedFilters,
@@ -37,6 +42,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [selectionRange, setSelectionRange] = useState({
     startDate: startDate,
     endDate: endDate,
@@ -207,8 +213,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           showPreview={false}
           color={theme.primary}
           className={
-            theme.enableEdit
-              ? 'darkModeCalenderWrapper'
+            isZonoDigital
+              ? 'zonoDigitalCalenderWrapper'
               : 'lightModeCalenderWrapper'
           }
           classNames={{
@@ -253,7 +259,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             <Text
               style={{
                 paddingLeft: 25,
-                color: '#4481B4',
+                color: theme.secondary,
                 fontSize: 14,
                 textAlign: 'center',
                 textDecorationLine: 'underline',
@@ -283,7 +289,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             <Text
               style={{
                 paddingLeft: 25,
-                color: '#4481B4',
+                color: theme.secondary,
                 fontSize: 14,
                 textAlign: 'center',
                 textDecorationLine: 'underline',
@@ -322,7 +328,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             </TouchableOpacity>
             <TouchableOpacity style={{ marginTop: -9 }} onPress={onConfirm}>
               <LinearGradient
-                colors={['#4481B4', '#22415A']}
+                colors={Object.values(theme.gradientButton)}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={{
