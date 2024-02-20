@@ -15,6 +15,7 @@ import {
   ProductQuantityInfo,
   getConfigValue,
   Environment,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { EditLineData, LineData, OrderData } from '@zonofi/seller-rtk-store';
@@ -24,7 +25,7 @@ import {
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _ from 'lodash';
+import _, { set } from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
@@ -32,8 +33,10 @@ import {
 } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
 import { ReplaceProduct } from '../replace-product/replace-product';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
+
 export interface OrderDetailsListProps {
   data: LineData[];
   response: any;
@@ -55,6 +58,11 @@ export interface OrderDetailsListProps {
     productVariantId: number,
     updatedLineData: EditLineData
   ) => void;
+  loadingStatus: {
+    onSaveLoading: boolean;
+    onSaveSuccess: boolean;
+    onSaveError: boolean;
+  };
 }
 
 export interface QuantityInfo {
@@ -66,6 +74,40 @@ interface activeEditLine {
   id: number;
   active: boolean;
 }
+
+const getFilteredObj = (line: LineData): EditLineData => ({
+  sequence: line?.sequence,
+  skuCode: line?.productVariant?.sku,
+  uploadedProductName: line?.uploadedProductName,
+  productTitle: {
+    text: line?.productVariant?.translations[0]?.name,
+    promotionId: line?.promotionIds?.length
+      ? Number(line?.promotionIds[0])
+      : 0,
+  },
+  pts: Number(line?.unitPrice),
+  uploadedQty: line?.uploadedQty,
+  multiMapping: line?.isMultiMappingAvailable?.toString(),
+  orderedAmt: Number(line?.proratedLinePriceWithTax),
+  productVariantId: line?.productVariant?.id,
+  id: line?.id,
+  newQty: line?.quantity,
+  orderLineId: line?.id,
+  poFileLineId: line?.poFileLineId,
+  isEdited: false,
+  divisionId: line?.divisionId,
+  divisionName: line?.divisionName,
+  minOrderQty: line?.minOrderQty || 1,
+  remapped: false,
+  deleted: false,
+  moqError: false,
+});
+
+export const getFilteredList = (line: LineData[]): EditLineData[] => {
+  const filteredList = line?.map((item: LineData) => getFilteredObj(item));
+  return filteredList;
+};
+
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
@@ -83,6 +125,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   isEditable,
   updateEditableData,
   poFileId,
+  loadingStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,6 +136,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     id: 0,
     active: false,
   });
+  const [isShowCheckIcon, setIsShowCheckIcon] = useState(true);
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -133,38 +177,25 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     </ProtectedTouchableOpacity>
   );
 
-  const getFilteredObj = (line: LineData): EditLineData => ({
-    sequence: line?.sequence,
-    skuCode: line?.productVariant?.sku,
-    uploadedProductName: line?.uploadedProductName,
-    productTitle: {
-      text: line?.productVariant?.translations[0]?.name,
-      promotionId: line?.promotionIds?.length
-        ? Number(line?.promotionIds[0])
-        : 0,
-    },
-    pts: Number(line?.unitPrice),
-    uploadedQty: line?.uploadedQty,
-    multiMapping: line?.isMultiMappingAvailable?.toString(),
-    orderedAmt: Number(line?.proratedLinePriceWithTax),
-    productVariantId: line?.productVariant?.id,
-    id: line?.id,
-    newQty: line?.quantity,
-    orderLineId: line?.id,
-    poFileLineId: line?.poFileLineId,
-    isEdited: false,
-    divisionId: line?.divisionId,
-    divisionName: line?.divisionName,
-    minOrderQty: line?.minOrderQty || 1,
-    remapped: false,
-    deleted: false,
-    moqError: false,
-  });
 
-  const getFilteredList = (line: LineData[]): EditLineData[] => {
-    const filteredList = line.map((item: LineData) => getFilteredObj(item));
-    return filteredList;
-  };
+  React.useEffect(() => {
+    if (loadingStatus?.onSaveSuccess) {
+      setTimeout(() => {
+        setIsShowCheckIcon(false);
+        setIsActiveEditLine({
+          id: 0,
+          active: false,
+        });
+      }, 1500);
+    }
+    if (loadingStatus?.onSaveLoading) {
+      setIsShowCheckIcon(true);
+    }
+  }, [loadingStatus]);
+
+  // React.useEffect(() => {
+
+  // },[loadingStatus])
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -355,6 +386,21 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               alignItems: 'center',
             }}
           >
+            {loadingStatus?.onSaveLoading &&
+              isActiveEditLine?.id === item?.id && (
+                <LoadingSpinner size={'small'} color={'#6BBE4D'} />
+              )}
+            {loadingStatus?.onSaveSuccess &&
+              isActiveEditLine?.id === item?.id &&
+              isShowCheckIcon && (
+                <Icon
+                  name="checkcircle"
+                  type="antdesign"
+                  size={20}
+                  color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
+                  style={{ marginLeft: 0 }}
+                />
+              )}
             {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
               <>
                 {response?.data?.poFile?.importSource !== 'manual' &&

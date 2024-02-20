@@ -1608,6 +1608,7 @@ export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
   errors: string[];
+  order: CreateOrderResponse;
 }
 
 export interface OrderLine {
