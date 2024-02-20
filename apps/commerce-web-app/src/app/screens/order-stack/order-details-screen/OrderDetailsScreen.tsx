@@ -53,7 +53,6 @@ import {
   CreditLimitStrategy,
   ConfigModule,
   getWorkspaceId,
-  useGetCustomerDivisionCreditLimitMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -67,6 +66,7 @@ import {
   OrdersDetailsSearchCard,
   OrderEditList,
   OrderLogs,
+  getFilteredList
 } from '@zonofi/commerce-masters-stack';
 import {
   Image,
@@ -123,8 +123,11 @@ export const OrderDetailsScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
-  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
-    useGetCustomerDivisionCreditLimitMutation();
+  const [updatedData, setUpdatedData] = useState<{
+    productVariantId: number;
+    updatedLine: EditLineData;
+    actionType: string;
+  }>();
 
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
@@ -156,13 +159,21 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
-      getCustomerDivisionCreditLimit({
+      const payloadData = {
         sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
+        startDate: moment(
+          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
         divisionId: !_.isEmpty(response?.data?.divisions)
           ? response?.data?.divisions[0]?.divisionId
           : '',
-      });
+        searchKey: '',
+      };
+      fetchCustomerLedger(payloadData);
     }
   }, [response]);
 
@@ -191,6 +202,23 @@ export const OrderDetailsScreen: React.FC = () => {
   const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
   const coPopUpRef = useRef<any>();
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
+  const isEditable =
+    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+      OrderStatusEnum.SUBMITTED ||
+    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -240,25 +268,30 @@ export const OrderDetailsScreen: React.FC = () => {
       : 'customer';
 
   const uploadColumnConfigKey =
-    loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
-
-  const orderEditKey =
-    location?.state?.importSource === 'manual' || importSource === 'manual'
-      ? 'orderEdit'
-      : 'orderEditUpload';
-
-  const orderEditColumnConfig = useAppSelector(
-    getConfigByTableKey(orderEditKey)
-  );
+    loggedInUserType === 'cfa'
+      ? isEditable
+        ? 'cfaOrderDetailsUpload'
+        : 'orderDetailsUploadCon'
+      : 'orderDetailsUpload';
 
   const uploadOrderConfig = useAppSelector(
     getConfigByTableKey(uploadColumnConfigKey)
   );
-  const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
+  const manualColumnConfigKey =
+    loggedInUserType === 'cfa' && !isEditable
+      ? 'orderDetailsDefault'
+      : `${loggedInUserType}OrderDetailsDefault`;
+
+  const manualDefaultConfig = useAppSelector(
+    getConfigByTableKey('orderDetailsDefault')
+  );
+  const manualOrderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'manual' || importSource === 'manual'
-      ? orderConfig
+      ? loggedInUserType === 'cfa' && !isEditable
+        ? manualDefaultConfig
+        : manualOrderConfig
       : uploadOrderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -516,7 +549,14 @@ export const OrderDetailsScreen: React.FC = () => {
         lines: updatedLines,
       },
     });
+    setEditableData([]);
   };
+
+  useEffect(() => {
+    if (!_.isEmpty(editableData)) {
+      onSaveChanges();
+    }
+  }, [editableData]);
 
   const getErrorMessages = (
     errors:
@@ -578,21 +618,64 @@ export const OrderDetailsScreen: React.FC = () => {
       saveChangesResponse?.isSuccess &&
       _.isEmpty(saveChangesResponse?.data?.errors)
     ) {
-      setIsEdit(false);
-      fetch(getPayload());
-      getOrderDetailsSummary(getPayload());
+      const ids = saveChangesResponse?.data?.order?.lines?.map(
+        (x) => x?.productVariant?.id 
+      ) ?? [];
+      const sequences = saveChangesResponse?.data?.order?.lines?.map(
+        (x) => x?.sequence
+      ) ?? [];
+      const isIncludes = filteredData?.some(
+        (x) =>
+          ids?.includes(x?.productVariant.id) ||
+          sequences?.includes(x?.sequence)
+      );
+      if (
+        isIncludes &&
+        updatedData?.actionType !== 'addLine' &&
+        updatedData?.actionType !== 'addMultipleLines'
+      ) {
+        setFilteredData(
+          filteredData?.map((item) => {
+            const product = saveChangesResponse?.data?.order?.lines?.find(
+              (x) => x?.productVariant.id === item?.productVariant?.id
+            );
+            const sequenceProduct =
+              saveChangesResponse?.data?.order?.lines?.find(
+                (x) => x?.sequence === item?.sequence
+              );
+            if (item?.productVariant?.id === product?.productVariant?.id) {
+              return { ...product };
+            } else if (sequenceProduct?.sequence === item.sequence) {
+              return { ...sequenceProduct };
+            } else {
+              return item;
+            }
+          })
+        );
+      } else if (saveChangesResponse.data?.order?.lines?.length > 0) {
+        const lines = saveChangesResponse?.data?.order?.lines ?? [];
+        setFilteredData([...filteredData, ...lines]);
+      } else if (_.isEmpty(saveChangesResponse.data?.order?.lines)) {
+        setFilteredData((prevState) => {
+          return prevState?.filter(
+            (x) => x?.productVariant?.id !== updatedData?.productVariantId
+          );
+        });
+      }
+      updatedData?.actionType !== 'addLine' && setIsOpenAddProduct(false);
+      // getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      setActiveModalType('saveSuccess');
-      setShowWarningModal(true);
     } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
-      fetch(getPayload());
-      getOrderDetailsSummary(getPayload());
+      // fetch(getPayload());
+      // getOrderDetailsSummary(getPayload());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
+      setIsOpenAddProduct(false);
       getErrorMessages(saveChangesResponse?.data?.errors);
     } else if (saveChangesResponse?.isError) {
+      setIsOpenAddProduct(false);
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
           showToast({
@@ -604,6 +687,7 @@ export const OrderDetailsScreen: React.FC = () => {
           })
         );
       } else {
+        setIsOpenAddProduct(false);
         dispatch(
           showToast({
             message: 'Something went wrong!',
@@ -796,17 +880,6 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  const getStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case 'SUBMITTEDBYCUSTOMER':
-        return 'SUBMITTED';
-      case 'APPROVED':
-        return 'APPROVED BY CFA';
-      default:
-        return status;
-    }
-  };
-
   const onDownloadOrder = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
@@ -851,7 +924,12 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
-    const selectedLineIndex = editableData?.findIndex(
+    setUpdatedData({
+      productVariantId: productVariantId,
+      updatedLine: updatedLineData,
+      actionType: actionType,
+    });
+    const isProductIncludes = editableData?.some(
       (line) => line?.productVariantId === productVariantId
     );
     switch (actionType) {
@@ -861,36 +939,46 @@ export const OrderDetailsScreen: React.FC = () => {
         });
         break;
       case 'remapLine':
-        if (selectedLineIndex !== -1) {
-          const newEditableData = [...editableData];
-          newEditableData[selectedLineIndex] = {
-            ...updatedLineData,
-            remapped: true,
-          };
-          setEditableData(newEditableData);
+        if (isProductIncludes) {
+          setEditableData(
+            editableData?.map((item) => {
+              if (item?.productVariantId === productVariantId) {
+                return { ...updatedLineData, remapped: true };
+              } else {
+                return item;
+              }
+            })
+          );
+        } else {
+          setEditableData((prevState) => {
+            return [
+              ...prevState,
+              { ...updatedLineData, remapped: true, isEdited: true },
+            ];
+          });
         }
         break;
       case 'updateLine':
-        if (selectedLineIndex !== -1) {
-          const newEditableData = [...editableData];
-          newEditableData[selectedLineIndex] = {
-            ...updatedLineData,
-          };
-          setEditableData(newEditableData);
+        if (isProductIncludes) {
+          setEditableData(
+            editableData?.map((item) => {
+              if (item?.productVariantId === productVariantId) {
+                return { ...updatedLineData, isEdited: true };
+              } else {
+                return item;
+              }
+            })
+          );
+        } else {
+          setEditableData((prevState) => {
+            return [...prevState, { ...updatedLineData, isEdited: true }];
+          });
         }
+
         break;
       case 'deleteLine':
-        setEditableData((prevState) => {
-          return prevState?.map((data) =>
-            data?.productVariantId === productVariantId
-              ? {
-                  ...data,
-                  isEdited: true,
-                  deleted: true,
-                }
-              : data
-          );
-        });
+        setActiveModalType('deleteLine');
+        setShowWarningModal(true);
         break;
       case 'errorLine':
         setEditableData(
@@ -1167,44 +1255,31 @@ export const OrderDetailsScreen: React.FC = () => {
         btnRightText: 'Done',
         btnRightOnClick: () => setShowWarningModal(false),
       });
+    } else if (activeModalType === 'deleteLine') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description: 'Are you sure, you want to delete this product?',
+        singleBtn: false,
+        btnLeftText: 'Remove',
+        btnLeftOnClick: () => {
+          setEditableData([
+            {
+              ...updatedData.updatedLine,
+              isEdited: true,
+              deleted: true,
+            },
+          ]);
+          setShowWarningModal(false);
+        },
+        btnRightText: 'Cancel',
+        btnRightOnClick: () => {
+          setShowWarningModal(false);
+        },
+      });
     }
     return <></>;
   };
-
-  useEffect(() => {
-    if (isEdit) {
-      const filteredData: EditLineData[] = response?.data?.lines?.map(
-        (line) => ({
-          sequence: line?.sequence,
-          skuCode: line?.productVariant?.sku,
-          uploadedProductName: line?.uploadedProductName,
-          productTitle: {
-            text: line?.productVariant?.translations[0]?.name,
-            promotionId: line?.promotionIds?.length
-              ? Number(line?.promotionIds[0])
-              : 0,
-          },
-          pts: Number(line?.unitPrice),
-          uploadedQty: line?.uploadedQty,
-          multiMapping: line?.isMultiMappingAvailable?.toString(),
-          orderedAmt: Number(line?.proratedLinePriceWithTax),
-          productVariantId: line?.productVariant?.id,
-          id: line?.id,
-          newQty: line?.quantity,
-          orderLineId: line?.id,
-          poFileLineId: line?.poFileLineId,
-          isEdited: false,
-          divisionId: line?.divisionId,
-          divisionName: line?.divisionName,
-          minOrderQty: line?.minOrderQty || 1,
-          remapped: false,
-          deleted: false,
-          moqError: false,
-        })
-      );
-      setEditableData(filteredData);
-    }
-  }, [isEdit]);
 
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
 
@@ -1220,7 +1295,6 @@ export const OrderDetailsScreen: React.FC = () => {
         erpOrderNumber: coNo,
       });
     });
-    console.log('orderLines: ', orderLines);
     updateCoNumber({
       body: [
         {
@@ -1236,7 +1310,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
-      console.log('updateCoNumberResponse: ', updateCoNumberResponse);
       fetch(getPayload());
       setSelectedIds([]);
       getOrderDetailsSummary(getPayload());
@@ -1343,15 +1416,6 @@ export const OrderDetailsScreen: React.FC = () => {
         isCfaView={cfaView}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
-        // onDownload={
-        //   response?.data?.poFile?.importSource === 'upload'
-        //     ? () =>
-        //         downloadPoFileDetails({
-        //           workspaceId,
-        //           poFileId: response?.data?.poFile.id,
-        //         })
-        //     : undefined
-        // }
       />
       <LinearGradientCard
         cardStyle={{
@@ -1363,11 +1427,7 @@ export const OrderDetailsScreen: React.FC = () => {
         <View style={{ paddingLeft: 18, paddingRight: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={
-              isEdit
-                ? ['search', 'filter', 'other']
-                : ['search', 'filter', 'columns']
-            }
+            right={['search', 'filter', 'columns', 'other']}
             heading={{ text: 'Order Details' }}
             filter={{
               listInputItemOptions:
@@ -1388,7 +1448,7 @@ export const OrderDetailsScreen: React.FC = () => {
               searchActiveScreen: searchScreenName,
             }}
             extraJSXElements={
-              isEdit
+              isEditable
                 ? [
                     <Pressable
                       onPress={() => {
@@ -1428,7 +1488,9 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: `${loginType}OrderDetailsDefault`,
+                    key: isEditable
+                      ? `${loginType}OrderDetailsDefault`
+                      : 'orderDetailsDefault',
                     toggleColumn: val.key,
                   })
                 );
@@ -1450,58 +1512,28 @@ export const OrderDetailsScreen: React.FC = () => {
               <TableSkeleton columnCount={5} />
             </View>
           ) : !_.isEmpty(filteredData) ? (
-            isEdit ? (
-              !_.isEmpty(filteredEditableData) ? (
-                <OrderEditList
-                  data={filteredEditableData}
-                  setData={setEditableData}
-                  updateEditableData={updateEditableData}
-                  setSelectedId={setSelectedId}
-                  setIsOpen={setIsOpenProductDetails}
-                  importSource={importSource}
-                  poFileId={response?.data?.poFile?.id}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  //@ts-ignore
-                  columnConfig={
-                    importSource === 'manual'
-                      ? Object.fromEntries(
-                          Object.entries(orderEditColumnConfig).filter(
-                            ([key]) =>
-                              !key.includes('multiMapping') &&
-                              !key.includes('uploadedQty')
-                          )
-                        )
-                      : orderEditColumnConfig
-                  }
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  header={
-                    filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
-                  }
-                  subHeader={''}
-                />
-              )
-            ) : (
-              <OrderDetailsList
-                data={filteredData}
-                response={response}
-                setSelectedId={setSelectedId}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                setIsOpen={setIsOpenProductDetails}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
-                defaultSelectOrderItems={defaultSelectOrderItems}
-              />
-            )
+            <OrderDetailsList
+              data={filteredData}
+              response={response}
+              setData={setEditableData}
+              updateEditableData={updateEditableData}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setIsOpen={setIsOpenProductDetails}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              defaultSelectOrderItems={defaultSelectOrderItems}
+              isEditable={isEditable}
+              poFileId={response?.data?.poFile?.id}
+              loadingStatus={{
+                onSaveLoading: saveChangesResponse?.isLoading,
+                onSaveSuccess: saveChangesResponse?.isSuccess,
+                onSaveError: saveChangesResponse?.isError,
+              }}
+            />
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
@@ -1521,7 +1553,7 @@ export const OrderDetailsScreen: React.FC = () => {
         closeDrawer={() => {
           setIsOpenAddProduct(false);
         }}
-        editableData={editableData}
+        editableData={getFilteredList(filteredData)}
         updateEditableData={updateEditableData}
         setSelectedId={setSelectedId}
         setIsOpen={setIsOpenProductDetails}

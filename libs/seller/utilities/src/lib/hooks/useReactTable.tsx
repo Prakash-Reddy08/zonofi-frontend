@@ -533,6 +533,8 @@ export const useReactTableCell = (
             productInOrder={value?.productInOrder}
             setOrderData={value?.setOrderData}
             showDelete={value?.showDelete}
+            editable={value?.editable}
+            showInfo={value?.showInfo}
             //@ts-ignore
             alignment={alignment}
           />

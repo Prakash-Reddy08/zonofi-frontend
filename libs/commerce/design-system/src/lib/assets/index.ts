@@ -130,6 +130,7 @@ import Location from './svgs/location.svg';
 import LocationBlue from './svgs/locationBlue.svg';
 import ExtendIcon from './svgs/extended';
 import UpArrow from './svgs/upArrow.svg';
+import Pencil from './svgs/pencil';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -257,6 +258,7 @@ export const SVGS = {
   LocationBlue: LocationBlue,
   ExtendIcon: ExtendIcon,
   UpArrow: UpArrow,
+  Pencil: Pencil
 };
 
 export const PNGS = {
