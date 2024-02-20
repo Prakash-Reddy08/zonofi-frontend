@@ -59,6 +59,7 @@
     flex-direction: row;
     justify-content: space-between;
     background: white;
+    border-radius: 0 0 12px 12px;
 
     &__left {
       display: flex;
@@ -109,7 +110,7 @@
         padding: 2px 8px;
 
         &__text {
-          font: normal normal bold 12px/16px var(--chat__font-regular);
+          font: normal normal bold 12px/16px var(--chat__font-bold);
           letter-spacing: 1.2px;
           text-transform: uppercase;
         }
@@ -119,7 +120,7 @@
         &__approved,
         &__confirmed {
           background: var(--tag-green__background);
-          color: var(--tag-black__text);
+          color: var(--tag-green__text);
         }
 
         &__waitingForCNF {

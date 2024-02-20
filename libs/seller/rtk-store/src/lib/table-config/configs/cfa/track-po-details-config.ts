@@ -16,11 +16,6 @@ export const cfaTrackPODetailsConfig: Record<
   status: {
     name: 'Status',
   },
-  orderNo: {
-    name: 'Order No.',
-    field: 'textWithImage',
-    isHyperlink: true,
-  },
   dtProductTitle: {
     name: 'DT Product Title',
     isComponent: true,
@@ -30,11 +25,6 @@ export const cfaTrackPODetailsConfig: Record<
     isComponent: true,
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
-  tax: {
-    name: 'Tax',
-    alignment: 'flex-end',
-    sortField: 'tax',
-  },
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
@@ -44,6 +34,18 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+    field: 'addToOrder',
+    isComponent: true,
+  },
+  orderNo: {
+    name: 'Order No.',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  tax: {
+    name: 'Tax',
+    alignment: 'flex-end',
+    sortField: 'tax',
   },
   roundedAmount: {
     name: 'Rounded Amt',
@@ -90,6 +92,10 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Invoiced Value',
     isAdditional: true,
     isVisible: false,
+    alignment: 'flex-end',
+  },
+  actions: {
+    name: '',
     alignment: 'flex-end',
   },
 };

@@ -40,7 +40,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           display: 'flex',
           justifyContent: 'flex-end',
           borderStyle: 'solid',
-          borderTopWidth: 1,
+          borderTopWidth: 0,
           borderBottomWidth: 1,
           borderColor: '#BFC0C2',
           borderLeft: 0,

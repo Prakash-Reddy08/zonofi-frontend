@@ -165,8 +165,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     }
   }, [toast]);
 
-  const renderOrderNumbers = (orderNumberList: string[]) => {
-    return orderNumberList?.length > 0 ? (
+  const renderListItems = (listItems: string[]) => {
+    return listItems?.length > 0 ? (
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text
           style={{
@@ -176,9 +176,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             marginRight: 3,
           }}
         >
-          {orderNumberList[0]}
+          {listItems[0]}
         </Text>
-        {orderNumberList?.length > 1 && (
+        {listItems?.length > 1 && (
           <TouchableOpacity>
             <Popup
               ref={popupRef}
@@ -196,7 +196,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                       },
                     ]}
                   >
-                    {`+ ${orderNumberList.length - 1}`}
+                    {`+ ${listItems.length - 1}`}
                   </Text>
                 </View>
               }
@@ -225,7 +225,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   borderRadius: 8,
                 }}
               >
-                {orderNumberList?.map((x) => (
+                {listItems?.map((x) => (
                   <Text
                     style={[
                       {
@@ -300,8 +300,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         invoiceAmount: item?.invoiceAmount,
         amountPaid: item?.paidAmount,
         paymentId:
-          item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
-        orderNumber: renderOrderNumbers(item?.refOrderNumber) ?? '-',
+          item?.payments?.length > 0
+            ? renderListItems(
+                item.payments?.map((x) => x?.paymentRefCode) ?? []
+              )
+            : '-',
+        orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
         action: (
           <InvoiceDownloadAction
             docNumber={item.docNumber}

@@ -13,7 +13,7 @@ interface TexWithTruncateProps {
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   title,
-  truncateValue = 20,
+  truncateValue = 17,
   fontFamily,
 }) => {
   const currentTheme = useContext(ThemeContext);

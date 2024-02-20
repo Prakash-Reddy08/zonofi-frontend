@@ -113,13 +113,14 @@ export const AppSection: React.FC = () => {
         <List component="div" disablePadding>
           {appChannelList.map((channel) => (
             <ListItemButton
+              key={channel?.id}
               sx={{
                 pl: 4,
                 ...(channel?.id === currentChannelId
                   ? { background: '#E0F1FF' }
                   : {}),
               }}
-              onClick={(e) => {
+              onClick={() => {
                 dispatch(updateCurrentChannel(channel?.id || ''));
               }}
             >

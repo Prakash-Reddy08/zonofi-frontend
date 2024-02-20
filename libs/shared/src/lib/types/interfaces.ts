@@ -521,6 +521,11 @@ export type OrderEditColumnKey =
 
 export type CfaOrderDetailsUploadColumnKey =
   | OrderDetailsUploadColumnKey
+  | 'actions'
+  | 'multiMapping';
+
+export type CfaOrderDetailsUploadColumnKey_ =
+  | OrderDetailsUploadColumnKey
   | 'multiMapping';
 
 export type CustomerOrderDetailsDefaultColumnKey =
@@ -546,6 +551,9 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'CO';
 
 export type CfaOrderDetailsDefaultColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
+export type CfaOrderDetailsDefaultColumnKey_ =
   CustomerOrderDetailsDefaultColumnKey;
 
 export type PrincipalOrderDetailsDefaultColumnKey =
@@ -603,7 +611,9 @@ export type CFATrackPODetailsColumnKey =
   | 'roundedAmount'
   | 'packSize'
   | 'dtProductTitle'
-  | 'uploadedQty';
+  | 'uploadedQty'
+  | 'actions'
+  ;
 
 export type TrackPOEditColumnKey =
   | 'sequence'
@@ -772,7 +782,8 @@ export type InvoiceDetailsColumnKey =
   | 'coNo'
   | 'mrp'
   | 'freeQuantity'
-  | 'bouncedQuantity';
+  | 'bouncedQuantity'
+  | 'ptr';
 
 export type TableKey =
   | 'cfaTrackPO'
@@ -828,11 +839,9 @@ export type TableKey =
   | 'supportUserManageAccess'
   | 'commsCustomers'
   | 'commsTeamMembers'
-  | 'orderEdit'
   | 'cfaAddProductToOrder'
   | 'commsDetailsCustomers'
   | 'commsDetailsTeamMembers'
-  | 'orderEditUpload'
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
   | 'headDivisions'
@@ -843,7 +852,10 @@ export type TableKey =
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
   | 'paymentTransaction'
-  | 'bulkProductUpload';
+  | 'bulkProductUpload'
+  | 'orderDetailsUploadCon'
+  | 'orderDetailsDefault'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'

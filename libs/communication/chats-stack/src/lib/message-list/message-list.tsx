@@ -2,7 +2,6 @@ import React, {
   FC,
   ReactElement,
   UIEvent,
-  cloneElement,
   useCallback,
   useEffect,
   useRef,
@@ -15,20 +14,18 @@ import {
 } from '@zonofi/communication-components';
 import backgroundImage from './chat_bg_image.png';
 import {
-  useOuterClick,
   useIntersectionObserver,
   useMutationObserver,
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
-import _ from 'lodash';
+import _, { isEqual } from 'lodash';
 import { displayDateTime } from '@zonofi/comms-helpers';
-import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
+import { MessageItem } from '../message-item';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -49,27 +46,18 @@ export type MessageListProps = CommonMessageListProps & {
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const {
-    addReaction,
     channel,
-    emojiPickerShown,
     fetchHistory,
     fetchingMessages,
-    getTime,
-    getUser,
     messages,
     paginationEnd,
     prevChannel,
     prevMessages,
     pubnub,
-    reactingToMessage,
-    removeReaction,
     scrolledBottom,
-    setEmojiPickerShown,
-    setReactingToMessage,
     setScrolledBottom,
     setUnreadMessages,
     unreadMessages,
-    users,
     initMessagesLoaded,
     isThread,
   } = useMessageListCore(props);
@@ -86,7 +74,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const endRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const spinnerRef = useRef<HTMLDivElement>(null);
-  const pickerRef = useOuterClick(handleCloseReactions);
 
   const isSpinnerVisible = useIntersectionObserver(spinnerRef)?.isIntersecting;
   const wasSpinnerVisible = usePrevious(isSpinnerVisible);
@@ -108,40 +95,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   /**
    * Event handlers
    */
-  function handleOpenReactions(event: React.MouseEvent, timetoken) {
-    try {
-      const pickerEl = pickerRef.current;
-      const listEl = listRef.current;
-      const listRect = listEl.getBoundingClientRect();
-      const buttonRect = (event.target as HTMLElement).getBoundingClientRect();
-      let newPickerTopPosition = listEl.scrollTop - listRect.top + buttonRect.y;
-      if (newPickerTopPosition + pickerEl.offsetHeight > listEl.scrollHeight) {
-        newPickerTopPosition += buttonRect.height;
-        newPickerTopPosition -= pickerEl.offsetHeight;
-      }
-      pickerEl.style.top = `${newPickerTopPosition}px`;
-      setReactingToMessage(timetoken);
-      setEmojiPickerShown(true);
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  function handleCloseReactions(event) {
-    if ((event.target as Element).closest('.pn-msg__reactions-toggle')) return;
-    if (pickerRef.current) pickerRef.current.style.top = '0px';
-    setEmojiPickerShown(false);
-  }
-
-  function handleEmojiInsertion(emoji: { native: string }) {
-    try {
-      if (!('native' in emoji)) return;
-      addReaction(emoji.native, reactingToMessage);
-      setEmojiPickerShown(false);
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
   /**
    * Lifecycle
@@ -208,12 +161,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   };
 
   useEffect(() => {
-    if (isBottomVisible) {
-      setUnreadMessages(0);
-      messages.length > 0 && updateMetaData();
+    if (!_.isEmpty(channel)) {
+      if (isBottomVisible) {
+        setUnreadMessages(0);
+        messages.length > 0 && updateMetaData();
+      }
+      setScrolledBottom(isBottomVisible);
     }
-    setScrolledBottom(isBottomVisible);
-  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages, pubnub]);
+  }, [isBottomVisible, messages, pubnub, channel]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
@@ -243,35 +198,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     scrolledBottom,
   ]);
 
-  const messageItemScrollToBottom = () => {
-    if (scrolledBottom) {
-      scrollToBottom();
-    }
-  };
-
-  const messageItemProps = {
-    addReaction,
-    emojiPickerShown,
-    getTime,
-    getUser,
-    handleOpenReactions,
-    listProps: {
-      bubbleRenderer: props.bubbleRenderer,
-      enableReactions: props.enableReactions,
-      extraActionsRenderer: props.extraActionsRenderer,
-      filter: props.filter,
-      messageRenderer: props.messageRenderer,
-      reactionsPicker: props.reactionsPicker,
-    },
-    pubnub,
-    reactingToMessage,
-    removeReaction,
-    scrollToBottom: messageItemScrollToBottom,
-    scrolledBottom,
-    setEmojiPickerShown,
-    users,
-  };
-
   const groupedMessages = messages.reduce((acc, message) => {
     const date = new Date(Number(message.timetoken) / 10000).toLocaleDateString(
       'en-US',
@@ -297,7 +223,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         backgroundRepeat: 'repeat',
         backgroundSize: 'cover',
       }}
-      className={`pn-msg-list pn-msg-list--light`}
+      className={`pn-msg-list`}
     >
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
@@ -322,9 +248,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
-            {!isThread && (!props.fetchMessages || !fetchingMessages) && (
-              <WelcomeMessage addCustomerModal={props.addCustomerModal} />
-            )}
+            {!isThread &&
+              (!props.fetchMessages || !fetchingMessages) &&
+              messages.length === 0 && (
+                <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+              )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
                 {groupedMessages[date].map((message) => (
@@ -353,25 +281,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         <div className="pn-msg-list__bottom-ref">
           <div ref={endRef}></div>
         </div>
-
-        {props.reactionsPicker && (
-          <div
-            className={`pn-msg-list__emoji-picker ${
-              !emojiPickerShown && 'pn-msg-list__emoji-picker-hidden'
-            }`}
-            ref={pickerRef}
-          >
-            {cloneElement(props.reactionsPicker, {
-              onEmojiSelect: handleEmojiInsertion,
-            })}
-          </div>
-        )}
       </div>
     </div>
   );
 };
 
-MessageList.defaultProps = {
-  enableReactions: false,
-  fetchMessages: 0,
-};
+const MessageListItem = React.memo(MessageItem, (prev, next) => {
+  if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
+  if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
+
+  return true;
+});

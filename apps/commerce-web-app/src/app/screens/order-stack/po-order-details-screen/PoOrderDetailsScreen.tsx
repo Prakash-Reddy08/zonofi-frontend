@@ -49,7 +49,7 @@ import {
   PoOrderDetailsList,
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
-  PoOrderEditList,
+  getPoFilteredList,
 } from '@zonofi/commerce-masters-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isArray, isEmpty } from 'lodash';
@@ -112,11 +112,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [filteredData, setFilteredData] = useState<POLines[]>([]);
   const [filterEmpty, setFilterEmpty] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
+
+  const isEditable =
+    !response?.data?.lines?.every((x) => x?.refOrderNumberL) &&
+    loggedInUserType === 'cfa';
+
   const columnKey =
     loggedInUserType === 'cfa'
-      ? isEdit
-        ? 'trackPoEdit'
-        : 'cfaTrackPODetails'
+      ? 'cfaTrackPODetails'
       : 'customerTrackPODetails';
 
   const poFileId =
@@ -318,7 +321,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const onSaveChanges = () => {
     const newLines = editableData?.filter((x) => x?.isEdited);
-
     const updatedLines = [];
     newLines
       ?.filter((item) => item?.isEdited)
@@ -821,11 +823,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         showReOrderIcon={false}
         isCfaView={loggedInUserType === 'cfa'}
         showOrderLogs={false}
-        fromPoDetails={!response?.data?.lines?.every((x) => x?.refOrderNumberL)}
-        setIsEdit={setIsEdit}
-        isEdit={isEdit}
-        disableSaveChanges={!editableData?.some((x) => x?.isEdited)}
-        onSaveChanges={onSaveChanges}
+        fromPoDetails={isEditable}
         coPopUpRef={undefined}
       />
       <PoOrderDetailsSummary
@@ -889,34 +887,25 @@ export const PoOrderDetailsScreen: React.FC = () => {
         {response?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : !_.isEmpty(filteredData) ? (
-          isEdit ? (
-            <PoOrderEditList
-              data={editableData?.filter((x) => !x?.deleted)}
-              setData={setEditableData}
-              updateEditableData={updateEditableData}
-              poFileId={response?.data?.pofileId}
-              setSortBy={setSortBy}
-              orderStatus={response?.data?.status}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              handleNavigate={handleNavigate}
-              setIsOpen={setIsOpen}
-              setSelectedProductId={setSelectedProductId}
-            />
-          ) : (
-            <PoOrderDetailsList
-              data={filteredData}
-              orderStatus={response?.data?.status}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              handleNavigate={handleNavigate}
-              setIsOpen={setIsOpen}
-              setSelectedProductId={setSelectedProductId}
-            />
-          )
+          <PoOrderDetailsList
+            data={filteredData}
+            orderStatus={response?.data?.status}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+            handleNavigate={handleNavigate}
+            setIsOpen={setIsOpen}
+            setSelectedProductId={setSelectedProductId}
+            updateEditableData={updateEditableData}
+            isEditable={isEditable}
+            poFileId={poFileId}
+            loadingStatus={{
+              onSaveLoading: updatePOFileResponse?.isLoading,
+              onSaveSuccess: updatePOFileResponse?.isSuccess,
+              onSaveError: updatePOFileResponse?.isError,
+            }}
+          />
         ) : (
           <EmptyView
             image={SVGS.NoProducts}

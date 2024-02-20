@@ -30,7 +30,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     borderTopWidth: 1,
     // borderBottomWidth: 1,
     borderTopLeftRadius: 4,
-    // borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: 4,
   },
   container: {
     ...globalStyles.flex22Percent,
@@ -94,6 +94,8 @@ export const ThreadsListScreen: React.FC = () => {
         margin: 8,
         gap: 4,
         borderBottom: '1px solid #BFC0C2',
+        borderBottomLeftRadius: 4,
+        borderBottomRightRadius: 4,
       }}
     >
       <div
@@ -103,7 +105,7 @@ export const ThreadsListScreen: React.FC = () => {
           flex: 1,
           padding: 0,
           height: '100%',
-          minHeight: '91.2vh',
+          // minHeight: '91.2vh',
         }}
       >
         <main style={styles.main}>

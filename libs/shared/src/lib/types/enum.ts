@@ -689,3 +689,11 @@ export enum ChannelTypeEnum {
   CUSTOMERTHREAD = 'CTH',
   ISSUETHREAD = 'ITH',
 }
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
+}
