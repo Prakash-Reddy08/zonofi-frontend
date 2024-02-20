@@ -7,8 +7,8 @@ export const ChatActionProductCard: React.FC<{
   product: Product;
   onCheckUnCheck: (id: any) => any;
   isSelected?: boolean;
-  isEdit?: boolean;
-}> = ({ product, isSelected, onCheckUnCheck, isEdit }) => {
+  isReview?: boolean;
+}> = ({ product, isSelected, onCheckUnCheck, isReview }) => {
   const { theme } = React.useContext(ThemeContext);
 
   return (
@@ -84,11 +84,17 @@ export const ChatActionProductCard: React.FC<{
       <div
         style={{
           display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <div>
-          {!isEdit &&
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {!isReview &&
             (isSelected ? (
               <COMMS_SVGS.CheckboxChecked
                 style={{
@@ -115,7 +121,32 @@ export const ChatActionProductCard: React.FC<{
             Price: ₹{(product?.productVariants?.[0]?.price / 100).toFixed(2)}
           </span>
         </div>
-        <div></div>
+        {isReview && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <COMMS_SVGS.EditIcon
+              style={{
+                marginLeft: 8,
+                cursor: 'pointer',
+              }}
+              width={20}
+              onClick={() => {}}
+            />
+            <COMMS_SVGS.DeleteIcon
+              style={{
+                marginLeft: 8,
+                cursor: 'pointer',
+                color: colors.persianRed.color,
+              }}
+              width={20}
+              onClick={() => {}}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

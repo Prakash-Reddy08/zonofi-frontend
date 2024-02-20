@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
-import { ChatActionType, ThemeContext, colors } from '@zonofi/shared';
+import {
+  ChatActionType,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -97,13 +102,16 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
               >
                 Review and Send
               </span>
-              <COMMS_SVGS.RightArrow style={{ color: colors.white.color }} />
+              <COMMS_SVGS.RightArrow
+                style={{
+                  color: colors.white.color,
+                }}
+              />
             </>
           ) : (
             <span
               style={{
                 color: colors.white.color,
-                marginRight: 5,
                 ...theme.fontConfig.regular,
               }}
             >
@@ -123,31 +131,61 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   const renderSectionOne = () => {
     if (screen === 'list') {
       return (
-        <TextField
-          id="chat-action-outlined-basic"
-          label="Search"
-          placeholder="Search SKU, Product Name"
-          variant="outlined"
-          onChange={(e) => onSearch(e?.target?.value)}
+        <div
           style={{
+            display: 'flex',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: colors.gray.opacity20,
+            borderRadius: '10px',
+            padding: 10,
             marginLeft: 20,
             marginRight: 20,
-            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
-          inputProps={{
-            style: { fontSize: 13 },
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-            startAdornment: (
-              <InputAdornment position="start">
-                <COMMS_SVGS.Search />
-              </InputAdornment>
-            ),
-          }}
-        />
+        >
+          <COMMS_SVGS.Search
+            style={{
+              marginRight: 10,
+            }}
+          />
+          <input
+            onChange={(e) => onSearch(e?.target?.value)}
+            placeholder="Search SKU, Product Name"
+            style={{
+              fontSize: 13,
+              border: 'none',
+              flex: 1,
+              ...theme.fontConfig.regular,
+            }}
+          />
+        </div>
       );
+      // return (
+      //   <TextField
+      //     id="chat-action-outlined-basic"
+      //     label="Search"
+      //     placeholder="Search SKU, Product Name"
+      //     variant="outlined"
+      //     onChange={(e) => onSearch(e?.target?.value)}
+      //     style={{
+      //       marginLeft: 20,
+      //       marginRight: 20,
+      //       fontFamily: theme.fontConfig.regular.fontFamily,
+      //     }}
+      //     inputProps={{
+      //       style: { fontSize: 13 },
+      //     }}
+      //     InputLabelProps={{ style: { fontSize: 13 } }}
+      //     InputProps={{
+      //       sx: { borderRadius: '10px' },
+      //       startAdornment: (
+      //         <InputAdornment position="start">
+      //           <COMMS_SVGS.Search />
+      //         </InputAdornment>
+      //       ),
+      //     }}
+      //   />
+      // );
     } else if (screen === 'review') {
       return (
         <div
@@ -176,36 +214,37 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   const renderSectionTwo = () => {
     if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
       if (screen === 'list') {
-        return (
+        return productsListAPIResponse?.isLoading ? (
+          <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
+        ) : listOptions?.length > 0 ? (
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
             }}
           >
-            {listOptions?.length > 0 ? (
-              listOptions?.map((item) => {
-                const isSelected = selectedOptions?.find(
-                  (i) => i?.id === item?.id
-                );
-                return (
-                  <ChatActionProductCard
-                    product={item}
-                    isSelected={isSelected}
-                    onCheckUnCheck={onCheckUnCheck}
-                  />
-                );
-              })
-            ) : (
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                }}
-              >
-                No products to list
-              </span>
-            )}
+            {listOptions?.map((item) => {
+              const isSelected = selectedOptions?.find(
+                (i) => i?.id === item?.id
+              );
+              return (
+                <ChatActionProductCard
+                  product={item}
+                  isSelected={isSelected}
+                  onCheckUnCheck={onCheckUnCheck}
+                />
+              );
+            })}
           </div>
+        ) : (
+          <span
+            style={{
+              flex: 1,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            No products to list
+          </span>
         );
       } else {
         return (
@@ -219,7 +258,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
               return (
                 <ChatActionProductCard
                   product={item}
-                  isEdit={true}
+                  isReview={true}
                   onCheckUnCheck={onCheckUnCheck}
                 />
               );
@@ -264,11 +303,11 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
       isOpen={actionDrawer?.open}
       onCloseDrawer={() => {
         setSelectedOptions([]);
+        setScreen('list');
         onCloseDrawer();
       }}
       headingText={actionDrawer?.type}
       subHeadingText={actionDrawer?.subHeading}
-      isLoading={productsListAPIResponse?.isLoading}
       renderSectionOne={renderSectionOne}
       renderSectionTwo={renderSectionTwo}
       showFooter={showFooter}
