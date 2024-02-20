@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
 import {
   ChatActionType,
@@ -14,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatActionProductCard } from './chat-action-product-card';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { InputAdornment, TextField } from '@mui/material';
 
 type Screen = 'list' | 'review';
 
@@ -39,6 +38,25 @@ export const ChatActionPricesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedOptions, setSelectedOptions] = useState<Product[]>([]);
   const [screen, setScreen] = useState<Screen>('list');
+  const [addNoteToggle, setAddNoteToggle] = useState(false);
+  const [noteOptions, setNoteOptions] = useState([
+    {
+      label: 'Order today to avail at this prices',
+      selected: false,
+    },
+    {
+      label: 'Order more quantity to avail offers',
+      selected: false,
+    },
+    {
+      label: 'Logistic charges will be applied',
+      selected: false,
+    },
+    {
+      label: 'Logistic and Labour charges will be applied',
+      selected: false,
+    },
+  ]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -83,63 +101,141 @@ export const ChatActionPricesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   };
 
+  const onCheckUnCheckNote = (item: any) => {
+    setNoteOptions(
+      noteOptions?.map((i) => {
+        return i?.label === item?.label
+          ? {
+              label: i?.label,
+              selected: !i?.selected,
+            }
+          : i;
+      })
+    );
+  };
+
   const renderFooter = () => {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <span
+      <div>
+        {screen === 'review' ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              marginBottom: 10,
+            }}
+          >
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                color: colors.steelBlue.color,
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: 8,
+                cursor: 'pointer',
+              }}
+              onClick={() => setAddNoteToggle(!addNoteToggle)}
+            >
+              Add Note{' '}
+              <COMMS_SVGS.RightArrow
+                style={{
+                  rotate: addNoteToggle ? '90deg' : '270deg',
+                  color: colors.steelBlue.color,
+                  marginLeft: 5,
+                }}
+                width={18}
+              />
+            </span>
+            {addNoteToggle && (
+              <div>
+                {noteOptions?.map((note) => {
+                  return (
+                    <span
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        fontSize: 12,
+                        cursor: 'pointer',
+                        marginBottom: 3,
+                        ...theme.fontConfig.regular,
+                      }}
+                      onClick={() => onCheckUnCheckNote(note)}
+                    >
+                      {note?.selected ? (
+                        <COMMS_SVGS.CheckboxChecked
+                          style={{ marginRight: 5 }}
+                        />
+                      ) : (
+                        <COMMS_SVGS.CheckboxUnchecked
+                          style={{ marginRight: 5 }}
+                        />
+                      )}
+
+                      {note?.label}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
+        <div
           style={{
-            fontSize: 14,
-            ...theme.fontConfig.regular,
-          }}
-        >{`${selectedOptions?.length ?? 0} Selected`}</span>
-        <button
-          style={{
-            padding: 10,
-            paddingLeft: 18,
-            paddingRight: 18,
-            borderRadius: 24,
-            border: 'none',
-            backgroundColor: '#4481B4',
             display: 'flex',
+            justifyContent: 'space-between',
             alignItems: 'center',
-            cursor: 'pointer',
           }}
-          onClick={goToReview}
         >
-          {screen === 'list' ? (
-            <>
+          <span
+            style={{
+              fontSize: 14,
+              ...theme.fontConfig.regular,
+            }}
+          >{`${selectedOptions?.length ?? 0} Selected`}</span>
+          <button
+            style={{
+              padding: 10,
+              paddingLeft: 18,
+              paddingRight: 18,
+              borderRadius: 24,
+              border: 'none',
+              backgroundColor: '#4481B4',
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+            }}
+            onClick={goToReview}
+          >
+            {screen === 'list' ? (
+              <>
+                <span
+                  style={{
+                    color: colors.white.color,
+                    marginRight: 5,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  Review and Send
+                </span>
+                <COMMS_SVGS.RightArrow
+                  style={{
+                    color: colors.white.color,
+                  }}
+                />
+              </>
+            ) : (
               <span
                 style={{
                   color: colors.white.color,
-                  marginRight: 5,
                   ...theme.fontConfig.regular,
                 }}
               >
-                Review and Send
+                Send Prices
               </span>
-              <COMMS_SVGS.RightArrow
-                style={{
-                  color: colors.white.color,
-                }}
-              />
-            </>
-          ) : (
-            <span
-              style={{
-                color: colors.white.color,
-                ...theme.fontConfig.regular,
-              }}
-            >
-              Send Prices
-            </span>
-          )}
-        </button>
+            )}
+          </button>
+        </div>
       </div>
     );
   };
