@@ -40,7 +40,58 @@ export interface PoOrderDetailsListProps {
   };
 }
 
+const getPoFilteredObj = (line: POLines): EditLineData => ({
+  sequence: Number(line?.sequence),
+  skuCode: line?.productVariant?.sku ?? '-',
+  productTitle: {
+    text:
+      line?.productVariant?.translations &&
+      isArray(line?.productVariant?.translations)
+        ? line?.productVariant?.translations[0]?.name ?? '-'
+        : '-',
+    promotionId:
+      line?.promotionIds && !_.isEmpty(line?.promotionIds)
+        ? Number(line?.promotionIds[0])
+        : 0,
+  },
+  orderNumber: line?.refOrderNumberL,
+  promotionIds: line?.promotionIds,
+  status: line?.status,
+  distributorErpSku: line?.productVariant?.sku ?? '',
+  pts: Number(line?.unitPrice),
+  tax: getFormattedAmount(
+    Number(line?.linePriceWithTax) - Number(line?.linePrice) ?? 0
+  ),
+  orderSaving: getFormattedAmount(
+    Number(line?.linePrice) - Number(line?.discountedLinePrice)
+  ),
+  packSize: line?.packSize,
+  orderedQty: line?.quantity,
+  uploadedQty: line?.uploadedQty ?? 0,
+  orderedAmt: Number(line?.proratedLinePriceWithTax),
+  productVariantId: line?.productVariantId ?? 0,
+  id: line?.cfaId ?? '-',
+  newQty: line?.quantity,
+  orderLineId: line?.orderLineId,
+  orderId: line?.orderId,
+  poFileLineId: line?.poFileLineId,
+  isEdited: false,
+  divisionId: line?.divisionId ?? '-',
+  divisionName: line?.divisionName ?? '-',
+  multiMapping: '',
+  minOrderQty: line?.MOQ || 1,
+  remapped: false,
+  unMapped: false,
+  deleted: false,
+  moqError: false,
+  distributorProductName: line?.uploadedProductName,
+  errorMsg: line?.errorMessage ?? '',
+});
 
+export const getPoFilteredList = (line: POLines[]): EditLineData[] => {
+  const filteredList = line?.map((item: POLines) => getPoFilteredObj(item));
+  return filteredList;
+};
 
 export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   data,
@@ -54,7 +105,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   orderStatus,
   poFileId,
   updateEditableData,
-  loadingStatus
+  loadingStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,9 +122,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   const renderStatus = (status: string) => {
     if (status === 'ORDER_CREATED') {
       return 'AddingItems';
-    } else if (
-      (status === 'MAPPED' || status === 'MAPPING')
-    ) {
+    } else if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
     } else {
       return status;
@@ -101,7 +150,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           navigate: () => {
             setIsOpen(true);
             item?.productVariant?.sku &&
-            setSelectedProductId(item?.productVariant?.sku);
+              setSelectedProductId(item?.productVariant?.sku);
           },
         },
 
@@ -146,7 +195,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontSize: 16,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
-                marginRight: 2
+                marginRight: 2,
               }}
             >
               {item?.quantity}

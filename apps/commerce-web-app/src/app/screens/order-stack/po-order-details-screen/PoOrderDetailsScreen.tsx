@@ -49,7 +49,7 @@ import {
   PoOrderDetailsList,
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
-  PoOrderEditList,
+  getPoFilteredList,
 } from '@zonofi/commerce-masters-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isArray, isEmpty } from 'lodash';

@@ -239,8 +239,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   const isEditable =
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED ||
+    getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
     getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
@@ -663,20 +662,23 @@ export const OrderDetailsScreen: React.FC = () => {
             const product = saveChangesResponse?.data?.order?.lines?.find(
               (x) => x?.productVariant.id === item?.productVariant?.id
             );
+
             const sequenceProduct =
               saveChangesResponse?.data?.order?.lines?.find(
                 (x) => x?.sequence === item?.sequence
               );
             if (item?.productVariant?.id === product?.productVariant?.id) {
-              return { ...product };
-            } else if (sequenceProduct?.sequence === item.sequence) {
-              return { ...sequenceProduct };
+              return product;
+            } else if (
+              !_.isUndefined(item.sequence) &&
+              sequenceProduct?.sequence === item.sequence
+            ) {
+              return sequenceProduct;
             } else {
               return item;
             }
           })
         );
-        setOrderDetailsSummary(saveChangesResponse?.data?.order);
       } else if (saveChangesResponse.data?.order?.lines?.length > 0) {
         const lines = saveChangesResponse?.data?.order?.lines ?? [];
         setFilteredData([...filteredData, ...lines]);
@@ -687,6 +689,7 @@ export const OrderDetailsScreen: React.FC = () => {
           );
         });
       }
+      setOrderDetailsSummary(saveChangesResponse?.data?.order);
       updatedData?.actionType !== 'addLine' && setIsOpenAddProduct(false);
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -951,6 +954,7 @@ export const OrderDetailsScreen: React.FC = () => {
       updatedLine: updatedLineData,
       actionType: actionType,
     });
+
     const isProductIncludes = editableData?.some(
       (line) => line?.productVariantId === productVariantId
     );
