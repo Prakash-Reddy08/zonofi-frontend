@@ -10,7 +10,7 @@ import {
   ProductQuantityInfo,
 } from '@zonofi/shared';
 import { View, Text } from 'react-native';
-import { POLines } from '@zonofi/seller-rtk-store';
+import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
@@ -26,7 +26,21 @@ export interface PoOrderDetailsListProps {
   setSelectedProductId: (id: string) => void;
   setIsOpen: (state: boolean) => void;
   orderStatus: string;
+  isEditable?: boolean;
+  poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  loadingStatus: {
+    onSaveLoading: boolean;
+    onSaveSuccess: boolean;
+    onSaveError: boolean;
+  };
 }
+
+
 
 export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   data,
@@ -38,6 +52,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   setIsOpen,
   setSelectedProductId,
   orderStatus,
+  poFileId,
+  updateEditableData,
+  loadingStatus
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -79,12 +96,12 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           ? getSequence(item?.sequence, orderItems)
           : '-',
         skuCode: {
-          title: item?.productVariant?.sku,
+          title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             item?.productVariant?.sku &&
-              setSelectedProductId(item?.productVariant?.sku);
+            setSelectedProductId(item?.productVariant?.sku);
           },
         },
 
