@@ -26,14 +26,14 @@ jobs:
   build-and-publish:
     name: ${{inputs.pod}}-Comms-Web-App-${{inputs.env}}
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.pod == 'pharmConnect' && 'pharmconnect' || 'zono-digital' }}-${{ github.event.inputs.env}}
+    environment: ${{ github.event.inputs.pod == 'pharmConnect' && 'pharmConnect' || 'zono-digital' }}-${{ github.event.inputs.env}}
 
     steps:
       - name: Print Environment
         run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'dev' && !contains(github.ref, 'refs/heads/pc-main') && !contains(github.ref, 'refs/tags/') && github.event.inputs.pod == 'pharmConnect'
+        if: github.event.inputs.env == 'prod' && !contains(github.ref, 'refs/heads/pc-main') && !contains(github.ref, 'refs/tags/') && github.event.inputs.pod == 'pharmConnect'
         run: exit 1
 
       - name: Check out code
