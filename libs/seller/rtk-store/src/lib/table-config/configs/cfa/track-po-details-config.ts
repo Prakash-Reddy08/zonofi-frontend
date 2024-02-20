@@ -34,6 +34,7 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+    field: 'addToOrder',
     isComponent: true,
   },
   orderNo: {
@@ -91,6 +92,10 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Invoiced Value',
     isAdditional: true,
     isVisible: false,
+    alignment: 'flex-end',
+  },
+  actions: {
+    name: '',
     alignment: 'flex-end',
   },
 };

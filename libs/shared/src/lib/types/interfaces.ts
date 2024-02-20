@@ -610,7 +610,9 @@ export type CFATrackPODetailsColumnKey =
   | 'roundedAmount'
   | 'packSize'
   | 'dtProductTitle'
-  | 'uploadedQty';
+  | 'uploadedQty'
+  | 'actions'
+  ;
 
 export type TrackPOEditColumnKey =
   | 'sequence'
