@@ -81,9 +81,7 @@ const getFilteredObj = (line: LineData): EditLineData => ({
   uploadedProductName: line?.uploadedProductName,
   productTitle: {
     text: line?.productVariant?.translations[0]?.name,
-    promotionId: line?.promotionIds?.length
-      ? Number(line?.promotionIds[0])
-      : 0,
+    promotionId: line?.promotionIds?.length ? Number(line?.promotionIds[0]) : 0,
   },
   pts: Number(line?.unitPrice),
   uploadedQty: line?.uploadedQty,
@@ -107,7 +105,6 @@ export const getFilteredList = (line: LineData[]): EditLineData[] => {
   const filteredList = line?.map((item: LineData) => getFilteredObj(item));
   return filteredList;
 };
-
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
@@ -176,7 +173,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       />
     </ProtectedTouchableOpacity>
   );
-
 
   React.useEffect(() => {
     if (loadingStatus?.onSaveSuccess) {
@@ -388,7 +384,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           >
             {loadingStatus?.onSaveLoading &&
               isActiveEditLine?.id === item?.id && (
-                <LoadingSpinner size={'small'} color={'#6BBE4D'} />
+                <LoadingSpinner
+                  size={'small'}
+                  color={'#6BBE4D'}
+                  containerStyle={{ marginRight: 4 }}
+                />
               )}
             {loadingStatus?.onSaveSuccess &&
               isActiveEditLine?.id === item?.id &&
@@ -398,7 +398,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   type="antdesign"
                   size={20}
                   color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
-                  style={{ marginLeft: 0 }}
+                  style={{ marginLeft: 0, marginRight: 4 }}
                 />
               )}
             {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
