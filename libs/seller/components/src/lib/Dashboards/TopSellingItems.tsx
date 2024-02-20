@@ -12,14 +12,18 @@ interface Props {
   headerText: string;
 }
 
-export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerText }) => {
+export const TopSellingItems: React.FC<Props> = ({
+  data,
+  columnConfig,
+  headerText,
+}) => {
   const { theme } = useContext(ThemeContext);
   const Header = () => {
     return (
       <View style={[styles.header]}>
         <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
           {' '}
-         {headerText}
+          {headerText}
         </Text>
         <View style={[styles.headerRightSection]}>
           <View style={{ flexDirection: 'row' }}>
@@ -27,7 +31,7 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
               style={{
                 ...theme.fontConfig.semiBold,
                 fontSize: 14,
-                color: colors.steelBlue.color,
+                color: theme.secondary,
               }}
             >
               This Month
@@ -37,7 +41,7 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
                 type={'entypo'}
                 name={'chevron-thin-down'}
                 size={14}
-                color={colors.steelBlue.color}
+                color={theme.secondary}
               />
             </View>
           </View>
@@ -121,7 +125,7 @@ const styles = StyleSheet.create({
     borderColor: '#DFE0E0',
     borderRadius: 8,
     minWidth: 420,
-    flexBasis: '36%',  
+    flexBasis: '36%',
   },
   header: {
     justifyContent: 'space-between',
