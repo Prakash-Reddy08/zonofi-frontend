@@ -7,7 +7,6 @@ import {
   Skeleton,
   Popover,
 } from '@mui/material';
-import { NestedDropdown } from 'mui-nested-menu';
 import {
   dispatch,
   getUserData,
@@ -17,7 +16,6 @@ import {
   useLazyGetChannelsQuery,
   getCurrentChannelId,
   getSelectedPrincipalAccount,
-  Channel,
   ChannelListRequest,
   useDeleteFolderV2Mutation,
   getAllChannels,
@@ -121,7 +119,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
 
-  const [appChannelList, setAppChannelList] = React.useState<Channel[]>([]);
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [selectedFolderData, setSelectedFolderData] =
@@ -660,7 +657,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     }
   };
 
-  const channelItem = (listItem: Item) => {
+  const ChannelItem: React.FC<{ listItem: Item }> = ({ listItem }) => {
     const childExists = (listItem?.child || [])?.length > 0;
     const isChannel = !listItem?.isFolder;
     const isFolderOpen =
@@ -898,7 +895,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             {' '}
             {childExists &&
               listItem?.child?.map((lci) => {
-                return channelItem(lci);
+                return <ChannelItem listItem={lci} key={lci.id} />;
               })}
           </Collapse>
         )}
@@ -967,15 +964,18 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         aria-labelledby="nested-list-subheader"
       >
         {channelListResponse?.isFetching
-          ? items.map((item) => {
+          ? items.map((item, index) => {
               return (
                 <Skeleton
                   sx={{ height: '16px', ...globalStyles.m4 }}
                   animation="wave"
+                  key={index}
                 />
               );
             })
-          : nestedChannelsList?.map(channelItem)}
+          : nestedChannelsList?.map((chnl) => (
+              <ChannelItem listItem={chnl} key={chnl.id} />
+            ))}
         <AppSection />
       </List>
       <MoveFolderModal
