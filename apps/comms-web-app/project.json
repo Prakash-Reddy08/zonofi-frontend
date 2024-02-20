@@ -6,8 +6,9 @@
   "targets": {
     "build": {
       "executor": "@nrwl/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/comms-web-app",
@@ -21,8 +22,7 @@
           "apps/comms-web-app/src/assets"
         ],
         "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/comms-web-app/webpack.config.js"
+        "scripts": []
       },
       "configurations": {
         "development": {
@@ -30,7 +30,8 @@
           "optimization": false,
           "sourceMap": true,
           "vendorChunk": true,
-          "outputHashing": "none"
+          "outputHashing": "none",
+          "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
         },
         "production": {
           "fileReplacements": [
@@ -51,7 +52,6 @@
     },
     "serve": {
       "executor": "@nrwl/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "comms-web-app:build",
         "hmr": false,
@@ -68,14 +68,20 @@
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
+      "outputs": [
+        "{options.outputFile}"
+      ],
       "options": {
-        "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": [
+          "apps/comms-web-app/**/*.{ts,tsx,js,jsx}"
+        ]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
       "options": {
         "jestConfig": "apps/comms-web-app/jest.config.ts",
         "passWithNoTests": true
@@ -83,7 +89,6 @@
     },
     "serve-static": {
       "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "comms-web-app:build",
         "port": 4201

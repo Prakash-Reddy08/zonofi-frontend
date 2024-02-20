@@ -10,8 +10,8 @@ interface ChatDrawerProps {
   headingText: string;
   subHeadingText: string | any;
   isLoading: boolean;
-  onSearch: (searchKey: string) => any;
-  renderItemCards: () => JSX.Element[] | JSX.Element;
+  renderSectionOne: () => JSX.Element;
+  renderSectionTwo: () => JSX.Element;
   showFooter: boolean;
   footerCard: () => JSX.Element;
 }
@@ -22,8 +22,8 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
   headingText,
   subHeadingText,
   isLoading,
-  onSearch,
-  renderItemCards,
+  renderSectionOne,
+  renderSectionTwo,
   showFooter,
   footerCard,
 }) => {
@@ -35,7 +35,7 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '25%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
       }}
     >
       <div
@@ -97,39 +97,18 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
             alignItems: 'stretch',
             justifyContent: 'space-between',
             flex: 1,
+            overflow: 'hidden',
           }}
         >
-          <TextField
-            id="chat-action-outlined-basic"
-            label="Search"
-            placeholder="Search SKU, Product Name"
-            variant="outlined"
-            onChange={(e) => onSearch(e?.target?.value)}
-            style={{
-              marginLeft: 20,
-              marginRight: 20,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-            inputProps={{
-              style: { fontSize: 13 },
-            }}
-            InputLabelProps={{ style: { fontSize: 13 } }}
-            InputProps={{
-              sx: { borderRadius: '10px' },
-              startAdornment: (
-                <InputAdornment position="start">
-                  <COMMS_SVGS.Search />
-                </InputAdornment>
-              ),
-            }}
-          />
+          {renderSectionOne()}
           <div
             style={{
               flex: 1,
               padding: 20,
+              overflow: 'auto',
             }}
           >
-            {renderItemCards()}
+            {renderSectionTwo()}
           </div>
           {showFooter ? (
             <div
