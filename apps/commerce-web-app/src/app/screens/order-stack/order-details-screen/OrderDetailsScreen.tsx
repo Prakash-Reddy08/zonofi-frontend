@@ -761,37 +761,20 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
-      if (isEdit) {
-        setFilteredEditableData(
-          editableData?.filter((item) => {
-            return (
-              item?.skuCode
-                ?.toLowerCase()
-                .includes(searchTerm?.toLowerCase()) ||
-              item?.productTitle?.text
-                ?.toLowerCase()
-                .includes(searchTerm?.toLowerCase())
-            );
-          })
-        );
-      } else {
-        setFilteredData(
-          response?.data?.lines?.filter((item) => {
-            return (
-              item?.productVariant?.sku
-                ?.toLowerCase()
-                .includes(searchTerm?.toLowerCase()) ||
-              item?.productVariant?.translations[0]?.name
-                ?.toLowerCase()
-                .includes(searchTerm?.toLowerCase())
-            );
-          })
-        );
-      }
+      setFilteredData(
+        response?.data?.lines?.filter((item) => {
+          return (
+            item?.productVariant?.sku
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase()) ||
+            item?.productVariant?.translations[0]?.name
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase())
+          );
+        })
+      );
     } else {
-      isEdit
-        ? setFilteredEditableData(editableData)
-        : setFilteredData(response?.data?.lines);
+      setFilteredData(response?.data?.lines);
     }
   }, [searchTerm]);
 

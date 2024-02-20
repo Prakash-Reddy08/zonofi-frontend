@@ -320,6 +320,7 @@ export const useReactTableCell = (
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
             alignment={value?.alignment}
+            textOverflowLimit={value?.textOverflowLimit}
           />
         );
       case 'checkboxText':
@@ -535,8 +536,9 @@ export const useReactTableCell = (
             showDelete={value?.showDelete}
             editable={value?.editable}
             showInfo={value?.showInfo}
+            fromPoDetails={value?.fromPoDetails}
             //@ts-ignore
-            alignment={alignment}
+            alignment={value?.alignment ?? alignment}
           />
         );
       case 'addAction':

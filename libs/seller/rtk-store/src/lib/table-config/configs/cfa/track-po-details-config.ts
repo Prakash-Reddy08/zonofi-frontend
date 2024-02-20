@@ -10,19 +10,18 @@ export const cfaTrackPODetailsConfig: Record<
   },
   skuCode: {
     name: 'SKU Code',
-    field: 'textWithImage',
-    isHyperlink: true,
+    field: 'checkboxNavigate',
+    isCheckboxField: false,
   },
   status: {
     name: 'Status',
   },
   dtProductTitle: {
     name: 'DT Product Title',
-    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true,
+
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
   uploadedQty: {
@@ -35,7 +34,6 @@ export const cfaTrackPODetailsConfig: Record<
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
     field: 'addToOrder',
-    isComponent: true,
   },
   orderNo: {
     name: 'Order No.',

@@ -147,6 +147,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
+          textOverflowLimit: 12,
           navigate: () => {
             setIsOpen(true);
             item?.productVariant?.sku &&
@@ -156,7 +157,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
         coNo: item.erpOrderNumber ?? '-',
         dtProductTitle: (
-          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'}  truncateValue={15} />
         ),
         productTitle: (
           <TextWithOffer
@@ -188,25 +189,21 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ),
         packSize: item?.packSize ?? '-',
         uploadedQty: item?.uploadedQty,
-        orderedQty: (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-                marginRight: 2,
-              }}
-            >
-              {item?.quantity}
-            </Text>
-            <ProductQuantityInfo
-              orderedQty={item?.quantity ?? 0}
-              uploadedQty={item?.uploadedQty ?? 0}
-              minOrderQty={item?.MOQ ?? 0}
-            />
-          </View>
-        ),
+        orderedQty: {
+          product: getPoFilteredObj(item),
+          productInOrder: getPoFilteredObj(item),
+          setOrderData: updateEditableData,
+          showDelete: false,
+          editable:
+            _.isEmpty(item?.refOrderNumberL) ||
+            _.isUndefined(item?.refOrderNumberL) ||
+            (_.isNull(item?.refOrderNumberL) &&
+              item?.sku &&
+              item?.sku?.length > 0),
+          showInfo: item?.sku && item?.sku?.length > 0,
+          fromPoDetails: true,
+          alignment: 'center',
+        },
         roundedAmount: item?.roundedAmount ?? '-',
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')

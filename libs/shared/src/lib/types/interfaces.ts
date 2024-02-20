@@ -966,6 +966,7 @@ export interface ColumnConfig {
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
+  paddingLeft?: number;
 }
 
 export interface InputValueResult {

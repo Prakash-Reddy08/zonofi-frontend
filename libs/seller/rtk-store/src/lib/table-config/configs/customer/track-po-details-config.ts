@@ -10,8 +10,8 @@ export const customerTrackPODetailsConfig: Record<
    },
   skuCode: {
     name: 'SKU Code',
-    field: 'textWithImage',
-    isHyperlink: true,
+    field: 'checkboxNavigate',
+    isCheckboxField: false,
   },
   coNo: {
     name: 'Co No.',
