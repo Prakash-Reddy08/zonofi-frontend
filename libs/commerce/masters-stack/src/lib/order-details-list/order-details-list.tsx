@@ -186,7 +186,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           id: 0,
           active: false,
         });
-      }, 1500);
+      }, 2000);
     }
     if (loadingStatus?.onSaveLoading) {
       setIsShowCheckIcon(true);
