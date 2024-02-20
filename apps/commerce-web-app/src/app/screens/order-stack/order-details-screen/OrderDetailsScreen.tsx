@@ -53,6 +53,7 @@ import {
   CreditLimitStrategy,
   ConfigModule,
   getWorkspaceId,
+  CreateOrderResponse,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -66,7 +67,7 @@ import {
   OrdersDetailsSearchCard,
   OrderEditList,
   OrderLogs,
-  getFilteredList
+  getFilteredList,
 } from '@zonofi/commerce-masters-stack';
 import {
   Image,
@@ -142,6 +143,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [importSource, setImportSource] = useState('');
   const [openAuditLogs, setOpenAuditLogs] = useState(false);
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [orderDetailsSummary, setOrderDetailsSummary] =
+    useState<CreateOrderResponse>();
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
@@ -214,10 +217,15 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (OrderDetailsSummaryRes?.data && OrderDetailsSummaryRes?.isSuccess)
+      setOrderDetailsSummary(OrderDetailsSummaryRes?.data);
+  }, [OrderDetailsSummaryRes?.data]);
+
   const isEditable =
-    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+    getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED ||
-    getStatus(OrderDetailsSummaryRes?.data?.status) ===
+    getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
@@ -618,12 +626,12 @@ export const OrderDetailsScreen: React.FC = () => {
       saveChangesResponse?.isSuccess &&
       _.isEmpty(saveChangesResponse?.data?.errors)
     ) {
-      const ids = saveChangesResponse?.data?.order?.lines?.map(
-        (x) => x?.productVariant?.id 
-      ) ?? [];
-      const sequences = saveChangesResponse?.data?.order?.lines?.map(
-        (x) => x?.sequence
-      ) ?? [];
+      const ids =
+        saveChangesResponse?.data?.order?.lines?.map(
+          (x) => x?.productVariant?.id
+        ) ?? [];
+      const sequences =
+        saveChangesResponse?.data?.order?.lines?.map((x) => x?.sequence) ?? [];
       const isIncludes = filteredData?.some(
         (x) =>
           ids?.includes(x?.productVariant.id) ||
@@ -652,6 +660,7 @@ export const OrderDetailsScreen: React.FC = () => {
             }
           })
         );
+        setOrderDetailsSummary(saveChangesResponse?.data?.order);
       } else if (saveChangesResponse.data?.order?.lines?.length > 0) {
         const lines = saveChangesResponse?.data?.order?.lines ?? [];
         setFilteredData([...filteredData, ...lines]);
@@ -663,12 +672,9 @@ export const OrderDetailsScreen: React.FC = () => {
         });
       }
       updatedData?.actionType !== 'addLine' && setIsOpenAddProduct(false);
-      // getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
-      // fetch(getPayload());
-      // getOrderDetailsSummary(getPayload());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
@@ -1345,15 +1351,15 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <OrderDetailsHeader
-        value={OrderDetailsSummaryRes?.data?.refOrderNumber}
+        value={orderDetailsSummary?.refOrderNumber}
         goBack={goBack}
-        status={getStatus(OrderDetailsSummaryRes?.data?.status)}
+        status={getStatus(orderDetailsSummary?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
         onDownload={onDownloadOrder}
         invoices={
-          OrderDetailsSummaryRes?.data?.invoiceSummary?.invoices?.map((x) => ({
+          orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
@@ -1362,11 +1368,7 @@ export const OrderDetailsScreen: React.FC = () => {
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
         showReOrderIcon={loggedInUserType !== 'principal' ? true : false}
-        isEdit={isEdit}
-        setIsEdit={setIsEdit}
         isDataEmpty={response?.data?.lines?.length === 0}
-        onSaveChanges={onSaveChanges}
-        savingChanges={saveChangesResponse?.isLoading}
         disableSaveChanges={disableSaveChanges}
         multiMappingAvailable={multiMappingAvailable}
         openAuditLogs={setOpenAuditLogs}
@@ -1375,8 +1377,8 @@ export const OrderDetailsScreen: React.FC = () => {
         isConfirming={updateCoNumberResponse?.isLoading}
         coPopUpRef={coPopUpRef}
         poFileDetails={{
-          importSource: OrderDetailsSummaryRes?.data?.poFile?.importSource,
-          documentDate: OrderDetailsSummaryRes?.data?.documentDate,
+          importSource: orderDetailsSummary?.poFile?.importSource,
+          documentDate: orderDetailsSummary?.documentDate,
         }}
         onPoFileDownload={
           response?.data?.poFile?.importSource === 'upload'
@@ -1412,7 +1414,7 @@ export const OrderDetailsScreen: React.FC = () => {
         ]}
       />
       <OrderDetailsSummary
-        summary={OrderDetailsSummaryRes?.data}
+        summary={orderDetailsSummary}
         isCfaView={cfaView}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
