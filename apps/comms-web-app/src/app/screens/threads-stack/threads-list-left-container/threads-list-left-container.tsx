@@ -4,13 +4,14 @@ import { Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import Icon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
 import {
   dispatch,
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
+  updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
-import { updateChannelListForSearchQueryHelper } from 'libs/seller/rtk-store/src/lib/channel/helpers/use-update-channel-list-search-query';
+import { ThreadsSidePanelSearch } from './threads-side-panel-search';
+import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -48,7 +49,6 @@ export const ThreadsListLeftContainer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
-
   React.useEffect(() => {
     return () => {
       dispatch(updateChannelListSearchQuery(''));
@@ -56,33 +56,27 @@ export const ThreadsListLeftContainer: React.FC = () => {
     };
   }, []);
 
+  const CreateThreadButton = () => {
+    const createThreadHandler = () => {
+      dispatch(updateIsCreateNewThread(true));
+    };
 
-  const CreateButton = () => {
     return (
-      <div onClick={(e) => {}} style={styles.createButtonContainer}>
-        <Popup
-          trigger={(open) => (
-            <div style={styles.createButton}>
-              <Icon
-                type="antdesign"
-                style={{ marginRight: 8 }}
-                name="pluscircle"
-                color="#4481B4"
-                size={16}
-              />
-              <div>Create Thread</div>
-            </div>
-          )}
-          position="top right"
-          closeOnDocumentClick
-          overlayStyle={{ boxShadow: '2px 2px 8px rgba(0, 0, 0, 0.5)' }}
-          arrow={false}
-        >
-          {/* contain need to be added */}
-        </Popup>
+      <div onClick={createThreadHandler} style={styles.createButtonContainer}>
+        <div style={styles.createButton}>
+          <Icon
+            type="antdesign"
+            style={{ marginRight: 8 }}
+            name="pluscircle"
+            color="#4481B4"
+            size={16}
+          />
+          <div>Create Thread</div>
+        </div>
       </div>
     );
   };
+
   return (
     <div
       style={{
@@ -91,12 +85,15 @@ export const ThreadsListLeftContainer: React.FC = () => {
         ...globalStyles.flexColAlCenterJcFlexStart,
         ...globalStyles.flex1,
         ...globalStyles.height100,
+        background: 'white',
       }}
     >
-      <ThreadsSidePanelHeader />
-      <ChannelsSidePanelSearch />
+      {/* <ThreadsSidePanelHeader /> */}
+      <ThreadsSidePanelSearch />
+
+      <ThreadsTabNavigator />
       <ThreadsSidePanelList />
-      {/* <CreateButton /> */}
+      {/* <CreateThreadButton /> */}
     </div>
   );
 };

@@ -42,10 +42,20 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
-  | 'msg';
+  | 'msg'
+  | 'customComponent'
+  | 'allDivisions';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
-
+interface ListItem {
+  id: string;
+  name: string
+}
+export interface ListItemsDropDown {
+  listItems: ListItem[];
+  selectedId: string;
+  setSelectedId: (id: string) => void;
+}
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
@@ -55,6 +65,7 @@ export interface CustomHeaderProps {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
     selectedTab: number;
+    dropDownTabs?: string[];
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -100,11 +111,13 @@ export interface CustomHeaderProps {
   };
   share?: JSX.Element;
   extraJSXElements?: React.ReactChild[];
+  customComponents?: React.ReactChild[];
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
   addMembersContent?: AddMembersContent;
   extraMessage?: string;
+  listItemsDropDownData?: ListItemsDropDown;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -120,11 +133,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   share,
   extraJSXElements,
+  customComponents,
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
   addMembersContent,
   extraMessage,
+  listItemsDropDownData
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -169,12 +184,26 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ) : null,
     },
     {
+      id: 'allDivisions',
+      content: tabs ? (
+        <SwitchTabs
+          tabs={['All Divisions']}
+          selectedTab={tabs.selectedTab}
+          setSelectedTab={tabs.setSelectedTab}
+          dropDownTabs={tabs.dropDownTabs ?? []}
+          listItemsData={listItemsDropDownData}
+        />
+      ) : null,
+    },
+    {
       id: 'tabs',
       content: tabs ? (
         <SwitchTabs
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          dropDownTabs={tabs.dropDownTabs ?? []}
+          listItemsData={listItemsDropDownData}
         />
       ) : null,
     },
@@ -321,6 +350,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'add-members',
       content: <AddMembersButton addMembersContent={addMembersContent} />,
+    },
+    {
+      id: 'customComponent',
+      content: customComponents,
     },
     {
       id: 'break',

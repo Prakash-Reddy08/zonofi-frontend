@@ -10,6 +10,11 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+interface Divisions {
+  divisionId: string;
+  divisionName: string;
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -40,7 +45,7 @@ export interface CreateOrderResponse {
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
-  divisions?: any;
+  divisions?: Divisions[];
   userType?: OrderedUserType;
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;
@@ -94,6 +99,13 @@ export interface PrincipalWorkspaceDetails {
 export interface CreateOrderRequest {
   orderId?: number;
   status: string;
+
+  distributorCode?: string;
+  refOrderNumber?: string;
+  orderLine?: {
+    sku: string;
+    erpOrderNumber: string;
+  }[];
 }
 export interface ActiveOrder {
   orders: Order[];
@@ -151,6 +163,7 @@ export interface OrderLine {
     promotionCode: string;
     promotionId: number;
   }[];
+  erpOrderNumber: string;
 }
 
 export interface ActiveOrderSummary {
@@ -1005,6 +1018,7 @@ export interface UploadOrderFileResponse {
   isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
+
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1242,6 +1256,7 @@ export interface POLines {
   productVariantId?: number;
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
+  uploadedProductName?: string;
 }
 
 export interface ManualProductMappingRequest {
@@ -1557,6 +1572,8 @@ export interface EditLineData {
   deleted?: boolean;
   moqError?: boolean;
   status?: string;
+  unitPrice?: number;
+  unitPriceWithTax?: number;
   tax?: string;
   orderSaving?: string;
   promotionIds?: string[];
@@ -1591,6 +1608,7 @@ export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
   errors: string[];
+  order: CreateOrderResponse;
 }
 
 export interface OrderLine {
@@ -1709,6 +1727,7 @@ export interface MappingEventData {
   principalErpSku: string;
   principalProductName: string;
   distributorProductName: string;
+  uploadedProductName: string;
   errorMessage: string;
   sku: string;
   moq: number;
@@ -1760,6 +1779,8 @@ export interface MappingEventData {
   headDivisionName: string;
   refOrderNumber: string;
   schemeType: string;
+  isQuantityUpdated: boolean;
+  isMultiMappingAvailable: boolean;
   orderLine: OrderLine;
 
   refreshCart: boolean;

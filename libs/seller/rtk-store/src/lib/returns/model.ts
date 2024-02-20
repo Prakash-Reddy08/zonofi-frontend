@@ -64,21 +64,29 @@ export interface ReturnDetails {
 }
 
 export interface GetReturnsRequest {
-  includeProduct: boolean;
-  pageNo: number;
-  pageSize: number;
-  customerId: string;
-  includeSummary?: boolean;
-  userType: string;
-  filters?: Partial<{
-    status?: string[];
-    importSources?: string[];
-    cfaIds?: string[];
-    returnAmountRange?: Partial<{
-      minAmount?: number;
-      maxAmount?: number;
+  body: {
+    includeProduct: boolean;
+    pageNo: number;
+    pageSize: number;
+    customerId: string;
+    includeSummary?: boolean;
+    userType: string;
+    filters?: Partial<{
+      status?: string[];
+      importSources?: string[];
+      cfaIds?: string[];
+      returnAmountRange?: Partial<{
+        minAmount?: number;
+        maxAmount?: number;
+      }>;
     }>;
-  }>;
+  };
+  workSpaceId: string;
+  hideReturnStatus: boolean;
+  dispatchFilters?: boolean;
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
 export interface BatchSearchRequest {
@@ -280,9 +288,16 @@ export interface FetchReturnOrdersResponse {
 }
 
 export interface GetReturnOrderRequest {
-  returnOrderId: string;
-  includeProduct: boolean;
-  includeComments: boolean;
+  body: {
+    returnOrderId: string;
+    includeProduct: boolean;
+    includeComments: boolean;
+  };
+  workSpaceId: string;
+  dispatchFilters?: boolean;
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
 export interface FetchReturnOrderDetailsResponse {
@@ -379,6 +394,7 @@ export interface UploadReturnFileRequest {
   cfaId: string;
   headDivisionId?: string;
   category?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface UploadReturnFileResponse {

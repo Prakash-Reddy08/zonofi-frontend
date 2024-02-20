@@ -169,7 +169,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.DTERP
+      (x) =>
+        x.importSource === OrderImportSourceEnum.DTERP ||
+        x.importSource === OrderImportSourceEnum.WHATSAPP
     );
     return dterpData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);
@@ -339,20 +341,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               getSearch={(text) => setSearchKey(text)}
             />
           </View>
-          {isPharmConnect && (
-            <>
-              <Divider style={[styles.divider, styles.zIndexNeg]} />
-              <View style={styles.zIndexNeg}>
-                <CartTabs
-                  variant="continuous"
-                  uploadOrders={uploadOrders.length}
-                  emailOrders={emailOrders.length}
-                  dterpOrders={dterpOrders.length}
-                  onChangeTab={onChangeTab}
-                />
-              </View>
-            </>
-          )}
+          {/* {isPharmConnect && ( */}
+          <>
+            <Divider style={[styles.divider, styles.zIndexNeg]} />
+            <View style={styles.zIndexNeg}>
+              <CartTabs
+                variant="continuous"
+                uploadOrders={uploadOrders.length}
+                emailOrders={emailOrders.length}
+                dterpOrders={dterpOrders.length}
+                onChangeTab={onChangeTab}
+              />
+            </View>
+          </>
+          {/* )} */}
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView

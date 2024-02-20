@@ -1,90 +1,140 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   getCurrentChannel,
-  getCurrentThread,
+  getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspaceId,
   useAppSelector,
+  useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChannelDetailsTabs } from '@zonofi/shared';
-import { Tooltip } from '@mui/material';
+import {
+  ChannelDetailsTabs,
+  titleTruncate,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
-  isThread?: boolean;
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
-  const { isThread = false } = props;
+function toTitleCase(str = '') {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
+
+export const ChatHeader: React.FC<ChatHeaderProps> = ({
+  openDetailsDrawer,
+}) => {
   const loggedInUserType = useGetLoggedInUserType();
   const channel = useAppSelector(getCurrentChannel);
-  const thread = useAppSelector(getCurrentThread);
+  const uuid = useAppSelector(getUserData).id;
+  const {
+    id,
+    isActive,
+    emojiId,
+    channelName,
+    type,
+    customers,
+    teamMembers,
+    ownerId,
+  } = channel;
+  const title = titleTruncate(channelName, 50);
+  const isApp = type !== ChannelTypeEnum.APP;
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
 
-  const channelProps: ChatHeaderComponentProps = {
-    ...props,
-    id: channel?.id,
-    title: channel?.channelName,
-    avatarIcon: channel?.emojiId,
-    showSubText: channel?.type !== 'app',
-    subText:
+  const isThread = threadTypes.includes(type);
+
+  const subText = useMemo(
+    () =>
       loggedInUserType === 'distributor'
-        ? `Company Users - ${channel?.channelMembers?.teamMembers?.length || 0}`
-        : `Customers - ${
-            channel?.channelMembers?.customers?.length || 0
-          }, Company Users - ${
-            channel?.channelMembers?.teamMembers?.length || 0
+        ? `Company Users - ${teamMembers?.length || 0}`
+        : `Customers - ${customers?.length || 0}, Company Users - ${
+            teamMembers?.length || 0
           }`,
-    showDetails: channel?.type !== 'app',
-  };
-
-  const threadProps: ChatHeaderComponentProps = {
-    ...props,
-    id: thread?.id,
-    title: thread?.title || thread?.description,
-    showSubText: false,
-    showDetails: true,
-  };
-
-  return isThread ? (
-    <ChatHeaderComponent {...threadProps} />
-  ) : (
-    <ChatHeaderComponent {...channelProps} />
+    [customers?.length, loggedInUserType, teamMembers?.length]
   );
-};
 
-interface ChatHeaderComponentProps extends ChatHeaderProps {
-  id: string;
-  title: string;
-  avatarIcon?: string;
-  showSubText: boolean;
-  subText?: string;
-  showDetails: boolean;
-}
+  const namesString = customers
+    ?.map((obj, index, array) =>
+      index === array.length - 1 && teamMembers?.length === 0
+        ? toTitleCase(obj?.companyName?.toLowerCase())
+        : toTitleCase(obj?.companyName?.toLowerCase()) + ', '
+    )
+    .join('');
 
-const ChatHeaderComponent: React.FC<ChatHeaderComponentProps> = ({
-  title,
-  id,
-  avatarIcon,
-  showSubText,
-  subText,
-  openDetailsDrawer,
-  showDetails,
-}) => {
+  const namesString2 = teamMembers
+    ?.map((obj, index, array) =>
+      index === array.length - 1
+        ? toTitleCase(obj?.employeeName?.toLowerCase())
+        : toTitleCase(obj?.employeeName?.toLowerCase()) + ', '
+    )
+    .join('');
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+  const [updateThread] = useUpdateThreadStateMutation();
+
+  const onPress = () => {
+    updateThread({
+      sellerWorkspaceId,
+      channelId: id,
+      isActive: !isActive,
+    });
+  };
+
   return (
     <div className="pn-header">
       <div className="pn-header__left">
-        <Avatar size="medium" title={title} id={id} emoji={avatarIcon} />
+        <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
           <div className="pn-header__left__text">{title}</div>
-          {showSubText && (
-            <div className="pn-header__left__about">{subText}</div>
+          {/* {isApp && <div className="pn-header__left__about">{subText}</div>} */}
+          {isApp && (
+            <div
+              style={
+                {
+                  // textOverflow: 'ellipsis',
+                }
+              }
+              className="pn-header__left__about__2"
+            >
+              {typeof (namesString + namesString2) === 'string' && (
+                <CustomEllipsis
+                  content={namesString + namesString2}
+                  maxLength={160}
+                  disableHoverText={true}
+                  customTextStyle={{
+                    fontSize: 12,
+                    color: 'var(--chat--light__color--2)',
+                    fontWeight: 400,
+                    marginTop: 4,
+                  }}
+                />
+              )}
+            </div>
           )}
         </div>
       </div>
-      {showDetails && (
+      {isApp && (
         <div className="pn-header__right">
+          {isThread && uuid === ownerId && (
+            <span className="pn-header__right__action" onClick={onPress}>
+              {isActive ? 'End Thread' : 'Re-open Thread'}
+            </span>
+          )}
           <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
@@ -92,11 +142,17 @@ const ChatHeaderComponent: React.FC<ChatHeaderComponentProps> = ({
             }}
             className="pn-header__right__button"
           >
-            <Tooltip title="Members">
-              <COMMS_SVGS.MemberIcon />
-            </Tooltip>
+            {/* <Tooltip title="Members"> */}
+            <Icon
+              name="options-vertical"
+              type="simple-line-icon"
+              color="#676769"
+              size={16}
+            />
+            {/* <COMMS_SVGS.MemberIcon /> */}
+            {/* </Tooltip> */}
           </span>
-          <span
+          {/* <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
               openDetailsDrawer(ChannelDetailsTabs.ABOUT);
@@ -106,7 +162,7 @@ const ChatHeaderComponent: React.FC<ChatHeaderComponentProps> = ({
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon />
             </Tooltip>
-          </span>
+          </span> */}
         </div>
       )}
     </div>

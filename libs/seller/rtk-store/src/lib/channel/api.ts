@@ -1,4 +1,4 @@
-import { actionToastContent } from '@zonofi/shared';
+import { MultiToastType, actionToastContent } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -18,6 +18,7 @@ import {
   ChannelMedia,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
+import { MessagePayload } from '../message';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -89,6 +90,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -112,6 +114,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -143,6 +146,7 @@ export const communicationApi = Api.injectEndpoints({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
           })
         );
       },
@@ -170,6 +174,7 @@ export const communicationApi = Api.injectEndpoints({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
+                type: MultiToastType.SUCCESS,
               })
             );
         });
@@ -198,6 +203,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -226,6 +232,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -329,6 +336,18 @@ export const communicationApi = Api.injectEndpoints({
         return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
+    publishMessage: builder.mutation<
+      void,
+      { sellerWorkspaceId: string; channelId: string; message: MessagePayload }
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -349,4 +368,5 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   useLazyGetAllMediaQuery,
+  usePublishMessageMutation,
 } = communicationApi;

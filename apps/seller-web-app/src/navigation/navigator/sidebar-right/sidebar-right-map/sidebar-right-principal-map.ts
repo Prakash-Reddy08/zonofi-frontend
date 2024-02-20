@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
@@ -156,6 +157,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       permissions: [],
       icon: SVGS.Hierarchy,
       path: ALL_ROUTES.HIERARCHY_LIST.path,
+    },
+    {
+      displayText: 'Import',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarImportIcon,
+      path: ALL_ROUTES.BULK_IMPORTS.path,
     },
     {
       displayText: 'Config Settings',

@@ -25,8 +25,6 @@ import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { salesDaysList } from './constant';
 interface Props {
-  pageNo?: number;
-  pageSize?: number;
   getProducts: (params: RecommendedProductsBody) => void;
   selectedSalesDay: DropDownOptions | undefined;
   qtyMultiplier: string;

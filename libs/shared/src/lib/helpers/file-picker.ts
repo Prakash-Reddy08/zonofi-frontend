@@ -67,6 +67,7 @@ export const getJSONDocumentAsync = async ({
   });
 };
 
+
 export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   const input = document.createElement('input');
   input.style.display = 'none';
@@ -76,6 +77,18 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   if (multiple) {
     input.setAttribute('multiple', 'multiple');
   }
+
+  const readFileAsArrayBuffer = (file: File) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      //@ts-ignore
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+
+
   document.body.appendChild(input);
   return new Promise<{
     type: string;
@@ -99,13 +112,16 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
               );
             };
 
-            reader.onload = ({ target }) => {
+            reader.onload = async ({ target }) => {
               if (target) {
                 const uri = target.result as string;
                 const targetFile = files[index];
 
+                const data = await readFileAsArrayBuffer(targetFile);
+
                 finalData[index] = {
                   uri,
+                  data: data,
                   name: targetFile.name,
                   file: targetFile,
                   lastModified: targetFile.lastModified,

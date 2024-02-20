@@ -16,9 +16,9 @@ import {
 import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
-import MessageOptionsMenu from '../message-options-menu/message-options-menu';
-import { FileUploadOutput, MessageType } from '@zonofi/shared';
-import { MessagePreview } from '../message-preview';
+import MessageOptionsMenu from './message-options-menu';
+import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
+import { MessagePreview } from './message-preview';
 import { TextInput } from '../text-input';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -31,6 +31,7 @@ export type MessageInputProps = CommonMessageInputProps & {
   /** Callback to handle an event when the key is pressed in textarea. */
   onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   hidden?: boolean;
+  openActionDrawer: (type: ChatActionType, subHeading: string | any) => any;
 } & Omit<
     DetailedHTMLProps<
       TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -54,30 +55,10 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const {
-    actionsAfterInput,
-    disabled,
-    draftMessage,
-    emojiPicker,
-    extraActionsRenderer,
-    fileUpload,
-    hideSendButton,
-    onBeforeSend,
-    onChange,
-    onKeyPress,
-    onSend,
-    placeholder,
-    sendButton,
-    senderInfo,
-    typingIndicator,
-    filePreviewRenderer,
-    isThread,
-    hidden,
-    ...otherTextAreaProps
-  } = props;
+  const { disabled, draftMessage, typingIndicator, hidden, openActionDrawer } =
+    props;
 
   const {
-    clearInput,
     file,
     setFile,
     isValidInputText,
@@ -91,11 +72,7 @@ export const MessageInput: FC<MessageInputProps> = (
     setMessageType,
   } = useMessageInputCore({
     draftMessage,
-    senderInfo,
-    onSend,
-    onBeforeSend,
     typingIndicator,
-    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -155,49 +132,39 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  return !hidden ? (
-    <div
-      className={`pn-msg-input pn-msg-input--light ${
-        disabled ? 'pn-msg-input--disabled' : ''
-      }`}
-    >
-      <div className="pn-msg-input__wrapper">
+  return (
+    <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
+      <MessageOptionsMenu
+        handleFileChange={handleFileChange}
+        openActionDrawer={openActionDrawer}
+      />
+      <div className="wrapper">
         <TextInput
-          className="pn-msg-input__textarea"
+          className="msg-input__textarea"
           placeholder="Type message..."
           onInputChange={handleInputChange}
           onEnterPress={sendMessage}
           initialText={text}
           emojiEnabled={true}
           rows={1}
-          actions={(clearInput) => (
-            <>
-              <MessageOptionsMenu handleFileChange={handleFileChange} />
-              <button
-                aria-label="Send"
-                className={`pn-msg-input__send ${
-                  isValidInputText() ? 'pn-msg-input__send--active' : ''
-                }`}
-                disabled={loader || disabled}
-                onClick={() => {
-                  handleSendClick();
-                  clearInput();
-                }}
-                title="Send"
-              >
-                {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
-              </button>
-            </>
-          )}
         />
+        {file?.length ? (
+          <MessagePreview
+            type={messageType}
+            files={file}
+            handleRemoveFile={handleRemoveFile}
+          />
+        ) : null}
       </div>
-      {file?.length ? (
-        <MessagePreview
-          type={messageType}
-          files={file}
-          handleRemoveFile={handleRemoveFile}
-        />
-      ) : null}
+      <button
+        aria-label="Send"
+        className={`${isValidInputText() ? 'send__active' : 'send'}`}
+        disabled={loader || disabled}
+        onClick={handleSendClick}
+        title="Send"
+      >
+        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+      </button>
     </div>
-  ) : null;
+  );
 };

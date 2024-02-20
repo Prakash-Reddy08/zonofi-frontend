@@ -1,48 +1,22 @@
 import * as React from 'react';
-import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
-import { styled } from '@mui/material/styles';
-import { Switch } from '@mui/material';
 import {
-  getIsUnreadSwitchEnabled,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
+import {
+  dispatch,
+  getViewOpenThreadsState,
+  toggleViewOpenThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import Switch from 'react-js-switch';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
-export interface IThreadsSidePanelHeaderProps {
-  test?: any;
-}
-
-export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
+export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
-
-  const SwitchButton = styled(Switch)(
-    ({ theme, value = { isUnreadSwitchEnabled } }) => ({
-      padding: 8,
-      '& .MuiSwitch-track': {
-        borderRadius: 22 / 2,
-        '&::before, &::after': {
-          content: '""',
-          position: 'absolute',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          width: 16,
-          height: 16,
-        },
-        '&::before': {
-          left: 12,
-        },
-        '&::after': {
-          right: 12,
-        },
-      },
-      '& .MuiSwitch-thumb': {
-        boxShadow: 'none',
-        width: 16,
-        height: 16,
-        margin: 2,
-      },
-    })
-  );
+  const switchState = useAppSelector(getViewOpenThreadsState);
 
   return (
     <div
@@ -52,13 +26,22 @@ export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
         ...globalStyles.displayFlex,
         ...globalStyles.flexRowAlCenterJcSpaceBetn,
         ...globalStyles.width100,
+        borderColor: '#BFC0C2',
+        borderStyle: 'solid',
+        borderLeftWidth: 0,
+        // borderTopWidth: 1,
+        borderTopWidth: 0,
+        borderBottomWidth: 1,
+        borderRightWidth: 0,
+        // borderTopLeftRadius: 4,
+        // borderBottomLeftRadius: 4,
       }}
     >
       <div
         style={{
-          color: theme.teritiary,
-          fontSize: 20,
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: 'black',
+          fontSize: 14,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           marginLeft: 16,
         }}
       >
@@ -72,7 +55,8 @@ export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
           marginRight: 8,
         }}
       >
-        <div
+        <img src={SHARED_SVGS.CommsSearchIcon} />
+        {/* <div
           style={{
             color: colors.grey.color,
             fontSize: 14,
@@ -82,9 +66,14 @@ export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
           Open
         </div>
         <div style={{ marginLeft: 0 }}>
-          {' '}
-          <SwitchButton checked={isUnreadSwitchEnabled} onChange={() => {}} />
-        </div>
+          <Switch
+            value={switchState}
+            backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+            borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+            size={30}
+            onChange={() => dispatch(toggleViewOpenThreads())}
+          />
+        </div> */}
       </div>
     </div>
   );

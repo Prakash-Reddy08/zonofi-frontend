@@ -9,13 +9,8 @@ import React, { useEffect, useCallback, useState, useMemo } from 'react';
 
 const ImageFiles = ['svg', 'gif', 'jpeg', 'jpg', 'png', 'webp', 'bmp'];
 
-interface ChannelMediaViewProps {
-  channelId: string;
-}
-
-export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
-  channelId,
-}) => {
+export const ChannelMediaView: React.FC = () => {
+  const channelId = useAppSelector(getCurrentChannelId);
   const { theme } = React.useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState<MessageType>(
     MessageType.IMAGE

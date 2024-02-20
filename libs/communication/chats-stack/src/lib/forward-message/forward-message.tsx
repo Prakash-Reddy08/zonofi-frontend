@@ -18,9 +18,6 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { TextInput } from '../text-input';
-import { Avatar } from '../avatar';
-import { DisplayMessage } from '../display-message';
-import { MessageInfo } from '../message-info';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { Emoji } from 'emoji-picker-react';
 import { usePubNub } from 'pubnub-react';
@@ -29,11 +26,12 @@ import moment from 'moment';
 import _ from 'lodash';
 import {
   ChannelListItem,
-  publishMessage,
   useGetNestedChannelList,
+  usePublishMessage,
 } from '@zonofi/comms-helpers';
 import Icon from 'react-native-easy-icon';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { MessageItem } from '../message-item';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -48,20 +46,19 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
+  const publishFunction = usePublishMessage(pubnub);
+
   const [text, setText] = useState('');
-  const msgUuid = envelope.uuid || envelope.publisher || '';
   const message = envelope.message as MessagePayload;
-  const user = message?.user;
-  const userName = envelope.message?.['userName'] || user?.fName;
   const channelsList = useGetNestedChannelList();
-  const threadList: ChannelListItem[] = useAppSelector(getAllThreads).map(
-    (x) => ({
-      id: x.id,
-      name: x.title || x.description,
-      isFolder: false,
-      isRoot: true,
-    })
-  );
+  const threadList: ChannelListItem[] = Object.values(
+    useAppSelector(getAllThreads)
+  ).map((x) => ({
+    id: x.id,
+    name: x.channelName || x.description,
+    isFolder: false,
+    isRoot: true,
+  }));
   const [selectedOption, setSelectedOption] = useState('channel');
   const [selectedIds, setSelectedIds] = useState<
     { id: string; type: string }[]
@@ -170,13 +167,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       data: env,
     } as MessagePayload;
 
-    await publishMessage(
-      pubnub,
-      channel,
-      msg,
-      userDetails?.id,
-      type === 'thread'
-    );
+    publishFunction.publishMessage(channel, msg, userDetails?.id);
   };
 
   return (
@@ -213,24 +204,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           <div className="pn-forward__message__divider" />
           <div className="pn-forward__original">
             <div className="pn-forward__original__marker" />
-            <Avatar
-              size="small"
-              id={msgUuid}
-              title={userName}
-              imgUrl={user?.avatar?.contentUrl}
-            />
-            <div className="pn-forward__original__message">
-              <MessageInfo
-                userName={userName}
-                timetoken={envelope.timetoken as string}
-                channel={envelope.channel}
-              />
-              <DisplayMessage
-                messageType={message?.type as MessageType}
-                envelope={envelope}
-                isEdit={false}
-              />
-            </div>
+            <MessageItem envelope={envelope} />
           </div>
         </div>
         <div className="pn-forward__container">

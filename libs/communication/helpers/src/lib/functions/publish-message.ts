@@ -1,12 +1,18 @@
 import {
   dispatch,
-  upsertThread,
   getAllChannels,
   store,
   Media,
   upsertMessage,
   MessagePayload,
+  upsertChannel,
+  useAppSelector,
+  getAllChannelsAndThreads,
+  usePublishMessageMutation,
+  getWorkspaceId,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 
 const updateLatestMessageInChannelMetaData = async (
@@ -33,7 +39,7 @@ const updateLatestMessageInChannelMetaData = async (
 
     if (isThread) {
       dispatch(
-        upsertThread({
+        upsertChannel({
           [channelId]: {
             latestMessage: message,
             latestMessageTimeToken: Date.now() + '0000',
@@ -57,32 +63,76 @@ const updateLatestMessageInChannelMetaData = async (
   }
 };
 
-export const publishMessage = async (
-  pubnub: Pubnub,
-  channel: string,
-  message: MessagePayload,
-  uuid: string,
-  isThread: boolean,
-  localFiles?: Media[]
-) => {
-  try {
-    dispatch(
-      upsertMessage({
-        channel,
-        message: { ...message, media: localFiles ? localFiles : message.media },
-        timetoken: Date.now() + '0000',
-        publisher: uuid,
-      })
-    );
-    pubnub.publish({ channel, message }, async function () {
-      await updateLatestMessageInChannelMetaData(
-        pubnub,
-        channel,
-        message.text || message.type,
-        isThread
+export const usePublishMessage = (pubnub: Pubnub) => {
+  const allChannels = useAppSelector(getAllChannelsAndThreads);
+  const [publish] = usePublishMessageMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
+
+  const publishMessage = async (
+    channel: string,
+    message: MessagePayload,
+    uuid: string,
+    localFiles?: Media[]
+  ) => {
+    const channelType = allChannels?.[channel]?.type;
+    const isThread = (
+      [
+        ChannelTypeEnum.CUSTOMERTHREAD,
+        ChannelTypeEnum.ISSUETHREAD,
+        ChannelTypeEnum.THREAD,
+      ] as string[]
+    ).includes(channelType);
+
+    try {
+      dispatch(
+        upsertMessage({
+          channel,
+          message: {
+            ...message,
+            media: localFiles ? localFiles : message.media,
+          },
+          timetoken: Date.now() + '0000',
+          publisher: uuid,
+        })
       );
-    });
-  } catch (error) {
-    console.error(error);
-  }
+
+      if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+        await publish({
+          sellerWorkspaceId: selectedPrincipal || workspaceId,
+          channelId: channel,
+          message,
+        })
+          .unwrap()
+          .then(async () => {
+            await updateLatestMessageInChannelMetaData(
+              pubnub,
+              channel,
+              message.text || message.type,
+              isThread
+            );
+          })
+          .catch((error) => {
+            console.error(error);
+          });
+      } else {
+        pubnub.publish({ channel, message }, async function (status) {
+          if (!status.error) {
+            await updateLatestMessageInChannelMetaData(
+              pubnub,
+              channel,
+              message.text || message.type,
+              isThread
+            );
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return { publishMessage };
 };

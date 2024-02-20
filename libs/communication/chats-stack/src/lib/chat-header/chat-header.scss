@@ -7,9 +7,9 @@
   --header__justifyContent: space-between;
   --header__flexDirection: row;
   --header__alignItems: center;
-  --header__padding: 16px 20px;
+  --header__padding: 2px 4px;
   --header__border: 1px solid var(--chat--light__border--1);
-  --header__fontFamily: var(--chat__fontFamily);
+  --header__fontFamily: var(--chat__font-semibold);
 }
 
 .pn-header {
@@ -19,30 +19,54 @@
   justify-content: var(--header__justifyContent);
   padding: var(--header__padding);
   border-bottom: var(--header__border);
+  height: 84px;
+  box-shadow: 0px 3px 10px 0px #00000014;
+  z-index: 4;
+  background: white;
 
   &__left {
     display: var(--header__display);
     flex-direction: var(--header__flexDirection);
     align-items: var(--header__alignItems);
     font-family: var(--header__fontFamily);
-    line-height: 28px;
+    line-height: 20px;
 
     &__text {
       color: var(--chat--light__color--1);
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
     }
 
     &__about {
       color: var(--chat--light__color--2);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 400;
+      margin-top: 4px;
+      &__2{
+        font-size: 12px;
+        color: var(--chat--light__color--2);
+      font-weight: 400;
+      margin-top: 4px;
+      }
     }
   }
 
   &__right {
+    display: var(--header__display);
+    flex-direction: var(--header__flexDirection);
+    align-items: var(--header__alignItems);
+
     &__button {
       margin: 0px 4px;
+    }
+
+    &__action {
+      border: 1px solid var(--chat--light__hover--1);
+      border-radius: 74px;
+      font: normal normal 600 14px/20px var(--header__fontFamily);
+      color: var(--chat--light__hover--1);
+      padding: 6px 20px;
+      cursor: pointer;
     }
   }
 }

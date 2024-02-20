@@ -1,25 +1,31 @@
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
   Strings,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { PaymentInfoList } from '@zonofi/commerce-ledger-stack';
 import _ from 'lodash';
 import {
+  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  getWorkspaceId,
+  PaymentInvoiceMap,
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Header } from '@zonofi/commerce-design-system';
-import { ROUTES } from '../../../navigation';
+import {
+  PaymentDetailsHeader,
+  PaymentDetailsSummary,
+} from '@zonofi/commerce-masters-stack';
+
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { View } from 'react-native';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -28,29 +34,85 @@ export const PaymentDetailsScreen: React.FC = () => {
   const location = useLocation();
   const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
+  const [sortDirection, setSortDirection] = useState('DESC');
   const paymentId = params.paymentId ?? '';
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const [filteredTransactionData, setFilteredTransactionData] = useState<
+    PaymentInvoiceMap[]
+  >([]);
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('paymentTransaction')
+  );
+  const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
     fetch({
       paymentId: paymentId,
       includeSettlement: true,
-      workspaceId: principalWorkspaceDetails.customerId,
+      workspaceId: selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
   }, []);
 
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setFilteredTransactionData(response?.data?.paymentInvoiceMap ?? []);
+    }
+  }, [response]);
+
   const checkSales =
     checkRouteType(principalWorkspaceDetails?.type) === 'sales';
   const userType = useGetLoggedInUserType();
+
+  useEffect(() => {
+    const sortedData = [...(response?.data?.paymentInvoiceMap ?? [])];
+    const sortFunctions = {
+      date: (a, b) =>
+        new Date(b.invoice?.invoiceDate)?.getTime() -
+        new Date(a.invoice?.invoiceDate)?.getTime(),
+      dueDate: (a, b) =>
+        new Date(b.invoice?.dueDate)?.getTime() -
+        new Date(a.invoice?.dueDate)?.getTime(),
+      invoiceAmount: (a, b) =>
+        b.invoice?.invoiceAmount - a.invoice?.invoiceAmount,
+      amountCleared: (a, b) => b.amountCleared - a.amountCleared,
+      totalSettled: (a, b) => b.invoice?.paidAmount - a.invoice?.paidAmount,
+      totalPending: (a, b) => {
+        const pendingA = a.invoice?.invoiceAmount - a.invoice?.paidAmount;
+        const pendingB = b.invoice?.invoiceAmount - b.invoice?.paidAmount;
+        return pendingB - pendingA;
+      },
+    };
+
+    if (sortBy) {
+      sortedData.sort(sortFunctions[sortBy]);
+      if (sortDirection === 'DESC') {
+        sortedData.reverse();
+      }
+    }
+
+    setFilteredTransactionData(sortedData);
+  }, [sortBy]);
 
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
+      <View style={{ marginHorizontal: 10 }}>
+        <PaymentDetailsHeader
+          title={Strings.PAYMENT_DETAIL}
+          goBack={() => {
+            navigate(goBackPath, { state: location.state });
+          }}
+          totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
+        />
+        <PaymentDetailsSummary paymentDetails={response?.data} />
+      </View>
+
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -62,21 +124,16 @@ export const PaymentDetailsScreen: React.FC = () => {
           marginTop: checkSales ? 20 : 10,
         }}
       >
-        <Header
-          title={Strings.PAYMENT_DETAIL}
-          navBack={() => {
-            navigate(goBackPath, { state: location.state });
-          }}
-          totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
-          allowDateFilter={false}
-          allowFilter={false}
-          allowSearch={false}
-          allowPagination={false}
-        />
         {response?.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
-          <PaymentInfoList data={response?.data?.paymentInvoiceMap} />
+          <PaymentInfoList
+            data={filteredTransactionData}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+          />
         )}
       </LinearGradientCard>
     </LinearGradient>

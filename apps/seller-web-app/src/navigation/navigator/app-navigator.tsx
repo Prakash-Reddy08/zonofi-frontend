@@ -60,6 +60,7 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
+import { UploadedBulkFileView } from '../../screens/BulkImports/uploadedImportView';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -69,9 +70,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-dee0079a-1b86-4aaa-bb3b-23fc1003cd4f',
-        subscribeKey: 'sub-c-b41fd847-13c4-4a79-8285-19a3e383643c',
-        secretKey: 'sec-c-MzViNGQzZjYtMWQzNi00ZTA1LWI2ZGYtYjU1MTg2OWEyYzNi',
+        publishKey: 'pub-c-41d06f24-55d9-4f16-b31b-7bc7b06063dc',
+        subscribeKey: 'sub-c-f5a7b2b8-8db1-49d3-b343-57eb8bcfeefb',
+        secretKey: 'sec-c-NTY3YmY2OTYtM2FmMC00MThlLWEwNzEtYTVjMzZmMzRmNWZk',
         userId: userId,
       });
       setPubnub(newPubnub);
@@ -505,6 +506,18 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     component={permissions(
                       [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
                       HierarchySegmentationLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
+                      UploadedBulkFileView
                     )}
                   />
                 }

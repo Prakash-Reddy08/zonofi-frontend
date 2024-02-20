@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageTypeEnum {
+export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -317,7 +317,7 @@ export enum Environment {
 }
 
 export enum OrderStatusEnum {
-  CREATED = 'Created',
+  CREATED = 'OrderCreated',
   ADDING_ITEMS = 'AddingItems',
   ARRANGING_PAYMENT = 'ArrangingPayment',
   PAYMENT_AUTHORIZED = 'PaymentAuthorized',
@@ -353,7 +353,14 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
-  DRAFT = 'DRAFT'
+  DRAFT = 'DRAFT',
+}
+
+export enum ReturnStatusEnum {
+  APPROVED = 'APPROVED',
+  SUBMITTED = 'SUBMITTED',
+  DRAFT = 'DRAFT',
+  INREVIEW = 'IN_REVIEW',
 }
 
 export enum HeadDivisionsEnum {
@@ -372,6 +379,7 @@ export enum OrderImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+  WHATSAPP = 'whatsapp',
 }
 
 export enum ReturnsTooltipTagsEnum {
@@ -509,6 +517,7 @@ export enum MessageType {
   IMAGE = 'image',
   FORWARD = 'forward',
   ISSUE = 'issue',
+  ORDER = 'order',
 }
 
 export enum AppId {
@@ -517,12 +526,6 @@ export enum AppId {
   ledger = 'LERAPP01',
   product = 'PRODUCTAPP',
   scheme = 'SCHEMEAPP',
-}
-
-export enum ChannelType {
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  APP = 'app',
 }
 
 export enum ChannelDetailsTabs {
@@ -534,4 +537,28 @@ export enum ChannelDetailsTabs {
 export enum AssignAction {
   TO_CUSTOMER = 'AssignTeamMemberToCustomer',
   TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
+}
+
+export enum MultiToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'CTH',
+  ISSUETHREAD = 'ITH',
+}
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
 }

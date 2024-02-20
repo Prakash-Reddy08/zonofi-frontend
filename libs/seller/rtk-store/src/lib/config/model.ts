@@ -12,7 +12,8 @@ export enum ConfigModule {
     INVOICE = 'Invoice',
     CUSTOMER = 'Customer',
     TAX = 'Tax',
-    MFA = 'Mfa'
+    MFA = 'Mfa',
+    CREDIT_LIMIT = 'Credit Limit'
 } 
 
 export interface ConfigSummaryRequest {
@@ -41,6 +42,17 @@ export interface ConfigDetailsRequest {
     rollback: boolean;
 }
 
+export enum CreditLimitStrategy {
+    DIVISON_CREDIT_LIMIT = 'Division credit limit',
+    OVER_ALL_CREDIT_LIMIT = 'Over all credit limit'
+}
+
+export enum OrderSplitBy {
+    cfaDivision = 'cfa-division',
+    cfa = 'cfa',
+    cfaHeaderDivision = 'cfa-header-division'
+} 
+
 export interface Config {
     cfaApprovalRequired?: boolean;
     orderCutOffTime?: number;
@@ -48,6 +60,11 @@ export interface Config {
     priceCalculationStrategy?: string;
     distributorMargin?: number;
     MFA_workspace?: boolean;
+    displayCreditLimitOnCheckout?: boolean;
+    displayCreditLimitStrategy?: CreditLimitStrategy;
+    displayCreditLimitOnApproval?: boolean;
+    orderSplitBy?: OrderSplitBy
+
 }
 
 export interface ConfigDetailsResponse {

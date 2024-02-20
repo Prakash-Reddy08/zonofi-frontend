@@ -1,4 +1,4 @@
-import React, { Children, useContext, useState } from 'react';
+import React, { Children, Ref, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -11,6 +11,8 @@ import {
   Button,
   OrderStatusTags,
   SHARED_SVGS,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   View,
@@ -31,8 +33,15 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
+import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
+import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
+
+interface poFileDetails {
+  importSource: string;
+  documentDate: string;
+}
 export interface OrderDetailsHeaderProps {
   value?: string;
   tagRequired?: boolean;
@@ -41,6 +50,7 @@ export interface OrderDetailsHeaderProps {
   isCfaView: boolean;
   onSubmit?: () => void;
   onDownload?: () => void;
+  onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
   selectedIds?: number[];
@@ -57,6 +67,11 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   fromPoDetails?: boolean;
+  onConfirmOrder?: (coNo: string) => any;
+  unconfirmedLines?: boolean;
+  isConfirming?: boolean;
+  coPopUpRef: Ref<any>;
+  poFileDetails?: poFileDetails;
 }
 
 interface HoverableButtonProps {
@@ -75,6 +90,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onSubmit,
   isDownloading = false,
   onDownload,
+  onPoFileDownload,
   invoices,
   selectedIds,
   onReorder,
@@ -90,6 +106,11 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   fromPoDetails = false,
+  onConfirmOrder = () => {},
+  unconfirmedLines,
+  isConfirming,
+  coPopUpRef,
+  poFileDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,7 +118,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
-  console.log('fromPoDetails', fromPoDetails);
+
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -406,8 +428,18 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         >
           {value}
         </Text>
+        <View style={{ marginLeft: 6 }}>
+          <OrderTypeTag
+            type={poFileDetails ? poFileDetails?.importSource : ''}
+            category="Order"
+            fileDateTime={poFileDetails && poFileDetails?.documentDate}
+            downloadFile={onPoFileDownload}
+            showInfo={poFileDetails?.importSource === 'upload'}
+          />
+        </View>
+
         {tagRequired && status && (
-          <View style={{ marginLeft: 20 }}>
+          <View style={{ marginLeft: 6 }}>
             <OrderStatusTags orderStatus={status} inList={false} />
           </View>
         )}
@@ -482,146 +514,45 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             )}
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
-                fromPoDetails) &&
-              (isEdit ? (
-                <>
-                  <HoverableButton
-                    child={
-                      <Text
-                        style={{
-                          color: colors.steelBlue.color,
-                          fontSize: 16,
-                          ...theme.fontConfig.bold,
-                        }}
-                      >
-                        Cancel
-                      </Text>
-                    }
-                    id={1}
-                    disabled={false}
-                    onClick={() => {
-                      if (!disableSaveChanges) {
-                        setShowModal(true);
-                        setActiveModalType('cancel');
-                      } else {
-                        performActions();
-                      }
-                    }}
-                  />
-
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: disableSaveChanges
-                        ? theme.disabledButton.background
-                        : colors.steelBlue.color,
-                      ...styles.actionButton,
-                    }}
-                    disabled={disableSaveChanges}
-                    onPress={() => {
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+              !fromPoDetails && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: colors.middleGreen.color,
+                    borderRadius: 4,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                  }}
+                  onPress={() => {
+                    if (multiMappingAvailable) {
                       setShowModal(true);
-                      setActiveModalType('saveChanges');
+                      setActiveModalType('acknowledge');
+                    } else {
+                      onSubmit && onSubmit();
+                    }
+                  }}
+                  disabled={isDataEmpty}
+                >
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      fontSize: 16,
+                      color: colors.white.color,
                     }}
                   >
-                    {savingChanges ? (
-                      <LoadingSpinner
-                        size={'small'}
-                        color={colors.white.color}
-                      />
-                    ) : (
-                      <>
-                        <Text
-                          style={{
-                            ...theme.fontConfig.bold,
-                            fontSize: 16,
-                            color: false
-                              ? theme.disabledButton.text
-                              : colors.white.color,
-                          }}
-                        >
-                          Save Changes
-                        </Text>
-                        <Icon
-                          type="material"
-                          name="check-circle"
-                          color={
-                            false
-                              ? theme.disabledButton.text
-                              : colors.white.color
-                          }
-                          size={16}
-                          style={{ marginLeft: 8 }}
-                        />
-                      </>
-                    )}
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <HoverableButton
-                    child={
-                      <>
-                        <CustomSvg
-                          svg={SVGS.CreateIcon}
-                          colors={{ fill: theme.filter.highlight }}
-                        />
-                        <Text
-                          style={{
-                            ...theme.fontConfig.regular,
-                            fontSize: 16,
-                            color: theme.filter.highlight,
-                            lineHeight: 21,
-                            marginLeft: 8,
-                          }}
-                        >
-                          Edit
-                        </Text>
-                      </>
-                    }
-                    id={0}
-                    disabled={isDataEmpty}
-                    onClick={() => setIsEdit && setIsEdit(true)}
+                    Acknowledge Order
+                  </Text>
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.white.color}
+                    size={16}
+                    style={{ marginLeft: 8 }}
                   />
-                  {!fromPoDetails && (
-                    <TouchableOpacity
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        backgroundColor: colors.middleGreen.color,
-                        borderRadius: 4,
-                        paddingVertical: 8,
-                        paddingHorizontal: 12,
-                      }}
-                      onPress={() => {
-                        if (multiMappingAvailable) {
-                          setShowModal(true);
-                          setActiveModalType('acknowledge');
-                        } else {
-                          onSubmit && onSubmit();
-                        }
-                      }}
-                      disabled={isDataEmpty}
-                    >
-                      <Text
-                        style={{
-                          ...theme.fontConfig.bold,
-                          fontSize: 16,
-                          color: colors.white.color,
-                        }}
-                      >
-                        Acknowledge Order
-                      </Text>
-                      <Icon
-                        type="material"
-                        name="check-circle"
-                        color={colors.white.color}
-                        size={16}
-                        style={{ marginLeft: 8 }}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </>
-              ))}
+                </TouchableOpacity>
+              )}
 
             {showReOrderIcon &&
               !isEdit &&
@@ -634,17 +565,27 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {isDownloading && (
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
-            {!isEdit && (
-              <TouchableOpacity disabled={isDownloading}>
-                <DownloadButton
-                  invoices={invoices}
-                  onSubmit={() => onDownload && onDownload()}
-                  id={0}
-                />
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity disabled={isDownloading}>
+              <DownloadButton
+                invoices={invoices}
+                onSubmit={() => onDownload && onDownload()}
+                id={0}
+              />
+            </TouchableOpacity>
           </>
         )}
+        {isCfaView &&
+        isZonoDigital &&
+        (status === OrderStatusEnum.APPROVED_BY_CFA ||
+          status === OrderStatusEnum.APPROVED ||
+          (status === OrderStatusEnum.CONFIRMED && unconfirmedLines)) ? (
+          <ConfirmOrderButton
+            selectedIds={selectedIds || []}
+            onConfirmOrder={onConfirmOrder}
+            isConfirming={isConfirming}
+            coPopUpRef={coPopUpRef}
+          />
+        ) : null}
       </View>
       <Modal
         open={showModal}
@@ -678,7 +619,7 @@ const styles = StyleSheet.create({
   },
   left: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',

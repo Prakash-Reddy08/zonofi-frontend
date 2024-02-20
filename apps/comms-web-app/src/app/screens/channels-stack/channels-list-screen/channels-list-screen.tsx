@@ -3,6 +3,8 @@ import {
   ListingPageBaseLayout,
   ThemeContext,
   globalStyles,
+  MultiToastType,
+  MultiToast,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
@@ -12,7 +14,6 @@ import {
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
-import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActionToastData,
@@ -20,12 +21,10 @@ import {
   useAppSelector,
   getInviteChannelData,
   updateInviteChannelData,
-  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const channel = useAppSelector(getCurrentChannel);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
@@ -43,12 +42,7 @@ export const ChannelsListScreen: React.FC = () => {
   const inviteChannelData = useAppSelector(getInviteChannelData);
 
   return (
-    <ListingPageBaseLayout
-      colors={Object.values([
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ])}
-    >
+    <ListingPageBaseLayout colors={Object.values([''])}>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -72,7 +66,7 @@ export const ChannelsListScreen: React.FC = () => {
         >
           <div
             style={{
-              width: 260,
+              width: 360,
               ...globalStyles.height100,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
@@ -97,13 +91,12 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,
               ...globalStyles.flexColumn,
+              boxShadow: '0px 3px 10px 4px #00000014',
             }}
           >
             <Conversation
               openDetailsDrawer={openChannelDetails}
               addCustomerModal={() => setOpenModal(true)}
-              currentChannelId={channel?.id}
-              canType={!['principal', 'app']?.includes(channel?.type)}
             />
           </div>
         </div>
@@ -135,7 +128,6 @@ export const ChannelsListScreen: React.FC = () => {
               open: actionToastData.visibility,
               onClose: () => dispatch(updateActionToastDataVisibility(false)),
               toastType: MultiToastType.SUCCESS,
-              onButtonClick: () => {},
               title: actionToastData.title,
               description: actionToastData.description,
               showButton: false,

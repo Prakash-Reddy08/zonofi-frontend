@@ -1,4 +1,4 @@
-import { MessageType, OrderStatusEnum } from '@zonofi/shared';
+import { MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -75,6 +75,7 @@ export interface MessagePayload {
    */
   sSts?: string;
   system?: boolean;
+  pn_gcm?: PnGcm;
 }
 
 export interface Media {
@@ -117,24 +118,63 @@ export interface Media {
 }
 
 export interface OrderMessage {
+  docNumber: null;
+  status: string;
+  cfaId: string;
+  isUserEvent: boolean;
+  eventType: string;
+  entityName: string;
+  userId: string;
+  customerWorkspaceId: string;
+  sellerDetails: BuyerDetailsClass;
+  workspaceId: string;
+  buyerDetails: BuyerDetailsClass;
+  entityId: string;
+  addInfo: OrderMessageAddInfo;
+}
+
+export interface OrderMessageAddInfo {
   status: OrderStatusEnum;
   totalWithTax: number;
   refOrderNumber: string;
-  suggestedOrderNumber: string;
-  principalWorkspaceId: string;
+  cfaId: string;
+  orderValue: number;
+  ownerDetails: OwnerDetailsClass;
   orderId: number;
-  profilePic: any;
-  generationType: string;
-  eventStatus: string;
-  eventTimestamp: string;
-  itemCount: number;
-  erpOrderNumber: string;
-  orderDate: string;
-  billingRefNumber: string;
-  orderSaving: number;
-  orderType: string;
   inviteId: string;
+  principalWorkspaceId: string;
   poNumber: string;
+  orderSaving: number;
+  eventTimestamp: null;
+  appId: string;
+  erpOrderNumber: null;
+  orderType: string;
+  userDetails: OwnerDetailsClass;
+  itemCount: number;
+  generationType: null;
+  orderDate: Date;
+  suggestedOrderNumber: null;
+}
+
+export interface OwnerDetailsClass {
+  city: null;
+  contentType: string;
+  firstName: string;
+  mobile: string;
+  lastName: null;
+  id: string;
+  userType: string;
+  address: null;
+  subtitle: null;
+  profilePic: null;
+  email: string;
+}
+
+export interface BuyerDetailsClass {
+  userIds: string[];
+  inviteId?: string;
+  workspace: string;
+  workspaceName: string;
 }
 
 export interface ClaimMessage {
@@ -180,4 +220,35 @@ export interface UserAvatar {
   isLoading: boolean;
   contentType: string;
   storageStatus: string;
+}
+
+export interface PnGcm {
+  data: Data;
+  android: Android;
+}
+
+interface Android {
+  priority: string;
+  importance: string;
+}
+
+interface Data {
+  notification: Notification;
+  eventDate: string;
+  eventId: string;
+  messageType: PnGcmMessageType;
+  inviteId: string;
+  customerName: string;
+  addInfo: AddInfoChannelInfo | any;
+}
+
+export interface AddInfoChannelInfo {
+  channelName: string;
+  channelId: string;
+  emojiId: string;
+}
+
+interface Notification {
+  title: string;
+  body: string;
 }
