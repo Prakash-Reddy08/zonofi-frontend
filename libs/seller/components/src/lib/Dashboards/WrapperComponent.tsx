@@ -55,14 +55,18 @@ export const WrapperChartComponent: React.FC<Props> = ({
         updateSort(text);
         action();
       }}
-      style={selected ? styles.selected : styles.select}
+      style={
+        selected
+          ? { ...styles.selected, borderColor: theme.secondary }
+          : styles.select
+      }
     >
       <Text
         style={[
           styles.text,
           {
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            color: selected ? '#4481B4' : '#808285',
+            color: selected ? theme.secondary : '#808285',
           },
         ]}
       >
@@ -116,8 +120,10 @@ export const WrapperChartComponent: React.FC<Props> = ({
                     style={[
                       styles.popupContainer,
                       {
-                        borderColor: popup ? '#4481B4' : 'transparent',
-                        backgroundColor: popup ? '#4481B41A' : 'transparent',
+                        borderColor: popup ? theme.secondary : 'transparent',
+                        backgroundColor: popup
+                          ? theme.blurBackground.color
+                          : 'transparent',
                       },
                     ]}
                   >
@@ -132,7 +138,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
                         style={{
                           ...theme.fontConfig.semiBold,
                           fontSize: 14,
-                          color: colors.steelBlue.color,
+                          color: theme.secondary,
                           marginLeft: 4,
                         }}
                       >
@@ -143,7 +149,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
                           type={'entypo'}
                           name={popup ? 'chevron-thin-up' : 'chevron-thin-down'}
                           size={14}
-                          color={colors.steelBlue.color}
+                          color={theme.secondary}
                         />
                       </View>
                     </View>
