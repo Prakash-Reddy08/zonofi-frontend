@@ -55,11 +55,9 @@ import {
   supportUserManageAccessConfig,
   commsCustomerConfig,
   commsTeamMembersConfig,
-  orderEditConfig,
   cfaAddProductToOrderConfig,
   commsDetailsCustomerConfig,
   commsDetailsTeamMembersConfig,
-  orderEditUploadConfig,
   bulkCustomerUploadConfig,
   headDivisionConfig,
   trackPoEditConfig,
@@ -70,6 +68,8 @@ import {
   bulkHeadDivisionUploadConfig,
   paymentTransactionConfig,
   bulkProductUploadConfig,
+  cfaOrderDetailsUpload,
+  cfaOrderDetailsDefault
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -133,11 +133,9 @@ export const initialTableConfigState: TableConfig = {
     supportUserManageAccess: supportUserManageAccessConfig,
     commsCustomers: commsCustomerConfig,
     commsTeamMembers: commsTeamMembersConfig,
-    orderEdit: orderEditConfig,
     cfaAddProductToOrder: cfaAddProductToOrderConfig,
     commsDetailsCustomers: commsDetailsCustomerConfig,
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
-    orderEditUpload: orderEditUploadConfig,
     bulkCustomerUpload: bulkCustomerUploadConfig,
     headDivisions: headDivisionConfig,
     trackPoEdit: trackPoEditConfig,
@@ -148,6 +146,8 @@ export const initialTableConfigState: TableConfig = {
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
+    orderDetailsUploadCon: cfaOrderDetailsUpload,
+    orderDetailsDefault: cfaOrderDetailsDefault,
   },
 };
 

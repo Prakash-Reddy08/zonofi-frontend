@@ -148,7 +148,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
         <>
           <OrderSummary
             status={orderData?.status || ''}
-            skuCount={orderData?.skucount.toString() || ''}
+            skuCount={orderData?.skucount?.toString() || ''}
             schemeSavings={getFormattedAmount(Number(orderData?.discount))}
             netOrderValue={getFormattedAmount(
               Number(orderData?.subTotalWithTax)
@@ -161,7 +161,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
           <div className="tab-container">
             <div className="selected-tab">{tabs[selectedTab]}</div>
           </div>
-          {loggedInUserType !== 'distributor' &&
+          {loggedInUserType === 'cfa' &&
             orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <OrderActionButton
                 handleApprove={handleApprove}

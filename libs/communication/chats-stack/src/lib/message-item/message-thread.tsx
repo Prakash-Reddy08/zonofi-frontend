@@ -5,9 +5,10 @@ import {
   dispatch,
   getAllThreads,
   updateCurrentChannel,
+  updateThreadTabNavigationValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, ChannelTypeEnum } from '@zonofi/shared';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
@@ -46,6 +47,7 @@ const MessageThread: React.FC<MessageThreadProps> = ({
 
   const navigateToThread = () => {
     if (threadId) {
+      dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
       dispatch(updateCurrentChannel(threadId));
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
     }
@@ -65,7 +67,11 @@ const MessageThread: React.FC<MessageThreadProps> = ({
           <span className="text view">View Thread</span>
         </span>
         <span className="arrow">
-          <COMMS_SVGS.RightArrow />
+          <COMMS_SVGS.RightArrow
+            style={{
+              color: '#4481b4',
+            }}
+          />
         </span>
       </div>
     );

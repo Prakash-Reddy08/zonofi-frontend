@@ -151,7 +151,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           }}
         >
           <div style={styles.textBlack}>
-            {titleTruncate(tab.channelName || tab.description, 15)}
+            {titleTruncate(tab.channelName || tab.description, 30)}
           </div>
           {tab.unreadCount > 0 && (
             <div style={styles.unreadCount}>{tab.unreadCount}</div>
@@ -164,7 +164,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           }}
         >
           <div style={styles.text}>
-            {titleTruncate(tab.latestMessage || '', 20)}
+            {titleTruncate(tab.latestMessage || '', 40)}
           </div>
           <div style={styles.dateTimeText}>
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}

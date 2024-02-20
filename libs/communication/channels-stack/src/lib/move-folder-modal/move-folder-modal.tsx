@@ -8,7 +8,6 @@ import {
   getUserData,
   getWorkspace,
   useAppSelector,
-  useCreateFolderMutation,
   useMoveFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
@@ -183,7 +182,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer></ModalContainer>
+      <ModalContainer />
     </Modal>
   );
 };

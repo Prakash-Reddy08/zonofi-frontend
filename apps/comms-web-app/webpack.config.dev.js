@@ -8,6 +8,9 @@ const federatedWebpack = withModuleFederation({
 module.exports = new Promise((resolve) => {
   federatedWebpack.then((fn) => {
     resolve((config) => {
+
+      console.log('using dev webpack - comms');
+
       config.resolve.alias = {
         'react-native': 'react-native-web',
         'react-native-linear-gradient': 'react-native-web-linear-gradient',

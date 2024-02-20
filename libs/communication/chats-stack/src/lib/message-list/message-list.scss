@@ -5,7 +5,7 @@
 :root {
   --msg__fontFamily: var(--chat__font-regular);
   // --msg-list__background: var(--chat--light__background--1);
-  
+
   --msg-list__padding: 0;
   --msg-list__margin: 0 16px;
   --msg-list__unread__background: var(--chat--light__color--2);
@@ -96,8 +96,8 @@
 
 .pn-msg-list {
   background: var(--msg-list__background);
-   background-image: url("chat_bg_image.png");
-   background-repeat: repeat;
+  background-image: url('chat_bg_image.png');
+  background-repeat: repeat;
   background-size: 50px;
 
   height: 100%;
@@ -160,11 +160,10 @@
 
   &__spacer {
     flex: 1 1 auto;
-     background-image: url("chat_bg_image.png");
-     z-index: 99;
-     background-repeat: repeat;
-  background-size: 50px;
-
+    background-image: url('chat_bg_image.png');
+    z-index: 99;
+    background-repeat: repeat;
+    background-size: 50px;
   }
 
   &__emoji-picker {

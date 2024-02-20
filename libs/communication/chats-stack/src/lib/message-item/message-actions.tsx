@@ -5,7 +5,6 @@ import { usePubNub } from 'pubnub-react';
 import _ from 'lodash';
 import {
   MessageEnvelope,
-  MessagePayload,
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
@@ -217,37 +216,40 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     }
     return msgActions.map((action) => allActions[action]);
   }, [
+    text,
     isOwn,
     msgThreads.length,
     ownThread,
-    text,
     type,
+    editedText,
     channelType,
     isPrinicpalTeamMember,
   ]);
 
   return (
-    <>
-      <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
-        {requiredActions.map(({ condition, icon, tooltip }, index) =>
-          condition ? (
-            <Tooltip key={index} title={tooltip}>
-              {icon}
-            </Tooltip>
-          ) : null
-        )}
-      </div>
-      <WarningModal
-        show={openWarningModal}
-        title={'Warning'}
-        description={'Do you want to delete this message?'}
-        btnLeftText="Cancel"
-        btnLeftOnClick={() => setOpenWarningModal(false)}
-        btnRightText="Yes"
-        btnRightOnClick={onDeleteMessage}
-        onClickClose={() => setOpenWarningModal(false)}
-      />
-    </>
+    requiredActions.length !== 0 && (
+      <>
+        <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
+          {requiredActions.map(({ condition, icon, tooltip }, index) =>
+            condition ? (
+              <Tooltip key={index} title={tooltip}>
+                {icon}
+              </Tooltip>
+            ) : null
+          )}
+        </div>
+        <WarningModal
+          show={openWarningModal}
+          title={'Warning'}
+          description={'Do you want to delete this message?'}
+          btnLeftText="Cancel"
+          btnLeftOnClick={() => setOpenWarningModal(false)}
+          btnRightText="Yes"
+          btnRightOnClick={onDeleteMessage}
+          onClickClose={() => setOpenWarningModal(false)}
+        />
+      </>
+    )
   );
 };
 

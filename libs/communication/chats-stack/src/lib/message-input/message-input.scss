@@ -67,7 +67,6 @@
   .item {
     display: flex;
     flex-direction: row;
-    align-items: center;
     padding: 8px 12px;
 
     &:hover {
@@ -90,6 +89,11 @@
 
 .options-icon {
   color: var(--chat--light__hover--1);
+  transition: all 60ms linear;
+}
+
+.rotate-45 {
+  rotate: 45deg;
 }
 
 .msg-preview {

@@ -44,11 +44,11 @@ import AddChannelMembersTable from '../add-channel-members-table/add-channel-mem
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { ShareModal } from '../share-modal/share-modal';
 
 export interface IAddChannelMembersModalContentProps {
   onClose: () => void;
   isNewChannel: boolean;
-  shareModal?: React.FC;
   setSkipModal: (val: any) => void;
   tabSelection?: string;
 }
@@ -219,12 +219,15 @@ export const AddChannelMembersModalContent = (
 
   const fetchCustomersList = () => {
     const isAppliedFilter =
-      !_.isUndefined(viewId) || !_.isUndefined(alphabetsId) || !_.isEmpty(cityIds);
+      !_.isUndefined(viewId) ||
+      !_.isUndefined(alphabetsId) ||
+      !_.isEmpty(cityIds);
 
     const params = {
       workspaceId: workspaceId,
       divisionIds,
       cfaIds,
+      onboardingStatus: 'A',
     };
     if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
       fetchCustomerFilters({
@@ -455,7 +458,6 @@ export const AddChannelMembersModalContent = (
                     listInputItemOptions: [
                       ListInputItemOptions.view,
                       ListInputItemOptions.alphabets,
-                      ListInputItemOptions.groups,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.cities,
@@ -481,7 +483,9 @@ export const AddChannelMembersModalContent = (
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}
-            share={props.shareModal ? <props.shareModal /> : <></>}
+            share={
+              <ShareModal channelId={channel?.id} workspaceId={workspaceId} />
+            }
             extraJSXElements={[
               <div
                 style={{
