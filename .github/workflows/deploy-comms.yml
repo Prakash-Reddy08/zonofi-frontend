@@ -33,8 +33,14 @@ jobs:
         run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'dev' && (github.ref != 'refs/heads/pc-main' || contains(github.ref, 'refs/tags/')) && github.event.inputs.pod == 'pharmConnect'
-        run: exit 1
+        if: github.event.inputs.env == 'dev' && (github.ref != 'refs/heads/pc-main' ||  contains(github.ref, 'refs/tags/')) && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "This is a tag with ref: $GITHUB_REF"
+          else
+            echo "This is not a tag, current ref: $GITHUB_REF"
+          fi
+          exit 1
 
       - name: Check out code
         uses: actions/checkout@v2
