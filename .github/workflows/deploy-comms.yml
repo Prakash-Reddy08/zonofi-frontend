@@ -32,26 +32,9 @@ jobs:
       - name: Print Environment
         run: echo ${{ github.event.inputs.env }}
 
-      - name: Debug info
-        run: |
-          echo "Ref: $GITHUB_REF"
-          echo "Env: ${{ github.event.inputs.env }}"
-          echo "Pod: ${{ github.event.inputs.pod }}"
-
-      - name: Conditional Step
-        if: (github.ref != 'refs/heads/pc-main' || startsWith(github.ref, 'refs/tags/')) && github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          echo "Running a step because conditions were met."
-
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'dev' && (github.ref != 'refs/heads/pc-main' ||  contains(github.ref, 'refs/tags/')) && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            echo "This is a tag with ref: $GITHUB_REF"
-          else
-            echo "This is not a tag, current ref: $GITHUB_REF"
-          fi
-          exit 1
+        if: github.event.inputs.env == 'dev' && (github.ref != 'refs/heads/pc-main' || !contains(github.ref, 'refs/tags/')) && github.event.inputs.pod == 'pharmConnect'
+        run: exit 1
 
       - name: Check out code
         uses: actions/checkout@v2
