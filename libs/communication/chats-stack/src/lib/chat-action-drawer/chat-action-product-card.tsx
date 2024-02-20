@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Product } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -8,9 +8,22 @@ export const ChatActionProductCard: React.FC<{
   onCheckUnCheck: (id: any) => any;
   isSelected?: boolean;
   isReview?: boolean;
-}> = ({ product, isSelected, onCheckUnCheck, isReview }) => {
+  updatePrice?: (productId: number, newPrice: string) => any;
+}> = ({ product, isSelected, onCheckUnCheck, isReview, updatePrice }) => {
   const { theme } = React.useContext(ThemeContext);
-
+  const [isEdit, setIsEdit] = React.useState(false);
+  const [price, setPrice] = React.useState(
+    (product?.productVariants?.[0]?.price / 100).toFixed(2)
+  );
+  const onSaveEdit = () => {
+    if (price?.length > 0) {
+      updatePrice(product?.id, price);
+    }
+    setIsEdit(false);
+  };
+  useEffect(() => {
+    setPrice((product?.productVariants?.[0]?.price / 100).toFixed(2));
+  }, [product?.productVariants?.[0]?.price, isEdit]);
   return (
     <div
       style={{
@@ -112,16 +125,41 @@ export const ChatActionProductCard: React.FC<{
                 onClick={() => onCheckUnCheck(product)}
               />
             ))}
-          <span
-            style={{
-              fontSize: 12,
-              ...theme.fontConfig.semiBold,
-            }}
-          >
-            Price: ₹{(product?.productVariants?.[0]?.price / 100).toFixed(2)}
-          </span>
+          {isEdit ? (
+            <span
+              style={{
+                fontSize: 12,
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              Price:{' '}
+              <input
+                style={{
+                  borderRadius: 8,
+                  borderColor: colors.gray.opacity20,
+                  paddingLeft: 6,
+                  paddingRight: 6,
+                  paddingTop: 4,
+                  paddingBottom: 4,
+                  fontSize: 12,
+                  borderWidth: 1,
+                }}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </span>
+          ) : (
+            <span
+              style={{
+                fontSize: 12,
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              Price: ₹{(product?.productVariants?.[0]?.price / 100).toFixed(2)}{' '}
+            </span>
+          )}
         </div>
-        {isReview && (
+        {isReview && !isEdit && (
           <div
             style={{
               display: 'flex',
@@ -134,7 +172,7 @@ export const ChatActionProductCard: React.FC<{
                 cursor: 'pointer',
               }}
               width={20}
-              onClick={() => {}}
+              onClick={() => setIsEdit(true)}
             />
             <COMMS_SVGS.DeleteIcon
               style={{
@@ -143,7 +181,33 @@ export const ChatActionProductCard: React.FC<{
                 color: colors.persianRed.color,
               }}
               width={20}
-              onClick={() => {}}
+              onClick={() => onCheckUnCheck(product)}
+            />
+          </div>
+        )}
+        {isReview && isEdit && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <COMMS_SVGS.CloseCross
+              style={{
+                marginLeft: 14,
+                cursor: 'pointer',
+              }}
+              width={12}
+              onClick={() => setIsEdit(false)}
+            />
+            <COMMS_SVGS.DoneTick
+              style={{
+                marginLeft: 14,
+                cursor: 'pointer',
+                color: colors.persianRed.color,
+              }}
+              width={14}
+              onClick={onSaveEdit}
             />
           </div>
         )}
