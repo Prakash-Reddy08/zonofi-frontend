@@ -24,16 +24,16 @@ export const cfaTrackPODetailsConfig: Record<
 
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-    sortField: 'uploadedQty',
-  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
     field: 'addToOrder',
+  },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+    sortField: 'uploadedQty',
   },
   orderNo: {
     name: 'Order No.',

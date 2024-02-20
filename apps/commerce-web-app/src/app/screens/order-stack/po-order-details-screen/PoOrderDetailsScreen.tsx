@@ -99,9 +99,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
-  const poEditConfig = useAppSelector(getConfigByTableKey('trackPoEdit'));
-  const trackPoConfig = UseTableConfigSelector('TrackPODetails');
-  const columnConfig = isEdit ? poEditConfig : trackPoConfig;
 
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
@@ -118,15 +115,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
     actionType: string;
   }>();
 
-
   const isEditable =
     !response?.data?.lines?.every((x) => x?.refOrderNumberL) &&
     loggedInUserType === 'cfa';
 
   const columnKey =
     loggedInUserType === 'cfa'
-      ? 'cfaTrackPODetails'
+      ? isEditable
+        ? 'cfaTrackPODetails'
+        : 'cfaTrackPODetailsDefault'
       : 'customerTrackPODetails';
+
+  const columnConfig = useAppSelector(getConfigByTableKey(columnKey));
 
   const poFileId =
     loggedInUserType === 'cfa'
@@ -186,7 +186,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     });
     setEditableData([]);
   };
-
 
   const getPayload = () => {
     return {
@@ -423,7 +422,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       onSaveChanges();
     }
   }, [editableData]);
-
 
   useEffect(() => {
     if (workspaceId && poFileId) {

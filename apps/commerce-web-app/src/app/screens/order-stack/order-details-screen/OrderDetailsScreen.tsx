@@ -239,9 +239,10 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   const isEditable =
-    getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
-    getStatus(orderDetailsSummary?.status) ===
-      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
+    (getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
+      getStatus(orderDetailsSummary?.status) ===
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+    loggedInUserType === 'cfa';
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },

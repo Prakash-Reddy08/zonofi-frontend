@@ -69,7 +69,8 @@ import {
   paymentTransactionConfig,
   bulkProductUploadConfig,
   cfaOrderDetailsUpload,
-  cfaOrderDetailsDefault
+  cfaOrderDetailsDefault,
+  cfaTrackPODetailsDefault
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -148,6 +149,7 @@ export const initialTableConfigState: TableConfig = {
     bulkProductUpload: bulkProductUploadConfig,
     orderDetailsUploadCon: cfaOrderDetailsUpload,
     orderDetailsDefault: cfaOrderDetailsDefault,
+    cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
   },
 };
 
