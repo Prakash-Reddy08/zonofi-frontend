@@ -76,7 +76,7 @@ export interface ProductUpload {
   upcCode: string;
   hsnCode: string;
   headDivisionCode: string;
-  divisionCode: string;
+  divisionCode: divisionCodes;
   manufacturingDate: string;
   expiryDate: string;
   expiryBeforeAfter: string;
@@ -103,7 +103,18 @@ export interface ProductUpload {
   grossWeight: string;
   netWeight: string;
   volume: string;
-  cfaCodes: string;
+  cfa: string;
+}
+
+export interface divisionCodes {
+  divisionCode?: string;
+  name?: string;
+  headDivision?: headDivision;
+}
+
+export interface headDivision {
+  headDivisionName?: string;
+  headDivisionCode?: string;
 }
 
 export interface CfaSummary {

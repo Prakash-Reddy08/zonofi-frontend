@@ -116,7 +116,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const Processing = 0;
 
-  const Failed = formattedData?.filter((i) => !i?.isMsgConsumed)?.length;
+  const Failed = formattedData?.filter((i) => i?.status === 'FAILED')?.length;
 
   const tabs = [
     `All (${formattedData?.length})`,
@@ -210,7 +210,7 @@ export const UploadedBulkFileView: React.FC = () => {
         ? formattedData
         : selectedTab === 1
         ? []
-        : formattedData?.filter((i) => !i?.isMsgConsumed);
+        : formattedData?.filter((i) => i?.status === 'FAILED');
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 

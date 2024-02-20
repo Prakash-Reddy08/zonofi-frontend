@@ -405,7 +405,7 @@ export type BulkProductColumnKey =
   | 'grossWeight'
   | 'netWeight'
   | 'volume'
-  | 'cfaCodes'
+  | 'cfa'
   | 'action';
 
 export type BulkCustomersColumnKey =
