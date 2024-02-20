@@ -100,6 +100,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     if (!validate) {
       setIsNameAlreadyExists(true);
     }
+    if (!folderColor) {
+      validate = false;
+    }
     if (validate) {
       const payload = {
         workspaceId: workspaceId,

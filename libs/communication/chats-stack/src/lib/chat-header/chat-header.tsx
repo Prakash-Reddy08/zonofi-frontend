@@ -17,6 +17,8 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
+import { Tooltip } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
@@ -135,24 +137,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
-          <span
+          {/* <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
               openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
             }}
             className="pn-header__right__button"
-          >
-            {/* <Tooltip title="Members"> */}
-            <Icon
+          > */}
+          {/* <Tooltip title="Members"> */}
+          {/* <Icon
               name="options-vertical"
               type="simple-line-icon"
               color="#676769"
               size={16}
-            />
-            {/* <COMMS_SVGS.MemberIcon /> */}
-            {/* </Tooltip> */}
-          </span>
-          {/* <span
+            /> */}
+          {/* <COMMS_SVGS.MemberIcon /> */}
+          {/* </Tooltip> */}
+          {/* </span> */}
+          <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
               openDetailsDrawer(ChannelDetailsTabs.ABOUT);
@@ -162,7 +164,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon />
             </Tooltip>
-          </span> */}
+          </span>
         </div>
       )}
     </div>
