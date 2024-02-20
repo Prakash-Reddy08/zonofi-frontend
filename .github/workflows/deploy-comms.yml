@@ -39,10 +39,7 @@ jobs:
           echo "Pod: ${{ github.event.inputs.pod }}"
 
       - name: Conditional Step
-        if: >
-          (github.ref != 'refs/heads/pc-main' || startsWith(github.ref, 'refs/tags/')) &&
-          github.event.inputs.env == 'dev' &&
-          github.event.inputs.pod == 'pharmConnect'
+        if: (github.ref != 'refs/heads/pc-main' || startsWith(github.ref, 'refs/tags/')) && github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
         run: |
           echo "Running a step because conditions were met."
 
