@@ -9,7 +9,6 @@ interface ChatDrawerProps {
   onCloseDrawer: () => any;
   headingText: string;
   subHeadingText: string | any;
-  isLoading: boolean;
   renderSectionOne: () => JSX.Element;
   renderSectionTwo: () => JSX.Element;
   showFooter: boolean;
@@ -21,7 +20,6 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
   onCloseDrawer,
   headingText,
   subHeadingText,
-  isLoading,
   renderSectionOne,
   renderSectionTwo,
   showFooter,
@@ -87,44 +85,40 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
           }}
         </Hoverable>
       </div>
-      {isLoading ? (
-        <LoadingSpinner customStyle={{ flex: 1 }} size={'large'} />
-      ) : (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          justifyContent: 'space-between',
+          flex: 1,
+          overflow: 'hidden',
+        }}
+      >
+        {renderSectionOne()}
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            justifyContent: 'space-between',
             flex: 1,
-            overflow: 'hidden',
+            padding: 20,
+            overflow: 'auto',
           }}
         >
-          {renderSectionOne()}
+          {renderSectionTwo()}
+        </div>
+        {showFooter ? (
           <div
             style={{
-              flex: 1,
-              padding: 20,
-              overflow: 'auto',
+              paddingTop: 10,
+              paddingBottom: 10,
+              paddingLeft: 20,
+              paddingRight: 20,
+              boxShadow: 'rgba(0, 0, 0, 0.1) 0px -6px 20px',
             }}
           >
-            {renderSectionTwo()}
+            {footerCard()}
           </div>
-          {showFooter ? (
-            <div
-              style={{
-                paddingTop: 10,
-                paddingBottom: 10,
-                paddingLeft: 20,
-                paddingRight: 20,
-                boxShadow: 'rgba(0, 0, 0, 0.1) 0px -6px 20px',
-              }}
-            >
-              {footerCard()}
-            </div>
-          ) : null}
-        </div>
-      )}
+        ) : null}
+      </div>
     </Drawer>
   );
 };
