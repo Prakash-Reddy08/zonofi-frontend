@@ -109,7 +109,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const [updatedData, setUpdatedData] = useState<{
-    productVariantId: number;
+    poFileLineId: string;
     updatedLine: EditLineData;
     actionType: string;
   }>();
@@ -389,13 +389,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
       updatePOFileResponse?.isSuccess &&
       _.isEmpty(updatePOFileResponse?.data?.errorsResponse?.flat())
     ) {
-      fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-
+      fetch(getPayload());
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
-      // fetch(getPayload());
-      // dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     } else if (updatePOFileResponse?.isError) {
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
@@ -557,7 +554,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     poFileLineId?: string
   ) => {
     setUpdatedData({
-      productVariantId: productVariantId,
+      poFileLineId: poFileLineId,
       updatedLine: updatedLineData,
       actionType: actionType,
     });
@@ -587,6 +584,26 @@ export const PoOrderDetailsScreen: React.FC = () => {
             return [
               ...prevState,
               { ...updatedLineData, remapped: true, isEdited: true },
+            ];
+          });
+        }
+        break;
+      case 'findProduct':
+        if (isProductIncludes) {
+          setEditableData(
+            editableData?.map((item) => {
+              if (item?.productVariantId === productVariantId) {
+                return { ...updatedLineData, remapped: true, isEdited: true };
+              } else {
+                return item;
+              }
+            })
+          );
+        } else {
+          setEditableData((prevState) => {
+            return [
+              ...prevState,
+              { ...updatedLineData, unMapped: true, isEdited: true },
             ];
           });
         }
