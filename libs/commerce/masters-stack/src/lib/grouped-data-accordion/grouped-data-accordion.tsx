@@ -108,27 +108,25 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     });
   }, []);
 
+  //   useEffect(() => {
+  //     const divisionIds = []
+  //     const payloadData = {
+  //       sellerWorkspaceId: workspaceId,
+  //       inviteId:
+  //         selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+  //       startDate: moment(
+  //         new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+  //       ).format('YYYY-MM-DD'),
+  //       endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+  //         'YYYY-MM-DD'
+  //       ),
+  //       searchKey: '',
+  //       divisionId: '',
+  //     };
 
-//   useEffect(() => {
-//     const divisionIds = []
-//     const payloadData = {
-//       sellerWorkspaceId: workspaceId,
-//       inviteId:
-//         selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
-//       startDate: moment(
-//         new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-//       ).format('YYYY-MM-DD'),
-//       endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-//         'YYYY-MM-DD'
-//       ),
-//       searchKey: '',
-//       divisionId: '',
-//     };
-
-//     fetch(payloadData)
-//   })
-// },[]
-  
+  //     fetch(payloadData)
+  //   })
+  // },[]
 
   const getSplittedData = (data: POLineData[]) => {
     const divisionGroup: POLineData[] = [],
@@ -208,11 +206,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }
+  };
 
   useEffect(() => {
-    setAllGroupedData()
-  }, [id, expandedId, configDetailsRes]);
+    setAllGroupedData();
+  }, [data, id, expandedId, configDetailsRes]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
