@@ -389,7 +389,12 @@ export const ReceiveOrderChart = (props) => {
               />
               <Tooltip />
               <Legend />
-              <Bar barSize={30} dataKey="orders" name="Orders" fill="#4481B4" />
+              <Bar
+                barSize={30}
+                dataKey="orders"
+                name="Orders"
+                fill={theme.secondary}
+              />
             </BarChart>
           </ResponsiveContainer>
         )

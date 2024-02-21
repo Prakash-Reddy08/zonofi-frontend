@@ -67,7 +67,11 @@ const MessageThread: React.FC<MessageThreadProps> = ({
           <span className="text view">View Thread</span>
         </span>
         <span className="arrow">
-          <COMMS_SVGS.RightArrow />
+          <COMMS_SVGS.RightArrow
+            style={{
+              color: '#4481b4',
+            }}
+          />
         </span>
       </div>
     );

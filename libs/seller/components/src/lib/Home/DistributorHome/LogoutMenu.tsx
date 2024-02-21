@@ -67,9 +67,9 @@ export const LogoutMenu: React.FC<Props> = ({
 
   useEffect(() => {
     if (profileResponse?.isSuccess && !_.isEmpty(profileResponse?.data)) {
-      dispatch(updateUserProfile(profileResponse?.data[0]?.url))
+      dispatch(updateUserProfile(profileResponse?.data[0]?.url));
     }
-  }, [profileResponse])
+  }, [profileResponse]);
 
   const getBackgroundColor = (hovered, theme) =>
     hovered
@@ -152,7 +152,7 @@ export const LogoutMenu: React.FC<Props> = ({
               <AccountIcon
                 height={24}
                 width={24}
-                activeColor={highlight ? '#4481B4' : '#808285'}
+                activeColor={highlight ? theme.secondary : '#808285'}
               />
             </View>
           )

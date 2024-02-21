@@ -46,27 +46,27 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const OPTIONS = [
     {
       text: 'Send Prices',
-      image: <COMMS_SVGS.MsgDoc />,
+      image: <COMMS_SVGS.MsgCatalog />,
       onPress: () => openActionDrawer(ChatActionType.SEND_PRICES, subHeading),
     },
     {
       text: 'Send Schemes',
-      image: <COMMS_SVGS.MsgDoc />,
+      image: <COMMS_SVGS.MsgScheme />,
       onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES, subHeading),
     },
     {
       text: 'Send Orders',
-      image: <COMMS_SVGS.MsgDoc />,
+      image: <COMMS_SVGS.Orders />,
       onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS, subHeading),
     },
     {
       text: 'Send Invoices',
-      image: <COMMS_SVGS.MsgDoc />,
+      image: <COMMS_SVGS.Invoices />,
       onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES, subHeading),
     },
     {
       text: 'Send Ledgers',
-      image: <COMMS_SVGS.MsgDoc />,
+      image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER, subHeading),
     },
     {
@@ -99,8 +99,8 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       onClose={() => setIconClass('')}
     >
       <div className="options-menu">
-        {OPTIONS.map(({ image, onPress, text }) => (
-          <div className="item" onClick={onPress}>
+        {OPTIONS.map(({ image, onPress, text }, index) => (
+          <div className="item" onClick={onPress} key={index}>
             <span className="image">{image}</span>
             <span className="text">{text}</span>
           </div>

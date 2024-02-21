@@ -1413,6 +1413,9 @@ export interface Theme {
   selectedTab: {
     color: string;
   };
+  blurBackground: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;

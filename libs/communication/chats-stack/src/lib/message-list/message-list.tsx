@@ -161,12 +161,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   };
 
   useEffect(() => {
-    if (isBottomVisible) {
-      setUnreadMessages(0);
-      messages.length > 0 && updateMetaData();
+    if (!_.isEmpty(channel)) {
+      if (isBottomVisible) {
+        setUnreadMessages(0);
+        messages.length > 0 && updateMetaData();
+      }
+      setScrolledBottom(isBottomVisible);
     }
-    setScrolledBottom(isBottomVisible);
-  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages, pubnub]);
+  }, [isBottomVisible, messages, pubnub, channel]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
@@ -221,7 +223,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         backgroundRepeat: 'repeat',
         backgroundSize: 'cover',
       }}
-      className={`pn-msg-list pn-msg-list--light`}
+      className={`pn-msg-list`}
     >
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>

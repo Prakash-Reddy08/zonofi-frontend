@@ -293,7 +293,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           autoComplete="off"
           ref={searchInputRef}
         />
-        {loggedInUserType !== 'distributor' &&
+        {loggedInUserType === 'cfa' &&
           orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER &&
           (isEdit ? editModeActions() : viewModeActions())}
       </section>

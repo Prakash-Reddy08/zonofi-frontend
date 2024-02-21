@@ -9,9 +9,8 @@ interface ChatDrawerProps {
   onCloseDrawer: () => any;
   headingText: string;
   subHeadingText: string | any;
-  isLoading: boolean;
-  onSearch: (searchKey: string) => any;
-  renderItemCards: () => JSX.Element[] | JSX.Element;
+  renderSectionOne: () => JSX.Element;
+  renderSectionTwo: () => JSX.Element;
   showFooter: boolean;
   footerCard: () => JSX.Element;
 }
@@ -21,9 +20,8 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
   onCloseDrawer,
   headingText,
   subHeadingText,
-  isLoading,
-  onSearch,
-  renderItemCards,
+  renderSectionOne,
+  renderSectionTwo,
   showFooter,
   footerCard,
 }) => {
@@ -35,7 +33,7 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '25%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
       }}
     >
       <div
@@ -87,65 +85,40 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
           }}
         </Hoverable>
       </div>
-      {isLoading ? (
-        <LoadingSpinner customStyle={{ flex: 1 }} size={'large'} />
-      ) : (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          justifyContent: 'space-between',
+          flex: 1,
+          overflow: 'hidden',
+        }}
+      >
+        {renderSectionOne()}
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            justifyContent: 'space-between',
             flex: 1,
+            padding: 20,
+            overflow: 'auto',
           }}
         >
-          <TextField
-            id="chat-action-outlined-basic"
-            label="Search"
-            placeholder="Search SKU, Product Name"
-            variant="outlined"
-            onChange={(e) => onSearch(e?.target?.value)}
-            style={{
-              marginLeft: 20,
-              marginRight: 20,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-            inputProps={{
-              style: { fontSize: 13 },
-            }}
-            InputLabelProps={{ style: { fontSize: 13 } }}
-            InputProps={{
-              sx: { borderRadius: '10px' },
-              startAdornment: (
-                <InputAdornment position="start">
-                  <COMMS_SVGS.Search />
-                </InputAdornment>
-              ),
-            }}
-          />
+          {renderSectionTwo()}
+        </div>
+        {showFooter ? (
           <div
             style={{
-              flex: 1,
-              padding: 20,
+              paddingTop: 10,
+              paddingBottom: 10,
+              paddingLeft: 20,
+              paddingRight: 20,
+              boxShadow: 'rgba(0, 0, 0, 0.1) 0px -6px 20px',
             }}
           >
-            {renderItemCards()}
+            {footerCard()}
           </div>
-          {showFooter ? (
-            <div
-              style={{
-                paddingTop: 10,
-                paddingBottom: 10,
-                paddingLeft: 20,
-                paddingRight: 20,
-                boxShadow: 'rgba(0, 0, 0, 0.1) 0px -6px 20px',
-              }}
-            >
-              {footerCard()}
-            </div>
-          ) : null}
-        </div>
-      )}
+        ) : null}
+      </div>
     </Drawer>
   );
 };
