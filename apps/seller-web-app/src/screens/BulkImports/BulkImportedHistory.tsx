@@ -94,7 +94,7 @@ export const BulkImports: React.FC = () => {
   };
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  
+
   const columns = useReactTableCell(
     selectedConfig,
     setSortBy,
@@ -184,14 +184,14 @@ export const BulkImports: React.FC = () => {
     filteredData = filteredData.filter(
       (data) =>
         data?.entity
-          ?.toLocaleLowerCase()
-          ?.includes(searchKey.toLocaleLowerCase()) ||
+          ?.toLowerCase()
+          ?.includes(searchKey.toLowerCase()) ||
         data?.fileName
-          ?.toLocaleLowerCase()
-          .includes(searchKey.toLocaleLowerCase()) ||
+          ?.toLowerCase()
+          .includes(searchKey.toLowerCase()) ||
         data?.status
-          ?.toLocaleLowerCase()
-          ?.includes(searchKey.toLocaleLowerCase())
+          ?.toLowerCase()
+          ?.includes(searchKey.toLowerCase())
     );
 
     setEditableData(filteredData);
