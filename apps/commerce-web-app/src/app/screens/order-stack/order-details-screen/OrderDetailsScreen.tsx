@@ -669,13 +669,21 @@ export const OrderDetailsScreen: React.FC = () => {
             const product = saveChangesResponse?.data?.order?.lines?.find(
               (x) => x?.productVariant.id === item?.productVariant?.id
             );
+            const taxCategory = saveChangesResponse?.data?.orderLines?.find(
+              (x) => x?.productVariantId === item?.productVariant?.id
+            )?.productVariant?.taxCategory?.name;
 
             const sequenceProduct =
               saveChangesResponse?.data?.order?.lines?.find(
                 (x) => x?.sequence === item?.sequence
               );
             if (item?.productVariant?.id === product?.productVariant?.id) {
-              return product;
+              return product?.taxLines?.length > 0
+                ? {
+                    ...product,
+                    taxLines: [{ ...product.taxLines[0], taxCategory }],
+                  }
+                : product;
             } else if (
               !_.isUndefined(item.sequence) &&
               sequenceProduct?.sequence === item.sequence
