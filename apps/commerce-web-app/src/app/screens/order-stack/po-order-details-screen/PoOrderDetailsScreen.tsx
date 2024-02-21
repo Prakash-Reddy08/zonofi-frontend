@@ -40,6 +40,7 @@ import {
   showToast,
   getToken,
   MappingEventResponse,
+  PoOrderDetailsResponse,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -102,6 +103,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
+  const [fetchLoadedData] = useGetTrackPODetailsMutation();
+  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>()
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -113,11 +116,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLine: EditLineData;
     actionType: string;
   }>();
-  const [loadingStatus, setLoadingStatus] = useState({
-    onSaveLoading: false,
-    onSaveSuccess: false,
-    onSaveError: false,
-  });
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -165,7 +163,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const onSaveChanges = () => {
-    setLoadingStatus({ ...loadingStatus, onSaveLoading: true });
     const newLines = editableData?.filter((x) => x?.isEdited);
     const updatedLines = [];
     newLines
@@ -401,6 +398,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
+  const getLoadedData = async () => {
+    const response_ = await fetchLoadedData(getPayload())
+      .unwrap()
+      .then((x) => {
+        return x;
+      })
+      .catch((e) => response?.data);
+    setFilteredData(response_?.lines);
+    setSummaryData(response_)
+  };
+
   useEffect(() => {
     if (
       updatePOFileResponse?.isSuccess &&
@@ -408,24 +416,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      fetch(getPayload());
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveSuccess: true,
-        onSaveLoading: false,
-      });
+      // fetch(getPayload());
+      getLoadedData();
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveError: true,
-        onSaveLoading: false,
-      });
       dispatch(updateSearchActive(false));
     } else if (updatePOFileResponse?.isError) {
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveLoading: false,
-      });
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
           showToast({
@@ -436,10 +431,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           })
         );
       } else {
-        setLoadingStatus({
-          ...loadingStatus,
-          onSaveLoading: false,
-        });
         dispatch(
           showToast({
             message: 'Something went wrong!',
@@ -522,6 +513,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
     } else {
       setFilterEmpty(true);
+    }
+    if (response?.data) {
+      setSummaryData(response?.data)
     }
   }, [response, appliedFilters]);
 
@@ -837,7 +831,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  console.log('loadingStatus', loadingStatus)
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -876,7 +869,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
       />
       <PoOrderDetailsSummary
-        summary={response?.data}
+        summary={summaryData}
         onDownload={
           response?.data?.importSource === 'upload'
             ? () =>
@@ -949,8 +942,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
             updateEditableData={updateEditableData}
             isEditable={isEditable}
             poFileId={poFileId}
-            loadingStatus={loadingStatus}
-            setLoadingStatus={setLoadingStatus}
+            loadingStatus={{
+              onSaveLoading: updatePOFileResponse?.isLoading,
+              onSaveSuccess: updatePOFileResponse?.isSuccess,
+              onSaveError: updatePOFileResponse?.isError,
+            }}
           />
         ) : (
           <EmptyView

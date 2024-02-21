@@ -212,7 +212,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
 
   useEffect(() => {
     setAllGroupedData()
-  }, [id, expandedId, configDetailsRes]);
+  }, [id, expandedId, configDetailsRes, data]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
