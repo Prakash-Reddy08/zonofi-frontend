@@ -44,6 +44,11 @@ export interface PoOrderDetailsListProps {
     onSaveSuccess: boolean;
     onSaveError: boolean;
   };
+  setLoadingStatus: React.Dispatch<React.SetStateAction<{
+    onSaveLoading: boolean;
+    onSaveSuccess: boolean;
+    onSaveError: boolean;
+}>>
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -118,6 +123,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   isEditable,
   updateEditableData,
   loadingStatus,
+  setLoadingStatus
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -145,6 +151,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           id: '-',
           active: false,
         });
+        setLoadingStatus({...loadingStatus, onSaveSuccess: false})
       }, 2000);
     }
     if (loadingStatus?.onSaveLoading) {
@@ -183,10 +190,10 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           />
         ) : null;
 
-      const renderSuccess = () => {
-        loadingStatus?.onSaveSuccess &&
+      const renderSuccess = () => 
+        (loadingStatus?.onSaveSuccess &&
           isActiveEditLine?.id === (item?.poFileLineId || index) &&
-          isShowCheckIcon && (
+          isShowCheckIcon) ? (
             <Icon
               name="checkcircle"
               type="antdesign"
@@ -194,8 +201,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
               style={{ marginLeft: 0, marginRight: 4 }}
             />
-          );
-      };
+          ) : null;
       return {
         sequence: item?.sequence?.toString()
           ? getSequence(item?.sequence, orderItems)

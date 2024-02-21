@@ -113,6 +113,22 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLine: EditLineData;
     actionType: string;
   }>();
+  const [loadingStatus, setLoadingStatus] = useState({
+    onSaveLoading: false,
+    onSaveSuccess: false,
+    onSaveError: false,
+  });
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
 
   const isEditable =
     !response?.data?.lines?.every((x) => x?.refOrderNumberL) &&
@@ -149,6 +165,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const onSaveChanges = () => {
+    setLoadingStatus({ ...loadingStatus, onSaveLoading: true });
     const newLines = editableData?.filter((x) => x?.isEdited);
     const updatedLines = [];
     newLines
@@ -392,9 +409,23 @@ export const PoOrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       fetch(getPayload());
+      setLoadingStatus({
+        ...loadingStatus,
+        onSaveSuccess: true,
+        onSaveLoading: false,
+      });
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
+      setLoadingStatus({
+        ...loadingStatus,
+        onSaveError: true,
+        onSaveLoading: false,
+      });
       dispatch(updateSearchActive(false));
     } else if (updatePOFileResponse?.isError) {
+      setLoadingStatus({
+        ...loadingStatus,
+        onSaveLoading: false,
+      });
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
           showToast({
@@ -405,6 +436,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
           })
         );
       } else {
+        setLoadingStatus({
+          ...loadingStatus,
+          onSaveLoading: false,
+        });
         dispatch(
           showToast({
             message: 'Something went wrong!',
@@ -801,6 +836,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ctrl.abort();
     };
   }, []);
+
+  console.log('loadingStatus', loadingStatus)
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -822,6 +859,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
         showOrderLogs={false}
         fromPoDetails={isEditable}
         coPopUpRef={undefined}
+        tagRequired={true}
+        status={getStatus(response?.data?.status)}
+        poFileDetails={{
+          importSource: response?.data?.importSource,
+          documentDate: response?.data?.uploadedDate,
+        }}
+        onPoFileDownload={
+          response?.data?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.pofileId,
+                })
+            : undefined
+        }
       />
       <PoOrderDetailsSummary
         summary={response?.data}
@@ -897,11 +949,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             updateEditableData={updateEditableData}
             isEditable={isEditable}
             poFileId={poFileId}
-            loadingStatus={{
-              onSaveLoading: updatePOFileResponse?.isLoading,
-              onSaveSuccess: updatePOFileResponse?.isSuccess,
-              onSaveError: updatePOFileResponse?.isError,
-            }}
+            loadingStatus={loadingStatus}
+            setLoadingStatus={setLoadingStatus}
           />
         ) : (
           <EmptyView
