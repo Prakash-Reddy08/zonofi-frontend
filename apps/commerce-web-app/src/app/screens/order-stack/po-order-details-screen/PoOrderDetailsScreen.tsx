@@ -416,7 +416,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      // fetch(getPayload());
       getLoadedData();
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
       dispatch(updateSearchActive(false));
