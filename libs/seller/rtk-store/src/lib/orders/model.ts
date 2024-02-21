@@ -1073,6 +1073,7 @@ export interface InvoiceData {
 export interface POLineData {
   id: string;
   divisionName: string;
+  creditLimit?: number;
   proratedLinePrice: string;
   proratedLinePriceWithTax: string;
   status: string;

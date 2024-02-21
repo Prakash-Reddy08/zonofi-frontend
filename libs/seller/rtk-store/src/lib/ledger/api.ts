@@ -18,6 +18,7 @@ import {
   LatestClaimDetailsDataResponse,
   LatestClaimDetailsRequest,
   CustomerDivisionCreditLimitRequest,
+  CustomerDivisionCreditLimitResponse,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -35,7 +36,7 @@ export const ledgerApi = Api.injectEndpoints({
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<
-      any,
+    CustomerDivisionCreditLimitResponse,
       CustomerDivisionCreditLimitRequest
     >({
       query(
