@@ -55,6 +55,7 @@ import {
   getWorkspaceId,
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -149,19 +150,24 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
-  const [fetchCustomerLedger, responseCustomerLedger] =
-    useGetCustomerLedgerMutation();
-
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
   const creditLimit = useMemo(
-    () => responseCustomerLedger.data?.creditLimit,
-    [responseCustomerLedger]
+    () =>
+      getFormattedAmount(
+        Number(
+          summaryResponse?.data?.customers?.length > 0
+            ? summaryResponse?.data?.customers[0]?.creditLimit
+            : 0
+        )
+      ),
+    [summaryResponse]
   );
 
   useEffect(() => {
@@ -180,7 +186,7 @@ export const OrderDetailsScreen: React.FC = () => {
           : '',
         searchKey: '',
       };
-      fetchCustomerLedger(payloadData);
+      fetchSummary(payloadData);
     }
   }, [response]);
 
