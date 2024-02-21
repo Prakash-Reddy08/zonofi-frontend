@@ -520,6 +520,11 @@ export type OrderEditColumnKey =
 
 export type CfaOrderDetailsUploadColumnKey =
   | OrderDetailsUploadColumnKey
+  | 'actions'
+  | 'multiMapping';
+
+export type CfaOrderDetailsUploadColumnKey_ =
+  | OrderDetailsUploadColumnKey
   | 'multiMapping';
 
 export type CustomerOrderDetailsDefaultColumnKey =
@@ -545,6 +550,9 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'CO';
 
 export type CfaOrderDetailsDefaultColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
+export type CfaOrderDetailsDefaultColumnKey_ =
   CustomerOrderDetailsDefaultColumnKey;
 
 export type PrincipalOrderDetailsDefaultColumnKey =
@@ -598,6 +606,13 @@ export type CustomerTrackPODetailsColumnKey =
   | 'invoicedItems'
   | 'invoicedValue';
 export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty'
+  | 'actions';
+export type CFATrackPODetailsDefaultKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
@@ -771,7 +786,8 @@ export type InvoiceDetailsColumnKey =
   | 'coNo'
   | 'mrp'
   | 'freeQuantity'
-  | 'bouncedQuantity';
+  | 'bouncedQuantity'
+  | 'ptr';
 
 export type TableKey =
   | 'cfaTrackPO'
@@ -827,11 +843,9 @@ export type TableKey =
   | 'supportUserManageAccess'
   | 'commsCustomers'
   | 'commsTeamMembers'
-  | 'orderEdit'
   | 'cfaAddProductToOrder'
   | 'commsDetailsCustomers'
   | 'commsDetailsTeamMembers'
-  | 'orderEditUpload'
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
   | 'headDivisions'
@@ -842,7 +856,11 @@ export type TableKey =
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
   | 'paymentTransaction'
-  | 'bulkProductUpload';
+  | 'bulkProductUpload'
+  | 'orderDetailsUploadCon'
+  | 'orderDetailsDefault'
+  | 'cfaTrackPODetailsDefault'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -954,6 +972,7 @@ export interface ColumnConfig {
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
+  paddingLeft?: number;
 }
 
 export interface InputValueResult {
@@ -1392,6 +1411,9 @@ export interface Theme {
   cartButton: CartButton;
   headerCartButton: CartButton;
   selectedTab: {
+    color: string;
+  };
+  blurBackground: {
     color: string;
   };
   fontConfig: {

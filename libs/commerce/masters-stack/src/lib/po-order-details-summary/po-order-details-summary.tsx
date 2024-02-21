@@ -47,11 +47,11 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skuCount?.toString() ?? '-',
     },
-    {
-      id: 'orderVia',
-      header: 'Import Source',
-      value: summary?.importSource ?? '-',
-    },
+    // {
+    //   id: 'orderVia',
+    //   header: 'Import Source',
+    //   value: summary?.importSource ?? '-',
+    // },
     {
       id: 'orderedBy',
       header: 'Ordered By',

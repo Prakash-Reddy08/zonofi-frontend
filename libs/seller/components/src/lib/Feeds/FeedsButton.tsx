@@ -59,7 +59,7 @@ export const FeedsButton: React.FC<Props> = ({ showBorder, nativeId }) => {
               }
               height={32}
               width={32}
-              colors={{ fill: highlight ? '#4481B4' : '#808285' }}
+              colors={{ fill: highlight ? theme.secondary : '#808285' }}
             />
           </View>
         )}

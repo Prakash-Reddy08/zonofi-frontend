@@ -29,7 +29,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
         flexDirection: 'column',
       }}
     >
-         {text?.length > 20 ? (
+         {text?.length > textOverflowLimit ? (
         <CustomPopUp
           icon={
             <Text

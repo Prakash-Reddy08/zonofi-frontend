@@ -33,7 +33,7 @@ export const orderDetailsUploadConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true,
+    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',

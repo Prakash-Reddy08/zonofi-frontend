@@ -661,7 +661,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         styles.paddingRow,
                       ]}
                       onPress={() =>
-                        onClickDisableEnable && onClickDisableEnable(product?.id)
+                        onClickDisableEnable &&
+                        onClickDisableEnable(product?.id)
                       }
                     >
                       <Text
@@ -673,7 +674,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           },
                         ]}
                       >
-                        Disable
+                        {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>
                     </TouchableOpacity>
                   )}

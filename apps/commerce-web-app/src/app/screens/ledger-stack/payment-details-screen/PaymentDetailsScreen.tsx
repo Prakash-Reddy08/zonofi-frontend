@@ -11,6 +11,8 @@ import _ from 'lodash';
 import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  getWorkspaceId,
   PaymentInvoiceMap,
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
@@ -37,6 +39,7 @@ export const PaymentDetailsScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const [filteredTransactionData, setFilteredTransactionData] = useState<
     PaymentInvoiceMap[]
   >([]);
@@ -49,7 +52,7 @@ export const PaymentDetailsScreen: React.FC = () => {
     fetch({
       paymentId: paymentId,
       includeSettlement: true,
-      workspaceId: principalWorkspaceDetails.customerId,
+      workspaceId: selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
   }, []);
