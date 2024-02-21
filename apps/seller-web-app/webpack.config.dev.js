@@ -41,6 +41,7 @@ module.exports = composePlugins(
       ['@babel/plugin-proposal-class-properties', { loose: true }],
       ['@babel/plugin-transform-react-jsx', { loose: true }],
       ['@babel/plugin-proposal-export-default-from', { loose: true }],
+      ['@babel/plugin-transform-private-methods', { loose: false }],
     ];
 
     config.resolve.alias = {

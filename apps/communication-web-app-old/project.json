@@ -51,7 +51,7 @@
       "options": {
         "buildTarget": "communication-web-app-old:build",
         "hmr": false,
-        "port": 4202
+        "port": 433
       },
       "configurations": {
         "development": {

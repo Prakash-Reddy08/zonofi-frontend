@@ -20,7 +20,8 @@
           "apps/support-web-app/src/assets"
         ],
         "styles": [],
-        "scripts": []
+        "scripts": [],
+        "progress": true
       },
       "configurations": {
         "production": {

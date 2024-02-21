@@ -20,7 +20,8 @@
           "apps/super-admin-web-app/src/assets"
         ],
         "styles": [],
-        "scripts": []
+        "scripts": [],
+        "progress": true
       },
       "configurations": {
         "development": {

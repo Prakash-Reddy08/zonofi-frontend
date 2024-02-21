@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const webpack = require('webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -134,7 +134,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       useBuiltIns: 'usage',
