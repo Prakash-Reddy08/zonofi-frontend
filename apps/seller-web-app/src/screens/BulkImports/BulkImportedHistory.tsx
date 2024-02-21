@@ -171,7 +171,23 @@ export const BulkImports: React.FC = () => {
       ListInputItemOptions.bulkImportTaskStatus
     )[0] as BulkImportStatus;
 
+    // date range format e.g. [14 February 2024, 21 February 2024]
+    const selectedDateRange = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)[0]?.split('-')
+      : [];
+
     let filteredData = [...(importsResponse?.data ?? [])];
+
+    if (selectedDateRange?.length === 2) {
+      filteredData = filteredData.filter((data) =>
+        moment(data.createdAt).isBetween(
+          selectedDateRange[0],
+          selectedDateRange[1],
+          undefined,
+          '[]'
+        )
+      );
+    }
 
     if (entityItem) {
       filteredData = filteredData.filter((data) => data?.entity === entityItem);
@@ -183,15 +199,9 @@ export const BulkImports: React.FC = () => {
 
     filteredData = filteredData.filter(
       (data) =>
-        data?.entity
-          ?.toLowerCase()
-          ?.includes(searchKey.toLowerCase()) ||
-        data?.fileName
-          ?.toLowerCase()
-          .includes(searchKey.toLowerCase()) ||
-        data?.status
-          ?.toLowerCase()
-          ?.includes(searchKey.toLowerCase())
+        data?.entity?.toLowerCase()?.includes(searchKey.toLowerCase()) ||
+        data?.fileName?.toLowerCase().includes(searchKey.toLowerCase()) ||
+        data?.status?.toLowerCase()?.includes(searchKey.toLowerCase())
     );
 
     setEditableData(filteredData);
