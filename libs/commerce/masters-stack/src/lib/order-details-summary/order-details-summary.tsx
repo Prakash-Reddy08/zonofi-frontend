@@ -82,7 +82,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       {
           id: 'creditLimit',
           header: 'Credit Limit',
-          value:  creditLimit ?? '0'
+          value:  creditLimit ?? '0',
+          bold: true,
       }
   ] : []),
     {
