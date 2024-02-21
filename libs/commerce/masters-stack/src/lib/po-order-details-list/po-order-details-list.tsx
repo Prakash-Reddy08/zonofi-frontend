@@ -128,8 +128,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   });
   const [isShowCheckIcon, setIsShowCheckIcon] = useState(true);
 
-  console.log()
-
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
