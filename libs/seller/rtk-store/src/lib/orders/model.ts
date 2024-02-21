@@ -562,6 +562,7 @@ export interface LineData {
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
   multiMapping?: string;
+  moqError?: boolean;
 }
 
 export interface invoiceLineSummary {

@@ -669,21 +669,27 @@ export const OrderDetailsScreen: React.FC = () => {
             const product = saveChangesResponse?.data?.order?.lines?.find(
               (x) => x?.productVariant.id === item?.productVariant?.id
             );
-            const taxCategory = saveChangesResponse?.data?.orderLines?.find(
+            const orderLine = saveChangesResponse?.data?.orderLines?.find(
               (x) => x?.productVariantId === item?.productVariant?.id
-            )?.productVariant?.taxCategory?.name;
+            );
+            const taxCategory = orderLine?.productVariant?.taxCategory?.name;
 
             const sequenceProduct =
               saveChangesResponse?.data?.order?.lines?.find(
                 (x) => x?.sequence === item?.sequence
               );
+            const commonData = {
+              moqError: updatedData?.updatedLine?.moqError,
+              minOrderQty: orderLine?.minOrderQty,
+            };
             if (item?.productVariant?.id === product?.productVariant?.id) {
               return product?.taxLines?.length > 0
                 ? {
                     ...product,
                     taxLines: [{ ...product.taxLines[0], taxCategory }],
+                    ...commonData,
                   }
-                : product;
+                : { ...product, ...commonData };
             } else if (
               !_.isUndefined(item.sequence) &&
               sequenceProduct?.sequence === item.sequence
@@ -1005,9 +1011,9 @@ export const OrderDetailsScreen: React.FC = () => {
         setShowWarningModal(true);
         break;
       case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
-            if (data?.productVariantId === productVariantId) {
+        setFilteredData(
+          filteredData?.map((data) => {
+            if (data?.productVariant.id === productVariantId) {
               return { ...data, moqError: updatedLineData.moqError };
             } else {
               return data;
