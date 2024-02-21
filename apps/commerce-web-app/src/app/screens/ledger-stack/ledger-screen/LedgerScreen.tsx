@@ -404,7 +404,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
@@ -413,7 +413,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
