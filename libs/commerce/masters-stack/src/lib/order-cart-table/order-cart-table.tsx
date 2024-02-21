@@ -99,7 +99,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         });
       }
     }
-  }, [configDetailsRes, orderData, customerDivisionCreditLimitRes]);
+  }, [configDetailsRes, orderData]);
 
   useEffect(() => {
     getConfigDetails({
@@ -184,7 +184,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [orderData, configDetailsRes]);
+  }, [orderData, configDetailsRes,  customerDivisionCreditLimitRes]);
 
   const product = useMemo(() => {
     const selectedOrderIds =
