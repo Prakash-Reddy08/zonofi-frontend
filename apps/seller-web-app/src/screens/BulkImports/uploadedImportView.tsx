@@ -116,7 +116,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const Processing = 0;
 
-  const Failed = formattedData?.filter((i) => !i?.isMsgConsumed)?.length;
+  const Failed = formattedData?.filter((i) => i?.status === 'FAILED')?.length;
 
   const tabs = [
     `All (${formattedData?.length})`,
@@ -164,6 +164,22 @@ export const UploadedBulkFileView: React.FC = () => {
         });
       }
 
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
       const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
 
@@ -194,7 +210,7 @@ export const UploadedBulkFileView: React.FC = () => {
         ? formattedData
         : selectedTab === 1
         ? []
-        : formattedData?.filter((i) => !i?.isMsgConsumed);
+        : formattedData?.filter((i) => i?.status === 'FAILED');
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
@@ -307,6 +323,18 @@ export const UploadedBulkFileView: React.FC = () => {
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
       console.log('item: ', item);
+      let divisionCode = '-';
+      let cfaCodes;
+      if (item?.divisionCFACodes?.length) {
+        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+      }
+      if (item?.divisionCFACodes?.length) {
+        item?.divisionCFACodes?.map((i) => {
+          cfaCodes = cfaCodes ? cfaCodes + ',' + i?.cfaCode : i?.cfaCode;
+        });
+      } else {
+        cfaCodes = '-';
+      }
       return {
         rowNo: index + 1,
         cfaName: {
@@ -374,10 +402,9 @@ export const UploadedBulkFileView: React.FC = () => {
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
 
-
         headDivisionCode: '-',
         // divisionCode: '-',
-        divisionCode: item?.code,
+        divisionCode: item?.code || divisionCode,
         headDivisionName: item?.headDivisionCode
           ? item?.headDivisionCode
           : item?.name
@@ -406,6 +433,7 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingPinCode: item?.shippingAddress?.pincode,
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
+        cfaCodes: cfaCodes,
       };
     });
   };
@@ -422,7 +450,6 @@ export const UploadedBulkFileView: React.FC = () => {
           newObj = {
             ...newObj,
             ...newObj.entityObj?.data,
-            status: newObj?.status,
             ...newObj.entityObj?.data?.customerDetails,
           };
           delete newObj.entityObj?.data.customerDetails;

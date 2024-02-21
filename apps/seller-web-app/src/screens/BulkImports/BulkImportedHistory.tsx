@@ -194,6 +194,22 @@ export const BulkImports: React.FC = () => {
         });
       }
 
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
       const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
 
@@ -396,7 +412,7 @@ export const BulkImports: React.FC = () => {
             </Text>
           </View>
         );
-      case 'success':
+      case 'successful':
         return (
           <View
             style={{

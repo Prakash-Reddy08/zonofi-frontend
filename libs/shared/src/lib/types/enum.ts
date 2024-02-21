@@ -309,6 +309,141 @@ export const PaymentTypes = [
   },
 ];
 
+export const taxOptions = [
+  {
+    label: 'GST-28',
+    value: 'GST-28',
+  },
+  {
+    label: 'GST-12',
+    value: 'GST-12',
+  },
+  {
+    label: 'GST-5',
+    value: 'GST-5',
+  },
+  {
+    label: 'GST-18',
+    value: 'GST-18',
+  },
+  {
+    label: 'GST-0',
+    value: 'GST-0',
+  },
+];
+
+export const expiryBeforeAfterOptions = [
+  {
+    label: 'Before',
+    value: 'Before',
+  },
+  {
+    label: 'After',
+    value: 'After',
+  },
+];
+
+export const periodOptions = [
+  {
+    label: '1 Months',
+    value: '1 Months',
+  },
+  {
+    label: '2 Months',
+    value: '2 Months',
+  },
+  {
+    label: '3 Months',
+    value: '3 Months',
+  },
+  {
+    label: '6 Months',
+    value: '6 Months',
+  },
+  {
+    label: '9 Months',
+    value: '9 Months',
+  },
+  {
+    label: '12 Months',
+    value: '12 Months',
+  },
+  {
+    label: '15 Months',
+    value: '15 Months',
+  },
+  {
+    label: '18 Months',
+    value: '18 Months',
+  },
+];
+
+export const uomOptions = [
+  {
+    label: 'DZ',
+    value: 'DZ',
+  },
+  {
+    label: 'PC',
+    value: 'PC',
+  },
+  {
+    label: 'CSE',
+    value: 'CSE',
+  },
+  {
+    label: 'KG',
+    value: 'KG',
+  },
+  {
+    label: 'GM',
+    value: 'GM',
+  },
+  {
+    label: 'M',
+    value: 'M',
+  },
+  {
+    label: 'CM',
+    value: 'CM',
+  },
+  {
+    label: 'PU',
+    value: 'PU',
+  },
+  {
+    label: 'PCK',
+    value: 'PCK',
+  },
+  {
+    label: 'PH',
+    value: 'PH',
+  },
+  {
+    label: 'STR',
+    value: 'STR',
+  },
+  {
+    label: 'VLS',
+    value: 'VLS',
+  },
+  {
+    label: 'BTL',
+    value: 'BTL',
+  },
+];
+
+export const qtyMultiplierOptions = () => {
+  const newArray = [];
+  for (let i = 1; i <= 20; i++) {
+    newArray.push({
+      label: i.toString(),
+      value: i.toString(),
+    });
+  }
+  return newArray;
+};
+
 export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
