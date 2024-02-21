@@ -611,8 +611,13 @@ export type CFATrackPODetailsColumnKey =
   | 'packSize'
   | 'dtProductTitle'
   | 'uploadedQty'
-  | 'actions'
-  ;
+  | 'actions';
+export type CFATrackPODetailsDefaultKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty';
 
 export type TrackPOEditColumnKey =
   | 'sequence'
@@ -854,6 +859,7 @@ export type TableKey =
   | 'bulkProductUpload'
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
+  | 'cfaTrackPODetailsDefault'
   ;
 
 export type BankAccountColumnKey =
@@ -966,6 +972,7 @@ export interface ColumnConfig {
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
+  paddingLeft?: number;
 }
 
 export interface InputValueResult {
