@@ -12,6 +12,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
+  useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerLedgerMutation,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -96,9 +97,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
+    useGetCustomerDivisionCreditLimitMutation();
+  const [divisionIds, setDivisionIds] = useState<string[]>([]);
 
-  const [fetch] = useGetCustomerLedgerMutation();
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
 
   useEffect(() => {
     getConfigDetails({
@@ -108,31 +111,31 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     });
   }, []);
 
-  //   useEffect(() => {
-  //     const divisionIds = []
-  //     const payloadData = {
-  //       sellerWorkspaceId: workspaceId,
-  //       inviteId:
-  //         selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
-  //       startDate: moment(
-  //         new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-  //       ).format('YYYY-MM-DD'),
-  //       endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-  //         'YYYY-MM-DD'
-  //       ),
-  //       searchKey: '',
-  //       divisionId: '',
-  //     };
-
-  //     fetch(payloadData)
-  //   })
-  // },[]
+  useEffect(() => {
+    if (
+      configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfaDivision
+    ) {
+      const divisionIds__ = data
+        ?.map((x) => x?.divisionId)
+        ?.filter((x) => !_.isUndefined(x));
+      const divisionIds_ = divisionIds__?.filter(
+        (value, index) => divisionIds__.indexOf(value) === index
+      );
+      if (!_.isEmpty(divisionIds_)) {
+        getCustomerDivisionCreditLimit({
+          sellerWorkspaceId: workspaceId,
+          inviteId:
+            selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+          divisionIds: divisionIds_,
+        });
+      }
+    }
+  }, [configDetailsRes, data]);
 
   const getSplittedData = (data: POLineData[]) => {
-    const divisionGroup: POLineData[] = [],
-      cfaGroup: POLineData[] = [],
-      discardedGroup: POLineData[] = [];
-
+    const divisionGroup: POLineData[] = [];
+    const cfaGroup: POLineData[] = [];
+    const discardedGroup: POLineData[] = [];
     data.forEach((x) => {
       const isCFAValid =
         (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
@@ -157,7 +160,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
         discardedGroup.push(x);
       }
     });
-
+    setDivisionIds(divisionGroup?.map((x) => x?.divisionId));
     return {
       divisionGroup,
       cfaGroup,
@@ -171,6 +174,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       discardedGroup: [],
     };
     splittedData = getSplittedData(data ?? []);
+
     const divisionGroupedData = getGroupedLineData(
       splittedData.divisionGroup,
       'DIV',
@@ -178,7 +182,12 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       poFileId,
       poFile
     ).map((x) => {
-      return { ...x, split: 'DIV' };
+      const creditLimit =
+        customerDivisionCreditLimitRes?.data?.creditLimitData.find(
+          (y) => y?.divisionId === x?.id
+        )?.creditLimit ?? undefined;
+
+      return { ...x, split: 'DIV', creditLimit };
     });
 
     const cfaGroupedData = getGroupedLineData(
@@ -210,7 +219,9 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
 
   useEffect(() => {
     setAllGroupedData();
-  }, [data, id, expandedId, configDetailsRes]);
+  }, [data, id, expandedId, configDetailsRes, customerDivisionCreditLimitRes]);
+
+  useEffect(() => {}, []);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
