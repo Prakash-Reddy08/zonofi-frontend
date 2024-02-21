@@ -13,6 +13,20 @@ export enum ThreadTypesEnum {
   GroupThread = 'THG',
 }
 
+export enum BulkImportStatus {
+  PROCESSING = 'PROCESSING',
+  FAILED = 'FAILED',
+  SUCCESSFUL = 'SUCCESS',
+}
+
+export enum BulkImportEntityType {
+  DIVISION_MASTER = 'DIVISION_MASTER',
+  HEAD_DIVISION_MASTER = 'HEAD_DIVISION_MASTER',
+  CFA_MASTER = 'CFA_MASTER',
+  PRODUCT_MASTER = 'PRODUCT_MASTER',
+  CUSTOMER_MASTER = 'CUSTOMER_MASTER',
+}
+
 export interface Miscellaneous {
   notificationData: {
     notification?: Notification;
@@ -151,4 +165,19 @@ export interface NavigateFunctions {
   navigateToUploadHeadDivisions: () => void;
   navigateToUploadSchemes: () => void;
   navigateToUploadCfa: () => void;
+}
+
+export type BulkImportResponse = BulkImport[];
+
+export interface BulkImport {
+  id: string;
+  createdAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: BulkImportStatus;
+  entity: BulkImportEntityType;
+  companyCode: string;
+  fileName: string;
 }

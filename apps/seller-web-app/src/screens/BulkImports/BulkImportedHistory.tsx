@@ -1,95 +1,70 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import _ from 'lodash';
 import {
-  ThemeContext,
-  LinearGradientCard,
-  AllInclusiveTable,
-  colors,
-  CustomSvg,
-  CustomPopUp,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  CustomPopUp,
+  CustomSvg,
+  LinearGradientCard,
   TableSkeleton,
+  ThemeContext,
+  colors,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
+import _, { capitalize } from 'lodash';
 
-import {
-  useAppSelector,
-  getWorkspaceId,
-  useLazyGetNotificationsQuery,
-  useUpdateNotificationsMutation,
-  PartyType,
-  NotificationType,
-  AppId,
-  Notification_,
-  getConfigByTableKey,
-  useLazyGetBulkImportsQuery,
-  getWorkspace,
-  useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import { useJsonToCsv } from 'react-json-csv';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Hoverable } from 'react-native-web-hover';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { Pressable } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import {
+  BulkImport,
+  BulkImportEntityType,
+  BulkImportResponse,
+  BulkImportStatus,
+  ListInputItemOptions,
+  addListInputItems,
+  dispatch,
+  getAppliedFilters,
+  getConfigByTableKey,
+  getSearchKey,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetBulkImportsQuery,
+  useLazyGetuploadedFileDataQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { useJsonToCsv } from 'react-json-csv';
+import { Pressable } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Hoverable } from 'react-native-web-hover';
+import { useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
 
 export const BulkImports: React.FC = () => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [getNotifications, notificationsResponse] =
-    useLazyGetNotificationsQuery();
-  const [updateNotifications] = useUpdateNotificationsMutation();
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const userType = useGetLoggedInUserType();
+  const { theme } = useContext(ThemeContext);
   const headers: any = {};
-
-  const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
 
   const [getBulkImports, importsResponse] = useLazyGetBulkImportsQuery();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
-
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const { saveAsCsv } = useJsonToCsv();
 
-  const [editableData, setEditableData] = useState<any>([]);
+  const [editableData, setEditableData] = useState<BulkImportResponse>([]);
 
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
 
   const companyCode = workspaceDetails?.code;
-
-  const isDistributor = userType === 'distributor';
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('bulkUploadImportsConfig')
@@ -118,6 +93,8 @@ export const BulkImports: React.FC = () => {
     // navigate(-1);
   };
 
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  
   const columns = useReactTableCell(
     selectedConfig,
     setSortBy,
@@ -126,39 +103,6 @@ export const BulkImports: React.FC = () => {
     SVGS.sortbyIcon,
     handleNavigate
   );
-
-  React.useEffect(() => {
-    getNotifications({ workspaceId });
-  }, []);
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
-
-  const getCustomerSearchList = (eventType: any) => {
-    return;
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerSearchList('keyEnter');
-    // buildData()
-  };
 
   useEffect(() => {
     getBulkImports({
@@ -217,6 +161,41 @@ export const BulkImports: React.FC = () => {
       saveAsCsv({ ...csvReport });
     }
   }, [fileDataResponse]);
+
+  React.useEffect(() => {
+    const entityItem = getSelectedIds(
+      ListInputItemOptions.bulkImportEntityType
+    )[0] as BulkImportEntityType;
+
+    const taskStatus = getSelectedIds(
+      ListInputItemOptions.bulkImportTaskStatus
+    )[0] as BulkImportStatus;
+
+    let filteredData = [...(importsResponse?.data ?? [])];
+
+    if (entityItem) {
+      filteredData = filteredData.filter((data) => data?.entity === entityItem);
+    }
+
+    if (taskStatus) {
+      filteredData = filteredData.filter((data) => data?.status === taskStatus);
+    }
+
+    filteredData = filteredData.filter(
+      (data) =>
+        data?.entity
+          ?.toLocaleLowerCase()
+          ?.includes(searchKey.toLocaleLowerCase()) ||
+        data?.fileName
+          ?.toLocaleLowerCase()
+          .includes(searchKey.toLocaleLowerCase()) ||
+        data?.status
+          ?.toLocaleLowerCase()
+          ?.includes(searchKey.toLocaleLowerCase())
+    );
+
+    setEditableData(filteredData);
+  }, [searchKey, appliedFilters]);
 
   const CreateProductDropdown = () => {
     return (
@@ -418,8 +397,8 @@ export const BulkImports: React.FC = () => {
     }
   };
 
-  const getRowCellDataMap = (data: any[]) => {
-    return data?.map((item: any, index: any) => {
+  const getRowCellDataMap = (data: BulkImport[]) => {
+    return data?.map((item: BulkImport, index: number) => {
       return {
         sNO: index + 1,
         fileName: {
@@ -522,6 +501,39 @@ export const BulkImports: React.FC = () => {
     });
   };
 
+  React.useEffect(() => {
+    // filter handling
+    const entityItem = Object.values(BulkImportEntityType).map((entity) => ({
+      id: entity,
+      value: entity
+        .split('_')
+        .map((item) => capitalize(item))
+        .join(' '),
+      selected: false,
+      eitherOr: true,
+    }));
+
+    const statusItem = Object.values(BulkImportStatus).map((status) => ({
+      id: status,
+      value: capitalize(status),
+      selected: false,
+      eitherOr: true,
+    }));
+
+    dispatch(
+      addListInputItems({
+        inputItems: entityItem,
+        key: ListInputItemOptions.bulkImportEntityType,
+      })
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: statusItem,
+        key: ListInputItemOptions.bulkImportTaskStatus,
+      })
+    );
+  }, []);
+
   return (
     <LinearGradientCard cardStyle={[styles.modalContent]}>
       <>
@@ -534,14 +546,7 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={[
-              'search',
-              'filter',
-              'calendar',
-              'other',
-              'break',
-              'pagination',
-            ]}
+            right={['search', 'filter', 'calendar', 'other']}
             heading={{
               text: `Import Source`,
             }}
@@ -555,24 +560,16 @@ export const BulkImports: React.FC = () => {
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions: [
+                ListInputItemOptions.bulkImportEntityType,
+                ListInputItemOptions.bulkImportTaskStatus,
+              ],
             }}
             search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: searchData ?? [],
-              showSearchCard: showSearchCard,
+              handleKeyEnter: () => {},
+              searchData: editableData,
+              showSearchCard: false,
             }}
             customComponents={[
               <View style={[styles.flexRowCenter, { marginTop: 3 }]}>
