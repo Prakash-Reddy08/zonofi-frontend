@@ -210,6 +210,13 @@ export type SupportUserColumnKey =
   | 'manage'
   | 'action';
 
+export type PrincipalUserColumnKey =
+  | 'user'
+  | 'mobile'
+  | 'email'
+  | 'gst'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -861,7 +868,7 @@ export type TableKey =
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
   | 'cfaTrackPODetailsDefault'
-  ;
+  | 'principalUser';
 
 export type BankAccountColumnKey =
   | 'bankName'

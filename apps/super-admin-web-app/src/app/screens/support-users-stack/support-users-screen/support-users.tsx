@@ -12,7 +12,7 @@ import {
   useLazyGetUserSupportListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
-import { AddSupportUserAction } from './add-support-user-action';
+import { AddUserAction } from './add-user-action';
 import './style.css';
 import { NewSupportUserList } from './support-users-list';
 
@@ -86,7 +86,7 @@ export const SupportUsers: React.FC = () => {
             searchKeyboardHandler: false,
           }}
           extraJSXElements={[
-            <AddSupportUserAction getSupportList={getSupportList} />,
+            <AddUserAction getUserList={getSupportList} userType="support" />,
           ]}
         />
       </div>
