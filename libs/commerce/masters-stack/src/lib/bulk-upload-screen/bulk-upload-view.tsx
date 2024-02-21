@@ -263,13 +263,13 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              marginBottom: 10,
+              marginBottom: 15,
+              alignItems: 'baseline',
             }}
           >
             <Text
               style={{
                 color: '#414854',
-                marginBottom: 10,
                 fontSize: 14,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontWeight: '400',

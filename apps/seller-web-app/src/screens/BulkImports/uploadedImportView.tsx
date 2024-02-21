@@ -37,22 +37,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const UploadedBulkFileView: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [getNotifications, notificationsResponse] =
-    useLazyGetNotificationsQuery();
-  const [updateNotifications] = useUpdateNotificationsMutation();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const userType = useGetLoggedInUserType();
-
-  const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
 
   const [searchParams] = useSearchParams();
   const id = searchParams.get('id');
@@ -132,15 +119,6 @@ export const UploadedBulkFileView: React.FC = () => {
     SVGS.sortbyIcon,
     handleNavigate
   );
-
-  React.useEffect(() => {
-    getNotifications({ workspaceId });
-  }, []);
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
@@ -322,7 +300,6 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item: ', item);
       let divisionCode = '-';
       let cfaCodes;
       if (item?.divisionCFACodes?.length) {
@@ -371,7 +348,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
         productName: item?.name,
 
-        description: item?.productVariants_shortDescription,
+        description: item?.productVariants?.[0]?.shortDescription,
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
@@ -423,7 +400,7 @@ export const UploadedBulkFileView: React.FC = () => {
           ?.join(','),
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
-        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(',') || cfaCodes,
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
@@ -433,7 +410,6 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingPinCode: item?.shippingAddress?.pincode,
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
-        cfaCodes: cfaCodes,
       };
     });
   };
@@ -489,20 +465,10 @@ export const UploadedBulkFileView: React.FC = () => {
           >
             <CustomHeader
               left={['tabs']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter']}
               headingStyle={{
                 fontSize: 16,
                 fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
               }}
               filter={{
                 listInputItemOptions: [],

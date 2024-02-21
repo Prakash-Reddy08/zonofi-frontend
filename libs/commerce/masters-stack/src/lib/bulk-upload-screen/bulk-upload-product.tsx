@@ -39,6 +39,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '../product-add-drawer/product-add-drawer';
 import { isArray } from 'lodash';
+import moment from 'moment';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -114,12 +115,18 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           });
         }
       } else {
-        divisionCFACodes = item?.cfa?.map((i: any) => {
-          return {
-            cfaCode: i?.fulfillmentLocationCode,
+        if (item?.cfa?.length) {
+          divisionCFACodes = item?.cfa?.map((i: any) => {
+            return {
+              cfaCode: i?.fulfillmentLocationCode,
+              divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            };
+          });
+        } else {
+          divisionCFACodes?.push({
             divisionCode: item?.divisionCode?.[0]?.divisionCode,
-          };
-        });
+          });
+        }
       }
 
       return {
@@ -151,11 +158,15 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             upcCode: item?.upcCode,
             stock: Number(item?.currentStock),
             ZINS: false,
-            listPrice: 0,
+            listPrice: Number(item?.buyerPrice) * 100,
             sales: Number(item?.sales),
             minRemShelfLife: Number(item?.shelfLife),
-            expiryDate: item?.expiryDate,
-            manufacturingDate: item?.manufacturingDate,
+            expiryDate: moment(item?.expiryDate).isValid()
+              ? moment(item?.expiryDate).format('YYYY-MM-DD')
+              : '',
+            manufacturingDate: moment(item?.manufacturingDate).isValid()
+              ? moment(item?.manufacturingDate).format('YYYY-MM-DD')
+              : '',
             bestBeforeOrAfter: item?.expiryBeforeAfter,
             bestAfter: item?.expiryPeriod,
             ean: '',
@@ -200,7 +211,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (selectedItemIndex: number) => {
@@ -257,34 +268,43 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }
   }, [listHeadDivisionAPIResponse]);
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
+  const parseData = async (data: ProductUpload[]) => {
+    const temp = data?.map((item: any) => {
       const reformedItem = item;
-
-      const divisions = divisionDropdownOptions?.filter(
-        (i: any) =>
-          reformedItem?.divisionCode?.toLowerCase()?.trim() ===
-          i?.divisionCode?.trim()?.toLowerCase()
-      );
-      const headDivisions = headDivisionOptions?.filter(
-        (i: any) =>
-          reformedItem?.headDivisionCode?.toLowerCase()?.trim() ===
-          i?.code?.trim()?.toLowerCase()
-      );
+      const divisions = isArray(reformedItem?.divisionCode)
+        ? reformedItem?.divisionCode
+        : divisionDropdownOptions?.filter(
+            (i: any) =>
+              reformedItem?.divisionCode?.toString()?.toLowerCase()?.trim() ===
+              i?.divisionCode?.trim()?.toLowerCase()
+          );
+      const headDivisions = isArray(reformedItem?.headDivisionCode)
+        ? reformedItem?.headDivisionCode
+        : headDivisionOptions?.filter(
+            (i: any) =>
+              reformedItem?.headDivisionCode
+                ?.toString()
+                ?.toLowerCase()
+                ?.trim() === i?.code?.trim()?.toLowerCase()
+          );
       const expiryBeforeAfter = expiryBeforeAfterOptions?.filter(
         (i: any) =>
-          reformedItem?.expiryBeforeAfter?.toLowerCase()?.trim() ===
+          reformedItem?.expiryBeforeAfter?.toString()?.toLowerCase()?.trim() ===
           i?.label?.trim()?.toLowerCase()
       )[0];
       const baseUnitOfMeasurement = uomOptions?.filter(
         (i: any) =>
-          reformedItem?.baseUnitOfMeasurement?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
+          reformedItem?.baseUnitOfMeasurement
+            ?.toString()
+            ?.toLowerCase()
+            ?.trim() === i?.label?.trim()?.toLowerCase()
       )[0];
       const quantityMultiplier = qtyMultiplierOptions()?.filter(
         (i: any) =>
-          reformedItem?.quantityMultiplier?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
+          reformedItem?.quantityMultiplier
+            ?.toString()
+            ?.toLowerCase()
+            ?.trim() === i?.label?.trim()?.toLowerCase()
       )[0];
       const taxCategory = taxOptions?.filter(
         (i: any) =>
@@ -296,12 +316,14 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
           i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
       )[0];
-      const cfas = cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-        return reformedItem?.cfa
-          ?.toLowerCase()
-          ?.split(',')
-          ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-      });
+      const cfas = isArray(reformedItem?.cfa)
+        ? reformedItem?.cfa
+        : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+            return reformedItem?.cfa
+              ?.toLowerCase()
+              ?.split(',')
+              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+          });
       if (
         divisions ||
         cfas ||
@@ -343,7 +365,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   };
 
   useEffect(() => {
-    parseData();
+    parseData(convertedData);
   }, [
     convertedData,
     divisionDropdownOptions,
@@ -351,11 +373,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     cfaSearchAPIResponse,
   ]);
 
-  console.log('dfg', editableData);
-
   const getRowCellDataMap = (data: ProductUpload[]) => {
     return data?.map((item, index) => {
-      console.log('data', data);
       return {
         productName: item?.productName,
         description: item?.description,

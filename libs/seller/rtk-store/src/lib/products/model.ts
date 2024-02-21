@@ -58,7 +58,8 @@ export interface ProductFormDetails {
   manufacturingDate?: string;
   expiryDate: string;
   warrentyInformation?: string;
-
+  bestBeforeOrAfter?: string;
+  bestAfter?: string;
   expiryBeforeAfter: DropdownInputProps;
   period: DropdownInputProps;
   erpId?: string;

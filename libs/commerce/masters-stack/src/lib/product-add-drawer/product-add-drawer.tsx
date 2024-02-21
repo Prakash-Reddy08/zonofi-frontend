@@ -283,8 +283,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       manufacturingDate: productDetails?.manufacturingDate
         ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
         : '',
-      bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value,
-      bestAfter: productDetails?.period?.value,
+      bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value
+        ? productDetails?.expiryBeforeAfter?.value
+        : productDetails?.bestBeforeOrAfter
+        ? productDetails?.bestBeforeOrAfter
+        : '',
+      bestAfter: productDetails?.period?.value
+        ? productDetails?.period?.value
+        : productDetails?.bestAfter
+        ? productDetails?.bestAfter
+        : '',
       ean: productDetails?.erpEAN?.toString() || '',
       erpId: productDetails?.erpId || '',
       erpUOM: productDetails?.erpUOM || '',
@@ -333,7 +341,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       skuCode: productDetails?.sku,
       upcCode: productDetails?.upc,
       hsnCode: productDetails?.hsn,
-      headDivisionCode: '',
+      headDivisionCode: productDetails?.headDivision?.value,
       divisionCode: productDetails?.division?.value,
       manufacturingDate: productDetails?.manufacturingDate
         ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
@@ -342,7 +350,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         ? dayjs(productDetails?.expiryDate).format('YYYY-MM-DD')
         : '',
       expiryBeforeAfter: productDetails?.expiryBeforeAfter?.value,
-      expiryPeriod: productDetails?.period?.value,
+      expiryPeriod: productDetails?.period?.value?.split(' ')[0],
       buyerPrice: productDetails?.pts,
       sellerPrice: productDetails?.ptr,
       mrp: productDetails?.mrp,
@@ -364,7 +372,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       grossWeight: Number(productDetails?.grossWeight),
       netWeight: Number(productDetails?.netWeight),
       volume: Number(productDetails?.volume),
-      cfa: getCfas(),
+      cfa: productDetails?.cfas
+        ?.map((i) => i?.fulfillmentLocationCode)
+        ?.join(','),
     };
     handleEdit && handleEdit(newObj);
     onCloseAddProductDrawer(true);
