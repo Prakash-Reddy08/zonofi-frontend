@@ -40,6 +40,7 @@ import {
   showToast,
   getToken,
   MappingEventResponse,
+  PoOrderDetailsResponse,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -102,6 +103,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
+  const [fetchLoadedData] = useGetTrackPODetailsMutation();
+  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>()
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -401,6 +404,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
+  const getLoadedData = async () => {
+    const response_ = await fetchLoadedData(getPayload())
+      .unwrap()
+      .then((x) => {
+        return x;
+      })
+      .catch((e) => response?.data);
+    setFilteredData(response_?.lines);
+    setSummaryData(response_)
+  };
+
   useEffect(() => {
     if (
       updatePOFileResponse?.isSuccess &&
@@ -408,12 +422,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      fetch(getPayload());
+      // fetch(getPayload());
       setLoadingStatus({
         ...loadingStatus,
         onSaveSuccess: true,
         onSaveLoading: false,
       });
+      getLoadedData();
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
       setLoadingStatus({
         ...loadingStatus,
@@ -522,6 +537,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
     } else {
       setFilterEmpty(true);
+    }
+    if (response?.data) {
+      setSummaryData(response?.data)
     }
   }, [response, appliedFilters]);
 
@@ -837,7 +855,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  console.log('loadingStatus', loadingStatus)
+  console.log('loadingStatus', loadingStatus);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -876,7 +894,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
       />
       <PoOrderDetailsSummary
-        summary={response?.data}
+        summary={summaryData}
         onDownload={
           response?.data?.importSource === 'upload'
             ? () =>
