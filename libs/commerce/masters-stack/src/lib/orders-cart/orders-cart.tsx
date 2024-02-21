@@ -130,6 +130,8 @@ export const OrdersCart: React.FC = () => {
       poFile: PoFile,
       pofileLines: POLineData[]
     ) => {
+
+      console.log('line47', line)
       const renderFindProduct = () => (
         <FindAndMapProduct
           mappingData={{
@@ -253,6 +255,7 @@ export const OrdersCart: React.FC = () => {
             ) : null}
           </div>,
         ],
+        dtProductTitle: line?.product?.dtProductName,
         division: !_.isEmpty(line.divisionName)
           ? getTag(line.divisionName)
           : '-',

@@ -638,6 +638,7 @@ export type TrackPOEditColumnKey =
 export type CartColumnKey =
   | 'skuCode'
   | 'productTitle'
+  | 'dtProductTitle'
   | 'division'
   | 'pts'
   | 'tax'
