@@ -16,7 +16,7 @@ export enum ThreadTypesEnum {
 export enum BulkImportStatus {
   PROCESSING = 'PROCESSING',
   FAILED = 'FAILED',
-  SUCCESSFUL = 'SUCCESS',
+  SUCCESSFUL = 'SUCCESSFUL',
 }
 
 export enum BulkImportEntityType {

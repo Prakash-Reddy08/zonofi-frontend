@@ -385,7 +385,7 @@ export const BulkImports: React.FC = () => {
             </Text>
           </View>
         );
-      case 'success':
+      case 'successful':
         return (
           <View
             style={{
