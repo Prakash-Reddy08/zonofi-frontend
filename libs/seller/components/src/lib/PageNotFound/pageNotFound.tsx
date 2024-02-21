@@ -43,7 +43,7 @@ export const PageNotFound = () => {
 
           <Button
             variant="gradient"
-            gradientColors={Object.values(colors.darkBlueLinearGradient)}
+            gradientColors={Object.values(theme.gradientButton)}
             text={Strings.GO_TO_HOME}
             onPress={() => navigate(ALL_ROUTES.HOME_PAGE.path)}
             textStyle={styles.buttonText}

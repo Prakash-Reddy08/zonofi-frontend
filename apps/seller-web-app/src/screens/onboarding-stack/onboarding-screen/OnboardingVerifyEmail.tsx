@@ -222,7 +222,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
       <Button
         disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={verifyEmailResponse?.isLoading ? 'Please Wait...' : 'Verify'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}

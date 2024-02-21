@@ -1,6 +1,6 @@
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
-import { Environment, SHARED_SVGS, colors, fontConfig, getConfigValue } from '@zonofi/shared';
-import React from 'react';
+import { Environment, SHARED_SVGS, ThemeContext, colors, fontConfig, getConfigValue } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, StyleSheet, Text, Image, ScrollView } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -14,6 +14,7 @@ export interface GetStartedProps {
 }
 
 export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
+  const theme = useContext(ThemeContext).theme;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   return (
@@ -90,7 +91,7 @@ export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
       </View>
       <Button
         variant={'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text="Get Started"
         outerStyle={styles.button}
