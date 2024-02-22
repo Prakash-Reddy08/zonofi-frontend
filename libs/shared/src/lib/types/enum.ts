@@ -513,11 +513,11 @@ export enum ModalType {
 
 export enum MessageType {
   TEXT = 'text',
-  FILE = 'file',
-  IMAGE = 'image',
+  MEDIA = 'media',
   FORWARD = 'forward',
   ISSUE = 'issue',
   ORDER = 'order',
+  PRICE_LIST = 'priceList',
 }
 
 export enum AppId {

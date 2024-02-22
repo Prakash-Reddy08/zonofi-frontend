@@ -31,7 +31,7 @@ export type MessageInputProps = CommonMessageInputProps & {
   /** Callback to handle an event when the key is pressed in textarea. */
   onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   hidden?: boolean;
-  openActionDrawer: (type: ChatActionType, subHeading: string | any) => any;
+  openActionDrawer: (type: ChatActionType) => void;
 } & Omit<
     DetailedHTMLProps<
       TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -104,9 +104,9 @@ export const MessageInput: FC<MessageInputProps> = (
     setText(newText);
   };
 
-  const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
+  const handleFileChange = (file: FileUploadOutput[]) => {
     try {
-      setMessageType(msgType);
+      setMessageType(MessageType.MEDIA);
       setFile(file);
     } catch (e) {
       console.error(e);

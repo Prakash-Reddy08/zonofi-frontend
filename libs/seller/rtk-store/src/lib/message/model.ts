@@ -43,7 +43,12 @@ export interface MessagePayload {
   rFor?: string;
   _id: string;
   media?: Media[];
-  data?: OrderMessage | ClaimMessage | DownloadMessage | MessageEnvelope;
+  data?:
+    | OrderMessage
+    | ClaimMessage
+    | DownloadMessage
+    | MessageEnvelope
+    | PriceListMessage[];
   /**
    *  Created At.
    */
@@ -251,4 +256,16 @@ export interface AddInfoChannelInfo {
 interface Notification {
   title: string;
   body: string;
+}
+
+export interface PriceListMessage {
+  id: number;
+  price: number;
+  margin: string;
+  minOrderQty: number;
+  taxCategory: string;
+  sku: string;
+  name: string;
+  promotion: string;
+  isActive: boolean;
 }
