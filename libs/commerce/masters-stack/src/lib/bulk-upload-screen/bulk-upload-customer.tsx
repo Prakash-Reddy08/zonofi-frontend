@@ -290,7 +290,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             ?.toLowerCase()
             ?.trim()
             ?.split(',')
-            ?.includes(cfa?.supplierName?.trim()?.toLowerCase())
+            ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase())
         )
         ?.map((i) => {
           return {
@@ -301,7 +301,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             salesOrg: '',
           };
         });
-      if (selectedState || selectedShippingState) {
+      if (selectedState || selectedShippingState || divisions || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
@@ -432,7 +432,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
         cfa: Array.isArray(item?.cfa)
-          ? item?.cfa?.map((i: any) => i?.name)?.join(',')
+          ? item?.cfa?.map((i: any) => i?.fulfillmentLocationCode)?.join(',')
           : item?.cfa,
         addressLine1: item?.addressLine1,
         addressLine2: item?.addressLine2,

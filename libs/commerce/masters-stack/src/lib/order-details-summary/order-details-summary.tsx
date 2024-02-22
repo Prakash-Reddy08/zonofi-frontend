@@ -19,7 +19,7 @@ export interface OrderDetailsSummaryProps {
   isCfaView: boolean;
   onDownload?: () => void;
   showCreditLimit?: boolean;
-  creditLimit?: number;
+  creditLimit?: string;
 }
 
 interface SummaryItem {
@@ -78,13 +78,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-  //   ...(showCreditLimit ? [
-  //     {
-  //         id: 'creditLimit',
-  //         header: 'Credit Limit',
-  //         value: '0'
-  //     }
-  // ] : []),
+    ...(showCreditLimit ? [
+      {
+          id: 'creditLimit',
+          header: 'Credit Limit',
+          value:  creditLimit ?? '0',
+          bold: true,
+      }
+  ] : []),
     {
       id: 'distributor',
       header: 'Distributor',

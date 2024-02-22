@@ -405,6 +405,7 @@ export type BulkProductColumnKey =
   | 'grossWeight'
   | 'netWeight'
   | 'volume'
+  | 'cfa'
   | 'action';
 
 export type BulkCustomersColumnKey =
@@ -611,8 +612,13 @@ export type CFATrackPODetailsColumnKey =
   | 'packSize'
   | 'dtProductTitle'
   | 'uploadedQty'
-  | 'actions'
-  ;
+  | 'actions';
+export type CFATrackPODetailsDefaultKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty';
 
 export type TrackPOEditColumnKey =
   | 'sequence'
@@ -632,6 +638,7 @@ export type TrackPOEditColumnKey =
 export type CartColumnKey =
   | 'skuCode'
   | 'productTitle'
+  | 'dtProductTitle'
   | 'division'
   | 'pts'
   | 'tax'
@@ -854,6 +861,7 @@ export type TableKey =
   | 'bulkProductUpload'
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
+  | 'cfaTrackPODetailsDefault'
   ;
 
 export type BankAccountColumnKey =
@@ -966,6 +974,7 @@ export interface ColumnConfig {
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
+  paddingLeft?: number;
 }
 
 export interface InputValueResult {

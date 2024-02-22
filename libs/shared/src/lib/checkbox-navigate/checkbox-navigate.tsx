@@ -29,7 +29,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   navigate,
   isHyperLink,
   alignment,
-  textOverflowLimit,
+  textOverflowLimit = 12,
   icon,
   profilePic,
 }) => {
@@ -48,7 +48,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
           <Avatar title={title} profileUrl={profilePic} size={32} cfa={true} />
         </View>
       )}
-      {title?.length < (textOverflowLimit ?? 12) ? (
+      {title?.length < textOverflowLimit ? (
         <span
           onClick={() => navigate && navigate()}
           style={{

@@ -426,7 +426,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               <Button
                 variant="gradient"
                 text="EDIT"
-                gradientColors={Object.values(colors.darkBlueLinearGradient)}
+                gradientColors={Object.values(theme.gradientButton)}
                 onPress={() =>
                   navigateToAddMobile &&
                   navigateToAddMobile(invite?.buyer.email ?? '')
