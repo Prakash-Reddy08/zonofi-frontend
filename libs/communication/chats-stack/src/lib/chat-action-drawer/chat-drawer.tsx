@@ -190,7 +190,7 @@ export const ChatDrawer = <T,>({
                   />
                 </span>
                 {addNoteToggle && (
-                  <div>
+                  <div className="note-options">
                     {noteOptions.map((item) => (
                       <span
                         key={item.id}

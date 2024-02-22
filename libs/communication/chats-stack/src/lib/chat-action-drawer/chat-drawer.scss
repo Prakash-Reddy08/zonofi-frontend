@@ -157,20 +157,26 @@
       align-items: center;
     }
 
-    .option {
-      color: var(--chat--light__color--1);
-      font-size: 14px;
+    .note-options {
       display: flex;
-      flex-direction: row;
-      gap: 8px;
-    }
+      flex-direction: column;
+      gap: 12px;
 
-    .custom-note {
-      border-radius: 8px;
-      border: 1px solid var(--chat--light__border--1);
-      width: 100%;
-      padding: 12px;
-      resize: none;
+      .option {
+        color: var(--chat--light__color--1);
+        font-size: 14px;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+      }
+
+      .custom-note {
+        border-radius: 8px;
+        border: 1px solid var(--chat--light__border--1);
+        width: 100%;
+        padding: 12px;
+        resize: none;
+      }
     }
   }
 }
