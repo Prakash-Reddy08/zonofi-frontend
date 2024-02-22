@@ -846,6 +846,8 @@ export const globalStyles = StyleSheet.create({
   },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
   HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
+  HelveticaNeueMedium12: { fontSize: 12, ...fonts.HelveticaNeueMedium },
+
   calibriBoldItalic50: {
     fontSize: 50,
     ...fonts.calibriBoldItalic,

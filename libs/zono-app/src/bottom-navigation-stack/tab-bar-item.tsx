@@ -30,9 +30,9 @@ const Icons = {
 const inactiveIcons = {
   [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZonoGrey'],
   [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
-  [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
-  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
-  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
+  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
+  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
+  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
   [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
   [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
@@ -64,11 +64,13 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   routeName,
   copilot,
 }) => {
-  const SVG = isFocused
-    ? Icons[routeName]
-    : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-    ? Icons[routeName]
-    : inactiveIcons[routeName];
+  const SVG =
+    // isFocused
+    //   ? Icons[routeName]
+    //   :
+    UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+      ? Icons[routeName]
+      : inactiveIcons[routeName];
 
   const isVisible =
     UltimateConfig.APP === AppName.SALES_REP ? true : toShow[routeName];
@@ -86,9 +88,14 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
           globalStyles.flex1,
 
           {
-            borderTopColor: isFocused
-              ? colors['lightTheme'].primary
-              : colors['lightTheme'].secondary,
+            borderTopColor:
+              UltimateConfig.APP === AppName.SALES_REP
+                ? isFocused
+                  ? colors['lightTheme'].persianBlue
+                  : colors['lightTheme'].secondary
+                : isFocused
+                ? colors['lightTheme'].primary
+                : colors['lightTheme'].secondary,
             borderTopWidth: 2,
             borderStyle: 'solid',
           },
@@ -101,6 +108,8 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
                 ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
                   ? colors['lightTheme'].davysGrey
                   : colors['lightTheme'].grey50Opacity
+                : UltimateConfig.APP === AppName.SALES_REP
+                ? colors['lightTheme'].persianBlue
                 : colors['lightTheme'].primary
             }
           />
@@ -115,6 +124,8 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
                   ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
                     ? colors['lightTheme'].davysGrey
                     : colors['lightTheme'].grey50Opacity
+                  : UltimateConfig.APP === AppName.SALES_REP
+                  ? colors['lightTheme'].persianBlue
                   : colors['lightTheme'].primary,
               },
             ]}

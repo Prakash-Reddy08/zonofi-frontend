@@ -43,6 +43,7 @@ interface TabViewProps {
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
   };
+  viewBackgroundColor?: string;
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
   bottomInsets?: number;
@@ -67,6 +68,7 @@ export const TabView: React.FC<TabViewProps> = ({
   currScreenName,
   tabBarBackgroundColor = colors['lightTheme'].header,
   headerTransparentOnScroll,
+  viewBackgroundColor = colors['lightTheme'].background,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
   const [height, setHeight] = React.useState(10);
@@ -117,7 +119,7 @@ export const TabView: React.FC<TabViewProps> = ({
       style={[
         globalStyles.flex1,
         {
-          backgroundColor: colors['lightTheme'].background,
+          backgroundColor: viewBackgroundColor,
           marginBottom: bottomInsets,
         },
       ]}

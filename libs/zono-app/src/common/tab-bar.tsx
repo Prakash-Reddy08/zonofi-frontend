@@ -18,6 +18,8 @@ import { getSliderSelectedWidth } from '../common';
 import _ from 'lodash';
 import { TabSlider } from './tab-slider';
 import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface TabBarProps {
   texts: string[];
@@ -118,13 +120,19 @@ export const TabBar = forwardRef(
     return (
       <View
         style={[
-          globalStyles.borderR42,
+          UltimateConfig.APP === AppName.SALES_REP
+            ? globalStyles.borderRd6
+            : globalStyles.borderR42,
           globalStyles.flexRowAlCenterJcSpaceEve,
           globalStyles.mT10,
           {
             backgroundColor: slideBackgroundColor,
-            height: height,
-            width: measurements.width,
+            height:
+              UltimateConfig.APP === AppName.SALES_REP ? height + 7 : height,
+            width:
+              UltimateConfig.APP === AppName.SALES_REP
+                ? measurements.width + 5
+                : measurements.width,
           },
           containerStyle,
         ]}
@@ -140,9 +148,9 @@ export const TabBar = forwardRef(
               onTabPressAnimate(index);
             }}
             style={[
-              globalStyles.flex1,
               globalStyles.alignItemsCenter,
               globalStyles.justifyContentCenter,
+              { flex: UltimateConfig.APP === AppName.SALES_REP ? 0.48 : 1 },
             ]}
           >
             <Text style={[{ color: slideTextColor }, textStyle]}>{val}</Text>

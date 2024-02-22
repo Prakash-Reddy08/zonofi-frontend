@@ -37,3 +37,4 @@ export * from './bottom-sheet-modal-wrapper';
 export * from './coming-soon-placeholder';
 export * from './bar-chart';
 export * from './half-doughnut-chart';
+export * from './list-shimmer-loader'

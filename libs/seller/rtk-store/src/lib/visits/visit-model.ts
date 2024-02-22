@@ -7,6 +7,10 @@ export interface VisitResponse {
   lat: string;
   lng: string;
   visitedDateTime?: string;
+  workspaceInfo?:{
+    spaceName: string | null,
+    address: string | null
+  }
 }
 
 export interface VisitRequestParams {

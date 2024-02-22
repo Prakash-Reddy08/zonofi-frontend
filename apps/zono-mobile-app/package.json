@@ -83,6 +83,8 @@
     "sp-react-native-in-app-updates": "*",
     "react-native-permissions": "*",
     "ncp": "*",
-    "react-native-ultimate-config": "*"
+    "react-native-ultimate-config": "*",
+    "react-native-geolocation-service": "*",
+    "@react-native-community/geolocation": "*"
   }
 }

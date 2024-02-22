@@ -180,7 +180,8 @@ export const TabSlider = forwardRef(
               backgroundColor: sliderBackgroundColor,
             },
             styles.slider,
-            globalStyles.borderR42,
+            globalStyles.borderRd6,
+            globalStyles.shadowGrey90Effect,
           ]}
         >
           <Animated.Text

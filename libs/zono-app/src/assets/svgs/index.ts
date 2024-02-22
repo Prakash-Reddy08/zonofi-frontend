@@ -118,6 +118,10 @@ import MapPin from './map_pin.svg';
 import ZonoGrey from './zonoGrey.svg';
 import CartGrey from './cartGrey.svg';
 import { AppName } from '../../types';
+import Customers from './customers.svg'
+import Daybook from './daybook.svg'
+import ShopLocation from './shop-location.svg'
+import SuccessCheckIn from './success-checkin.svg'
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -231,4 +235,8 @@ export const SVGS = {
   MapPin: MapPin,
   ZonoGrey: ZonoGrey,
   CartGrey: CartGrey,
+  Customers: Customers,
+  Daybook: Daybook,
+  ShopLocation: ShopLocation,
+  SuccessCheckIn: SuccessCheckIn
 };

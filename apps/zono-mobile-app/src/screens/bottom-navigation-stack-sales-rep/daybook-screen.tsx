@@ -9,9 +9,14 @@ import {
 } from 'react-native';
 import {
   CheckInsView,
+  InitialSortValues,
+  ListInputItemOptions,
+  OrdersScreenSearchModal,
   OrdersView,
+  RNSmartFilter,
   Route,
   SceneMap,
+  SortFilters,
   Strings,
   TabView,
   TrackPOView,
@@ -27,6 +32,7 @@ import {
 import { BlurView } from '@react-native-community/blur';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -60,6 +66,9 @@ export const DayBookScreen: React.FC<
   // const headerHeight = getDefaultHeaderHeight(frame, false, top);
   const [headerHeight, setHeaderHeight] = React.useState(0);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
+  const ordersScreenSearchFilterBottomSheetModalRef =
+    React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -105,6 +114,7 @@ export const DayBookScreen: React.FC<
       paddingTop={props?.absoluteHeaderHeight}
       navigate={navigateToOrderDetails}
       dateRange={dateRange}
+      headerTransparentOnScroll={headerTransparentOnScroll}
     />
   );
 
@@ -113,6 +123,7 @@ export const DayBookScreen: React.FC<
     <CheckInsView
       navigate={(id) => {}}
       paddingTop={props?.absoluteHeaderHeight}
+      headerTransparentOnScroll={headerTransparentOnScroll}
     />
   );
 
@@ -128,28 +139,52 @@ export const DayBookScreen: React.FC<
 
   const AboveTabBarComponent = () => {
     return (
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
-        <TouchableOpacity
-          onPress={() => {
-            navigation.canGoBack() && navigation.goBack();
-          }}
-          style={[globalStyles.mH4, globalStyles.pB4]}
-        >
-          <Icon
-            name="left"
-            type="antdesign"
-            size={25}
-            color={colors['lightTheme'].iconThree}
-          />
-        </TouchableOpacity>
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.mT30,
+          { paddingHorizontal: 25 },
+        ]}
+      >
         <Text
           style={[
-            globalStyles.poppinSemiBold18,
-            { color: colors['lightTheme'].textFive },
+            globalStyles.poppinSemiBold24,
+            { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.PRODUCT_DETAILS}
+          Day Book
         </Text>
+
+        {currentTabIndex === 0 && (
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <TouchableOpacity
+              onPress={() => {
+                ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
+              }}
+            >
+              <Icon
+                name="search1"
+                type="antdesign"
+                color="#808285"
+                size={23}
+                style={[globalStyles.mR16]}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                filterModalRef?.current?.present();
+              }}
+            >
+              <Icon
+                name="sliders"
+                type="font-awesome"
+                color="#808285"
+                size={23}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
@@ -162,10 +197,10 @@ export const DayBookScreen: React.FC<
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
-          tabsTextColor: colors['lightTheme'].textTertiary,
+          tabsTextColor: colors['lightTheme'].textPrimary,
           tabSliderTextColor: colors['lightTheme'].crayolaBlue,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textTertiary,
+          tabViewTextColor: colors['lightTheme'].textPrimary,
           tabViewBackgroundColor: '#f3f3f3',
           internalItemPaddingHorizontal: 20,
           // tabSliderBackgroundColor: colors['lightTheme'].red,
@@ -178,88 +213,31 @@ export const DayBookScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />
-      {/* <View
-        onLayout={(event) => {
-          if (event.nativeEvent.layout.height !== headerHeight) {
-            setHeaderHeight(event.nativeEvent.layout.height);
-          }
-        }}
-        style={[
-          { backgroundColor: colors['lightTheme'].transparent },
-          { flexDirection: 'column', justifyContent: 'space-between' },
-          globalStyles.pV16,
-          globalStyles.bottomBorderR12,
-          globalStyles.posAbsolute,
-          globalStyles.width100,
-
-          { top: top },
-        ]}
-      >
-        <AnimatedBlurView
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              opacity: headerTransparentOnScroll.interpolate({
-                inputRange: [0, 20],
-                outputRange: [0, 1],
-              }),
-            },
-          ]}
-          blurType="light"
-          reducedTransparencyFallbackColor="black"
+      {currentTabIndex === 0 && (
+        <OrdersScreenSearchModal
+          ref={ordersScreenSearchFilterBottomSheetModalRef}
+          navigateToOrderDetails={navigateToOrderDetails}
+          navigateToPoDetails={navigateToPODetails}
+          placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
         />
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH20]}
-        >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold18,
-              globalStyles.mL12,
-              { color: colors['lightTheme'].textFive },
-            ]}
-          >
-            {Strings.ORDERS}
-          </Text>
-
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              onPress={() => {
-                // ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-              }}
-            >
-              <Icon
-                name="search1"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].textFive}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                setOpenDateRange(true);
-              }}
-            >
-              <Icon
-                name="calendar"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].textFive}
-                style={[globalStyles.mH16]}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                size={25}
-                color={colors['lightTheme'].textFive}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-      
-      </View> */}
+      )}
+      {currentTabIndex === 0 && (
+        <RNSmartFilter
+          ref={filterModalRef}
+          listInputItemOptions={[
+            ListInputItemOptions.cfa,
+            ListInputItemOptions.headDivisions,
+            ListInputItemOptions.orderStatus,
+          ]}
+          sortFilters={[
+            SortFilters.orderDateFilter,
+            SortFilters.skuCountFilter,
+            SortFilters.orderAmountFilter,
+            SortFilters.orderSavingsFilter,
+          ]}
+          initialSortField={InitialSortValues.initialOrderSort}
+        />
+      )}
     </View>
   );
 };

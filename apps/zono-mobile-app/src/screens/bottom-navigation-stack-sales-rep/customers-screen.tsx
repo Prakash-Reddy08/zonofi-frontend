@@ -29,8 +29,8 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-export const RoutesScreen: React.FC<
-  BottomNavigationSalesRepStackNavProps<'RoutesScreen'>
+export const CustomersScreen: React.FC<
+  BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
 > = ({ navigation }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
@@ -116,7 +116,7 @@ export const RoutesScreen: React.FC<
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          Routes
+          Customers
         </Text>
 
         <View style={[globalStyles.flexRowAlCenter]}>

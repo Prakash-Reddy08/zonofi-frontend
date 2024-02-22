@@ -178,7 +178,7 @@ export type BottomNavigationSalesRepStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
-  RoutesScreen: {
+  CustomersScreen: {
     bottomInsets: number;
   };
   DayBookScreen: {

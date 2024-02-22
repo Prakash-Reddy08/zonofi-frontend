@@ -9,7 +9,7 @@ import {
   OrdersScreen,
   ProductsScreen,
   ReturnsScreen,
-  RoutesScreen,
+  CustomersScreen,
   SalesRepHomeScreen,
 } from '../screens';
 import {
@@ -64,17 +64,18 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
-        name={ZONOAPPROUTES.ROUTES_SCREEN}
-        component={RoutesScreen}
+        name={ZONOAPPROUTES.CUSTOMERS_SCREEN}
+        component={CustomersScreen}
         initialParams={{ bottomInsets: bottomInsets }}
         options={{
           headerShown: false,
-          tabBarLabel: Strings.ROUTES,
+          tabBarLabel: Strings.CUSTOMERS,
         }}
       />
       <Tab.Screen
         name={ZONOAPPROUTES.DAYBOOK_SCREEN}
         component={DayBookScreen}
+        initialParams={{ bottomInsets: bottomInsets }}
         options={{
           headerShown: false,
           tabBarLabel: Strings.DAYBOOK,

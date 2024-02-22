@@ -2,6 +2,8 @@ import React from 'react';
 import { RootStackNavProps } from '../../navigation';
 import {
   Button,
+  PermissionsAndroid,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -27,6 +29,7 @@ import {
   AppName,
   QuickLinksGroupSalesRep,
   GradientButton,
+  CheckInModal,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -58,22 +61,18 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { PERMISSIONS, request } from 'react-native-permissions';
+import Geolocation from 'react-native-geolocation-service';
+import moment from 'moment';
 
 export const SalesRepPrincipalDetailsScreen: React.FC<
   RootStackNavProps<'SalesRepPrincipalDetailsScreen'>
 > = ({ navigation }) => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const [post, response] = useRecordVisitMutation();
 
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
-
-  // const userDetails = useAppSelector(getUserData)
+  const userDetails = useAppSelector(getUserData);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const navigateToProducts = () => {
@@ -130,6 +129,33 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
   }, []);
 
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
+
+  const getLatLng = async () => {
+    const granted =
+      Platform.OS === 'android'
+        ? await request(PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION)
+        : await request(PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE);
+    if (granted === 'granted') {
+      Geolocation.getCurrentPosition(
+        (position) => {
+          post({
+            userId: selectedPrincipalAccount.inviteId,
+            customerId: userDetails.id,
+            lat: position.coords.latitude.toString(),
+            lng: position.coords.longitude.toString(),
+            visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+          });
+        },
+        (error) => {},
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+          showLocationDialog: true,
+        }
+      );
+    }
+  };
 
   // const [post,respones] = useRecordVisitMutation()
 
@@ -306,63 +332,7 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
           <PoweredBy />
         </View>
       </ScrollView>
-      <BottomSheetModal
-        ref={bottomSheetModalRef}
-        index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        handleIndicatorStyle={{ height: 0 }}
-        style={styles.shadowEffect}
-      >
-        <BottomSheetView
-          style={[globalStyles.flexColAlCenterJcCenter]}
-          onLayout={handleContentLayout}
-        >
-          <SVGS.MapPin />
-          <Text
-            style={[
-              globalStyles.poppinBold20,
-              globalStyles.mB8,
-              globalStyles.mT30,
-            ]}
-          >
-            {Strings.CHECKIN}
-          </Text>
-          <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
-            {Strings.YOU_SURE_CHECK_IN_X.replace(
-              'X',
-              selectedPrincipalAccount.spaceName
-            )}
-          </Text>
-
-          <GradientButton
-            onPress={() => {
-              // post({
-              //   customerId: selectedPrincipalAccount.inviteId,
-              //   userId: userDetails.id,
-              //   lat: ,
-              //   lng
-              // })
-            }}
-            containerStyle={[
-              globalStyles.alignItemsCenter,
-              globalStyles.borderRd6,
-              globalStyles.pV16,
-              globalStyles.mH16,
-              globalStyles.mT30,
-            ]}
-            gradientColor={['#183FCD', '#1439BB', '#1231A6']}
-            text="Yes, Check In"
-          />
-
-          <TouchableOpacity style={[globalStyles.mV25]}>
-            <Text style={[globalStyles.poppinBold16, { color: '#004DBF' }]}>
-              {Strings.CANCEL}
-            </Text>
-          </TouchableOpacity>
-        </BottomSheetView>
-      </BottomSheetModal>
+      <CheckInModal ref={bottomSheetModalRef} />
     </SafeAreaView>
   );
 };

@@ -26,7 +26,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
       >
         <Text
           style={[
-            globalStyles.poppinMedium14,
+            globalStyles.poppinSemiBold14,
             { color: colors['lightTheme'].black },
           ]}
         >
