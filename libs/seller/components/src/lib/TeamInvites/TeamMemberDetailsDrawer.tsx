@@ -175,6 +175,8 @@ export const TeamMemberDetailsDrawer: React.FC<
           width: '35%',
           backgroundColor: theme.drawer.background,
           borderColor: theme.drawer.border,
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         <DrawerHeader

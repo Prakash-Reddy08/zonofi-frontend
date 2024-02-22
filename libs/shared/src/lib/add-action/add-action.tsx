@@ -9,11 +9,13 @@ interface AddActionProps {
   value?: number | string | null;
   text?: string;
   onPress: () => void;
+  hide?: boolean;
 }
 
 export const AddAction: React.FC<AddActionProps> = ({
   value = null,
   text = 'Assign',
+  hide = false,
   onPress,
 }) => {
   const { theme } = useContext(ThemeContext);
@@ -27,9 +29,9 @@ export const AddAction: React.FC<AddActionProps> = ({
     setIsHovered(false);
   };
 
-  return value ? (
+  return value || hide ? (
     <div
-      onClick={onPress}
+      onClick={() => !hide && onPress()}
       onMouseEnter={handlePressIn}
       onMouseLeave={handlePressOut}
       style={{
@@ -37,9 +39,10 @@ export const AddAction: React.FC<AddActionProps> = ({
         ...theme.fontConfig.medium,
         fontSize: 14,
         textDecoration: 'underline',
-        cursor: 'pointer',
-        backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
-        border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+        cursor: !hide ? 'pointer' : undefined,
+        backgroundColor:
+          !hide && isHovered ? colors.aliceBlue.color : undefined,
+        border: !hide && isHovered ? `1px solid ${theme.secondary}` : undefined,
         padding: 8,
         display: 'flex',
         gap: '4px',
@@ -47,7 +50,7 @@ export const AddAction: React.FC<AddActionProps> = ({
         width: 'fit-content',
       }}
     >
-      {value}
+      {hide ? '' : value}
     </div>
   ) : (
     <div

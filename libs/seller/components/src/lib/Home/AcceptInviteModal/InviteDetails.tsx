@@ -5,7 +5,14 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Environment,
+  Strings,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -26,6 +33,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
   const userData = useAppSelector(getUserData);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const renderItem = (
     heading: string,
@@ -66,24 +74,42 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   return (
     <View style={styles.root}>
       <View style={styles.logos}>
-        <Image
-          source={{
-            uri:
-              connectedPOD.pod === 'pharmConnect'
-                ? Z_SVGS.PharmarackVertical
-                : Z_SVGS.ZonoLogo,
-          }}
-          style={[
-            // styles.logo1,
-            {
-              borderColor: colors.chineseWhite.opacity40,
-              height: 'auto',
-              width: '100%',
-              minHeight: 50,
-              maxWidth: 100,
-            },
-          ]}
-        />
+        {isZonoDigital ? (
+          <Image
+            source={{
+              uri: Z_SVGS.ZonoLogo,
+            }}
+            style={[
+              // styles.logo1,
+              {
+                borderColor: colors.chineseWhite.opacity40,
+                height: 'auto',
+                width: '100%',
+                minHeight: 100,
+                maxWidth: 100,
+              },
+            ]}
+          />
+        ) : (
+          <Image
+            source={{
+              uri:
+                connectedPOD.pod === 'pharmConnect'
+                  ? Z_SVGS.PharmarackVertical
+                  : Z_SVGS.ZonoLogo,
+            }}
+            style={[
+              // styles.logo1,
+              {
+                borderColor: colors.chineseWhite.opacity40,
+                height: 'auto',
+                width: '100%',
+                minHeight: 50,
+                maxWidth: 100,
+              },
+            ]}
+          />
+        )}
         {/* <View
           style={[
             { borderColor: colors.chineseWhite.opacity40 },

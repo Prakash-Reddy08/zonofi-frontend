@@ -545,6 +545,7 @@ export const useReactTableCell = (
         return (
           <AddAction
             text={value?.text}
+            hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
           />
