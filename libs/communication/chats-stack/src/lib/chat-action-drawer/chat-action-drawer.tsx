@@ -1,7 +1,8 @@
 import React from 'react';
 import { ActionDrawer, ChatActionType, MessageType } from '@zonofi/shared';
-import { ChatActionPricesDrawer } from './chat-action-prices-drawer';
-import { ChatActionSchemesDrawer } from './chat-action-schemes-drawer';
+import { ChatActionPricesDrawer } from './drawers/chat-action-prices-drawer';
+import { ChatActionSchemesDrawer } from './drawers/chat-action-schemes-drawer';
+import { ChatActionInvoicesDrawer } from './drawers/chat-action-invoices-drawer';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import {
@@ -61,6 +62,13 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
           publishMessage={onPublishMessage}
+        />
+      );
+    case ChatActionType.SEND_INVOICES:
+      return (
+        <ChatActionInvoicesDrawer
+          actionDrawer={actionDrawer}
+          onCloseDrawer={onCloseDrawer}
         />
       );
     case ChatActionType.SEND_SCHEMES:

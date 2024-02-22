@@ -35,7 +35,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
   }, [product?.price, isEdit]);
 
   const promotion = useMemo(() => {
-    if (product?.promotions.length > 0) {
+    if (product?.promotions?.length > 0) {
       const item = product?.promotions[0];
       if (item.promotionType === SchemeTypes.BUYXGETY) {
         return `Order ${item.minQtyASC} quantity and get ${item.freeQtyASC} free`;
