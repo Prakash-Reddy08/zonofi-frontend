@@ -156,7 +156,9 @@ export const NotificationEnableScreen: React.FC<
         </TouchableOpacity>
         <PoweredBy
           textStyle={[
-            globalStyles.poppinRegular12,
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? globalStyles.poppinRegular12
+              : globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         />

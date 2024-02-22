@@ -27,15 +27,21 @@ const Icons = {
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
 };
 
-const inactiveIcons = {
-  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZonoGrey'],
-  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
-  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
-  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
-  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
-  [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
-  [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
-  [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
+const getSvg = (routeName, isFocused) => {
+  const inactiveIcons = {
+    [ZONOAPPROUTES.HOME_SCREEN]: isFocused
+      ? SVGS['HomeInActive']
+      : SVGS['ZonoGrey'],
+    [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
+    [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
+    [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
+    [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
+    [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
+    [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
+  };
+
+  return inactiveIcons[routeName];
 };
 
 const toShow = {
@@ -70,7 +76,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
     //   :
     UltimateConfig.APP_NAME === AppName.PHARMCONNECT
       ? Icons[routeName]
-      : inactiveIcons[routeName];
+      : getSvg(routeName, isFocused);
 
   const isVisible =
     UltimateConfig.APP === AppName.SALES_REP ? true : toShow[routeName];

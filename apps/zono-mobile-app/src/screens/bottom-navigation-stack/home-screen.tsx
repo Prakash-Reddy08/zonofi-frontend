@@ -106,7 +106,10 @@ export const HomeScreen: React.FC<
       const value = await getDataFromAsyncStorage(
         AsyncStorageKeys.GUDIDEDTOURCOMPLETE
       );
-      if (value !== null) {
+      const value1 = await getDataFromAsyncStorage(
+        AsyncStorageKeys.GUIDEDTOURSKIPPED
+      );
+      if (value !== null || value1 === 'true') {
         setGuidedTourComplete(true);
       } else {
         setGuidedTourComplete(false);
@@ -201,7 +204,9 @@ export const HomeScreen: React.FC<
             </Text>
             <PoweredBy
               textStyle={[
-                globalStyles.poppinRegular12,
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? globalStyles.poppinRegular12
+                  : globalStyles.poppinRegular10,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             />

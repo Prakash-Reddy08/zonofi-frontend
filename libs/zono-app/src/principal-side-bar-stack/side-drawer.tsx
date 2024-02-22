@@ -20,6 +20,8 @@ import { Avatar } from '../common';
 import _ from 'lodash';
 import React from 'react';
 import { PoweredBy } from '../auth-stack';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
@@ -137,7 +139,9 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
       >
         <PoweredBy
           textStyle={[
-            globalStyles.poppinMedium16,
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? globalStyles.poppinMedium16
+              : globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         />

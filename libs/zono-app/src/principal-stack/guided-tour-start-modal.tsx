@@ -14,9 +14,10 @@ import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { useCopilot } from 'react-native-copilot';
-import { AppName, ForwardedModalMethods } from '../types';
+import { AppName, AsyncStorageKeys, ForwardedModalMethods } from '../types';
 import { Strings } from '../constants';
 import UltimateConfig from 'react-native-ultimate-config';
+import { storeDataInAsyncStorage } from '../helpers';
 
 interface GuidedTourStartModalProps {}
 
@@ -48,9 +49,14 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
         handleIndicatorStyle={{ display: 'none' }}
         handleComponent={null}
         enablePanDownToClose={false}
+        onBackAction={async () => {
+          await storeDataInAsyncStorage(
+            'true',
+            AsyncStorageKeys.GUIDEDTOURSKIPPED
+          );
+        }}
         onChange={(index) => {
           if (index === -1) {
-            start();
             bottomSheetRef?.current?.close();
           }
         }}

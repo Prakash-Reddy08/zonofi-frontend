@@ -444,7 +444,9 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             <PoweredBy
               containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
               textStyle={[
-                globalStyles.poppinRegular12,
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? globalStyles.poppinRegular12
+                  : globalStyles.poppinRegular10,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             />

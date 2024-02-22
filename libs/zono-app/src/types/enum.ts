@@ -205,6 +205,7 @@ export enum PrincipalListItemType {
 export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
+  GUIDEDTOURSKIPPED = 'guidedTourSkipped',
 }
 
 export enum EmitterKeys {
