@@ -104,7 +104,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchLoadedData] = useGetTrackPODetailsMutation();
-  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>()
+  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -405,8 +405,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
         return x;
       })
       .catch((e) => response?.data);
-    setFilteredData(response_?.lines);
-    setSummaryData(response_)
+    const filteredData = response_?.lines?.map((item) => {
+      if (item?.poFileLineId === updatedData?.poFileLineId) {
+        return { ...item, moqError: updatedData?.updatedLine?.moqError };
+      } else return item;
+    });
+    setFilteredData(filteredData);
+    setSummaryData(response_);
   };
 
   useEffect(() => {
@@ -514,7 +519,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       setFilterEmpty(true);
     }
     if (response?.data) {
-      setSummaryData(response?.data)
+      setSummaryData(response?.data);
     }
   }, [response, appliedFilters]);
 
@@ -659,8 +664,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         setShowWarningModal(true);
         break;
       case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
+        setFilteredData(
+          filteredData?.map((data) => {
             if (data?.productVariantId === productVariantId) {
               return { ...data, moqError: updatedLineData.moqError };
             } else {
