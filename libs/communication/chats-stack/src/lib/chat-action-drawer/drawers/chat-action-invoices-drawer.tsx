@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
-import { ActionDrawer, ThemeContext } from '@zonofi/shared';
+import { ActionDrawer, MessageType, ThemeContext } from '@zonofi/shared';
 import {
   Invoice,
   getWorkspaceId,
@@ -12,11 +12,13 @@ import { ChatActionInvoiceCard } from '../cards/chat-action-invoice-card';
 interface ChatActionDrawerProps {
   actionDrawer: ActionDrawer;
   onCloseDrawer: any;
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
 }
 
 export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   actionDrawer,
   onCloseDrawer,
+  publishMessage,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [listOptions, setListOptions] = useState<any[]>([]);
@@ -44,6 +46,32 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     setSelectedOptions([]);
     onCloseDrawer();
   };
+
+  const messageData = useMemo(() => {
+    return selectedOptions.map((invoice) => {
+      const {
+        id,
+        docNumber,
+        invoiceDate,
+        invoiceStatus,
+        erpOrderNmber,
+        paidAmount,
+        dueDate,
+        payments,
+      } = invoice;
+
+      return {
+        id,
+        docNumber,
+        invoiceDate,
+        invoiceStatus,
+        erpOrderNmber,
+        paidAmount,
+        dueDate,
+        payments,
+      };
+    });
+  }, [selectedOptions]);
 
   useEffect(() => {
     if (actionDrawer?.open) {
@@ -87,7 +115,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           isReview={isReview}
         />
       )}
-      publishMessage={onCloseInvoiceDrawer}
+      publishMessage={() => {
+        publishMessage(MessageType.INVOICE_LIST, messageData);
+        onCloseInvoiceDrawer;
+      }}
       isLoading={invoiceListAPIResponse?.isLoading}
       emptyStateMessage={'No invoices to list'}
     />

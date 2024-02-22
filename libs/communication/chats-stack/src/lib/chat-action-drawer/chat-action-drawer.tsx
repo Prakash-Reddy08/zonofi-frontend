@@ -69,6 +69,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
         <ChatActionInvoicesDrawer
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
+          publishMessage={onPublishMessage}
         />
       );
     case ChatActionType.SEND_SCHEMES:

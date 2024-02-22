@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo } from 'react';
-import { Invoice } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  Invoice,
+  getWorkspaceId,
+  useAppSelector,
+  useDownloadOrderInvoiceMutation,
+} from '@zonofi/seller-rtk-store';
+import { LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ActionCardWrapper } from './action-card-wrapper';
-import _ from 'lodash';
-import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 
 interface ChatActionInvoiceCardProps {
@@ -31,6 +34,24 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
   isReview,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+    useDownloadOrderInvoiceMutation();
+
+  const onDownload = (selectedInvoice: Invoice) => {
+    downloadInvoiceAPI({
+      workspaceId: workspaceId,
+      body: {
+        invoiceIds: [selectedInvoice?.id],
+        downloadFormat: 'text/csv',
+        includePayment: true,
+        startDate: '',
+        endDate: '',
+        downloadType: 'AIOCD',
+      },
+    });
+  };
 
   const getTag = (mainText: string, background: string, color: string) => (
     <div
@@ -108,6 +129,24 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (
+      downloadInvoiceAPIResponse?.isSuccess &&
+      downloadInvoiceAPIResponse?.data
+    ) {
+      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${invoice?.docNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceAPIResponse]);
+
   const subheadingStyle = {
     fontSize: 13,
     marginBottom: 5,
@@ -127,23 +166,33 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
+            alignItems: 'stretch',
           }}
         >
-          <span
+          <COMMS_SVGS.Invoice width={30} height={30} />
+          <div
             style={{
-              fontSize: 15,
-              marginBottom: 3,
-              color: theme.secondary,
-              textDecoration: 'underline',
-              ...theme.fontConfig.semiBold,
+              display: 'flex',
+              flexDirection: 'column',
+              marginLeft: 5,
             }}
           >
-            {invoice?.docNumber}
-          </span>
-          <span style={subheadingStyle}>
-            Invoiced on {moment(invoice?.invoiceDate).format('Do MMM')}
-          </span>
+            <span
+              style={{
+                fontSize: 15,
+                color: theme.secondary,
+                textDecoration: 'underline',
+                lineHeight: '1',
+                ...theme.fontConfig.semiBold,
+              }}
+            >
+              {invoice?.docNumber}
+            </span>
+
+            <span style={subheadingStyle}>
+              Invoiced on {moment(invoice?.invoiceDate).format('Do MMM')}
+            </span>
+          </div>
         </div>
         <div
           style={{
@@ -179,7 +228,9 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={subheadingStyle}>Due Date</span>
           <span style={subheadingStyle}>Payment ID</span>
-          <span style={subheadingStyle}>Amount Paid</span>
+          {invoice?.paidAmount !== 0 && (
+            <span style={subheadingStyle}>Amount Paid</span>
+          )}
         </div>
         <div
           style={{
@@ -194,9 +245,11 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
           <span style={subheadingStyle}>
             {invoice?.payments?.[0]?.paymentRefCode ?? '-'}
           </span>
-          <span style={subheadingStyle}>
-            {invoice?.paidAmount ? invoice?.paidAmount : '-'}
-          </span>
+          {invoice?.paidAmount !== 0 && (
+            <span style={subheadingStyle}>
+              {invoice?.paidAmount ? invoice?.paidAmount : '-'}
+            </span>
+          )}
         </div>
       </div>
       <div
@@ -250,13 +303,24 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
             Invoice Amount: ₹{invoice?.invoiceAmount}
           </span>
         </div>
-        {isReview && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {downloadInvoiceAPIResponse?.isLoading ? (
+            <LoadingSpinner size={'small'} />
+          ) : (
+            <COMMS_SVGS.DownloadIconBlue
+              style={{
+                cursor: 'pointer',
+              }}
+              width={18}
+              onClick={() => onDownload(invoice)}
+            />
+          )}
+          {isReview && (
             <COMMS_SVGS.DeleteIcon
               style={{
                 marginLeft: 8,
@@ -266,8 +330,8 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
               width={20}
               onClick={() => onCheckUnCheck(invoice)}
             />
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </ActionCardWrapper>
   );
