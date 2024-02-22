@@ -36,7 +36,6 @@ export const CustomerInfoCard: React.FC = () => {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
 
-  
   return (
     <View
       style={[
@@ -181,15 +180,13 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '32%',
-    marginRight: 20,
-    marginBottom: 20,
+    justifyContent: 'space-between',
     minWidth: 390,
     shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 20,
     borderColor: '#C9CCD680',
     borderWidth: 1,
-    height: 120,
     borderRadius: 8,
   },
   padHorizontal10: {
