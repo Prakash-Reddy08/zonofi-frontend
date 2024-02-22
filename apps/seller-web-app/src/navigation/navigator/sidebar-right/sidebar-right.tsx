@@ -64,6 +64,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         return isApproved && item;
       } else if (item?.displayText === 'Import History') {
         return connectedPOD.pod !== 'pharmConnect' && item;
+      } else if (item?.displayText === 'Import'){
+        return connectedPOD.pod !== 'pharmConnect' && item;
       } else {
         return item;
       }
@@ -75,6 +77,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
 
     const settings = getFilteredSideBarKey(obj?.settings);
     const filteredObj = { ...obj, settings };
+
+     console.log('obj47', obj, settings)
 
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
