@@ -89,7 +89,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   remapped: false,
   unMapped: false,
   deleted: false,
-  moqError: false,
+  moqError: line?.moqError,
   distributorProductName: line?.uploadedProductName,
   errorMsg: line?.errorMessage ?? '',
 });
