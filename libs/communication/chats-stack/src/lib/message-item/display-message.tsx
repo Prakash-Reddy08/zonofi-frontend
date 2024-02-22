@@ -122,8 +122,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   switch (messageType) {
     case MessageType.ORDER:
       return <OrderCard data={message.data as OrderMessage} />;
-    case MessageType.FILE:
-    case MessageType.IMAGE:
+    case MessageType.MEDIA:
       return (
         <MediaMessage
           text={initialText}

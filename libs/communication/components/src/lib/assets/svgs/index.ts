@@ -35,6 +35,7 @@ import { ReactComponent as Search } from './search.svg';
 import { ReactComponent as Ledgers } from './ledgers.svg';
 import { ReactComponent as Invoices } from './invoices.svg';
 import { ReactComponent as Orders } from './orders.svg';
+import { ReactComponent as UploadArrow } from './upload-arrow.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -74,4 +75,5 @@ export const COMMS_SVGS = {
   Ledgers,
   Invoices,
   Orders,
+  UploadArrow,
 };

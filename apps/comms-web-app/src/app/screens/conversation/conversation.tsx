@@ -8,6 +8,7 @@ import {
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
 import {
+  ActionDrawer,
   ChannelDetailsTabs,
   ChannelTypeEnum,
   ChatActionType,
@@ -15,11 +16,6 @@ import {
 import _ from 'lodash';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
-interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  subHeading: string | any;
-}
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal?: () => void;
@@ -32,7 +28,6 @@ export const Conversation: React.FC<ConversationProps> = ({
   const [actionDrawer, setActionDrawer] = useState<ActionDrawer>({
     open: false,
     type: ChatActionType.SEND_PRICES,
-    subHeading: '',
   });
 
   const channel = useAppSelector(getCurrentChannel);
@@ -55,13 +50,18 @@ export const Conversation: React.FC<ConversationProps> = ({
     [currentChannelId, isClosedThread, type]
   );
 
-  const openActionDrawer = (type: ChatActionType, subHeading: string | any) => {
+  const openActionDrawer = (type: ChatActionType) => {
     setActionDrawer({
       open: true,
       type: type,
-      subHeading: subHeading,
     });
   };
+
+  const closeActionDrawer = () =>
+    setActionDrawer({
+      open: false,
+      type: ChatActionType.SEND_PRICES,
+    });
 
   return (
     <Chat theme="light" currentChannel={currentChannelId}>
@@ -73,13 +73,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       {isClosedThread && <ThreadFooter />}
       <ChatActionDrawer
         actionDrawer={actionDrawer}
-        onCloseDrawer={() =>
-          setActionDrawer({
-            open: false,
-            type: ChatActionType.SEND_PRICES,
-            subHeading: '',
-          })
-        }
+        onCloseDrawer={closeActionDrawer}
       />
     </Chat>
   );

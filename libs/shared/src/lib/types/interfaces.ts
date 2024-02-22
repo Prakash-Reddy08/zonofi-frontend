@@ -1,5 +1,6 @@
 import {
   ArithmeticOperatorInputOptions,
+  ChatActionType,
   InputKeyboardType,
   ListInputItemOptions,
   Operator,
@@ -7,7 +8,6 @@ import {
 } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
-import { allRoutesType } from '../routes';
 
 export interface ValidationResult {
   error?: string;
@@ -861,8 +861,7 @@ export type TableKey =
   | 'bulkProductUpload'
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault'
-  ;
+  | 'cfaTrackPODetailsDefault';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1519,4 +1518,14 @@ export interface ChannelMetadata {
 export interface UnreadMessageCount {
   type: string;
   count: number;
+}
+
+export interface ActionDrawer {
+  open: boolean;
+  type: ChatActionType;
+}
+
+export interface ChatActionNoteOption {
+  id: string;
+  label: string;
 }

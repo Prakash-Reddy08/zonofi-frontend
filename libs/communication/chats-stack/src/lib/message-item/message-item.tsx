@@ -43,7 +43,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
 
-  const isValidMessageType = Object.values(MessageType).includes(type);
+  const isValidMessageType =
+    Object.values(MessageType).includes(type) &&
+    type !== MessageType.PRICE_LIST;
 
   if (!isValidMessageType) return null;
 

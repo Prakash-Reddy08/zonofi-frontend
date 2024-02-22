@@ -56,16 +56,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const isThread = threadTypes.includes(type);
 
-  const subText = useMemo(
-    () =>
-      loggedInUserType === 'distributor'
-        ? `Company Users - ${teamMembers?.length || 0}`
-        : `Customers - ${customers?.length || 0}, Company Users - ${
-            teamMembers?.length || 0
-          }`,
-    [customers?.length, loggedInUserType, teamMembers?.length]
-  );
-
   const namesString = customers
     ?.map((obj, index, array) =>
       index === array.length - 1 && teamMembers?.length === 0
@@ -103,16 +93,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
           <div className="pn-header__left__text">{title}</div>
-          {/* {isApp && <div className="pn-header__left__about">{subText}</div>} */}
           {isApp && (
-            <div
-              style={
-                {
-                  // textOverflow: 'ellipsis',
-                }
-              }
-              className="pn-header__left__about__2"
-            >
+            <div className="pn-header__left__about">
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
                   content={namesString + namesString2}
@@ -137,23 +119,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
-          {/* <span
-            style={{ cursor: 'pointer' }}
-            onClick={() => {
-              openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
-            }}
-            className="pn-header__right__button"
-          > */}
-          {/* <Tooltip title="Members"> */}
-          {/* <Icon
-              name="options-vertical"
-              type="simple-line-icon"
-              color="#676769"
-              size={16}
-            /> */}
-          {/* <COMMS_SVGS.MemberIcon /> */}
-          {/* </Tooltip> */}
-          {/* </span> */}
           <span
             style={{ cursor: 'pointer' }}
             onClick={() => {

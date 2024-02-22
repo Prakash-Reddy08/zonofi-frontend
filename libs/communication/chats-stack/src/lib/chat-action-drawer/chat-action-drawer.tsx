@@ -1,38 +1,76 @@
 import React from 'react';
-import { ChatActionType } from '@zonofi/shared';
+import { ActionDrawer, ChatActionType, MessageType } from '@zonofi/shared';
 import { ChatActionPricesDrawer } from './chat-action-prices-drawer';
 import { ChatActionSchemesDrawer } from './chat-action-schemes-drawer';
-
-interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  subHeading: string | any;
-}
+import { usePubNub } from 'pubnub-react';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import {
+  MessagePayload,
+  getCurrentChannel,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import uuid from 'react-native-uuid';
 
 interface ChatActionDrawerProps {
   actionDrawer: ActionDrawer;
-  onCloseDrawer: any;
+  onCloseDrawer: () => void;
 }
 
 export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   actionDrawer,
   onCloseDrawer,
 }) => {
-  if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
-    return (
-      <ChatActionPricesDrawer
-        actionDrawer={actionDrawer}
-        onCloseDrawer={onCloseDrawer}
-      />
-    );
+  const { type } = actionDrawer;
+  const pubnub = usePubNub();
+  const publishFunction = usePublishMessage(pubnub);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
+  const userDetails = useAppSelector(getUserData);
+  const userId = userDetails?.id;
+
+  const onPublishMessage = (type: MessageType, data: any, text?: string) => {
+    const messageId = uuid.v4() as string;
+
+    const message: MessagePayload = {
+      cId: channelId,
+      sId: userId,
+      type,
+      _id: messageId,
+      cAt: moment().valueOf(),
+      user: {
+        lName: userDetails?.lastName,
+        fName: userDetails?.firstName,
+        mbl: userDetails?.mobile,
+        email: userDetails?.email,
+        id: userDetails?.id,
+      },
+      chnType: channel?.channelType,
+      _v: 2,
+      data,
+      text,
+    };
+    publishFunction.publishMessage(channelId, message, userId);
+  };
+
+  switch (type) {
+    case ChatActionType.SEND_PRICES:
+      return (
+        <ChatActionPricesDrawer
+          actionDrawer={actionDrawer}
+          onCloseDrawer={onCloseDrawer}
+          publishMessage={onPublishMessage}
+        />
+      );
+    case ChatActionType.SEND_SCHEMES:
+      return (
+        <ChatActionSchemesDrawer
+          actionDrawer={actionDrawer}
+          onCloseDrawer={onCloseDrawer}
+        />
+      );
+    default:
+      return null;
   }
-  if (actionDrawer?.type === ChatActionType.SEND_SCHEMES) {
-    return (
-      <ChatActionSchemesDrawer
-        actionDrawer={actionDrawer}
-        onCloseDrawer={onCloseDrawer}
-      />
-    );
-  }
-  return <></>;
 };

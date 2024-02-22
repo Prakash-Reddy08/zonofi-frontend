@@ -157,8 +157,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       if (!message.type) return m;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
-      if ([MessageType.IMAGE, MessageType.FILE].includes(type))
-        return fetchFileUrl(m);
+      if (type === MessageType.MEDIA) return fetchFileUrl(m);
       if (type === MessageType.FORWARD)
         return {
           ...m,
