@@ -147,7 +147,7 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
             </Text>{' '}
             to be part of{' '}
             <Text style={{ ...theme.fontConfig.semiBold }}>
-              PharmConnect 2.0
+              {isZonoDigital ? 'Zono Digital 2.0' : 'PharmConnect 2.0'}
             </Text>{' '}
             <br />
             Digital Supply Chain Network.
