@@ -177,22 +177,39 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       newLineData.newQty = Math.ceil(Number(value) / productMOQ) * productMOQ;
       newLineData.isEdited = true;
     }
-    if (newLineData?.newQty === 0) {
+
+    if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
       setOrderData &&
-        setOrderData(
-          'deleteLine',
-          productInOrder?.productVariantId,
-          productInOrder,
-          productInOrder?.poFileLineId
-        );
+        setOrderData('errorLine', productInOrder?.productVariantId, {
+          ...newLineData,
+          moqError: true,
+        });
+
+      setTimeout(() => {
+        setOrderData &&
+          setOrderData('errorLine', productInOrder?.productVariantId, {
+            ...newLineData,
+            moqError: false,
+          });
+      }, 2500);
     } else {
-      setOrderData &&
-        setOrderData(
-          'updateLine',
-          productInOrder?.productVariantId,
-          newLineData,
-          productInOrder?.poFileLineId
-        );
+      if (newLineData?.newQty === 0) {
+        setOrderData &&
+          setOrderData(
+            'deleteLine',
+            productInOrder?.productVariantId,
+            productInOrder,
+            productInOrder?.poFileLineId
+          );
+      } else {
+        setOrderData &&
+          setOrderData(
+            'updateLine',
+            productInOrder?.productVariantId,
+            newLineData,
+            productInOrder?.poFileLineId
+          );
+      }
     }
   };
 
@@ -290,12 +307,12 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               )}
             </View>
             {showInfo && (
-              <View style={{marginLeft: 4, marginBottom: 2}}>
-              <ProductQuantityInfo
-                orderedQty={Number(productInOrder.newQty) ?? 0}
-                uploadedQty={productInOrder.uploadedQty ?? 0}
-                minOrderQty={productInOrder.minOrderQty ?? 0}
-              />
+              <View style={{ marginLeft: 4, marginBottom: 2 }}>
+                <ProductQuantityInfo
+                  orderedQty={Number(productInOrder.newQty) ?? 0}
+                  uploadedQty={productInOrder.uploadedQty ?? 0}
+                  minOrderQty={productInOrder.minOrderQty ?? 0}
+                />
               </View>
             )}
 

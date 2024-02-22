@@ -104,7 +104,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchLoadedData] = useGetTrackPODetailsMutation();
-  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>()
+  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -116,11 +116,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLine: EditLineData;
     actionType: string;
   }>();
-  const [loadingStatus, setLoadingStatus] = useState({
-    onSaveLoading: false,
-    onSaveSuccess: false,
-    onSaveError: false,
-  });
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -168,7 +163,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const onSaveChanges = () => {
-    setLoadingStatus({ ...loadingStatus, onSaveLoading: true });
     const newLines = editableData?.filter((x) => x?.isEdited);
     const updatedLines = [];
     newLines
@@ -411,8 +405,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
         return x;
       })
       .catch((e) => response?.data);
-    setFilteredData(response_?.lines);
-    setSummaryData(response_)
+    const filteredData = response_?.lines?.map((item) => {
+      if (item?.poFileLineId === updatedData?.poFileLineId) {
+        return { ...item, moqError: updatedData?.updatedLine?.moqError };
+      } else return item;
+    });
+    setFilteredData(filteredData);
+    setSummaryData(response_);
   };
 
   useEffect(() => {
@@ -422,25 +421,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
-      // fetch(getPayload());
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveSuccess: true,
-        onSaveLoading: false,
-      });
       getLoadedData();
     } else if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveError: true,
-        onSaveLoading: false,
-      });
       dispatch(updateSearchActive(false));
     } else if (updatePOFileResponse?.isError) {
-      setLoadingStatus({
-        ...loadingStatus,
-        onSaveLoading: false,
-      });
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
           showToast({
@@ -451,10 +435,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           })
         );
       } else {
-        setLoadingStatus({
-          ...loadingStatus,
-          onSaveLoading: false,
-        });
         dispatch(
           showToast({
             message: 'Something went wrong!',
@@ -539,7 +519,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       setFilterEmpty(true);
     }
     if (response?.data) {
-      setSummaryData(response?.data)
+      setSummaryData(response?.data);
     }
   }, [response, appliedFilters]);
 
@@ -684,8 +664,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         setShowWarningModal(true);
         break;
       case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
+        setFilteredData(
+          filteredData?.map((data) => {
             if (data?.productVariantId === productVariantId) {
               return { ...data, moqError: updatedLineData.moqError };
             } else {
@@ -855,7 +835,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  console.log('loadingStatus', loadingStatus);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -967,8 +946,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
             updateEditableData={updateEditableData}
             isEditable={isEditable}
             poFileId={poFileId}
-            loadingStatus={loadingStatus}
-            setLoadingStatus={setLoadingStatus}
+            loadingStatus={{
+              onSaveLoading: updatePOFileResponse?.isLoading,
+              onSaveSuccess: updatePOFileResponse?.isSuccess,
+              onSaveError: updatePOFileResponse?.isError,
+            }}
           />
         ) : (
           <EmptyView

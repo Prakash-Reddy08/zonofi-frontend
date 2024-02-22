@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { GoogleMap, Marker, useLoadScript } from '@react-google-maps/api';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
@@ -13,6 +13,7 @@ import {
   fontConfig,
   getConfigValue,
   LoadingSpinner,
+  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import {
@@ -32,6 +33,7 @@ export const MapWrapper: React.FC<MapWrapperProps> = ({
   firmData,
   workspaceId,
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const apiKey = getConfigValue('GOOGLE_API_KEY');
   const [initialCoordinates, setInitialCoordinates] =
     React.useState<google.maps.LatLngLiteral>({
@@ -208,7 +210,7 @@ export const MapWrapper: React.FC<MapWrapperProps> = ({
         <Text style={styles.regularText}>{userAddress} </Text>
         <Button
           variant="gradient"
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          gradientColors={Object.values(theme.gradientButton)}
           text={'Confirm Location'}
           outerStyle={styles.button}
           onPress={onSubmit}

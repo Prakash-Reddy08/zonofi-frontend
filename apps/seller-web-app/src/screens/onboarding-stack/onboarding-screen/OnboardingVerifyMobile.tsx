@@ -245,7 +245,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
       <Button
         disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={verifyMobileResponse?.isLoading ? 'Please Wait...' : 'Verify'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}

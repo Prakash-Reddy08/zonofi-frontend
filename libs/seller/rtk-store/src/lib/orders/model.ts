@@ -562,6 +562,7 @@ export interface LineData {
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
   multiMapping?: string;
+  moqError?: boolean;
 }
 
 export interface invoiceLineSummary {
@@ -1073,6 +1074,7 @@ export interface InvoiceData {
 export interface POLineData {
   id: string;
   divisionName: string;
+  creditLimit?: number;
   proratedLinePrice: string;
   proratedLinePriceWithTax: string;
   status: string;
@@ -1109,6 +1111,7 @@ export interface PoProduct {
   name: string;
   packSize?: number;
   productVariantId?: number;
+  dtProductName?: string;
 }
 
 export interface PoSummary {
@@ -1257,6 +1260,7 @@ export interface POLines {
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
+  moqError?: boolean;
 }
 
 export interface ManualProductMappingRequest {

@@ -146,6 +146,7 @@ export const ordersSlice = createSlice({
               description: line.description || line.skuName,
               name: line.skuName,
               productVariantId: line.productVariantId,
+              dtProductName: line?.skuName,
             },
             discountedLinePriceWithTax:
               line.discountedLinePriceWithTax.toString(),
@@ -290,6 +291,7 @@ export const ordersSlice = createSlice({
               name: x?.productVariant?.translations?.[0]?.name ?? '',
               packSize: x.packSize ?? 1,
               productVariantId: x.productVariantId ?? 1,
+              dtProductName: x.distributorProductName,
             },
             promotionId: x.promotionId,
             headDivisionId: x.headDivisionId ?? '',
@@ -354,6 +356,7 @@ export const ordersSlice = createSlice({
             orderId: eventData?.orderLine?.orderId,
             product: {
               name: '',
+              dtProductName:  eventData?.distributorProductName,
               description: eventData?.distributorProductName,
               sku: eventData?.principalErpSku,
               MOQ: eventData?.moq,
