@@ -64,6 +64,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         return isApproved && item;
       } else if (item?.displayText === 'Import History') {
         return connectedPOD.pod !== 'pharmConnect' && item;
+      } else if (item?.displayText === 'Import'){
+        return connectedPOD.pod !== 'pharmConnect' && item;
       } else {
         return item;
       }

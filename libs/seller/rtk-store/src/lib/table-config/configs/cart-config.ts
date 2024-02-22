@@ -10,6 +10,9 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
     name: 'Product Title',
     field: 'multiLine',
   },
+  dtProductTitle: {
+    name: 'DT Product Name'
+  },
   division: { name: 'Division' },
   pts: { name: 'PTS', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },

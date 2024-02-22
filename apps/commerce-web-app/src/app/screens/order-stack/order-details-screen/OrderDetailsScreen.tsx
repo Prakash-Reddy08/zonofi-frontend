@@ -55,6 +55,7 @@ import {
   getWorkspaceId,
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -149,19 +150,24 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
-  const [fetchCustomerLedger, responseCustomerLedger] =
-    useGetCustomerLedgerMutation();
-
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
   const creditLimit = useMemo(
-    () => responseCustomerLedger.data?.creditLimit,
-    [responseCustomerLedger]
+    () =>
+      getFormattedAmount(
+        Number(
+          summaryResponse?.data?.customers?.length > 0
+            ? summaryResponse?.data?.customers[0]?.creditLimit
+            : 0
+        )
+      ),
+    [summaryResponse]
   );
 
   useEffect(() => {
@@ -180,7 +186,7 @@ export const OrderDetailsScreen: React.FC = () => {
           : '',
         searchKey: '',
       };
-      fetchCustomerLedger(payloadData);
+      fetchSummary(payloadData);
     }
   }, [response]);
 
@@ -663,13 +669,27 @@ export const OrderDetailsScreen: React.FC = () => {
             const product = saveChangesResponse?.data?.order?.lines?.find(
               (x) => x?.productVariant.id === item?.productVariant?.id
             );
+            const orderLine = saveChangesResponse?.data?.orderLines?.find(
+              (x) => x?.productVariantId === item?.productVariant?.id
+            );
+            const taxCategory = orderLine?.productVariant?.taxCategory?.name;
 
             const sequenceProduct =
               saveChangesResponse?.data?.order?.lines?.find(
                 (x) => x?.sequence === item?.sequence
               );
+            const commonData = {
+              moqError: updatedData?.updatedLine?.moqError,
+              minOrderQty: orderLine?.minOrderQty,
+            };
             if (item?.productVariant?.id === product?.productVariant?.id) {
-              return product;
+              return product?.taxLines?.length > 0
+                ? {
+                    ...product,
+                    taxLines: [{ ...product.taxLines[0], taxCategory }],
+                    ...commonData,
+                  }
+                : { ...product, ...commonData };
             } else if (
               !_.isUndefined(item.sequence) &&
               sequenceProduct?.sequence === item.sequence
@@ -991,9 +1011,9 @@ export const OrderDetailsScreen: React.FC = () => {
         setShowWarningModal(true);
         break;
       case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
-            if (data?.productVariantId === productVariantId) {
+        setFilteredData(
+          filteredData?.map((data) => {
+            if (data?.productVariant.id === productVariantId) {
               return { ...data, moqError: updatedLineData.moqError };
             } else {
               return data;

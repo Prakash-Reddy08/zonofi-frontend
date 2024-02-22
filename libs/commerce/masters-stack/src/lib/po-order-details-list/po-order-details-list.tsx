@@ -44,11 +44,6 @@ export interface PoOrderDetailsListProps {
     onSaveSuccess: boolean;
     onSaveError: boolean;
   };
-  setLoadingStatus: React.Dispatch<React.SetStateAction<{
-    onSaveLoading: boolean;
-    onSaveSuccess: boolean;
-    onSaveError: boolean;
-}>>
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -94,7 +89,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   remapped: false,
   unMapped: false,
   deleted: false,
-  moqError: false,
+  moqError: line?.moqError,
   distributorProductName: line?.uploadedProductName,
   errorMsg: line?.errorMessage ?? '',
 });
@@ -123,7 +118,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   isEditable,
   updateEditableData,
   loadingStatus,
-  setLoadingStatus
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -151,7 +145,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           id: '-',
           active: false,
         });
-        setLoadingStatus({...loadingStatus, onSaveSuccess: false})
       }, 2000);
     }
     if (loadingStatus?.onSaveLoading) {

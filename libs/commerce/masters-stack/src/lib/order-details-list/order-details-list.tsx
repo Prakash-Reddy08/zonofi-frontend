@@ -98,7 +98,7 @@ const getFilteredObj = (line: LineData): EditLineData => ({
   minOrderQty: line?.minOrderQty || 1,
   remapped: false,
   deleted: false,
-  moqError: false,
+  moqError: line?.moqError,
 });
 
 export const getFilteredList = (line: LineData[]): EditLineData[] => {
@@ -189,9 +189,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     }
   }, [loadingStatus]);
 
-  // React.useEffect(() => {
 
-  // },[loadingStatus])
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;

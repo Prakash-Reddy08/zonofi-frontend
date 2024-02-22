@@ -18,6 +18,7 @@ import {
   LatestClaimDetailsDataResponse,
   LatestClaimDetailsRequest,
   CustomerDivisionCreditLimitRequest,
+  CustomerDivisionCreditLimitResponse,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -35,18 +36,17 @@ export const ledgerApi = Api.injectEndpoints({
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<
-      any,
+    CustomerDivisionCreditLimitResponse,
       CustomerDivisionCreditLimitRequest
     >({
       query(
         CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest
       ) {
-        const { sellerWorkspaceId, inviteId, ...otherParams } =
+        const { sellerWorkspaceId, ...otherParams } =
           CustomerDivisionCreditLimitRequest;
         return {
           url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
           method: 'POST',
-          params: {inviteId},
           body: otherParams
         };
       },

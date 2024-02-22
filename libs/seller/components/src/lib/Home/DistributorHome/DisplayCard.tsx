@@ -67,8 +67,6 @@ export const DisplayCard: React.FC<DisplayCard> = ({
           backgroundColor: cardInfo.backgroundColor,
           paddingHorizontal: 16,
           paddingVertical: 10,
-          marginRight: selected === 0 ? 20 : 0,
-          marginBottom: selected === 0 ? 20 : 0,
         },
       ]}
     >
@@ -268,7 +266,6 @@ const styles = StyleSheet.create({
     borderColor: '#C9CCD6',
     borderWidth: 1,
     borderRadius: 8,
-    height: 120,
     // marginHorizontal: 20,
   },
   padHorizontal10: {
