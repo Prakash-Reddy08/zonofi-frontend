@@ -588,7 +588,7 @@ export const OrderDetailsScreen: React.FC = () => {
     } else {
       const filteredData_ = filteredData?.map((item) => {
         if (item?.productVariant?.id === updatedData?.productVariantId) {
-          return { ...item, quantity: updatedData?.updatedLine?.newQty };
+          return { ...item, updatedQty: updatedData?.updatedLine?.newQty  };
         } else {
           return item;
         }
@@ -1543,7 +1543,7 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderDetailsList
               data={filteredData}
               response={response}
-              setData={setEditableData}
+              setData={setFilteredData}
               updateEditableData={updateEditableData}
               setSelectedId={setSelectedId}
               selectedIds={selectedIds}

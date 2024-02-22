@@ -51,14 +51,14 @@ export interface OrderDetailsListProps {
   handleNavigate?: (id: number) => void;
   defaultSelectOrderItems: boolean;
   isEditable?: boolean;
-  setData: (value: EditLineData[]) => void;
+  setData: (value: LineData[]) => void;
   poFileId: string;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData
   ) => void;
-  saveChangesResponse: any
+  saveChangesResponse: any;
 }
 
 export interface QuantityInfo {
@@ -98,8 +98,8 @@ const getFilteredObj = (line: LineData): EditLineData => ({
   moqError: line?.moqError,
 });
 
-export const getFilteredList = (line: LineData[]): EditLineData[] => {
-  const filteredList = line?.map((item: LineData) => getFilteredObj(item));
+export const getFilteredList = (lines: LineData[]): EditLineData[] => {
+  const filteredList = lines?.map((item: LineData) => getFilteredObj(item));
   return filteredList;
 };
 
@@ -117,9 +117,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
   defaultSelectOrderItems,
   isEditable,
+  setData,
   updateEditableData,
   poFileId,
-  saveChangesResponse
+  saveChangesResponse,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -131,7 +132,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     active: false,
     showCheckIcon: false,
   });
-  const [isShowCheckIcon, setIsShowCheckIcon] = useState(false);
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -152,7 +152,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         alignItems: 'center',
         marginTop: 8,
         marginLeft: 20,
-        cursor: 'pointer'
+        cursor: 'pointer',
       }}
     >
       <Icon
@@ -304,6 +304,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     const lineData = orderItems.map((item) => {
+      const orderLine: EditLineData = {
+        ...getFilteredObj(item),
+        newQty:
+          isActiveEditLine?.id === item?.id && isActiveEditLine?.active
+            ? item?.updatedQty ?? item?.quantity
+            : item?.quantity,
+      };
+
       return {
         sequence: {
           title:
@@ -374,8 +382,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-'
           : '-',
         orderedQty: {
-          product: getFilteredObj(item),
-          productInOrder: getFilteredObj(item),
+          product: orderLine,
+          productInOrder: orderLine,
           setOrderData: updateEditableData,
           showDelete: false,
           editable:
@@ -413,11 +421,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               : isActiveEditLine?.id === item?.id &&
                 isActiveEditLine?.active &&
                 !isActiveEditLine?.showCheckIcon &&
+                item?.quantity !== item?.updatedQty &&
                 getEditStyles(() => {
                   updateEditableData(
                     'saveChangesLine',
                     item?.productVariant?.id,
-                    getFilteredObj(item)
+                    orderLine
                   );
                 })}
 
@@ -438,7 +447,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 {response?.data?.poFile?.importSource !== 'manual' &&
                   item?.poFileLineId && (
                     <ReplaceProduct
-                      currentLineData={getFilteredObj(item)}
+                      currentLineData={orderLine}
                       parentListData={getFilteredList(data)}
                       poFileId={poFileId}
                       updateEditableData={updateEditableData}
@@ -451,7 +460,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                     updateEditableData(
                       'deleteLine',
                       item?.productVariant?.id,
-                      getFilteredObj(item)
+                      orderLine
                     );
                   }}
                 >
@@ -467,8 +476,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   setIsActiveEditLine({
                     id: item?.id,
                     active: true,
-                    showCheckIcon: false
+                    showCheckIcon: false,
                   });
+                  const resetData = data?.map((x) =>
+                    x?.id === item?.id ? { ...x, updatedQty: x?.quantity } : x
+                  );
+                  setData(resetData);
                 }}
               >
                 <SVGS.Pencil />

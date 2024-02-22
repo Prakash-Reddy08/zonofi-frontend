@@ -563,6 +563,7 @@ export interface LineData {
   distributorProductName: string;
   multiMapping?: string;
   moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface invoiceLineSummary {
@@ -1585,6 +1586,7 @@ export interface EditLineData {
   packSize?: number;
   distributorErpSku?: string;
   errorMsg?: string;
+  updatedQty?: number;
 }
 
 export interface ProductTitle {
