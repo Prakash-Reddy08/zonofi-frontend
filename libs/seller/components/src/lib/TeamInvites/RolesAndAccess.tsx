@@ -231,8 +231,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: '83.5%',
-    width: '100%',
+    flex: 1,
     padding: 20,
     flexDirection: 'column',
     justifyContent: 'space-between',
