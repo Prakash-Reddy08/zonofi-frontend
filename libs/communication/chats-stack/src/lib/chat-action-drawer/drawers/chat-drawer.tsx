@@ -6,11 +6,11 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { Avatar } from '../avatar';
+import { Avatar } from '../../avatar';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import './chat-drawer.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { TextInput } from '../text-input';
+import { TextInput } from '../../text-input';
 
 export type ViewVariant = 'search' | 'review';
 
@@ -29,9 +29,9 @@ interface ChatDrawerProps<T> {
   selectedOptions: T[];
   renderItem: (item: T, isSelected: boolean, isReview: boolean) => JSX.Element;
   headingText: string;
-  noteOptions: ChatActionNoteOption[];
-  actionNote: string;
-  setActionNote: (val: string) => void;
+  noteOptions?: ChatActionNoteOption[];
+  actionNote?: string;
+  setActionNote?: (val: string) => void;
   publishMessage: () => void;
 }
 
@@ -176,7 +176,7 @@ export const ChatDrawer = <T,>({
       case 'review':
         return (
           <div className="action-footer">
-            {noteOptions?.length > 0 && (
+            {noteOptions && noteOptions?.length > 0 && (
               <div className="add-note">
                 <span
                   className="text"

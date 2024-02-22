@@ -14,7 +14,7 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionProductCard } from './chat-action-product-card';
+import { ChatActionProductCard } from '../cards/chat-action-product-card';
 
 interface ChatActionPricesDrawerProps {
   actionDrawer: ActionDrawer;
@@ -119,15 +119,13 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   useEffect(() => {
     if (actionDrawer?.open) {
-      if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
-        productsListAPI({
-          workspaceId: workspaceId,
-          params: {},
-          body: {
-            searchKey: searchKey,
-          },
-        });
-      }
+      productsListAPI({
+        workspaceId: workspaceId,
+        params: {},
+        body: {
+          searchKey: searchKey,
+        },
+      });
     }
   }, [actionDrawer?.open, searchKey]);
 
