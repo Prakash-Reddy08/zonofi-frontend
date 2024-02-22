@@ -292,6 +292,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         textStyle={[
           globalStyles.poppinSemiBold14,
           globalStyles.textAlignCenter,
+          globalStyles.mT2,
           { color: colors['lightTheme'].textTertiary },
         ]}
         disabled={isDisabled}

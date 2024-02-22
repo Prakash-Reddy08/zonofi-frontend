@@ -231,7 +231,7 @@ export const PrincipalSelectionScreen: React.FC<
           textStyle={[
             UltimateConfig.APP === AppName.PHARMCONNECT
               ? globalStyles.poppinMedium14
-              : globalStyles.poppinRegular12,
+              : globalStyles.poppinRegular10,
             globalStyles.mR4,
             { color: colors['lightTheme'].textPrimary },
           ]}

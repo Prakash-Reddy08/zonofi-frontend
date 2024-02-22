@@ -7,6 +7,7 @@ interface BottomSheetModalWrapperProps extends BottomSheetModalProps {
   children: React.ReactNode;
   hasBlur?: boolean;
   onBackdropPress?: () => void;
+  onBackAction?: () => void;
 }
 
 export const BottomSheetModalWrapper = forwardRef(
@@ -15,6 +16,7 @@ export const BottomSheetModalWrapper = forwardRef(
       children,
       hasBlur = true,
       onBackdropPress,
+      onBackAction,
       ...bottomSheetModalProps
     } = props;
 
@@ -29,6 +31,7 @@ export const BottomSheetModalWrapper = forwardRef(
       const backAction = () => {
         if (bottomSheetIndex !== -1) {
           ref?.current?.close();
+          onBackAction?.();
           return true;
         } else return;
       };
