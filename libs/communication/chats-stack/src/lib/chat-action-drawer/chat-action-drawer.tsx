@@ -77,6 +77,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
         <ChatActionSchemesDrawer
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
+          publishMessage={onPublishMessage}
         />
       );
     default:
