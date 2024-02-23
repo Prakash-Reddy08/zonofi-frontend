@@ -48,6 +48,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const { theme } = currentTheme;
 
   const [value, setValue] = useState(productInOrder?.newQty?.toString());
+  const [moqError, setMoqError] = useState(false);
 
   const productMOQ = useMemo(
     () => product?.minOrderQty || product?.promotions?.[0]?.minQtyASC || 1,
@@ -115,18 +116,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     const newLineData: EditLineData = { ...productInOrder, isEdited: true };
 
     if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
-      setOrderData &&
-        setOrderData('errorLine', productInOrder?.productVariantId, {
-          ...newLineData,
-          moqError: true,
-        });
-
+      setMoqError(true);
       setTimeout(() => {
-        setOrderData &&
-          setOrderData('errorLine', productInOrder?.productVariantId, {
-            ...newLineData,
-            moqError: false,
-          });
+        setMoqError(false);
       }, 2500);
     } else {
       if (
@@ -177,30 +169,23 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       newLineData.newQty = Math.ceil(Number(value) / productMOQ) * productMOQ;
       newLineData.isEdited = true;
     }
-
-    if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
+    if (newLineData?.newQty === 0) {
       setOrderData &&
-        setOrderData('errorLine', productInOrder?.productVariantId, {
-          ...newLineData,
-          moqError: true,
-        });
-
-      setTimeout(() => {
-        setOrderData &&
-          setOrderData('errorLine', productInOrder?.productVariantId, {
-            ...newLineData,
-            moqError: false,
-          });
-      }, 2500);
+        setOrderData(
+          'deleteLine',
+          productInOrder?.productVariantId,
+          productInOrder,
+          productInOrder?.poFileLineId
+        );
     } else {
-      if (newLineData?.newQty === 0) {
-        setOrderData &&
-          setOrderData(
-            'deleteLine',
-            productInOrder?.productVariantId,
-            productInOrder,
-            productInOrder?.poFileLineId
-          );
+      if (Number(value) < productMOQ) {
+        setMoqError(true);
+        setTimeout(() => {
+          setMoqError(false);
+        }, 2500);
+        setValue(
+          (Math.ceil(Number(value) / productMOQ) * productMOQ)?.toString()
+        );
       } else {
         setOrderData &&
           setOrderData(
@@ -218,7 +203,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   }, [productInOrder?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment }}>
+    <View style={{ alignItems: alignment}}>
       {productInOrder?.newQty ? (
         editable ? (
           <View style={styles.cartContainer}>
@@ -281,7 +266,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 </TouchableOpacity>
               </View>
 
-              {productInOrder?.moqError && (
+              {moqError && (
                 <View
                   style={{
                     backgroundColor: theme.status.danger,

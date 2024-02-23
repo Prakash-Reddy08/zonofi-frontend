@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
+import { MessageType } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface TextMessageProps {
   text: string;
@@ -9,6 +11,8 @@ interface TextMessageProps {
   isEdit: boolean;
   onConfirm?: (text: string) => void;
   onCancel?: () => void;
+  action?: string;
+  onActionButton?: () => void;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -17,6 +21,8 @@ const TextMessage: React.FC<TextMessageProps> = ({
   isEdit,
   onConfirm,
   onCancel,
+  action,
+  onActionButton,
 }) => {
   const [formattedText, setFormattedText] = useState<string>(text);
 
@@ -43,7 +49,10 @@ const TextMessage: React.FC<TextMessageProps> = ({
       onCancel={onCancel}
     />
   ) : text.length ? (
-    <div className={className}>{Parser(formattedText)}</div>
+    <div className={className}>
+      {Parser(formattedText)}
+      <ActionButton action={action} onActionButton={onActionButton} />
+    </div>
   ) : null;
 };
 
@@ -77,6 +86,20 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
         <COMMS_SVGS.CloseCross className="icon" onClick={onCancel} />
         <COMMS_SVGS.DoneTick className="icon" onClick={handleConfirm} />
       </div>
+    </div>
+  );
+};
+
+const actionButtonText = { [MessageType.PRICE_LIST]: 'Send Price List' };
+
+const ActionButton: React.FC<{
+  action: string;
+  onActionButton: () => void;
+}> = ({ action, onActionButton }) => {
+  return (
+    <div className="action-button" onClick={onActionButton}>
+      <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />
+      {actionButtonText?.[action] || ''}
     </div>
   );
 };

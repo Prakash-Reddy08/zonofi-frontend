@@ -563,6 +563,7 @@ export interface LineData {
   distributorProductName: string;
   multiMapping?: string;
   moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface invoiceLineSummary {
@@ -1261,6 +1262,7 @@ export interface POLines {
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
   moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface ManualProductMappingRequest {
@@ -1439,6 +1441,7 @@ export interface DownloadOrderInvoiceRequest {
   downloadFormat: string;
   startDate: string;
   endDate: string;
+  includeHeaders: boolean;
 }
 
 export interface TrackPODetailsRequest {
@@ -1585,6 +1588,7 @@ export interface EditLineData {
   packSize?: number;
   distributorErpSku?: string;
   errorMsg?: string;
+  updatedQty?: number;
 }
 
 export interface ProductTitle {

@@ -12,6 +12,7 @@ import {
   useSendOTPMutation,
   dispatch,
   showToast,
+  useMergeWorkspacesByGSTMutation,
 } from '@zonofi/seller-rtk-store';
 
 type ContactType = 'mobile' | 'email';
@@ -38,6 +39,8 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
   const [sendOTPEmail, sendOTPEmailResponse] = useSendOTPMutation();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
+  const [mergeWorkspaces, mergeWorkspacesResponse] =
+    useMergeWorkspacesByGSTMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
@@ -52,9 +55,10 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
         email: selectedInvite?.customerDetails?.email,
       });
     } else {
-      acceptPrincipalInvite({
+      mergeWorkspaces({
+        email: userData?.email,
         inviteId: selectedInvite?.id,
-        workspaceId: workspaceId,
+        phone: userData?.mobile,
       });
     }
   };
@@ -151,6 +155,16 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
     }
   }, [sendOTPEmailResponse]);
 
+  useEffect(() => {
+    if (mergeWorkspacesResponse?.isSuccess && mergeWorkspacesResponse?.data) {
+      console.log('merged');
+      acceptPrincipalInvite({
+        inviteId: selectedInvite?.id,
+        workspaceId: workspaceId,
+      });
+    }
+  }, [mergeWorkspacesResponse]);
+
   return (
     <Modal
       open={showAcceptInviteModal}
@@ -164,13 +178,20 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
       }
       modalContent={
         connected ? (
-          <InviteSuccess selectedInvite={selectedInvite} />
+          <InviteSuccess
+            selectedInvite={selectedInvite}
+            onClose={() => {
+              fetchPrincipalInvites();
+              onClose;
+            }}
+          />
         ) : verifyContact ? (
           <InviteVerifyContact
             contact={contact}
             contactType={contactType}
             onContactVerified={onContactVerified}
             isLoading={
+              mergeWorkspacesResponse?.isLoading ||
               acceptPrincipalInviteResponse?.isLoading ||
               sendOTPMobileResponse?.isLoading ||
               sendOTPEmailResponse?.isLoading

@@ -275,6 +275,8 @@ export const DistributorHome: React.FC = () => {
             flexDirection: 'row',
             justifyContent: 'flex-start',
             flexWrap: 'wrap',
+            // @ts-ignore
+            gap: 20,
           }}
         >
           <CustomerInfoCard />
@@ -313,7 +315,8 @@ export const DistributorHome: React.FC = () => {
             }}
           />
         ) : null}{' '}
-        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
+        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 &&
+        linkedWorkspaces?.length <= 1 ? (
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >

@@ -8,6 +8,7 @@ import {
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
 import {
+  ActionDrawer,
   ChannelDetailsTabs,
   ChannelTypeEnum,
   ChatActionType,
@@ -15,11 +16,6 @@ import {
 import _ from 'lodash';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
-interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  subHeading: string | any;
-}
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal?: () => void;
@@ -32,7 +28,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   const [actionDrawer, setActionDrawer] = useState<ActionDrawer>({
     open: false,
     type: ChatActionType.SEND_PRICES,
-    subHeading: '',
+    suggestions: [],
   });
 
   const channel = useAppSelector(getCurrentChannel);
@@ -55,31 +51,39 @@ export const Conversation: React.FC<ConversationProps> = ({
     [currentChannelId, isClosedThread, type]
   );
 
-  const openActionDrawer = (type: ChatActionType, subHeading: string | any) => {
+  const openActionDrawer = (type: ChatActionType, suggestions: string[]) => {
     setActionDrawer({
       open: true,
-      type: type,
-      subHeading: subHeading,
+      type,
+      suggestions,
     });
   };
+
+  const closeActionDrawer = () =>
+    setActionDrawer({
+      open: false,
+      type: ChatActionType.SEND_PRICES,
+      suggestions: [],
+    });
 
   return (
     <Chat theme="light" currentChannel={currentChannelId}>
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
-      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
-      <MessageInput hidden={!canType} openActionDrawer={openActionDrawer} />
+      <MessageList
+        fetchMessages={25}
+        addCustomerModal={addCustomerModal}
+        openActionDrawer={openActionDrawer}
+      />
+      <MessageInput
+        hidden={!canType}
+        openActionDrawer={(type) => openActionDrawer(type, [])}
+      />
       {isClosedThread && <ThreadFooter />}
       <ChatActionDrawer
         actionDrawer={actionDrawer}
-        onCloseDrawer={() =>
-          setActionDrawer({
-            open: false,
-            type: ChatActionType.SEND_PRICES,
-            subHeading: '',
-          })
-        }
+        onCloseDrawer={closeActionDrawer}
       />
     </Chat>
   );

@@ -103,7 +103,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
         await publish({
           sellerWorkspaceId: selectedPrincipal || workspaceId,
           channelId: channel,
-          message,
+          message: { ...message, source: 'system' },
         })
           .unwrap()
           .then(async () => {

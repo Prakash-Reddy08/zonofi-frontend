@@ -583,8 +583,17 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!_.isEmpty(editableData)) {
+    if (!_.isEmpty(editableData) && updatedData?.actionType !== 'updateLine') {
       onSaveChanges();
+    } else {
+      const filteredData_ = filteredData?.map((item) => {
+        if (item?.productVariant?.id === updatedData?.productVariantId) {
+          return { ...item, updatedQty: updatedData?.updatedLine?.newQty };
+        } else {
+          return item;
+        }
+      });
+      setFilteredData(filteredData_);
     }
   }, [editableData]);
 
@@ -679,7 +688,6 @@ export const OrderDetailsScreen: React.FC = () => {
                 (x) => x?.sequence === item?.sequence
               );
             const commonData = {
-              moqError: updatedData?.updatedLine?.moqError,
               minOrderQty: orderLine?.minOrderQty,
             };
             if (item?.productVariant?.id === product?.productVariant?.id) {
@@ -1006,20 +1014,12 @@ export const OrderDetailsScreen: React.FC = () => {
         }
 
         break;
+      case 'saveChangesLine':
+        onSaveChanges();
+        break;
       case 'deleteLine':
         setActiveModalType('deleteLine');
         setShowWarningModal(true);
-        break;
-      case 'errorLine':
-        setFilteredData(
-          filteredData?.map((data) => {
-            if (data?.productVariant.id === productVariantId) {
-              return { ...data, moqError: updatedLineData.moqError };
-            } else {
-              return data;
-            }
-          })
-        );
         break;
       case 'addMultipleLines':
         setEditableData((prevState) => {
@@ -1413,6 +1413,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 })
             : undefined
         }
+        summaryResponse={
+          summaryResponse?.data?.customers?.length > 0 &&
+          summaryResponse?.data?.customers[0]
+        }
+        isDivisionCredit={showCreditLimit}
       />
       <MultiToast
         toastsInfoList={[
@@ -1514,9 +1519,11 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: isEditable
-                      ? `${loginType}OrderDetailsDefault`
-                      : 'orderDetailsDefault',
+                    key:
+                      !isEditable && loggedInUserType === 'cfa'
+                        ? 'orderDetailsDefault'
+                        : `${loginType}OrderDetailsDefault`,
+
                     toggleColumn: val.key,
                   })
                 );
@@ -1541,7 +1548,7 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderDetailsList
               data={filteredData}
               response={response}
-              setData={setEditableData}
+              setData={setFilteredData}
               updateEditableData={updateEditableData}
               setSelectedId={setSelectedId}
               selectedIds={selectedIds}
@@ -1554,11 +1561,7 @@ export const OrderDetailsScreen: React.FC = () => {
               defaultSelectOrderItems={defaultSelectOrderItems}
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}
-              loadingStatus={{
-                onSaveLoading: saveChangesResponse?.isLoading,
-                onSaveSuccess: saveChangesResponse?.isSuccess,
-                onSaveError: saveChangesResponse?.isError,
-              }}
+              saveChangesResponse={saveChangesResponse}
             />
           ) : (
             <EmptyView

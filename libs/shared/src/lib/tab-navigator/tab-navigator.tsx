@@ -50,6 +50,9 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
                 onPress={() => {
                   setSelectedId(index);
                   setSelectedTab && setSelectedTab(index);
+                  const currentFormElement =
+                    document.getElementById('drawerFormRoot');
+                  currentFormElement?.scrollTo({ top: 0 });
                 }}
               >
                 {item.tabOption(index === selectedId)}

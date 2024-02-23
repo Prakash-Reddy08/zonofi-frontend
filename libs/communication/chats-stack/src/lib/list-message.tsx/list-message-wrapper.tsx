@@ -1,0 +1,85 @@
+import React from 'react';
+import './list-message.scss';
+import { ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+
+export interface DataKeys {
+  keyName: string;
+  isTitle?: boolean;
+  format?: (val: string) => string;
+}
+
+interface ListMessageWrapperProps<T> {
+  headerText: string;
+  note: string;
+  data: T[];
+  dataKeys: DataKeys[];
+  title: string;
+  extra?: JSX.Element;
+  onItemClick?: (id: string) => void;
+}
+
+export const ListMessageWrapper = <T,>({
+  headerText,
+  note,
+  data,
+  dataKeys,
+  title,
+  extra,
+  onItemClick,
+}: ListMessageWrapperProps<T>) => {
+  const { theme } = React.useContext(ThemeContext);
+
+  const displayData = Object.fromEntries(
+    data.map((item) => [
+      item?.['id'] as string,
+      dataKeys
+        .map(({ keyName, format, isTitle }) => {
+          const value = item?.[keyName] as string;
+          return format
+            ? { value: format(value), isTitle }
+            : { value, isTitle };
+        })
+        .filter((x) => !_.isEmpty(x.value)),
+    ])
+  );
+
+  return (
+    <div className="list-message">
+      <div className="header">
+        <div style={theme.fontConfig.bold}>{headerText}</div>
+      </div>
+      <div className="content">
+        <div className="title" style={theme.fontConfig.bold}>
+          {title}
+        </div>
+        <ol>
+          {Object.entries(displayData).map(([id, item]) => (
+            <li style={theme.fontConfig.regular} key={id}>
+              {item.map(({ value, isTitle }, index) => (
+                <>
+                  {isTitle ? (
+                    <span
+                      className="title"
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => onItemClick(id)}
+                    >
+                      {value}
+                    </span>
+                  ) : (
+                    value
+                  )}
+                  {index !== item.length - 1 && '  |  '}
+                </>
+              ))}
+            </li>
+          ))}
+        </ol>
+        <div className="title" style={theme.fontConfig.bold}>
+          {note}
+        </div>
+        {extra}{' '}
+      </div>
+    </div>
+  );
+};

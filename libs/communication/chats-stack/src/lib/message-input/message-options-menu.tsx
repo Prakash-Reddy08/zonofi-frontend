@@ -1,18 +1,16 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
   FileUploadOutput,
-  MessageType,
   getDocumentAsync,
 } from '@zonofi/shared';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
 export interface MessageOptionsMenuProps {
-  handleFileChange: (val: FileUploadOutput[], type: MessageType) => void;
-  openActionDrawer: (type: ChatActionType, subHeading: string | any) => any;
+  handleFileChange: (val: FileUploadOutput[]) => void;
+  openActionDrawer: (type: ChatActionType) => void;
 }
 
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
@@ -22,62 +20,52 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const ref = useRef(null);
 
   const [iconClass, setIconClass] = useState('');
-  const currentChannel = useAppSelector(getCurrentChannel);
 
-  const handleUpload = async (type: MessageType) => {
+  const handleUpload = async () => {
     const result = await getDocumentAsync({
-      type: type === MessageType.IMAGE ? 'image/*' : '*',
+      type: '*',
       multiple: true,
     });
     if (result) {
       const success = result.type === 'success';
       if (success && result?.output) {
         const files = result?.output;
-        handleFileChange(files, type);
+        handleFileChange(files);
       }
     }
     ref?.current?.close();
   };
 
-  const subHeading = useMemo(() => {
-    return `to ${currentChannel?.channelName}`;
-  }, [currentChannel]);
-
   const OPTIONS = [
     {
       text: 'Send Prices',
       image: <COMMS_SVGS.MsgCatalog />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_PRICES, subHeading),
+      onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
     },
     {
       text: 'Send Schemes',
       image: <COMMS_SVGS.MsgScheme />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES, subHeading),
+      onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
     },
     {
       text: 'Send Orders',
       image: <COMMS_SVGS.Orders />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS, subHeading),
+      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
     },
     {
       text: 'Send Invoices',
       image: <COMMS_SVGS.Invoices />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES, subHeading),
+      onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
     },
     {
       text: 'Send Ledgers',
       image: <COMMS_SVGS.Ledgers />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER, subHeading),
+      onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
     },
     {
-      text: 'Upload Image',
-      image: <COMMS_SVGS.MsgImage />,
-      onPress: () => handleUpload(MessageType.IMAGE),
-    },
-    {
-      text: 'Upload Document',
-      image: <COMMS_SVGS.MsgDoc />,
-      onPress: () => handleUpload(MessageType.FILE),
+      text: 'Upload Media',
+      image: <COMMS_SVGS.UploadArrow />,
+      onPress: handleUpload,
     },
   ];
 

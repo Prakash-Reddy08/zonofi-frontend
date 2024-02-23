@@ -22,10 +22,12 @@ import { useNavigate } from 'react-router-dom';
 
 export interface InviteSuccessProps {
   selectedInvite: PrincipalInvite;
+  onClose: () => void;
 }
 
 export const InviteSuccess: React.FC<InviteSuccessProps> = ({
   selectedInvite,
+  onClose,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,10 +95,7 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({
         </Text>
       </View>
       <View style={[styles.buttons]}>
-        <TouchableOpacity
-          style={[styles.homeButton]}
-          onPress={() => navigate(ALL_ROUTES.HOME_PAGE.path)}
-        >
+        <TouchableOpacity style={[styles.homeButton]} onPress={() => onClose()}>
           <Text
             style={[
               styles.homeButtonText,
