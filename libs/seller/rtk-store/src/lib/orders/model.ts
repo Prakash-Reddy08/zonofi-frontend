@@ -1262,6 +1262,7 @@ export interface POLines {
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
   moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface ManualProductMappingRequest {
