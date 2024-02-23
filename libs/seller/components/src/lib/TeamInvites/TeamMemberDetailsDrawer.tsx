@@ -1,7 +1,12 @@
 import { TabNavigator } from './Tabnavigator';
 import { DrawerHeader } from './DrawerHeader';
 import { DrawerTab } from './DrawerTab';
-import { Strings, ThemeContext } from '@zonofi/shared';
+import {
+  Environment,
+  Strings,
+  ThemeContext,
+  getConfigValue,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -15,6 +20,7 @@ import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { ZonoDigitalCFA } from './ZonoDigitalCFA';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
@@ -49,6 +55,8 @@ export const TeamMemberDetailsDrawer: React.FC<
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const userType = useGetLoggedInUserType();
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const CFAComponent = isZonoDigital ? ZonoDigitalCFA : CFA;
 
   const closeDrawer = () => {
     setSelectedTab(0);
@@ -143,7 +151,7 @@ export const TeamMemberDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <CFA
+        <CFAComponent
           teamMember={teamMember}
           setToastMessage={setToastMessage}
           setToast={setToast}
