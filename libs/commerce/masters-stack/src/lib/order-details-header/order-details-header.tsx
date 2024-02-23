@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   getConfigValue,
   Environment,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   View,
@@ -27,6 +28,7 @@ import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
+  Customer,
   clearAppliedFilter,
   dispatch,
   updateSearchActive,
@@ -72,6 +74,8 @@ export interface OrderDetailsHeaderProps {
   isConfirming?: boolean;
   coPopUpRef: Ref<any>;
   poFileDetails?: poFileDetails;
+  summaryResponse?: Customer;
+  isDivisionCredit?: boolean;
 }
 
 interface HoverableButtonProps {
@@ -111,6 +115,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isConfirming,
   coPopUpRef,
   poFileDetails,
+  summaryResponse,
+  isDivisionCredit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -232,7 +238,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const renderWarningModal = (content: {
     type: 'warning' | 'success';
     title: string;
-    description: string;
+    description: string | JSX.Element;
     singleBtn: boolean;
     btnLeftText: string;
     btnLeftOnClick: any;
@@ -359,6 +365,31 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     dispatch(clearAppliedFilter());
   };
 
+  const getDescription = () => (
+    <p
+      style={{
+        ...theme.fontConfig.regular,
+        fontSize: 16,
+      }}
+    >
+      Are you sure you want to proceed to acknowledge the order? <br />
+      <p style={{ marginTop: 15 }}>
+        <span style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+          OutStanding Balance:
+        </span>{' '}
+        {getFormattedAmount(Math.abs(summaryResponse?.outStandingBalance ?? 0))}
+      </p>
+      {summaryResponse?.overdueAmount && (
+        <p style={{ marginTop: 15 }}>
+        <span style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+          OverDue Amount:
+        </span>{' '}
+        {getFormattedAmount(Math.abs(summaryResponse?.overdueAmount ?? 0))}
+      </p>
+      )}
+    </p>
+  );
+
   const getActiveModal = () => {
     if (activeModalType === 'saveChanges') {
       return renderWarningModal({
@@ -384,6 +415,24 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         title: 'Multi Mapping Available',
         description:
           'One or more products contain multiple mapping. Are you sure you want to proceed to acknowledge the order?',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Proceed',
+        btnRightOnClick: () => {
+          if (isDivisionCredit) {
+            setShowModal(true);
+            setActiveModalType('acknowledgeOrder');
+          } else {
+            onSubmit && onSubmit();
+          }
+        },
+      });
+    } else if (activeModalType === 'acknowledgeOrder') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Acknowledge',
+        description: getDescription(),
         singleBtn: false,
         btnLeftText: 'Cancel',
         btnLeftOnClick: () => setShowModal(false),
@@ -530,7 +579,12 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                       setShowModal(true);
                       setActiveModalType('acknowledge');
                     } else {
-                      onSubmit && onSubmit();
+                      if (isDivisionCredit) {
+                        setShowModal(true);
+                        setActiveModalType('acknowledgeOrder');
+                      } else {
+                        onSubmit && onSubmit();
+                      }
                     }
                   }}
                   disabled={isDataEmpty}

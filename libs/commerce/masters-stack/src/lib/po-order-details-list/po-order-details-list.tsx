@@ -144,9 +144,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        marginTop: 8,
-        marginLeft: 20,
         cursor: 'pointer',
+        maxHeight: 30,
+        marginRight: -5
       }}
     >
       <Icon
@@ -340,6 +340,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
+                maxHeight: 30
               }}
             >
               {renderConstance()}
