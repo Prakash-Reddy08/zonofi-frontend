@@ -203,7 +203,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   }, [productInOrder?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment }}>
+    <View style={{ alignItems: alignment}}>
       {productInOrder?.newQty ? (
         editable ? (
           <View style={styles.cartContainer}>

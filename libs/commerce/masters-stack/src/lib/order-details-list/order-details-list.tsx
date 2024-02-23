@@ -150,9 +150,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        marginTop: 8,
-        marginLeft: 20,
+        marginRight: 4,
         cursor: 'pointer',
+        maxHeight: 35,
       }}
     >
       <Icon

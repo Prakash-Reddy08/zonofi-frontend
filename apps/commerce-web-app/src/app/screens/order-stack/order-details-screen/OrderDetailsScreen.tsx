@@ -588,7 +588,7 @@ export const OrderDetailsScreen: React.FC = () => {
     } else {
       const filteredData_ = filteredData?.map((item) => {
         if (item?.productVariant?.id === updatedData?.productVariantId) {
-          return { ...item, updatedQty: updatedData?.updatedLine?.newQty  };
+          return { ...item, updatedQty: updatedData?.updatedLine?.newQty };
         } else {
           return item;
         }
@@ -1413,6 +1413,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 })
             : undefined
         }
+        summaryResponse={
+          summaryResponse?.data?.customers?.length > 0 &&
+          summaryResponse?.data?.customers[0]
+        }
+        isDivisionCredit={showCreditLimit}
       />
       <MultiToast
         toastsInfoList={[
