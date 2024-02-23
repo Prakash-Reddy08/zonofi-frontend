@@ -213,6 +213,16 @@ export const ZonoDigitalCFA: React.FC<CFAProps> = ({
               marginBottom: 5,
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
+            sx={{
+              '& label.Mui-focused': {
+                color: theme.secondary,
+              },
+              '& .MuiOutlinedInput-root': {
+                '&.Mui-focused fieldset': {
+                  borderColor: theme.secondary,
+                },
+              },
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}
