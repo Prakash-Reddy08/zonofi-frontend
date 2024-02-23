@@ -69,6 +69,8 @@ import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
 import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
+import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -137,4 +139,6 @@ export const SHARED_SVGS = {
   IssuesTabIcon,
   GroupsTabIcon,
   CustomersTabIcon,
+  PoweredByZonoLogo,
+  PoweredByZonoNavLogo,
 };

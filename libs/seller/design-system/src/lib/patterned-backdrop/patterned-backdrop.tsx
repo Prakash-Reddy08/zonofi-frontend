@@ -34,11 +34,15 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
     >
       <View style={styles.outerContainer}>
         {children}
-        {showFooter && isPharmConnect && (
+        {showFooter && (
           <View style={styles.container}>
             <Text style={styles.text}>{Strings.POWERED_BY}</Text>
             <img
-              src={SHARED_SVGS.brandLogoPoweredBy}
+              src={
+                isPharmConnect
+                  ? SHARED_SVGS.brandLogoPoweredBy
+                  : SHARED_SVGS.PoweredByZonoLogo
+              }
               style={{ paddingLeft: 10 }}
             />
             {/* <img

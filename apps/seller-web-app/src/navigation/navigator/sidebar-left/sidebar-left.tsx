@@ -266,11 +266,18 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       );
     };
 
+    const sideBarContainerStyle = isPharmConnect
+      ? { marginHorizontal: 0, marginTop: 8 }
+      : {
+          marginHorizontal: 0,
+          marginVertical: 12,
+        };
+
     return sideBarList.map((prop, key) => {
       return (
         <ProtectedTouchableOpacity
           key={key}
-          style={{ marginHorizontal: 0, marginTop: 8 }}
+          style={sideBarContainerStyle}
           onPress={() => handleSideBarEntityClick(prop)}
           children={renderSideBarButton({
             displayText: prop.displayText,
