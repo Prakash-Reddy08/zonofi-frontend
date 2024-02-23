@@ -35,7 +35,11 @@ export type MessageListProps = CommonMessageListProps & {
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
   /** Callback to open Add Customers Modal */
   addCustomerModal?: () => void;
-  openActionDrawer: (type: ChatActionType, suggestions: string[]) => void;
+  openActionDrawer: (
+    type: ChatActionType,
+    suggestions: string[],
+    timetoken: string
+  ) => void;
 };
 
 /**

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
-import { MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 interface TextMessageProps {
@@ -12,7 +12,7 @@ interface TextMessageProps {
   onConfirm?: (text: string) => void;
   onCancel?: () => void;
   action?: string;
-  onActionButton?: () => void;
+  onActionButton?: (type: ChatActionType) => void;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -51,7 +51,9 @@ const TextMessage: React.FC<TextMessageProps> = ({
   ) : text.length ? (
     <div className={className}>
       {Parser(formattedText)}
-      <ActionButton action={action} onActionButton={onActionButton} />
+      {action && (
+        <ActionButton action={action} onActionButton={onActionButton} />
+      )}
     </div>
   ) : null;
 };
@@ -90,16 +92,28 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
   );
 };
 
-const actionButtonText = { [MessageType.PRICE_LIST]: 'Send Price List' };
+const actionButton: Record<
+  string,
+  {
+    text: string;
+    type: ChatActionType;
+  }
+> = {
+  [MessageType.PRICE_LIST]: {
+    text: 'Send Price List',
+    type: ChatActionType.SEND_PRICES,
+  },
+};
 
 const ActionButton: React.FC<{
   action: string;
-  onActionButton: () => void;
+  onActionButton: (type: string) => void;
 }> = ({ action, onActionButton }) => {
+  const { text, type } = actionButton?.[action] || {};
   return (
-    <div className="action-button" onClick={onActionButton}>
+    <div className="action-button" onClick={() => onActionButton(type)}>
       <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />
-      {actionButtonText?.[action] || ''}
+      {text || ''}
     </div>
   );
 };

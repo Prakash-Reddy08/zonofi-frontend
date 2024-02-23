@@ -1524,6 +1524,7 @@ export interface ActionDrawer {
   open: boolean;
   type: ChatActionType;
   suggestions: string[];
+  timetoken?: string;
 }
 
 export interface ChatActionNoteOption {

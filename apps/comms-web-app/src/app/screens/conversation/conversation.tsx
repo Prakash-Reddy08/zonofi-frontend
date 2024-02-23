@@ -51,11 +51,16 @@ export const Conversation: React.FC<ConversationProps> = ({
     [currentChannelId, isClosedThread, type]
   );
 
-  const openActionDrawer = (type: ChatActionType, suggestions: string[]) => {
+  const openActionDrawer = (
+    type: ChatActionType,
+    suggestions: string[],
+    timetoken?: string
+  ) => {
     setActionDrawer({
       open: true,
       type,
       suggestions,
+      timetoken,
     });
   };
 
