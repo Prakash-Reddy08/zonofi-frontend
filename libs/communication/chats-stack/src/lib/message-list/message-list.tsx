@@ -26,6 +26,7 @@ import { displayDateTime } from '@zonofi/comms-helpers';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
+import { ChatActionType } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -34,6 +35,7 @@ export type MessageListProps = CommonMessageListProps & {
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
   /** Callback to open Add Customers Modal */
   addCustomerModal?: () => void;
+  openActionDrawer: (type: ChatActionType, suggestions: string[]) => void;
 };
 
 /**
@@ -45,6 +47,7 @@ export type MessageListProps = CommonMessageListProps & {
  * messages with emojis and to show those reactions immediately.
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
+  const { openActionDrawer, addCustomerModal, onScroll, fetchMessages } = props;
   const {
     channel,
     fetchHistory,
@@ -232,13 +235,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </div>
       )}
 
-      <div
-        className="pn-msg-list-scroller"
-        onScroll={props.onScroll}
-        ref={listRef}
-      >
+      <div className="pn-msg-list-scroller" onScroll={onScroll} ref={listRef}>
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!props.fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
+          {!!fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
@@ -249,9 +248,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
           <>
             <div className="pn-msg-list__spacer" />
             {!isThread &&
-              (!props.fetchMessages || !fetchingMessages) &&
+              (!fetchMessages || !fetchingMessages) &&
               messages.length === 0 && (
-                <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+                <WelcomeMessage addCustomerModal={addCustomerModal} />
               )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
@@ -270,6 +269,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
                       envelope={message}
                       scrollToBottom={scrollToBottom}
                       allowActions={true}
+                      openActionDrawer={openActionDrawer}
                     />
                   </React.Fragment>
                 ))}

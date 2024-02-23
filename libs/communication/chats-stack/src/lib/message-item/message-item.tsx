@@ -10,7 +10,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import { MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -23,6 +23,7 @@ interface MessageItemProps {
   isSubMessage?: boolean;
   scrollToBottom?: () => void;
   allowActions?: boolean;
+  openActionDrawer?: (type: ChatActionType, suggestions: string[]) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({
@@ -30,6 +31,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   isSubMessage = false,
   scrollToBottom,
   allowActions = false,
+  openActionDrawer,
 }) => {
   const pubnub = usePubNub();
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -43,15 +45,16 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
 
-  const isValidMessageType =
-    Object.values(MessageType).includes(type) &&
-    type !== MessageType.PRICE_LIST;
+  const isValidMessageType = Object.values(MessageType).includes(type);
 
   if (!isValidMessageType) return null;
 
   const msgUuid = uuid || publisher || '';
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
+
+  const allowMessageActions =
+    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   return (
     <>
@@ -63,12 +66,13 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             envelope={envelope}
             isSubMessage={isSubMessage}
             scrollToBottom={scrollToBottom}
-            allowActions={allowActions}
+            allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
+            openActionDrawer={openActionDrawer}
           />
         </div>
-        {allowActions && (
+        {allowMessageActions && (
           <MessageActions
             envelope={envelope}
             onForwardMessage={() => setOpenForwardModal(true)}
@@ -109,6 +113,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
+  openActionDrawer,
 }) => {
   const { message, uuid, publisher, timetoken, channel, actions } =
     envelope || {};
@@ -167,6 +172,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
             allowActions={allowActions}
             isEdit={isEdit}
             onCloseEdit={onCloseEdit}
+            openActionDrawer={openActionDrawer}
           />
           {isForwarded && (
             <MessageContent
@@ -175,6 +181,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
               isSubMessage={isForwarded}
               scrollToBottom={scrollToBottom}
               isEdit={false}
+              openActionDrawer={openActionDrawer}
             />
           )}
           {!isSubMessage && (

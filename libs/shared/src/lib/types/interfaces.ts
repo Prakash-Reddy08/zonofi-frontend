@@ -1523,6 +1523,7 @@ export interface UnreadMessageCount {
 export interface ActionDrawer {
   open: boolean;
   type: ChatActionType;
+  suggestions: string[];
 }
 
 export interface ChatActionNoteOption {

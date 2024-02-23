@@ -4,15 +4,22 @@ import {
   MessageAction,
   MessagePayload,
   OrderMessage,
+  PriceListMessageItem,
   getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { AppId, ChannelTypeEnum, MessageType } from '@zonofi/shared';
+import {
+  AppId,
+  ChannelTypeEnum,
+  ChatActionType,
+  MessageType,
+} from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
+import { PriceListMessage } from '../list-message.tsx';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -25,6 +32,7 @@ interface DisplayMessageProps {
   allowActions?: boolean;
   isEdit: boolean;
   onCloseEdit?: () => void;
+  openActionDrawer: (type: ChatActionType, suggestions: string[]) => void;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -38,11 +46,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
+  openActionDrawer,
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const { type: channelType, appId } = currentChannel || {};
-  const { text: msgText, media: msgMedia } = message || {};
+  const { text: msgText, media: msgMedia, data, source } = message || {};
 
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
@@ -101,53 +110,103 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     onCloseEdit && onCloseEdit();
   };
 
-  if (channelType === ChannelTypeEnum.APP) {
-    switch (appId) {
-      case AppId.order:
-      case AppId.claim:
-        return (
-          <OrderAppMsg
-            messageData={(message.data as OrderMessage)?.addInfo}
-            appId={appId}
-          />
-        );
-      case AppId.product:
-      case AppId.scheme:
-        return <ProductAppMsg />;
-      default:
-        return null;
-    }
-  }
-
-  switch (messageType) {
-    case MessageType.ORDER:
-      return <OrderCard data={message.data as OrderMessage} />;
-    case MessageType.MEDIA:
-      return (
-        <MediaMessage
-          text={initialText}
-          media={media}
-          scrollToBottom={scrollToBottom}
-          className={className}
-          allowActions={allowActions}
-          isEdit={isEdit}
-          onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
-          onConfirm={onEditMessage}
-          onCancel={onCancelEdit}
-        />
-      );
-    case MessageType.TEXT:
-    case MessageType.FORWARD:
-      return (
-        <TextMessage
-          text={initialText}
-          className={className}
-          isEdit={isEdit}
-          onConfirm={onEditMessage}
-          onCancel={onCancelEdit}
-        />
-      );
+  switch (channelType) {
+    case ChannelTypeEnum.APP:
+      switch (appId) {
+        case AppId.order:
+        case AppId.claim:
+          return (
+            <OrderAppMsg
+              messageData={(data as OrderMessage)?.addInfo}
+              appId={appId}
+            />
+          );
+        case AppId.product:
+        case AppId.scheme:
+          return <ProductAppMsg />;
+        default:
+          return null;
+      }
+    case ChannelTypeEnum.CUSTOMERTHREAD:
+      switch (messageType) {
+        case MessageType.PRICE_LIST:
+          if (source === 'whatsapp')
+            return (
+              <TextMessage
+                text={initialText}
+                className={className}
+                isEdit={false}
+                action={MessageType.PRICE_LIST}
+                onActionButton={() =>
+                  openActionDrawer(ChatActionType.SEND_PRICES, data as string[])
+                }
+              />
+            );
+          return (
+            <PriceListMessage
+              data={data as PriceListMessageItem[]}
+              text={msgText}
+            />
+          );
+        case MessageType.ORDER:
+          return <OrderCard data={data as OrderMessage} />;
+        case MessageType.MEDIA:
+          return (
+            <MediaMessage
+              text={initialText}
+              media={media}
+              scrollToBottom={scrollToBottom}
+              className={className}
+              allowActions={allowActions}
+              isEdit={isEdit}
+              onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
+              onConfirm={onEditMessage}
+              onCancel={onCancelEdit}
+            />
+          );
+        case MessageType.TEXT:
+        case MessageType.FORWARD:
+          return (
+            <TextMessage
+              text={initialText}
+              className={className}
+              isEdit={isEdit}
+              onConfirm={onEditMessage}
+              onCancel={onCancelEdit}
+            />
+          );
+        default:
+          return null;
+      }
     default:
-      return null;
+      switch (messageType) {
+        case MessageType.MEDIA:
+          return (
+            <MediaMessage
+              text={initialText}
+              media={media}
+              scrollToBottom={scrollToBottom}
+              className={className}
+              allowActions={allowActions}
+              isEdit={isEdit}
+              onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
+              onConfirm={onEditMessage}
+              onCancel={onCancelEdit}
+            />
+          );
+        case MessageType.TEXT:
+        case MessageType.FORWARD:
+          return (
+            <TextMessage
+              text={initialText}
+              className={className}
+              isEdit={isEdit}
+              onConfirm={onEditMessage}
+              onCancel={onCancelEdit}
+            />
+          );
+        default:
+          return null;
+      }
   }
 };

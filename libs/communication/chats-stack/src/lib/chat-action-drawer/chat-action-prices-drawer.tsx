@@ -8,7 +8,7 @@ import {
   SchemeTypes,
 } from '@zonofi/shared';
 import {
-  PriceListMessage,
+  PriceListMessageItem,
   ProductVariants,
   getWorkspaceId,
   useAppSelector,
@@ -21,9 +21,10 @@ interface ChatActionPricesDrawerProps {
   onCloseDrawer: () => void;
   publishMessage: (
     type: MessageType,
-    data: PriceListMessage[],
+    data: PriceListMessageItem[],
     text?: string
   ) => void;
+  suggestions: string[];
 }
 
 const NOTE_OPTIONS: ChatActionNoteOption[] = [
@@ -41,6 +42,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   actionDrawer,
   onCloseDrawer,
   publishMessage,
+  suggestions,
 }) => {
   const [listOptions, setListOptions] = useState<ProductVariants[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
@@ -55,7 +57,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       const {
         id,
         price,
-        margin,
         minOrderQty,
         taxCategory,
         sku,
@@ -78,7 +79,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       return {
         id,
         price,
-        margin,
         minOrderQty,
         taxCategory: taxCategory.name,
         sku,
@@ -154,7 +154,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         searchKey,
         onSearch: (text) => setSearchKey(text),
         placeholder: 'Search SKU, Product Name',
-        suggestions: [],
+        suggestions: suggestions,
       }}
       headingText={actionDrawer?.type}
       list={listOptions}

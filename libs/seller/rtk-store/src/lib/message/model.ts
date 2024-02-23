@@ -48,7 +48,8 @@ export interface MessagePayload {
     | ClaimMessage
     | DownloadMessage
     | MessageEnvelope
-    | PriceListMessage[];
+    | PriceListMessageItem[]
+    | any;
   /**
    *  Created At.
    */
@@ -81,6 +82,7 @@ export interface MessagePayload {
   sSts?: string;
   system?: boolean;
   pn_gcm?: PnGcm;
+  source?: string;
 }
 
 export interface Media {
@@ -258,10 +260,9 @@ interface Notification {
   body: string;
 }
 
-export interface PriceListMessage {
+export interface PriceListMessageItem {
   id: number;
   price: number;
-  margin: string;
   minOrderQty: number;
   taxCategory: string;
   sku: string;
