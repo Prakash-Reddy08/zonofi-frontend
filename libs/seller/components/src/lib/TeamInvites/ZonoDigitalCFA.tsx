@@ -280,29 +280,31 @@ export const ZonoDigitalCFA: React.FC<CFAProps> = ({
         {renderSelectedCfas}
       </div>
       {isShowUpdateAndSelectOption && (
-        <div style={{ height: 56, width: '100%' }}>
-          <Button
-            variant={'gradient'}
-            text={'Save Changes'}
-            disabled={isDisableButton}
-            onPress={() => {
-              saveChanges();
+        <button
+          onClick={() => !isDisableButton && saveChanges()}
+          style={{
+            padding: 20,
+            width: '100%',
+            border: 'transparent',
+            borderRadius: 8,
+            cursor: !isDisableButton ? 'pointer' : undefined,
+            backgroundImage: `linear-gradient(165deg, ${(isDisableButton
+              ? [colors.gray.primary, colors.gray.primary]
+              : Object.values(theme.gradientButton)
+            ).join(',')}`,
+          }}
+        >
+          <span
+            style={{
+              color: colors.white.color,
+              fontSize: 16,
+              textAlign: 'center',
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
-            gradientColors={
-              isDisableButton
-                ? [colors.gray.primary, colors.gray.primary]
-                : Object.values(theme.gradientButton)
-            }
-            textStyle={[
-              {
-                color: colors.white.color,
-                fontSize: 16,
-                textAlign: 'center',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          />
-        </div>
+          >
+            Save Changes
+          </span>
+        </button>
       )}
     </div>
   );
