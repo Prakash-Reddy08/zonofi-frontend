@@ -3,7 +3,6 @@ import { ChatDrawer } from './chat-drawer';
 import {
   ActionDrawer,
   ChatActionNoteOption,
-  ChatActionType,
   MessageType,
   SchemeTypes,
 } from '@zonofi/shared';
@@ -169,10 +168,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       noteOptions={NOTE_OPTIONS}
       actionNote={note}
       setActionNote={setNote}
-      publishMessage={() => {
-        publishMessage(MessageType.PRICE_LIST, messageData, note);
-        onClosePriceDrawer();
-      }}
+      publishMessage={() =>
+        publishMessage(MessageType.PRICE_LIST, messageData, note)
+      }
       isLoading={productsListAPIResponse?.isLoading}
       emptyStateMessage={'No products to list'}
     />

@@ -23,7 +23,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   actionDrawer,
   onCloseDrawer,
 }) => {
-  const { type, suggestions } = actionDrawer;
+  const { type, suggestions, timetoken } = actionDrawer;
   const pubnub = usePubNub();
   const publishFunction = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
@@ -31,28 +31,44 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
 
-  const onPublishMessage = (type: MessageType, data: any, text?: string) => {
-    const messageId = uuid.v4() as string;
+  const onPublishMessage = async (
+    type: MessageType,
+    data: any,
+    text?: string
+  ) => {
+    try {
+      const messageId = uuid.v4() as string;
 
-    const message: MessagePayload = {
-      cId: channelId,
-      sId: userId,
-      type,
-      _id: messageId,
-      cAt: moment().valueOf(),
-      user: {
-        lName: userDetails?.lastName,
-        fName: userDetails?.firstName,
-        mbl: userDetails?.mobile,
-        email: userDetails?.email,
-        id: userDetails?.id,
-      },
-      chnType: channel?.channelType,
-      _v: 2,
-      data,
-      text,
-    };
-    publishFunction.publishMessage(channelId, message, userId);
+      const message: MessagePayload = {
+        cId: channelId,
+        sId: userId,
+        type,
+        _id: messageId,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: channel?.channelType,
+        _v: 2,
+        data,
+        text,
+      };
+      await publishFunction
+        .publishMessage(channelId, message, userId)
+        .then(() => {
+          pubnub.addMessageAction({
+            channel: channelId,
+            messageTimetoken: timetoken,
+            action: { type: type, value: messageId },
+          });
+        });
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   switch (type) {

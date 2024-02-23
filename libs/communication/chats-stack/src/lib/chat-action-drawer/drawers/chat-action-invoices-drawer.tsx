@@ -117,7 +117,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       )}
       publishMessage={() => {
         publishMessage(MessageType.INVOICE_LIST, messageData);
-        onCloseInvoiceDrawer;
+        onCloseInvoiceDrawer();
       }}
       isLoading={invoiceListAPIResponse?.isLoading}
       emptyStateMessage={'No invoices to list'}

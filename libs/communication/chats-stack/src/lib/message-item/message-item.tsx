@@ -23,7 +23,11 @@ interface MessageItemProps {
   isSubMessage?: boolean;
   scrollToBottom?: () => void;
   allowActions?: boolean;
-  openActionDrawer?: (type: ChatActionType, suggestions: string[]) => void;
+  openActionDrawer?: (
+    type: ChatActionType,
+    suggestions: string[],
+    timetoken: string
+  ) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({

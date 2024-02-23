@@ -227,7 +227,7 @@ export const ChatDrawer = <T,>({
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
                   publishMessage();
-                  setSelectedNote('');
+                  onCloseActionDrawer();
                 }}
               >
                 {headingText}
@@ -240,10 +240,17 @@ export const ChatDrawer = <T,>({
     }
   };
 
+  const onCloseActionDrawer = () => {
+    onCloseDrawer();
+    updateView('search');
+    setSelectedNote('');
+    setAddNoteToggle(false);
+  };
+
   return (
     <Drawer
       open={isOpen}
-      onClose={onCloseDrawer}
+      onClose={onCloseActionDrawer}
       anchor="right"
       PaperProps={{
         sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
@@ -262,7 +269,7 @@ export const ChatDrawer = <T,>({
         </div>
         <img
           src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseDrawer()}
+          onClick={() => onCloseActionDrawer()}
           style={{ cursor: 'pointer' }}
           alt=""
         />
