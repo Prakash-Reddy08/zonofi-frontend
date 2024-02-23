@@ -3,28 +3,26 @@ import { ChatDrawer } from './chat-drawer';
 import {
   ActionDrawer,
   ChatActionNoteOption,
-  ChatActionType,
   MessageType,
   SchemeTypes,
 } from '@zonofi/shared';
 import {
-  PriceListMessageItem,
-  ProductVariants,
+  SchemeListMessage,
   getWorkspaceId,
   useAppSelector,
-  useGetProductsListMutation,
+  Scheme,
+  useGetAllSchemesMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionProductCard } from './chat-action-product-card';
+import { ChatActionSchemeCard } from '../cards/chat-action-scheme-card';
 
-interface ChatActionPricesDrawerProps {
+interface ChatActionSchemesDrawerProps {
   actionDrawer: ActionDrawer;
   onCloseDrawer: () => void;
   publishMessage: (
     type: MessageType,
-    data: PriceListMessageItem[],
+    data: SchemeListMessage[],
     text?: string
   ) => void;
-  suggestions: string[];
 }
 
 const NOTE_OPTIONS: ChatActionNoteOption[] = [
@@ -38,73 +36,46 @@ const NOTE_OPTIONS: ChatActionNoteOption[] = [
   { id: 'custom', label: 'Custom note' },
 ];
 
-export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
-  actionDrawer,
-  onCloseDrawer,
-  publishMessage,
-  suggestions,
-}) => {
-  const [listOptions, setListOptions] = useState<ProductVariants[]>([]);
+export const ChatActionSchemesDrawer: React.FC<
+  ChatActionSchemesDrawerProps
+> = ({ actionDrawer, onCloseDrawer, publishMessage }) => {
+  const [listOptions, setListOptions] = useState<Scheme[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [selectedOptions, setSelectedOptions] = useState<ProductVariants[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<Scheme[]>([]);
   const [note, setNote] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [productsListAPI, productsListAPIResponse] =
-    useGetProductsListMutation();
+
+  const [schemesListAPI, schemesListAPIResponse] = useGetAllSchemesMutation();
 
   const messageData = useMemo(() => {
     return selectedOptions.map((product) => {
-      const {
-        id,
-        price,
-        minOrderQty,
-        taxCategory,
-        sku,
-        name,
-        promotions,
-        enabled,
-      } = product;
-
-      let promotion = '';
-      if (promotions.length > 0) {
-        const { promotionType, minQtyASC, freeQtyASC, discount } =
-          promotions[0];
-        if (promotionType === SchemeTypes.BUYXGETY) {
-          promotion = `Order ${minQtyASC} quantity and get ${freeQtyASC} free`;
-        } else {
-          promotion = `Order ${minQtyASC} quantity, get ${discount}% off`;
-        }
-      }
-
+      const { id, pts, title, sku, minimumQty } = product;
       return {
         id,
-        price,
-        minOrderQty,
-        taxCategory: taxCategory.name,
+        pts,
+        title,
         sku,
-        name,
-        promotion,
-        isActive: enabled,
+        minimumQty,
       };
     });
   }, [selectedOptions]);
 
-  const updatePrice = (productId: number, newPrice: string) => {
+  const updatePrice = (schemeId: number, newPrice: string) => {
     setSelectedOptions(
-      selectedOptions?.map((product) => {
-        if (product?.id === productId) {
+      selectedOptions?.map((scheme) => {
+        if (scheme?.id === schemeId) {
           return {
-            ...product,
-            price: Number((Number(newPrice) * 100)?.toFixed(2)),
+            ...scheme,
+            pts: Number((Number(newPrice) * 100)?.toFixed(2)),
           };
         } else {
-          return product;
+          return scheme;
         }
       })
     );
   };
 
-  const onCheckUnCheck = (item: ProductVariants) => {
+  const onCheckUnCheck = (item: Scheme) => {
     console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
@@ -119,26 +90,20 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   useEffect(() => {
     if (actionDrawer?.open) {
-      if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
-        productsListAPI({
-          workspaceId: workspaceId,
-          params: {},
-          body: {
-            searchKey: searchKey,
-          },
-        });
-      }
+      schemesListAPI({
+        principalWorkspaceId: workspaceId,
+        params: {
+          searchKey: searchKey,
+        },
+      });
     }
   }, [actionDrawer?.open, searchKey]);
 
   useEffect(() => {
-    if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
-      const productsData = productsListAPIResponse?.data?.products?.map(
-        ({ productVariants }) => productVariants[0]
-      );
-      setListOptions(productsData);
+    if (schemesListAPIResponse?.isSuccess && schemesListAPIResponse?.data) {
+      setListOptions(schemesListAPIResponse?.data?.promotions);
     }
-  }, [productsListAPIResponse]);
+  }, [schemesListAPIResponse]);
 
   const onClosePriceDrawer = () => {
     setSelectedOptions([]);
@@ -154,14 +119,14 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         searchKey,
         onSearch: (text) => setSearchKey(text),
         placeholder: 'Search SKU, Product Name',
-        suggestions: suggestions,
+        suggestions: [],
       }}
       headingText={actionDrawer?.type}
       list={listOptions}
       selectedOptions={selectedOptions}
       renderItem={(item, isSelected, isReview) => (
-        <ChatActionProductCard
-          product={item}
+        <ChatActionSchemeCard
+          scheme={item}
           isSelected={isSelected}
           onCheckUnCheck={onCheckUnCheck}
           isReview={isReview}
@@ -172,11 +137,11 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       actionNote={note}
       setActionNote={setNote}
       publishMessage={() => {
-        publishMessage(MessageType.PRICE_LIST, messageData, note);
+        publishMessage(MessageType.SCHEME_LIST, messageData, note);
         onClosePriceDrawer();
       }}
-      isLoading={productsListAPIResponse?.isLoading}
-      emptyStateMessage={'No products to list'}
+      isLoading={schemesListAPIResponse?.isLoading}
+      emptyStateMessage={'No schemes to list'}
     />
   );
 };

@@ -270,3 +270,11 @@ export interface PriceListMessageItem {
   promotion: string;
   isActive: boolean;
 }
+
+export interface SchemeListMessage {
+  id: number;
+  pts: number;
+  title: string;
+  sku: string;
+  minimumQty: number;
+}

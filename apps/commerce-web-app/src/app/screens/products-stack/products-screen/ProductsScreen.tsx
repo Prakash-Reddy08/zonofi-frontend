@@ -608,7 +608,9 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     if (disableEnableProductResponse.isSuccess) {
-      getProducts();
+      setTimeout(() => {
+        getProducts();
+      }, 500);
     }
   }, [disableEnableProductResponse]);
 

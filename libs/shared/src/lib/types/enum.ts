@@ -653,6 +653,8 @@ export enum MessageType {
   ISSUE = 'issue',
   ORDER = 'order',
   PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
 }
 
 export enum AppId {

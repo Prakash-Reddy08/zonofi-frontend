@@ -809,6 +809,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         customer: {
           text: 'Assign',
           value: item?.teamCustomers?.length,
+          hide:  item?.inviteType === 'teamowner',
           onPress: () => {
             setAssignedCustomerToTeamMember({
               teamMemberId: item.id,

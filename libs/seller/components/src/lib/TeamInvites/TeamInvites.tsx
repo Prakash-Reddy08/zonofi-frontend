@@ -93,12 +93,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const teamsList = isSearchEnter ? filteredTeamMember : getSortedList();
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
+    <LinearGradientCard
+      colors={Object.values(theme.table.linearGradient)}
+      cardStyle={{
         flex: 1,
+        borderRadius: 4,
+        overflow: 'hidden',
+        margin: 8,
+        height: '100%',
       }}
     >
       {/* <Header
@@ -111,74 +113,55 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         }
       /> */}
 
-      <LinearGradientCard
-        cardStyle={{
-          borderRadius: 4,
-          marginHorizontal: 10,
-          position: 'relative',
-          zIndex: 0,
-          marginTop: 10,
-          width: '98.6%',
-          height: '99%',
+      <TeamInvitesHeader
+        setSearchInput={setSearchInput}
+        userCount={teamMembersResponse?.data?.length ?? 0}
+        handleKeyDown={handleKeyDown}
+        // temMemberId={}
+        handleSearchInput={() => {
+          setSearchInput('');
+          setFilteredTeamMembers([]);
+          setIsSearchEnter(false);
         }}
-      >
-        <TeamInvitesHeader
-          setSearchInput={setSearchInput}
-          userCount={teamMembersResponse?.data?.length ?? 0}
-          handleKeyDown={handleKeyDown}
-          // temMemberId={}
-          handleSearchInput={() => {
-            setSearchInput('');
-            setFilteredTeamMembers([]);
-            setIsSearchEnter(false);
+        searchInput={searchInput}
+      />
+      {teamMembersResponse?.isLoading ? (
+        <View style={{ flex: 1, height: '100vh' }}>
+          <ActivityIndicator
+            color={'#9295A5'}
+            animating
+            size={'large'}
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        </View>
+      ) : isSearchEnter && filteredTeamMember?.length === 0 ? (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
           }}
-          searchInput={searchInput}
+        >
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            No Search Results Found.
+          </Text>
+        </View>
+      ) : (
+        <TeamInvitesList
+          teamInvitesList={teamsList ?? []}
+          columnConfig={columnConfig}
+          fetchTeams={fetchTeams}
         />
-        {teamMembersResponse?.isLoading ? (
-          <View style={{ flex: 1, height: '100vh' }}>
-            <ActivityIndicator
-              color={'#9295A5'}
-              animating
-              size={'large'}
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            />
-          </View>
-        ) : (
-          <View>
-            {isSearchEnter && filteredTeamMember?.length === 0 ? (
-              <View
-                style={{
-                  height: '80vh',
-                  width: '100%',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  }}
-                >
-                  No Search Results Found.
-                </Text>
-              </View>
-            ) : (
-              <View style={{ height: '80vh', marginHorizontal: 10 }}>
-                <TeamInvitesList
-                  teamInvitesList={teamsList ?? []}
-                  columnConfig={columnConfig}
-                  fetchTeams={fetchTeams}
-                />
-              </View>
-            )}
-          </View>
-        )}
-      </LinearGradientCard>
-    </LinearGradient>
+      )}
+    </LinearGradientCard>
   );
 };

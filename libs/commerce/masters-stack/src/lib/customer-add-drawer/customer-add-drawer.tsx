@@ -338,6 +338,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         icon: SVGS.Location,
         focused: SVGS.LocationBlue,
       },
+      {
+        icon: SVGS.Details,
+        focused: SVGS.DetailsBlue,
+      },
     ],
     dropdownOptions: {
       state: dropdownOptions?.state,

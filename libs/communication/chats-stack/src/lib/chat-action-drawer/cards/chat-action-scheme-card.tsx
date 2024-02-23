@@ -1,21 +1,21 @@
-import React, { useEffect, useMemo } from 'react';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
-import { SchemeTypes, ThemeContext, colors } from '@zonofi/shared';
+import React, { useEffect } from 'react';
+import { Scheme } from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ActionCardWrapper } from './action-card-wrapper';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 
-interface ChatActionProductCardProps {
-  product: ProductVariants;
-  onCheckUnCheck: (id: ProductVariants) => void;
+interface ChatActionSchemeCardProps {
+  scheme: Scheme;
+  onCheckUnCheck: (id: Scheme) => void;
   isSelected?: boolean;
   isReview?: boolean;
-  updatePrice?: (productId: number, newPrice: string) => void;
+  updatePrice?: (schemeId: number, newPrice: string) => void;
 }
 
-export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
-  product,
+export const ChatActionSchemeCard: React.FC<ChatActionSchemeCardProps> = ({
+  scheme,
   isSelected,
   onCheckUnCheck,
   isReview,
@@ -23,28 +23,30 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [isEdit, setIsEdit] = React.useState(false);
-  const [price, setPrice] = React.useState((product?.price / 100).toFixed(2));
+  const [price, setPrice] = React.useState((scheme?.pts / 100).toFixed(2));
+
   const onSaveEdit = () => {
     if (price?.length > 0) {
-      updatePrice(product?.id, price);
+      updatePrice(scheme?.id, price);
     }
     setIsEdit(false);
   };
-  useEffect(() => {
-    setPrice((product?.price / 100).toFixed(2));
-  }, [product?.price, isEdit]);
 
-  const promotion = useMemo(() => {
-    if (product?.promotions.length > 0) {
-      const item = product?.promotions[0];
-      if (item.promotionType === SchemeTypes.BUYXGETY) {
-        return `Order ${item.minQtyASC} quantity and get ${item.freeQtyASC} free`;
-      } else {
-        return `Order ${item.minQtyASC} quantity, get ${item.discount}% off`;
-      }
-    }
-    return '';
-  }, [product?.promotions]);
+  useEffect(() => {
+    setPrice((scheme?.pts / 100).toFixed(2));
+  }, [scheme?.pts, isEdit]);
+
+  // const promotion = useMemo(() => {
+  //   if (product?.promotions?.length > 0) {
+  //     const item = product?.promotions[0];
+  //     if (item.promotionType === SchemeTypes.BUYXGETY) {
+  //       return `Order ${item.minQtyASC} quantity and get ${item.freeQtyASC} free`;
+  //     } else {
+  //       return `Order ${item.minQtyASC} quantity, get ${item.discount}% off`;
+  //     }
+  //   }
+  //   return '';
+  // }, [product?.promotions]);
 
   return (
     <ActionCardWrapper selected={isSelected}>
@@ -56,20 +58,21 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
           marginBottom: 3,
         }}
       >
-        SKU: {product?.sku}
+        SKU: {scheme?.sku}
         <span
           style={{
-            backgroundColor: product.enabled ? '#4F9E521A' : '#EA05001A',
-            color: product.enabled ? '#4F9E52' : '#EA0500',
+            backgroundColor: scheme?.enabled ? '#4F9E521A' : '#EA05001A',
+            color: scheme?.enabled ? '#4F9E52' : '#EA0500',
             borderRadius: 2,
             ...theme.fontConfig.semiBold,
             letterSpacing: 1.2,
             paddingBlock: 1,
             paddingInline: 4,
             fontSize: 10,
+            marginLeft: 8,
           }}
         >
-          {product?.enabled ? 'ACTIVE' : 'INACTIVE'}
+          {scheme?.enabled ? 'ACTIVE' : 'INACTIVE'}
         </span>
       </span>
       <span
@@ -81,24 +84,23 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
           textDecoration: 'underline',
         }}
       >
-        {product?.name}
+        {scheme?.title}
       </span>
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'end',
         }}
       >
         <span
           style={{
             fontSize: 14,
-            marginRight: 5,
             ...theme.fontConfig.regular,
             color: colors.gray.primary,
           }}
         >
-          MOQ: {product?.minOrderQty}
+          Scheme Code: {scheme?.id}
         </span>
         <Icon
           name="dot-single"
@@ -109,41 +111,13 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
         <span
           style={{
             fontSize: 14,
-            marginRight: 5,
             ...theme.fontConfig.regular,
             color: colors.gray.primary,
           }}
         >
-          Margin: {product?.margin}
-        </span>
-        <Icon
-          name="dot-single"
-          type="entypo"
-          color={colors.gray.primary}
-          size={14}
-        />
-        <span
-          style={{
-            fontSize: 14,
-            marginRight: 5,
-            ...theme.fontConfig.regular,
-            color: colors.gray.primary,
-          }}
-        >
-          Tax: {product?.taxCategory?.name}
+          MOQ: {scheme?.minimumQty}
         </span>
       </div>
-      {!_.isEmpty(promotion) && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: '#5B3EF4',
-            fontSize: 12,
-          }}
-        >
-          {promotion}
-        </span>
-      )}
       <div
         style={{
           background: colors.gray.opacity20,
@@ -173,7 +147,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
                   marginRight: 10,
                   cursor: 'pointer',
                 }}
-                onClick={() => onCheckUnCheck(product)}
+                onClick={() => onCheckUnCheck(scheme)}
               />
             ) : (
               <COMMS_SVGS.CheckboxUnchecked
@@ -181,7 +155,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
                   marginRight: 10,
                   cursor: 'pointer',
                 }}
-                onClick={() => onCheckUnCheck(product)}
+                onClick={() => onCheckUnCheck(scheme)}
               />
             ))}
           {isEdit ? (
@@ -214,7 +188,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
                 ...theme.fontConfig.semiBold,
               }}
             >
-              Price: ₹{(product?.price / 100).toFixed(2)}{' '}
+              Price: ₹{(scheme?.pts / 100).toFixed(2)}{' '}
             </span>
           )}
         </div>
@@ -241,7 +215,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
                 color: colors.persianRed.color,
               }}
               width={20}
-              onClick={() => onCheckUnCheck(product)}
+              onClick={() => onCheckUnCheck(scheme)}
             />
           </div>
         )}

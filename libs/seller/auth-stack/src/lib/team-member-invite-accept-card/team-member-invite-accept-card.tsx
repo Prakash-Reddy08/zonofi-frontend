@@ -42,7 +42,8 @@ export const TeamMemberInviteAcceptCard: React.FC<
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [acceptInvite, acceptInviteResponse] = useAcceptTeamInviteMutation();
   const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [regenerateToken] = useRegenerateTokenMutation();
+  const [regenerateToken, regenerateTokenResponse] =
+    useRegenerateTokenMutation();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
   const token = useAppSelector(getToken);
@@ -54,19 +55,24 @@ export const TeamMemberInviteAcceptCard: React.FC<
 
   useEffect(() => {
     if (acceptInviteResponse?.isSuccess && acceptInviteResponse?.data) {
-      fetchWorkspaces();
-      getUserPermissions();
-    }
-  }, [acceptInviteResponse]);
-
-  useEffect(() => {
-    if (workspaceResponse?.isSuccess && !_.isEmpty(workspaceResponse)) {
       if (token && refreshToken) {
         regenerateToken({
           token: token,
           refreshToken: refreshToken,
         });
       }
+    }
+  }, [acceptInviteResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenResponse?.isSuccess) {
+      fetchWorkspaces();
+      getUserPermissions();
+    }
+  }, [regenerateTokenResponse]);
+
+  useEffect(() => {
+    if (workspaceResponse?.isSuccess && !_.isEmpty(workspaceResponse)) {
       dispatch(authenticate());
       navigate(ALL_ROUTES.HOME_PAGE.path, { replace: true });
     }
@@ -76,9 +82,15 @@ export const TeamMemberInviteAcceptCard: React.FC<
     return (
       acceptInviteResponse?.isLoading ||
       workspaceResponse?.isLoading ||
-      getUserPermissionsResponse?.isLoading
+      getUserPermissionsResponse?.isLoading ||
+      regenerateTokenResponse?.isLoading
     );
-  }, [acceptInviteResponse, workspaceResponse, getUserPermissionsResponse]);
+  }, [
+    acceptInviteResponse,
+    workspaceResponse,
+    getUserPermissionsResponse,
+    regenerateTokenResponse,
+  ]);
 
   return (
     <View style={styles.outerContainer}>
