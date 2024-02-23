@@ -28,6 +28,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   const [actionDrawer, setActionDrawer] = useState<ActionDrawer>({
     open: false,
     type: ChatActionType.SEND_PRICES,
+    suggestions: [],
   });
 
   const channel = useAppSelector(getCurrentChannel);
@@ -50,10 +51,11 @@ export const Conversation: React.FC<ConversationProps> = ({
     [currentChannelId, isClosedThread, type]
   );
 
-  const openActionDrawer = (type: ChatActionType) => {
+  const openActionDrawer = (type: ChatActionType, suggestions: string[]) => {
     setActionDrawer({
       open: true,
-      type: type,
+      type,
+      suggestions,
     });
   };
 
@@ -61,6 +63,7 @@ export const Conversation: React.FC<ConversationProps> = ({
     setActionDrawer({
       open: false,
       type: ChatActionType.SEND_PRICES,
+      suggestions: [],
     });
 
   return (
@@ -68,8 +71,15 @@ export const Conversation: React.FC<ConversationProps> = ({
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
-      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
-      <MessageInput hidden={!canType} openActionDrawer={openActionDrawer} />
+      <MessageList
+        fetchMessages={25}
+        addCustomerModal={addCustomerModal}
+        openActionDrawer={openActionDrawer}
+      />
+      <MessageInput
+        hidden={!canType}
+        openActionDrawer={(type) => openActionDrawer(type, [])}
+      />
       {isClosedThread && <ThreadFooter />}
       <ChatActionDrawer
         actionDrawer={actionDrawer}

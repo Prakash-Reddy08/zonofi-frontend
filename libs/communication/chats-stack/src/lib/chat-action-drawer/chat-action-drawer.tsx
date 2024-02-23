@@ -23,7 +23,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   actionDrawer,
   onCloseDrawer,
 }) => {
-  const { type } = actionDrawer;
+  const { type, suggestions } = actionDrawer;
   const pubnub = usePubNub();
   const publishFunction = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
@@ -62,6 +62,7 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
           publishMessage={onPublishMessage}
+          suggestions={suggestions}
         />
       );
     case ChatActionType.SEND_INVOICES:
