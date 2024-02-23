@@ -39,11 +39,8 @@ export interface PoOrderDetailsListProps {
     updatedLineData: EditLineData,
     poFileLineId: string | undefined
   ) => void;
-  loadingStatus: {
-    onSaveLoading: boolean;
-    onSaveSuccess: boolean;
-    onSaveError: boolean;
-  };
+  saveChangesResponse: any;
+  setData: (data: POLines[]) => void;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -52,7 +49,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   productTitle: {
     text:
       line?.productVariant?.translations &&
-        isArray(line?.productVariant?.translations)
+      isArray(line?.productVariant?.translations)
         ? line?.productVariant?.translations[0]?.name ?? '-'
         : '-',
     promotionId:
@@ -97,6 +94,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
 interface activeEditLine {
   id: string;
   active: boolean;
+  showCheckIcon: boolean;
 }
 
 export const getPoFilteredList = (line: POLines[]): EditLineData[] => {
@@ -117,14 +115,16 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   poFileId,
   isEditable,
   updateEditableData,
-  loadingStatus,
+  saveChangesResponse,
+  setData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
-    id: '-',
+    id: '0',
     active: false,
+    showCheckIcon: false,
   });
   const [isShowCheckIcon, setIsShowCheckIcon] = useState(true);
 
@@ -137,20 +137,46 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     handleNavigate
   );
 
+  const getEditStyles = (confirm: () => void) => (
+    <div
+      onClick={() => confirm()}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginTop: 8,
+        marginLeft: 20,
+        cursor: 'pointer',
+      }}
+    >
+      <Icon
+        name="checkcircle"
+        type="antdesign"
+        size={20}
+        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        style={{ marginLeft: 0 }}
+      />
+      <Text
+        style={{
+          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 12,
+          marginTop: 1,
+        }}
+      >
+        Confirm
+      </Text>
+    </div>
+  );
+
   React.useEffect(() => {
-    if (loadingStatus?.onSaveSuccess) {
+    if (saveChangesResponse?.isSuccess) {
+      setIsActiveEditLine({ ...isActiveEditLine, showCheckIcon: true });
       setTimeout(() => {
-        setIsShowCheckIcon(false);
-        setIsActiveEditLine({
-          id: '-',
-          active: false,
-        });
+        setIsActiveEditLine({ id: '0', active: false, showCheckIcon: false });
       }, 2000);
     }
-    if (loadingStatus?.onSaveLoading) {
-      setIsShowCheckIcon(true);
-    }
-  }, [loadingStatus]);
+  }, [saveChangesResponse]);
 
   const renderStatus = (status: string) => {
     if (status === 'ORDER_CREATED') {
@@ -173,28 +199,56 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
   const getRowCellDataMap = (orderItems: POLines[]) => {
     return orderItems.map((item, index) => {
-      const renderLoader = () =>
-        loadingStatus?.onSaveLoading &&
-          isActiveEditLine?.id === (item?.poFileLineId || index) ? (
-          <LoadingSpinner
-            size={'small'}
-            color={'#6BBE4D'}
-            containerStyle={{ marginRight: 4 }}
+      const orderLine: EditLineData = {
+        ...getPoFilteredObj(item),
+        newQty:
+          isActiveEditLine?.id === (item?.poFileLineId || `${index}`) &&
+          isActiveEditLine?.active
+            ? item?.updatedQty ?? item?.quantity
+            : item?.quantity,
+      };
+      const renderConstance = () =>
+        saveChangesResponse?.isLoading
+          ? isActiveEditLine?.id === (item?.poFileLineId || `${index}`) && (
+              <LoadingSpinner
+                size={'small'}
+                color={'#6BBE4D'}
+                containerStyle={{ marginRight: 4 }}
+              />
+            )
+          : isActiveEditLine?.id === item?.poFileLineId &&
+            isActiveEditLine?.active &&
+            !isActiveEditLine?.showCheckIcon &&
+            item?.quantity !== item?.updatedQty &&
+            getEditStyles(() => {
+              updateEditableData(
+                'saveChangesLine',
+                item?.productVariantId ?? 0,
+                orderLine,
+                item?.poFileLineId
+              );
+            });
+
+      const renderSuccess = () =>
+        saveChangesResponse?.isSuccess &&
+        isActiveEditLine?.id === (item?.poFileLineId || `${index}`) &&
+        isActiveEditLine?.showCheckIcon ? (
+          <Icon
+            name="checkcircle"
+            type="antdesign"
+            size={20}
+            color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
+            style={{ marginLeft: 0, marginRight: 4 }}
           />
         ) : null;
-
-      const renderSuccess = () => 
-        (loadingStatus?.onSaveSuccess &&
-          isActiveEditLine?.id === (item?.poFileLineId || index) &&
-          isShowCheckIcon) ? (
-            <Icon
-              name="checkcircle"
-              type="antdesign"
-              size={20}
-              color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
-              style={{ marginLeft: 0, marginRight: 4 }}
-            />
-          ) : null;
+      const resetData = () => {
+        const resetData = data?.map((x) =>
+        x?.poFileLineId === item?.poFileLineId
+          ? { ...x, updatedQty: x?.quantity }
+          : x
+      );
+      setData(resetData);
+      }  
       return {
         sequence: item?.sequence?.toString()
           ? getSequence(item?.sequence, orderItems)
@@ -221,7 +275,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           <TextWithOffer
             text={
               item?.productVariant?.translations &&
-                isArray(item?.productVariant?.translations)
+              isArray(item?.productVariant?.translations)
                 ? item?.productVariant?.translations[0]?.name ?? '-'
                 : '-'
             }
@@ -248,13 +302,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         packSize: item?.packSize ?? '-',
         uploadedQty: item?.uploadedQty,
         orderedQty: {
-          product: getPoFilteredObj(item),
-          productInOrder: getPoFilteredObj(item),
+          product: orderLine,
+          productInOrder: orderLine,
           setOrderData: updateEditableData,
           showDelete: false,
           editable:
             isEditable &&
-            isActiveEditLine?.id === (item?.poFileLineId || index) &&
+            isActiveEditLine?.id === (item?.poFileLineId || `${index}`) &&
             isActiveEditLine?.active,
           showInfo:
             item?.productVariant?.sku && item?.productVariant?.sku?.length > 0,
@@ -281,25 +335,25 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
         actions:
           _.isUndefined(item?.refOrderNumberL) ||
-            _.isNull(item?.refOrderNumberL) ? (
+          _.isNull(item?.refOrderNumberL) ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
             >
-              {renderLoader()}
+              {renderConstance()}
               {renderSuccess()}
-              {(isActiveEditLine?.id === (item?.poFileLineId || index) &&
+              {(isActiveEditLine?.id === (item?.poFileLineId || `${index}`) &&
                 isActiveEditLine?.active) ||
-                !(
-                  item?.productVariant?.sku &&
-                  item?.productVariant?.sku?.length > 0
-                ) ? (
+              !(
+                item?.productVariant?.sku &&
+                item?.productVariant?.sku?.length > 0
+              ) ? (
                 <>
                   {item?.poFileLineId && (
                     <ReplaceProduct
-                      currentLineData={getPoFilteredObj(item)}
+                      currentLineData={orderLine}
                       parentListData={getPoFilteredList(data)}
                       poFileId={poFileId}
                       updateEditableData={(
@@ -311,6 +365,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                         setIsActiveEditLine({
                           id: item?.poFileLineId ?? `${index}`,
                           active: true,
+                          showCheckIcon: false,
                         });
                         updateEditableData(
                           actionType,
@@ -351,9 +406,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 <div
                   style={{ cursor: 'pointer', marginRight: 6 }}
                   onClick={() => {
+                    resetData();
                     setIsActiveEditLine({
                       id: item?.poFileLineId ?? `${index}`,
                       active: true,
+                      showCheckIcon: false,
                     });
                   }}
                 >
