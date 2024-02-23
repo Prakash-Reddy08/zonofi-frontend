@@ -67,6 +67,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
             paddingBlock: 1,
             paddingInline: 4,
             fontSize: 10,
+            marginLeft: 8,
           }}
         >
           {product?.enabled ? 'ACTIVE' : 'INACTIVE'}
@@ -87,13 +88,12 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
         style={{
           display: 'flex',
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'end',
         }}
       >
         <span
           style={{
             fontSize: 14,
-            marginRight: 5,
             ...theme.fontConfig.regular,
             color: colors.gray.primary,
           }}
@@ -109,7 +109,6 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
         <span
           style={{
             fontSize: 14,
-            marginRight: 5,
             ...theme.fontConfig.regular,
             color: colors.gray.primary,
           }}
@@ -125,7 +124,6 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
         <span
           style={{
             fontSize: 14,
-            marginRight: 5,
             ...theme.fontConfig.regular,
             color: colors.gray.primary,
           }}
