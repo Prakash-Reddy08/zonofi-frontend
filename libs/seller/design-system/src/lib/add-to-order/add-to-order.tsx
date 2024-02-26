@@ -11,12 +11,14 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Image
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 
 interface AddToOrderProps {
   product: ProductVariants;
@@ -25,13 +27,15 @@ interface AddToOrderProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    poFileLineId?: string
+    poFileLineId?: string,
+    fromAddProduct?: boolean
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;
   fromPoDetails?: boolean;
   editable?: boolean;
   showInfo?: boolean;
+  fromAddProduct?: boolean
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -43,6 +47,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   fromPoDetails = false,
   editable = false,
   showInfo = false,
+  fromAddProduct = false
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -108,7 +113,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         'updateLine',
         productInOrder?.productVariantId,
         newLineData,
-        productInOrder?.poFileLineId
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -143,7 +149,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'updateLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       }
     }
@@ -154,10 +161,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       setOrderData(
         'deleteLine',
         productInOrder?.productVariantId,
-        {
-          ...productInOrder,
-          isEdited: true,
-        },
+        productInOrder,
         productInOrder?.poFileLineId
       );
   };
@@ -192,7 +196,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'updateLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       }
     }
@@ -306,12 +311,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 onPress={() => onDelete()}
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
-                <Icon
-                  type="feather"
-                  name="trash-2"
-                  color={colors.cadetGrey.color}
-                  size={22}
-                />
+                <Image
+                    source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
               </TouchableOpacity>
             ) : null}
           </View>
