@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -373,8 +374,8 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           CSTNumber: item?.cstNumber,
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
-          dlExpiry: item?.licenseExpiryDate
-            ? dayjs(item?.licenseExpiryDate).format('YYYY-MM-DD')
+          dlExpiry: moment(item?.licenseExpiryDate, 'DD-MM-YYYY')
+            ? moment(item?.licenseExpiryDate, 'DD-MM-YYYY').format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
