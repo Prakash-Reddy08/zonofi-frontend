@@ -8,6 +8,7 @@ export interface DivisionResponse {
 }
 
 export interface Division {
+  isActive?: boolean;
   id: string;
   name: string;
   code: string;
