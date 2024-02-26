@@ -1,8 +1,14 @@
 import { dispatch, updateViewOrderDrawerState } from '@zonofi/seller-rtk-store';
+import { ChatActionType } from '@zonofi/shared';
 
 export const displayData = (
   id: number,
-  customerId: string
+  customerId: string,
+  onActionButton?: (
+    type: ChatActionType,
+    orderId: number,
+    customerId: string
+  ) => void
 ): {
   [key: string]: {
     header: { text: string; replace?: string[] };
@@ -52,7 +58,12 @@ export const displayData = (
         type: 'amount',
       },
     ],
-    buttons: getButtons(id, customerId, ['viewOrder']),
+    buttons: getButtons(
+      id,
+      customerId,
+      ['viewOrder', 'createInvoice'],
+      onActionButton
+    ),
     tag: 'acknowledged by cfa',
   },
   waitingForCNF: {
@@ -139,7 +150,12 @@ export const displayData = (
 
 const actionsButtons = (
   id: number,
-  customerId: string
+  customerId: string,
+  onActionButton?: (
+    type: ChatActionType,
+    orderId: number,
+    customerId: string
+  ) => void
 ): { [key: string]: { text: string; onClick: () => void } } => ({
   viewOrder: {
     text: 'View Order',
@@ -154,9 +170,23 @@ const actionsButtons = (
     },
   },
   downloadInvoice: { text: 'Download Invoice', onClick: () => {} },
+  createInvoice: {
+    text: 'Create Invoice',
+    onClick: () =>
+      onActionButton(ChatActionType.CREATE_INVOICE, id, customerId),
+  },
 });
 
-const getButtons = (id: number, customerId: string, buttons: string[]) =>
-  Object.entries(actionsButtons(id, customerId))
+const getButtons = (
+  id: number,
+  customerId: string,
+  buttons: string[],
+  onActionButton?: (
+    type: ChatActionType,
+    orderId: number,
+    customerId: string
+  ) => void
+) =>
+  Object.entries(actionsButtons(id, customerId, onActionButton))
     .filter(([key, _v]) => buttons.includes(key))
     .map(([_k, value]) => value);

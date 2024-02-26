@@ -26,7 +26,9 @@ interface MessageItemProps {
   openActionDrawer?: (
     type: ChatActionType,
     suggestions: string[],
-    timetoken: string
+    timetoken: string,
+    orderId: number,
+    customerId: string
   ) => void;
 }
 

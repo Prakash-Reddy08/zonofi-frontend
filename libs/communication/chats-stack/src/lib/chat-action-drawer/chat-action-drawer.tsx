@@ -1,8 +1,5 @@
 import React from 'react';
 import { ActionDrawer, ChatActionType, MessageType } from '@zonofi/shared';
-import { ChatActionPricesDrawer } from './drawers/chat-action-prices-drawer';
-import { ChatActionSchemesDrawer } from './drawers/chat-action-schemes-drawer';
-import { ChatActionInvoicesDrawer } from './drawers/chat-action-invoices-drawer';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import {
@@ -13,6 +10,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
+import {
+  ChatActionCreateInvoiceDrawer,
+  ChatActionInvoicesDrawer,
+  ChatActionPricesDrawer,
+  ChatActionSchemesDrawer,
+} from './drawers';
 
 interface ChatActionDrawerProps {
   actionDrawer: ActionDrawer;
@@ -95,6 +98,13 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
           publishMessage={onPublishMessage}
+        />
+      );
+    case ChatActionType.CREATE_INVOICE:
+      return (
+        <ChatActionCreateInvoiceDrawer
+          actionDrawer={actionDrawer}
+          onCloseDrawer={onCloseDrawer}
         />
       );
     default:

@@ -1525,6 +1525,8 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions: string[];
   timetoken?: string;
+  orderId?: number;
+  customerId?: string;
 }
 
 export interface ChatActionNoteOption {

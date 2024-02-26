@@ -588,3 +588,69 @@ export interface InvoiceDetailsRequest {
   workspaceId: string;
   inviteId: string;
 }
+
+export interface CreateInvoiceRequest {
+  workspaceId: string;
+
+  docNumber: string;
+  referenceInvoiceNumber: string;
+  narration: string;
+  invoiceStatus: string;
+  distributorCode: string;
+  cfaCode: string;
+  discountRate: number;
+  paymentTerms: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  invoiceAmountBase: number;
+  invoiceAmountWithAdjustment: number;
+  disc: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  cess: number;
+  irn: string;
+  status: string;
+  lrDate: string;
+  lrNumber: string;
+  numCases: number;
+  transporterName: string;
+  TDSRate: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TCSAmount: number;
+  calculationMethod: number;
+  itemList: ItemList[];
+  isVersionTwo: number;
+}
+
+export interface ItemList {
+  sku: string;
+  erpOrderNumber: string;
+  Qty: number;
+  Unit: string;
+  UnitPrice: number;
+  lineTotal: number;
+  lineTotalWithTax: number;
+  Discount: number;
+  AssAmt: number;
+  GstRt: number;
+  CgstAmt: number;
+  IgstAmt: number;
+  SgstAmt: number;
+  batchNo: string;
+  expiryDate: string;
+  packSize: number;
+  divisionCode: string;
+  TDSRate: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TCSAmount: number;
+  UTGSTRate: number;
+  UTGSTAmount: number;
+  discountPercent: number;
+  MRP: number;
+  PTR: number;
+  productTitle: string;
+}
