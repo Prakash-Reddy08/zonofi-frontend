@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
+import { ChatActionOrdersDrawer } from './drawers/chat-actions-orders-drawer';
 
 interface ChatActionDrawerProps {
   actionDrawer: ActionDrawer;
@@ -92,6 +93,14 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
     case ChatActionType.SEND_SCHEMES:
       return (
         <ChatActionSchemesDrawer
+          actionDrawer={actionDrawer}
+          onCloseDrawer={onCloseDrawer}
+          publishMessage={onPublishMessage}
+        />
+      );
+    case ChatActionType.SEND_ORDERS:
+      return (
+        <ChatActionOrdersDrawer
           actionDrawer={actionDrawer}
           onCloseDrawer={onCloseDrawer}
           publishMessage={onPublishMessage}
