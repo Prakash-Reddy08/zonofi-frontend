@@ -23,11 +23,6 @@ interface MessageItemProps {
   isSubMessage?: boolean;
   scrollToBottom?: () => void;
   allowActions?: boolean;
-  openActionDrawer?: (
-    type: ChatActionType,
-    suggestions: string[],
-    timetoken: string
-  ) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({
@@ -35,7 +30,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   isSubMessage = false,
   scrollToBottom,
   allowActions = false,
-  openActionDrawer,
 }) => {
   const pubnub = usePubNub();
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -73,7 +67,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
-            openActionDrawer={openActionDrawer}
           />
         </div>
         {allowMessageActions && (
@@ -117,7 +110,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
-  openActionDrawer,
 }) => {
   const { message, uuid, publisher, timetoken, channel, actions } =
     envelope || {};
@@ -176,7 +168,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
             allowActions={allowActions}
             isEdit={isEdit}
             onCloseEdit={onCloseEdit}
-            openActionDrawer={openActionDrawer}
           />
           {isForwarded && (
             <MessageContent
@@ -185,7 +176,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
               isSubMessage={isForwarded}
               scrollToBottom={scrollToBottom}
               isEdit={false}
-              openActionDrawer={openActionDrawer}
             />
           )}
           {!isSubMessage && (

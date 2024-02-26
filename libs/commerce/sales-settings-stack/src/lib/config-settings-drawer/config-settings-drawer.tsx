@@ -121,9 +121,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
-    if (!_.isEmpty(module))
-      setLoading(true);
-      getConfigSchema({ module: module as ConfigModule, workspaceId });
+    if (!_.isEmpty(module)) setLoading(true);
+    getConfigSchema({ module: module as ConfigModule, workspaceId });
   }, [module]);
 
   const getSelectedDay = (date: string) => {
@@ -135,14 +134,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   };
 
-
   useEffect(() => {
     if (hierarchy === Hierarchy.WORKSPACE) {
       setModule(details?.title);
     }
     return () => {
-      setConfigSettingsList([])
-    }
+      setConfigSettingsList([]);
+    };
   }, []);
 
   const convertToCamelCase = (snakeCase: string) => {
@@ -338,7 +336,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     if (open) {
       setConfigSettingsList(newConfigSettings);
     }
-
   }, [createDate]);
 
   useEffect(() => {
@@ -350,7 +347,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     if (open) {
       setConfigSettingsList(newConfigSettings);
     }
-
   }, [validTillDate]);
 
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
@@ -372,7 +368,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <Text
           style={[
             styles.buttonText2,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
+            { fontFamily: theme.fontConfig.semiBold.fontFamily },
           ]}
         >
           {text}
@@ -381,6 +377,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           name="plus"
           type={'antdesign'}
           color={theme.text.primary}
+          style={{marginRight: 5}}
           size={20}
         />
       </TouchableOpacity>
@@ -412,7 +409,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         if (module === ConfigModule.ORDER) {
           value = camelToKebab(value);
         } else if (module === ConfigModule.CREDIT_LIMIT) {
-          value = convertCamelCaseToRegularCase(value).slice(2)
+          value = convertCamelCaseToRegularCase(value).slice(2);
         }
       }
       hierarchy = x.hierarchy;
@@ -642,7 +639,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       style={[
                         styles.moduleText,
                         {
-                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          fontFamily: theme.fontConfig.semiBold.fontFamily,
                           color: theme.text.primary,
                         },
                       ]}
@@ -650,37 +647,21 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </Text>
                     <View style={styles.container2}>
-                      <View style={{ width: '49%' }}>
-                        <SelectDynamicDropDown
-                          data={x.settingsNames}
-                          title="Settings Name"
-                          containerStyles={[
-                            styles.selectContainerStyle,
-                            { width: 228.5, paddingRight: 10 },
-                          ]}
-                          disabled={true}
-                          dropDownContainerStyles={[
-                            styles.dropDownContainerStyles,
-                            { width: 228.5 },
-                          ]}
-                          selectedValue={x.settingName}
-                          changeSelected={(id) =>
-                            onSetSettingsName(id, x.settingsNames)
-                          }
-                          onOpen={() => {}}
-                        />
-                      </View>
-                      <View style={{ width: '49%' }}>
+                      <View style={{ width: '98%', margin: 'auto' }}>
                         <SelectDynamicDropDown
                           data={x.settingsValues}
-                          title="Settings Value"
+                          title={
+                            x.settingsNames?.length > 0
+                              ? x.settingsNames[0].mainText
+                              : ''
+                          }
                           containerStyles={[
                             styles.selectContainerStyle,
-                            { width: 228.5, paddingRight: 10 },
+                            { width: '100%' },
                           ]}
                           dropDownContainerStyles={[
                             styles.dropDownContainerStyles,
-                            { width: 228.5 },
+                            { minWidth: 419 },
                           ]}
                           isSearchDropdown={isSearchInput}
                           searchText={(v: string) => {

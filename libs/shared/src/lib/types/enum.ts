@@ -698,4 +698,5 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  CREATE_INVOICE = 'Create Invoice',
 }

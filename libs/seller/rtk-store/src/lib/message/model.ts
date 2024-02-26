@@ -1,4 +1,4 @@
-import { MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -49,6 +49,7 @@ export interface MessagePayload {
     | DownloadMessage
     | MessageEnvelope
     | PriceListMessageItem[]
+    | File
     | any;
   /**
    *  Created At.
@@ -271,10 +272,26 @@ export interface PriceListMessageItem {
   isActive: boolean;
 }
 
+export interface InvoiceListMessageItem {
+  id: string;
+  docNumber: string;
+  dueDate: string;
+  invoiceAmount: number;
+}
+
 export interface SchemeListMessage {
   id: number;
   pts: number;
   title: string;
   sku: string;
   minimumQty: number;
+}
+
+export interface ActionDrawer {
+  open: boolean;
+  type: ChatActionType;
+  suggestions?: string[];
+  timetoken?: string;
+  orderId?: number;
+  customerId?: string;
 }

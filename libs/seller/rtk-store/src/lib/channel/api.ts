@@ -321,7 +321,7 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
-    getChannelName: builder.mutation<void, GetChannelNameRequest>({
+    getChannelName: builder.mutation<Channel, GetChannelNameRequest>({
       query: (arg) => {
         const { channelId, ...params } = arg;
         return {

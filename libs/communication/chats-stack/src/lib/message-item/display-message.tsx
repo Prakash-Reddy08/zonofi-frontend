@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
+  InvoiceListMessageItem,
   MessageAction,
   MessagePayload,
   OrderMessage,
   PriceListMessageItem,
+  dispatch,
   getAllChannelsAndThreads,
+  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -19,7 +22,7 @@ import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
-import { PriceListMessage } from '../list-message.tsx';
+import { InvoiceListMessage, PriceListMessage } from '../list-message.tsx';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -32,11 +35,6 @@ interface DisplayMessageProps {
   allowActions?: boolean;
   isEdit: boolean;
   onCloseEdit?: () => void;
-  openActionDrawer: (
-    type: ChatActionType,
-    suggestions: string[],
-    timetoken: string
-  ) => void;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -50,7 +48,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
-  openActionDrawer,
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
@@ -114,6 +111,25 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     onCloseEdit && onCloseEdit();
   };
 
+  const openActionDrawer = (
+    type: ChatActionType,
+    suggestions?: string[],
+    timetoken?: string,
+    orderId?: number,
+    customerId?: string
+  ) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type,
+        suggestions,
+        timetoken,
+        orderId,
+        customerId,
+      })
+    );
+  };
+
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
       <OrderAppMsg
@@ -139,7 +155,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     priceList: (
       <PriceListMessage data={data as PriceListMessageItem[]} text={msgText} />
     ),
-    order: <OrderCard data={data as OrderMessage} />,
+    order: (
+      <OrderCard
+        data={data as OrderMessage}
+        onActionButton={(
+          type: ChatActionType,
+          orderId: number,
+          customerId: string
+        ) => openActionDrawer(type, [], '', orderId, customerId)}
+      />
+    ),
     media: (
       <MediaMessage
         text={initialText}
@@ -162,6 +187,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onCancel={onCancelEdit}
       />
     ),
+    invoiceList: <InvoiceListMessage data={data as InvoiceListMessageItem[]} />,
   };
 
   switch (channelType) {

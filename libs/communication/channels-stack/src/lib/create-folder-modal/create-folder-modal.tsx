@@ -15,8 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
-import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
-import { colorShadeConfig } from './colorConfig';
+import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
+import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -24,7 +24,7 @@ export interface ICreateFolderModalProps {
   isSubFolder?: boolean;
   selectedFolderIdForCreateSubFolder?: string;
   isRenameFolder?: boolean;
-  folderData?: selectedFolderType;
+  folderData?: SelectedFolderType;
   setRenameSubfolderOpen?: (val: boolean) => void;
 }
 type MyTuple = [number, React.Dispatch<React.SetStateAction<number>>];
