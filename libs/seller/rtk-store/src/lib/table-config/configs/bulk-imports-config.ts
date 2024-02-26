@@ -3,14 +3,13 @@ import { BulkImportsColumnKey, ColumnConfig } from '@zonofi/shared';
 export const bulkImportsConfig: Record<BulkImportsColumnKey, ColumnConfig> = {
   sNO: {
     name: 'S.No',
-    field: 'serialNumber',
   },
-  fileName: { name: 'File Name', field: 'textWithImage', isHyperlink: true },
-  timeOfUpload: { name: 'Time Of Upload' },
   taskType: {
     name: 'Task Type',
     field: 'taskType',
   },
+  fileName: { name: 'File Name', field: 'textWithImage', isHyperlink: true },
+  timeOfUpload: { name: 'Time Of Upload' },
   noOfRecords: {
     name: 'No.of.Records',
   },
@@ -25,9 +24,6 @@ export const bulkImportsConfig: Record<BulkImportsColumnKey, ColumnConfig> = {
   },
   taskStatus: {
     name: 'Task Status',
-  },
-  actions: {
-    name: '',
     field: 'component',
   },
 };

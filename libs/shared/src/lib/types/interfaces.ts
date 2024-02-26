@@ -369,8 +369,7 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus'
-  | 'actions';
+  | 'taskStatus';
 
 export type BulkProductColumnKey =
   | 'productName'
