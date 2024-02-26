@@ -85,13 +85,7 @@ export const ChatActionDrawer: React.FC<any> = () => {
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
-      return (
-        <ChatActionOrdersDrawer
-          actionDrawer={actionDrawer}
-          onCloseDrawer={() => {}}
-          publishMessage={onPublishMessage}
-        />
-      );
+      return <ChatActionOrdersDrawer publishMessage={onPublishMessage} />;
     default:
       return null;
   }

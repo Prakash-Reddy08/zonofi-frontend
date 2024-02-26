@@ -1,30 +1,28 @@
 import React, { useState } from 'react';
 import { Drawer, Tab, Tabs } from '@mui/material';
-import {
-  Button,
-  ChatActionNoteOption,
-  LoadingSpinner,
-  SHARED_SVGS,
-  Strings,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
-import { Avatar } from '../../avatar';
+import { MessageType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar } from '../../../avatar';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import './chat-drawer.scss';
-import { Text, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import '../chat-drawer.scss';
+import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
+import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 
 type TabType = 'UploadFile' | 'InputText';
 
 interface ChatDrawerForCreateOrderProps<T> {
   isOpen: boolean;
   onCloseDrawer: () => void;
+  publishMessage: (
+    type: MessageType,
+    data: File | string,
+    text?: string
+  ) => void;
 }
 
 export const ChatDrawerForCreateOrder = <T,>({
   isOpen,
   onCloseDrawer,
+  publishMessage,
 }: ChatDrawerForCreateOrderProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -98,91 +96,6 @@ export const ChatDrawerForCreateOrder = <T,>({
     );
   };
 
-  const renderUploadButton = () => {
-    return (
-      <div
-        style={{
-          ...{
-            width: '80%',
-            border: '2px dashed #D5DBE8',
-            borderRadius: 4,
-            padding: '5%',
-            textAlign: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column',
-            marginTop: 12,
-            minHeight: 144,
-          },
-          ...{ backgroundColor: theme.dropDown.primary },
-        }}
-        onClick={() => {}}
-      >
-        <Icon
-          type="feather"
-          name="upload"
-          color={theme.text.primary}
-          size={24}
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '1%',
-          }}
-        />
-        <Text
-          style={[
-            { color: theme.text.primary },
-            {
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            },
-          ]}
-        >
-          Upload Order File
-        </Text>
-        <Text
-          style={[
-            { color: '#9295A5' },
-            {
-              fontFamily: theme.fontConfig.italic.fontFamily,
-            },
-          ]}
-        >
-          {Strings.UPLOAD_ORDER_FILE_TYPES}
-        </Text>
-      </div>
-    );
-  };
-
-  const renderCreateOrderButton = () => {
-    return (
-      <Button
-        variant={'plain'}
-        text={'Create Order'}
-        onPress={() => {}}
-        gradientColors={Object.values(theme.gradientButton)}
-        plainColor={'rgb(68, 129, 180)'}
-        outerStyle={{ width: '90%', marginTop: 32 }}
-        style={{
-          marginBottom: 10,
-          minHeight: 42,
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
-          borderRadius: 4,
-          width: '100%',
-        }}
-        textStyle={[
-          theme.fontConfig.bold,
-          {
-            alignSelf: 'center',
-            color: true ? colors.white.color : theme.disabledButton.text,
-          },
-        ]}
-      />
-    );
-  };
-
   return (
     <Drawer
       open={isOpen}
@@ -194,11 +107,11 @@ export const ChatDrawerForCreateOrder = <T,>({
     >
       <div className="header">
         <div className="title">
-          <span className="sub-heading" style={theme.fontConfig.light}>
+          <span className="heading" style={theme.fontConfig.regular}>
             Create Order for
           </span>
           <span
-            className="heading"
+            className="sub-heading"
             style={{ ...theme.fontConfig.bold, marginLeft: -8 }}
           >
             <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
@@ -224,8 +137,17 @@ export const ChatDrawerForCreateOrder = <T,>({
         }}
       >
         {renderTabs()}
-        {renderUploadButton()}
-        {renderCreateOrderButton()}
+        {currentTab === 'UploadFile' ? (
+          <ChatDrawerCreateOrderUploadFileTab
+            onCloseDrawer={onCloseDrawer}
+            publishMessage={publishMessage}
+          />
+        ) : (
+          <ChatDrawerForCreateOrderInputText
+            onCloseDrawer={onCloseDrawer}
+            publishMessage={publishMessage}
+          />
+        )}
       </div>
     </Drawer>
   );
