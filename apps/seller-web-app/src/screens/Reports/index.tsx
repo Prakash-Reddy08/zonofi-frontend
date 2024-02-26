@@ -1,9 +1,8 @@
 import React, { useContext } from 'react';
-import { Dimensions, View } from 'react-native';
+import { Dimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { AppHeader, SalesReport, Reports } from '@zonofi/seller-components';
+import { SalesReport, Reports } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
-import { useGetSelectedSidebarKey } from '../../navigation/navigator';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const ReportsLayout = () => {
@@ -17,22 +16,12 @@ export const ReportsLayout = () => {
   const { theme } = currentTheme;
   const connectedPod = useGetConnectedPOD();
 
-  const selectedSidebarKey = useGetSelectedSidebarKey();
-
   return (
     <LinearGradient
-      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
+      style={{ display: 'flex', flexDirection: 'column', flex: 1 }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
-      {connectedPod?.pod === 'pharmConnect' ? (
-         <View style={{ flex: 1 }}>
-         <AppHeader selectedSidebarKey={selectedSidebarKey} />
-         <SalesReport />
-       </View>
-      ) : (
-        <Reports />
-      )}
-     
+      {connectedPod?.pod === 'pharmConnect' ? <SalesReport /> : <Reports />}
     </LinearGradient>
   );
 };

@@ -307,39 +307,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     }
   }, [pubnub, unreadMessages, userId]);
 
-  // const handleMessage = useCallback(
-  //   (message: MessageEnvelope) => {
-  //     dispatch(
-  //       updateUnreadMessageCount({
-  //         [message.channel]: {
-  //           ...unreadMessages[message.channel],
-  //           count: unreadMessages[message.channel].count + 1,
-  //         },
-  //       })
-  //     );
-  //   },
-  //   [unreadMessages]
-  // );
-
-  // React.useEffect(() => {
-  //   const listener = {
-  //     message: (m: MessageEnvelope) => handleMessage(m),
-  //   };
-
-  //   if (pubnub) {
-  //     try {
-  //       pubnub.addListener(listener);
-  //     } catch (e) {
-  //       console.error(e);
-  //     }
-  //   }
-  //   return () => {
-  //     if (pubnub && pubnub.removeListener) {
-  //       pubnub.removeListener(listener);
-  //     }
-  //   };
-  // }, [handleMessage, pubnub]);
-
   if (
     !isAuthenticated &&
     !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
@@ -429,6 +396,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     route.element
                     // route.isSellerPath
                   )}
+                  header={route.value.includes('report')}
                 />
               }
             />
