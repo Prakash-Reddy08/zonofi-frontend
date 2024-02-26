@@ -49,6 +49,7 @@ export interface MessagePayload {
     | DownloadMessage
     | MessageEnvelope
     | PriceListMessageItem[]
+    | File
     | any;
   /**
    *  Created At.
