@@ -39,6 +39,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import { isObject } from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -81,13 +82,6 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
 
   const [sortBy, setSortBy] = useState('');
   const searchText = useAppSelector(getSearchKey);
-
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
 
   const [editableData, setEditableData] = useState<DivisionUpload[]>([]);
 
@@ -139,11 +133,6 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const companyCode = workspaceDetails?.code;
 
   const navigate = useNavigate();
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -221,10 +210,6 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   }, [convertedData]);
 
   React.useEffect(() => {
-    setPageNo(1);
-  }, [searchText]);
-
-  React.useEffect(() => {
     if (searchText?.length === 0) {
       setIsSearchShow(false);
     }
@@ -281,8 +266,9 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     return data?.map((item: any, index: number) => {
       return {
         divisionName: item?.divisionName ? item?.divisionName : '',
-        headDivisionName:
-          item?.headDivisionName?.label ?? item?.headDivisionName,
+        headDivisionName: isObject(item?.headDivisionName)
+          ? item?.headDivisionName?.label
+          : item?.headDivisionName,
         divisionCode: item?.divisionCode ? item?.divisionCode : '',
         headDivisionCode: item?.headDivisionCode ? item?.headDivisionCode : '',
         actions: (
@@ -456,23 +442,13 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
             text: `Imported ${editableData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
           }}
           filter={{
             listInputItemOptions: [],
