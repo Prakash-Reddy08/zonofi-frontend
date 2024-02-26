@@ -1,4 +1,4 @@
-import { MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -284,4 +284,13 @@ export interface SchemeListMessage {
   title: string;
   sku: string;
   minimumQty: number;
+}
+
+export interface ActionDrawer {
+  open: boolean;
+  type: ChatActionType;
+  suggestions?: string[];
+  timetoken?: string;
+  orderId?: number;
+  customerId?: string;
 }

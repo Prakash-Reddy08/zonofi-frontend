@@ -31,7 +31,6 @@ export type MessageInputProps = CommonMessageInputProps & {
   /** Callback to handle an event when the key is pressed in textarea. */
   onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   hidden?: boolean;
-  openActionDrawer: (type: ChatActionType) => void;
 } & Omit<
     DetailedHTMLProps<
       TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -55,8 +54,7 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const { disabled, draftMessage, typingIndicator, hidden, openActionDrawer } =
-    props;
+  const { disabled, draftMessage, typingIndicator, hidden } = props;
 
   const {
     file,
@@ -134,10 +132,7 @@ export const MessageInput: FC<MessageInputProps> = (
 
   return (
     <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
-      <MessageOptionsMenu
-        handleFileChange={handleFileChange}
-        openActionDrawer={openActionDrawer}
-      />
+      <MessageOptionsMenu handleFileChange={handleFileChange} />
       <div className="wrapper">
         <TextInput
           className="msg-input__textarea"

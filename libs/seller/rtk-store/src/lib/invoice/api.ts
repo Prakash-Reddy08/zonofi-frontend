@@ -23,6 +23,7 @@ import {
   GraphDataRequest,
   InvoiceReportsGraphDataResponse,
   InvoiceDetailsRequest,
+  CreateInvoiceRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -152,6 +153,16 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    createInvoice: builder.mutation<Invoice, CreateInvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/invoice/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
     updateInvoice: builder.mutation<Invoice, InvoiceUpdateRequest>({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -232,6 +243,7 @@ export const {
   useLazyGetInvoiceListQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
+  useCreateInvoiceMutation,
   useUpdateInvoiceMutation,
   useTriggerShareEventMutation,
   useGetAllIdsMutation,
