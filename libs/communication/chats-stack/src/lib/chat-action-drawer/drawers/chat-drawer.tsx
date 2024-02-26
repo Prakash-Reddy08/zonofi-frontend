@@ -11,6 +11,7 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import './chat-drawer.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
+import { ChatActionCardSkeleton } from '../cards/chat-action-card-skeleton';
 
 export type ViewVariant = 'search' | 'review';
 
@@ -132,8 +133,9 @@ export const ChatDrawer = <T,>({
     switch (view) {
       case 'search': {
         return isLoading ? (
-          <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
-        ) : list.length > 0 ? (
+          <ChatActionCardSkeleton />
+        ) : // <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
+        list.length > 0 ? (
           list.map((item, index) => {
             const isSelected = selectedOptions?.some(
               (i) => i?.['id'] === item?.['id']
