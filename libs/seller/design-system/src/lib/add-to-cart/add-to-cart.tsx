@@ -20,6 +20,7 @@ import {
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
+  OrderStatusEnum,
   Strings,
   ThemeContext,
   TogglePopUp,
@@ -466,7 +467,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [moqError]);
 
-  return product.quantity === 0 ? (
+
+  return product.quantity === 0 ||
+    (_.isUndefined(product.quantity)) ? (
     <View style={{ alignItems: 'flex-start' }}>
       {response?.isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />

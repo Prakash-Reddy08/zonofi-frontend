@@ -93,6 +93,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             {getFormattedAmount(ledger?.debitAmount)}
           </Text>
         ),
+        referenceNumber: ledger?.chequeNumber ?? '-',
+        clearingDate: ledger?.clearingDate
+          ? moment(ledger?.clearingDate).format('DD/MM/YYYY')
+          : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
             {getFormattedAmount(ledger.balance)}
@@ -135,7 +139,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
       <AllInclusiveTable
         data={getRowCellDataMap(ledgers) ?? []}
         columns={newColumns}
-        className
+        wrapperClassName="fixActionColumn"
       />
     </View>
   );

@@ -59,6 +59,16 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     },
     sortField: 'balance',
   },
+  referenceNumber: {
+    name: 'Reference Number',
+    isAdditional: true,
+    isVisible: false,
+  },
+  clearingDate: {
+    name: 'Clearing Date',
+    isAdditional: true,
+    isVisible: false,
+  },
   action: {
     name: '',
     alignment: 'flex-end',
