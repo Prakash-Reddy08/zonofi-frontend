@@ -24,7 +24,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
   return (
     <ListMessageWrapper<PriceListMessageItem>
       headerText={`Sent ${data.length} products price list`}
-      title={'Price List for:'}
+      title={'💲Price List for:'}
       note={text}
       data={data}
       dataKeys={dataKeys}
