@@ -523,18 +523,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                   />
                 }
               />
-              <Route
-                key={ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}
-                path={ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}
-                element={
-                  <BaseLayout
-                    component={permissions(
-                      [...ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions],
-                      WhatsAppOnboardingScreen
-                    )}
-                  />
-                }
-              />
             </>
           )}
 

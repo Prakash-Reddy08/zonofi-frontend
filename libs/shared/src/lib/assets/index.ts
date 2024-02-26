@@ -69,6 +69,10 @@ import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import FacebookGreyIcon from './svgs/facebook-grey.svg';
+import FormGreyIcon from './svgs/form-icon-grey.svg';
+import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
+import WhatsAppIcon from './svgs/whatsapp-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -137,4 +141,8 @@ export const SHARED_SVGS = {
   IssuesTabIcon,
   GroupsTabIcon,
   CustomersTabIcon,
+  WhatsAppIcon,
+  MobileGreyIcon,
+  FormGreyIcon,
+  FacebookGreyIcon,
 };
