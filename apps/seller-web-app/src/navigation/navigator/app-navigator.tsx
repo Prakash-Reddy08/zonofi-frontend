@@ -17,6 +17,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  WhatsAppOnboardingScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -518,6 +519,18 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     component={permissions(
                       [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
                       UploadedBulkFileView
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}
+                path={ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions],
+                      WhatsAppOnboardingScreen
                     )}
                   />
                 }

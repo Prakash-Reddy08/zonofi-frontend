@@ -153,6 +153,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
+      displayText: 'WhatsApp',
+      permissions: [],
+      icon: SHARED_SVGS.whatsAppSideBarIcon,
+      path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    },
+    {
       displayText: 'Customer Hierarchy',
       permissions: [],
       icon: SVGS.Hierarchy,
