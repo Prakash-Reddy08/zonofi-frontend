@@ -47,13 +47,14 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   fromPoDetails = false,
   editable = false,
   showInfo = false,
-  fromAddProduct = false
+  fromAddProduct = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [value, setValue] = useState(productInOrder?.newQty?.toString());
   const [moqError, setMoqError] = useState(false);
+  const [justMounted, setJustMounted] = useState(true);
 
   const productMOQ = useMemo(
     () => product?.minOrderQty || product?.promotions?.[0]?.minQtyASC || 1,
@@ -141,7 +142,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'deleteLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       } else {
         setOrderData &&
@@ -156,13 +158,22 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     }
   };
 
+  const handleBlur = () => {
+    if (!justMounted) {
+      onEditQty();
+    } else {
+      setJustMounted(false);
+    }
+  };
+
   const onDelete = () => {
     setOrderData &&
       setOrderData(
         'deleteLine',
         productInOrder?.productVariantId,
         productInOrder,
-        productInOrder?.poFileLineId
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -248,7 +259,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                       setValue(val);
                     }
                   }}
-                  onBlur={onEditQty}
+                  onBlur={handleBlur}
                   style={[
                     styles.inputBox,
                     {
