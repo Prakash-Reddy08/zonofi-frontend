@@ -29,6 +29,8 @@ export const Conversation: React.FC<ConversationProps> = ({
     open: false,
     type: ChatActionType.SEND_PRICES,
     suggestions: [],
+    orderId: null,
+    customerId: '',
   });
 
   const channel = useAppSelector(getCurrentChannel);
@@ -54,13 +56,17 @@ export const Conversation: React.FC<ConversationProps> = ({
   const openActionDrawer = (
     type: ChatActionType,
     suggestions: string[],
-    timetoken?: string
+    timetoken?: string,
+    orderId?: number,
+    customerId?: string
   ) => {
     setActionDrawer({
       open: true,
       type,
       suggestions,
       timetoken,
+      orderId,
+      customerId,
     });
   };
 
@@ -69,6 +75,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       open: false,
       type: ChatActionType.SEND_PRICES,
       suggestions: [],
+      orderId: null,
     });
 
   return (

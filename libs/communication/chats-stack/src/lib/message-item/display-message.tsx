@@ -34,8 +34,10 @@ interface DisplayMessageProps {
   onCloseEdit?: () => void;
   openActionDrawer: (
     type: ChatActionType,
-    suggestions: string[],
-    timetoken: string
+    suggestions?: string[],
+    timetoken?: string,
+    orderId?: number,
+    customerId?: string
   ) => void;
 }
 
@@ -139,7 +141,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     priceList: (
       <PriceListMessage data={data as PriceListMessageItem[]} text={msgText} />
     ),
-    order: <OrderCard data={data as OrderMessage} />,
+    order: (
+      <OrderCard
+        data={data as OrderMessage}
+        onActionButton={(
+          type: ChatActionType,
+          orderId: number,
+          customerId: string
+        ) => openActionDrawer(type, [], '', orderId, customerId)}
+      />
+    ),
     media: (
       <MediaMessage
         text={initialText}
