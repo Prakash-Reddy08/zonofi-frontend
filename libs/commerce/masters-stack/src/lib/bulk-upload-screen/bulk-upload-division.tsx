@@ -400,7 +400,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
 
     postBulk({
       entity:
-        screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEAD_DIVISION_MASTER',
+        screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEADER_DIVISION_MASTER',
       records: divisions?.length > 0 ? divisions : [],
       companyCode: companyCode,
       fileName: fileName ?? '',

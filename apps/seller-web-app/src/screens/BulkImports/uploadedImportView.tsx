@@ -83,7 +83,7 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkCfaUpload';
       case 'DIVISION_MASTER':
         return 'bulkDivisionUpload';
-      case 'HEAD_DIVISION_MASTER':
+      case 'HEADER_DIVISION_MASTER':
         return 'bulkHeadDivisionUpload';
       case 'PRODUCT_MASTER':
         return 'bulkProductUpload';
@@ -322,7 +322,6 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item: ', item);
       let divisionCode = '-';
       let cfaCodes;
       if (item?.divisionCFACodes?.length) {
@@ -461,8 +460,6 @@ export const UploadedBulkFileView: React.FC = () => {
       setEditableData(newParsedArray);
     }
   }, [recordsResponse]);
-
-  console.log('editableData', editableData);
 
   return (
     <>
