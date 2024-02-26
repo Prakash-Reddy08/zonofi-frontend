@@ -1542,15 +1542,6 @@ export interface UnreadMessageCount {
   count: number;
 }
 
-export interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  suggestions: string[];
-  timetoken?: string;
-  orderId?: number;
-  customerId?: string;
-}
-
 export interface ChatActionNoteOption {
   id: string;
   label: string;

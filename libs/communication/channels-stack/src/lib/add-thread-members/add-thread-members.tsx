@@ -50,7 +50,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
 
   React.useEffect(() => {
     fetchDivisions({ workspaceId, dispatchFilter: true });
-    fetchCfa({ workspaceId });
+    // fetchCfa({ workspaceId });
   }, [workspaceId]);
 
   React.useState<string>('customers');

@@ -1,32 +1,20 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { ChatDrawer } from './chat-drawer';
-import {
-  ActionDrawer,
-  LoadingSpinner,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { ChatActionType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   LineData,
+  dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
-import { Drawer, TextField } from '@mui/material';
-import { ChatActionCreateInvoiceCard } from '../cards/chat-action-create-invoice-card';
+import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 
-interface ChatActionCreateInvoiceDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: () => void;
-}
-
-export const ChatActionCreateInvoiceDrawer: React.FC<
-  ChatActionCreateInvoiceDrawerProps
-> = ({ actionDrawer, onCloseDrawer }) => {
+export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
   const theme = useContext(ThemeContext).theme;
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
@@ -38,12 +26,22 @@ export const ChatActionCreateInvoiceDrawer: React.FC<
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
 
   const onClosePriceDrawer = () => {
-    onCloseDrawer();
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        orderId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   const onOpenInvoiceDrawer = () => {
