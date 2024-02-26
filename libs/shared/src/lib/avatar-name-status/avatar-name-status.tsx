@@ -129,7 +129,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               whiteSpace: 'nowrap',
-              cursor: 'pointer',
+              cursor: props.isHyperLink ? 'pointer' : '',
               textDecoration:
                 props.isHyperLink === false ? 'none' : 'underline',
               color:
