@@ -15,6 +15,7 @@ import {
   ConfigModule,
   getSearchActive,
   getSearchKey,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   WorkspaceList,
@@ -55,6 +56,7 @@ export const WorkspaceScreen: React.FC = () => {
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
   const loggedInUserType = useGetLoggedInUserType();
+  const columnConfig = useAppSelector(getConfigByTableKey('workspace')) 
 
   React.useEffect(() => {
     setFilters({
@@ -169,6 +171,7 @@ export const WorkspaceScreen: React.FC = () => {
             </View>
             <WorkspaceList
               data={filteredData?.length > 0 ? filteredData : data}
+              columnConfig={columnConfig}
               onOpenDrawer={onOpenDrawer}
             />
             {open && (

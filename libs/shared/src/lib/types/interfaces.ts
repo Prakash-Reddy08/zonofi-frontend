@@ -336,6 +336,12 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
+export type WorkspaceColumnKey = 
+  | 'moduleName'
+  | 'activeSettings'
+  | 'lastUpdated'
+  | 'action'
+
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
@@ -883,6 +889,7 @@ export type TableKey =
   | 'cfaInvoice'
   | 'customerInvoice'
   | 'ledgerOutstanding'
+  | 'workspace'
   ;
 
 export type BankAccountColumnKey =
