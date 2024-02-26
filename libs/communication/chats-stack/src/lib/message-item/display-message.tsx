@@ -5,7 +5,9 @@ import {
   MessagePayload,
   OrderMessage,
   PriceListMessageItem,
+  dispatch,
   getAllChannelsAndThreads,
+  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -32,13 +34,6 @@ interface DisplayMessageProps {
   allowActions?: boolean;
   isEdit: boolean;
   onCloseEdit?: () => void;
-  openActionDrawer: (
-    type: ChatActionType,
-    suggestions?: string[],
-    timetoken?: string,
-    orderId?: number,
-    customerId?: string
-  ) => void;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -52,7 +47,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
-  openActionDrawer,
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
@@ -114,6 +108,25 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const onCancelEdit = () => {
     setMediaIds(initialMediaIds);
     onCloseEdit && onCloseEdit();
+  };
+
+  const openActionDrawer = (
+    type: ChatActionType,
+    suggestions?: string[],
+    timetoken?: string,
+    orderId?: number,
+    customerId?: string
+  ) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type,
+        suggestions,
+        timetoken,
+        orderId,
+        customerId,
+      })
+    );
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {

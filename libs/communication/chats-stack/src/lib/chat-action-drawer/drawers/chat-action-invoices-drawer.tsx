@@ -1,23 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
-import { ActionDrawer, MessageType, ThemeContext } from '@zonofi/shared';
+import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import {
   Invoice,
+  dispatch,
+  getChatActionDrawer,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionInvoiceCard } from '../cards/chat-action-invoice-card';
 
 interface ChatActionDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: any;
   publishMessage: (type: MessageType, data: any, text?: string) => void;
 }
 
 export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
-  actionDrawer,
-  onCloseDrawer,
   publishMessage,
 }) => {
   const { theme } = React.useContext(ThemeContext);
@@ -26,6 +25,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [selectedOptions, setSelectedOptions] = useState<Invoice[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
 
@@ -44,7 +44,16 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
 
   const onCloseInvoiceDrawer = () => {
     setSelectedOptions([]);
-    onCloseDrawer();
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        orderId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   const messageData = useMemo(() => {
