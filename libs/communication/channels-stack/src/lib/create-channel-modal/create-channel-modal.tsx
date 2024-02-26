@@ -18,7 +18,7 @@ import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
-import { selectedChannelType } from '../move-channel-modal/move-channel-modal';
+import { SelectedChannelType } from '../channel-side-panel-list/channels-side-panel-list';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
@@ -26,7 +26,7 @@ export interface ICreateChannelModalProps {
   addChannelMembersModalOpen?: (val: boolean) => void;
   selectedFolderIdForCreateChannel?: string;
   isRenameModal?: true;
-  channelData?: selectedChannelType;
+  channelData?: SelectedChannelType;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {

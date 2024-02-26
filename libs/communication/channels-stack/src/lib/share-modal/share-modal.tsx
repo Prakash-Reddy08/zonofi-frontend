@@ -14,7 +14,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import { useContext } from 'react';
+import React, { useContext } from 'react';
 
 interface ShareModalProps {
   channelId: string;

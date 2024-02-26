@@ -271,6 +271,13 @@ export interface PriceListMessageItem {
   isActive: boolean;
 }
 
+export interface InvoiceListMessageItem {
+  id: string;
+  docNumber: string;
+  dueDate: string;
+  invoiceAmount: number;
+}
+
 export interface SchemeListMessage {
   id: number;
   pts: number;

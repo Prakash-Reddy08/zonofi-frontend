@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
+  InvoiceListMessageItem,
   MessageAction,
   MessagePayload,
   OrderMessage,
@@ -19,7 +20,7 @@ import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
-import { PriceListMessage } from '../list-message.tsx';
+import { InvoiceListMessage, PriceListMessage } from '../list-message.tsx';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -173,6 +174,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onCancel={onCancelEdit}
       />
     ),
+    invoiceList: <InvoiceListMessage data={data as InvoiceListMessageItem[]} />,
   };
 
   switch (channelType) {
