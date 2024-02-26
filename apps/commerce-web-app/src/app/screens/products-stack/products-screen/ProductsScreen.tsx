@@ -10,10 +10,6 @@ import {
   getConfigValue,
   Environment,
   CustomSvg,
-  AllInclusiveDrawer,
-  ErrorVariants,
-  Modal,
-  WarningModal,
   CustomPopUp,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -37,15 +33,12 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
-  getConfigByDrawerKey,
-  ProductFormDetails,
-  usePostProductDetailsMutation,
-  ProductVariantList,
-  showToast,
   getNavigateFunctions,
+  usePostProductDetailsMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -80,9 +73,12 @@ export const ProductsScreen: React.FC = () => {
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
+  const [disableEnableProduct, disableEnableProductResponse] =
+    usePostProductDetailsMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
@@ -125,44 +121,18 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
-    const filteredConfig = isZonoDigital
-      ? {
-          ...productsConfig,
-          pts: {
-            ...productsConfig?.pts,
-            name: 'Buyer Price',
-          },
-          ptr: {
-            ...productsConfig?.ptr,
-            name: 'Seller Price',
-          },
-        }
-      : productsConfig;
-
     if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = filteredConfig;
+      const { action, ...rest } = productsConfig;
       return rest;
     } else {
-      return filteredConfig;
+      return productsConfig;
     }
   }, [isZonoDigital]);
 
-  //Recommended Products Variables
-  const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
-  const [startRecordRecProducts, setStartRecordRecProducts] = useState(0);
-  const [totalRecordsRecProducts, setTotalRecordsRecProducts] = useState(0);
-  const [recPageNo, setRecPageNo] = useState(1);
-  const [recPageSize, setRecPageSize] = useState(10);
-
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
-    if (selectedTab === 0) {
-      setPageSize(pageSize);
-      setPageNo(1);
-    } else {
-      setRecPageSize(pageSize);
-      setRecPageNo(1);
-    }
+    setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const postAddToCartItems = () => {
@@ -391,7 +361,7 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  const goToUploadOrder = () => {
+  const goToUploadProduct = () => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
@@ -484,7 +454,7 @@ export const ProductsScreen: React.FC = () => {
                     Add Product
                   </Text>
                 </Pressable>
-                <Pressable onPress={goToUploadOrder} style={[]}>
+                <Pressable onPress={goToUploadProduct} style={[]}>
                   <View style={[styles.listItem]}>
                     <CustomSvg
                       svg={SVGS.UploadIcon}
@@ -636,6 +606,14 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [location.state]);
 
+  useEffect(() => {
+    if (disableEnableProductResponse.isSuccess) {
+      setTimeout(() => {
+        getProducts();
+      }, 500);
+    }
+  }, [disableEnableProductResponse]);
+
   const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const renderSearchCard = (
@@ -687,6 +665,36 @@ export const ProductsScreen: React.FC = () => {
     });
   };
 
+  const onClickDisableEnable = (selectedProductVariantId: number) => {
+    const selectedProduct = productsResponse?.data?.products?.find(
+      (product) => {
+        return (
+          product?.productVariants[0]?.productVariantId ===
+          selectedProductVariantId
+        );
+      }
+    );
+    console.log('selectedProduct: ', selectedProduct);
+    disableEnableProduct({
+      workspaceId,
+      body: {
+        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        name: selectedProduct?.productVariants?.[0]?.name,
+        productVariants: [
+          {
+            ...selectedProduct?.productVariants?.[0],
+            quantity: Number(
+              selectedProduct?.productVariants?.[0]?.quantity ?? 0
+            ),
+            enabled: !selectedProduct?.productVariants?.[0]?.enabled,
+          },
+        ],
+        customFields: {},
+        productAttributes: [],
+      },
+    });
+  };
+
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
@@ -722,26 +730,14 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord:
-                selectedTab === 0
-                  ? activeResponse?.startRecord ?? 0
-                  : startRecordRecProducts,
-              endRecord:
-                selectedTab === 0
-                  ? activeResponse?.endRecord ?? 0
-                  : endRecordRecProducts,
-              totalRecords:
-                selectedTab === 0
-                  ? activeResponse?.total ?? 0
-                  : totalRecordsRecProducts,
-              setPageNo: selectedTab === 0 ? setPageNo : setRecPageNo,
-              pageNo: selectedTab === 0 ? pageNo : recPageNo,
-              lastPage:
-                selectedTab === 0
-                  ? Math.ceil(activeResponse?.total / pageSize)
-                  : Math.ceil(totalRecordsRecProducts / recPageSize),
+              startRecord: activeResponse?.startRecord ?? 0,
+              endRecord: activeResponse?.endRecord ?? 0,
+              totalRecords: activeResponse?.total ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(activeResponse?.total / pageSize),
               setPageSize: onSelectPage,
-              pageSize: selectedTab === 0 ? pageSize : recPageSize,
+              pageSize: pageSize,
             }}
             tabs={{
               setSelectedTab: setSelectedTab,
@@ -812,6 +808,7 @@ export const ProductsScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
+                onClickDisableEnable={onClickDisableEnable}
               />
             ) : filterEmpty ? (
               <EmptyView
@@ -835,14 +832,7 @@ export const ProductsScreen: React.FC = () => {
           ) : isProdEnv ? (
             <ComingSoon featureName="Recommended order" />
           ) : (
-            <RecommendedProducts
-              pageNo={recPageNo}
-              pageSize={recPageSize}
-              setEndRecord={setEndRecordRecProducts}
-              setStartRecord={setStartRecordRecProducts}
-              setTotalRecord={setTotalRecordsRecProducts}
-              onOpenDrawer={onOpenDrawer}
-            />
+            <RecommendedProducts />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (

@@ -23,7 +23,8 @@ import {
   textInputValidate,
   Button,
   AddAction,
-  TexWithTruncate
+  TexWithTruncate,
+  getConfigBasedHeaderText,
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -57,7 +58,6 @@ export const useReactTableCell = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
 
@@ -79,7 +79,7 @@ export const useReactTableCell = (
                 style={{
                   fontSize: 15,
                   marginLeft: 2,
-                  marginRight: -5
+                  marginRight: -5,
                 }}
               />
             }
@@ -247,7 +247,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
 
-          {headerText}
+          {getConfigBasedHeaderText(headerText)}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}
@@ -320,6 +320,7 @@ export const useReactTableCell = (
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
             alignment={value?.alignment}
+            textOverflowLimit={value?.textOverflowLimit}
           />
         );
       case 'checkboxText':
@@ -533,14 +534,18 @@ export const useReactTableCell = (
             productInOrder={value?.productInOrder}
             setOrderData={value?.setOrderData}
             showDelete={value?.showDelete}
+            editable={value?.editable}
+            showInfo={value?.showInfo}
+            fromPoDetails={value?.fromPoDetails}
             //@ts-ignore
-            alignment={alignment}
+            alignment={value?.alignment ?? alignment}
           />
         );
       case 'addAction':
         return (
           <AddAction
             text={value?.text}
+            hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
           />

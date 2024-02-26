@@ -51,7 +51,8 @@ interface ReplaceProductProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    poFileLineId?: string
+    poFileLineId?: string,
+    
   ) => void;
   fromPODetails?: boolean;
 }

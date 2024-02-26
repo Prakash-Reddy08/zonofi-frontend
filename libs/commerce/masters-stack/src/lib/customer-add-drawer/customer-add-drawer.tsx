@@ -41,9 +41,12 @@ interface CustomerAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
   getCustomers: () => any;
-  customerDetailsResponse: CustomerSearchResponse;
+  customerDetailsResponse: CustomerSearchResponse | undefined;
   getCustomerDetailsIsLoading: boolean;
   getCustomerDetailsIsError: boolean;
+  bulkCustomerEdit?: boolean;
+  currentBulkEdit?: CustomerFormDetails;
+  handleBulkEdit?: (val: any) => any;
 }
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
@@ -53,6 +56,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   customerDetailsResponse,
   getCustomerDetailsIsLoading,
   getCustomerDetailsIsError,
+  bulkCustomerEdit,
+  currentBulkEdit,
+  handleBulkEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -99,6 +105,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const [customerDetails, setCustomerDetails] =
     useState<CustomerFormDetails>(detailsInitialState);
+  const [bulkEditRow, setBulkEditRow] =
+    useState<CustomerFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -137,21 +145,25 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           flexDirection: 'column',
           alignItems: 'stretch',
           flex: 1,
-          margin: 20,
+          // margin: 20,
         }}
       >
         <CustomerDrawerDivisionSection
           setFormEdited={setFormEdited}
-          customerDetails={customerDetails}
-          setCustomerDetails={setCustomerDetails}
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
           divisionDropdownOptions={divisionDropdownOptions}
           onOpenDivisionDropdown={onOpenDivisionDropdown}
           isFetching={divisionsAPIResponse?.isFetching}
         />
         <CustomerDrawerCfaSection
           setFormEdited={setFormEdited}
-          customerDetails={customerDetails}
-          setCustomerDetails={setCustomerDetails}
+          customerDetails={bulkCustomerEdit ? bulkEditRow : customerDetails}
+          setCustomerDetails={
+            bulkCustomerEdit ? setBulkEditRow : setCustomerDetails
+          }
         />
         {/* <CustomerDrawerTeamSection /> */}
       </div>
@@ -178,6 +190,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       getCustomers();
     } else {
       setCustomerDetails(detailsInitialState);
+      setBulkEditRow(detailsInitialState);
     }
   };
 
@@ -196,8 +209,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           companyName: e.target.value,
         };
       });
+      setBulkEditRow((prevState: any) => {
+        return {
+          ...prevState,
+          [name]: e.target.value,
+          companyName: e.target.value,
+        };
+      });
     } else {
       setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          [name]: e.target.value,
+        };
+      });
+      setBulkEditRow((prevState: any) => {
         return {
           ...prevState,
           [name]: e.target.value,
@@ -233,11 +259,23 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         [name]: selectedOption,
       };
     });
+    setBulkEditRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
   };
 
   const onChangeDate = (e: any, name: string) => {
     setFormEdited(true);
     setCustomerDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e,
+      };
+    });
+    setBulkEditRow((prevState: any) => {
       return {
         ...prevState,
         [name]: e,
@@ -258,8 +296,25 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           shippingSameAsPhysical: true,
         };
       });
+      setBulkEditRow((prevState: any) => {
+        return {
+          ...prevState,
+          shippingAddress1: prevState?.address1,
+          shippingAddress2: prevState?.address2,
+          shippingCity: prevState?.city,
+          shippingState: prevState?.state,
+          shippingPin: prevState?.pin,
+          shippingSameAsPhysical: true,
+        };
+      });
     } else {
       setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          shippingSameAsPhysical: false,
+        };
+      });
+      setBulkEditRow((prevState: any) => {
         return {
           ...prevState,
           shippingSameAsPhysical: false,
@@ -273,7 +328,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
-    formDetails: customerDetails,
+    formDetails: bulkCustomerEdit ? bulkEditRow : customerDetails,
     tabIcons: [
       {
         icon: SVGS.Details,
@@ -282,6 +337,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       {
         icon: SVGS.Location,
         focused: SVGS.LocationBlue,
+      },
+      {
+        icon: SVGS.Details,
+        focused: SVGS.DetailsBlue,
       },
     ],
     dropdownOptions: {
@@ -299,7 +358,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingState: getStatesAPIResponse?.isLoading,
     },
     customSectionComponent: {
-      link: linkCustomComponent(),
+      cfaDivisionLink: linkCustomComponent(),
     },
     customBlockComponent: {
       addressCheckBox: (
@@ -314,6 +373,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         >
           <img
             src={
+              bulkEditRow?.shippingSameAsPhysical ||
               customerDetails?.shippingSameAsPhysical
                 ? SVGS.Checked
                 : SVGS.DefaultCheck
@@ -424,11 +484,46 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const onBulkEditSave = () => {
+    const newObj = {
+      customerName: bulkEditRow?.name,
+      customerCode: bulkEditRow?.code,
+      mobileNumber: bulkEditRow?.mobile,
+      email: bulkEditRow?.email,
+      pinCode: bulkEditRow?.pin,
+      state: bulkEditRow?.state,
+      city: bulkEditRow?.city,
+      gstNumber: bulkEditRow?.gst,
+      cstNumber: bulkEditRow?.cst,
+      licenseNumber: bulkEditRow?.dlNumber,
+      licenseExpiryDate: bulkEditRow?.dlExpiry,
+      upDownCountry: bulkEditRow?.upDownCountry,
+      firmName: bulkEditRow?.firmName,
+      grossCreditLimit: bulkEditRow?.creditLimit,
+      creditLimitPeriod: bulkEditRow?.creditLimitPeriod,
+      addressLine1: bulkEditRow?.address1,
+      addressLine2: bulkEditRow?.address2,
+      shippingAddressLine1: bulkEditRow?.shippingAddress1,
+      shippingAddressLine2: bulkEditRow?.shippingAddress2,
+      shippingPin: bulkEditRow?.shippingPin,
+      shippingCity: bulkEditRow?.shippingCity,
+      shippingState: bulkEditRow?.shippingState,
+      shippingCountry: 'IN',
+      country: 'IN',
+      cfa: bulkEditRow?.cfa,
+      division: bulkEditRow?.division,
+      shippingAddressIsSameAsPhysical: bulkEditRow?.shippingSameAsPhysical,
+    };
+    handleBulkEdit && handleBulkEdit(newObj);
+    onCloseAddCustomerDrawer(true);
+    setFormEdited(false);
+  };
+
   useEffect(() => {
     if (customerDetailsResponse) {
       const details: CustomerSearchResponse = customerDetailsResponse;
 
-      let divisions: { label: string; value: string }[] = [];
+      const divisions: { label: string; value: string }[] = [];
       customerDetailsResponse?.cfa?.forEach((cfa) => {
         cfa?.divisions?.forEach((div) => {
           if (
@@ -471,7 +566,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         dlNumber: details?.dlNumber,
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
-
         firmName: details?.companyName,
         address1: details?.physicalAddress?.address1,
         address2: details?.physicalAddress?.address2,
@@ -495,8 +589,20 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
   useEffect(() => {
+    if (currentBulkEdit?.state) {
+      setStateOptions([currentBulkEdit?.state]);
+    }
+    if (currentBulkEdit?.shippingState) {
+      setShippingStateOptions([currentBulkEdit?.shippingState]);
+    }
+    if (bulkCustomerEdit && currentBulkEdit) {
+      setBulkEditRow(currentBulkEdit);
+    }
+  }, [bulkCustomerEdit, currentBulkEdit]);
+
+  useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
-      let list: {
+      const list: {
         value: string;
         label: string;
       }[] = [];
@@ -572,7 +678,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           createCustomerAPIResponse?.isLoading ? 'Please Wait...' : 'Save'
         }
         isBtnDisabled={!formEdited}
-        onSubmit={onSave}
+        onSubmit={bulkCustomerEdit ? onBulkEditSave : onSave}
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}

@@ -42,7 +42,11 @@ export enum ListInputItemOptions {
   view = 'View',
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ', 
-  orderNumber = 'Order Number'
+  orderNumber = 'Order Number',
+
+  //  Bulk Import
+  bulkImportTaskStatus = 'Task Status',
+  bulkImportEntityType = 'Task Type'
 }
 
 export enum StringInputItemOptions {

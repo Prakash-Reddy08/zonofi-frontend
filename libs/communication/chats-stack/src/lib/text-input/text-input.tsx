@@ -5,12 +5,13 @@ import React, {
   useState,
   KeyboardEvent,
   useCallback,
-  useEffect,
+  useContext,
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
+import { ThemeContext } from '@zonofi/shared';
 
 interface TextInputProps {
   className: string;
@@ -19,7 +20,6 @@ interface TextInputProps {
   onEnterPress?: () => void;
   placeholder?: string;
   emojiEnabled?: boolean;
-  actions?: (clear: () => void) => JSX.Element;
   rows?: number;
 }
 
@@ -30,11 +30,10 @@ export const TextInput: React.FC<TextInputProps> = ({
   onEnterPress,
   placeholder = '',
   emojiEnabled = false,
-  actions,
   rows,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState(initialText);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
@@ -44,7 +43,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
-      setText(newText);
+      onInputChange(newText);
     } catch (e) {
       console.error(e);
     }
@@ -55,7 +54,6 @@ export const TextInput: React.FC<TextInputProps> = ({
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         onEnterPress && onEnterPress();
-        setText('');
       }
     } catch (e) {
       console.error(e);
@@ -66,23 +64,15 @@ export const TextInput: React.FC<TextInputProps> = ({
     (emoji: { native: string }) => {
       try {
         if (!('native' in emoji)) return;
-        setText((text) => text + emoji.native);
+        onInputChange(initialText + emoji.native);
         setEmojiPickerShown(false);
         if (inputRef.current) inputRef.current.focus();
       } catch (e) {
         console.error(e);
       }
     },
-    [setText]
+    [initialText, onInputChange]
   );
-
-  const clearInput = () => {
-    setText('');
-  };
-
-  useEffect(() => {
-    onInputChange(text);
-  }, [text]);
 
   return (
     <div className="pn-input">
@@ -94,7 +84,8 @@ export const TextInput: React.FC<TextInputProps> = ({
         onKeyPress={handleKeyPress}
         ref={inputRef}
         rows={rows}
-        value={text}
+        value={initialText}
+        style={theme.fontConfig.regular}
       />
       {emojiEnabled && (
         <div className="pn-input__emoji-toggle">
@@ -118,7 +109,6 @@ export const TextInput: React.FC<TextInputProps> = ({
           )}
         </div>
       )}
-      {actions && actions(clearInput)}
     </div>
   );
 };

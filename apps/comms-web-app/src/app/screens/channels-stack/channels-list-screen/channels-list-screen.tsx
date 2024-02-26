@@ -66,7 +66,7 @@ export const ChannelsListScreen: React.FC = () => {
         >
           <div
             style={{
-              width: 260,
+              width: 360,
               ...globalStyles.height100,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
@@ -91,6 +91,7 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,
               ...globalStyles.flexColumn,
+              boxShadow: '0px 3px 10px 4px #00000014',
             }}
           >
             <Conversation

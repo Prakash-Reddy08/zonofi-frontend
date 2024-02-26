@@ -6,6 +6,7 @@ import {
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
+  getThreadTabNavigationValue,
   getUnreadMesssageCount,
   getViewOpenThreadsState,
   getWorkspaceId,
@@ -31,11 +32,13 @@ export const ThreadsSidePanelList: React.FC = () => {
   const switchState = useAppSelector(getViewOpenThreadsState);
 
   const allThreads = Object.values(useAppSelector(getAllThreads));
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const threadData = useMemo(
     () =>
       allThreads
         ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
+        ?.filter((thread) => thread.type === threadTabNavigationValue)
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,

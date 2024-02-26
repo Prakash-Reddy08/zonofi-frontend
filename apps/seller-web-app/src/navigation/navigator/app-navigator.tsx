@@ -71,9 +71,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-dee0079a-1b86-4aaa-bb3b-23fc1003cd4f',
-        subscribeKey: 'sub-c-b41fd847-13c4-4a79-8285-19a3e383643c',
-        secretKey: 'sec-c-MzViNGQzZjYtMWQzNi00ZTA1LWI2ZGYtYjU1MTg2OWEyYzNi',
+        publishKey: 'pub-c-41d06f24-55d9-4f16-b31b-7bc7b06063dc',
+        subscribeKey: 'sub-c-f5a7b2b8-8db1-49d3-b343-57eb8bcfeefb',
+        secretKey: 'sec-c-NTY3YmY2OTYtM2FmMC00MThlLWEwNzEtYTVjMzZmMzRmNWZk',
         userId: userId,
       });
       setPubnub(newPubnub);
@@ -308,39 +308,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     }
   }, [pubnub, unreadMessages, userId]);
 
-  // const handleMessage = useCallback(
-  //   (message: MessageEnvelope) => {
-  //     dispatch(
-  //       updateUnreadMessageCount({
-  //         [message.channel]: {
-  //           ...unreadMessages[message.channel],
-  //           count: unreadMessages[message.channel].count + 1,
-  //         },
-  //       })
-  //     );
-  //   },
-  //   [unreadMessages]
-  // );
-
-  // React.useEffect(() => {
-  //   const listener = {
-  //     message: (m: MessageEnvelope) => handleMessage(m),
-  //   };
-
-  //   if (pubnub) {
-  //     try {
-  //       pubnub.addListener(listener);
-  //     } catch (e) {
-  //       console.error(e);
-  //     }
-  //   }
-  //   return () => {
-  //     if (pubnub && pubnub.removeListener) {
-  //       pubnub.removeListener(listener);
-  //     }
-  //   };
-  // }, [handleMessage, pubnub]);
-
   if (
     !isAuthenticated &&
     !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
@@ -430,6 +397,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     route.element
                     // route.isSellerPath
                   )}
+                  header={route.value.includes('report')}
                 />
               }
             />

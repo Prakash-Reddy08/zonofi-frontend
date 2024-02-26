@@ -73,6 +73,7 @@ import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
+import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -113,6 +114,7 @@ export const SHARED_SVGS = {
   CheckBoxDefault,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  CheckBoxZonoBlue,
   Neutral,
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,

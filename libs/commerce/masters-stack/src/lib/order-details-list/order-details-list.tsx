@@ -15,24 +15,28 @@ import {
   ProductQuantityInfo,
   getConfigValue,
   Environment,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { LineData, OrderData } from '@zonofi/seller-rtk-store';
+import { EditLineData, LineData, OrderData } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _ from 'lodash';
+import _, { set } from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
+import { ReplaceProduct } from '../replace-product/replace-product';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
+
 export interface OrderDetailsListProps {
   data: LineData[];
   response: any;
@@ -46,6 +50,15 @@ export interface OrderDetailsListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   defaultSelectOrderItems: boolean;
+  isEditable?: boolean;
+  setData: (value: LineData[]) => void;
+  poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  saveChangesResponse: any;
 }
 
 export interface QuantityInfo {
@@ -53,6 +66,42 @@ export interface QuantityInfo {
   orderedQty: number;
   minOrderQty: number;
 }
+export interface activeEditLine {
+  id: number;
+  active: boolean;
+  showCheckIcon: boolean;
+}
+
+const getFilteredObj = (line: LineData): EditLineData => ({
+  sequence: line?.sequence,
+  skuCode: line?.productVariant?.sku,
+  uploadedProductName: line?.uploadedProductName,
+  productTitle: {
+    text: line?.productVariant?.translations[0]?.name,
+    promotionId: line?.promotionIds?.length ? Number(line?.promotionIds[0]) : 0,
+  },
+  pts: Number(line?.unitPrice),
+  uploadedQty: line?.uploadedQty,
+  multiMapping: line?.isMultiMappingAvailable?.toString(),
+  orderedAmt: Number(line?.proratedLinePriceWithTax),
+  productVariantId: line?.productVariant?.id,
+  id: line?.id,
+  newQty: line?.quantity,
+  orderLineId: line?.id,
+  poFileLineId: line?.poFileLineId,
+  isEdited: false,
+  divisionId: line?.divisionId,
+  divisionName: line?.divisionName,
+  minOrderQty: line?.minOrderQty || 1,
+  remapped: false,
+  deleted: false,
+  moqError: line?.moqError,
+});
+
+export const getFilteredList = (lines: LineData[]): EditLineData[] => {
+  const filteredList = lines?.map((item: LineData) => getFilteredObj(item));
+  return filteredList;
+};
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
@@ -67,12 +116,22 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
   defaultSelectOrderItems,
+  isEditable,
+  setData,
+  updateEditableData,
+  poFileId,
+  saveChangesResponse,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
+    id: 0,
+    active: false,
+    showCheckIcon: false,
+  });
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -83,6 +142,38 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     }
     return false;
   };
+
+  const getEditStyles = (confirm: () => void) => (
+    <div
+      onClick={() => confirm()}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginRight: 4,
+        cursor: 'pointer',
+        maxHeight: 35,
+      }}
+    >
+      <Icon
+        name="checkcircle"
+        type="antdesign"
+        size={20}
+        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        style={{ marginLeft: 0 }}
+      />
+      <Text
+        style={{
+          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 12,
+          marginTop: 1,
+        }}
+      >
+        Confirm
+      </Text>
+    </div>
+  );
 
   const renderImage = (item: LineData) => (
     <ProtectedTouchableOpacity
@@ -112,6 +203,15 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       />
     </ProtectedTouchableOpacity>
   );
+
+  React.useEffect(() => {
+    if (saveChangesResponse?.isSuccess) {
+      setIsActiveEditLine({ ...isActiveEditLine, showCheckIcon: true });
+      setTimeout(() => {
+        setIsActiveEditLine({ id: 0, active: false, showCheckIcon: false });
+      }, 2000);
+    }
+  }, [saveChangesResponse]);
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -204,6 +304,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     const lineData = orderItems.map((item) => {
+      const orderLine: EditLineData = {
+        ...getFilteredObj(item),
+        newQty:
+          isActiveEditLine?.id === item?.id && isActiveEditLine?.active
+            ? item?.updatedQty ?? item?.quantity
+            : item?.quantity,
+      };
+
       return {
         sequence: {
           title:
@@ -238,6 +346,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            textOverflowLimit={17}
           />
         ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
@@ -272,27 +381,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item.uploadedQty
             : '-'
           : '-',
-        orderedQty: (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-                marginRight: 2,
-              }}
-            >
-              {item?.quantity}
-            </Text>
-            {response?.data?.poFile?.importSource !== 'manual' && (
-              <ProductQuantityInfo
-                orderedQty={item?.quantity ?? 0}
-                uploadedQty={item?.uploadedQty ?? 0}
-                minOrderQty={item?.minOrderQty ?? 0}
-              />
-            )}
-          </View>
-        ),
+        orderedQty: {
+          product: orderLine,
+          productInOrder: orderLine,
+          setOrderData: updateEditableData,
+          showDelete: false,
+          editable:
+            isEditable &&
+            isActiveEditLine?.id === item?.id &&
+            isActiveEditLine?.active,
+          showInfo: response?.data?.poFile?.importSource !== 'manual',
+        },
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -304,6 +403,92 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         invoicedValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
+        actions: isEditable ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {saveChangesResponse?.isLoading
+              ? isActiveEditLine?.id === item?.id && (
+                  <LoadingSpinner
+                    size={'small'}
+                    color={'#6BBE4D'}
+                    containerStyle={{ marginRight: 4 }}
+                  />
+                )
+              : isActiveEditLine?.id === item?.id &&
+                isActiveEditLine?.active &&
+                !isActiveEditLine?.showCheckIcon &&
+                item?.quantity !== item?.updatedQty &&
+                getEditStyles(() => {
+                  updateEditableData(
+                    'saveChangesLine',
+                    item?.productVariant?.id,
+                    orderLine
+                  );
+                })}
+
+            {saveChangesResponse?.isSuccess &&
+              isActiveEditLine?.id === item?.id &&
+              isActiveEditLine?.active &&
+              isActiveEditLine?.showCheckIcon && (
+                <Icon
+                  name="checkcircle"
+                  type="antdesign"
+                  size={20}
+                  color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
+                  style={{ marginLeft: 0, marginRight: 4 }}
+                />
+              )}
+            {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
+              <>
+                {response?.data?.poFile?.importSource !== 'manual' &&
+                  item?.poFileLineId && (
+                    <ReplaceProduct
+                      currentLineData={orderLine}
+                      parentListData={getFilteredList(data)}
+                      poFileId={poFileId}
+                      updateEditableData={updateEditableData}
+                    />
+                  )}
+
+                <div
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    updateEditableData(
+                      'deleteLine',
+                      item?.productVariant?.id,
+                      orderLine
+                    );
+                  }}
+                >
+                  <Image
+                    source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
+                </div>
+              </>
+            ) : (
+              <div
+                style={{ cursor: 'pointer', marginRight: 6 }}
+                onClick={() => {
+                  setIsActiveEditLine({
+                    id: item?.id,
+                    active: true,
+                    showCheckIcon: false,
+                  });
+                  const resetData = data?.map((x) =>
+                    x?.id === item?.id ? { ...x, updatedQty: x?.quantity } : x
+                  );
+                  setData(resetData);
+                }}
+              >
+                <SVGS.Pencil />
+              </div>
+            )}
+          </View>
+        ) : null,
         fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)

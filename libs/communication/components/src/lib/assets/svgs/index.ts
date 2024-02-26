@@ -31,6 +31,13 @@ import { ReactComponent as ReplyArrow } from './reply.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
+import { ReactComponent as Search } from './search.svg';
+import { ReactComponent as Ledgers } from './ledgers.svg';
+import { ReactComponent as Invoices } from './invoices.svg';
+import { ReactComponent as Orders } from './orders.svg';
+import { ReactComponent as UploadArrow } from './upload-arrow.svg';
+import { ReactComponent as Invoice } from './invoice.svg';
+import { ReactComponent as DownloadIconBlue } from './download-blue.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -66,4 +73,11 @@ export const COMMS_SVGS = {
   RightArrow,
   Order,
   OrderDetail,
+  Search,
+  Ledgers,
+  Invoices,
+  Orders,
+  UploadArrow,
+  Invoice,
+  DownloadIconBlue,
 };

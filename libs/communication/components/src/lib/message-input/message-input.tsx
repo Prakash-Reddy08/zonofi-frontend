@@ -14,10 +14,9 @@ import {
   MessageType,
   ResizeImages,
   UploadToS3,
-  ChannelTypeEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { getPresignedUrl, publishMessage } from '@zonofi/comms-helpers';
+import { getPresignedUrl, usePublishMessage } from '@zonofi/comms-helpers';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -64,11 +63,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const channel = useAppSelector(getCurrentChannel);
   const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
-  const threadTypes = [
-    ChannelTypeEnum.THREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.CUSTOMERTHREAD,
-  ] as string[];
+  const publishFunction = usePublishMessage(pubnub);
 
   /*
   /* Helper functions
@@ -146,12 +141,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           console.error(error);
         }
       }
-      await publishMessage(
-        pubnub,
+      publishFunction.publishMessage(
         currentChannel,
         message,
         userDetails?.id,
-        threadTypes.includes(channel?.type),
         localFiles
       );
       if (typingIndicator) stopTypingIndicator();
@@ -161,6 +154,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     } finally {
       setLoader(false);
     }
+    setText('');
   };
 
   const startTypingIndicator = async () => {

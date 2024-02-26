@@ -10,6 +10,11 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+interface Divisions {
+  divisionId: string;
+  divisionName: string;
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -40,7 +45,7 @@ export interface CreateOrderResponse {
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
-  divisions?: any;
+  divisions?: Divisions[];
   userType?: OrderedUserType;
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;
@@ -557,6 +562,8 @@ export interface LineData {
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
   multiMapping?: string;
+  moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface invoiceLineSummary {
@@ -1068,6 +1075,7 @@ export interface InvoiceData {
 export interface POLineData {
   id: string;
   divisionName: string;
+  creditLimit?: number;
   proratedLinePrice: string;
   proratedLinePriceWithTax: string;
   status: string;
@@ -1104,6 +1112,7 @@ export interface PoProduct {
   name: string;
   packSize?: number;
   productVariantId?: number;
+  dtProductName?: string;
 }
 
 export interface PoSummary {
@@ -1252,6 +1261,8 @@ export interface POLines {
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
+  moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface ManualProductMappingRequest {
@@ -1430,6 +1441,7 @@ export interface DownloadOrderInvoiceRequest {
   downloadFormat: string;
   startDate: string;
   endDate: string;
+  includeHeaders?: boolean;
 }
 
 export interface TrackPODetailsRequest {
@@ -1576,6 +1588,7 @@ export interface EditLineData {
   packSize?: number;
   distributorErpSku?: string;
   errorMsg?: string;
+  updatedQty?: number;
 }
 
 export interface ProductTitle {
@@ -1603,6 +1616,7 @@ export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
   errors: string[];
+  order: CreateOrderResponse;
 }
 
 export interface OrderLine {

@@ -1,7 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Media, MessageEnvelope, UserData } from './model';
-import { UnreadMessageCount } from '@zonofi/shared';
+import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
+import { ChatActionType, UnreadMessageCount } from '@zonofi/shared';
 import _ from 'lodash';
 import uuid from 'react-native-uuid';
 
@@ -15,6 +15,7 @@ export interface MsgState {
   usersMetaData: { [userId: string]: UserData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
+  chatActionDrawer: ActionDrawer;
 }
 
 export const initialMsgState: MsgState = {
@@ -25,6 +26,13 @@ export const initialMsgState: MsgState = {
   usersMetaData: {},
   unreadMessageCount: {},
   hasUnreadMessage: { channel: false, thread: false },
+  chatActionDrawer: {
+    open: false,
+    type: ChatActionType.SEND_PRICES,
+    suggestions: [],
+    orderId: undefined,
+    customerId: '',
+  },
 };
 
 export const msgSlice = createSlice({
@@ -152,6 +160,9 @@ export const msgSlice = createSlice({
       state.unreadMessageCount = {};
       state.hasUnreadMessage = { channel: false, thread: false };
     },
+    updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
+      state.chatActionDrawer = { ...action?.payload };
+    },
   },
 });
 
@@ -165,6 +176,7 @@ export const {
   clearAllMessageData,
   updateUnreadMessageCount,
   clearUnreadData,
+  updateChatActionDrawer,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -216,4 +228,9 @@ export const getHasUnreadMessageData = createSelector(
 export const getUnreadMesssageCount = createSelector(
   getMsgSliceState,
   (state) => state.unreadMessageCount
+);
+
+export const getChatActionDrawer = createSelector(
+  getMsgSliceState,
+  (state) => state.chatActionDrawer
 );

@@ -252,6 +252,7 @@ export interface OfflinePaymentDetails {
   teamMemberName: string;
   statusCode: number;
   responseStatus: string;
+  clearingDate: string;
 }
 
 export interface PaymentInvoiceMap {

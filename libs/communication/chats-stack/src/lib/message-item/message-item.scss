@@ -10,7 +10,7 @@
   --text-white: var(--chat--light__background--1);
   --issue-marker: 2px solid var(--chat--light__border--1);
   --msg-own__background: var(--chat--light__hover--1);
-  --msg__background: var(--chat--light__background--3);
+  --msg__background: var(--chat--light__background--4);
   --msg-hover__background: var(--chat--light__hover--3);
 
   --actions-color: var(--chat--light__color--2);
@@ -28,10 +28,7 @@
   position: relative;
   display: flex;
   flex-direction: row;
-
-  &:hover {
-    background: var(--msg-hover__background);
-  }
+  max-width: 100%;
 
   &__own {
     flex-direction: row-reverse;
@@ -50,6 +47,7 @@
   .message-container {
     display: flex;
     flex-direction: row;
+    max-width: 100%;
 
     &__own {
       flex-direction: row-reverse;
@@ -58,6 +56,7 @@
     .current-msg {
       display: flex;
       flex-direction: column;
+      max-width: 100%;
 
       &__own {
         align-items: flex-end;
@@ -96,6 +95,7 @@
         padding: 0 42px;
         display: flex;
         flex-direction: column;
+        max-width: 100%;
 
         &__subMessage {
           padding: 0 8px;
@@ -109,7 +109,7 @@
           background: var(--msg__background);
           font: var(--font-regular-14);
           color: var(--text-black);
-          border-radius: 34px;
+          border-radius: 8px;
           padding: 6px 12px;
           width: fit-content;
           display: flex;
@@ -119,6 +119,22 @@
           &__own {
             background: var(--msg-own__background);
             color: var(--text-white);
+          }
+
+          .action-button {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            font: var(--font-regular-14);
+            color: #4500ff;
+            border: 1px solid #4500ff;
+            background: #f4f0ff;
+            border-radius: 74px;
+            padding: 6px 12px;
+            gap: 8px;
+            width: fit-content;
+            margin: 12px 0 6px 0;
+            cursor: pointer;
           }
         }
 
@@ -152,6 +168,7 @@
 
           .file-wrapper {
             border-radius: 4px;
+            background: var(--text-white);
             border: 1px solid var(--chat--light__color--3);
             padding: 12px 16px;
             display: flex;
@@ -181,7 +198,7 @@
 
             &.image {
               border: var(--msg__reaction__border);
-              background: var(--msg-list__background);
+              background: var(--text-white);
               position: absolute;
               top: 4px;
               right: 4px;
@@ -230,6 +247,7 @@
           flex-direction: row;
           justify-content: space-between;
           align-items: center;
+          background: var(--text-white);
 
           &__textarea {
             background: transparent;
@@ -279,6 +297,7 @@
         cursor: pointer;
         align-items: center;
         width: 220px;
+        margin-left: 40px;
 
         .contents {
           display: flex;
@@ -311,10 +330,10 @@
         }
 
         &:hover {
-          background: var(--msg-list__background);
+          background: var(--text-white);
           padding: 4px;
           border-radius: 8px;
-          border: var(--msg__reaction--hover__border);
+          border: var(--border);
           align-items: center;
           box-shadow: 0px 3px 4px var(--chat--light-shadow);
           justify-content: space-between;
@@ -341,7 +360,7 @@
     cursor: pointer;
     display: none;
     font-size: 22px;
-    position: absolute;
+    position: relative;
     top: 15px;
     flex-direction: row;
     background: var(--actions-background);
@@ -351,11 +370,11 @@
     box-shadow: var(--boxShadow);
 
     &__left {
-      left: 20px;
+      left: 50px;
     }
 
     &__right {
-      right: 20px;
+      right: 50px;
     }
 
     & > * {

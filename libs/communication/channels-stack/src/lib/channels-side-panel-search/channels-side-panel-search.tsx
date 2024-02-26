@@ -52,7 +52,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
           style={{
             display: 'flex',
             justifyContent: 'center',
-            height: 42,
+            height: 52,
             marginLeft: 16,
             width: 'auto',
           }}
@@ -62,8 +62,8 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
             dispatch(updateChannelListSearchQuery(e.target.value));
           }}
           sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
-          placeholder="    Search channel or folder"
-          endAdornment={
+          placeholder="Search channel or folder"
+          startAdornment={
             <InputAdornment
               onClick={() => {
                 dispatch(updateChannelListSearchQuery(''));
@@ -75,7 +75,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
                 type="antdesign"
                 size={20}
                 name={channelListSearchQuery === '' ? 'search1' : 'close'}
-                color="#BFC0C2"
+                color="#808285"
               />
             </InputAdornment>
           }

@@ -1,6 +1,6 @@
-import { ColumnConfig, InvoicesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFAInvoiceColumnKey } from '@zonofi/shared';
 
-export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
+export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
   invoiceNumber: {
     name: 'Invoice Number',
     isCheckboxField: true,
@@ -17,6 +17,10 @@ export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   status: {
     name: 'Status',
     isComponent: true,
+  },
+  customerName: {
+    name: 'Customer Name',
+    field: 'avatarNameStatus',
   },
   dueDate: {
     name: 'Due Date',
@@ -35,6 +39,7 @@ export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   },
   paymentId: {
     name: 'Payment ID',
+    isComponent: true,
   },
   orderNumber: {
     name: 'Order Number',

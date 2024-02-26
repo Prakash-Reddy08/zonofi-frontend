@@ -107,9 +107,20 @@ export const DivisionScreen: React.FC = () => {
 
   const columnConfig = useMemo(() => {
     if (isZonoDigital) {
+      const updatedDivisionConfig = { ...divisionColumnConfig };
+      updatedDivisionConfig.headerDivisionName = {
+        ...updatedDivisionConfig.headerDivisionName,
+        name: 'Head Division Name',
+      };
+
+      updatedDivisionConfig.headerDivisionCode = {
+        ...updatedDivisionConfig.headerDivisionCode,
+        name: 'Head Division Code',
+      };
+
       return selectedTab === 0
         ? headDivisionColumnConfig
-        : divisionColumnConfig;
+        : updatedDivisionConfig;
     } else {
       const { action, ...rest } = divisionColumnConfig;
       return rest;

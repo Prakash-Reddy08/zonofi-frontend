@@ -1,5 +1,5 @@
 import { PNGS } from '@zonofi/commerce-design-system';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AlertMessage,
   Button,
@@ -65,15 +65,22 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
 
-  const columnConfig = useAppSelector(
-    getConfigByTableKey(
-      screen === 'Cfas'
-        ? 'bulkCfaUpload'
-        : screen === 'Divisions'
-        ? 'bulkDivisionUpload'
-        : 'bulkHeadDivisionUpload'
-    )
-  );
+  const screenColumnConfig = useMemo(() => {
+    switch (screen) {
+      case 'Cfas':
+        return 'bulkCfaUpload';
+      case 'Divisions':
+        return 'bulkDivisionUpload';
+      case 'Head Divisions':
+        return 'bulkHeadDivisionUpload';
+      case 'Products':
+        return 'bulkProductUpload';
+      default:
+        return 'bulkCustomerUpload';
+    }
+  }, [screen]);
+
+  const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const selectedConfig = columnConfig;
 
   const [fileUploaded, setFileUploaded] = useState(false);
@@ -109,6 +116,10 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_DIVISION') || '';
   const head_division_sample_file_url =
     getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_HEADDIVISION') || '';
+  const customer_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_CUSTOMERS') || '';
+  const product_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_PRODUCTS') || '';
 
   const downloadSampleCsv = () => {
     if (screen === 'Cfas') {
@@ -117,6 +128,10 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       Linking.openURL(division_sample_file_url);
     } else if (screen === 'Head Divisions') {
       Linking.openURL(head_division_sample_file_url);
+    } else if (screen === 'Customers') {
+      Linking.openURL(customer_sample_file_url);
+    } else if (screen === 'Products') {
+      Linking.openURL(product_sample_file_url);
     }
   };
 
@@ -159,6 +174,12 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const fileKeys = data?.length > 0 ? Object?.keys(data?.[0]) : [];
       const configKeys =
         selectedConfig && Object.keys(selectedConfig).slice(0, -1);
+      console.log('fileKeys: ', fileKeys);
+      console.log('configKeys: ', configKeys);
+      console.log(
+        'configKeys?.every((i) => fileKeys?.includes(i));: ',
+        configKeys?.every((i) => fileKeys?.includes(i))
+      );
       validCsvHeaders = configKeys?.every((i) => fileKeys?.includes(i));
       if (!validCsvHeaders) {
         setFileUploaded(true);
@@ -174,71 +195,12 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const data = convertToObjects(fileUploadResult?.output[0]?.data);
 
       let reformed = data;
-
       if (screen === 'Customers') {
-        reformed = data?.map((i: any) => {
-          const obj = {
-            ...i,
-            ...i?.customerDetails,
-            cfa: i?.cfa
-              ?.split(',')
-              ?.map((i: any) => ({ cfaCode: i, id: i, mainText: i })),
-          };
-          delete obj.customerDetails;
-          return obj;
-        });
+        reformed = data;
       } else if (screen === 'Products') {
-        reformed = data?.map((i: any) => {
-          return {
-            ...i,
-            divisionCFACodes:
-              Object?.keys(i?.divisionCFACodes)?.length > 0
-                ? Object?.values(i?.divisionCFACodes)
-                : [],
-            productVariants:
-              Object?.keys(i?.productVariants)?.length > 0
-                ? Object?.values(i?.productVariants)?.map((item: any) => ({
-                    ...item,
-                    facets:
-                      Object?.keys(item?.facets)?.length > 0
-                        ? Object?.values(item?.facets)?.map((item: any) => ({
-                            ...item,
-                            facetValues:
-                              Object?.keys(item?.facetValues)?.length > 0
-                                ? Object?.values(item?.facetValues)
-                                : [],
-                          }))
-                        : [],
-                  }))
-                : [],
-          };
-        });
+        reformed = data;
       } else if (screen === 'Schemes') {
-        reformed = data?.map((i: any) => {
-          const skus: any = [];
-          const stateCodes: any = [];
-          const obj: any = {};
-          Object.entries(i).forEach(([key, value]) => {
-            if (key?.match('skus') && value) {
-              skus.push(value);
-            } else if (key?.match('stateCodes') && value) {
-              stateCodes.push(value);
-            } else {
-              if (key === 'stateCodes' && !obj[key]) {
-                obj[key] = [];
-              } else if (key === 'customerCodes' && !obj[key]) {
-                obj[key] = [];
-              } else {
-                obj[key] = value;
-              }
-            }
-          });
-          if (!Object.keys(i)?.includes('batchNo')) {
-            obj['skus'] = [...skus];
-          }
-          obj['stateCodes'] = [...stateCodes];
-          return obj;
-        });
+        reformed = data;
       } else if (screen === 'Head Divisions') {
         reformed = data;
       } else if (screen === 'Divisions') {
@@ -302,12 +264,12 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
               display: 'flex',
               flexDirection: 'row',
               marginBottom: 10,
+              alignItems: 'center',
             }}
           >
             <Text
               style={{
                 color: '#414854',
-                marginBottom: 10,
                 fontSize: 14,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontWeight: '400',

@@ -5,7 +5,6 @@ import { usePubNub } from 'pubnub-react';
 import _ from 'lodash';
 import {
   MessageEnvelope,
-  MessagePayload,
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
@@ -25,8 +24,12 @@ import {
   WarningModal,
   actionToastContent,
 } from '@zonofi/shared';
-import { COMMS_SVGS, isOwnMessage } from '@zonofi/communication-components';
-import { publishMessage } from '@zonofi/comms-helpers';
+import {
+  COMMS_SVGS,
+  isOwnMessage,
+  updateMessageForThread,
+} from '@zonofi/communication-components';
+import { usePublishMessage } from '@zonofi/comms-helpers';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -45,6 +48,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const navigate = useNavigate();
 
   const { message, actions, channel, timetoken, uuid, publisher } = envelope;
+  const publishFunction = usePublishMessage(pubnub);
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const unReadMessagesCount =
@@ -128,13 +136,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       try {
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
-          const updatedMessage: MessagePayload = {
-            ...message,
-            sType: type,
-            type: MessageType.ISSUE,
-            chnType: 'TH',
-          };
-          publishMessage(pubnub, threadId, updatedMessage, uuid, true);
+          const updatedMessage = updateMessageForThread(envelope);
+          publishFunction.publishMessage(threadId, updatedMessage, uuid);
           pubnub.addMessageAction({
             channel: channel,
             messageTimetoken: timetoken as string,
@@ -158,7 +161,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     } = {
       copy: {
         tooltip: 'Copy Message',
-        icon: <COMMS_SVGS.CopyIcon onClick={() => handleCopy(text || '')} />,
+        icon: (
+          <COMMS_SVGS.CopyIcon
+            onClick={() => handleCopy(editedText || text || '')}
+          />
+        ),
         condition: text?.length !== 0,
       },
       edit: {
@@ -209,37 +216,40 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     }
     return msgActions.map((action) => allActions[action]);
   }, [
+    text,
     isOwn,
     msgThreads.length,
     ownThread,
-    text,
     type,
+    editedText,
     channelType,
     isPrinicpalTeamMember,
   ]);
 
   return (
-    <>
-      <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
-        {requiredActions.map(({ condition, icon, tooltip }, index) =>
-          condition ? (
-            <Tooltip key={index} title={tooltip}>
-              {icon}
-            </Tooltip>
-          ) : null
-        )}
-      </div>
-      <WarningModal
-        show={openWarningModal}
-        title={'Warning'}
-        description={'Do you want to delete this message?'}
-        btnLeftText="Cancel"
-        btnLeftOnClick={() => setOpenWarningModal(false)}
-        btnRightText="Yes"
-        btnRightOnClick={onDeleteMessage}
-        onClickClose={() => setOpenWarningModal(false)}
-      />
-    </>
+    requiredActions.length !== 0 && (
+      <>
+        <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
+          {requiredActions.map(({ condition, icon, tooltip }, index) =>
+            condition ? (
+              <Tooltip key={index} title={tooltip}>
+                {icon}
+              </Tooltip>
+            ) : null
+          )}
+        </div>
+        <WarningModal
+          show={openWarningModal}
+          title={'Warning'}
+          description={'Do you want to delete this message?'}
+          btnLeftText="Cancel"
+          btnLeftOnClick={() => setOpenWarningModal(false)}
+          btnRightText="Yes"
+          btnRightOnClick={onDeleteMessage}
+          onClickClose={() => setOpenWarningModal(false)}
+        />
+      </>
+    )
   );
 };
 

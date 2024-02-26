@@ -1,12 +1,17 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Chat,
+  ChatActionDrawer,
   ChatHeader,
   MessageInput,
   MessageList,
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import { ChannelDetailsTabs, ChannelTypeEnum } from '@zonofi/shared';
+import {
+  ChannelDetailsTabs,
+  ChannelTypeEnum,
+  ChatActionType,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
@@ -47,6 +52,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <MessageInput hidden={!canType} />
       {isClosedThread && <ThreadFooter />}
+      <ChatActionDrawer />
     </Chat>
   );
 };

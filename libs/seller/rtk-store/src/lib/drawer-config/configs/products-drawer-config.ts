@@ -129,7 +129,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'pts',
-                label: 'Buyer Price',
+                label: 'Buying Price',
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
@@ -138,7 +138,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'ptr',
-                label: 'Seller Price',
+                label: 'Selling Price',
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
@@ -201,7 +201,7 @@ export const ProductsDrawerConfig: Record<
               },
               {
                 inputType: 'textInput',
-                name: 'boxQty',
+                name: 'quantity',
                 label: 'Quantity',
                 required: false,
                 placeholder: 'Ex: 10',
@@ -363,6 +363,7 @@ export const ProductsDrawerConfig: Record<
 
       {
         sectionName: 'ERP Details',
+        sectionId: 'erp',
         blocks: [
           {
             inputs: [
@@ -406,5 +407,12 @@ export const ProductsDrawerConfig: Record<
   },
   cfa: {
     tabName: 'CFA',
+    sections: [
+      {
+        sectionName: 'cfa',
+        sectionId: 'cfaLink',
+        isCustomSection: true,
+      },
+    ],
   },
 };

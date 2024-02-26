@@ -18,6 +18,8 @@ export interface OrderDetailsSummaryProps {
   summary?: CreateOrderResponse;
   isCfaView: boolean;
   onDownload?: () => void;
+  showCreditLimit?: boolean;
+  creditLimit?: string;
 }
 
 interface SummaryItem {
@@ -34,6 +36,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
   isCfaView,
   onDownload,
+  showCreditLimit,
+  creditLimit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,16 +68,24 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         ? moment(summary?.documentDate).format('DD/MM/YYYY')
         : '-',
     },
-    {
-      id: 'orderVia',
-      header: 'Import Source',
-      value: summary?.poFile?.importSource ?? '-',
-    },
+    // {
+    //   id: 'orderVia',
+    //   header: 'Import Source',
+    //   value: summary?.poFile?.importSource ?? '-',
+    // },
     {
       id: 'skuCount',
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
+    ...(showCreditLimit ? [
+      {
+          id: 'creditLimit',
+          header: 'Credit Limit',
+          value:  creditLimit ?? '0',
+          bold: true,
+      }
+  ] : []),
     {
       id: 'distributor',
       header: 'Distributor',

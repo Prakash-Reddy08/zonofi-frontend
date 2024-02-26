@@ -16,9 +16,9 @@ import {
 import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
-import MessageOptionsMenu from '../message-options-menu/message-options-menu';
-import { FileUploadOutput, MessageType } from '@zonofi/shared';
-import { MessagePreview } from '../message-preview';
+import MessageOptionsMenu from './message-options-menu';
+import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
+import { MessagePreview } from './message-preview';
 import { TextInput } from '../text-input';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -102,9 +102,9 @@ export const MessageInput: FC<MessageInputProps> = (
     setText(newText);
   };
 
-  const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
+  const handleFileChange = (file: FileUploadOutput[]) => {
     try {
-      setMessageType(msgType);
+      setMessageType(MessageType.MEDIA);
       setFile(file);
     } catch (e) {
       console.error(e);
@@ -131,48 +131,35 @@ export const MessageInput: FC<MessageInputProps> = (
   */
 
   return (
-    <div
-      className={`pn-msg-input pn-msg-input--light ${
-        disabled ? 'pn-msg-input--disabled' : ''
-      } ${hidden ? 'pn-msg-input--hidden' : ''}`}
-    >
-      <div className="pn-msg-input__wrapper">
+    <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
+      <MessageOptionsMenu handleFileChange={handleFileChange} />
+      <div className="wrapper">
         <TextInput
-          className="pn-msg-input__textarea"
+          className="msg-input__textarea"
           placeholder="Type message..."
           onInputChange={handleInputChange}
           onEnterPress={sendMessage}
           initialText={text}
           emojiEnabled={true}
           rows={1}
-          actions={(clearInput) => (
-            <>
-              <MessageOptionsMenu handleFileChange={handleFileChange} />
-              <button
-                aria-label="Send"
-                className={`pn-msg-input__send ${
-                  isValidInputText() ? 'pn-msg-input__send--active' : ''
-                }`}
-                disabled={loader || disabled}
-                onClick={() => {
-                  handleSendClick();
-                  clearInput();
-                }}
-                title="Send"
-              >
-                {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
-              </button>
-            </>
-          )}
         />
+        {file?.length ? (
+          <MessagePreview
+            type={messageType}
+            files={file}
+            handleRemoveFile={handleRemoveFile}
+          />
+        ) : null}
       </div>
-      {file?.length ? (
-        <MessagePreview
-          type={messageType}
-          files={file}
-          handleRemoveFile={handleRemoveFile}
-        />
-      ) : null}
+      <button
+        aria-label="Send"
+        className={`${isValidInputText() ? 'send__active' : 'send'}`}
+        disabled={loader || disabled}
+        onClick={handleSendClick}
+        title="Send"
+      >
+        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+      </button>
     </div>
   );
 };

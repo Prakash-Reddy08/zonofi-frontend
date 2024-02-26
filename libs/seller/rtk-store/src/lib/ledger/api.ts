@@ -17,6 +17,8 @@ import {
   PartyAccountLedgerDetailsResponse,
   LatestClaimDetailsDataResponse,
   LatestClaimDetailsRequest,
+  CustomerDivisionCreditLimitRequest,
+  CustomerDivisionCreditLimitResponse,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -30,6 +32,22 @@ export const ledgerApi = Api.injectEndpoints({
           url: `invoiceservice/partyAccountBook/list`,
           method: 'GET',
           params: CustomerLedgerRequest,
+        };
+      },
+    }),
+    getCustomerDivisionCreditLimit: builder.mutation<
+    CustomerDivisionCreditLimitResponse,
+      CustomerDivisionCreditLimitRequest
+    >({
+      query(
+        CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest
+      ) {
+        const { sellerWorkspaceId, ...otherParams } =
+          CustomerDivisionCreditLimitRequest;
+        return {
+          url: `invoiceservice/creditLimit/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: otherParams
         };
       },
     }),
@@ -164,5 +182,6 @@ export const {
   useLazyGetPartyAccountLedgerDetailsQuery,
   useGetLatestClaimQuery,
   useLazyDownloadPresignedUrlQuery,
+  useGetCustomerDivisionCreditLimitMutation,
   // useLazyGetLatestClaimQuery,
 } = ledgerApi;

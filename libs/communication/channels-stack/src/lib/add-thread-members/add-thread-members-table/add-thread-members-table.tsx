@@ -8,7 +8,6 @@ import {
   CustomFooter,
   GradientButton,
   LoadingSpinner,
-  MessageType,
   PlainButton,
   SHARED_SVGS,
   ThemeContext,
@@ -32,7 +31,7 @@ import {
   useChangeChannelMemberRoleMutation,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
-
+import { updateMessageForThread } from '@zonofi/communication-components';
 import { TouchableOpacity, Image, Text } from 'react-native';
 import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
@@ -42,7 +41,7 @@ import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import Icon from 'react-native-easy-icon';
-import { publishMessage } from '@zonofi/comms-helpers';
+import { usePublishMessage } from '@zonofi/comms-helpers';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -70,10 +69,13 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   handleNavigate,
   messageEnvelope,
 }) => {
+  const pubnub = usePubNub();
   const channel = useAppSelector(getCurrentChannel);
   const navigate = useNavigate();
 
   const { theme } = useContext(ThemeContext);
+
+  const publishFunction = usePublishMessage(pubnub);
 
   const [idOfMemberToBeUpdated, setIdOfMemberToBeUpdated] = useState('');
   const [changeChannelMemberRole, changeChannelMemberRoleResponse] =
@@ -83,7 +85,6 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
     getPrincipalWorkspaceDetails
   )?.sellerId;
 
-  const pubnub = usePubNub();
   const uuid = pubnub.getUUID();
 
   const addMember = (id: string) => {
@@ -101,16 +102,13 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   const isStartThreadDisabled = threadMemberList.length === 0;
 
   useEffect(() => {
-    const { message, actions, channel, timetoken } = messageEnvelope;
+    const { channel, timetoken } = messageEnvelope;
+
     if (response.isSuccess) {
       if (!_.isArray(response.data)) {
         const threadId = response.data.id;
-        const updatedMessage = {
-          ...message,
-          sType: message.type,
-          type: MessageType.ISSUE,
-        };
-        publishMessage(pubnub, threadId, updatedMessage, uuid, true);
+        const updatedMessage = updateMessageForThread(messageEnvelope);
+        publishFunction.publishMessage(threadId, updatedMessage, uuid);
         pubnub.addMessageAction({
           channel: channel || '',
           messageTimetoken: timetoken as string,

@@ -119,6 +119,7 @@ export const DistributorHome: React.FC = () => {
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       params: {
         customerWorkspaceId: workspaceId,
+        sellerWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       },
       body: {
         startDate: formattedStartDate,
@@ -274,6 +275,8 @@ export const DistributorHome: React.FC = () => {
             flexDirection: 'row',
             justifyContent: 'flex-start',
             flexWrap: 'wrap',
+            // @ts-ignore
+            gap: 20,
           }}
         >
           <CustomerInfoCard />
@@ -312,7 +315,8 @@ export const DistributorHome: React.FC = () => {
             }}
           />
         ) : null}{' '}
-        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
+        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 &&
+        linkedWorkspaces?.length <= 1 ? (
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >
@@ -361,7 +365,7 @@ export const DistributorHome: React.FC = () => {
               Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
             </Text>
             <View
-              style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%',}}
+              style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%' }}
             >
               {linkedWorkspaces?.map((item, index) => (
                 <PrincipalCard principal={item} selected={index} />

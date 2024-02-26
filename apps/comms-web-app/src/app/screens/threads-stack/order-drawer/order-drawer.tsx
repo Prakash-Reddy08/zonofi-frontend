@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   OrderSummary,
   OrderDetails,
@@ -47,7 +47,6 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const [isLoading, setIsLoading] = useState(true);
   const [orderData, setOrderData] = React.useState<CreateOrderResponse>();
-  // const orderData = useMemo(() => response?.data, [response?.data]);
 
   const isMountedRef = React.useRef(true);
 
@@ -95,7 +94,9 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     });
   };
 
-  const handleReject = () => {};
+  const handleReject = () => {
+    //  TODO
+  };
 
   const tabs = {
     details: (
@@ -109,7 +110,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
         orderData={orderData}
       />
     ),
-    statusHistory: <OrderStatusHistory orderId={orderId} />,
+    history: <OrderStatusHistory orderId={orderId} />,
   };
 
   useEffect(() => {
@@ -141,14 +142,14 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   }, [response]);
 
   return (
-    <div className="order-drawer animate-order-drawer-left-to-right">
+    <div className="order-drawer">
       {isLoading ? (
         <LoadingSpinner />
       ) : (
         <>
           <OrderSummary
             status={orderData?.status || ''}
-            skuCount={orderData?.skucount.toString() || ''}
+            skuCount={orderData?.skucount?.toString() || ''}
             schemeSavings={getFormattedAmount(Number(orderData?.discount))}
             netOrderValue={getFormattedAmount(
               Number(orderData?.subTotalWithTax)
@@ -161,7 +162,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
           <div className="tab-container">
             <div className="selected-tab">{tabs[selectedTab]}</div>
           </div>
-          {loggedInUserType !== 'distributor' &&
+          {loggedInUserType === 'cfa' &&
             orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <OrderActionButton
                 handleApprove={handleApprove}

@@ -1,23 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
-
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Text, View, StyleSheet } from 'react-native';
 import _ from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
   AllInclusiveTable,
   colors,
-  CustomSvg,
-  CustomPopUp,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 
 import {
@@ -25,12 +14,7 @@ import {
   getWorkspaceId,
   useLazyGetNotificationsQuery,
   useUpdateNotificationsMutation,
-  PartyType,
-  NotificationType,
-  AppId,
-  Notification_,
   getConfigByTableKey,
-  useLazyGetBulkImportsQuery,
   getWorkspace,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
@@ -49,10 +33,6 @@ import {
   BulkUploadHeader,
 } from '@zonofi/commerce-masters-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Hoverable } from 'react-native-web-hover';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { Pressable } from 'react-native';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const UploadedBulkFileView: React.FC = () => {
@@ -95,101 +75,26 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const headers: any = {};
 
-  const res = [
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Uploading',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ];
+  const [editableData, setEditableData] = useState<any>([]);
 
-  const [editableData, setEditableData] = useState<any>([
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Uploading',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ]);
+  const screenColumnConfig = useMemo(() => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return 'bulkCfaUpload';
+      case 'DIVISION_MASTER':
+        return 'bulkDivisionUpload';
+      case 'HEADER_DIVISION_MASTER':
+        return 'bulkHeadDivisionUpload';
+      case 'PRODUCT_MASTER':
+        return 'bulkProductUpload';
+      case 'CUSTOMER_MASTER':
+        return 'bulkCustomerUpload';
+      default:
+        return 'bulkCfaUpload';
+    }
+  }, [entity]);
 
-  const columnConfig = useAppSelector(
-    getConfigByTableKey(
-      entity === 'CFA_MASTER'
-        ? 'bulkCfaUpload'
-        : entity === 'DIVISION_MASTER'
-        ? 'bulkDivisionUpload'
-        : 'bulkHeadDivisionUpload'
-    )
-  );
+  const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
     ...columnConfig,
@@ -211,7 +116,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const Processing = 0;
 
-  const Failed = formattedData?.filter((i) => !i?.isMsgConsumed)?.length;
+  const Failed = formattedData?.filter((i) => i?.status === 'FAILED')?.length;
 
   const tabs = [
     `All (${formattedData?.length})`,
@@ -239,19 +144,49 @@ export const UploadedBulkFileView: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      const csvArray = fileDataResponse?.data?.records?.map(function (el) {
+      let data = fileDataResponse?.data?.records ?? [];
+      if (fileDataResponse?.data?.records[0]?.customerDetails) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.customerDetails,
+            ...i?.customerDetails?.physicalAddress,
+            ...i?.customerDetails?.shippingAddress,
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+          };
+
+          delete newObj.creditLimitDetails;
+          delete newObj.customerDetails;
+          delete newObj.phone2;
+          delete newObj.physicalAddress;
+          delete newObj.shippingAddress;
+          return newObj;
+        });
+      }
+
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
+      const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
-        const emptyKeys =
-          Object.keys(val)?.filter(
-            (key) => val[key] === '' || val[key] === null
-          ) ?? [];
+
         Object.keys(val).map(function (key) {
-          if (
-            // !Array.isArray(val[key]) &&
-            // !emptyKeys.includes(key) &&
-            key?.toLowerCase() !== 'workspaceid'
-          ) {
-            // val[key] = val[key];
+          if (key?.toLowerCase() !== 'workspaceid') {
+            // eslint-disable-next-line no-self-assign
+            val[key] = val[key];
             headers[key] = _.startCase(key);
           }
         });
@@ -275,7 +210,7 @@ export const UploadedBulkFileView: React.FC = () => {
         ? formattedData
         : selectedTab === 1
         ? []
-        : formattedData?.filter((i) => !i?.isMsgConsumed);
+        : formattedData?.filter((i) => i?.status === 'FAILED');
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
@@ -387,6 +322,18 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
+      let divisionCode = '-';
+      let cfaCodes;
+      if (item?.divisionCFACodes?.length) {
+        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+      }
+      if (item?.divisionCFACodes?.length) {
+        item?.divisionCFACodes?.map((i) => {
+          cfaCodes = cfaCodes ? cfaCodes + ',' + i?.cfaCode : i?.cfaCode;
+        });
+      } else {
+        cfaCodes = '-';
+      }
       return {
         rowNo: index + 1,
         cfaName: {
@@ -406,15 +353,86 @@ export const UploadedBulkFileView: React.FC = () => {
           ? item?.phone
           : '',
         email: item?.email ? item?.email : '',
-        pinCode: item?.postalCode ? item?.postalCode : '',
+        pinCode: item?.postalCode
+          ? item?.postalCode
+          : item?.pinCode
+          ? item?.pinCode
+          : '',
         state: item?.stateCode ? item?.stateCode : '',
         country: item?.country ? item?.country : '',
-        city: item?.cityName ? item?.cityName : '',
+        city: item?.cityName ? item?.cityName : item?.city ? item?.city : '',
         taskStatus: item?.status ? getTaskTag(item?.status) : '',
         code: item?.code,
         divisionName: item?.divisionName,
+
         headerDivision: item?.headDivisionCode,
         headerDivisionName: item?.name,
+
+        productName: item?.name,
+
+        description: item?.productVariants_shortDescription,
+        skuCode: item?.productVariants?.[0]?.sku,
+        upcCode: item?.productVariants?.[0]?.upcCode,
+        hsnCode: item?.productVariants?.[0]?.hsnCode,
+        manufacturingDate: item?.productVariants?.[0]?.manufacturingDate,
+        expiryDate: item?.productVariants?.[0]?.expiryDate,
+        expiryBeforeAfter: item?.productVariants?.[0]?.bestBeforeOrAfter,
+        expiryPeriod: item?.productVariants?.[0]?.bestAfter,
+        buyerPrice: item?.productVariants?.[0]?.price,
+        sellerPrice: item?.productVariants?.[0]?.PTR,
+        mrp: item?.productVariants?.[0]?.MRP,
+        taxCategory: item?.productVariants?.[0]?.taxCategoryCode,
+        minOrderQuantity: item?.productVariants?.[0]?.minOrderQty,
+        maxOrderQuantity: item?.productVariants?.[0]?.maxOrderQty,
+        baseUnitOfMeasurement: item?.productVariants?.[0]?.baseUom,
+        quantity: item?.productVariants?.[0]?.quantity,
+        packSize: item?.productVariants?.[0]?.packSize,
+        quantityMultiplier: item?.productVariants?.[0]?.qtyMultiplier,
+
+        currentStock: item?.productVariants?.[0]?.stock,
+        cfaInventory: item?.productVariants?.[0]?.cfaInventory ?? '-',
+        sales: item?.productVariants?.[0]?.sales,
+        inventoryDays: item?.productVariants?.[0]?.inventoryDays ?? '-',
+        sortOrder: item?.productVariants?.[0]?.sortOrder,
+        shelfLife: item?.productVariants?.[0]?.minRemShelfLife,
+        conditions: item?.productVariants?.[0]?.condition,
+        warrantyInformation: item?.productVariants?.[0]?.warrentyInformation,
+        grossWeight: item?.productVariants?.[0]?.grossWeight,
+        netWeight: item?.productVariants?.[0]?.netWeight,
+        volume: item?.productVariants?.[0]?.volume ?? '-',
+
+        headDivisionCode: '-',
+        // divisionCode: '-',
+        divisionCode: item?.code || divisionCode,
+        headDivisionName: item?.headDivisionCode
+          ? item?.headDivisionCode
+          : item?.name
+          ? item?.name
+          : '',
+        headDivisioncode: item?.code,
+        firmName: item?.companyName,
+        customerName: item?.name,
+        customerCode: item?.distributorCode,
+        gstNumber: item?.gstin,
+        cstNumber: item?.CSTNumber,
+        licenseNumber: item?.dlNumber,
+        licenseExpiryDate: item?.dlExpiry,
+        division: item?.cfa?.[0]?.divisionCodes
+          ?.map((i) => i?.label)
+          ?.join(','),
+        grossCreditLimit: item?.grossCreditLimit,
+        creditLimitPeriod: item?.creditLimitPeriod,
+        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+        addressLine1: item?.physicalAddress?.address1,
+        addressLine2: item?.physicalAddress?.address2,
+        shippingAddressIsSameAsPhysicalAddress:
+          item?.shippingAddressIsSameAsPhysicalAddress ?? '-',
+        shippingAddressLine1: item?.shippingAddress?.shippingAddress1,
+        shippingAddressLine2: item?.shippingAddress?.shippingAddress2,
+        shippingPinCode: item?.shippingAddress?.pincode,
+        shippingCity: item?.shippingAddress?.city,
+        shippingState: item?.shippingAddress?.state,
+        cfaCodes: cfaCodes,
       };
     });
   };
@@ -422,19 +440,26 @@ export const UploadedBulkFileView: React.FC = () => {
   useEffect(() => {
     if (recordsResponse?.isSuccess) {
       const newParsedArray = recordsResponse?.data?.records?.map((i) => {
-        const newObj = {
+        let newObj = {
           ...i,
           entityObj: JSON.parse(i?.entityObj),
           status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
         };
-        return { ...newObj.entityObj?.data, status: newObj.status };
+        if (entity === 'CUSTOMER_MASTER') {
+          newObj = {
+            ...newObj,
+            ...newObj.entityObj?.data,
+            ...newObj.entityObj?.data?.customerDetails,
+          };
+          delete newObj.entityObj?.data.customerDetails;
+          return newObj;
+        }
+        return { ...newObj.entityObj?.data, status: newObj?.status };
       });
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
   }, [recordsResponse]);
-
-  console.log('editableData', editableData);
 
   return (
     <>
@@ -493,11 +518,15 @@ export const UploadedBulkFileView: React.FC = () => {
             />
             <AppliedSmartFilterView />
           </View>
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowCellDataMap(editableData ?? []) ?? []}
-            wrapperClassName="fixActionColumn"
-          />
+          {recordsResponse?.isFetching ? (
+            <TableSkeleton columnCount={5} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowCellDataMap(editableData ?? []) ?? []}
+              wrapperClassName="fixActionColumn"
+            />
+          )}
         </>
       </LinearGradientCard>
     </>

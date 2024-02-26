@@ -39,6 +39,8 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     overflow: 'hidden',
     minWidth: 0,
     whiteSpace: 'nowrap',
+    lineHeight: '20px',
+    letterSpacing: -0.12,
   },
   dateTimeText: {
     ...theme.fontConfig.regular,
@@ -55,7 +57,8 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   textBlack: {
     ...theme.fontConfig.regular,
     fontSize: 14,
-    color: colors.raisinBlack.secondary,
+    lineHeight: '20px',
+    color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     minWidth: 0,
@@ -68,23 +71,34 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     cursor: 'pointer',
     paddingInline: 4,
     paddingBlock: 12,
-    borderBottom: '1px #BFC0C2 solid',
+    // borderBottom: '1px #BFC0C2 solid',
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
     color: '#FFFFFF',
     fontSize: 10,
-    backgroundColor: '#4481b4',
-    borderRadius: 12,
-    paddingLeft: 4,
-    paddingRight: 4,
-    paddingTop: 1,
-    paddingBottom: 1,
+    backgroundColor: '#808285',
+    borderRadius: 2,
+    paddingInline: 4,
+    paddingBlock: 1,
     marginLeft: 4,
     marginRight: 4,
     width: 16,
     height: 14,
     textAlign: 'center',
+  },
+  tag: {
+    paddingInline: 6,
+    ...theme.fontConfig.semiBold,
+    fontSize: 10,
+    letterSpacing: -0.1,
+    lineHeight: '15px',
+    textTransform: 'uppercase',
+    borderRadius: 2,
+    background: '#E4D9FF',
+    color: '#4600FF',
+    display: 'flex',
+    alignSelf: 'flex-start',
   },
 });
 
@@ -112,14 +126,15 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     <div
       style={{
         ...styles.container,
-        backgroundColor: currentThread === tab.id ? 'white' : 'transparent',
+        backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
+        borderRight: currentThread === tab.id ? '#4481B4 solid 4px' : null,
       }}
       onClick={onPress}
     >
       <Avatar
         title={tab.channelName || tab.description || tab.id}
         id={tab.id}
-        size={'mini'}
+        size={'small'}
       />
       <div
         style={{
@@ -135,38 +150,27 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
           }}
         >
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.alignItemsCenter,
-            }}
-          >
-            <div style={styles.textBlack}>
-              {titleTruncate(tab.channelName || tab.description, 15)}
-            </div>
-            {tab.unreadCount > 0 && (
-              <div style={styles.unreadCount}>{tab.unreadCount}</div>
-            )}
+          <div style={styles.textBlack}>
+            {titleTruncate(tab.channelName || tab.description, 30)}
           </div>
-          {/* <div style={styles.text}>
-            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-          </div> */}
+          {tab.unreadCount > 0 && (
+            <div style={styles.unreadCount}>{tab.unreadCount}</div>
+          )}
         </div>
-
         <div
           style={{
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
             ...globalStyles.displayFlex,
           }}
         >
-          {/* <div style={styles.text}>{tab.description || ''}</div> */}
-          <div style={{ ...styles.text, fontSize: 12 }}>
-            {titleTruncate(tab.latestMessage || '', 20)}
+          <div style={styles.text}>
+            {titleTruncate(tab.latestMessage || '', 40)}
           </div>
           <div style={styles.dateTimeText}>
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
+        <div style={styles.tag}>{tab.latestTransactionMessage}</div>
       </div>
     </div>
   );

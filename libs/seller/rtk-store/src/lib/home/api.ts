@@ -9,6 +9,7 @@ import {
   CumulativeOrderResponse,
   CumulativeOrderRequest,
   CumulativeReturnResponse,
+  CumulativeReturnsRequest,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -65,11 +66,11 @@ export const homeApi = Api.injectEndpoints({
     }),
     getCumulativeReturns: builder.mutation<
       CumulativeReturnResponse,
-      CumulativeOrderRequest
+      CumulativeReturnsRequest
     >({
       query(arg) {
         return {
-          url: `claims/return-orders/cumulative/${arg.principalWorkspaceId}`,
+          url: `hub/claims/return-orders/cumulative/${arg.principalWorkspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,

@@ -9,11 +9,12 @@ import {
   fontConfig,
   InputField,
   Strings,
+  ThemeContext,
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -36,6 +37,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   setFirmData,
   onSubmit,
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const inviteData = useAppSelector(getCustomerInvite);
   const firmDetails = inviteData?.inviteDetails;
   const [valid, setValid] = useState(true);
@@ -48,7 +50,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <Button
             variant="gradient"
             text="EDIT"
-            gradientColors={Object.values(colors.darkBlueLinearGradient)}
+            gradientColors={Object.values(theme.gradientButton)}
             onPress={() => setEditable && setEditable(true)}
             style={styles.editButton}
             textStyle={styles.editbuttonText}
@@ -224,7 +226,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
               _.isEmpty(firmData.address?.postcode) &&
               _.isEmpty(firmData.address?.city)
         }
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={editable ? 'Save & Continue' : 'Continue'}
         outerStyle={styles.button}

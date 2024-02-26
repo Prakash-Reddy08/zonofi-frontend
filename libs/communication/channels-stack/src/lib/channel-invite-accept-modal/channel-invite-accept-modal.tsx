@@ -1,11 +1,10 @@
 import { Modal } from '@mui/material';
-import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
+import { GradientButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   AcceptChannelInviteRequest,
   dispatch,
-  getAllFolders,
   getInviteChannelData,
   getSelectedPrincipalAccount,
   getUserData,
@@ -16,9 +15,6 @@ import {
   useGetChannelNameMutation,
   //   useChannelInviteAcceptMutation,
 } from '@zonofi/seller-rtk-store';
-import { FolderNameInput } from '../folder-name-input/folder-name-input';
-import { MoveToFolder } from '../move-to-folder/move-to-folder';
-import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IChannelInviteAcceptModalProps {
@@ -30,13 +26,10 @@ export const ChannelInviteAcceptModal = (
   props: IChannelInviteAcceptModalProps
 ) => {
   const { theme } = React.useContext(ThemeContext);
-  const [folderName, setFolderName] = React.useState('');
-  const [createClicked, setCreateClicked] = React.useState(false);
   const loggedInUser = useGetLoggedInUserType();
 
   const [acceptInvite, acceptInviteResponse] = useAcceptChannelInviteMutation();
   const [getChannelName, getChannelNameResponse] = useGetChannelNameMutation();
-
 
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -51,10 +44,8 @@ export const ChannelInviteAcceptModal = (
   React.useEffect(() => {
     if (acceptInviteResponse.isError) {
       if (
-        //@ts-ignore
-        acceptInviteResponse.error?.status === 422 &&
-        //@ts-ignore
-        acceptInviteResponse.error?.data?.message ===
+        (acceptInviteResponse.error as any)?.status === 422 &&
+        (acceptInviteResponse.error as any)?.data?.message ===
           'Customer already a member of the channel'
       ) {
         dispatch(
@@ -76,13 +67,13 @@ export const ChannelInviteAcceptModal = (
       channelId: inviteChannelData.channelId,
       sellerWorkspaceId: sellerWorkspaceId,
       workspaceId,
-      inviteId,
+      inviteId: inviteId || '',
     });
   }, []);
   const handleAccept = () => {
     const { channelId } = inviteChannelData;
     let payload: AcceptChannelInviteRequest = {
-      inviteId,
+      inviteId: inviteId || '',
       workspaceId,
       channelId,
       sellerWorkspaceId: sellerWorkspaceId,
@@ -166,13 +157,9 @@ export const ChannelInviteAcceptModal = (
           }}
         >
           Congratulations! You're invited to join a{' '}
-          {
-            //@ts-ignore
-            getChannelNameResponse?.data?.channelName
-          }{' '}
-          channel{' '}
+          {getChannelNameResponse?.data?.channelName} channel{' '}
           {loggedInUser === 'distributor' &&
-            `as a distributor by ` + `${selectedPrincipal.spaceName}`}
+            `as a distributor by ${selectedPrincipal.spaceName}`}
           . Click "Accept" to access the channel. Welcome aboard!
         </div>
       </div>

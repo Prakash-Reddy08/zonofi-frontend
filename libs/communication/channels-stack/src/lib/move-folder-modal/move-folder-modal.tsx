@@ -8,18 +8,17 @@ import {
   getUserData,
   getWorkspace,
   useAppSelector,
-  useCreateFolderMutation,
   useMoveFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
-import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
+import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 
 export interface IMoveFolderModalProps {
   modalOpen: boolean;
   setModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
-  selectedFolderData: selectedFolderType;
+  selectedFolderData: SelectedFolderType;
   selectedMoveFolderId: string;
 }
 
@@ -183,7 +182,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer></ModalContainer>
+      <ModalContainer />
     </Modal>
   );
 };

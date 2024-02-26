@@ -40,7 +40,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           display: 'flex',
           justifyContent: 'flex-end',
           borderStyle: 'solid',
-          borderTopWidth: 1,
+          borderTopWidth: 0,
           borderBottomWidth: 1,
           borderColor: '#BFC0C2',
           borderLeft: 0,
@@ -51,9 +51,12 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           style={{
             display: 'flex',
             justifyContent: 'center',
-            height: 42,
+            height: 52,
             marginLeft: 16,
             width: 'auto',
+            background: '#ECF0F4',
+            margin: 10,
+            borderRadius: 4,
           }}
           disableUnderline={true}
           value={threadListSearchQuery}
@@ -61,8 +64,8 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
             dispatch(updateThreadListSearchQuery(e.target.value));
           }}
           sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
-          placeholder="    Search thread"
-          endAdornment={
+          placeholder="Search or start new thread"
+          startAdornment={
             <InputAdornment
               onClick={() => {
                 dispatch(updateThreadListSearchQuery(''));
@@ -74,7 +77,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
                 type="antdesign"
                 size={20}
                 name={threadListSearchQuery === '' ? 'search1' : 'close'}
-                color="#BFC0C2"
+                color="#808285"
               />
             </InputAdornment>
           }

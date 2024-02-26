@@ -10,8 +10,8 @@ export const customerTrackPODetailsConfig: Record<
    },
   skuCode: {
     name: 'SKU Code',
-    field: 'textWithImage',
-    isHyperlink: true,
+    field: 'checkboxNavigate',
+    isCheckboxField: false,
   },
   coNo: {
     name: 'Co No.',
@@ -33,6 +33,7 @@ export const customerTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',

@@ -45,6 +45,7 @@ import {
   useLazyGetConfigDetailsQuery,
   ConfigModule,
   CreditLimitStrategy,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -154,7 +155,8 @@ export const LedgerScreen: React.FC = () => {
   ).format('YYYY-MM-DD');
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+  const columnKey = selectedTab === 1 ? 'ledgerOutstanding' : 'ledger';
+  const ledgerColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
@@ -269,6 +271,13 @@ export const LedgerScreen: React.FC = () => {
     setFilteredLedgerData(sortedData);
   }, [sortBy, sortDirection]);
 
+  const additionalColumns = Object.keys(ledgerColumnConfig)
+    .filter((key) => ledgerColumnConfig[key].isAdditional)
+    .map((filteredKey) => ({
+      ...ledgerColumnConfig[filteredKey],
+      key: filteredKey,
+    }));
+
   useEffect(() => {
     const ledgerListData =
       selectedTab === 1
@@ -358,10 +367,12 @@ export const LedgerScreen: React.FC = () => {
       thisFiscalEnd,
     };
   };
-
   const firstCardConfig = useMemo(() => {
     const heading =
-      ledgerSummaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
+      ledgerSummaryData?.outStandingBalance ||
+      summaryData?.outStandingBalance > 0
+        ? 'To Receive'
+        : 'To Pay';
 
     const color =
       heading === 'To Receive'
@@ -402,7 +413,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
@@ -411,7 +422,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
@@ -592,6 +603,7 @@ export const LedgerScreen: React.FC = () => {
         debitAmount: customer?.totalDebit,
         closingBalance: customer?.closingBalance,
         creditLimit: customer?.creditLimit,
+        outStandingBalance: customer?.outStandingBalance,
       });
     }
   }, [summaryResponse]);
@@ -601,9 +613,11 @@ export const LedgerScreen: React.FC = () => {
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
       ? 'Credited amount: Payment & Credit Note Transaction'
       : 'Credited amount: Invoice & Debit Note Transaction';
-    newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Debited amount: Invoice & Debit Note Transaction'
-      : 'Debited amount: Payment & Credit Note Transaction';
+    if (selectedTab == 0) {
+      newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
+        ? 'Debited amount: Invoice & Debit Note Transaction'
+        : 'Debited amount: Payment & Credit Note Transaction';
+    }
     return newLedgerConfig;
   };
 
@@ -649,7 +663,18 @@ export const LedgerScreen: React.FC = () => {
               <CustomHeader
                 heading={{ text: '' }}
                 left={showCreditLimit ? ['allDivisions', 'tabs'] : ['tabs']}
-                right={['search', 'filter', 'calendar', 'other', 'pagination']}
+                right={
+                  selectedTab === 1
+                    ? ['search', 'filter', 'calendar', 'other', 'pagination']
+                    : [
+                        'search',
+                        'filter',
+                        'columns',
+                        'calendar',
+                        'other',
+                        'pagination',
+                      ]
+                }
                 pagination={{
                   startRecord: isZonoIndiaV1
                     ? ledgerTransactionResponse?.data?.startRecord ?? 0
@@ -717,6 +742,17 @@ export const LedgerScreen: React.FC = () => {
                     />
                   </TouchableOpacity>,
                 ]}
+                columnsFilter={{
+                  columns: additionalColumns,
+                  setColumns: (val) => {
+                    dispatch(
+                      updateColumnToggleState({
+                        key: columnKey,
+                        toggleColumn: val.key,
+                      })
+                    );
+                  },
+                }}
               />
             </View>
             <AppliedSmartFilterView />
