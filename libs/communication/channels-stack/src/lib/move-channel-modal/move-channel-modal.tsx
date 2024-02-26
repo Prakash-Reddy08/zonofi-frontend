@@ -16,19 +16,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
-
-export type selectedChannelType = {
-  id: string;
-  name: string;
-  emojiId: string;
-  folderId: string | undefined;
-};
+import { SelectedChannelType } from '../channel-side-panel-list/channels-side-panel-list';
 
 export interface IMoveChannelModalProps {
   modalOpen: boolean;
   setModalOpen: (val: boolean) => void;
   selectedFolderIdForCreateChannel: string;
-  selectedChannelData: selectedChannelType;
+  selectedChannelData: SelectedChannelType;
 }
 
 export const MoveChannelModal = (props: IMoveChannelModalProps) => {

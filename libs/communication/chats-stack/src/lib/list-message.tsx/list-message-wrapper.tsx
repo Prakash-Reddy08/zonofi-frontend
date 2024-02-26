@@ -11,7 +11,7 @@ export interface DataKeys {
 
 interface ListMessageWrapperProps<T> {
   headerText: string;
-  note: string;
+  note?: string;
   data: T[];
   dataKeys: DataKeys[];
   title: string;
@@ -75,10 +75,12 @@ export const ListMessageWrapper = <T,>({
             </li>
           ))}
         </ol>
-        <div className="title" style={theme.fontConfig.bold}>
-          {note}
-        </div>
-        {extra}{' '}
+        {note && (
+          <div className="title" style={theme.fontConfig.bold}>
+            {note}
+          </div>
+        )}
+        {extra}
       </div>
     </div>
   );

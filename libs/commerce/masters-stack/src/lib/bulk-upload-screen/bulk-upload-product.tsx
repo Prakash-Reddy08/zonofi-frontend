@@ -61,11 +61,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     type: 'new',
   });
   const [sortBy, setSortBy] = useState('');
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
   const [editableData, setEditableData] = useState<ProductUpload[]>([]);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -186,11 +181,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   };
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkProductUpload'));
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
 
   const handleEdit = (data: ProductUpload) => {
     const newData = editableData?.map((i: any, index: any) => {
@@ -351,11 +341,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     cfaSearchAPIResponse,
   ]);
 
-  console.log('dfg', editableData);
-
   const getRowCellDataMap = (data: ProductUpload[]) => {
     return data?.map((item, index) => {
-      console.log('data', data);
       return {
         productName: item?.productName,
         description: item?.description,
@@ -531,8 +518,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   useEffect(() => {
     if (bulkUploadAPIResponse?.isSuccess && bulkUploadAPIResponse?.data) {
-      console.log('bulkUploadAPIResponse: ', bulkUploadAPIResponse);
-
       dispatch(
         showToast({
           message: 'Bulk Products Uploaded!',
@@ -547,8 +532,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }
   }, [bulkUploadAPIResponse]);
 
-  console.log('convertedData: ', convertedData);
-
   return (
     <>
       <View
@@ -560,23 +543,13 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
             text: `Imported ${editableData?.length} Product(s)`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
           }}
           filter={{
             listInputItemOptions: [],
