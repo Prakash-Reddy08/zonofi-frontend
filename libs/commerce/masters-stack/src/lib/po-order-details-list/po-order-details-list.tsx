@@ -36,8 +36,8 @@ export interface PoOrderDetailsListProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
-    poFileLineId: string | undefined
+    updatedLineData?: EditLineData,
+    poFileLineId?: string | undefined
   ) => void;
   saveChangesResponse: any;
   setData: (data: POLines[]) => void;
@@ -138,6 +138,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+  
 
   const getEditStyles = (confirm: () => void) => (
     <div
@@ -258,7 +259,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
-          textOverflowLimit: 12,
+          textOverflowLimit: 30,
           navigate: () => {
             setIsOpen(true);
             item?.productVariant?.sku &&

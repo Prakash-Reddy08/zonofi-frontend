@@ -674,6 +674,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       case 'saveChangesLine':
         onSaveChanges();
         break;
+      case 'addToCartLine':
+        getLoadedData();  
+        break;
       case 'deleteLine':
         setActiveModalType('deleteLine');
         setShowWarningModal(true);

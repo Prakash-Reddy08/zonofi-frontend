@@ -53,7 +53,7 @@ interface ReplaceProductProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
+    updatedLineData?: EditLineData,
     poFileLineId?: string
   ) => void;
   isDraft?: boolean;
@@ -434,16 +434,18 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             quantity: currentLineData?.newQty,
             uploadedQty: currentLineData?.uploadedQty,
             orderId: currentLineData?.orderId,
+            productVariantId: currentLineData?.productVariantId,
           }}
           fromCart={true}
-          minWidth={150}
+          minWidth={130}
+          updateEditableData={updateEditableData}
           defaultMOQ={currentLineData?.minOrderQty}
+          customerId={customerId}
           isMapped={
             (currentLineData.status === OrderStatusEnum.MAPPED ||
               currentLineData.status === OrderStatusEnum.ORDER_CREATED) &&
             !_.isUndefined(currentLineData?.uploadedQty)
           }
-          isQtyInfo={true}
         />
       ) : (
         <TouchableOpacity
