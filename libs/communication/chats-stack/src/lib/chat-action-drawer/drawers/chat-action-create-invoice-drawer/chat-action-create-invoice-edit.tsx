@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   AllInclusiveTable,
   ThemeContext,
@@ -36,7 +36,7 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
   );
 
   const getRowCellDataMap = (data: LineData[]) => {
-    return data.map((line) => {
+    return data.map((line, index) => {
       return {
         skuCode: line?.productVariant?.sku,
         title: {
@@ -47,26 +47,13 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
         pts: getFormattedAmount(Number(line?.unitPrice)),
         orderedQty: line?.quantity,
         invoicedQty: (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
+          <InputField
+            initialVal={line?.invoiceLineSummary?.totalQty}
+            onChange={(newVal) => {
+              onChange(newVal, line?.id);
             }}
-          >
-            <input
-              style={{
-                padding: 10,
-                width: 60,
-                borderRadius: 6,
-                borderStyle: 'solid',
-                borderWidth: 1,
-                borderColor: '#4481B480',
-                textAlign: 'center',
-              }}
-              onChange={(e) => onChange(e?.target.value, line?.id)}
-              value={line?.invoiceLineSummary?.totalQty}
-            />
-          </div>
+            key={index}
+          />
         ),
         invoicedAmt: getFormattedAmount(
           Number(line?.invoiceLineSummary?.totalAmount)
@@ -97,6 +84,36 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
           data={getRowCellDataMap(lines ?? [])}
         />
       </div>
+    </div>
+  );
+};
+
+const InputField = ({ initialVal, onChange }) => {
+  const [val, setVal] = useState(initialVal);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <input
+        style={{
+          padding: 10,
+          width: 60,
+          borderRadius: 6,
+          borderStyle: 'solid',
+          borderWidth: 1,
+          borderColor: '#4481B480',
+          textAlign: 'center',
+        }}
+        onChange={(e) => setVal(e?.target.value)}
+        onBlur={() => {
+          onChange(val);
+        }}
+        value={val}
+      />
     </div>
   );
 };

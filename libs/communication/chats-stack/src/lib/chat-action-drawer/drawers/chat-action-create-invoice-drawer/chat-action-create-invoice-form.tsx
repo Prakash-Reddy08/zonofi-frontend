@@ -12,6 +12,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     invoiceAmount: string;
     invoiceDate: string;
     dueDate: string;
+    disableAmount: boolean;
   };
   onChange: (val: string, name: string) => any;
   errorInput: string;
@@ -88,6 +89,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           }}
           error={errorInput === 'invoiceAmount' || false}
           helperText={errorInput === 'invoiceAmount' ? 'Required field' : null}
+          disabled={invoiceDetails?.disableAmount}
         />
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DatePicker

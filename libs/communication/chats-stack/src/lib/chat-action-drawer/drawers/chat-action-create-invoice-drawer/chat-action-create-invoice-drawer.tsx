@@ -30,6 +30,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     invoiceAmount: '',
     invoiceDate: '',
     dueDate: '',
+    disableAmount: false,
   });
 
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -60,6 +61,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         }
         return orderLine;
       });
+    });
+    setInvoiceDetails({
+      ...invoiceDetails,
+      disableAmount: true,
     });
   };
 
@@ -138,7 +143,23 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
       fetchOrderDetailsResponse?.isSuccess &&
       fetchOrderDetailsResponse?.data
     ) {
-      setListOptions(fetchOrderDetailsResponse?.data?.lines);
+      setListOptions(() => {
+        return fetchOrderDetailsResponse?.data?.lines?.map((line) => {
+          if (line?.quantity) {
+            return {
+              ...line,
+              invoiceLineSummary: {
+                ...line?.invoiceLineSummary,
+                totalQty: line?.quantity,
+                totalAmount: (
+                  line?.quantity * Number(line?.unitPriceWithTax)
+                )?.toString(),
+              },
+            };
+          }
+          return line;
+        });
+      });
     }
   }, [fetchOrderDetailsResponse]);
 
@@ -157,26 +178,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
   }, [updateCoNumberResponse]);
 
   useEffect(() => {
-    if (view === 'editLines') {
-      setListOptions(() => {
-        return listOptions?.map((line) => {
-          if (line?.quantity) {
-            return {
-              ...line,
-              invoiceLineSummary: {
-                ...line?.invoiceLineSummary,
-                totalQty: line?.quantity,
-                totalAmount: (
-                  line?.quantity * Number(line?.unitPriceWithTax)
-                )?.toString(),
-              },
-            };
-          }
-          return line;
-        });
+    if (invoiceDetails?.disableAmount) {
+      let totalAmount = 0;
+      listOptions?.forEach((line) => {
+        totalAmount += Number(line?.invoiceLineSummary?.totalAmount);
+      });
+      setInvoiceDetails({
+        ...invoiceDetails,
+        invoiceAmount: totalAmount?.toString(),
       });
     }
-  }, [view]);
+  }, [listOptions]);
 
   console.log('listOptions: ', listOptions);
 
@@ -234,6 +246,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         {fetchOrderDetailsResponse?.isLoading ? (
           <div style={{ padding: 24 }}>
             <ChatActionCardSkeleton />
+          </div>
+        ) : fetchOrderDetailsResponse?.isError ? (
+          <div style={{ padding: 24 }}>
+            <span style={{ ...theme.fontConfig.regular }}>
+              Something went wrong!
+            </span>
           </div>
         ) : (
           <div className="contents">
