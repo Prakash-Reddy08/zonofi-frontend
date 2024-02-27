@@ -175,14 +175,16 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     }
   }, [listHeadDivisionAPIResponse]);
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
-      const selectedDivision = headDivisionOptions?.find((division) => {
-        return (
-          division?.label?.toLowerCase()?.trim() ===
-          item?.headDivisionName?.toString()?.toLowerCase()?.trim()
-        );
-      });
+  const parseData = async (data: DivisionUpload[]) => {
+    const temp = data?.map((item: any) => {
+      const selectedDivision = isObject(item?.headDivisionName)
+        ? item?.headDivisionName
+        : headDivisionOptions?.find((division) => {
+            return (
+              division?.label?.toLowerCase()?.trim() ===
+              item?.headDivisionName?.toString()?.toLowerCase()?.trim()
+            );
+          });
       if (selectedDivision) {
         return {
           ...item,
@@ -201,9 +203,9 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
 
   useEffect(() => {
     if (screen === 'Divisions') {
-      parseData();
+      parseData(convertedData);
     }
-  }, [convertedData, headDivisionOptions]);
+  }, [convertedData, headDivisionOptions?.length]);
 
   useEffect(() => {
     setEditableData(convertedData);
@@ -252,7 +254,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (ind: number) => {
@@ -444,7 +446,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter']}
           heading={{
-            text: `Imported ${editableData?.length} ${screen}`,
+            text: `Imported ${convertedData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,

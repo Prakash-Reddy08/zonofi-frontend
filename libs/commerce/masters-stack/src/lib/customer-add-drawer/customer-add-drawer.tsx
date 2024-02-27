@@ -664,8 +664,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
   }, [divisionsAPIResponse]);
 
-  console.log('customerDetails: ', customerDetails);
-
   return (
     <div>
       <AllInclusiveDrawer
