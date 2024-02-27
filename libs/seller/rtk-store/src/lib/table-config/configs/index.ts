@@ -31,3 +31,4 @@ export * from './bulk-head-division-upload-config';
 export * from './payment-transaction-config';
 export * from './bulk-product-upload-config';
 export * from './ledger-outstanding';
+export * from './workspace-config';
