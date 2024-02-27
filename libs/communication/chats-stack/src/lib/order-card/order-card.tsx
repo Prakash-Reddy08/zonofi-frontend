@@ -59,7 +59,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       tag,
       buttons,
     };
-  }, [data.addInfo, variant]);
+  }, [data?.addInfo, variant]);
 
   return (
     <div className="msg-card">
