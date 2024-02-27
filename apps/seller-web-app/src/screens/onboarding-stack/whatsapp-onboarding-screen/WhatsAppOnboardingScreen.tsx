@@ -106,13 +106,13 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         }}
         modalContent={<OnboardingSuccessModalCotent onPress={onClose} />}
       />
-      <Toast
+      {/* <Toast
         open={isToastOpen}
         setToast={setIsToastOpen}
         title={'Error!'}
         description={'Something went wrong, Please try again.'}
         toastType={ToastType.ERROR}
-      />
+      /> */}
     </>
   );
 };
