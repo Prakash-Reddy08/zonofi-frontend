@@ -4,7 +4,9 @@ import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   cfaTrackPOConfig,
   customerTrackPOConfig,
-  invoicesConfig,
+  principalInvoiceConfig,
+  cfaInvoiceConfig,
+  customerInvoiceConfig,
   invoiceDetailsConfig,
   principalSchemeConfig,
   cfaSchemeConfig,
@@ -72,6 +74,8 @@ import {
   cfaOrderDetailsDefault,
   cfaTrackPODetailsDefault,
   chatActionCreateInvoiceConfig,
+  ledgerOutstandingConfig,
+  workspaceConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -123,7 +127,9 @@ export const initialTableConfigState: TableConfig = {
     principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
     returnsDraft: returnsDraftConfig,
-    invoices: invoicesConfig,
+    principalInvoice: principalInvoiceConfig,
+    customerInvoice: customerInvoiceConfig,
+    cfaInvoice: cfaInvoiceConfig,
     divisions: divisionConfig,
     supportCustomers: supportCustomers,
     productsMapping: productMappingConfig,
@@ -152,6 +158,8 @@ export const initialTableConfigState: TableConfig = {
     orderDetailsDefault: cfaOrderDetailsDefault,
     cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
+    ledgerOutstanding: ledgerOutstandingConfig,
+    workspace: workspaceConfig,
   },
 };
 

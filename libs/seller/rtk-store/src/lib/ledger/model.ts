@@ -90,6 +90,8 @@ export interface PartyAccountBook {
   transactionType: string;
   paymentId?: string;
   divisionName?: string;
+  chequeNumber?: string;
+  clearingDate?: string;
 }
 
 export interface Ledger {

@@ -21,11 +21,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
-import {SelectDropDown} from '../MyAccount/selectDropDown';
+import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { ToastObj, getTag } from './TeamInviteList';
-import { getConfigValue } from '@zonofi/shared';
+import { ToastObj } from './TeamInviteList';
 import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -35,9 +34,9 @@ import {
   useAppSelector,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
-
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   userCount: number;

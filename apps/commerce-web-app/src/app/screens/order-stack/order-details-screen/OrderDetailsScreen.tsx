@@ -133,6 +133,7 @@ export const OrderDetailsScreen: React.FC = () => {
     productVariantId: number;
     updatedLine: EditLineData;
     actionType: string;
+    fromAddProduct: boolean;
   }>();
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -583,7 +584,10 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!_.isEmpty(editableData) && updatedData?.actionType !== 'updateLine') {
+    if (
+      !_.isEmpty(editableData) &&
+      (updatedData?.actionType !== 'updateLine' || updatedData?.fromAddProduct)
+    ) {
       onSaveChanges();
     } else {
       const filteredData_ = filteredData?.map((item) => {
@@ -719,7 +723,9 @@ export const OrderDetailsScreen: React.FC = () => {
         });
       }
       setOrderDetailsSummary(saveChangesResponse?.data?.order);
-      updatedData?.actionType !== 'addLine' && setIsOpenAddProduct(false);
+      updatedData?.actionType !== 'addLine' &&
+        !updatedData?.fromAddProduct &&
+        setIsOpenAddProduct(false);
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
@@ -959,12 +965,14 @@ export const OrderDetailsScreen: React.FC = () => {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    newLines?: EditLineData[]
+    newLines?: EditLineData[],
+    fromAddProduct?: boolean
   ) => {
     setUpdatedData({
       productVariantId: productVariantId,
       updatedLine: updatedLineData,
       actionType: actionType,
+      fromAddProduct: fromAddProduct,
     });
 
     const isProductIncludes = editableData?.some(
