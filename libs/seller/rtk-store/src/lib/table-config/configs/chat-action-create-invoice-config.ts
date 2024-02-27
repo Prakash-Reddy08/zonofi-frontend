@@ -6,6 +6,7 @@ export const chatActionCreateInvoiceConfig: Record<
 > = {
   skuCode: {
     name: 'SKU Code',
+    isHyperlink: true,
   },
   title: {
     name: 'Product Title',

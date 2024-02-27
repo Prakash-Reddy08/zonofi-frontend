@@ -41,7 +41,7 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
         skuCode: line?.productVariant?.sku,
         title: {
           text: line?.productVariant?.translations[0]?.name,
-          promotionId: Number(line?.promotionIds?.[0]) ?? 0,
+          promotionId: Number(line?.promotionIds?.[0]) || 0,
           textOverflowLimit: 40,
         },
         pts: getFormattedAmount(Number(line?.unitPrice)),

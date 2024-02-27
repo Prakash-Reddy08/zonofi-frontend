@@ -592,39 +592,12 @@ export interface InvoiceDetailsRequest {
 export interface CreateInvoiceRequest {
   workspaceId: string;
 
-  docNumber?: string;
-  referenceInvoiceNumber?: string;
-  narration?: string;
-  invoiceStatus?: string;
-  distributorCode?: string;
-  cfaCode?: string;
-  discountRate?: number;
-  paymentTerms?: string;
-  invoiceDate?: string;
-  dueDate?: string;
-  invoiceAmount?: number;
-  invoiceAmountBase?: number;
-  invoiceAmountWithAdjustment?: number;
-  disc?: number;
-  cgst?: number;
-  sgst?: number;
-  igst?: number;
-  cess?: number;
-  irn?: string;
-  status?: string;
-  lrDate?: string;
-  lrNumber?: string;
-  numCases?: number;
-  transporterName?: string;
-  TDSRate?: number;
-  TCSRate?: number;
-  TDSAmount?: number;
-  TCSAmount?: number;
-  calculationMethod?: number;
-  itemList?: ItemList[];
-  isVersionTwo?: number;
+  invoiceAmount: number;
+  invoiceDate: string;
+  dueDate: string;
+  docNumber: string;
   inviteId: string;
-  orderId: number;
+  orderIds: number[];
 }
 
 export interface ItemList {

@@ -3,7 +3,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import { RadioButton, ThemeContext } from '@zonofi/shared';
+import { RadioButton, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const ChatActionCreateInvoiceForm: React.FC<{
@@ -167,7 +167,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         Upload Invoice
       </span>
       <div
-        style={{ display: 'flex', width: 130, justifyContent: 'space-between' }}
+        style={{
+          display: 'flex',
+          width: 130,
+          justifyContent: 'space-between',
+          marginBottom: 10,
+        }}
       >
         <RadioButton
           isSelected={invoiceDetails?.uploadType === 'image'}
@@ -182,8 +187,30 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           size={18}
         />
       </div>
-      <div>
-        <span style={{}} />
+      <div
+        style={{
+          display: 'flex',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            border: '1px dashed #29346280',
+            borderRadius: 4,
+            background: '#f7f9fd',
+            width: 60,
+            height: 60,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.UploadIcon}
+            style={{ flex: 1 }}
+            width={30}
+            height={30}
+          />
+        </div>
       </div>
     </div>
   );

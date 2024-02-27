@@ -90,17 +90,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
 
   const validateForm = () => {
     let isValid = true;
-    while (isValid) {
-      for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
-        let key = Object.keys(invoiceDetails)[i];
-        if (invoiceDetails[key]?.length === 0) {
-          isValid = false;
-          setErrorInput(key);
-          break;
-        }
+    for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
+      let key = Object.keys(invoiceDetails)[i];
+      if (invoiceDetails[key]?.length === 0) {
+        isValid = false;
+        setErrorInput(key);
+        break;
       }
     }
-
     return isValid;
   };
 
@@ -126,8 +123,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
-        orderId: fetchOrderDetailsResponse?.data?.id,
-        itemList: itemList,
+        orderIds: [fetchOrderDetailsResponse?.data?.id],
+        // itemList: itemList,
       });
     } else {
       createInvoice({
@@ -137,7 +134,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
-        orderId: fetchOrderDetailsResponse?.data?.id,
+        orderIds: [fetchOrderDetailsResponse?.data?.id],
       });
     }
     // updateCoNumber({
@@ -249,6 +246,21 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     }
   }, [listOptions]);
 
+  useEffect(() => {
+    if (createInvoiceResponse?.isSuccess) {
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.SEND_PRICES,
+          suggestions: [],
+          orderId: null,
+          customerId: '',
+          timetoken: '',
+        })
+      );
+    }
+  }, [createInvoiceResponse]);
+
   console.log('listOptions: ', listOptions);
 
   return (
@@ -310,6 +322,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
           <div style={{ padding: 24 }}>
             <span style={{ ...theme.fontConfig.regular }}>
               Something went wrong!
+            </span>
+          </div>
+        ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
+          <div style={{ padding: 24, flex: 1 }}>
+            <span style={{ ...theme.fontConfig.regular }}>
+              Invoice already created
             </span>
           </div>
         ) : (
