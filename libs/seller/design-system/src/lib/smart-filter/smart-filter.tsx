@@ -39,6 +39,7 @@ import {
   clearAppliedFilter,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -99,6 +100,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const optionNumOfColumnKeyList = ['By Alphabets'];
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const importSource = [
     {
@@ -949,6 +951,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               FILTERS
             </Text>
             <TouchableOpacity
+              disabled={Object.keys(appliedFilters)?.length === 0}
               onPress={() => {
                 dispatch(clearAppliedFilter());
                 ref?.current?.close();
@@ -958,7 +961,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: theme.filter.tick,
+                  color:
+                    Object.keys(appliedFilters)?.length > 0
+                      ? theme.filter.tick
+                      : theme.addToCart.backGround,
                 }}
               >
                 Clear Filter

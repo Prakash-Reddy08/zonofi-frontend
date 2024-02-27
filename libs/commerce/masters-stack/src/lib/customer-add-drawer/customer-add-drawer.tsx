@@ -505,14 +505,15 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       addressLine2: bulkEditRow?.address2,
       shippingAddressLine1: bulkEditRow?.shippingAddress1,
       shippingAddressLine2: bulkEditRow?.shippingAddress2,
-      shippingPin: bulkEditRow?.shippingPin,
+      shippingPinCode: bulkEditRow?.shippingPin,
       shippingCity: bulkEditRow?.shippingCity,
       shippingState: bulkEditRow?.shippingState,
       shippingCountry: 'IN',
       country: 'IN',
       cfa: bulkEditRow?.cfa,
       division: bulkEditRow?.division,
-      shippingAddressIsSameAsPhysical: bulkEditRow?.shippingSameAsPhysical,
+      shippingAddressIsSameAsPhysicalAddress:
+        bulkEditRow?.shippingSameAsPhysical,
     };
     handleBulkEdit && handleBulkEdit(newObj);
     onCloseAddCustomerDrawer(true);

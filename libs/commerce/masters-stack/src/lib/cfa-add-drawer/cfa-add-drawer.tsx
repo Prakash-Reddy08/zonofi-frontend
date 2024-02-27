@@ -203,16 +203,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       return;
     }
     let newCfa: CfaUpdateRequest = {
-      supplierName: cfaDetails?.name,
-      fulfillmentLocationCode: cfaDetails?.code,
-      fulfillmentAddress: cfaDetails?.address,
-      GSTNumber: cfaDetails?.gstNumber,
-      businessPan: cfaDetails?.businessPan,
-      postalCode: cfaDetails?.pin,
-      stateCode: cfaDetails?.state?.value,
+      supplierName: cfaDetails?.name ?? '',
+      fulfillmentLocationCode: cfaDetails?.code ?? '',
+      fulfillmentAddress: cfaDetails?.address ?? '',
+      GSTNumber: cfaDetails?.gstNumber ?? '',
+      businessPan: cfaDetails?.businessPan ?? '',
+      postalCode: cfaDetails?.pin ?? '',
+      stateCode: cfaDetails?.state?.value ?? '',
       country: 'IN',
-      workspaceId: workspaceId,
-      cityName: cfaDetails?.city,
+      workspaceId: workspaceId ?? '',
+      cityName: cfaDetails?.city ?? '',
       phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
     };
