@@ -28,7 +28,6 @@ import {
   fontConfig,
   colors,
 } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';

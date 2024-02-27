@@ -26,7 +26,6 @@ import { displayDateTime } from '@zonofi/comms-helpers';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
-import { ChatActionType } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -35,11 +34,6 @@ export type MessageListProps = CommonMessageListProps & {
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
   /** Callback to open Add Customers Modal */
   addCustomerModal?: () => void;
-  openActionDrawer: (
-    type: ChatActionType,
-    suggestions: string[],
-    timetoken: string
-  ) => void;
 };
 
 /**
@@ -51,7 +45,7 @@ export type MessageListProps = CommonMessageListProps & {
  * messages with emojis and to show those reactions immediately.
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
-  const { openActionDrawer, addCustomerModal, onScroll, fetchMessages } = props;
+  const { addCustomerModal, onScroll, fetchMessages } = props;
   const {
     channel,
     fetchHistory,
@@ -273,7 +267,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
                       envelope={message}
                       scrollToBottom={scrollToBottom}
                       allowActions={true}
-                      openActionDrawer={openActionDrawer}
                     />
                   </React.Fragment>
                 ))}

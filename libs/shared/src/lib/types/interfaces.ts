@@ -336,6 +336,12 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
+export type WorkspaceColumnKey = 
+  | 'moduleName'
+  | 'activeSettings'
+  | 'lastUpdated'
+  | 'action'
+
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
@@ -369,8 +375,7 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus'
-  | 'actions';
+  | 'taskStatus';
 
 export type BulkProductColumnKey =
   | 'productName'
@@ -759,9 +764,21 @@ export type LedgerColumnKey =
   | 'credited'
   | 'debited'
   | 'balance'
+  | 'referenceNumber'
+  | 'clearingDate'
   | 'action';
 
-export type InvoicesColumnKey =
+export type LedgerOutstandingKey = 
+| 'documentNumber'
+| 'date'
+| 'division'
+| 'documentType'
+| 'credited'
+| 'referenceNumber'
+| 'clearingDate'
+| 'balance'
+
+export type CustomerInvoiceColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'status'
@@ -772,6 +789,12 @@ export type InvoicesColumnKey =
   | 'action'
   | 'orderNumber'
   | 'coNumber';
+
+export type PrincipalInvoiceColumnKey =
+  | CustomerInvoiceColumnKey
+  | 'customerName';
+
+export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 
 export type InvoiceDetailsColumnKey =
   | 'skuCode'
@@ -833,7 +856,6 @@ export type TableKey =
   | 'cfaTeamInvites'
   | 'ledger'
   | 'returnsDraft'
-  | 'invoices'
   | 'divisions'
   | 'supportCustomers'
   | 'productsMapping'
@@ -861,7 +883,13 @@ export type TableKey =
   | 'bulkProductUpload'
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault';
+  | 'cfaTrackPODetailsDefault'
+  | 'principalInvoice'
+  | 'cfaInvoice'
+  | 'customerInvoice'
+  | 'ledgerOutstanding'
+  | 'workspace'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1518,13 +1546,6 @@ export interface ChannelMetadata {
 export interface UnreadMessageCount {
   type: string;
   count: number;
-}
-
-export interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  suggestions: string[];
-  timetoken?: string;
 }
 
 export interface ChatActionNoteOption {

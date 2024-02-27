@@ -295,14 +295,14 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 
   const renderWrapperComponent = () => (
     <>
-      {header && !configSettingsHeader && (
+      {header && (
         <AppHeader
           selectedSidebarKey={selectedSidebarKey}
           toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
         />
       )}
       {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
-      {configSettingsHeader && <ConfigSettingsHeader />}
+      {/* {configSettingsHeader && <ConfigSettingsHeader />} */}
       {component}
     </>
   );
@@ -311,6 +311,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     <LinearGradient
       style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '98%' }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      nativeID='base-layout'
     >
       <PrimarySideBar
         leftSidebarTourRefs={{

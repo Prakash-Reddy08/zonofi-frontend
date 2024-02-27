@@ -78,13 +78,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const searchText = useAppSelector(getSearchKey);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
 
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
-
   const [editableData, setEditableData] = useState<CfaUpload[]>([]);
 
   const [currentEdit, setCurrentEdit] = useState<CfaFormDetails>({
@@ -144,11 +137,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
 
   const navigate = useNavigate();
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -200,10 +188,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       setSuccessModal(true);
     }
   }, [cfasResponse]);
-
-  React.useEffect(() => {
-    setPageNo(1);
-  }, [searchText]);
 
   React.useEffect(() => {
     if (searchText?.length === 0) {
@@ -456,7 +440,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
             text: `Imported ${editableData?.length} ${
               editableData?.length > 1 ? 'CFAs' : 'CFA'
@@ -465,16 +449,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
           }}
           filter={{
             listInputItemOptions: [],

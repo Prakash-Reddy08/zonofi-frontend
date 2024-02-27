@@ -539,6 +539,7 @@ export const useReactTableCell = (
             fromPoDetails={value?.fromPoDetails}
             //@ts-ignore
             alignment={value?.alignment ?? alignment}
+            fromAddProduct={value?.fromAddProduct}
           />
         );
       case 'addAction':

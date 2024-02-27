@@ -8,7 +8,6 @@ import {
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
 import {
-  ActionDrawer,
   ChannelDetailsTabs,
   ChannelTypeEnum,
   ChatActionType,
@@ -25,12 +24,6 @@ export const Conversation: React.FC<ConversationProps> = ({
   openDetailsDrawer,
   addCustomerModal,
 }) => {
-  const [actionDrawer, setActionDrawer] = useState<ActionDrawer>({
-    open: false,
-    type: ChatActionType.SEND_PRICES,
-    suggestions: [],
-  });
-
   const channel = useAppSelector(getCurrentChannel);
   const { id: currentChannelId, type, isActive } = channel || {};
   const threadTypes = [
@@ -51,45 +44,15 @@ export const Conversation: React.FC<ConversationProps> = ({
     [currentChannelId, isClosedThread, type]
   );
 
-  const openActionDrawer = (
-    type: ChatActionType,
-    suggestions: string[],
-    timetoken?: string
-  ) => {
-    setActionDrawer({
-      open: true,
-      type,
-      suggestions,
-      timetoken,
-    });
-  };
-
-  const closeActionDrawer = () =>
-    setActionDrawer({
-      open: false,
-      type: ChatActionType.SEND_PRICES,
-      suggestions: [],
-    });
-
   return (
     <Chat theme="light" currentChannel={currentChannelId}>
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
-      <MessageList
-        fetchMessages={25}
-        addCustomerModal={addCustomerModal}
-        openActionDrawer={openActionDrawer}
-      />
-      <MessageInput
-        hidden={!canType}
-        openActionDrawer={(type) => openActionDrawer(type, [])}
-      />
+      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
+      <MessageInput hidden={!canType} />
       {isClosedThread && <ThreadFooter />}
-      <ChatActionDrawer
-        actionDrawer={actionDrawer}
-        onCloseDrawer={closeActionDrawer}
-      />
+      <ChatActionDrawer />
     </Chat>
   );
 };

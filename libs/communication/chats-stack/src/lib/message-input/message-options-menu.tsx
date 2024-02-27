@@ -1,4 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
   FileUploadOutput,
@@ -10,16 +11,24 @@ import Popup from 'reactjs-popup';
 /* eslint-disable-next-line */
 export interface MessageOptionsMenuProps {
   handleFileChange: (val: FileUploadOutput[]) => void;
-  openActionDrawer: (type: ChatActionType) => void;
 }
 
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
-  openActionDrawer,
 }) => {
   const ref = useRef(null);
 
   const [iconClass, setIconClass] = useState('');
+
+  const openActionDrawer = (type: ChatActionType) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: type,
+        suggestions: [],
+      })
+    );
+  };
 
   const handleUpload = async () => {
     const result = await getDocumentAsync({

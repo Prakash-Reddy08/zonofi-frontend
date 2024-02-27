@@ -605,6 +605,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           product: product,
           productInOrder: productInOrder,
           setOrderData: setOrderData,
+          editable: true,
+          fromAddProduct: true, 
         },
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
