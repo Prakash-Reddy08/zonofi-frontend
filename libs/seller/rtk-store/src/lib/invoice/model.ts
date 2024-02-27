@@ -623,6 +623,8 @@ export interface CreateInvoiceRequest {
   calculationMethod?: number;
   itemList?: ItemList[];
   isVersionTwo?: number;
+  inviteId: string;
+  erpOrderNumber: number;
 }
 
 export interface ItemList {

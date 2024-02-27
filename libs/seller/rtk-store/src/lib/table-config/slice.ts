@@ -70,7 +70,8 @@ import {
   bulkProductUploadConfig,
   cfaOrderDetailsUpload,
   cfaOrderDetailsDefault,
-  cfaTrackPODetailsDefault
+  cfaTrackPODetailsDefault,
+  chatActionCreateInvoiceConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -150,6 +151,7 @@ export const initialTableConfigState: TableConfig = {
     orderDetailsUploadCon: cfaOrderDetailsUpload,
     orderDetailsDefault: cfaOrderDetailsDefault,
     cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
+    chatActionCreateInvoice: chatActionCreateInvoiceConfig,
   },
 };
 

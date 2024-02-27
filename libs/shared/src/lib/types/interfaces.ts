@@ -87,7 +87,16 @@ export type ColumnKey =
   | AssignedCustomersColumnKey
   | OrderEditColumnKey
   | CFATrackPODetailsColumnKey
-  | CustomerTrackPODetailsColumnKey;
+  | CustomerTrackPODetailsColumnKey
+  | ChatActionCreateInvoiceColumnKey;
+
+export type ChatActionCreateInvoiceColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'pts'
+  | 'orderedQty'
+  | 'invoicedQty'
+  | 'invoicedAmt';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -861,7 +870,8 @@ export type TableKey =
   | 'bulkProductUpload'
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault';
+  | 'cfaTrackPODetailsDefault'
+  | 'chatActionCreateInvoice';
 
 export type BankAccountColumnKey =
   | 'bankName'

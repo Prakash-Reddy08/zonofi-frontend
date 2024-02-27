@@ -435,7 +435,11 @@ export const useReactTableCell = (
         ) : null;
       case 'textWidOfferTooltip': {
         return (
-          <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
+          <TextWithOffer
+            text={value?.text}
+            promotionId={value?.promotionId}
+            textOverflowLimit={value?.textOverflowLimit}
+          />
         );
       }
       case 'multiLine':

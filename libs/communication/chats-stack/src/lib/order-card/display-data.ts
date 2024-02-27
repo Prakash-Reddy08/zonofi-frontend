@@ -80,7 +80,12 @@ export const displayData = (
         type: 'amount',
       },
     ],
-    buttons: getButtons(id, customerId, ['viewOrder']),
+    buttons: getButtons(
+      id,
+      customerId,
+      ['viewOrder', 'createInvoice'],
+      onActionButton
+    ),
     tag: 'waitingForCNF',
   },
   confirmed: {
@@ -98,7 +103,12 @@ export const displayData = (
         type: 'amount',
       },
     ],
-    buttons: getButtons(id, customerId, ['viewOrder']),
+    buttons: getButtons(
+      id,
+      customerId,
+      ['viewOrder', 'createInvoice'],
+      onActionButton
+    ),
     tag: 'confirmed',
   },
   billed: {
