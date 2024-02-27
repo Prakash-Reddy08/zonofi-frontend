@@ -10,6 +10,7 @@ import {
   SettingsLayout,
   AppsSubscriptionLayout,
   BulkImports,
+  WhatsAppOnboardingScreen,
 } from '../../../screens';
 
 const settingsRoutes = [
@@ -52,6 +53,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.BULK_IMPORTS.path,
     element: BulkImports,
     permissions: ALL_ROUTES.BULK_IMPORTS.permissions,
+  },
+  {
+    value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    element: WhatsAppOnboardingScreen,
+    permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
   },
   // {
   //   value: ALL_ROUTES.HIERARCHY_CREATE.path,

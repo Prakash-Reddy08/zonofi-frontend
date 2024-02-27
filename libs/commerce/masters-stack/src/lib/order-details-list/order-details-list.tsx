@@ -56,7 +56,7 @@ export interface OrderDetailsListProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData?: EditLineData
   ) => void;
   saveChangesResponse: any;
 }
@@ -334,6 +334,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
+          textOverflowLimit:30
         },
         dtProductTitle: (
           <TexWithTruncate title={item?.uploadedProductName ?? '-'} />

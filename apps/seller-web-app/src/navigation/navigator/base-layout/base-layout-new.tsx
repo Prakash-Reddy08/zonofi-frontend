@@ -311,6 +311,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     <LinearGradient
       style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '98%' }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      nativeID='base-layout'
     >
       <PrimarySideBar
         leftSidebarTourRefs={{

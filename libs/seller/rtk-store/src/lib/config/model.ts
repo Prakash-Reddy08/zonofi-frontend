@@ -45,6 +45,7 @@ export interface ConfigDetailsRequest {
 export enum CreditLimitStrategy {
   DIVISON_CREDIT_LIMIT = 'Division credit limit',
   OVER_ALL_CREDIT_LIMIT = 'Over all credit limit',
+  NONE = 'None'
 }
 
 export enum OrderSplitBy {

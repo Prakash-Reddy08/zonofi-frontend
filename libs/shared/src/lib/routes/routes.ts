@@ -358,6 +358,10 @@ export const ALL_ROUTES: any = {
     //     .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
     // permissions: ['invoice_read'],
   },
+  WHATSAPP_ONBOARDING_SCREEN: {
+    path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {

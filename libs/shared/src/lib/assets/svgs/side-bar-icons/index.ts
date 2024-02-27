@@ -5,3 +5,4 @@ export { default as supportUsersSideBarIcon } from './supportUsersSideBarIcon.sv
 export { default as reportsSideBarIcon } from './reportsSideBarIcon.svg';
 export { default as channelsSideBarIcon } from './channelsSideBarIcon.svg';
 export { default as threadsSideBarIcon } from './threadsSideBarIcon.svg';
+export { default as whatsAppSideBarIcon } from './whatsAppSideBarIcon.svg';
