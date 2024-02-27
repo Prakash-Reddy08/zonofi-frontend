@@ -54,7 +54,7 @@ const App = ({
       );
     }
   }, [principalWorkspaceId]);
-
+  
   return (
     <SafeAreaView style={{ height: '100%' }}>
       <style type="text/css">{fonts}</style>
