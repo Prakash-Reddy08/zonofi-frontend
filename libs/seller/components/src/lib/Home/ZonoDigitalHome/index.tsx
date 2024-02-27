@@ -196,7 +196,11 @@ export const ZonoDigitalHome: React.FC = () => {
   );
 
   useEffect(() => {
-    if (!_.isEmpty(linkedWorkspaces) && !selectedLinkedWorkSpace.id) {
+    if (
+      !_.isEmpty(linkedWorkspaces) &&
+      (!selectedLinkedWorkSpace.id ||
+        selectedLinkedWorkSpace.workspaceId !== workspaceId)
+    ) {
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkspaces[0].spaceName,
@@ -220,7 +224,7 @@ export const ZonoDigitalHome: React.FC = () => {
         })
       );
     }
-  }, []);
+  }, [linkedWorkspaces]);
 
   useEffect(() => {
     if (
