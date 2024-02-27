@@ -1,4 +1,4 @@
-import ReactPixel from 'react-facebook-pixel';
+// import ReactPixel from 'react-facebook-pixel';
 
 // Facebook Login with JavaScript SDK
 function launchWhatsAppSignup(
@@ -15,7 +15,7 @@ function launchWhatsAppSignup(
       console.log('authResponse => ', response?.authResponse);
       successCallback();
     } else {
-      console.log('User cancelled login or did not fully authorize.');
+      console.log('User cancelled login or did not fully authorize.', response);
       errorCallback();
     }
   };
@@ -51,10 +51,10 @@ function launchWhatsAppSignup(
     //   },
   };
   // Conversion tracking code
-  //   ReactPixel.trackCustom('WhatsAppOnboardingStart', {
-  //     appId: '3246686405552397',
-  //     feature: 'whatsapp_embedded_signup',
-  //   });
+  // ReactPixel.trackCustom('WhatsAppOnboardingStart', {
+  //   appId: '3246686405552397',
+  //   feature: 'whatsapp_embedded_signup',
+  // });
 
   // Launch Facebook login
   // @ts-ignore

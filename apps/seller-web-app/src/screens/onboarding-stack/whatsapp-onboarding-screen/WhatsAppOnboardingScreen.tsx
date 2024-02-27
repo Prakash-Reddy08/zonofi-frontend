@@ -46,6 +46,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isToastOpen, setIsToastOpen] = React.useState(false);
   const handleError = () => {
     setIsToastOpen(true);
+    setTimeout(() => setIsToastOpen(false), 1500);
   };
   const handleSuccess = () => {
     setTimeout(() => setIsOnboarded(true), 500);
@@ -64,12 +65,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
       {isOnboarded ? (
         <SuccessScreen />
       ) : (
-        <ListingPageBaseLayout
-          colors={Object.values([
-            theme.table.linearGradient.primary,
-            theme.table.linearGradient.secondary,
-          ])}
-        >
+        <ListingPageBaseLayout colors={Object.values(['#ECF0F5', '#ECF0F5'])}>
           <div style={styles.container}>
             <section data-name="left" style={styles.left}>
               <OnboardingCorousel />

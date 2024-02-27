@@ -30,7 +30,8 @@ type sKey =
   | 'stepItem'
   | 'stepText'
   | 'dotContainer'
-  | 'backIcon';
+  | 'backIcon'
+  | 'stepImage';
 
 const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
   container: {
@@ -65,9 +66,16 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     alignSelf: 'center',
     color: '#1D1D22',
   },
+  stepImage: {
+    width: '100%',
+    height: '80%',
+    border: '1px solid #BFC0C2',
+    borderRadius: 8,
+  },
   dotContainer: {
     display: 'flex',
-    gap: 4,
+    gap: 6,
+    cursor: 'pointer',
   },
   backIcon: {
     cursor: 'pointer',
@@ -108,6 +116,23 @@ export const OnboardingCorousel: React.FC<Props> = () => {
   const onMouseLeaveNext = () => {
     setIsNextButtonHover(false);
   };
+
+  React.useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'ArrowLeft') {
+        prev();
+      } else if (event.key === 'ArrowRight') {
+        next();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <div style={styles.container}>
       <img
@@ -134,16 +159,17 @@ export const OnboardingCorousel: React.FC<Props> = () => {
             }}
           >
             <div style={styles.stepText}>{step.text}</div>
-            <img src={step.image} width={'100%'} height={'80%'} />
+            <img src={step.image} style={styles.stepImage} />
           </div>
         ))}
         <div style={styles.dotContainer}>
-          {steps.map((step, index) => (
+          {steps.map((_, index) => (
             <Icon
               key={index}
               name={'dot-fill'}
               type="octicon"
-              size={16}
+              size={20}
+              onPress={() => setSelectedStep(index)}
               color={
                 index === selectedStep ? theme.secondary : theme.text.tertiary
               }
