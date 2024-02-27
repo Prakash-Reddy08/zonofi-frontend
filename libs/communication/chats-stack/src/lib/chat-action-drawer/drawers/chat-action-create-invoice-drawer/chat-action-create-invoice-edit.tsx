@@ -52,6 +52,7 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
             onChange={(newVal) => {
               onChange(newVal, line?.id);
             }}
+            maxVal={line?.quantity}
             key={index}
           />
         ),
@@ -88,7 +89,7 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
   );
 };
 
-const InputField = ({ initialVal, onChange }) => {
+const InputField = ({ initialVal, onChange, maxVal }) => {
   const [val, setVal] = useState(initialVal);
 
   return (
@@ -110,7 +111,11 @@ const InputField = ({ initialVal, onChange }) => {
         }}
         onChange={(e) => setVal(e?.target.value)}
         onBlur={() => {
-          onChange(val);
+          if (Number(val) <= maxVal) {
+            onChange(val);
+          } else {
+            setVal(maxVal);
+          }
         }}
         value={val}
       />

@@ -3,7 +3,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import { ThemeContext } from '@zonofi/shared';
+import { RadioButton, ThemeContext } from '@zonofi/shared';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const ChatActionCreateInvoiceForm: React.FC<{
@@ -13,6 +13,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     invoiceDate: string;
     dueDate: string;
     disableAmount: boolean;
+    uploadType: string;
   };
   onChange: (val: string, name: string) => any;
   errorInput: string;
@@ -103,6 +104,13 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             onChange={(e: any) => {
               onChange(e, 'invoiceDate');
             }}
+            slotProps={{
+              textField: {
+                error: errorInput === 'invoiceDate' || false,
+                helperText:
+                  errorInput === 'invoiceDate' ? 'Required field' : null,
+              },
+            }}
             sx={{
               marginBottom: '15px',
               fontSize: '13px',
@@ -128,8 +136,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             onChange={(e: any) => {
               onChange(e, 'dueDate');
             }}
+            slotProps={{
+              textField: {
+                error: errorInput === 'dueDate' || false,
+                helperText: errorInput === 'dueDate' ? 'Required field' : null,
+              },
+            }}
             sx={{
-              marginBottom: '15px',
+              marginBottom: '20px',
               fontSize: '13px',
               flex: 1,
               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -143,6 +157,33 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
           />
         </LocalizationProvider>
+      </div>
+      <span
+        style={{
+          marginBottom: 16,
+          ...theme.fontConfig.semiBold,
+        }}
+      >
+        Upload Invoice
+      </span>
+      <div
+        style={{ display: 'flex', width: 130, justifyContent: 'space-between' }}
+      >
+        <RadioButton
+          isSelected={invoiceDetails?.uploadType === 'image'}
+          onPress={() => onChange('image', 'uploadType')}
+          text="Image"
+          size={18}
+        />
+        <RadioButton
+          isSelected={invoiceDetails?.uploadType === 'file'}
+          onPress={() => onChange('file', 'uploadType')}
+          text="File"
+          size={18}
+        />
+      </div>
+      <div>
+        <span style={{}} />
       </div>
     </div>
   );

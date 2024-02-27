@@ -31,6 +31,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     invoiceDate: '',
     dueDate: '',
     disableAmount: false,
+    uploadType: 'image',
   });
 
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -89,12 +90,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
 
   const validateForm = () => {
     let isValid = true;
-    Object.keys(invoiceDetails)?.forEach((key) => {
-      if (invoiceDetails[key]?.length === 0) {
-        isValid = false;
-        setErrorInput(key);
+    while (isValid) {
+      for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
+        let key = Object.keys(invoiceDetails)[i];
+        if (invoiceDetails[key]?.length === 0) {
+          isValid = false;
+          setErrorInput(key);
+          break;
+        }
       }
-    });
+    }
+
     return isValid;
   };
 
@@ -103,22 +109,53 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     if (!isValid) {
       return;
     }
-    updateCoNumber({
-      body: [
-        {
-          status: 'Confirmed',
-          refOrderNumber:
-            fetchOrderDetailsResponse?.data?.refOrderNumber?.toString(),
-          orderLine: fetchOrderDetailsResponse?.data?.lines?.map((item) => {
-            return {
-              sku: item?.productVariant?.sku,
-              erpOrderNumber: fetchOrderDetailsResponse?.data?.id?.toString(),
-            };
-          }),
-        },
-      ],
-      workspaceId: workspaceId,
-    });
+    if (invoiceDetails?.disableAmount) {
+      let itemList = [];
+      listOptions?.forEach((line) => {
+        if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
+          itemList?.push({
+            sku: line?.productVariant?.sku,
+            Qty: line?.invoiceLineSummary?.totalQty,
+          });
+        }
+      });
+      createInvoice({
+        workspaceId: workspaceId,
+        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceDate: invoiceDetails?.invoiceDate,
+        dueDate: invoiceDetails?.dueDate,
+        docNumber: invoiceDetails?.invoiceNumber,
+        inviteId: actionDrawer?.customerId,
+        orderId: fetchOrderDetailsResponse?.data?.id,
+        itemList: itemList,
+      });
+    } else {
+      createInvoice({
+        workspaceId: workspaceId,
+        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceDate: invoiceDetails?.invoiceDate,
+        dueDate: invoiceDetails?.dueDate,
+        docNumber: invoiceDetails?.invoiceNumber,
+        inviteId: actionDrawer?.customerId,
+        orderId: fetchOrderDetailsResponse?.data?.id,
+      });
+    }
+    // updateCoNumber({
+    //   body: [
+    //     {
+    //       status: 'Confirmed',
+    //       refOrderNumber:
+    //         fetchOrderDetailsResponse?.data?.refOrderNumber?.toString(),
+    //       orderLine: fetchOrderDetailsResponse?.data?.lines?.map((item) => {
+    //         return {
+    //           sku: item?.productVariant?.sku,
+    //           erpOrderNumber: fetchOrderDetailsResponse?.data?.id?.toString(),
+    //         };
+    //       }),
+    //     },
+    //   ],
+    //   workspaceId: workspaceId,
+    // });
   };
 
   useEffect(() => {
@@ -163,19 +200,41 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     }
   }, [fetchOrderDetailsResponse]);
 
-  useEffect(() => {
-    if (updateCoNumberResponse?.isSuccess) {
-      createInvoice({
-        workspaceId: workspaceId,
-        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
-        invoiceDate: invoiceDetails?.invoiceDate,
-        dueDate: invoiceDetails?.dueDate,
-        docNumber: invoiceDetails?.invoiceNumber,
-        inviteId: actionDrawer?.customerId,
-        erpOrderNumber: fetchOrderDetailsResponse?.data?.id,
-      });
-    }
-  }, [updateCoNumberResponse]);
+  // useEffect(() => {
+  //   if (updateCoNumberResponse?.isSuccess) {
+  //     if (invoiceDetails?.disableAmount) {
+  //       let itemList = [];
+  //       listOptions?.forEach((line) => {
+  //         if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
+  //           itemList?.push({
+  //             sku: line?.productVariant?.sku,
+  //             Qty: line?.invoiceLineSummary?.totalQty,
+  //           });
+  //         }
+  //       });
+  //       createInvoice({
+  //         workspaceId: workspaceId,
+  //         invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+  //         invoiceDate: invoiceDetails?.invoiceDate,
+  //         dueDate: invoiceDetails?.dueDate,
+  //         docNumber: invoiceDetails?.invoiceNumber,
+  //         inviteId: actionDrawer?.customerId,
+  //         orderId: fetchOrderDetailsResponse?.data?.id,
+  //         itemList: itemList,
+  //       });
+  //     } else {
+  //       createInvoice({
+  //         workspaceId: workspaceId,
+  //         invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+  //         invoiceDate: invoiceDetails?.invoiceDate,
+  //         dueDate: invoiceDetails?.dueDate,
+  //         docNumber: invoiceDetails?.invoiceNumber,
+  //         inviteId: actionDrawer?.customerId,
+  //         orderId: fetchOrderDetailsResponse?.data?.id,
+  //       });
+  //     }
+  //   }
+  // }, [updateCoNumberResponse]);
 
   useEffect(() => {
     if (invoiceDetails?.disableAmount) {
@@ -270,13 +329,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
             )}
             <div className="action-footer">
               <div className="action-bar">
-                <span
-                  style={theme.fontConfig.semiBold}
-                  onClick={() => setView('editLines')}
-                  className="action-button-custom"
-                >
-                  Edit Lines & Create
-                </span>
+                {view === 'default' && (
+                  <span
+                    style={theme.fontConfig.semiBold}
+                    onClick={() => setView('editLines')}
+                    className="action-button-custom"
+                  >
+                    Edit Lines & Create
+                  </span>
+                )}
                 <button
                   style={theme.fontConfig.semiBold}
                   onClick={onCreateInvoiceBtnClick}
