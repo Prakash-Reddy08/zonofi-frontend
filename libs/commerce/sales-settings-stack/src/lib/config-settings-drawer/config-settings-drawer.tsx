@@ -282,6 +282,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [createConfigSettingsRes]);
 
+  const showCreditLimit =
+    !_.isNull(configDetailsRes?.data) &&
+    !_.isUndefined(
+      configDetailsRes?.data?.config?.displayCreditLimitStrategy
+    ) &&
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy !== 'None';
+
   useEffect(() => {
     if (configSchemaRes?.data) {
       const settingsList: configSettings[] = [];
@@ -294,7 +301,19 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
-      setConfigSettingsList(hierarchySettingsList);
+      if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
+        const filteredList = hierarchySettingsList?.filter(
+          (x) =>
+            ![
+              'Display Credit Limit On Approval',
+              'Display Credit Limit On Checkout',
+            ]?.includes(x?.name)
+        );
+        setConfigSettingsList(filteredList);
+      } else {
+        setConfigSettingsList(hierarchySettingsList);
+      }
+
       setLoading(false);
     } else if (configSchemaRes?.isError || configDetailsRes?.isError) {
       setLoading(false);
@@ -377,7 +396,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           name="plus"
           type={'antdesign'}
           color={theme.text.primary}
-          style={{marginRight: 5}}
+          style={{ marginRight: 5 }}
           size={20}
         />
       </TouchableOpacity>
@@ -442,6 +461,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   ]);
   const isSaveActive =
     isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
+
+  console.log('configSettingsList', configSettingsList, configDetailsRes?.data);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -563,14 +584,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   x.name === 'Near Expiry Days'
                     ? true
                     : false;
-                const onOpenSettings = () => {
-                  const newConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id
-                      ? { ...y, isEdit: true }
-                      : { ...y, isEdit: false }
-                  );
-                  setConfigSettingsList(newConfigSettings);
-                };
                 const onSetSettingsValue = (
                   id: string,
                   obj: dropDown[],
@@ -767,7 +780,7 @@ const styles = StyleSheet.create({
   buttonCont: {
     paddingHorizontal: '2%',
     paddingVertical: '1%',
-    marginBottom: 15
+    marginBottom: 15,
   },
   blur: {
     position: 'absolute',
