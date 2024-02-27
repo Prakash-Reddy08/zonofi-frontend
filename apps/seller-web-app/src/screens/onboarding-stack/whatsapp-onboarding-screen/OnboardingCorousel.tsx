@@ -60,7 +60,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     width: '80%',
     fontSize: 18,
     lineHeight: 1.2,
-    wordSpacing: 1.2,
+    wordSpacing: 1,
     textAlign: 'center',
     alignSelf: 'center',
     color: '#1D1D22',
@@ -113,7 +113,7 @@ export const OnboardingCorousel: React.FC<Props> = () => {
       <img
         onClick={prev}
         src={Z_PNGS.LeftBackGreyIcon}
-        height={18}
+        height={22}
         width={16}
         style={{
           ...styles.backIcon,
@@ -161,7 +161,7 @@ export const OnboardingCorousel: React.FC<Props> = () => {
         }}
         onMouseEnter={onMouseEnterNext}
         onMouseLeave={onMouseLeaveNext}
-        height={18}
+        height={22}
         width={16}
       />
     </div>

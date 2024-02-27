@@ -7,7 +7,10 @@ import {
 } from '@zonofi/shared';
 import React from 'react';
 
-interface Props {}
+interface Props {
+  handleError: () => void;
+  handleSuccess: () => void;
+}
 
 type sKey =
   | 'container'
@@ -31,6 +34,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     borderRadius: 12,
   },
   form: {
+    flex: 1,
     display: 'flex',
     flexDirection: 'column',
     gap: 80,
@@ -78,6 +82,9 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 4,
+    // @ts-ignore
+    textWrap: 'nowrap',
   },
   textUnderline: {
     ...theme.fontConfig.regular,
@@ -103,13 +110,19 @@ const intructions = [
     text: 'Keep your Zono registered mobile number active for WhatsApp registration and verification.',
   },
 ];
-export const OnboardingForm: React.FC<Props> = () => {
+export const OnboardingForm: React.FC<Props> = ({
+  handleSuccess,
+  handleError,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
   return (
-    <div style={styles.container}>
-      <img height={90} src={Z_PNGS.WhatsAppBgWhite} />
+    <>
+      <img
+        style={{ height: '20%', width: '100%' }}
+        src={Z_PNGS.WhatsAppBgWhite}
+      />
       <section style={styles.form}>
         <div data-intro="intro-section" style={styles.intro}>
           <div style={styles.textNormalBlack}>Welcome to </div>
@@ -142,7 +155,10 @@ export const OnboardingForm: React.FC<Props> = () => {
           ))}
         </div>
         <div data-intro="bottom-section" style={styles.bottomSection}>
-          <button style={styles.button} onClick={launchWhatsAppSignup}>
+          <button
+            style={styles.button}
+            onClick={() => launchWhatsAppSignup(handleSuccess, handleError)}
+          >
             {' '}
             Register Now
           </button>
@@ -159,6 +175,6 @@ export const OnboardingForm: React.FC<Props> = () => {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 };

@@ -1,9 +1,6 @@
 import {
-  Environment,
   LinearGradientCard,
   ThemeContext,
-  getConfigValue,
-  launchWhatsAppSignup,
 } from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -11,14 +8,12 @@ import {
   Text,
   ScrollView,
   View,
-  TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
 import {
   getWorkspaceId,
   useAppSelector,
   useLazyUserSubscriptionQuery,
-  useSubscribeAppMutation,
   APP_IDS,
 } from '@zonofi/seller-rtk-store';
 import { AppItem } from './appItem';
@@ -28,7 +23,6 @@ interface AppsSubscriptionProps {}
 export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getAppSubscriptions, appSubscriptionResponse] =
     useLazyUserSubscriptionQuery();
@@ -52,39 +46,6 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
       default:
         return '';
     }
-  };
-
-  const WhatsappEmbedSignUp = () => {
-    return (
-      <>
-        <Text
-          style={[
-            {
-              fontSize: 16,
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          ]}
-        >
-          Whatsapp authentication
-        </Text>
-        <Text
-          style={{
-            color: '#808285',
-            fontSize: 14,
-            marginTop: 2,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          Let's start taking orders from customers through whatsapp
-        </Text>
-        <TouchableOpacity onPress={launchWhatsAppSignup} style={styles.button}>
-          <Text numberOfLines={1} style={styles.buttonText}>
-            Login with Facebook
-          </Text>
-        </TouchableOpacity>
-      </>
-    );
   };
   return (
     <LinearGradientCard cardStyle={[styles.cardStyle]}>
@@ -151,7 +112,6 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
             ))
           )}
         </View>
-        <WhatsappEmbedSignUp />
       </ScrollView>
     </LinearGradientCard>
   );
@@ -184,24 +144,5 @@ const styles = EStyleSheet.create({
     borderBottomWidth: 0,
     borderStyle: 'solid',
     marginBottom: 20,
-  },
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: '10px',
-    backgroundColor: '#1877f2',
-    border: '0',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    height: '40px',
-    width: 'fit-content',
-    padding: 10,
-  },
-  buttonText: {
-    color: '#fff',
-    fontFamily: 'Helvetica, Arial, sans-serif',
-    fontSize: '16px',
-    fontWeight: 'bold',
   },
 });
