@@ -18,6 +18,7 @@ import {
   ChatActionPricesDrawer,
   ChatActionSchemesDrawer,
 } from './drawers';
+import { ChatActionsLedgersDrawer } from './drawers/chat-action-ledgers-drawer';
 
 export const ChatActionDrawer: React.FC<any> = () => {
   const pubnub = usePubNub();
@@ -81,11 +82,13 @@ export const ChatActionDrawer: React.FC<any> = () => {
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:
-         return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
+      return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
       return <ChatActionOrdersDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_LEDGER:
+      return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     default:
       return null;
   }

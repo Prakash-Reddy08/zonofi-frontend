@@ -69,6 +69,7 @@ import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
 import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -137,4 +138,5 @@ export const SHARED_SVGS = {
   IssuesTabIcon,
   GroupsTabIcon,
   CustomersTabIcon,
+  LedgerListIcon,
 };
