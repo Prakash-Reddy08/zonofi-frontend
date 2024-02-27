@@ -12,7 +12,7 @@ import {
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
-import backgroundImage from './chat_bg_image.png';
+import backgroundImage from './chat-bg-image.png';
 import {
   useIntersectionObserver,
   useMutationObserver,
