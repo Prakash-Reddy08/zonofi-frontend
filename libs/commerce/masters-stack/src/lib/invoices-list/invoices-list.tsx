@@ -254,7 +254,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       return {
         invoiceNumber: (
           <CheckboxNavigate
-            title={item.docNumber}
+            title={item?.referenceInvoiceNumber}
+            textOverflowLimit={25}
             image={
               <TouchableOpacity
                 onPress={() => {
