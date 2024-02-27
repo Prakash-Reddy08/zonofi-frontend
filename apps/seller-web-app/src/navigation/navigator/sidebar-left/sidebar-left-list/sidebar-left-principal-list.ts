@@ -57,6 +57,7 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         ALL_ROUTES.CREDENTIALS.path,
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,
+        ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
         ALL_ROUTES.IMPORTS.path,
         ALL_ROUTES.BULK_IMPORTS.path,
         ALL_ROUTES.BULK_IMPORT_DETAILS.path,

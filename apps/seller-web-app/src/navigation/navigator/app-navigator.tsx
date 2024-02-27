@@ -17,6 +17,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  WhatsAppOnboardingScreen,
 } from '../../screens';
 import {
   dispatch,

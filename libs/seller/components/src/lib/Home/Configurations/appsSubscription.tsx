@@ -1,12 +1,19 @@
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Text, ScrollView, View, ActivityIndicator } from 'react-native';
+import {
+  Text,
+  ScrollView,
+  View,
+  ActivityIndicator,
+} from 'react-native';
 import {
   getWorkspaceId,
   useAppSelector,
   useLazyUserSubscriptionQuery,
-  useSubscribeAppMutation,
   APP_IDS,
 } from '@zonofi/seller-rtk-store';
 import { AppItem } from './appItem';
@@ -40,7 +47,6 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
         return '';
     }
   };
-
   return (
     <LinearGradientCard cardStyle={[styles.cardStyle]}>
       <Text
@@ -74,7 +80,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           style={[
             styles.appContainer,
             {
-              width:  '100%' ,
+              width: '100%',
               borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
               height: 72.8 * appSubscriptionResponse?.data?.length,
             },
