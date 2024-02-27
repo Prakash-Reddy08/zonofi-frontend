@@ -1,4 +1,9 @@
-import { ChatActionType, MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
+import {
+  ChatActionType,
+  MessageType,
+  OrderStatusEnum,
+  PnGcmMessageType,
+} from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -126,19 +131,19 @@ export interface Media {
 }
 
 export interface OrderMessage {
-  docNumber: null;
-  status: string;
+  status: OrderStatusEnum;
+  orderId: number;
+  refOrderNumber: string;
   cfaId: string;
-  isUserEvent: boolean;
-  eventType: string;
-  entityName: string;
-  userId: string;
-  customerWorkspaceId: string;
-  sellerDetails: BuyerDetailsClass;
-  workspaceId: string;
-  buyerDetails: BuyerDetailsClass;
-  entityId: string;
-  addInfo: OrderMessageAddInfo;
+  orderType: string;
+  inviteId: string;
+  poFileId: string;
+  poNumber: string;
+  orderValue: string;
+  itemCount: number;
+  totalWithTax?: number;
+  orderSaving?: number;
+  orderDate?: string;
 }
 
 export interface OrderMessageAddInfo {

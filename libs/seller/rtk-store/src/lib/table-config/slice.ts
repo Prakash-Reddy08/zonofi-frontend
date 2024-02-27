@@ -74,6 +74,7 @@ import {
   cfaOrderDetailsDefault,
   cfaTrackPODetailsDefault,
   ledgerOutstandingConfig,
+  workspaceConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -155,7 +156,8 @@ export const initialTableConfigState: TableConfig = {
     orderDetailsUploadCon: cfaOrderDetailsUpload,
     orderDetailsDefault: cfaOrderDetailsDefault,
     cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
-    ledgerOutstanding: ledgerOutstandingConfig
+    ledgerOutstanding: ledgerOutstandingConfig,
+    workspace: workspaceConfig,
   },
 };
 

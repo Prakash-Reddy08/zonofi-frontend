@@ -380,7 +380,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       return screen === 'Divisions'
         ? {
             companyCode: companyCode,
-            divisionName: i?.divisionName ? i?.divisionName : '',
+            name: i?.divisionName ? i?.divisionName : '',
             code: i?.divisionCode ? i?.divisionCode : '',
             isActive: true,
             stateCode: '',
