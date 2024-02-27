@@ -165,6 +165,7 @@ import CircleIcon from './svgs/CircleIcon';
 import CheckCircleIcon from './svgs/CheckCircleIcon';
 import WhatsAppBgWhite from './pngs/whatsapp-bg-white.png';
 import WhatsAppBgWhite2x from './pngs/whatsapp-bg-white2x.png';
+import LeftBackGreyIcon from './pngs/icon-left-back-grey.png';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -336,4 +337,5 @@ export const Z_PNGS = {
   PeopleGray: PeopleGray,
   WhatsAppBgWhite: WhatsAppBgWhite,
   WhatsAppBgWhite2x: WhatsAppBgWhite2x,
+  LeftBackGreyIcon: LeftBackGreyIcon,
 };

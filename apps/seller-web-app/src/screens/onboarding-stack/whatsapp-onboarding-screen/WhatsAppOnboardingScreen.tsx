@@ -1,6 +1,8 @@
 import React from 'react';
 import { OnboardingForm } from './OnboardingForm';
 import { ThemeContext, Theme } from '@zonofi/shared';
+import { OnboardingCorousel } from './OnboardingCorousel';
+import { SuccessScreen } from '@zonofi/seller-components';
 
 interface Props {}
 
@@ -12,6 +14,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
   },
   left: {
     flex: 1,
+    display: 'flex',
   },
   right: {
     width: 380,
@@ -22,12 +25,22 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+  const [isOnboarded, setIsOnboarded] = React.useState(true);
   return (
-    <div style={styles.container}>
-      <section data-name="left" style={styles.left}></section>
-      <section data-name="right" style={styles.right}>
-        <OnboardingForm />
-      </section>
-    </div>
+    <>
+      {isOnboarded ? (
+        <SuccessScreen />
+      ) : (
+        <div style={styles.container}>
+          <section data-name="left" style={styles.left}>
+            <OnboardingCorousel />
+          </section>
+          <section data-name="right" style={styles.right}>
+            <OnboardingForm />
+          </section>
+        </div>
+      )}
+      
+    </>
   );
 };
