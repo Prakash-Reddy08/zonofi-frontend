@@ -36,6 +36,7 @@ import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import { isArray } from 'lodash';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -147,7 +148,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleKeyEnter = () => {
@@ -243,15 +244,18 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }
   }, [divisionsAPIResponse]);
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
+  const parseData = async (data: customerUpload[]) => {
+    const temp = data?.map((item: any) => {
       let reformedItem = item;
 
       if (
-        item?.shippingAddressIsSameAsPhysicalAddress?.toLowerCase() === 'true'
+        item?.shippingAddressIsSameAsPhysicalAddress
+          ?.toString()
+          ?.toLowerCase() === 'true'
       ) {
         reformedItem = {
           ...item,
+          shippingAddressIsSameAsPhysicalAddress: 'true',
           shippingAddressLine1: item?.addressLine1,
           shippingAddressLine2: item?.addressLine2,
           shippingCity: item?.city,
@@ -261,32 +265,52 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       }
 
       const selectedState = stateOptions?.find((state) => {
-        return (
-          state?.label?.toLowerCase()?.trim() ===
-          reformedItem?.state?.toString()?.toLowerCase()?.trim()
-        );
+        if (reformedItem?.state?.value) {
+          return reformedItem?.state;
+        } else {
+          return (
+            state?.label?.toLowerCase()?.trim() ===
+            reformedItem?.state?.toString()?.toLowerCase()?.trim()
+          );
+        }
       });
       const selectedShippingState = shippingStateOptions?.find((state) => {
-        return (
-          state?.label?.toLowerCase()?.trim() ===
-          reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
-        );
+        if (reformedItem?.shippingState?.value) {
+          return reformedItem?.shippingState;
+        } else {
+          return (
+            state?.label?.toLowerCase()?.trim() ===
+            reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
+          );
+        }
       });
-      const divisions = divisionDropdownOptions?.filter((i) =>
-        reformedItem?.division
-          ?.toLowerCase()
-          ?.trim()
-          ?.split(',')
-          ?.includes(i?.value?.trim()?.toLowerCase())
-      );
-      const cfas = cfaSearchAPIResponse?.data?.cfas
-        ?.filter((cfa) =>
-          reformedItem?.cfa
+      const divisions = divisionDropdownOptions?.filter((i) => {
+        if (isArray(reformedItem?.division)) {
+          return reformedItem?.division
+            ?.map((i: any) => i?.value?.toLowerCase()?.trim())
+            ?.includes(i?.value?.trim()?.toLowerCase());
+        } else {
+          return reformedItem?.division
             ?.toLowerCase()
             ?.trim()
             ?.split(',')
-            ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase())
-        )
+            ?.includes(i?.value?.trim()?.toLowerCase());
+        }
+      });
+      const cfas = cfaSearchAPIResponse?.data?.cfas
+        ?.filter((cfa) => {
+          if (isArray(reformedItem?.cfa)) {
+            return reformedItem?.cfa
+              ?.map((i: any) => i?.cfaCode?.toLowerCase()?.trim())
+              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
+          } else {
+            return reformedItem?.cfa
+              ?.toLowerCase()
+              ?.trim()
+              ?.split(',')
+              ?.includes(cfa?.fulfillmentLocationCode?.trim()?.toLowerCase());
+          }
+        })
         ?.map((i) => {
           return {
             cfaCode: i?.fulfillmentLocationCode,
@@ -319,7 +343,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   };
 
   useEffect(() => {
-    parseData();
+    parseData(convertedData);
   }, [
     convertedData,
     stateOptions,
