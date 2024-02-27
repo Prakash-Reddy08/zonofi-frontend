@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -80,11 +81,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const [sortBy, setSortBy] = useState('');
   const searchText = useAppSelector(getSearchKey);
 
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
   const [editableData, setEditableData] = useState<customerUpload[]>([]);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchData, setSearchData] = useState([]);
@@ -132,17 +128,12 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   });
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
-    { value: string; label: string }[]
+    { value: string; label: string; isActive: any }[]
   >([]);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('bulkCustomerUpload')
   );
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
 
   const handleNavigate = () => {
     // navigate(-1);
@@ -241,7 +232,11 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     if (divisionsAPIResponse?.isSuccess) {
       const divisionList = divisionsAPIResponse?.data?.divisions?.map(
         (division) => {
-          return { value: division?.code, label: division?.name };
+          return {
+            value: division?.code,
+            label: division?.name,
+            isActive: division?.isActive,
+          };
         }
       );
       setDivisionDropdownOptions(divisionList);
@@ -282,7 +277,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           ?.toLowerCase()
           ?.trim()
           ?.split(',')
-          ?.includes(i?.label?.trim()?.toLowerCase())
+          ?.includes(i?.value?.trim()?.toLowerCase())
       );
       const cfas = cfaSearchAPIResponse?.data?.cfas
         ?.filter((cfa) =>
@@ -356,7 +351,11 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     const customers = editableData?.map((item: any) => {
       const newCfas = item?.cfa?.map((i: any) => {
         return {
-          divisionCodes: item?.division,
+          divisionCodes: item?.division
+            ? item?.division?.map((i: any) => {
+                return { code: i?.value, isActive: i?.isActive };
+              })
+            : [],
           cfaCode: i?.cfaCode,
           salesOrg: i?.salesOrg,
         };
@@ -375,8 +374,8 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           CSTNumber: item?.cstNumber,
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
-          dlExpiry: item?.licenseExpiryDate
-            ? dayjs(item?.licenseExpiryDate).format('YYYY-MM-DD')
+          dlExpiry: moment(item?.licenseExpiryDate, 'DD-MM-YYYY')
+            ? moment(item?.licenseExpiryDate, 'DD-MM-YYYY').format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -423,16 +422,18 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         mobileNumber: item?.mobileNumber,
         email: item?.email,
         gstNumber: item?.gstNumber,
-        cstNumber: item?.cstNumber,
+        cstNumber: Number(item?.cstNumber),
         licenseNumber: item?.licenseNumber,
         licenseExpiryDate: item?.licenseExpiryDate,
         division: Array.isArray(item?.division)
-          ? item?.division?.map((i: any) => i?.label)?.join(',')
+          ? item?.division?.map((i: any) => i?.value)?.join(',')
           : item?.division,
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
         cfa: Array.isArray(item?.cfa)
-          ? item?.cfa?.map((i: any) => i?.fulfillmentLocationCode)?.join(',')
+          ? item?.cfa
+              ?.map((i: any) => i?.fulfillmentLocationCode || i?.cfaCode)
+              ?.join(',')
           : item?.cfa,
         addressLine1: item?.addressLine1,
         addressLine2: item?.addressLine2,
@@ -574,10 +575,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     handleNavigate
   );
 
-  useEffect(() => {
-    setEditableData(convertedData);
-  }, [convertedData]);
-
   return (
     <>
       <View
@@ -589,23 +586,13 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
             text: `Imported ${editableData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
           }}
           filter={{
             listInputItemOptions: [],

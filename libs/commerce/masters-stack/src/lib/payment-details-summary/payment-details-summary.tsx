@@ -49,10 +49,24 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       value: formatDate(paymentDetails?.paymentDate) ?? '-',
       size: 1,
     },
+    // {
+    //   id: 'paymentMode',
+    //   header: 'Payment Mode',
+    //   value: paymentDetails?.paymentMode ?? '-',
+    //   size: 1,
+    // },
     {
-      id: 'paymentMode',
-      header: 'Payment Mode',
-      value: paymentDetails?.paymentMode ?? '-',
+      id: 'referenceNumber',
+      header: 'Reference Number',
+      value: paymentDetails?.instrumentNumber ?? '-',
+      size: 1,
+    },
+    {
+      id: 'clearingDate',
+      header: 'Clearing Date',
+      value: paymentDetails?.clearingDate
+        ? formatDate(paymentDetails?.clearingDate)
+        : '-',
       size: 1,
     },
     {
@@ -65,8 +79,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'amountPaid',
       header: 'Amount Paid',
       value:
-        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ??
-        '-',
+        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ?? '-',
       size: 1,
     },
   ];
@@ -79,7 +92,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 250 },
+          { width: 200 },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,

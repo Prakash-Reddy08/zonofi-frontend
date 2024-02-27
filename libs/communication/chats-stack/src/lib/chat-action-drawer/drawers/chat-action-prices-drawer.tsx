@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
 import {
-  ActionDrawer,
   ChatActionNoteOption,
   ChatActionType,
   MessageType,
@@ -10,15 +9,16 @@ import {
 import {
   PriceListMessageItem,
   ProductVariants,
+  dispatch,
+  getChatActionDrawer,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionProductCard } from '../cards/chat-action-product-card';
 
 interface ChatActionPricesDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: () => void;
   publishMessage: (
     type: MessageType,
     data: PriceListMessageItem[],
@@ -39,8 +39,6 @@ const NOTE_OPTIONS: ChatActionNoteOption[] = [
 ];
 
 export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
-  actionDrawer,
-  onCloseDrawer,
   publishMessage,
   suggestions,
 }) => {
@@ -49,6 +47,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [selectedOptions, setSelectedOptions] = useState<ProductVariants[]>([]);
   const [note, setNote] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
   const [productsListAPI, productsListAPIResponse] =
     useGetProductsListMutation();
 
@@ -140,8 +139,17 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const onClosePriceDrawer = () => {
     setSelectedOptions([]);
-    onCloseDrawer();
     setNote('');
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        orderId: null,
+        customerId: undefined,
+        timetoken: '',
+      })
+    );
   };
 
   return (
@@ -169,10 +177,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       noteOptions={NOTE_OPTIONS}
       actionNote={note}
       setActionNote={setNote}
-      publishMessage={() => {
-        publishMessage(MessageType.PRICE_LIST, messageData, note);
-        onClosePriceDrawer();
-      }}
+      publishMessage={() =>
+        publishMessage(MessageType.PRICE_LIST, messageData, note)
+      }
       isLoading={productsListAPIResponse?.isLoading}
       emptyStateMessage={'No products to list'}
     />

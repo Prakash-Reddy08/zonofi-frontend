@@ -18,8 +18,13 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
 } from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
@@ -67,6 +72,12 @@ export const InvoicesScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -90,6 +101,9 @@ export const InvoicesScreen: React.FC = () => {
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
     { id: ''; docNumber: '' }[]
   >([]);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedValues = (key) =>
+    getSelectedFilterValues(appliedFilters, key);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -105,7 +119,11 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
+  const columnConfig = UseTableConfigSelector('Invoice');
+  const columnKey =
+    loggedInUserType === 'distributor'
+      ? 'customerInvoice'
+      : `${loggedInUserType}Invoice`;
 
   const renderSearchCard = (item: Invoice, searchKey: string) => {
     return (
@@ -119,6 +137,8 @@ export const InvoicesScreen: React.FC = () => {
       />
     );
   };
+  const invoiceStatus = getSelectedIds(ListInputItemOptions.invoiceStatus)[0];
+  const customerName = getSelectedValues(ListInputItemOptions.customers)[0];
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
@@ -136,13 +156,10 @@ export const InvoicesScreen: React.FC = () => {
       pageSize,
       sortBy: sortBy,
       sortDirection: sortDirection,
+      ...(invoiceStatus ? {invoiceStatus} : []),
+      ...(customerName ? {customerName} : []),
       workspaceId: selectedPrincipal.sellerId,
     };
-    const invoiceStatus =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]?.filter(
-        (x) => x.selected
-      )[0]?.id;
 
     if (loggedInUserType === 'distributor') {
       requestObject.inviteId = selectedPrincipal.inviteId;
@@ -151,6 +168,7 @@ export const InvoicesScreen: React.FC = () => {
     if (invoiceStatus?.length > 0) {
       requestObject = {
         invoiceStatus,
+        customerName,
         ...requestObject,
       };
     }
@@ -339,7 +357,13 @@ export const InvoicesScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [ListInputItemOptions.invoiceStatus],
+              listInputItemOptions:
+                loggedInUserType === 'distributor'
+                  ? [ListInputItemOptions.invoiceStatus]
+                  : [
+                      ListInputItemOptions.invoiceStatus,
+                      ListInputItemOptions.customers,
+                    ],
               stringInputItemOptions: [],
             }}
             calendar={{
@@ -372,7 +396,7 @@ export const InvoicesScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'invoices',
+                    key: `${loginType}Invoice`,
                     toggleColumn: val.key,
                   })
                 );
@@ -390,7 +414,7 @@ export const InvoicesScreen: React.FC = () => {
           }}
         >
           {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-            <View style={{height: '72vh'}}>
+            <View style={{ height: '72vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

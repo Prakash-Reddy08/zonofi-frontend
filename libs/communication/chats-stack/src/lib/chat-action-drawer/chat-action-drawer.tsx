@@ -1,29 +1,25 @@
 import React from 'react';
-import { ActionDrawer, ChatActionType, MessageType } from '@zonofi/shared';
-import { ChatActionPricesDrawer } from './drawers/chat-action-prices-drawer';
-import { ChatActionSchemesDrawer } from './drawers/chat-action-schemes-drawer';
-import { ChatActionInvoicesDrawer } from './drawers/chat-action-invoices-drawer';
+import { ChatActionType, MessageType } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import {
   MessagePayload,
+  getChatActionDrawer,
   getCurrentChannel,
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
+import { ChatActionOrdersDrawer } from './drawers/chat-actions-orders-drawer';
+import {
+  ChatActionCreateInvoiceDrawer,
+  ChatActionInvoicesDrawer,
+  ChatActionPricesDrawer,
+  ChatActionSchemesDrawer,
+} from './drawers';
 
-interface ChatActionDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: () => void;
-}
-
-export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
-  actionDrawer,
-  onCloseDrawer,
-}) => {
-  const { type, suggestions } = actionDrawer;
+export const ChatActionDrawer: React.FC<any> = () => {
   const pubnub = usePubNub();
   const publishFunction = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
@@ -31,56 +27,65 @@ export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
 
-  const onPublishMessage = (type: MessageType, data: any, text?: string) => {
-    const messageId = uuid.v4() as string;
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { type, suggestions, timetoken } = actionDrawer;
 
-    const message: MessagePayload = {
-      cId: channelId,
-      sId: userId,
-      type,
-      _id: messageId,
-      cAt: moment().valueOf(),
-      user: {
-        lName: userDetails?.lastName,
-        fName: userDetails?.firstName,
-        mbl: userDetails?.mobile,
-        email: userDetails?.email,
-        id: userDetails?.id,
-      },
-      chnType: channel?.channelType,
-      _v: 2,
-      data,
-      text,
-    };
-    publishFunction.publishMessage(channelId, message, userId);
+  const onPublishMessage = async (
+    type: MessageType,
+    data: any,
+    text?: string
+  ) => {
+    try {
+      const messageId = uuid.v4() as string;
+
+      const message: MessagePayload = {
+        cId: channelId,
+        sId: userId,
+        type,
+        _id: messageId,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: channel?.channelType,
+        _v: 2,
+        data,
+        text,
+      };
+      await publishFunction
+        .publishMessage(channelId, message, userId)
+        .then(() => {
+          pubnub.addMessageAction({
+            channel: channelId,
+            messageTimetoken: timetoken,
+            action: { type: type, value: messageId },
+          });
+        });
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   switch (type) {
     case ChatActionType.SEND_PRICES:
       return (
         <ChatActionPricesDrawer
-          actionDrawer={actionDrawer}
-          onCloseDrawer={onCloseDrawer}
           publishMessage={onPublishMessage}
           suggestions={suggestions}
         />
       );
     case ChatActionType.SEND_INVOICES:
-      return (
-        <ChatActionInvoicesDrawer
-          actionDrawer={actionDrawer}
-          onCloseDrawer={onCloseDrawer}
-          publishMessage={onPublishMessage}
-        />
-      );
+      return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:
-      return (
-        <ChatActionSchemesDrawer
-          actionDrawer={actionDrawer}
-          onCloseDrawer={onCloseDrawer}
-          publishMessage={onPublishMessage}
-        />
-      );
+         return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.CREATE_INVOICE:
+      return <ChatActionCreateInvoiceDrawer />;
+    case ChatActionType.SEND_ORDERS:
+      return <ChatActionOrdersDrawer publishMessage={onPublishMessage} />;
     default:
       return null;
   }

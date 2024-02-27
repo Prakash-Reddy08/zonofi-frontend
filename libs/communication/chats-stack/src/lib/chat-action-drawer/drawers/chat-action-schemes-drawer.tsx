@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatDrawer } from './chat-drawer';
 import {
-  ActionDrawer,
   ChatActionNoteOption,
+  ChatActionType,
   MessageType,
   SchemeTypes,
 } from '@zonofi/shared';
@@ -12,12 +12,13 @@ import {
   useAppSelector,
   Scheme,
   useGetAllSchemesMutation,
+  dispatch,
+  updateChatActionDrawer,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionSchemeCard } from '../cards/chat-action-scheme-card';
 
 interface ChatActionSchemesDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: () => void;
   publishMessage: (
     type: MessageType,
     data: SchemeListMessage[],
@@ -38,12 +39,13 @@ const NOTE_OPTIONS: ChatActionNoteOption[] = [
 
 export const ChatActionSchemesDrawer: React.FC<
   ChatActionSchemesDrawerProps
-> = ({ actionDrawer, onCloseDrawer, publishMessage }) => {
+> = ({ publishMessage }) => {
   const [listOptions, setListOptions] = useState<Scheme[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedOptions, setSelectedOptions] = useState<Scheme[]>([]);
   const [note, setNote] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [schemesListAPI, schemesListAPIResponse] = useGetAllSchemesMutation();
 
@@ -107,8 +109,17 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const onClosePriceDrawer = () => {
     setSelectedOptions([]);
-    onCloseDrawer();
     setNote('');
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        orderId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   return (

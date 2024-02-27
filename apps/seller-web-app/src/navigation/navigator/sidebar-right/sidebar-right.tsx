@@ -42,6 +42,7 @@ interface SideBarRightProps {
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,8 +65,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         return isApproved && item;
       } else if (item?.displayText === 'Import History') {
         return connectedPOD.pod !== 'pharmConnect' && item;
-      } else if (item?.displayText === 'Import'){
-        return connectedPOD.pod !== 'pharmConnect' && item;
+      } else if (item?.displayText === 'Import') {
+        return isZonoDigital && item;
       } else {
         return item;
       }

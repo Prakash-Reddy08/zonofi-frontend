@@ -446,9 +446,9 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    marginBottom: '25rem',
-    marginTop: '-10rem',
+    marginBottom: '10rem',
     position: 'relative',
+    marginTop: 8,
   },
   dropDownContainer: {
     // borderColor: '#34353e',

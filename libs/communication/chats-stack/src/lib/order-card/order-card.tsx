@@ -5,14 +5,22 @@ import Parser from 'html-react-parser';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayData } from './display-data';
 import { OrderMessage } from '@zonofi/seller-rtk-store';
-import { currencyFormat } from '@zonofi/shared';
+import { ChatActionType, currencyFormat } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
 
 interface OrderCardProps {
   data: OrderMessage;
+  onActionButton?: (
+    type: ChatActionType,
+    orderId: number,
+    customerId: string
+  ) => void;
 }
 
-export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
+export const OrderCard: React.FC<OrderCardProps> = ({
+  data,
+  onActionButton,
+}) => {
   const variant = useMemo(
     () => getOrderCardVariant(data?.addInfo?.status || ''),
     [data?.addInfo?.status]
@@ -29,9 +37,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
   };
 
   const cardData = useMemo(() => {
-    const values = displayData(data?.addInfo?.orderId, data?.addInfo?.inviteId)[
-      variant
-    ];
+    const values = displayData(
+      data?.addInfo?.orderId,
+      data?.addInfo?.inviteId,
+      onActionButton
+    )[variant];
     const { header, information, tag, buttons } = values || {};
 
     return {
@@ -49,7 +59,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
       tag,
       buttons,
     };
-  }, [data.addInfo, variant]);
+  }, [data?.addInfo, variant]);
 
   return (
     <div className="msg-card">

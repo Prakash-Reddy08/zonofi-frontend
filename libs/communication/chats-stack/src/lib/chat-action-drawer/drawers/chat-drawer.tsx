@@ -33,6 +33,11 @@ interface ChatDrawerProps<T> {
   actionNote?: string;
   setActionNote?: (val: string) => void;
   publishMessage: () => void;
+  customBtnText?: {
+    customSearchViewBtnText: string;
+    customReviewViewBtnText: string;
+  };
+  onClickPublish?: () => any;
 }
 
 export const ChatDrawer = <T,>({
@@ -49,6 +54,8 @@ export const ChatDrawer = <T,>({
   actionNote,
   setActionNote,
   publishMessage,
+  customBtnText,
+  onClickPublish,
 }: ChatDrawerProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -167,7 +174,9 @@ export const ChatDrawer = <T,>({
                 style={theme.fontConfig.semiBold}
                 onClick={() => updateView('review')}
               >
-                Review and Send
+                {customBtnText && customBtnText?.customSearchViewBtnText
+                  ? customBtnText?.customSearchViewBtnText
+                  : 'Review and Send'}
                 <COMMS_SVGS.RightArrow />
               </button>
             </div>
@@ -225,12 +234,18 @@ export const ChatDrawer = <T,>({
               </span>
               <button
                 style={theme.fontConfig.semiBold}
-                onClick={() => {
-                  publishMessage();
-                  setSelectedNote('');
-                }}
+                onClick={
+                  onClickPublish
+                    ? () => onClickPublish()
+                    : () => {
+                        publishMessage();
+                        onCloseActionDrawer();
+                      }
+                }
               >
-                {headingText}
+                {customBtnText && customBtnText?.customReviewViewBtnText
+                  ? customBtnText?.customReviewViewBtnText
+                  : headingText}
               </button>
             </div>
           </div>
@@ -240,29 +255,36 @@ export const ChatDrawer = <T,>({
     }
   };
 
+  const onCloseActionDrawer = () => {
+    onCloseDrawer();
+    updateView('search');
+    setSelectedNote('');
+    setAddNoteToggle(false);
+  };
+
   return (
     <Drawer
       open={isOpen}
-      onClose={onCloseDrawer}
+      onClose={onCloseActionDrawer}
       anchor="right"
       PaperProps={{
         sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
       }}
+      id="chat-drawer-root"
     >
       <div className="header">
         <div className="title">
-          <span className="heading" style={theme.fontConfig.bold}>
-            {headingText}
+          <span className="heading" style={theme.fontConfig.regular}>
+            {headingText + ` to`}
           </span>
-          <span className="sub-heading" style={theme.fontConfig.regular}>
-            {`to `}
+          <span className="sub-heading" style={theme.fontConfig.semiBold}>
             <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
             {` ${channelName}`}
           </span>
         </div>
         <img
           src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseDrawer()}
+          onClick={() => onCloseActionDrawer()}
           style={{ cursor: 'pointer' }}
           alt=""
         />

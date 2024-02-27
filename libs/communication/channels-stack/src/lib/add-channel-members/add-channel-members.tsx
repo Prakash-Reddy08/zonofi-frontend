@@ -33,7 +33,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
 
   React.useEffect(() => {
     fetchDivisions({ workspaceId, dispatchFilter: true });
-    fetchCfa({ workspaceId });
+    // fetchCfa({ workspaceId });
   }, [workspaceId]);
 
   return (

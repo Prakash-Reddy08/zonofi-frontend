@@ -22,7 +22,7 @@ export const ExtendIcon = (props) => {
           data-name="Path 337387"
           d="M40,0H167c10.726,0,15,8.6,20,17.354S207,41,207,41H0S15,26.1,20,17.354,27.784,0,40,0Z"
           transform="translate(-12452 -14836)"
-          fill="#58a9ed"
+          fill="#5995C7"
         />
         <g
           id="Group_333831"
