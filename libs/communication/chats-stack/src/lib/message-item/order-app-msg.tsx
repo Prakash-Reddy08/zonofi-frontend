@@ -18,7 +18,7 @@ import {
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
-  OrderMessageAddInfo,
+  OrderMessage,
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -28,7 +28,7 @@ import moment from 'moment';
 
 interface OrderAppMsg {
   appId: AppId;
-  messageData: OrderMessageAddInfo;
+  messageData: OrderMessage;
 }
 
 interface OrderTypeConfig {

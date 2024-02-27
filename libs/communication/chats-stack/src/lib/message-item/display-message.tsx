@@ -132,10 +132,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
-      <OrderAppMsg
-        messageData={(data as OrderMessage)?.addInfo}
-        appId={appId as AppId}
-      />
+      <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
     ),
     productApp: <ProductAppMsg />,
     nonEditableText: (

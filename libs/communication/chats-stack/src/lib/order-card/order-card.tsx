@@ -22,8 +22,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   onActionButton,
 }) => {
   const variant = useMemo(
-    () => getOrderCardVariant(data?.addInfo?.status || ''),
-    [data?.addInfo?.status]
+    () => getOrderCardVariant(data?.status || ''),
+    [data?.status]
   );
 
   const getValue = (keys: string[]) => {
@@ -37,11 +37,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   };
 
   const cardData = useMemo(() => {
-    const values = displayData(
-      data?.addInfo?.orderId,
-      data?.addInfo?.inviteId,
-      onActionButton
-    )[variant];
+    const values = displayData(data?.orderId, data?.inviteId, onActionButton)[
+      variant
+    ];
     const { header, information, tag, buttons } = values || {};
 
     return {
@@ -59,7 +57,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       tag,
       buttons,
     };
-  }, [data?.addInfo, variant]);
+  }, [data, variant]);
 
   return (
     <div className="msg-card">
