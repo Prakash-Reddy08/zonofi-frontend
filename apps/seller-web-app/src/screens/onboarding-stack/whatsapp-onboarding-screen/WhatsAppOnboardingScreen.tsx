@@ -44,11 +44,15 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isOnboarded, setIsOnboarded] = React.useState(false);
   const [isOpen, setIsOpen] = React.useState(false);
   const [isToastOpen, setIsToastOpen] = React.useState(false);
+  const [isShowBackgroundBlur, setIsShowBackGroundBlur] = React.useState(false);
+
   const handleError = () => {
+    setIsShowBackGroundBlur(false);
     setIsToastOpen(true);
     setTimeout(() => setIsToastOpen(false), 1500);
   };
   const handleSuccess = () => {
+    setIsShowBackGroundBlur(false);
     setTimeout(() => setIsOnboarded(true), 500);
     setIsOpen(true);
   };
@@ -56,9 +60,21 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setIsOpen(false);
   };
 
-  const onOpen = () => {
-    setIsOpen(true);
+  const handleBackgrounBlur = () => {
+    setTimeout(() => setIsShowBackGroundBlur(true), 100);
   };
+
+  React.useEffect(() => {
+    const baseLayoutComponent = document.getElementById('base-layout');
+    if (isShowBackgroundBlur)
+      baseLayoutComponent.style.setProperty('filter', 'blur(4px)');
+    else {
+      baseLayoutComponent.style.setProperty('filter', 'blur(0px)');
+    }
+    return () => {
+      baseLayoutComponent.style.setProperty('filter', 'blur(0px)');
+    };
+  }, [isShowBackgroundBlur]);
 
   return (
     <>
@@ -74,6 +90,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
               <OnboardingForm
                 handleError={handleError}
                 handleSuccess={handleSuccess}
+                handleBackgrounBlur={handleBackgrounBlur}
               />
             </section>
           </div>

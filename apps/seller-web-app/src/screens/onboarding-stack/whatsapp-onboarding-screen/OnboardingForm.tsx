@@ -1,15 +1,12 @@
 import { Z_PNGS } from '@zonofi/seller-design-system';
-import {
-  SHARED_SVGS,
-  Theme,
-  ThemeContext,
-  launchWhatsAppSignup,
-} from '@zonofi/shared';
+import { SHARED_SVGS, Theme, ThemeContext } from '@zonofi/shared';
 import React from 'react';
+import { launchWhatsAppSignup } from './launch-whatsApp-signup';
 
 interface Props {
   handleError: () => void;
   handleSuccess: () => void;
+  handleBackgrounBlur: () => void;
 }
 
 type sKey =
@@ -113,10 +110,10 @@ const intructions = [
 export const OnboardingForm: React.FC<Props> = ({
   handleSuccess,
   handleError,
+  handleBackgrounBlur,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-
   return (
     <>
       <img
@@ -157,7 +154,13 @@ export const OnboardingForm: React.FC<Props> = ({
         <div data-intro="bottom-section" style={styles.bottomSection}>
           <button
             style={styles.button}
-            onClick={() => launchWhatsAppSignup(handleSuccess, handleError)}
+            onClick={() =>
+              launchWhatsAppSignup(
+                handleSuccess,
+                handleError,
+                handleBackgrounBlur
+              )
+            }
           >
             {' '}
             Register Now

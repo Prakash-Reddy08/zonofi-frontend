@@ -3,10 +3,11 @@
 // Facebook Login with JavaScript SDK
 function launchWhatsAppSignup(
   successCallback: () => void,
-  errorCallback: () => void
+  errorCallback: () => void,
+  preLoginHandler?: () => void
 ) {
   const loginCallback = (response: any) => {
-    console.log('initial response ', response);
+    
     if (response.authResponse) {
       const code = response?.authResponse?.code;
       // The returned code must be transmitted to your backend,
@@ -59,6 +60,8 @@ function launchWhatsAppSignup(
   // Launch Facebook login
   // @ts-ignore
   if (FB && FB.login) {
+    // callback to handle pre login task like setting background blur on onboarding model open
+    preLoginHandler?.();
     // JavaScript SDK configuration and setup
     // @ts-ignore
     // FB.init({
@@ -67,7 +70,6 @@ function launchWhatsAppSignup(
     //   xfbml: true, // parse social plugins on this page
     //   version: 'v19.0', //Graph API version
     // });
-
     // @ts-ignore
     FB.login(loginCallback, loginOptions);
   }
