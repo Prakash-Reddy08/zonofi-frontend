@@ -137,6 +137,7 @@ export interface OrderMessage {
   cfaId: string;
   orderType: string;
   inviteId: string;
+  poFileId: string;
   poNumber: string;
   orderValue: string;
   itemCount: number;
