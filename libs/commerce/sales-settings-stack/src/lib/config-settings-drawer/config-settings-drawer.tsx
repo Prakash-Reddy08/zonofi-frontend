@@ -571,24 +571,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   );
                   setConfigSettingsList(newConfigSettings);
                 };
-                const onSetSettingsName = (id: string, obj: dropDown[]) => {
-                  const val = obj.filter((s) => s.id === id)[0];
-
-                  const newConfigSettings: configSettings[] = configSettingsList
-                    .filter((y) => y.id === x.id)
-                    .map((z) => ({ ...z, settingName: val }));
-                  const stateConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id ? { ...y, settingName: val } : y
-                  );
-
-                  if (!_.isUndefined(updateSettings)) {
-                    setUpdatedSettings([
-                      ...updateSettings,
-                      ...newConfigSettings,
-                    ]);
-                  }
-                  setConfigSettingsList(stateConfigSettings);
-                };
                 const onSetSettingsValue = (
                   id: string,
                   obj: dropDown[],
@@ -624,7 +606,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   setUpdatedSettings([...updateSettings, ...newConfigSettings]);
                   setConfigSettingsList(stateConfigSettings);
                 };
-                return x.isEdit && x.inputType !== 'radio' ? (
+                return x.inputType === 'radio' ? (
+                  <ConfigSettingsToggle
+                    heading={x.settingName.mainText}
+                    description={x.buttonVarient}
+                    toggleSwitch={(id) => {
+                      onSetSettingsValue(id, x.settingsValues, false);
+                    }}
+                    selected={getBoolean(x.settingValue?.mainText)}
+                  />
+                ) : (
                   <View
                     style={[
                       styles.settingsContainer,
@@ -721,17 +712,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                         )}
                       </View> */}
                   </View>
-                ) : x.inputType === 'radio' ? (
-                  <ConfigSettingsToggle
-                    heading={x.settingName.mainText}
-                    description={x.buttonVarient}
-                    toggleSwitch={(id) => {
-                      onSetSettingsValue(id, x.settingsValues, false);
-                    }}
-                    selected={getBoolean(x.settingValue?.mainText)}
-                  />
-                ) : (
-                  renderButton(x.name, onOpenSettings)
                 );
               })}
             </ScrollView>
@@ -787,6 +767,7 @@ const styles = StyleSheet.create({
   buttonCont: {
     paddingHorizontal: '2%',
     paddingVertical: '1%',
+    marginBottom: 15
   },
   blur: {
     position: 'absolute',
@@ -817,7 +798,6 @@ const styles = StyleSheet.create({
   },
   moduleText: {
     fontSize: 14,
-    minHeight: 44,
     height: 'auto',
     marginBottom: 5,
   },
@@ -862,7 +842,8 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     borderWidth: 0.6,
     borderColor: '#00000029',
-    height: 115,
+    height: 'auto',
+    paddingBottom: 10,
     marginTop: 10,
     width: '100%',
     borderRadius: 6,

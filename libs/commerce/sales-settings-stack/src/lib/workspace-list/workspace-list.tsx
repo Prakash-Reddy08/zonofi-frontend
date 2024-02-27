@@ -1,29 +1,28 @@
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
-  colors,
-  fontConfig,
-  ReactTable,
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
+import {
+  ColumnConfig,
+  ColumnKey,
   ThemeContext,
-  titleTruncate,
+  AllInclusiveTable,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { WorkspaceConfigList } from '@zonofi/seller-rtk-store';
 
-interface Data {
-  id: string;
-  moduleName: string;
-  activeSettings: string;
-  lastUpdated: string;
-}
 export interface WorkspaceListProps {
-  onOpenDrawer: (data: Data) => void;
-  data: Data[];
+  onOpenDrawer: (data: WorkspaceConfigList) => void;
+  data: WorkspaceConfigList[];
+  columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
 export const WorkspaceList: React.FC<WorkspaceListProps> = ({
   onOpenDrawer,
   data,
+  columnConfig,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -31,133 +30,13 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
     'workspace_write',
   ]);
 
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'workspace':
-          return '15vw';
-        case 'Total Members':
-          return '9vw';
-        case 'Module Name':
-          return '9vw';
-        case 'Active Settings':
-          return '9vw';
-        case 'Last Uploaded':
-          return '9vw';
-        case 'Actions':
-          return '9vw';
-        default:
-          return '6vw';
-      }
-    };
-    const paddingLeft = headerText === 'Name' ? 10 : 0;
-
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-start',
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 12,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          {headerText}
-        </p>
-      </div>
-    );
-  };
-  const columns = [
-    {
-      id: 'moduleName',
-      Header: () => tableHeader('Module Name'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.moduleName}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'activeSettings',
-      Header: () => tableHeader('Active Settings'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.activeSettings}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'lastUpdated',
-      Header: () => tableHeader('Last Updated'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.lastUpdated}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'actions',
-      Header: () => tableHeader('Actions'),
-      accessor: (data: Data) => {
-        return (
+  const getRowCellDataMap = (data: WorkspaceConfigList[]) => {
+    return data.map((item: WorkspaceConfigList) => {
+      return {
+        moduleName: item?.moduleName,
+        activeSettings: item?.activeSettings,
+        lastUpdated: item?.lastUpdated,
+        action: (
           <div
             style={{
               display: 'flex',
@@ -165,9 +44,10 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               justifyContent: 'flex-start',
               width: '7vw',
               alignItems: 'center',
+              cursor: 'pointer'
             }}
             onClick={() => {
-              onOpenDrawer(data);
+              onOpenDrawer(item);
             }}
           >
             <p
@@ -175,7 +55,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
                 fontSize: 14,
                 minWidth: 110,
                 marginRight: 2,
-                color: theme.enableEdit? theme.text.primary : theme.secondary,
+                color: theme.enableEdit ? theme.text.primary : theme.secondary,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
@@ -185,25 +65,27 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={theme.enableEdit? theme.text.primary : theme.secondary}
+              color={theme.enableEdit ? theme.text.primary : theme.secondary}
               style={{ marginLeft: 4 }}
             />
           </div>
-        );
-      },
-    },
-  ];
+        ),
+      };
+    });
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
 
   return (
     <View style={{ flex: 1, height: '90vh', minHeight: '83vh' }}>
-      <ReactTable
-        columns={columns}
-        data={data}
-        isCustomer={false}
-        navigation={() => {}}
-        padding={4}
-        rowBorder={true}
-      />
+      <AllInclusiveTable columns={columns} data={getRowCellDataMap(data)} />
     </View>
   );
 };

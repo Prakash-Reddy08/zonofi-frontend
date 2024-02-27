@@ -83,7 +83,7 @@ export const ConfigSettingsHeader: React.FC = () => {
                     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS);
                   }
                 )}
-                {tab(
+                {/* {tab(
                   'Divisions',
                   location.pathname ===
                     PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
@@ -110,7 +110,7 @@ export const ConfigSettingsHeader: React.FC = () => {
                   () => {
                     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS);
                   }
-                )}
+                )} */}
               </View>
             </View>
           </Animated.View>

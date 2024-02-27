@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
+import { ChatActionOrdersDrawer } from './drawers/chat-actions-orders-drawer';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
@@ -80,9 +81,11 @@ export const ChatActionDrawer: React.FC<any> = () => {
     case ChatActionType.SEND_INVOICES:
       return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_SCHEMES:
-      return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
+         return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
+    case ChatActionType.SEND_ORDERS:
+      return <ChatActionOrdersDrawer publishMessage={onPublishMessage} />;
     default:
       return null;
   }

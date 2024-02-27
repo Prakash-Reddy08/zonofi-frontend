@@ -11,12 +11,14 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Image
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 
 interface AddToOrderProps {
   product: ProductVariants;
@@ -25,13 +27,15 @@ interface AddToOrderProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    poFileLineId?: string
+    poFileLineId?: string,
+    fromAddProduct?: boolean
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;
   fromPoDetails?: boolean;
   editable?: boolean;
   showInfo?: boolean;
+  fromAddProduct?: boolean
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -43,12 +47,14 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   fromPoDetails = false,
   editable = false,
   showInfo = false,
+  fromAddProduct = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [value, setValue] = useState(productInOrder?.newQty?.toString());
   const [moqError, setMoqError] = useState(false);
+  const [justMounted, setJustMounted] = useState(true);
 
   const productMOQ = useMemo(
     () => product?.minOrderQty || product?.promotions?.[0]?.minQtyASC || 1,
@@ -108,7 +114,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         'updateLine',
         productInOrder?.productVariantId,
         newLineData,
-        productInOrder?.poFileLineId
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -135,7 +142,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'deleteLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       } else {
         setOrderData &&
@@ -143,9 +151,18 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'updateLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       }
+    }
+  };
+
+  const handleBlur = () => {
+    if (!justMounted) {
+      onEditQty();
+    } else {
+      setJustMounted(false);
     }
   };
 
@@ -154,11 +171,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       setOrderData(
         'deleteLine',
         productInOrder?.productVariantId,
-        {
-          ...productInOrder,
-          isEdited: true,
-        },
-        productInOrder?.poFileLineId
+        productInOrder,
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -192,7 +207,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'updateLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       }
     }
@@ -243,7 +259,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                       setValue(val);
                     }
                   }}
-                  onBlur={onEditQty}
+                  onBlur={handleBlur}
                   style={[
                     styles.inputBox,
                     {
@@ -306,12 +322,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 onPress={() => onDelete()}
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
-                <Icon
-                  type="feather"
-                  name="trash-2"
-                  color={colors.cadetGrey.color}
-                  size={22}
-                />
+                <Image
+                    source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
               </TouchableOpacity>
             ) : null}
           </View>
