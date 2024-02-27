@@ -166,7 +166,7 @@ export const WorkspaceScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
+            <View style={{ paddingVertical: 8, marginHorizontal: 20 }}>
               <CustomHeader {...filters} />
             </View>
             <WorkspaceList
@@ -196,7 +196,6 @@ const styles = StyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,
-    paddingHorizontal: 20,
     width: '98.6%',
     height: '99%',
     borderRadius: 4,

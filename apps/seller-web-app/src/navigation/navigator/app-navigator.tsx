@@ -349,16 +349,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={
-            loggedInUserType === 'principal'
-              ? [
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-                ].includes(location.pathname)
-              : false
-          }
+          configSettingsHeader={false}
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
