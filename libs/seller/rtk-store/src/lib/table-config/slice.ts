@@ -73,6 +73,7 @@ import {
   cfaOrderDetailsUpload,
   cfaOrderDetailsDefault,
   cfaTrackPODetailsDefault,
+  chatActionCreateInvoiceConfig,
   ledgerOutstandingConfig,
   workspaceConfig,
 } from './configs';
@@ -156,6 +157,7 @@ export const initialTableConfigState: TableConfig = {
     orderDetailsUploadCon: cfaOrderDetailsUpload,
     orderDetailsDefault: cfaOrderDetailsDefault,
     cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
+    chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     ledgerOutstanding: ledgerOutstandingConfig,
     workspace: workspaceConfig,
   },
