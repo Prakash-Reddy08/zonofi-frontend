@@ -182,9 +182,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   }, [saveChangesResponse]);
 
   const renderStatus = (status: string) => {
-    if (status === 'ORDER_CREATED') {
-      return 'AddingItems';
-    } else if (status === 'MAPPED' || status === 'MAPPING') {
+    if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
     } else {
       return status;

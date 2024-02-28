@@ -1020,7 +1020,6 @@ export interface UploadOrderFileResponse {
   isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
-
 }
 export interface PoListOrderResponse {
   files: PoFile[];

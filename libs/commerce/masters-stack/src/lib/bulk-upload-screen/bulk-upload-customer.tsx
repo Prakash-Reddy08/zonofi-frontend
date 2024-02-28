@@ -346,10 +346,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     parseData(convertedData);
   }, [
     convertedData,
-    stateOptions,
-    shippingStateOptions,
-    divisionDropdownOptions,
-    cfaSearchAPIResponse,
+    stateOptions?.length,
+    shippingStateOptions?.length,
+    divisionDropdownOptions?.length,
+    cfaSearchAPIResponse?.data?.cfas?.length,
   ]);
 
   useEffect(() => {

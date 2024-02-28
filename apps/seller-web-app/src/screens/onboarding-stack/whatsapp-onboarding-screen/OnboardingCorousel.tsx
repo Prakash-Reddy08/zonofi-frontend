@@ -59,7 +59,6 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     ...theme.fontConfig.regular,
     height: 50,
     width: '80%',
-    fontSize: 18,
     lineHeight: 1.2,
     wordSpacing: 1,
     textAlign: 'center',
@@ -134,7 +133,7 @@ export const OnboardingCorousel: React.FC<Props> = () => {
   }, []);
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} className='wa-onboarding-carousal'>
       <img
         onClick={prev}
         src={Z_PNGS.LeftBackGreyIcon}
@@ -158,7 +157,7 @@ export const OnboardingCorousel: React.FC<Props> = () => {
               },
             }}
           >
-            <div style={styles.stepText}>{step.text}</div>
+            <div style={styles.stepText} className='step-text'>{step.text}</div>
             <img src={step.image} style={styles.stepImage} />
           </div>
         ))}

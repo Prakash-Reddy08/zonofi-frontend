@@ -3,6 +3,7 @@ import {
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-components';
 import {
+  Workspace,
   clearAllMessageData,
   clearAppliedFilter,
   clearSession,
@@ -57,7 +58,7 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
-  return workspaces?.map((workspace, key) => {
+  return workspaces?.map((workspace: Workspace, key) => {
     return (
       <TouchableOpacity
         key={key}
@@ -81,10 +82,10 @@ const WorkspaceList = () => {
             justifyContent: 'center',
             alignItems: 'center',
           }}
-          userName={user.firstName}
+          userName={workspace?.spaceName}
           source={workspace?.profilePic ?? ''}
           skipDownload={true}
-          title={imageTitle(user.firstName, 1)}
+          title={imageTitle(workspace?.spaceName, 1)}
           titleStyle={{
             fontSize: 28,
             alignSelf: 'center',
@@ -266,11 +267,17 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       );
     };
 
+    const sideBarContainerStyle = isPharmConnect
+      ? { marginTop: 8 }
+      : {
+          marginVertical: 16,
+        };
+
     return sideBarList.map((prop, key) => {
       return (
         <ProtectedTouchableOpacity
           key={key}
-          style={{ marginHorizontal: 0, marginTop: 8 }}
+          style={sideBarContainerStyle}
           onPress={() => handleSideBarEntityClick(prop)}
           children={renderSideBarButton({
             displayText: prop.displayText,

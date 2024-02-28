@@ -166,6 +166,12 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     }
   };
 
+  useEffect(() => {
+   setTimeout(() => {
+    setJustMounted(false);
+   },1000)
+  },[])
+
   const onDelete = () => {
     setOrderData &&
       setOrderData(
