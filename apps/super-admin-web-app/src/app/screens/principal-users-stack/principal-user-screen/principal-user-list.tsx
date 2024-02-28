@@ -1,4 +1,7 @@
-import { PrincipalUser } from '@zonofi/seller-rtk-store';
+import {
+  CustomerWorkspace as PrincipalWorkspace,
+  PrincipalUser,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -12,7 +15,7 @@ import React, { useContext } from 'react';
 import Popup from 'reactjs-popup';
 
 interface PrincipaltUserList {
-  userList: PrincipalUser[];
+  userList: PrincipalWorkspace[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
@@ -46,16 +49,16 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
     },
   ];
 
-  const getRowCellDataMap = (userList: PrincipalUser[]) => {
-    return userList.map((user: PrincipalUser) => ({
+  const getRowCellDataMap = (userList: PrincipalWorkspace[]) => {
+    return userList.map((item: PrincipalWorkspace) => ({
       user: {
-        companyName: user?.firstName ?? '',
-        profilePic: user?.profilePic ?? '',
+        companyName: item?.spaceName ?? '',
+        profilePic: '',
         textStyle: { color: theme.text.primary },
       },
-      mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
-      email: user?.email ?? '-',
-      gst: user?.gst,
+      mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
+      email: '-',
+      gst: '-',
       action: (
         <div
           style={{

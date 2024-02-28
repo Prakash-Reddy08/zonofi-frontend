@@ -1,9 +1,11 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, SearchCard } from '@zonofi/seller-design-system';
 import {
+  CustomerWorkspace,
   PrincipalUser,
   getConfigByTableKey,
   getSearchKey,
   useAppSelector,
+  useLazyGetCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
@@ -18,34 +20,89 @@ import { PrincipalUserList } from './principal-user-list';
 
 export const PrincipalUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const searchTerm = useAppSelector(getSearchKey);
   const columnConfig = useAppSelector(getConfigByTableKey('principalUser'));
+  const [fetchPrincipals, principalsRes] = useLazyGetCustomersQuery();
+  const [fetchSearchPrincipals, principalsSearchRes] =
+    useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
   >([]);
 
-  React.useEffect(() => {
-    setPrincipalUserList(dummyUsers);
-  }, []);
+  const [pageNo, setPageNo] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(20);
+  const [sortDirection, setSortDirection] = React.useState('ASC');
+  const searchKey = useAppSelector(getSearchKey);
+  const [sortBy, setSortBy] = React.useState('spaceName');
+  const [showSearchCard, setShowSearchCard] = React.useState(true);
+
+  const payloadParams = {
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+    isSeller: true,
+    searchKey,
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    fetchPrincipals(payloadParams);
+  };
 
   React.useEffect(() => {
-    if (searchTerm && searchTerm?.length > 1 && principalUserList.length > 0) {
-      const filteredList = principalUserList.filter(
-        (item) =>
-          item?.firstName
-            ?.toLowerCase()
-            ?.includes(searchTerm.toLocaleLowerCase()) ||
-          item?.mobile
-            ?.toLowerCase()
-            ?.includes(searchTerm.toLocaleLowerCase()) ||
-          item?.email?.toLowerCase()?.includes(searchTerm.toLocaleLowerCase())
-      );
-      console.log('filteredList', filteredList, searchTerm);
-      setPrincipalUserList(filteredList);
-    } else if (searchTerm?.length === 0) {
-      setPrincipalUserList(dummyUsers);
+    setPrincipalUserList(dummyUsers);
+    if (searchKey) {
+      setShowSearchCard(true);
+      fetchSearchPrincipals(payloadParams);
+    } else {
+      fetchPrincipals(payloadParams);
     }
-  }, [searchTerm]);
+  }, [pageNo, searchKey, pageSize, sortBy, sortDirection]);
+
+  // React.useEffect(() => {
+  //   if (searchKey) {
+  //     fetchSearchPrincipals(payloadParams);
+  //   }
+  // }, [searchKey]);
+
+  // React.useEffect(() => {
+  //   if (searchKey && searchKey?.length > 1 && principalUserList.length > 0) {
+  //     const filteredList = principalUserList.filter(
+  //       (item) =>
+  //         item?.firstName
+  //           ?.toLowerCase()
+  //           ?.includes(searchKey.toLocaleLowerCase()) ||
+  //         item?.mobile
+  //           ?.toLowerCase()
+  //           ?.includes(searchKey.toLocaleLowerCase()) ||
+  //         item?.email?.toLowerCase()?.includes(searchKey.toLocaleLowerCase())
+  //     );
+  //     console.log('filteredList', filteredList, searchKey);
+  //     setPrincipalUserList(filteredList);
+  //   } else if (searchKey?.length === 0) {
+  //     setPrincipalUserList(dummyUsers);
+  //   }
+  // }, [searchKey]);
+
+  const renderSearchCard = (item: CustomerWorkspace, search: string) => {
+    return (
+      <SearchCard
+        left={
+          <div
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: theme.text.primary,
+              fontSize: 16,
+              marginTop: 12,
+            }}
+          >
+            {item?.spaceName ?? ''}
+          </div>
+        }
+        enableDivider={true}
+      />
+    );
+  };
 
   return (
     <ListingPageBaseLayout
@@ -54,29 +111,46 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div style={{ paddingLeft: '16px' }}>
+      <div style={{ paddingLeft: '16px', zIndex: 9 }}>
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
-          right={['search', 'break', 'other']}
+          right={['search', 'pagination', 'break', 'other']}
           filter={{}}
+          pagination={{
+            pageNo,
+            pageSize,
+            setPageNo,
+            setPageSize,
+            startRecord: principalsRes.data?.startRecord ?? 0,
+            endRecord: principalsRes.data?.endRecord ?? 0,
+            totalRecords: principalsRes.data?.total ?? 0,
+            lastPage: (principalsRes.data?.total ?? 0) / pageSize,
+          }}
           search={{
-            searchData: [],
-            handleKeyEnter: () => {},
-            showSearchCard: false,
+            searchData: principalsSearchRes.data?.workspaces ?? [],
+            isLoading: principalsSearchRes.isFetching,
+            handleKeyEnter,
+            showSearchCard: showSearchCard,
+            renderSearchCard,
             placeholderText: 'Search by user, mobile number and email Id',
             searchKeyboardHandler: false,
           }}
           extraJSXElements={[
-            <AddUserAction getUserList={() => {}} userType="principal" />,
+            <AddUserAction
+              getUserList={() => {
+                fetchPrincipals(payloadParams);
+              }}
+              userType="principal"
+            />,
           ]}
         />
       </div>
-      {false ? (
+      {principalsRes.isFetching ? (
         <TableSkeleton columnCount={5} />
       ) : (
         <PrincipalUserList
-          userList={principalUserList}
+          userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
         />

@@ -178,3 +178,25 @@ export interface DocumentResponse {
 }
 
 export type DocumentRequest = UploadWorkspaceDocumentRequest;
+
+export interface CreatePrincipalWorkspaceRequest {
+  firstName: string;
+  lastName?: string;
+  mobile: string;
+  email: string;
+  workspaceDetails?: CreatePrincipalWorkspaceDetails;
+}
+
+export interface CreatePrincipalWorkspaceDetails {
+  spaceName: string;
+  code: string;
+  location: string[];
+  companyName: string;
+  companyEmail: string;
+  gstIn: string;
+  isoCountryCode: string;
+  defaultCurrencyCode: string;
+  timeZone: string;
+  address: PhysicalAddress;
+  isSeller: boolean;
+}

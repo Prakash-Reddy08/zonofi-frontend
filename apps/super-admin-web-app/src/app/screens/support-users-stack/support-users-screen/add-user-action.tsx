@@ -1,5 +1,8 @@
 import { Menu } from '@mui/material';
-import { useAddSupportUserMutation } from '@zonofi/seller-rtk-store';
+import {
+  useAddSupportUserMutation,
+  useCreatePrincipalWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   InputField,
@@ -15,7 +18,7 @@ import React, { useContext } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import { capitalize } from 'lodash';
 
-interface CreateSupportUser {
+interface CreateUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
@@ -65,13 +68,12 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const AddUserAction: React.FC<Props> = ({
-  getUserList,
-  userType,
-}) => {
+export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
+  const [createPrincipal, createPrincipalRes] =
+    useCreatePrincipalWorkspaceMutation();
   const initialUserDetails = {
     fullName: '',
     mobileNumber: '',
@@ -83,7 +85,7 @@ export const AddUserAction: React.FC<Props> = ({
     emailAdress: false,
   };
   const [userDetails, setUserDetails] =
-    React.useState<CreateSupportUser>(initialUserDetails);
+    React.useState<CreateUser>(initialUserDetails);
   const [userInputError, setUserInputError] = React.useState(
     initialUserInputError
   );
@@ -103,10 +105,13 @@ export const AddUserAction: React.FC<Props> = ({
     const body = {
       firstName: userDetails?.fullName,
       mobile: `091${userDetails?.mobileNumber}`,
-      role: 'support',
       email: userDetails?.emailAdress,
     };
-    createUser(body);
+    if (userType === 'support') {
+      createUser({ ...body, role: 'support' });
+    } else if (userType === 'principal') {
+      createPrincipal(body);
+    }
   };
 
   const inputList = [
@@ -144,14 +149,20 @@ export const AddUserAction: React.FC<Props> = ({
       { header: 'Login URL', text: 'https://app-qa.beta.pharmconnect.com' },
       {
         header: 'Mobile Number (Login Id)',
-        text: createUserResponse.data?.user?.mobile ?? '',
+        text:
+          userType === 'support'
+            ? createUserResponse.data?.user?.mobile ?? ''
+            : createPrincipalRes.data?.user?.mobile ?? '',
       },
       {
         header: 'Email Address (Login Id)',
-        text: createUserResponse.data?.user?.email ?? '',
+        text:
+          userType === 'support'
+            ? createUserResponse.data?.user?.email ?? ''
+            : createPrincipalRes.data?.user?.email ?? '',
       },
     ],
-    [createUserResponse]
+    [createUserResponse, createPrincipalRes]
   );
 
   const createUserContent = () => {
@@ -255,6 +266,17 @@ export const AddUserAction: React.FC<Props> = ({
       setUserDetails(initialUserDetails);
     }
   }, [createUserResponse]);
+
+  React.useEffect(() => {
+    if (createPrincipalRes.isSuccess) {
+      setShowInviteDetails(true);
+      getUserList();
+    }
+    if (createPrincipalRes.isSuccess || createPrincipalRes.isError) {
+      setUserInputError(initialUserInputError);
+      setUserDetails(initialUserDetails);
+    }
+  }, [createPrincipalRes]);
 
   return (
     <div>
