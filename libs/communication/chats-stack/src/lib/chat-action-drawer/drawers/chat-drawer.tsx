@@ -12,7 +12,7 @@ import './chat-drawer.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
 
-export type ViewVariant = 'search' | 'review';
+export type ViewVariant = 'search' | 'review' | 'ledger';
 
 interface ChatDrawerProps<T> {
   isOpen: boolean;
@@ -38,6 +38,7 @@ interface ChatDrawerProps<T> {
     customReviewViewBtnText: string;
   };
   onClickPublish?: () => any;
+  isLedgerDrawer?: boolean;
 }
 
 export const ChatDrawer = <T,>({
@@ -56,6 +57,7 @@ export const ChatDrawer = <T,>({
   publishMessage,
   customBtnText,
   onClickPublish,
+  isLedgerDrawer,
 }: ChatDrawerProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -65,6 +67,12 @@ export const ChatDrawer = <T,>({
   const [view, updateView] = useState<ViewVariant>('search');
 
   const { searchKey, onSearch, placeholder, suggestions } = search;
+
+  React.useEffect(() => {
+    if (isLedgerDrawer) {
+      updateView('ledger');
+    }
+  }, [isLedgerDrawer]);
 
   const onClickNoteOption = (item: ChatActionNoteOption) => {
     const { id, label } = item;
@@ -130,7 +138,7 @@ export const ChatDrawer = <T,>({
 
   const renderList = () => {
     switch (view) {
-      case 'search': {
+      case 'search' || 'ledger': {
         return isLoading ? (
           <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
         ) : list.length > 0 ? (
@@ -250,6 +258,29 @@ export const ChatDrawer = <T,>({
             </div>
           </div>
         );
+      case 'ledger':
+        return (
+          <div className="action-footer">
+            <div className="action-bar">
+              <span className="selected-text" style={theme.fontConfig.semiBold}>
+                Jan 18th - 19th Feb 2024
+              </span>
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={
+                  onClickPublish
+                    ? () => onClickPublish()
+                    : () => {
+                        publishMessage();
+                        onCloseActionDrawer();
+                      }
+                }
+              >
+                Send Ledger
+              </button>
+            </div>
+          </div>
+        );
       default:
         return null;
     }
@@ -293,7 +324,7 @@ export const ChatDrawer = <T,>({
       <div className="contents">
         {renderTopSection()}
         <div className="list">{renderList()}</div>
-        {selectedOptions.length > 0 && renderFooter()}
+        {(selectedOptions.length > 0 || isLedgerDrawer) && renderFooter()}
       </div>
     </Drawer>
   );

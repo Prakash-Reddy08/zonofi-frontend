@@ -96,9 +96,6 @@
 
 .pn-msg-list {
   background: var(--msg-list__background);
-  background-image: url('chat_bg_image.png');
-  background-repeat: repeat;
-  background-size: 50px;
 
   height: 100%;
   overflow: hidden;
@@ -160,10 +157,7 @@
 
   &__spacer {
     flex: 1 1 auto;
-    background-image: url('chat_bg_image.png');
     z-index: 99;
-    background-repeat: repeat;
-    background-size: 50px;
   }
 
   &__emoji-picker {

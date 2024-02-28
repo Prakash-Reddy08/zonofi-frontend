@@ -39,6 +39,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import CustomerSearchCard from '../customer-search-card/customer-search-card';
 import { CfaAddDrawer } from '../cfa-add-drawer/cfa-add-drawer';
+import { isObject } from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -154,14 +155,16 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     handleNavigate
   );
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
-      const selectedState = stateOptions?.find((state) => {
-        return (
-          state?.label?.toLowerCase()?.trim() ===
-          item?.state?.toString()?.toLowerCase()?.trim()
-        );
-      });
+  const parseData = async (data: CfaUpload[]) => {
+    const temp = data?.map((item: any) => {
+      const selectedState = isObject(item?.state)
+        ? item?.state
+        : stateOptions?.find((state) => {
+            return (
+              state?.label?.toLowerCase()?.trim() ===
+              item?.state?.toString()?.toLowerCase()?.trim()
+            );
+          });
       if (selectedState) {
         return {
           ...item,
@@ -179,8 +182,8 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   };
 
   useEffect(() => {
-    parseData();
-  }, [convertedData, stateOptions]);
+    parseData(convertedData);
+  }, [convertedData, stateOptions?.length]);
 
   useEffect(() => {
     setProceedModal(false);
@@ -232,7 +235,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (ind: number) => {
