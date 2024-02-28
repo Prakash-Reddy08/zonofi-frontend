@@ -268,10 +268,9 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     };
 
     const sideBarContainerStyle = isPharmConnect
-      ? { marginHorizontal: 0, marginTop: 8 }
+      ? { marginTop: 8 }
       : {
-          marginHorizontal: 0,
-          marginVertical: 12,
+          marginVertical: 16,
         };
 
     return sideBarList.map((prop, key) => {
