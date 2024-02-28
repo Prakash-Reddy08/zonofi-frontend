@@ -1,0 +1,47 @@
+.status-history {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    box-shadow: 0px 3px 6px #00000014;
+    padding: 16px;
+    gap: 8px;
+
+    .date {
+      font-size: 12px;
+      line-height: 20px;
+    }
+
+    .log-item {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 2px;
+
+      &__text {
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      &__footer {
+        font-size: 10px;
+        line-height: 20px;
+      }
+    }
+  }
+
+  .no-log-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    font-size: 18px;
+    line-height: 20px;
+  }
+}

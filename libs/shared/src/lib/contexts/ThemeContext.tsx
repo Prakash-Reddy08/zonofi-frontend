@@ -1328,7 +1328,7 @@ const appTheme: AppTheme = {
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'HelveticaNeue-Medium',
           fontWeight: '600' as const,
         },
         medium: {

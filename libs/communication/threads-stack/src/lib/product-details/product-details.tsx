@@ -11,7 +11,12 @@ import {
   useUpdateOrderByCfaMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { LoadingSpinner, OrderStatusEnum, colors } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  OrderStatusEnum,
+  colors,
+  debounce,
+} from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
@@ -57,19 +62,6 @@ const getEditableMappedData = (orderlines: LineData[]): EditLineData[] => {
     moqError: false,
   }));
 };
-
-/*
- * @param {F} fn - The function to debounce.
- * @param {number} t - The number of milliseconds to delay.
- * @return {F} - The debounced version of the input function.
- */
-function debounce<F extends (...args: any[]) => void>(fn: F, t: number): F {
-  let timer: ReturnType<typeof setTimeout>;
-  return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), t);
-  } as F;
-}
 
 export const ProductDetails: React.FC<ProductDetails> = ({
   orderData,
