@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   globalStyles,
   ThemeContext,
   ChannelDetailsTabs,
   Theme,
+  colors,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
@@ -14,6 +15,7 @@ import {
   useAppSelector,
   updateViewOrderDrawerState,
   dispatch,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import { OrderDrawer } from '../order-drawer/order-drawer';
@@ -49,11 +51,12 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexColumn,
     ...globalStyles.flexColJcSpaceBetn,
     width: 360,
-    minHeight: '86.5vh',
+    // minHeight: '86.5vh',
     borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
   },
+  middleSection: {},
   rightSection: {
-    width: '88%',
+    // width: '88%',
     overflow: 'hidden',
     ...globalStyles.displayFlex,
     ...globalStyles.alignSelfStretch,
@@ -69,6 +72,8 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
+  
+  // const [fetchSelectedCustomerDetails] = useGetCustomerByIdQuery
 
   const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
     setDetailsDrawerState(true);
@@ -85,55 +90,61 @@ export const ThreadsListScreen: React.FC = () => {
     );
   };
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  useEffect(() => {
+    if(currentChannel?.id){
+
+    }
+  },[currentChannel])
+
+  console.log('currentChannel: ', currentChannel)
   return (
     <div
       style={{
         display: 'flex',
-        flexDirection: 'row',
-        overflow: 'hidden',
+        flex: 1,
+        border: '1px solid #BFC0C2',
+        borderRadius: 4,
         margin: 8,
-        gap: 4,
-        borderBottom: '1px solid #BFC0C2',
-        borderBottomLeftRadius: 4,
-        borderBottomRightRadius: 4,
+        background: colors.white.color,
       }}
     >
+      <ThreadsListLeftContainer />
       <div
         style={{
-          borderRadius: 4,
-          overflow: 'hidden',
           flex: 1,
-          padding: 0,
-          height: '100%',
-          // minHeight: '91.2vh',
+          borderLeft: '1px solid #BFC0C2',
+          display: 'flex',
         }}
       >
-        <main style={styles.main}>
-          <div style={styles.container}>
-            <section style={styles.leftSection}>
-              <ThreadsListLeftContainer />
-            </section>
-            <section style={styles.rightSection}>
-              {isCreateNewThread ? (
-                <CreateThreadPanel />
-              ) : (
-                <Conversation openDetailsDrawer={openChannelDetails} />
-              )}
-            </section>
+        {isCreateNewThread ? (
+          <CreateThreadPanel />
+        ) : (
+          <Conversation openDetailsDrawer={openChannelDetails} />
+        )}
+        {currentChannel?.id && (
+          <div style={{ width: 360, borderLeft: '1px solid #BFC0C2' }}>
+            <div style={{ borderBottom: '1px solid #BFC0C2' }}>
+              <div style={{ display: 'flex' }}></div>
+              <span>{currentChannel?.channelName}</span>
+              {/* <span>{}</span>
+              <span></span> */}
+            </div>
           </div>
-        </main>
-        <ChannelDetailsDrawer
-          isThread={true}
-          open={detailsDrawerState}
-          selectedTab={detailsDrawerSelectedTab}
-          setSelectedTab={setDetailsDrawerSelectedTab}
-          onClose={() => setDetailsDrawerState(false)}
-          onOpenAddChannelMembers={(val: string) => {
-            // setTabSelection(val);
-            // setOpenModal(true);
-          }}
-        />
+        )}
       </div>
+      <ChannelDetailsDrawer
+        isThread={true}
+        open={detailsDrawerState}
+        selectedTab={detailsDrawerSelectedTab}
+        setSelectedTab={setDetailsDrawerSelectedTab}
+        onClose={() => setDetailsDrawerState(false)}
+        onOpenAddChannelMembers={(val: string) => {
+          // setTabSelection(val);
+          // setOpenModal(true);
+        }}
+      />
       {orderDrawerOpen && (
         <div style={{ width: '30%' }}>
           <OrderDrawer
@@ -146,4 +157,45 @@ export const ThreadsListScreen: React.FC = () => {
       )}
     </div>
   );
+
+  // return (
+  //   <div
+  //     style={{
+  //       display: 'flex',
+  //       flexDirection: 'row',
+  //       overflow: 'hidden',
+  //       margin: 8,
+  //       gap: 4,
+  //       borderBottom: '1px solid #BFC0C2',
+  //       borderBottomLeftRadius: 4,
+  //       borderBottomRightRadius: 4,
+  //     }}
+  //   >
+  //     <div
+  //       style={{
+  //         borderRadius: 4,
+  //         overflow: 'hidden',
+  //         flex: 1,
+  //         padding: 0,
+  //         height: '100%',
+  //         // minHeight: '91.2vh',
+  //       }}
+  //     >
+  //       <main style={styles.main}>
+  //         <div style={styles.container}>
+  //           <section style={styles.leftSection}>
+  //             <ThreadsListLeftContainer />
+  //           </section>
+  //           <section style={styles.rightSection}>
+  //             {isCreateNewThread ? (
+  //               <CreateThreadPanel />
+  //             ) : (
+  //               <Conversation openDetailsDrawer={openChannelDetails} />
+  //             )}
+  //           </section>
+  //         </div>
+  //       </main>
+  //     </div>
+  //   </div>
+  // );
 };
