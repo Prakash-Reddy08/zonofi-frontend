@@ -584,6 +584,7 @@ export const LedgerScreen: React.FC = () => {
       })
     );
     setSortDirection('DESC');
+    dispatch(clearAppliedFilter());
   }, [selectedTab]);
 
   useEffect(() => {
