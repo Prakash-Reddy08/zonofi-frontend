@@ -89,7 +89,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
             <section data-name="left" style={styles.left}>
               <OnboardingCorousel />
             </section>
-            <section data-name="right" style={styles.right}>
+            <section data-name="right">
               <OnboardingForm
                 handleError={handleError}
                 handleSuccess={handleSuccess}
