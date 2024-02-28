@@ -6,19 +6,25 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { EditedOrderLine, OrderLine } from '@zonofi/zono-money-store';
+import { EditedOrderLine } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
-import { PopupActions } from 'reactjs-popup/dist/types';
+import AddToOrder from '../add-to-order/add-to-order';
 
 interface EditProductCardProps {
   orderline: EditedOrderLine;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditedOrderLine,
+    poFileLineId?: string
+  ) => void;
 }
 
 export const EditProductCard: React.FC<EditProductCardProps> = ({
   orderline,
+  updateEditableData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -27,6 +33,15 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
     borderColor: colors.transparent.color,
     backgroundColor: '#E8FFE0',
     borderRadius: 4,
+  };
+
+  const handleDeleteLine = () => {
+    updateEditableData(
+      'deleteLine',
+      orderline?.productVariant?.id,
+      orderline,
+      orderline?.poFileLineId
+    );
   };
 
   return (
@@ -84,12 +99,12 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           }}
         >
           <div style={styles.greyText}>Quantity</div>
-          {/* <AddToOrder
-            product={editline as any}
-            productInOrder={editline}
+          <AddToOrder
+            productInOrder={orderline}
             setOrderData={updateEditableData}
             showDelete={false}
-          /> */}
+            editable={true}
+          />
         </section>
       </section>
       <div style={styles.divider} />
@@ -119,7 +134,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
             color: 'red',
             cursor: 'pointer',
           }}
-          // onClick={() => handleDeleteLine(editline)}
+          onClick={handleDeleteLine}
         >
           <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
         </div>

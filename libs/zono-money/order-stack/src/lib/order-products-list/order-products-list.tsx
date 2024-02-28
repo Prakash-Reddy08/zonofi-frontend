@@ -1,16 +1,19 @@
 import {
   EditedOrderLine,
+  Line,
   OrderDetailsResponse,
   OrderLine,
+  getCustomerInvite,
+  useAddItemToActiveOrderMutation,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
-import { Theme, ThemeContext, colors, debounce } from '@zonofi/shared';
+import { Theme, ThemeContext, debounce } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '@zonofi/zono-money-design-system';
 import { ProductCard } from './product-card';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import { EditProductCard } from './edit-product-card';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
@@ -25,6 +28,7 @@ const mapDataForEdit = (orderlines: OrderLine[]): EditedOrderLine[] => {
     ...line,
     deleted: false,
     isEdited: false,
+    newQty: line.quantity,
   }));
 };
 
@@ -42,59 +46,15 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedOrderLine[]>([]);
 
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
+  const [editOrder, editOrderResponse] = useAddItemToActiveOrderMutation();
+
   const onSearchHandler = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setSearchKey(e.target.value);
     },
     isEdit ? 500 : 0
-  );
-
-  const editModeActions = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          gap: 8,
-          alignItems: 'center',
-        }}
-      >
-        <div
-          className="action-button"
-          // onClick={onSaveChanges}
-        >
-          <Icon
-            color={colors.steelBlue.color}
-            type="antdesign"
-            name="check"
-            size={22}
-          />
-        </div>
-        <div
-          className="action-button"
-          onClick={() => {
-            setIsEdit(false);
-          }}
-        >
-          <Icon
-            color={colors.gray.primary}
-            type="antdesign"
-            name="close"
-            size={22}
-          />
-        </div>
-      </div>
-    );
-  };
-
-  const viewModeActions = () => (
-    <div
-      className="action-button"
-      onClick={() => {
-        setIsEdit(true);
-      }}
-    >
-      <SVGS.EditIcon />
-    </div>
   );
 
   const filteredOrderLines = React.useMemo(
@@ -113,7 +73,92 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
 
   React.useEffect(() => {
     setEditableData(mapDataForEdit(orderData?.lines ?? []));
-  }, [orderData?.lines]);
+  }, [orderData?.lines, isEdit]);
+
+  const updateEditableData = (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditedOrderLine
+  ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariant?.id === productVariantId
+    );
+    switch (actionType) {
+      case 'addLine':
+        setEditableData((prevState) => {
+          return [updatedLineData, ...prevState];
+        });
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'deleteLine':
+        setEditableData((prevState) => {
+          return prevState?.map((data) =>
+            data?.productVariant?.id === productVariantId
+              ? {
+                  ...data,
+                  isEdited: true,
+                  deleted: true,
+                }
+              : data
+          );
+        });
+        break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariant?.id === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
+        );
+        break;
+      default:
+        return;
+    }
+  };
+
+  const onSaveChanges = () => {
+    const newLines = [...editableData];
+
+    const updatedLines: Line[] = [];
+
+    newLines
+      ?.filter((item) => item?.isEdited)
+      ?.forEach((line) => {
+        const lineData: Line = {
+          productVariantId: line?.productVariant?.id,
+          poFileLineId: line?.poFileLineId,
+          quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
+          operator: line?.newQty > line.quantity ? 'plus' : 'minus',
+        };
+        updatedLines?.push(lineData);
+      });
+
+    editOrder({
+      customerId: inviteId,
+      sellerWorkspaceId: seller?.workspaceId,
+      lines: updatedLines,
+      poFileId: orderData?.poFile?.id,
+      source: orderData?.poFile?.importSource,
+    });
+  };
+
+  React.useEffect(() => {
+    if (editOrderResponse.isSuccess) {
+      getOrder();
+      setIsEdit(false);
+    }
+  }, [editOrderResponse]);
 
   return (
     <main className="product-details-container">
@@ -136,7 +181,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
             <ActionButton
               theme={theme}
               icon={{ name: 'check', type: 'antdesign' }}
-              onClick={() => {}}
+              onClick={onSaveChanges}
             />
             <ActionButton
               theme={theme}
@@ -160,49 +205,23 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
         )}
       </section>
       <section className="product-card-container">
-        {
-          // editOrderResponse.isLoading ? (
-          //   <LoadingSpinner />
-          // ) : isEdit ? (
-          //   editableData
-          //     ?.filter((editline) => !editline.deleted)
-          //     .map((editline, index) => (
-          //       <EditProductCard
-          //         key={index}
-          //         editline={editline}
-          //         updateEditableData={updateEditableData}
-          //       />
-          //     ))
-          // ) :
-          filteredOrderLines?.map((orderline, index) => {
-            const editOrderLine = editableData.find(
-              (line) => line.id === orderline.id
-            );
-            return isEdit ? (
-              editOrderLine && (
-                <EditProductCard key={index} orderline={editOrderLine} />
-              )
-            ) : (
-              <ProductCard key={index} orderline={orderline} />
-            );
-          })
-        }
+        {filteredOrderLines?.map((orderline, index) => {
+          const editOrderLine = editableData.find(
+            (line) => line.id === orderline.id
+          );
+          return isEdit ? (
+            editOrderLine && !editOrderLine?.deleted && (
+              <EditProductCard
+                key={index}
+                orderline={editOrderLine}
+                updateEditableData={updateEditableData}
+              />
+            )
+          ) : (
+            <ProductCard key={index} orderline={orderline} />
+          );
+        })}
       </section>
-      {/* {isEdit &&
-        editSearchValue &&
-        !isEmpty(productSearchResponse.data?.products) && (
-          <ProductSearchCard
-            productData={productSearchResponse.data?.products ?? []}
-            updateEditableData={updateEditableData}
-            editlines={editableData}
-            customerId={customerId}
-          />
-        )}
-      {editSearchValue && productSearchResponse.isLoading && (
-        <div className="product-search-card">
-          <LoadingSpinner />
-        </div>
-      )} */}
     </main>
   );
 };

@@ -88,19 +88,26 @@ export interface OrderLine {
   id: number;
   refundId: null;
   customFields: CustomFields;
-  productVariant: ProductVariant;
+  productVariant: OrderProduct;
   unitPriceWithTaxChangeSinceAdded: number;
   totalLi: number;
   discounts: any[];
   taxLines: TaxLine[];
   promotionIds: any[];
   invoiceLineSummary: InvoiceLineSummary;
+  uploadedProductName: string;
+  sequence: number;
+  isMultiMappingAvailable: boolean;
+  distributorProductName: string;
+  poFileLineId: string;
+  uploadedQty: number;
 }
 
 export interface EditedOrderLine extends OrderLine {
   isEdited: boolean;
   deleted: boolean;
-  newQty?: number;
+  newQty: number;
+  moqError?: boolean;
 }
 
 export interface CustomFields {
@@ -115,7 +122,7 @@ export interface InvoiceLineSummary {
   invoiceLines: any[];
 }
 
-export interface ProductVariant {
+export interface OrderProduct {
   id: number;
   sku: string;
   translations: Translation[];
@@ -392,4 +399,64 @@ export interface OrderLogsData {
   timestamp: string;
   action: string;
   updatedBy: string;
+}
+
+export interface AddItemToActiveOrderRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  source?: string;
+  fullFillmentLocationId?: string;
+  poFileId?: string;
+  lines: Line[];
+}
+
+export interface Line {
+  productVariantId: number;
+  quantity: number;
+  poFileLineId?: string;
+  operator?: string;
+}
+
+export interface AddItemToActiveOrderResponse {
+  orders: ActiveOrder[];
+  status: string;
+  statusCode: number;
+  errors: any[];
+}
+
+export interface ActiveOrder {
+  id: number;
+  status: string;
+  suggestedValue: string;
+  suggestedValueWithTax: string;
+  taxAmount: string;
+  discount: string;
+  fullFillmentLocationId: string;
+  CFA: string;
+  headDivisionName: null;
+  headDivisionId: null;
+  pofileId: string;
+  importSource: string;
+  orderLine: ActiveOrderLine[];
+}
+
+export interface ActiveOrderLine {
+  id: number;
+  sku: string;
+  skuName: string;
+  divisionId: string;
+  description: string;
+  unitPrice: string;
+  productVariantId: number;
+  quantity: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  suggestedValue: string;
+  suggestedQuantity: number;
+  changedValue: string;
+  adjustments: any[];
 }

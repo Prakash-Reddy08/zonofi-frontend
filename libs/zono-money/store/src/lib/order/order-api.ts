@@ -1,6 +1,8 @@
 import moment from 'moment';
 import { zonoApi } from '../api';
 import {
+  AddItemToActiveOrderRequest,
+  AddItemToActiveOrderResponse,
   Audit,
   OrderDetailsRequest,
   OrderDetailsResponse,
@@ -104,6 +106,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         return groupedAudits;
       },
     }),
+    addItemToActiveOrder: builder.mutation<
+      AddItemToActiveOrderResponse,
+      AddItemToActiveOrderRequest
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
   }),
 });
 
@@ -111,4 +123,5 @@ export const {
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useGetOrdersLogsMutation,
+  useAddItemToActiveOrderMutation,
 } = OrderApi;

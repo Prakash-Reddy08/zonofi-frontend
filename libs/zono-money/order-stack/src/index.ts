@@ -1,3 +1,4 @@
+export * from './lib/add-to-order/add-to-order';
 export * from './lib/order-history/order-history';
 export * from './lib/order-products-list/order-products-list';
 export * from './lib/order-details/order-details';
