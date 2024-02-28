@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
+import { Skeleton } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface OrderSummaryProps {
@@ -13,6 +14,7 @@ export interface OrderSummaryProps {
   selectedTab: string;
   setSelectedTab: (tab: string) => void;
   onClose: () => void;
+  isLoading?: boolean;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -24,6 +26,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   selectedTab,
   setSelectedTab,
   onClose,
+  isLoading,
 }) => {
   const statusVariant = useMemo(
     () => getOrderCardVariant(status || ''),
@@ -50,11 +53,31 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
       <div className="item-container">
         {data.map(({ header, value, color }) => (
           <div className="item">
-            <div className="item__header">{header}</div>
+            <div className="item__header">
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 8, marginBottom: '3px' }}
+                  width={70}
+                />
+              ) : (
+                header
+              )}
+            </div>
             <div
               className={`item__value ${color ? `item__value__${color}` : ''}`}
             >
-              {value}
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 10 }}
+                  width={120}
+                />
+              ) : (
+                value
+              )}
             </div>
           </div>
         ))}
