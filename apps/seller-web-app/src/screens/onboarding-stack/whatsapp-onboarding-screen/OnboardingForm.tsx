@@ -31,7 +31,6 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     borderRadius: 12,
   },
   form: {
-    flex: 1,
     display: 'flex',
     flexDirection: 'column',
     gap: 80,
@@ -80,8 +79,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    // @ts-ignore
-    textWrap: 'nowrap',
+    flexWrap: 'wrap',
   },
   textUnderline: {
     ...theme.fontConfig.regular,
@@ -117,10 +115,10 @@ export const OnboardingForm: React.FC<Props> = ({
   return (
     <>
       <img
-        style={{ height: '20%', width: '100%' }}
+        style={{ height: '20%', width: '100%', objectFit: 'cover' }}
         src={Z_PNGS.WhatsAppBgWhite}
       />
-      <section style={styles.form}>
+      <section className="form">
         <div data-intro="intro-section" style={styles.intro}>
           <div style={styles.textNormalBlack}>Welcome to </div>
           <div style={{ display: 'flex', gap: 4 }}>
