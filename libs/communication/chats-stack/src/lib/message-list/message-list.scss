@@ -98,7 +98,8 @@
   background: var(--msg-list__background);
 
   height: 100%;
-  overflow: hidden;
+  overflow: auto;
+  flex: 1;
   padding: var(--msg-list__padding);
   position: relative;
   width: 100%;

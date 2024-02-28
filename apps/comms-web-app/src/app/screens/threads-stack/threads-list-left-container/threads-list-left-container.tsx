@@ -80,12 +80,8 @@ export const ThreadsListLeftContainer: React.FC = () => {
   return (
     <div
       style={{
-        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcFlexStart,
-        ...globalStyles.flex1,
-        ...globalStyles.height100,
-        background: 'white',
+        ...globalStyles.flexColumn,
       }}
     >
       {/* <ThreadsSidePanelHeader /> */}
