@@ -5,6 +5,7 @@ import {
   ChannelDetailsTabs,
   Theme,
   colors,
+  Avatar,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
@@ -16,53 +17,51 @@ import {
   updateViewOrderDrawerState,
   dispatch,
   getCurrentChannel,
+  useLazySearchCustomerQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import { OrderDrawer } from '../order-drawer/order-drawer';
+import { Skeleton } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
-  main: {
-    ...globalStyles.displayFlex,
-    ...globalStyles.flexRow,
-    height: '100%',
-    width: '100%',
-    borderColor: '#BFC0C2',
-    borderStyle: 'solid',
-    borderLeftWidth: 1,
-    borderTopWidth: 1,
-    // borderBottomWidth: 1,
-    borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 4,
+  root: {
+    display: 'flex',
+    flex: 1,
+    border: '1px solid #BFC0C2',
+    borderRadius: 4,
+    margin: 8,
+    background: colors.white.color,
   },
-  container: {
-    ...globalStyles.flex22Percent,
-    ...globalStyles.displayFlex,
-    ...globalStyles.flexRow,
-    ...globalStyles.flex1,
-    ...globalStyles.mB8,
-    ...globalStyles.height100,
-    minHeight: '86.5vh',
-    overflow: 'auto',
-    maxWidth: '110vw',
+  content: {
+    flex: 1,
+    borderLeft: '1px solid #BFC0C2',
+    display: 'flex',
   },
-  leftSection: {
-    ...globalStyles.height100,
-    ...globalStyles.displayFlex,
-    ...globalStyles.flexColumn,
-    ...globalStyles.flexColJcSpaceBetn,
-    width: 360,
-    // minHeight: '86.5vh',
-    borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
+  avatarTitle: {
+    display: 'flex',
+    marginBottom: 8,
+    alignItems: 'center',
   },
-  middleSection: {},
-  rightSection: {
-    // width: '88%',
-    overflow: 'hidden',
-    ...globalStyles.displayFlex,
-    ...globalStyles.alignSelfStretch,
-    ...globalStyles.flex1,
-    ...globalStyles.flexColumn,
-    boxShadow: '0px 3px 10px 4px #00000014',
+  channelDetailsContainer: {
+    padding: '12px 14px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    borderBottom: '1px solid #BFC0C2',
+  },
+  channelDetailsValue: {
+    ...theme.fontConfig.regular,
+    fontSize: 12,
+    marginBottom: 5,
+    display: 'flex',
+    alignItems: 'center',
+  },
+  channelDetailsHeader: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 14,
+    marginBottom: 5,
   },
 });
 
@@ -72,8 +71,11 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
-  
-  // const [fetchSelectedCustomerDetails] = useGetCustomerByIdQuery
+
+  const [fetchSelectedCustomerDetails, fetchSelectedCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
     setDetailsDrawerState(true);
@@ -81,6 +83,7 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const orderDrawerState = useAppSelector(getViewOrderDrawerState);
   const { state: orderDrawerOpen, orderId, customerId } = orderDrawerState;
@@ -90,34 +93,35 @@ export const ThreadsListScreen: React.FC = () => {
     );
   };
 
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const renderWithSkeleton = (value) => {
+    return fetchSelectedCustomerDetailsResponse?.isFetching ? (
+      <Skeleton
+        animation="wave"
+        variant="text"
+        sx={{ fontSize: '1rem' }}
+        width={100}
+      />
+    ) : (
+      value
+    );
+  };
 
   useEffect(() => {
-    if(currentChannel?.id){
-
+    if (currentChannel?.customerId) {
+      fetchSelectedCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: currentChannel?.customerId,
+        includeInactive: true,
+        includeCFA: true,
+      });
     }
-  },[currentChannel])
+  }, [currentChannel]);
 
-  console.log('currentChannel: ', currentChannel)
+  console.log('currentChannel: ', currentChannel);
   return (
-    <div
-      style={{
-        display: 'flex',
-        flex: 1,
-        border: '1px solid #BFC0C2',
-        borderRadius: 4,
-        margin: 8,
-        background: colors.white.color,
-      }}
-    >
+    <div style={styles.root}>
       <ThreadsListLeftContainer />
-      <div
-        style={{
-          flex: 1,
-          borderLeft: '1px solid #BFC0C2',
-          display: 'flex',
-        }}
-      >
+      <div style={styles.content}>
         {isCreateNewThread ? (
           <CreateThreadPanel />
         ) : (
@@ -125,11 +129,50 @@ export const ThreadsListScreen: React.FC = () => {
         )}
         {currentChannel?.id && (
           <div style={{ width: 360, borderLeft: '1px solid #BFC0C2' }}>
-            <div style={{ borderBottom: '1px solid #BFC0C2' }}>
-              <div style={{ display: 'flex' }}></div>
-              <span>{currentChannel?.channelName}</span>
-              {/* <span>{}</span>
-              <span></span> */}
+            <div style={styles.channelDetailsContainer}>
+              <div style={styles.avatarTitle}>
+                <Avatar title={currentChannel?.channelName} size={24} />
+                <div style={{ marginRight: 5 }}>
+                  <span style={styles.channelDetailsHeader}>
+                    {currentChannel?.channelName}
+                  </span>
+                  <span style={styles.channelDetailsValue}>
+                    {renderWithSkeleton(
+                      fetchSelectedCustomerDetailsResponse?.data?.stateDetails
+                        ?.name
+                    )}
+                  </span>
+                </div>
+              </div>
+              <span style={styles.channelDetailsValue}>
+                <COMMS_SVGS.MemberIcon
+                  width={18}
+                  height={18}
+                  style={{ marginRight: 5 }}
+                />
+                {renderWithSkeleton(
+                  fetchSelectedCustomerDetailsResponse?.data?.name
+                )}
+              </span>
+              <span style={styles.channelDetailsValue}>
+                {renderWithSkeleton(
+                  fetchSelectedCustomerDetailsResponse?.data?.telephone
+                    ? `+91 ${fetchSelectedCustomerDetailsResponse?.data?.telephone?.substring(
+                        3
+                      )}`
+                    : ''
+                )}
+              </span>
+              <span style={styles.channelDetailsValue}>
+                <COMMS_SVGS.Email
+                  width={18}
+                  height={18}
+                  style={{ marginRight: 5 }}
+                />
+                {renderWithSkeleton(
+                  fetchSelectedCustomerDetailsResponse?.data?.email
+                )}
+              </span>
             </div>
           </div>
         )}
@@ -157,45 +200,4 @@ export const ThreadsListScreen: React.FC = () => {
       )}
     </div>
   );
-
-  // return (
-  //   <div
-  //     style={{
-  //       display: 'flex',
-  //       flexDirection: 'row',
-  //       overflow: 'hidden',
-  //       margin: 8,
-  //       gap: 4,
-  //       borderBottom: '1px solid #BFC0C2',
-  //       borderBottomLeftRadius: 4,
-  //       borderBottomRightRadius: 4,
-  //     }}
-  //   >
-  //     <div
-  //       style={{
-  //         borderRadius: 4,
-  //         overflow: 'hidden',
-  //         flex: 1,
-  //         padding: 0,
-  //         height: '100%',
-  //         // minHeight: '91.2vh',
-  //       }}
-  //     >
-  //       <main style={styles.main}>
-  //         <div style={styles.container}>
-  //           <section style={styles.leftSection}>
-  //             <ThreadsListLeftContainer />
-  //           </section>
-  //           <section style={styles.rightSection}>
-  //             {isCreateNewThread ? (
-  //               <CreateThreadPanel />
-  //             ) : (
-  //               <Conversation openDetailsDrawer={openChannelDetails} />
-  //             )}
-  //           </section>
-  //         </div>
-  //       </main>
-  //     </div>
-  //   </div>
-  // );
 };

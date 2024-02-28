@@ -38,6 +38,7 @@ import { ReactComponent as Orders } from './orders.svg';
 import { ReactComponent as UploadArrow } from './upload-arrow.svg';
 import { ReactComponent as Invoice } from './invoice.svg';
 import { ReactComponent as DownloadIconBlue } from './download-blue.svg';
+import { ReactComponent as Email } from './email.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -80,4 +81,5 @@ export const COMMS_SVGS = {
   UploadArrow,
   Invoice,
   DownloadIconBlue,
+  Email,
 };
