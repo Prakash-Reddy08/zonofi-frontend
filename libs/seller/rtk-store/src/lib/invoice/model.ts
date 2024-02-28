@@ -598,6 +598,7 @@ export interface CreateInvoiceRequest {
   docNumber: string;
   inviteId: string;
   orderIds: number[];
+  itemList?: ItemList[];
 }
 
 export interface ItemList {

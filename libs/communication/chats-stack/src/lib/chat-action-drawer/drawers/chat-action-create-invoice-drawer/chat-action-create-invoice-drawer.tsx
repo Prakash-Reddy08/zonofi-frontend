@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ChatActionType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
+  ItemList,
   LineData,
   dispatch,
   getChatActionDrawer,
@@ -10,7 +11,6 @@ import {
   useAppSelector,
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
-  useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { Avatar } from '../../../avatar';
@@ -24,7 +24,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
   const [errorInput, setErrorInput] = useState('');
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [invoiceDrawer, setInvoiceDrawer] = useState(false);
   const [invoiceDetails, setInvoiceDetails] = useState({
     invoiceNumber: '',
     invoiceAmount: '',
@@ -36,7 +35,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
 
   const currentChannel = useAppSelector(getCurrentChannel);
 
-  const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -107,12 +105,13 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
       return;
     }
     if (invoiceDetails?.disableAmount) {
-      let itemList = [];
+      let itemList: ItemList[] = [];
       listOptions?.forEach((line) => {
         if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
           itemList?.push({
             sku: line?.productVariant?.sku,
             Qty: line?.invoiceLineSummary?.totalQty,
+            UnitPrice: Number(line?.unitPrice),
           });
         }
       });
@@ -124,7 +123,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
         orderIds: [fetchOrderDetailsResponse?.data?.id],
-        // itemList: itemList,
+        itemList: itemList,
       });
     } else {
       createInvoice({
@@ -137,22 +136,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         orderIds: [fetchOrderDetailsResponse?.data?.id],
       });
     }
-    // updateCoNumber({
-    //   body: [
-    //     {
-    //       status: 'Confirmed',
-    //       refOrderNumber:
-    //         fetchOrderDetailsResponse?.data?.refOrderNumber?.toString(),
-    //       orderLine: fetchOrderDetailsResponse?.data?.lines?.map((item) => {
-    //         return {
-    //           sku: item?.productVariant?.sku,
-    //           erpOrderNumber: fetchOrderDetailsResponse?.data?.id?.toString(),
-    //         };
-    //       }),
-    //     },
-    //   ],
-    //   workspaceId: workspaceId,
-    // });
   };
 
   useEffect(() => {
@@ -197,42 +180,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     }
   }, [fetchOrderDetailsResponse]);
 
-  // useEffect(() => {
-  //   if (updateCoNumberResponse?.isSuccess) {
-  //     if (invoiceDetails?.disableAmount) {
-  //       let itemList = [];
-  //       listOptions?.forEach((line) => {
-  //         if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
-  //           itemList?.push({
-  //             sku: line?.productVariant?.sku,
-  //             Qty: line?.invoiceLineSummary?.totalQty,
-  //           });
-  //         }
-  //       });
-  //       createInvoice({
-  //         workspaceId: workspaceId,
-  //         invoiceAmount: Number(invoiceDetails?.invoiceAmount),
-  //         invoiceDate: invoiceDetails?.invoiceDate,
-  //         dueDate: invoiceDetails?.dueDate,
-  //         docNumber: invoiceDetails?.invoiceNumber,
-  //         inviteId: actionDrawer?.customerId,
-  //         orderId: fetchOrderDetailsResponse?.data?.id,
-  //         itemList: itemList,
-  //       });
-  //     } else {
-  //       createInvoice({
-  //         workspaceId: workspaceId,
-  //         invoiceAmount: Number(invoiceDetails?.invoiceAmount),
-  //         invoiceDate: invoiceDetails?.invoiceDate,
-  //         dueDate: invoiceDetails?.dueDate,
-  //         docNumber: invoiceDetails?.invoiceNumber,
-  //         inviteId: actionDrawer?.customerId,
-  //         orderId: fetchOrderDetailsResponse?.data?.id,
-  //       });
-  //     }
-  //   }
-  // }, [updateCoNumberResponse]);
-
   useEffect(() => {
     if (invoiceDetails?.disableAmount) {
       let totalAmount = 0;
@@ -241,7 +188,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
       });
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceAmount: totalAmount?.toString(),
+        invoiceAmount: totalAmount?.toFixed(2),
       });
     }
   }, [listOptions]);
