@@ -1,5 +1,6 @@
 import {
   ArithmeticOperatorInputOptions,
+  ChatActionType,
   InputKeyboardType,
   ListInputItemOptions,
   Operator,
@@ -7,7 +8,6 @@ import {
 } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
-import { allRoutesType } from '../routes';
 
 export interface ValidationResult {
   error?: string;
@@ -87,7 +87,16 @@ export type ColumnKey =
   | AssignedCustomersColumnKey
   | OrderEditColumnKey
   | CFATrackPODetailsColumnKey
-  | CustomerTrackPODetailsColumnKey;
+  | CustomerTrackPODetailsColumnKey
+  | ChatActionCreateInvoiceColumnKey;
+
+export type ChatActionCreateInvoiceColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'pts'
+  | 'orderedQty'
+  | 'invoicedQty'
+  | 'invoicedAmt';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -343,6 +352,12 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
+export type WorkspaceColumnKey =
+  | 'moduleName'
+  | 'activeSettings'
+  | 'lastUpdated'
+  | 'action';
+
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
@@ -376,8 +391,7 @@ export type BulkImportsColumnKey =
   | 'processed'
   | 'uploaded'
   | 'failed'
-  | 'taskStatus'
-  | 'actions';
+  | 'taskStatus';
 
 export type BulkProductColumnKey =
   | 'productName'
@@ -645,6 +659,7 @@ export type TrackPOEditColumnKey =
 export type CartColumnKey =
   | 'skuCode'
   | 'productTitle'
+  | 'dtProductTitle'
   | 'division'
   | 'pts'
   | 'tax'
@@ -765,9 +780,21 @@ export type LedgerColumnKey =
   | 'credited'
   | 'debited'
   | 'balance'
+  | 'referenceNumber'
+  | 'clearingDate'
   | 'action';
 
-export type InvoicesColumnKey =
+export type LedgerOutstandingKey =
+  | 'documentNumber'
+  | 'date'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'referenceNumber'
+  | 'clearingDate'
+  | 'balance';
+
+export type CustomerInvoiceColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'status'
@@ -778,6 +805,12 @@ export type InvoicesColumnKey =
   | 'action'
   | 'orderNumber'
   | 'coNumber';
+
+export type PrincipalInvoiceColumnKey =
+  | CustomerInvoiceColumnKey
+  | 'customerName';
+
+export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 
 export type InvoiceDetailsColumnKey =
   | 'skuCode'
@@ -839,7 +872,6 @@ export type TableKey =
   | 'cfaTeamInvites'
   | 'ledger'
   | 'returnsDraft'
-  | 'invoices'
   | 'divisions'
   | 'supportCustomers'
   | 'productsMapping'
@@ -868,7 +900,13 @@ export type TableKey =
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
   | 'cfaTrackPODetailsDefault'
-  | 'principalUser';
+  | 'principalUser'
+  | 'chatActionCreateInvoice'
+  | 'principalInvoice'
+  | 'cfaInvoice'
+  | 'customerInvoice'
+  | 'ledgerOutstanding'
+  | 'workspace';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1525,4 +1563,9 @@ export interface ChannelMetadata {
 export interface UnreadMessageCount {
   type: string;
   count: number;
+}
+
+export interface ChatActionNoteOption {
+  id: string;
+  label: string;
 }

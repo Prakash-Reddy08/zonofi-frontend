@@ -10,7 +10,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import { MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -51,6 +51,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
 
+  const allowMessageActions =
+    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
+
   return (
     <>
       <div className={getElementClass('pn-msg', isOwn)} key={timetoken}>
@@ -61,12 +64,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             envelope={envelope}
             isSubMessage={isSubMessage}
             scrollToBottom={scrollToBottom}
-            allowActions={allowActions}
+            allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
           />
         </div>
-        {allowActions && (
+        {allowMessageActions && (
           <MessageActions
             envelope={envelope}
             onForwardMessage={() => setOpenForwardModal(true)}

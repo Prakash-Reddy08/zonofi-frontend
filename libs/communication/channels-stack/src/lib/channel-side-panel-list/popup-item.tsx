@@ -1,14 +1,13 @@
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { NestedDropdown } from 'mui-nested-menu';
 import * as React from 'react';
 
-interface IPopupItemProps {
+export interface IPopupItemProps {
   name: string;
   icon: JSX.Element; // Assuming JSX.Element for the icon, you can adjust it based on your Icon component type
   onClick: (() => void) | null;
   onListItemMoveHover?: () => void;
   onListItemMoveLeave?: () => void;
-  setCurrentHoveredItemAnchor: (val: any) => void;
   menuItemsData: Record<any, any>;
 }
 export default function PopupItem(props: IPopupItemProps) {
@@ -19,7 +18,6 @@ export default function PopupItem(props: IPopupItemProps) {
     onClick,
     onListItemMoveHover,
     onListItemMoveLeave,
-    setCurrentHoveredItemAnchor,
     menuItemsData,
   } = props;
 
@@ -65,14 +63,9 @@ export default function PopupItem(props: IPopupItemProps) {
       )}
       {name === 'Move' && (
         <NestedDropdown
-          //@ts-ignore
           menuItemsData={menuItemsData}
           MenuProps={{
             elevation: 3,
-            onClick: (e) => {
-              setCurrentHoveredItemAnchor &&
-                setCurrentHoveredItemAnchor(e.currentTarget);
-            },
             style: { width: '250px' },
           }}
           ButtonProps={{
@@ -88,8 +81,6 @@ export default function PopupItem(props: IPopupItemProps) {
           onClick={() => console.log('Clicked')}
         />
       )}
-
-      <></>
     </>
   );
 }

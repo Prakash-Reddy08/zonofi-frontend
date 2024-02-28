@@ -1,0 +1,58 @@
+.list-message {
+  border: 1px solid var(--chat--light__border--3);
+  border-radius: 12px;
+  flex-wrap: wrap;
+  max-width: 80%;
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    border-radius: 12px 12px 0 0;
+    font-size: 14px;
+    color: var(--chat--light__background--1);
+    background: var(--chat--light__hover--1);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--chat--light__background--1);
+    border-radius: 0 0 12px 12px;
+    padding: 16px;
+
+    .title {
+      font-size: 14px;
+      color: var(--chat--light__color--1);
+      text-indent: 16px;
+    }
+
+    ol {
+      margin: 8px 0;
+      padding: 0 16px;
+
+      li {
+        color: var(--chat--light__color--1);
+        font-size: 14px;
+        line-height: 19px;
+        margin: 8px 0;
+
+        .title {
+          color: var(--chat--light__hover--1);
+          text-decoration: underline;
+          cursor: pointer;
+        }
+      }
+    }
+
+    .sub-message {
+      margin-top: 16px;
+      border-top: 1px dashed var(--chat--light__color--1);
+      padding: 16px 0;
+      color: var(--chat--light__color--1);
+      font-style: italic;
+      font-size: 14px;
+    }
+  }
+}

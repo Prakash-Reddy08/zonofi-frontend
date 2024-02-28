@@ -7,6 +7,7 @@ import {
   reportsSideBarIcon,
   channelsSideBarIcon,
   threadsSideBarIcon,
+  whatsAppSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -68,7 +69,14 @@ import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupsTabIcon from './svgs/groupsTabIcon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import FacebookGreyIcon from './svgs/facebook-grey.svg';
+import FormGreyIcon from './svgs/form-icon-grey.svg';
+import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
+import WhatsAppIcon from './svgs/whatsapp-icon.svg';
 import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
+import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
+import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -98,6 +106,7 @@ export const SHARED_SVGS = {
   reportsSideBarIcon: reportsSideBarIcon,
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
+  whatsAppSideBarIcon: whatsAppSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -137,4 +146,11 @@ export const SHARED_SVGS = {
   IssuesTabIcon,
   GroupsTabIcon,
   CustomersTabIcon,
+  PoweredByZonoLogo,
+  PoweredByZonoNavLogo,
+  LedgerListIcon,
+  WhatsAppIcon,
+  MobileGreyIcon,
+  FormGreyIcon,
+  FacebookGreyIcon,
 };

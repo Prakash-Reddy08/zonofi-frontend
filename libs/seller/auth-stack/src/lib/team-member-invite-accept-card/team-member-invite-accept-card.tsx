@@ -8,6 +8,7 @@ import {
   getToken,
   useRegenerateTokenMutation,
   getRefreshToken,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -20,7 +21,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -39,11 +40,57 @@ export const TeamMemberInviteAcceptCard: React.FC<
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const [acceptInvite] = useAcceptTeamInviteMutation();
-  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
-  const [regenerateToken] = useRegenerateTokenMutation();
+  const [acceptInvite, acceptInviteResponse] = useAcceptTeamInviteMutation();
+  const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [regenerateToken, regenerateTokenResponse] =
+    useRegenerateTokenMutation();
+  const [getUserPermissions, getUserPermissionsResponse] =
+    useLazyGetUserPermissionsQuery();
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
+
+  const onAccept = async () => {
+    await acceptInvite(inviteDetails?.id);
+  };
+
+  useEffect(() => {
+    if (acceptInviteResponse?.isSuccess && acceptInviteResponse?.data) {
+      if (token && refreshToken) {
+        regenerateToken({
+          token: token,
+          refreshToken: refreshToken,
+        });
+      }
+    }
+  }, [acceptInviteResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenResponse?.isSuccess) {
+      fetchWorkspaces();
+      getUserPermissions();
+    }
+  }, [regenerateTokenResponse]);
+
+  useEffect(() => {
+    if (workspaceResponse?.isSuccess && !_.isEmpty(workspaceResponse)) {
+      dispatch(authenticate());
+      navigate(ALL_ROUTES.HOME_PAGE.path, { replace: true });
+    }
+  }, [workspaceResponse]);
+
+  const disabled = useMemo(() => {
+    return (
+      acceptInviteResponse?.isLoading ||
+      workspaceResponse?.isLoading ||
+      getUserPermissionsResponse?.isLoading ||
+      regenerateTokenResponse?.isLoading
+    );
+  }, [
+    acceptInviteResponse,
+    workspaceResponse,
+    getUserPermissionsResponse,
+    regenerateTokenResponse,
+  ]);
 
   return (
     <View style={styles.outerContainer}>
@@ -77,33 +124,21 @@ export const TeamMemberInviteAcceptCard: React.FC<
         </View>
       </View>
       <Button
-        variant={'gradient'}
+        disabled={disabled}
+        variant={disabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
-        text={'Accept the Invite'}
-        onPress={() => {
-          acceptInvite(inviteDetails?.id)
-            ?.unwrap()
-            ?.then((acceptInviteResponse) => {
-              if (acceptInviteResponse.success) {
-                fetchWorkspaces()
-                  .unwrap()
-                  ?.then((workspaceResponse) => {
-                    if (workspaceResponse && !_.isEmpty(workspaceResponse)) {
-                      if (token && refreshToken) {
-                        regenerateToken({
-                          token: token,
-                          refreshToken: refreshToken,
-                        });
-                      }
-                      dispatch(authenticate());
-                      navigate(ALL_ROUTES.HOME_PAGE.path, { replace: true });
-                    }
-                  });
-              }
-            });
-        }}
+        text={disabled ? 'Loading...' : 'Accept the Invite'}
+        textStyle={[
+          {
+            fontSize: 16,
+            textAlign: 'center',
+            ...theme.fontConfig.regular,
+            color: disabled ? colors.gray.primary : colors.white.color,
+          },
+        ]}
+        onPress={onAccept}
       />
     </View>
   );

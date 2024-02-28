@@ -15,6 +15,7 @@ import {
   ConfigModule,
   getSearchActive,
   getSearchKey,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   WorkspaceList,
@@ -55,6 +56,7 @@ export const WorkspaceScreen: React.FC = () => {
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
   const loggedInUserType = useGetLoggedInUserType();
+  const columnConfig = useAppSelector(getConfigByTableKey('workspace')) 
 
   React.useEffect(() => {
     setFilters({
@@ -164,11 +166,12 @@ export const WorkspaceScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
+            <View style={{ paddingVertical: 8, marginHorizontal: 20 }}>
               <CustomHeader {...filters} />
             </View>
             <WorkspaceList
               data={filteredData?.length > 0 ? filteredData : data}
+              columnConfig={columnConfig}
               onOpenDrawer={onOpenDrawer}
             />
             {open && (
@@ -193,7 +196,6 @@ const styles = StyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,
-    paddingHorizontal: 20,
     width: '98.6%',
     height: '99%',
     borderRadius: 4,

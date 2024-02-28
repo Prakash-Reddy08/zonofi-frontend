@@ -104,7 +104,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchLoadedData] = useGetTrackPODetailsMutation();
-  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>()
+  const [summaryData, setSummaryData] = useState<PoOrderDetailsResponse>();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -117,12 +117,16 @@ export const PoOrderDetailsScreen: React.FC = () => {
     actionType: string;
   }>();
 
+
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
         return 'SUBMITTED';
       case 'APPROVED':
         return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
       default:
         return status;
     }
@@ -405,8 +409,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
         return x;
       })
       .catch((e) => response?.data);
-    setFilteredData(response_?.lines);
-    setSummaryData(response_)
+    const filteredData = response_?.lines?.map((item) => {
+      if (item?.poFileLineId === updatedData?.poFileLineId) {
+        return { ...item, moqError: updatedData?.updatedLine?.moqError };
+      } else return item;
+    });
+    setFilteredData(filteredData);
+    setSummaryData(response_);
   };
 
   useEffect(() => {
@@ -458,8 +467,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!_.isEmpty(editableData)) {
+    if (!_.isEmpty(editableData) && updatedData?.actionType !== 'updateLine') {
       onSaveChanges();
+    } else {
+      const filteredData_ = filteredData?.map((item) => {
+        if (item?.poFileLineId === updatedData?.poFileLineId) {
+          return { ...item, updatedQty: updatedData?.updatedLine?.newQty };
+        } else {
+          return item;
+        }
+      });
+      setFilteredData(filteredData_);
     }
   }, [editableData]);
 
@@ -514,7 +532,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       setFilterEmpty(true);
     }
     if (response?.data) {
-      setSummaryData(response?.data)
+      setSummaryData(response?.data);
     }
   }, [response, appliedFilters]);
 
@@ -652,22 +670,16 @@ export const PoOrderDetailsScreen: React.FC = () => {
             return [...prevState, { ...updatedLineData, isEdited: true }];
           });
         }
-
+        break;
+      case 'saveChangesLine':
+        onSaveChanges();
+        break;
+      case 'addToCartLine':
+        getLoadedData();  
         break;
       case 'deleteLine':
         setActiveModalType('deleteLine');
         setShowWarningModal(true);
-        break;
-      case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
-            if (data?.productVariantId === productVariantId) {
-              return { ...data, moqError: updatedLineData.moqError };
-            } else {
-              return data;
-            }
-          })
-        );
         break;
       default:
         return;
@@ -941,11 +953,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
             updateEditableData={updateEditableData}
             isEditable={isEditable}
             poFileId={poFileId}
-            loadingStatus={{
-              onSaveLoading: updatePOFileResponse?.isLoading,
-              onSaveSuccess: updatePOFileResponse?.isSuccess,
-              onSaveError: updatePOFileResponse?.isError,
-            }}
+            setData={setFilteredData}
+            saveChangesResponse={updatePOFileResponse}
+            modeOfOrder={response?.data?.importSource}
           />
         ) : (
           <EmptyView

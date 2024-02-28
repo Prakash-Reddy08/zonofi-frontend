@@ -20,6 +20,7 @@ import {
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
+  OrderStatusEnum,
   Strings,
   ThemeContext,
   TogglePopUp,
@@ -35,6 +36,7 @@ import {
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
+  EditLineData,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDP as hp,
@@ -53,6 +55,13 @@ interface AddToCartProps {
   isQtyInfo?: boolean;
   isMapped?: boolean;
   remappedContent?: JSX.Element | null;
+  customerId?: string;
+  updateEditableData?: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData?: EditLineData,
+    poFileLineId?: string
+  ) => void;
 }
 
 enum Action {
@@ -71,6 +80,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isQtyInfo,
   isMapped,
   remappedContent,
+  customerId = '',
+  updateEditableData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -195,7 +206,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
           isDispatchPOFile,
           body: {
-            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+            customerId:
+              selectedPrincipal?.inviteId || selectedCustomer?.id || customerId,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileId: selectedOrder.poFileId,
             source: product.importSource,
@@ -382,6 +394,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   useEffect(() => {
+    if (response?.isSuccess) {
+      updateEditableData &&
+      updateEditableData('addToCartLine', selectedOrder?.productVariantId);
+    }
     if (response?.isSuccess && response?.data?.errors) {
       if (!_.isEmpty(response?.data?.errors)) {
         dispatchToast(
@@ -466,7 +482,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [moqError]);
 
-  return product.quantity === 0 ? (
+  return product.quantity === 0 || _.isUndefined(product.quantity) ? (
     <View style={{ alignItems: 'flex-start' }}>
       {response?.isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />

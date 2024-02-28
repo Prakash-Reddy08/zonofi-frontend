@@ -1,10 +1,5 @@
 import { Api } from '../api/root-api';
 import {
-  ListInputItemOptions,
-  addListInputItems,
-} from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import {
   CreateProductRequest,
   CreateProductResponse,
   Product,
@@ -20,7 +15,7 @@ import {
   RecommendedProducts,
   ProductLockRequest,
 } from './model';
-import { getQueryParams } from '@zonofi/shared';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -147,6 +147,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
+      displayText: 'WhatsApp',
+      permissions: [],
+      icon: SHARED_SVGS.whatsAppSideBarIcon,
+      path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    },
+    {
       displayText: 'Apps & Consent',
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,

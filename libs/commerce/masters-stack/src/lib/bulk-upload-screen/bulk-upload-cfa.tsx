@@ -39,6 +39,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import CustomerSearchCard from '../customer-search-card/customer-search-card';
 import { CfaAddDrawer } from '../cfa-add-drawer/cfa-add-drawer';
+import { isObject } from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -77,13 +78,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
 
   const searchText = useAppSelector(getSearchKey);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
-
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
 
   const [editableData, setEditableData] = useState<CfaUpload[]>([]);
 
@@ -144,11 +138,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
 
   const navigate = useNavigate();
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -166,14 +155,16 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     handleNavigate
   );
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
-      const selectedState = stateOptions?.find((state) => {
-        return (
-          state?.label?.toLowerCase()?.trim() ===
-          item?.state?.toString()?.toLowerCase()?.trim()
-        );
-      });
+  const parseData = async (data: CfaUpload[]) => {
+    const temp = data?.map((item: any) => {
+      const selectedState = isObject(item?.state)
+        ? item?.state
+        : stateOptions?.find((state) => {
+            return (
+              state?.label?.toLowerCase()?.trim() ===
+              item?.state?.toString()?.toLowerCase()?.trim()
+            );
+          });
       if (selectedState) {
         return {
           ...item,
@@ -191,8 +182,8 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   };
 
   useEffect(() => {
-    parseData();
-  }, [convertedData, stateOptions]);
+    parseData(convertedData);
+  }, [convertedData, stateOptions?.length]);
 
   useEffect(() => {
     setProceedModal(false);
@@ -200,10 +191,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       setSuccessModal(true);
     }
   }, [cfasResponse]);
-
-  React.useEffect(() => {
-    setPageNo(1);
-  }, [searchText]);
 
   React.useEffect(() => {
     if (searchText?.length === 0) {
@@ -248,7 +235,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (ind: number) => {
@@ -456,7 +443,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
             text: `Imported ${editableData?.length} ${
               editableData?.length > 1 ? 'CFAs' : 'CFA'
@@ -465,16 +452,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
           }}
           filter={{
             listInputItemOptions: [],

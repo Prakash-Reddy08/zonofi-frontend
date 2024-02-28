@@ -55,6 +55,7 @@ import {
   getWorkspaceId,
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -132,6 +133,7 @@ export const OrderDetailsScreen: React.FC = () => {
     productVariantId: number;
     updatedLine: EditLineData;
     actionType: string;
+    fromAddProduct: boolean;
   }>();
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -149,19 +151,24 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
-  const [fetchCustomerLedger, responseCustomerLedger] =
-    useGetCustomerLedgerMutation();
-
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
   const creditLimit = useMemo(
-    () => responseCustomerLedger.data?.creditLimit,
-    [responseCustomerLedger]
+    () =>
+      getFormattedAmount(
+        Number(
+          summaryResponse?.data?.customers?.length > 0
+            ? summaryResponse?.data?.customers[0]?.creditLimit
+            : 0
+        )
+      ),
+    [summaryResponse]
   );
 
   useEffect(() => {
@@ -179,8 +186,10 @@ export const OrderDetailsScreen: React.FC = () => {
           ? response?.data?.divisions[0]?.divisionId
           : '',
         searchKey: '',
+        includeOpeningBalance: true,
+        includeOverDue: true,
       };
-      fetchCustomerLedger(payloadData);
+      fetchSummary(payloadData);
     }
   }, [response]);
 
@@ -216,6 +225,9 @@ export const OrderDetailsScreen: React.FC = () => {
         return 'SUBMITTED';
       case 'APPROVED':
         return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
       default:
         return status;
     }
@@ -577,8 +589,20 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!_.isEmpty(editableData)) {
+    if (
+      !_.isEmpty(editableData) &&
+      (updatedData?.actionType !== 'updateLine' || updatedData?.fromAddProduct)
+    ) {
       onSaveChanges();
+    } else {
+      const filteredData_ = filteredData?.map((item) => {
+        if (item?.productVariant?.id === updatedData?.productVariantId) {
+          return { ...item, updatedQty: updatedData?.updatedLine?.newQty };
+        } else {
+          return item;
+        }
+      });
+      setFilteredData(filteredData_);
     }
   }, [editableData]);
 
@@ -663,13 +687,26 @@ export const OrderDetailsScreen: React.FC = () => {
             const product = saveChangesResponse?.data?.order?.lines?.find(
               (x) => x?.productVariant.id === item?.productVariant?.id
             );
+            const orderLine = saveChangesResponse?.data?.orderLines?.find(
+              (x) => x?.productVariantId === item?.productVariant?.id
+            );
+            const taxCategory = orderLine?.productVariant?.taxCategory?.name;
 
             const sequenceProduct =
               saveChangesResponse?.data?.order?.lines?.find(
                 (x) => x?.sequence === item?.sequence
               );
+            const commonData = {
+              minOrderQty: orderLine?.minOrderQty,
+            };
             if (item?.productVariant?.id === product?.productVariant?.id) {
-              return product;
+              return product?.taxLines?.length > 0
+                ? {
+                    ...product,
+                    taxLines: [{ ...product.taxLines[0], taxCategory }],
+                    ...commonData,
+                  }
+                : { ...product, ...commonData };
             } else if (
               !_.isUndefined(item.sequence) &&
               sequenceProduct?.sequence === item.sequence
@@ -691,7 +728,9 @@ export const OrderDetailsScreen: React.FC = () => {
         });
       }
       setOrderDetailsSummary(saveChangesResponse?.data?.order);
-      updatedData?.actionType !== 'addLine' && setIsOpenAddProduct(false);
+      updatedData?.actionType !== 'addLine' &&
+        !updatedData?.fromAddProduct &&
+        setIsOpenAddProduct(false);
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
@@ -931,12 +970,14 @@ export const OrderDetailsScreen: React.FC = () => {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    newLines?: EditLineData[]
+    newLines?: EditLineData[],
+    fromAddProduct?: boolean
   ) => {
     setUpdatedData({
       productVariantId: productVariantId,
       updatedLine: updatedLineData,
       actionType: actionType,
+      fromAddProduct: fromAddProduct,
     });
 
     const isProductIncludes = editableData?.some(
@@ -986,20 +1027,12 @@ export const OrderDetailsScreen: React.FC = () => {
         }
 
         break;
+      case 'saveChangesLine':
+        onSaveChanges();
+        break;
       case 'deleteLine':
         setActiveModalType('deleteLine');
         setShowWarningModal(true);
-        break;
-      case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
-            if (data?.productVariantId === productVariantId) {
-              return { ...data, moqError: updatedLineData.moqError };
-            } else {
-              return data;
-            }
-          })
-        );
         break;
       case 'addMultipleLines':
         setEditableData((prevState) => {
@@ -1393,6 +1426,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 })
             : undefined
         }
+        summaryResponse={
+          summaryResponse?.data?.customers?.length > 0 &&
+          summaryResponse?.data?.customers[0]
+        }
+        isDivisionCredit={showCreditLimit}
       />
       <MultiToast
         toastsInfoList={[
@@ -1494,9 +1532,11 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: isEditable
-                      ? `${loginType}OrderDetailsDefault`
-                      : 'orderDetailsDefault',
+                    key:
+                      !isEditable && loggedInUserType === 'cfa'
+                        ? 'orderDetailsDefault'
+                        : `${loginType}OrderDetailsDefault`,
+
                     toggleColumn: val.key,
                   })
                 );
@@ -1521,7 +1561,7 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderDetailsList
               data={filteredData}
               response={response}
-              setData={setEditableData}
+              setData={setFilteredData}
               updateEditableData={updateEditableData}
               setSelectedId={setSelectedId}
               selectedIds={selectedIds}
@@ -1534,11 +1574,7 @@ export const OrderDetailsScreen: React.FC = () => {
               defaultSelectOrderItems={defaultSelectOrderItems}
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}
-              loadingStatus={{
-                onSaveLoading: saveChangesResponse?.isLoading,
-                onSaveSuccess: saveChangesResponse?.isSuccess,
-                onSaveError: saveChangesResponse?.isError,
-              }}
+              saveChangesResponse={saveChangesResponse}
             />
           ) : (
             <EmptyView

@@ -219,7 +219,7 @@ export interface ProductVariants {
   upcCode?: null | string;
   productInCart: number;
   productInOrder: boolean;
-  margin: any;
+  margin: string;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
 

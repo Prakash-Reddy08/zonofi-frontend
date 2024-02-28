@@ -5,12 +5,13 @@ import React, {
   useState,
   KeyboardEvent,
   useCallback,
-  useEffect,
+  useContext,
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
+import { ThemeContext } from '@zonofi/shared';
 
 interface TextInputProps {
   className: string;
@@ -31,6 +32,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   emojiEnabled = false,
   rows,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const pickerRef = useOuterClick((event) => {
@@ -83,6 +85,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         ref={inputRef}
         rows={rows}
         value={initialText}
+        style={theme.fontConfig.regular}
       />
       {emojiEnabled && (
         <div className="pn-input__emoji-toggle">

@@ -2,7 +2,6 @@ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
-import { fontConfig } from '../fonts/fonts';
 
 const appTheme: AppTheme = {
   dark: {
@@ -453,7 +452,6 @@ const appTheme: AppTheme = {
       },
     },
   },
-
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,

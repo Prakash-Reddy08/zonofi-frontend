@@ -5,8 +5,12 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CreateProductRequest,
+  ListInputItemOptions,
   ProductUpload,
+  StringInputItemOptions,
+  addListInputItems,
   dispatch,
+  getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -32,13 +36,14 @@ import {
   taxOptions,
   uomOptions,
   qtyMultiplierOptions,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '../product-add-drawer/product-add-drawer';
-import { isArray } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -61,11 +66,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     type: 'new',
   });
   const [sortBy, setSortBy] = useState('');
-  const [pageNo, setPageNo] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
   const [editableData, setEditableData] = useState<ProductUpload[]>([]);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -86,11 +86,15 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }[]
   >([]);
 
-  const searchText = useAppSelector(getSearchKey);
+  const searchText = useAppSelector(getSearchKey) ?? '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [skuCode, setSkuCode] = useState('');
 
   const [bulkUploadAPI, bulkUploadAPIResponse] = useBulkUploadMutation();
 
   const workspaceDetails = useAppSelector(getWorkspace);
+  const getSelectedIds = (key: any) =>
+    getSelectedFilterIds(appliedFilters, key);
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
     { divisionCode: string; name: string }[]
@@ -151,7 +155,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             upcCode: item?.upcCode,
             stock: Number(item?.currentStock),
             ZINS: false,
-            listPrice: 0,
+            listPrice: Number(item?.buyerPrice) * 100,
             sales: Number(item?.sales),
             minRemShelfLife: Number(item?.shelfLife),
             expiryDate: item?.expiryDate,
@@ -187,11 +191,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   const columnConfig = useAppSelector(getConfigByTableKey('bulkProductUpload'));
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
   const handleEdit = (data: ProductUpload) => {
     const newData = editableData?.map((i: any, index: any) => {
       if (index === selectedProductToEditIndex) {
@@ -200,7 +199,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (selectedItemIndex: number) => {
@@ -218,6 +217,63 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     SVGS.sortbyIcon,
     () => {}
   );
+
+  useEffect(() => {
+    let filteredData = [...convertedData];
+
+    if (skuCode) {
+      filteredData = filteredData?.filter((data) =>
+        data?.skuCode?.toLowerCase()?.includes(skuCode?.toLowerCase())
+      );
+    }
+
+    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions)[0];
+
+    const cfaFilter = getSelectedIds(ListInputItemOptions.cfa)[0];
+
+    if (divisionsFilter || cfaFilter) {
+      const filteredDivs = divisionsAPIResponse?.data?.divisions
+        ?.filter((i) => {
+          return divisionsFilter?.includes(i?.id);
+        })
+        ?.map((i) => {
+          return i?.code?.toLowerCase();
+        });
+
+      const filteredCfas = cfaSearchAPIResponse?.currentData?.cfas
+        ?.filter((i) => {
+          return cfaFilter?.includes(i?.id);
+        })
+        ?.map((i) => {
+          return i?.fulfillmentLocationCode?.toLowerCase();
+        });
+
+      if (filteredDivs || filteredCfas) {
+        filteredData = filteredData?.filter(
+          (i) =>
+            filteredDivs?.includes(i?.divisionCode?.toLowerCase()) ||
+            i?.cfa
+              ?.toLowerCase()
+              ?.split(',')
+              ?.some((item: any) => filteredCfas?.includes(item))
+        );
+      }
+    }
+
+    if (searchText) {
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.skuCode?.toLowerCase()?.includes(searchText?.toLowerCase()) ||
+          data?.productName?.toLowerCase().includes(searchText?.toLowerCase())
+      );
+    }
+    parseData(filteredData);
+  }, [
+    searchText,
+    skuCode,
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
+  ]);
 
   useEffect(() => {
     divisionsAPI({
@@ -257,51 +313,123 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }
   }, [listHeadDivisionAPIResponse]);
 
-  const parseData = async () => {
-    const temp = convertedData?.map((item: any) => {
+  useEffect(() => {
+    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
+      data?.map((x: any) => ({
+        id: x[idKey],
+        value: x[valueKey],
+        selected: false,
+      }));
+
+    const divisionInputItems = mapDataToInputItems(
+      divisionsAPIResponse?.data?.divisions,
+      'id',
+      'name'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: divisionInputItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+    const cfaInputItems = mapDataToInputItems(
+      cfaSearchAPIResponse?.currentData?.cfas,
+      'id',
+      'supplierName'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: cfaInputItems,
+        key: ListInputItemOptions.cfa,
+      })
+    );
+  }, [
+    divisionsAPIResponse?.data?.divisions,
+    cfaSearchAPIResponse?.currentData?.cfas,
+  ]);
+
+  useEffect(() => {
+    const skuCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.skuCode]
+      : '';
+    setSkuCode(skuCode);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  const parseData = (filteredData: ProductUpload[]) => {
+    const data = filteredData || convertedData;
+
+    const temp = data?.map((item: any) => {
       const reformedItem = item;
 
-      const divisions = divisionDropdownOptions?.filter(
-        (i: any) =>
-          reformedItem?.divisionCode?.toLowerCase()?.trim() ===
-          i?.divisionCode?.trim()?.toLowerCase()
-      );
-      const headDivisions = headDivisionOptions?.filter(
-        (i: any) =>
-          reformedItem?.headDivisionCode?.toLowerCase()?.trim() ===
-          i?.code?.trim()?.toLowerCase()
-      );
-      const expiryBeforeAfter = expiryBeforeAfterOptions?.filter(
-        (i: any) =>
-          reformedItem?.expiryBeforeAfter?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const baseUnitOfMeasurement = uomOptions?.filter(
-        (i: any) =>
-          reformedItem?.baseUnitOfMeasurement?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const quantityMultiplier = qtyMultiplierOptions()?.filter(
-        (i: any) =>
-          reformedItem?.quantityMultiplier?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const taxCategory = taxOptions?.filter(
-        (i: any) =>
-          reformedItem?.taxCategory?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const expiryPeriod = periodOptions?.filter(
-        (i: any) =>
-          reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
-          i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
-      )[0];
-      const cfas = cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-        return reformedItem?.cfa
-          ?.toLowerCase()
-          ?.split(',')
-          ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-      });
+      const divisions = isObject(reformedItem?.divisionCode)
+        ? reformedItem?.divisionCode
+        : divisionDropdownOptions?.filter(
+            (i: any) =>
+              reformedItem?.divisionCode?.toLowerCase()?.trim() ===
+              i?.divisionCode?.trim()?.toLowerCase()
+          );
+      const headDivisions = isObject(reformedItem?.headDivisionCode)
+        ? reformedItem?.headDivisionCode
+        : headDivisionOptions?.filter(
+            (i: any) =>
+              reformedItem?.headDivisionCode?.toLowerCase()?.trim() ===
+              i?.code?.trim()?.toLowerCase()
+          );
+      const expiryBeforeAfter = isObject(reformedItem?.expiryBeforeAfter)
+        ? reformedItem?.expiryBeforeAfter
+        : expiryBeforeAfterOptions?.filter(
+            (i: any) =>
+              reformedItem?.expiryBeforeAfter?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const baseUnitOfMeasurement = isObject(
+        reformedItem?.baseUnitOfMeasurement
+      )
+        ? reformedItem?.baseUnitOfMeasurement
+        : uomOptions?.filter(
+            (i: any) =>
+              reformedItem?.baseUnitOfMeasurement?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const quantityMultiplier = isObject(reformedItem?.quantityMultiplier)
+        ? reformedItem?.quantityMultiplier
+        : qtyMultiplierOptions()?.filter(
+            (i: any) =>
+              reformedItem?.quantityMultiplier
+                ?.toString()
+                ?.toLowerCase()
+                ?.trim() === i?.label?.trim()?.toLowerCase()
+          )[0];
+      const taxCategory = isObject(reformedItem?.taxCategory)
+        ? reformedItem?.taxCategory
+        : taxOptions?.filter(
+            (i: any) =>
+              reformedItem?.taxCategory?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const expiryPeriod = isObject(reformedItem?.expiryPeriod)
+        ? reformedItem?.expiryPeriod
+        : periodOptions?.filter(
+            (i: any) =>
+              reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
+              i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
+          )[0];
+      const cfas = isArray(reformedItem?.cfa)
+        ? cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+            return reformedItem?.cfa
+              ?.map(
+                (i: any) =>
+                  i?.cfaCode?.toLowerCase() ||
+                  i?.fulfillmentLocationCode?.toLowerCase()
+              )
+              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+          })
+        : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+            return reformedItem?.cfa
+              ?.toLowerCase()
+              ?.split(',')
+              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+          });
       if (
         divisions ||
         cfas ||
@@ -343,19 +471,16 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   };
 
   useEffect(() => {
-    parseData();
+    parseData(convertedData);
   }, [
     convertedData,
-    divisionDropdownOptions,
-    headDivisionOptions,
-    cfaSearchAPIResponse,
+    divisionDropdownOptions?.length,
+    headDivisionOptions?.length,
+    cfaSearchAPIResponse?.currentData?.cfas?.length,
   ]);
-
-  console.log('dfg', editableData);
 
   const getRowCellDataMap = (data: ProductUpload[]) => {
     return data?.map((item, index) => {
-      console.log('data', data);
       return {
         productName: item?.productName,
         description: item?.description,
@@ -531,8 +656,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
 
   useEffect(() => {
     if (bulkUploadAPIResponse?.isSuccess && bulkUploadAPIResponse?.data) {
-      console.log('bulkUploadAPIResponse: ', bulkUploadAPIResponse);
-
       dispatch(
         showToast({
           message: 'Bulk Products Uploaded!',
@@ -547,8 +670,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     }
   }, [bulkUploadAPIResponse]);
 
-  console.log('convertedData: ', convertedData);
-
   return (
     <>
       <View
@@ -560,31 +681,26 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       >
         <CustomHeader
           left={['heading', 'other']}
-          right={['search', 'filter', 'break', 'pagination']}
+          right={['search', 'filter']}
           heading={{
-            text: `Imported ${editableData?.length} Product(s)`,
+            text: `Imported ${convertedData?.length} Product(s)`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
           filter={{
-            listInputItemOptions: [],
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.cfa,
+            ],
+            stringInputItemOptions: [StringInputItemOptions.skuCode],
           }}
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: [],
+            searchData: editableData,
+            placeholderText: 'Search by Product Name, SKU Code',
             showSearchCard: false,
           }}
         />

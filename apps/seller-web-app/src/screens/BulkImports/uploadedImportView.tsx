@@ -83,7 +83,7 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkCfaUpload';
       case 'DIVISION_MASTER':
         return 'bulkDivisionUpload';
-      case 'HEAD_DIVISION_MASTER':
+      case 'HEADER_DIVISION_MASTER':
         return 'bulkHeadDivisionUpload';
       case 'PRODUCT_MASTER':
         return 'bulkProductUpload';
@@ -95,9 +95,12 @@ export const UploadedBulkFileView: React.FC = () => {
   }, [entity]);
 
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
+  const filteredColumns = { ...columnConfig };
+  delete filteredColumns.actions;
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
-    ...columnConfig,
+    ...filteredColumns,
+    reason: { name: 'Reason', field: 'component' },
     taskStatus: { name: 'Task Status' },
   };
 
@@ -322,7 +325,6 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item: ', item);
       let divisionCode = '-';
       let cfaCodes;
       if (item?.divisionCFACodes?.length) {
@@ -401,7 +403,6 @@ export const UploadedBulkFileView: React.FC = () => {
         grossWeight: item?.productVariants?.[0]?.grossWeight,
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
-
         headDivisionCode: '-',
         // divisionCode: '-',
         divisionCode: item?.code || divisionCode,
@@ -434,6 +435,14 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
         cfaCodes: cfaCodes,
+        reason:
+          item?.status === 'FAILED' ? (
+            <View style={{ minWidth: '230px' }}>
+              <Text>{item?.mdmerror?.message}</Text>
+            </View>
+          ) : (
+            '-'
+          ),
       };
     });
   };
@@ -443,6 +452,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const newParsedArray = recordsResponse?.data?.records?.map((i) => {
         let newObj = {
           ...i,
+          mdmerror: { ...i?.mdmerror },
           entityObj: JSON.parse(i?.entityObj),
           status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
         };
@@ -455,14 +465,16 @@ export const UploadedBulkFileView: React.FC = () => {
           delete newObj.entityObj?.data.customerDetails;
           return newObj;
         }
-        return { ...newObj.entityObj?.data, status: newObj?.status };
+        return {
+          ...newObj.entityObj?.data,
+          status: newObj?.status,
+          mdmerror: { ...newObj?.mdmerror },
+        };
       });
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
   }, [recordsResponse]);
-
-  console.log('editableData', editableData);
 
   return (
     <>
@@ -489,20 +501,10 @@ export const UploadedBulkFileView: React.FC = () => {
           >
             <CustomHeader
               left={['tabs']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter']}
               headingStyle={{
                 fontSize: 16,
                 fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
               }}
               filter={{
                 listInputItemOptions: [],

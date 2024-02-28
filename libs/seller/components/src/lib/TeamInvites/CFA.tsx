@@ -8,9 +8,9 @@ import {
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
-import {SelectDropDown} from '../MyAccount/selectDropDown';
+import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
-import { ToastObj, getTag } from './TeamInviteList';
+import { ToastObj } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -186,7 +186,7 @@ export const CFA: React.FC<CFAProps> = ({
                 const isValueIncludes = CFA_.some((x) => x?.supplierName === v);
                 if (!isValueIncludes) {
                   // setCFA([...CFA_, { id: CFA?.id, supplierName: v }]);  // uncomment this line for multi cfa selection
-                  setCFA([{ id: CFA?.id, supplierName: v }]);  // comment for multi selection
+                  setCFA([{ id: CFA?.id, supplierName: v }]); // comment for multi selection
                 }
                 const CFANames = CFA_?.map((x) => x.supplierName);
                 setCFAList(
@@ -200,8 +200,8 @@ export const CFA: React.FC<CFAProps> = ({
                 //     (each, index, array) => array.indexOf(each) === index
                 //   )
                 // );
-                setSelectedCFAS([ CFA.id]); 
-                setSearchInput('');  // comment for multi selection
+                setSelectedCFAS([CFA.id]);
+                setSearchInput(''); // comment for multi selection
               }}
               onOpen={() => {}}
             />
@@ -232,8 +232,7 @@ export const CFA: React.FC<CFAProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: '83.5%',
-    width: '100%',
+    flex: 1,
     padding: 20,
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -276,4 +275,3 @@ const styles = StyleSheet.create({
     zIndex: 420000000,
   },
 });
-

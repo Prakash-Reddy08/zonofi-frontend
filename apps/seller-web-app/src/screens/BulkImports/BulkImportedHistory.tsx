@@ -206,11 +206,15 @@ export const BulkImports: React.FC = () => {
     }
 
     if (entityItem) {
-      filteredData = filteredData.filter((data) => data?.entity === entityItem);
+      filteredData = filteredData.filter(
+        (data) => data?.entity?.toLowerCase() === entityItem?.toLowerCase()
+      );
     }
 
     if (taskStatus) {
-      filteredData = filteredData.filter((data) => data?.status === taskStatus);
+      filteredData = filteredData.filter(
+        (data) => data?.status?.toLowerCase() === taskStatus?.toLowerCase()
+      );
     }
 
     filteredData = filteredData.filter(
@@ -283,6 +287,54 @@ export const BulkImports: React.FC = () => {
                   borderStyle: 'solid',
                 }}
               >
+                <Pressable
+                  onPress={() =>
+                    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD)
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Product Masters
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() =>
+                    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD)
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Customer Masters
+                    </Text>
+                  </View>
+                </Pressable>
                 <Pressable
                   onPress={() =>
                     navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD)
@@ -444,7 +496,12 @@ export const BulkImports: React.FC = () => {
         timeOfUpload: item?.createdAt
           ? moment(item?.createdAt).format('DD/MM/YYYY hh:mm a')
           : '',
-        taskType: item?.entity ? item?.entity : '',
+        taskType: item?.entity
+          ? item?.entity
+              ?.split('_')
+              ?.map((item) => capitalize(item))
+              .join(' ')
+          : '',
         noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
         processed: item?.processedRecords?.toString()
           ? item?.processedRecords
@@ -453,74 +510,83 @@ export const BulkImports: React.FC = () => {
           ? item?.successfulRecords
           : '',
         failed: item?.failedRecords?.toString() ? item?.failedRecords : '',
-        taskStatus: item?.status ? getTaskTag(item?.status) : '',
-        actions: (
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <Popup
-              trigger={
-                <span
-                  style={{
-                    color: '#9295a5',
-                    fontSize: 24,
-                    cursor: 'pointer',
-                  }}
-                >
-                  &#8942;
-                </span>
-              }
-              position={['bottom right']}
-              on={['click']}
-              closeOnDocumentClick
-              nested
-            >
-              <View style={styles.popupContainer}>
-                <Hoverable>
-                  {({ hovered }) => (
-                    <TouchableOpacity
-                      style={[
-                        {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
-                          display: 'flex',
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-around',
-                        },
-                        styles.paddingRow,
-                      ]}
-                      onPress={() => {
-                        getUploadedFileData({
-                          uploadBatchId: item?.id,
-                          companyCode: companyCode,
-                        });
-                      }}
-                    >
-                      <Icon
-                        type={'antdesign'}
-                        name={'download'}
-                        size={18}
-                        style={{
-                          marginTop: 2,
-                          marginLeft: 3,
-                          fontWeight: 'bold',
-                        }}
-                      />
-                      <Text
+        taskStatus: (
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              minWidth: 180,
+            }}
+          >
+            <View>{item?.status ? getTaskTag(item?.status) : '-'}</View>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+              <Popup
+                trigger={
+                  <span
+                    style={{
+                      color: '#9295a5',
+                      fontSize: 24,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    &#8942;
+                  </span>
+                }
+                position={['bottom right']}
+                on={['click']}
+                closeOnDocumentClick
+                nested
+              >
+                <View style={styles.popupContainer}>
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
                         style={[
                           {
-                            fontSize: 16,
-                            marginLeft: 4,
-                            color: theme.text.primary,
-                            ...theme.fontConfig.regular,
+                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-around',
                           },
+                          styles.paddingRow,
                         ]}
+                        onPress={() => {
+                          getUploadedFileData({
+                            uploadBatchId: item?.id,
+                            companyCode: companyCode,
+                          });
+                        }}
                       >
-                        Download
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </Hoverable>
-              </View>
-            </Popup>
+                        <Icon
+                          type={'antdesign'}
+                          name={'download'}
+                          size={18}
+                          style={{
+                            marginTop: 2,
+                            marginLeft: 3,
+                            fontWeight: 'bold',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              marginLeft: 4,
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          Download
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                </View>
+              </Popup>
+            </View>
           </View>
         ),
       };

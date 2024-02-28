@@ -562,6 +562,8 @@ export interface LineData {
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
   multiMapping?: string;
+  moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface invoiceLineSummary {
@@ -1018,7 +1020,6 @@ export interface UploadOrderFileResponse {
   isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
-
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1110,6 +1111,7 @@ export interface PoProduct {
   name: string;
   packSize?: number;
   productVariantId?: number;
+  dtProductName?: string;
 }
 
 export interface PoSummary {
@@ -1258,6 +1260,8 @@ export interface POLines {
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
+  moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface ManualProductMappingRequest {
@@ -1436,6 +1440,7 @@ export interface DownloadOrderInvoiceRequest {
   downloadFormat: string;
   startDate: string;
   endDate: string;
+  includeHeaders?: boolean;
 }
 
 export interface TrackPODetailsRequest {
@@ -1582,6 +1587,7 @@ export interface EditLineData {
   packSize?: number;
   distributorErpSku?: string;
   errorMsg?: string;
+  updatedQty?: number;
 }
 
 export interface ProductTitle {

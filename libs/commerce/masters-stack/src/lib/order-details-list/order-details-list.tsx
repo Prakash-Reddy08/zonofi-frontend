@@ -51,18 +51,14 @@ export interface OrderDetailsListProps {
   handleNavigate?: (id: number) => void;
   defaultSelectOrderItems: boolean;
   isEditable?: boolean;
-  setData: (value: EditLineData[]) => void;
+  setData: (value: LineData[]) => void;
   poFileId: string;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData?: EditLineData
   ) => void;
-  loadingStatus: {
-    onSaveLoading: boolean;
-    onSaveSuccess: boolean;
-    onSaveError: boolean;
-  };
+  saveChangesResponse: any;
 }
 
 export interface QuantityInfo {
@@ -73,6 +69,7 @@ export interface QuantityInfo {
 export interface activeEditLine {
   id: number;
   active: boolean;
+  showCheckIcon: boolean;
 }
 
 const getFilteredObj = (line: LineData): EditLineData => ({
@@ -98,11 +95,11 @@ const getFilteredObj = (line: LineData): EditLineData => ({
   minOrderQty: line?.minOrderQty || 1,
   remapped: false,
   deleted: false,
-  moqError: false,
+  moqError: line?.moqError,
 });
 
-export const getFilteredList = (line: LineData[]): EditLineData[] => {
-  const filteredList = line?.map((item: LineData) => getFilteredObj(item));
+export const getFilteredList = (lines: LineData[]): EditLineData[] => {
+  const filteredList = lines?.map((item: LineData) => getFilteredObj(item));
   return filteredList;
 };
 
@@ -120,9 +117,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
   defaultSelectOrderItems,
   isEditable,
+  setData,
   updateEditableData,
   poFileId,
-  loadingStatus,
+  saveChangesResponse,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -132,8 +130,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
     active: false,
+    showCheckIcon: false,
   });
-  const [isShowCheckIcon, setIsShowCheckIcon] = useState(true);
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -144,6 +142,38 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     }
     return false;
   };
+
+  const getEditStyles = (confirm: () => void) => (
+    <div
+      onClick={() => confirm()}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginRight: 4,
+        cursor: 'pointer',
+        maxHeight: 35,
+      }}
+    >
+      <Icon
+        name="checkcircle"
+        type="antdesign"
+        size={20}
+        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        style={{ marginLeft: 0 }}
+      />
+      <Text
+        style={{
+          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 12,
+          marginTop: 1,
+        }}
+      >
+        Confirm
+      </Text>
+    </div>
+  );
 
   const renderImage = (item: LineData) => (
     <ProtectedTouchableOpacity
@@ -175,23 +205,13 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   );
 
   React.useEffect(() => {
-    if (loadingStatus?.onSaveSuccess) {
+    if (saveChangesResponse?.isSuccess) {
+      setIsActiveEditLine({ ...isActiveEditLine, showCheckIcon: true });
       setTimeout(() => {
-        setIsShowCheckIcon(false);
-        setIsActiveEditLine({
-          id: 0,
-          active: false,
-        });
+        setIsActiveEditLine({ id: 0, active: false, showCheckIcon: false });
       }, 2000);
     }
-    if (loadingStatus?.onSaveLoading) {
-      setIsShowCheckIcon(true);
-    }
-  }, [loadingStatus]);
-
-  // React.useEffect(() => {
-
-  // },[loadingStatus])
+  }, [saveChangesResponse]);
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -284,6 +304,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     const lineData = orderItems.map((item) => {
+      const orderLine: EditLineData = {
+        ...getFilteredObj(item),
+        newQty:
+          isActiveEditLine?.id === item?.id && isActiveEditLine?.active
+            ? item?.updatedQty ?? item?.quantity
+            : item?.quantity,
+      };
+
       return {
         sequence: {
           title:
@@ -306,6 +334,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
+          textOverflowLimit: 30,
         },
         dtProductTitle: (
           <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
@@ -354,9 +383,26 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-'
           : '-',
         orderedQty: {
-          product: getFilteredObj(item),
-          productInOrder: getFilteredObj(item),
-          setOrderData: updateEditableData,
+          product: orderLine,
+          productInOrder: orderLine,
+          setOrderData: (
+            actionType: string,
+            productVariantId: number,
+            updatedLineData?: EditLineData
+          ) => {
+   
+            if (actionType === 'deleteLine') {
+              if (data?.length > 1) {
+                updateEditableData(
+                  actionType,
+                  productVariantId,
+                  updatedLineData
+                );
+              }
+            } else {
+              updateEditableData(actionType, productVariantId, updatedLineData);
+            }
+          },
           showDelete: false,
           editable:
             isEditable &&
@@ -382,17 +428,30 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               alignItems: 'center',
             }}
           >
-            {loadingStatus?.onSaveLoading &&
-              isActiveEditLine?.id === item?.id && (
-                <LoadingSpinner
-                  size={'small'}
-                  color={'#6BBE4D'}
-                  containerStyle={{ marginRight: 4 }}
-                />
-              )}
-            {loadingStatus?.onSaveSuccess &&
+            {saveChangesResponse?.isLoading
+              ? isActiveEditLine?.id === item?.id && (
+                  <LoadingSpinner
+                    size={'small'}
+                    color={'#6BBE4D'}
+                    containerStyle={{ marginRight: 4 }}
+                  />
+                )
+              : isActiveEditLine?.id === item?.id &&
+                isActiveEditLine?.active &&
+                !isActiveEditLine?.showCheckIcon &&
+                item?.quantity !== item?.updatedQty &&
+                getEditStyles(() => {
+                  updateEditableData(
+                    'saveChangesLine',
+                    item?.productVariant?.id,
+                    orderLine
+                  );
+                })}
+
+            {saveChangesResponse?.isSuccess &&
               isActiveEditLine?.id === item?.id &&
-              isShowCheckIcon && (
+              isActiveEditLine?.active &&
+              isActiveEditLine?.showCheckIcon && (
                 <Icon
                   name="checkcircle"
                   type="antdesign"
@@ -406,27 +465,28 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 {response?.data?.poFile?.importSource !== 'manual' &&
                   item?.poFileLineId && (
                     <ReplaceProduct
-                      currentLineData={getFilteredObj(item)}
+                      currentLineData={orderLine}
                       parentListData={getFilteredList(data)}
                       poFileId={poFileId}
                       updateEditableData={updateEditableData}
                     />
                   )}
-
-                <div
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => {
-                    updateEditableData(
-                      'deleteLine',
-                      item?.productVariant?.id,
-                      getFilteredObj(item)
-                    );
-                  }}
-                >
-                  <Image
-                    source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
-                  />
-                </div>
+                {data?.length > 1 && (
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      updateEditableData(
+                        'deleteLine',
+                        item?.productVariant?.id,
+                        orderLine
+                      );
+                    }}
+                  >
+                    <Image
+                      source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <div
@@ -435,7 +495,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   setIsActiveEditLine({
                     id: item?.id,
                     active: true,
+                    showCheckIcon: false,
                   });
+                  const resetData = data?.map((x) =>
+                    x?.id === item?.id ? { ...x, updatedQty: x?.quantity } : x
+                  );
+                  setData(resetData);
                 }}
               >
                 <SVGS.Pencil />

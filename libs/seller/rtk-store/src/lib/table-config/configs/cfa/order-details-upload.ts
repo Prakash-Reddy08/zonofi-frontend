@@ -24,15 +24,15 @@ export const cfaOrderDetailsUpload: Record<
     isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
     field: 'addToOrder',
+  },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
   },
   orderedAmt: {
     name: 'Ordered Amt',

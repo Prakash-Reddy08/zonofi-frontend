@@ -28,7 +28,6 @@ import {
   fontConfig,
   colors,
 } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
@@ -114,7 +113,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   ]);
 
   const getGradientColors = () => {
-    return isDisable ? ['#999', '#999'] : ['#4481B4', '#22415A'];
+    return isDisable ? ['#999', '#999'] : Object.values(theme.gradientButton);
   };
   React.useEffect(() => {
     if (!_.isEmpty(emailStatus?.message)) {
@@ -225,12 +224,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         name="checkcircle"
         type="antdesign"
         size={20}
-        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        color={theme?.enableEdit ? colors?.manatee.color : theme.secondary}
         style={{ marginLeft: 0 }}
       />
       <Text
         style={{
-          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          color: theme?.enableEdit ? colors?.manatee.color : theme.secondary,
           fontFamily: theme.fontConfig.regular.fontFamily,
           fontSize: 12,
           marginTop: 1,
@@ -724,8 +723,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: '83.5%',
-    width: '100%',
+    // height: '83.5%',
+    flex: 1,
     padding: 20,
     flexDirection: 'column',
     justifyContent: 'space-between',

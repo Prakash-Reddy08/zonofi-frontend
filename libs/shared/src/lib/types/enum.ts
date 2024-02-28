@@ -648,11 +648,13 @@ export enum ModalType {
 
 export enum MessageType {
   TEXT = 'text',
-  FILE = 'file',
-  IMAGE = 'image',
+  MEDIA = 'media',
   FORWARD = 'forward',
   ISSUE = 'issue',
   ORDER = 'order',
+  PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
 }
 
 export enum AppId {
@@ -696,4 +698,5 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  CREATE_INVOICE = 'Create Invoice',
 }

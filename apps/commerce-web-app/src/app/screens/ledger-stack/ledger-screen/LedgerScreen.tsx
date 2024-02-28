@@ -45,6 +45,7 @@ import {
   useLazyGetConfigDetailsQuery,
   ConfigModule,
   CreditLimitStrategy,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -121,7 +122,8 @@ export const LedgerScreen: React.FC = () => {
     Map<string, string>
   >(new Map());
   const [divisions, setDivisions] = useState<ListItem[]>([]);
-  const [selectedDivisionId, setSelectedDivisionId] = useState<string>();
+  const [selectedDivisionId, setSelectedDivisionId] = useState<string>('all');
+  const [selectedDivisionName, setSelectedDivisionName] = useState<string>();
   const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -154,7 +156,8 @@ export const LedgerScreen: React.FC = () => {
   ).format('YYYY-MM-DD');
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+  const columnKey = selectedTab === 1 ? 'ledgerOutstanding' : 'ledger';
+  const ledgerColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
@@ -268,6 +271,13 @@ export const LedgerScreen: React.FC = () => {
     }
     setFilteredLedgerData(sortedData);
   }, [sortBy, sortDirection]);
+
+  const additionalColumns = Object.keys(ledgerColumnConfig)
+    .filter((key) => ledgerColumnConfig[key].isAdditional)
+    .map((filteredKey) => ({
+      ...ledgerColumnConfig[filteredKey],
+      key: filteredKey,
+    }));
 
   useEffect(() => {
     const ledgerListData =
@@ -404,7 +414,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
@@ -413,7 +423,7 @@ export const LedgerScreen: React.FC = () => {
     cards = [
       {
         heading: 'Credit Limit',
-        value: response?.data?.creditLimit ?? 0,
+        value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
       },
       ...cards,
@@ -506,7 +516,7 @@ export const LedgerScreen: React.FC = () => {
         })) ?? [];
 
       if (data?.length > 0) {
-        data?.unshift({ id: 'all', name: 'All' });
+        data?.unshift({ id: 'all', name: 'All Divisions' });
       }
       setDivisions(data);
     }
@@ -574,6 +584,7 @@ export const LedgerScreen: React.FC = () => {
       })
     );
     setSortDirection('DESC');
+    dispatch(clearAppliedFilter());
   }, [selectedTab]);
 
   useEffect(() => {
@@ -604,9 +615,11 @@ export const LedgerScreen: React.FC = () => {
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
       ? 'Credited amount: Payment & Credit Note Transaction'
       : 'Credited amount: Invoice & Debit Note Transaction';
-    newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Debited amount: Invoice & Debit Note Transaction'
-      : 'Debited amount: Payment & Credit Note Transaction';
+    if (selectedTab == 0) {
+      newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
+        ? 'Debited amount: Invoice & Debit Note Transaction'
+        : 'Debited amount: Payment & Credit Note Transaction';
+    }
     return newLedgerConfig;
   };
 
@@ -651,8 +664,19 @@ export const LedgerScreen: React.FC = () => {
             <View style={{ paddingHorizontal: 12 }}>
               <CustomHeader
                 heading={{ text: '' }}
-                left={showCreditLimit ? ['allDivisions', 'tabs'] : ['tabs']}
-                right={['search', 'filter', 'calendar', 'other', 'pagination']}
+                left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}
+                right={
+                  selectedTab === 1
+                    ? ['search', 'filter', 'calendar', 'other', 'pagination']
+                    : [
+                        'search',
+                        'filter',
+                        'columns',
+                        'calendar',
+                        'other',
+                        'pagination',
+                      ]
+                }
                 pagination={{
                   startRecord: isZonoIndiaV1
                     ? ledgerTransactionResponse?.data?.startRecord ?? 0
@@ -677,11 +701,23 @@ export const LedgerScreen: React.FC = () => {
                   setSelectedTab: setSelectedTab,
                   selectedTab: selectedTab,
                   tabContent: tabs,
-                  dropDownTabs: ['All Divisions'],
+                  selectedDropDown: selectedDivisionName
+                    ? selectedDivisionName
+                    : 'All Divisions',
+                  dropDownTabs: [
+                    selectedDivisionName
+                      ? selectedDivisionName
+                      : 'All Divisions',
+                  ],
                 }}
                 listItemsDropDownData={{
                   selectedId: selectedDivisionId,
-                  setSelectedId: setSelectedDivisionId,
+                  setSelectedId: (id: string) => {
+                    setSelectedDivisionId(id);
+                    setSelectedDivisionName(
+                      divisions?.find((x) => x?.id === id).name
+                    );
+                  },
                   listItems: divisions,
                 }}
                 filter={{
@@ -720,6 +756,17 @@ export const LedgerScreen: React.FC = () => {
                     />
                   </TouchableOpacity>,
                 ]}
+                columnsFilter={{
+                  columns: additionalColumns,
+                  setColumns: (val) => {
+                    dispatch(
+                      updateColumnToggleState({
+                        key: columnKey,
+                        toggleColumn: val.key,
+                      })
+                    );
+                  },
+                }}
               />
             </View>
             <AppliedSmartFilterView />

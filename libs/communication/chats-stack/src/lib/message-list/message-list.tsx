@@ -12,7 +12,7 @@ import {
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
-import backgroundImage from './chat_bg_image.png';
+import backgroundImage from './chat-bg-image.png';
 import {
   useIntersectionObserver,
   useMutationObserver,
@@ -45,6 +45,7 @@ export type MessageListProps = CommonMessageListProps & {
  * messages with emojis and to show those reactions immediately.
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
+  const { addCustomerModal, onScroll, fetchMessages } = props;
   const {
     channel,
     fetchHistory,
@@ -232,13 +233,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </div>
       )}
 
-      <div
-        className="pn-msg-list-scroller"
-        onScroll={props.onScroll}
-        ref={listRef}
-      >
+      <div className="pn-msg-list-scroller" onScroll={onScroll} ref={listRef}>
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!props.fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
+          {!!fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
@@ -249,9 +246,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
           <>
             <div className="pn-msg-list__spacer" />
             {!isThread &&
-              (!props.fetchMessages || !fetchingMessages) &&
+              (!fetchMessages || !fetchingMessages) &&
               messages.length === 0 && (
-                <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+                <WelcomeMessage addCustomerModal={addCustomerModal} />
               )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
