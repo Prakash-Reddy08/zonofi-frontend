@@ -446,7 +446,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         gstin: customerDetails?.gst,
         dlNumber: customerDetails?.dlNumber,
         dlExpiry: customerDetails?.dlExpiry
-          ? dayjs(customerDetails?.dlExpiry).format('YYYY-MM-DD')
+          ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : '',
         distributorCode: customerDetails?.code,
         physicalAddress: {
@@ -568,7 +568,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         gst: details?.gstin,
         cst: details?.CSTNumber ?? '',
         dlNumber: details?.dlNumber,
-        dlExpiry: details?.dlExpiry,
+        dlExpiry: details?.dlExpiry?.includes('-')
+          ? dayjs(details?.dlExpiry, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.dlExpiry,
         upDownCountry: '',
         firmName: details?.companyName,
         address1: details?.physicalAddress?.address1,

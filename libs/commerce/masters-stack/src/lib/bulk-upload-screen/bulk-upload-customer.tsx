@@ -263,27 +263,20 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           shippingPinCode: item?.pinCode,
         };
       }
-
-      const selectedState = stateOptions?.find((state) => {
-        if (reformedItem?.state?.value) {
-          return reformedItem?.state;
-        } else {
-          return (
-            state?.label?.toLowerCase()?.trim() ===
-            reformedItem?.state?.toString()?.toLowerCase()?.trim()
-          );
-        }
-      });
-      const selectedShippingState = shippingStateOptions?.find((state) => {
-        if (reformedItem?.shippingState?.value) {
-          return reformedItem?.shippingState;
-        } else {
-          return (
-            state?.label?.toLowerCase()?.trim() ===
-            reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
-          );
-        }
-      });
+      const selectedState = reformedItem?.state?.value
+        ? reformedItem?.state
+        : stateOptions?.filter(
+            (state) =>
+              state?.label?.toLowerCase()?.trim() ===
+              reformedItem?.state?.toString()?.toLowerCase()?.trim()
+          )[0];
+      const selectedShippingState = reformedItem?.shippingState?.value
+        ? reformedItem?.shippingState
+        : shippingStateOptions?.filter(
+            (state) =>
+              state?.label?.toLowerCase()?.trim() ===
+              reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
+          )[0];
       const divisions = divisionDropdownOptions?.filter((i) => {
         if (isArray(reformedItem?.division)) {
           return reformedItem?.division
@@ -332,7 +325,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.dlExpiry;
-
       if (selectedState || selectedShippingState || divisions || cfas) {
         return {
           ...reformedItem,
@@ -532,7 +524,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   cfa: item?.cfa,
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
-                    item?.shippingAddressIsSameAsPhysicalAddress?.toLowerCase()
+                    item?.shippingAddressIsSameAsPhysicalAddress
+                      ?.toString()
+                      ?.toLowerCase()
                   )
                     ? Boolean(item?.shippingAddressIsSameAsPhysicalAddress)
                     : false,

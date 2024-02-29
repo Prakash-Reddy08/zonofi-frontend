@@ -58,30 +58,13 @@ export const BulkUploadScreen: React.FC<any> = () => {
   };
 
   return (
-    <LinearGradientCard
-      colors={['#ECF0F5', '#ECF0F5']}
-      cardStyle={{
-        flex: 1,
-        borderRadius: 4,
-        overflow: 'hidden',
-        height: '100%',
-      }}
-    >
+    <>
       <BulkUploadHeader
         goBack={goBack}
         goBackText={`Bulk ${screen} Upload`}
         redirectToMapping={false}
       />
-      <LinearGradientCard
-        colors={['#ECF0F5', '#ECF0F5']}
-        cardStyle={{
-          flex: 1,
-          borderRadius: 4,
-          margin: 10,
-          marginRight: 4,
-          overflow: 'scroll',
-        }}
-      >
+      <View style={{ marginHorizontal: 10 }}>
         {convertedData?.length === 0 ? (
           <BulkUploadView
             convertedData={convertedData}
@@ -115,7 +98,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
             screen={screen}
           />
         ) : null}
-      </LinearGradientCard>
-    </LinearGradientCard>
+      </View>
+    </>
   );
 };
