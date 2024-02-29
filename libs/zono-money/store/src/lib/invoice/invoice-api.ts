@@ -18,6 +18,8 @@ import {
   CustomerGroupParams,
   PendingInvoiceRequestParams,
   PendingInvoiceResponse,
+  InvoiceDetailsRequest,
+  Invoice,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -129,7 +131,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
       CustomerRoutesParams
     >({
       query: (params) => {
-        const {workspaceId, ...otherParams} = params
+        const { workspaceId, ...otherParams } = params;
         return {
           url: `teams/groups/${workspaceId}`,
           params: otherParams,
@@ -163,8 +165,17 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getInvoiceDetails: builder.query<Invoice, InvoiceDetailsRequest>({
+      query(arg) {
+        const { invoiceId, ...params } = arg;
+        return {
+          url: `invoiceservice/invoice/${invoiceId}?includePayment=true`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
-
   overrideExisting: true,
 });
 
@@ -184,4 +195,5 @@ export const {
   useGetCustomerGroupByIdQuery,
   useGetPendingInvoicesMutation,
   useGetGuestInvoiceDetailsBySellerMutation,
+  useLazyGetInvoiceDetailsQuery,
 } = invoiceApi;

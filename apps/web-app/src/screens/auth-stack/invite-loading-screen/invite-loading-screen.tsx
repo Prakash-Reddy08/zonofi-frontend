@@ -17,7 +17,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const orderId = searchParams.get('orderId');
-  const poFileId = searchParams.get('poFileId');
+  const invoiceId = searchParams.get('invoiceId');
 
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();
@@ -38,7 +38,7 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     if (inviteDetailsResponse?.isSuccess) {
-      if (poFileId) navigate(`${WEBROUTES.ORDER}/${poFileId}`);
+      if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
       else navigate(WEBROUTES.ERROR_SCREEN);
     }
