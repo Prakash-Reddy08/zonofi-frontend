@@ -15,6 +15,7 @@
   border: 1px solid var(--chat--light__border--3);
   border-radius: 12px;
   flex-wrap: wrap;
+  min-width: 70%;
 
   .header {
     display: flex;
@@ -92,6 +93,7 @@
         font-size: 14px;
         color: #f2f2f2;
         background: #4481b4;
+        cursor: pointer;
       }
     }
   }
