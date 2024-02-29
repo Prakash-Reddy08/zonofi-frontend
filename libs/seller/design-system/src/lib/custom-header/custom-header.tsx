@@ -49,7 +49,7 @@ export type HeaderFeatures =
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
   id: string;
-  name: string
+  name: string;
 }
 export interface ListItemsDropDown {
   listItems: ListItem[];
@@ -66,6 +66,7 @@ export interface CustomHeaderProps {
     setSelectedTab: (id: number) => void;
     selectedTab: number;
     dropDownTabs?: string[];
+    selectedDropDown?: string;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -139,7 +140,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   headingStyle = {},
   addMembersContent,
   extraMessage,
-  listItemsDropDownData
+  listItemsDropDownData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -187,7 +188,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       id: 'allDivisions',
       content: tabs ? (
         <SwitchTabs
-          tabs={['All Divisions']}
+          tabs={[tabs.selectedDropDown ?? 'All Divisions']}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
           dropDownTabs={tabs.dropDownTabs ?? []}

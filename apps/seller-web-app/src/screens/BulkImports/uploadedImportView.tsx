@@ -95,9 +95,12 @@ export const UploadedBulkFileView: React.FC = () => {
   }, [entity]);
 
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
+  const filteredColumns = { ...columnConfig };
+  delete filteredColumns.actions;
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
-    ...columnConfig,
+    ...filteredColumns,
+    reason: { name: 'Reason', field: 'component' },
     taskStatus: { name: 'Task Status' },
   };
 
@@ -400,7 +403,6 @@ export const UploadedBulkFileView: React.FC = () => {
         grossWeight: item?.productVariants?.[0]?.grossWeight,
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
-
         headDivisionCode: '-',
         // divisionCode: '-',
         divisionCode: item?.code || divisionCode,
@@ -433,6 +435,14 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
         cfaCodes: cfaCodes,
+        reason:
+          item?.status === 'FAILED' ? (
+            <View style={{ minWidth: '230px' }}>
+              <Text>{item?.mdmerror?.message}</Text>
+            </View>
+          ) : (
+            '-'
+          ),
       };
     });
   };
@@ -442,6 +452,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const newParsedArray = recordsResponse?.data?.records?.map((i) => {
         let newObj = {
           ...i,
+          mdmerror: { ...i?.mdmerror },
           entityObj: JSON.parse(i?.entityObj),
           status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
         };
@@ -454,7 +465,11 @@ export const UploadedBulkFileView: React.FC = () => {
           delete newObj.entityObj?.data.customerDetails;
           return newObj;
         }
-        return { ...newObj.entityObj?.data, status: newObj?.status };
+        return {
+          ...newObj.entityObj?.data,
+          status: newObj?.status,
+          mdmerror: { ...newObj?.mdmerror },
+        };
       });
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);

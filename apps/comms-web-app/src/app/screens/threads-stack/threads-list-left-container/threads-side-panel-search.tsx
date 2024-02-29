@@ -27,62 +27,46 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
     };
   }, []);
   return (
-    <div
+    <FormControl
       style={{
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexRowAlCenterJcCenter,
-        ...globalStyles.width100,
+        borderBottom: '1px solid #BFC0C2',
       }}
     >
-      <FormControl
+      <Input
         style={{
-          ...globalStyles.width100,
           display: 'flex',
-          justifyContent: 'flex-end',
-          borderStyle: 'solid',
-          borderTopWidth: 0,
-          borderBottomWidth: 1,
-          borderColor: '#BFC0C2',
-          borderLeft: 0,
-          borderRight: 0,
+          justifyContent: 'center',
+          height: 52,
+          marginLeft: 16,
+          width: 'auto',
+          background: '#ECF0F4',
+          margin: 10,
+          borderRadius: 4,
         }}
-      >
-        <Input
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            height: 52,
-            marginLeft: 16,
-            width: 'auto',
-            background: '#ECF0F4',
-            margin: 10,
-            borderRadius: 4,
-          }}
-          disableUnderline={true}
-          value={threadListSearchQuery}
-          onChange={(e) => {
-            dispatch(updateThreadListSearchQuery(e.target.value));
-          }}
-          sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
-          placeholder="Search or start new thread"
-          startAdornment={
-            <InputAdornment
-              onClick={() => {
-                dispatch(updateThreadListSearchQuery(''));
-              }}
-              position="end"
-              style={{ marginRight: 16, cursor: 'pointer' }}
-            >
-              <Icon
-                type="antdesign"
-                size={20}
-                name={threadListSearchQuery === '' ? 'search1' : 'close'}
-                color="#808285"
-              />
-            </InputAdornment>
-          }
-        />
-      </FormControl>
-    </div>
+        disableUnderline={true}
+        value={threadListSearchQuery}
+        onChange={(e) => {
+          dispatch(updateThreadListSearchQuery(e.target.value));
+        }}
+        sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
+        placeholder="Search or start new thread"
+        startAdornment={
+          <InputAdornment
+            onClick={() => {
+              dispatch(updateThreadListSearchQuery(''));
+            }}
+            position="end"
+            style={{ marginRight: 16, cursor: 'pointer' }}
+          >
+            <Icon
+              type="antdesign"
+              size={20}
+              name={threadListSearchQuery === '' ? 'search1' : 'close'}
+              color="#808285"
+            />
+          </InputAdornment>
+        }
+      />
+    </FormControl>
   );
 };

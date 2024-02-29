@@ -379,14 +379,12 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         </span>{' '}
         {getFormattedAmount(Math.abs(summaryResponse?.outStandingBalance ?? 0))}
       </p>
-      {summaryResponse?.overdueAmount && (
         <p style={{ marginTop: 15 }}>
         <span style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
           OverDue Amount:
         </span>{' '}
         {getFormattedAmount(Math.abs(summaryResponse?.overdueAmount ?? 0))}
       </p>
-      )}
     </p>
   );
 

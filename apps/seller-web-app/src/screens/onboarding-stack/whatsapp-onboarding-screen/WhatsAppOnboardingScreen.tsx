@@ -10,6 +10,7 @@ import { OnboardingCorousel } from './OnboardingCorousel';
 import { SuccessScreen } from './SuccessScreen';
 import { OnboardingSuccessModalCotent } from './SuccessModal';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import './style.scss';
 
 interface Props {}
 
@@ -51,11 +52,13 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setIsToastOpen(true);
     setTimeout(() => setIsToastOpen(false), 1500);
   };
+
   const handleSuccess = () => {
     setIsShowBackGroundBlur(false);
     setTimeout(() => setIsOnboarded(true), 500);
     setIsOpen(true);
   };
+
   const onClose = () => {
     setIsOpen(false);
   };
@@ -86,7 +89,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
             <section data-name="left" style={styles.left}>
               <OnboardingCorousel />
             </section>
-            <section data-name="right" style={styles.right}>
+            <section data-name="right">
               <OnboardingForm
                 handleError={handleError}
                 handleSuccess={handleSuccess}

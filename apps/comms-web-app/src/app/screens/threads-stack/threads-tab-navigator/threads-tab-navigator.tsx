@@ -65,7 +65,6 @@ const ThreadsTabNavigator: React.FC = () => {
         dispatch(updateThreadTabNavigationValue(newVal));
         // setTabValue(newVal);
       }}
-      style={{ width: 360, minHeight: '62px' }}
     >
       {tabContent.map((item) => renderTab(item))}
     </Tabs>

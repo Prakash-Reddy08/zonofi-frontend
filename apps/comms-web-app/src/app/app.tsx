@@ -42,9 +42,16 @@ function App(): JSX.Element {
   }, [channelMetadata]);
 
   return (
-    <PersistGate loading={null} persistor={persistor}>
-      <AppNavigator />
-    </PersistGate>
+    <div
+      style={{
+        height: '100%',
+        display: 'flex',
+      }}
+    >
+      <PersistGate loading={null} persistor={persistor}>
+        <AppNavigator />
+      </PersistGate>
+    </div>
   );
 }
 

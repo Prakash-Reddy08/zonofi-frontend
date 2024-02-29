@@ -117,12 +117,16 @@ export const PoOrderDetailsScreen: React.FC = () => {
     actionType: string;
   }>();
 
+
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
         return 'SUBMITTED';
       case 'APPROVED':
         return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
       default:
         return status;
     }
@@ -670,6 +674,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       case 'saveChangesLine':
         onSaveChanges();
         break;
+      case 'addToCartLine':
+        getLoadedData();  
+        break;
       case 'deleteLine':
         setActiveModalType('deleteLine');
         setShowWarningModal(true);
@@ -948,6 +955,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             poFileId={poFileId}
             setData={setFilteredData}
             saveChangesResponse={updatePOFileResponse}
+            modeOfOrder={response?.data?.importSource}
           />
         ) : (
           <EmptyView
