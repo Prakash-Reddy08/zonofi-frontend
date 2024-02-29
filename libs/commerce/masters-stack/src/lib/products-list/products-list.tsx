@@ -377,6 +377,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           navigate: () => {
             onOpenDrawer(Number(product?.id));
           },
+          textOverflowLimit: 50
         },
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
