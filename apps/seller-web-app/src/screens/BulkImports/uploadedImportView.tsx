@@ -200,7 +200,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: 'uploadedFile',
+        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
       };
 
       saveAsCsv({ ...csvReport });

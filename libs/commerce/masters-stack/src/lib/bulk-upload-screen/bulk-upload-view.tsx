@@ -222,8 +222,6 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
   return (
     <View
       style={{
-        width: '100%',
-        height: '100%',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -231,7 +229,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       <View
         style={{
           width: '42%',
-          height: 'auto',
+          height: '95%',
           backgroundColor: '#FFFFFF',
           borderRadius: 12,
           alignItems: 'center',
