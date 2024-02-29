@@ -133,6 +133,9 @@
       "@zonofi/zono-money-onboarding-stack": [
         "libs/zono-money/onboarding-stack/src/index.ts"
       ],
+      "@zonofi/zono-money-order-stack": [
+        "libs/zono-money/order-stack/src/index.ts"
+      ],
       "@zonofi/zono-money-payment-stack": [
         "libs/zono-money/payment-stack/src/index.ts"
       ],
