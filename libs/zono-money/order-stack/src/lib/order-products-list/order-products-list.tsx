@@ -9,7 +9,7 @@ import {
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
-import { Theme, ThemeContext, debounce } from '@zonofi/shared';
+import { OrderStatusEnum, Theme, ThemeContext, debounce } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { ProductCard } from './product-card';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -20,9 +20,9 @@ import { AddProductsModal } from './add-products-modal';
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
   orderData: OrderDetailsResponse;
-  orderId: number;
-  customerId: string;
   getOrder: () => void;
+  isEdit: boolean;
+  setIsEdit: (val: boolean) => void;
 }
 
 const mapDataForEdit = (orderlines: OrderLine[]): EditedOrderLine[] => {
@@ -36,15 +36,14 @@ const mapDataForEdit = (orderlines: OrderLine[]): EditedOrderLine[] => {
 
 export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   orderData,
-  orderId,
   getOrder,
-  customerId,
+  isEdit,
+  setIsEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
-  const [isEdit, setIsEdit] = React.useState(false);
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedOrderLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
@@ -198,33 +197,34 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
             backgroundColor: theme.primary,
           }}
         />
-        {isEdit ? (
-          <>
-            <ActionButton
-              theme={theme}
-              icon={{ name: 'check', type: 'antdesign' }}
-              onClick={onSaveChanges}
-            />
-            <ActionButton
-              theme={theme}
-              icon={{ name: 'close', type: 'antdesign' }}
-              onClick={() => setIsEdit(false)}
-            />
-          </>
-        ) : (
-          <>
-            <ActionButton
-              theme={theme}
-              icon={{ name: 'edit-2', type: 'feather' }}
-              onClick={() => setIsEdit(true)}
-            />
-            <ActionButton
-              theme={theme}
-              icon={{ name: 'plus', type: 'antdesign' }}
-              onClick={() => setAddProduct(true)}
-            />
-          </>
-        )}
+        {orderData?.status === OrderStatusEnum.ADDING_ITEMS &&
+          (isEdit ? (
+            <>
+              <ActionButton
+                theme={theme}
+                icon={{ name: 'check', type: 'antdesign' }}
+                onClick={onSaveChanges}
+              />
+              <ActionButton
+                theme={theme}
+                icon={{ name: 'close', type: 'antdesign' }}
+                onClick={() => setIsEdit(false)}
+              />
+            </>
+          ) : (
+            <>
+              <ActionButton
+                theme={theme}
+                icon={{ name: 'edit-2', type: 'feather' }}
+                onClick={() => setIsEdit(true)}
+              />
+              <ActionButton
+                theme={theme}
+                icon={{ name: 'plus', type: 'antdesign' }}
+                onClick={() => setAddProduct(true)}
+              />
+            </>
+          ))}
       </section>
       <section className="product-card-container">
         {filteredOrderLines?.map((orderline, index) => {

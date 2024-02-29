@@ -473,3 +473,112 @@ export interface DeletePoFileResponse {
   success: boolean;
   message: string;
 }
+
+export interface OrderCheckoutRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  poFileIds?: string[];
+}
+
+export interface CheckoutOrder {
+  id: number;
+  status: string;
+  suggestedValue: string;
+  suggestedValueWithTax: string;
+  taxAmount: string;
+  discount: string;
+  fullFillmentLocationId: string;
+  orderLine: ChekoutOrderLine[];
+}
+interface ChekoutOrderLine {
+  productVariantId: number;
+  quantity: number;
+  productVariant: UpdatedProductVariant;
+  cfaId: string;
+  minOrderQty: number;
+  divisionId: string;
+  headDivisionId: string;
+}
+
+interface UpdatedProductVariant {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  isDeleted: boolean;
+  ZINS: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  productVariantPrices: ProductVariantPrice[];
+  taxCategory: TaxCategory;
+  divisionCFAProductVariants: DivisionCfaproductVariant[];
+  translations: UpdatedTranslation[];
+  price: number;
+  priceWithTax: number;
+  listPrice?: number;
+  listPriceIncludesTax?: boolean;
+  taxRateApplied?: UpdatedTaxRateApplied;
+  currencyCode?: string;
+}
+
+interface ProductVariantPrice {
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  id: number;
+  channelId: number;
+}
+
+interface TaxCategory {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+interface DivisionCfaproductVariant {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  divisionId: string;
+  productVariantId: number;
+  cfaId: string;
+  isActive: boolean;
+  minOrderQty: number;
+  packSize: number;
+}
+
+interface UpdatedTranslation {
+  name: string;
+  shortDescription: string;
+}
+
+interface UpdatedTaxRateApplied {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  enabled: boolean;
+  value: number;
+  id: number;
+  categoryId: number;
+  category: TaxCategory;
+  zone: Zone;
+  customerGroup: any;
+}
+
+interface Zone {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  id: number;
+}

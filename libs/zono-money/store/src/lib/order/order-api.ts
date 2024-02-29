@@ -4,8 +4,10 @@ import {
   AddItemToActiveOrderRequest,
   AddItemToActiveOrderResponse,
   Audit,
+  CheckoutOrder,
   DeletePoFileRequest,
   DeletePoFileResponse,
+  OrderCheckoutRequest,
   OrderDetailsRequest,
   OrderDetailsResponse,
   OrderLogsRequest,
@@ -128,6 +130,19 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    checkoutOrders: builder.mutation<
+      { status: string; statusCode: number; orders: CheckoutOrder[] },
+      OrderCheckoutRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -137,4 +152,5 @@ export const {
   useGetOrdersLogsMutation,
   useAddItemToActiveOrderMutation,
   useDeletePoFileMutation,
+  useCheckoutOrdersMutation,
 } = OrderApi;
