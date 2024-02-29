@@ -21,6 +21,7 @@ import {
   Theme,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
@@ -97,7 +98,8 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
-  const isReturnCard = name === 'Credit Notes Issued';
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+  const isReturnCard = name === 'Credit Notes Issued' && isProdEnv;
 
   const getSVG = (name) => {
     switch (name) {
