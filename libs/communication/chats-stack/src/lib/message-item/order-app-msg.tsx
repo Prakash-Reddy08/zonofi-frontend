@@ -28,7 +28,7 @@ import moment from 'moment';
 
 interface OrderAppMsg {
   appId: AppId;
-  messageData: OrderMessage;
+  messageData: any;
 }
 
 interface OrderTypeConfig {

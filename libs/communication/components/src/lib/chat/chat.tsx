@@ -437,5 +437,16 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   //   );
   // }, [pubnub]);
 
-  return <>{children}</>;
+  return (
+    <div
+      style={{
+        flex: 1,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {children}
+    </div>
+  );
 };

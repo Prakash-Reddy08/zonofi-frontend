@@ -400,55 +400,51 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         </View>
       }
       right={
-        <>
-          {enableAddToCart ? (
-            <View style={{ marginRight: 50 }}>
-              <AddToCart
-                selectedOrder={data}
-                keyboardItemMetaData={keyboardItemMetaData}
-                defaultMOQ={
-                  data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC
-                }
+        enableAddToCart ? (
+          <View style={{ marginRight: 50 }}>
+            <AddToCart
+              selectedOrder={data}
+              keyboardItemMetaData={keyboardItemMetaData}
+              defaultMOQ={data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC}
+            />
+          </View>
+        ) : isShowAddToOrder ? (
+          <View style={{ marginRight: 50 }}>
+            <AddToOrder
+              product={item}
+              //@ts-ignore
+              productInOrder={productInOrder}
+              setOrderData={setOrderData}
+            />
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              selectedId && setSelectedId && setSelectedId(selectedId);
+              setIsOpen && setIsOpen(true);
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 12,
+                }}
+              >
+                View Details
+              </Text>
+              <Icon
+                type={'font-awesome'}
+                name={'arrow-circle-right'}
+                color={colors.steelBlue.color}
+                size={12}
+                style={{ marginLeft: 8, marginTop: 3 }}
               />
             </View>
-          ) : isShowAddToOrder ? (
-            <View style={{ marginRight: 50 }}>
-              <AddToOrder
-                product={item}
-                //@ts-ignore
-                productInOrder={productInOrder}
-                setOrderData={setOrderData}
-              />
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-              onPress={() => {
-                selectedId && setSelectedId && setSelectedId(selectedId);
-                setIsOpen && setIsOpen(true);
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text
-                  style={{
-                    color: colors.steelBlue.color,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    fontSize: 12,
-                  }}
-                >
-                  View Details
-                </Text>
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={colors.steelBlue.color}
-                  size={12}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
-              </View>
-            </TouchableOpacity>
-          )}
-        </>
+          </TouchableOpacity>
+        )
       }
       enableDivider={enableDivider}
     />

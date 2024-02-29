@@ -1,3 +1,4 @@
+export * from './lib/bottom-sheet-web/bottom-sheet-web';
 export * from './lib/arrow-option-button/arrow-option-button';
 export * from './lib/icon-list/icon-list';
 export * from './lib/countdown-timer/countdown-timer';

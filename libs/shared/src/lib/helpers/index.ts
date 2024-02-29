@@ -28,3 +28,4 @@ export * from './is-null-or-undefined';
 export * from './check-is-valid-file';
 export * from './load-facebook-sdk';
 export * from './get-config-based-header-text';
+export * from './debounce';

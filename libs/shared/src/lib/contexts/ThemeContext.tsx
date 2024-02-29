@@ -1324,11 +1324,11 @@ const appTheme: AppTheme = {
       },
       fontConfig: {
         bold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'HelveticaNeue-Bold',
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'HelveticaNeue-Medium',
           fontWeight: '600' as const,
         },
         medium: {
