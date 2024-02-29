@@ -768,7 +768,9 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           subHeader={''}
         />
       ) : (
-        <>
+        <View
+          style={{ height: '100%', maxHeight: '82.5vh', overflow: 'scroll' }}
+        >
           <AllInclusiveTable
             columns={columns}
             data={
@@ -800,7 +802,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               ]}
             />
           </View>
-        </>
+        </View>
       )}
       <ProductAddDrawer
         isOpenDrawer={isOpenDrawer}
