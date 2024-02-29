@@ -103,7 +103,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       onClose={() => setIconClass('')}
     >
       <div className="options-menu">
-        {loggedInUser !== 'principal' ? (
+        {loggedInUser !== 'distributor' ? (
           OPTIONS.map(({ image, onPress, text }, index) => (
             <div className="item" onClick={onPress} key={index}>
               <span className="image">{image}</span>
