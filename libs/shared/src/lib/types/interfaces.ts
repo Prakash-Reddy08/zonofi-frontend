@@ -87,7 +87,16 @@ export type ColumnKey =
   | AssignedCustomersColumnKey
   | OrderEditColumnKey
   | CFATrackPODetailsColumnKey
-  | CustomerTrackPODetailsColumnKey;
+  | CustomerTrackPODetailsColumnKey
+  | ChatActionCreateInvoiceColumnKey;
+
+export type ChatActionCreateInvoiceColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'pts'
+  | 'orderedQty'
+  | 'invoicedQty'
+  | 'invoicedAmt';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -336,11 +345,11 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
-export type WorkspaceColumnKey = 
+export type WorkspaceColumnKey =
   | 'moduleName'
   | 'activeSettings'
   | 'lastUpdated'
-  | 'action'
+  | 'action';
 
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
@@ -768,15 +777,15 @@ export type LedgerColumnKey =
   | 'clearingDate'
   | 'action';
 
-export type LedgerOutstandingKey = 
-| 'documentNumber'
-| 'date'
-| 'division'
-| 'documentType'
-| 'credited'
-| 'referenceNumber'
-| 'clearingDate'
-| 'balance'
+export type LedgerOutstandingKey =
+  | 'documentNumber'
+  | 'date'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'referenceNumber'
+  | 'clearingDate'
+  | 'balance';
 
 export type CustomerInvoiceColumnKey =
   | 'invoiceNumber'
@@ -884,12 +893,12 @@ export type TableKey =
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
   | 'cfaTrackPODetailsDefault'
+  | 'chatActionCreateInvoice'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'
   | 'ledgerOutstanding'
-  | 'workspace'
-  ;
+  | 'workspace';
 
 export type BankAccountColumnKey =
   | 'bankName'

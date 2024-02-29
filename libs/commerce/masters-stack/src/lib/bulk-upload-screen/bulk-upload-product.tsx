@@ -43,7 +43,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '../product-add-drawer/product-add-drawer';
-import { isArray } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -199,7 +199,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         return i;
       }
     });
-    setEditableData(newData);
+    parseData(newData);
   };
 
   const handleDelete = (selectedItemIndex: number) => {
@@ -361,47 +361,75 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     const temp = data?.map((item: any) => {
       const reformedItem = item;
 
-      const divisions = divisionDropdownOptions?.filter(
-        (i: any) =>
-          reformedItem?.divisionCode?.toLowerCase()?.trim() ===
-          i?.divisionCode?.trim()?.toLowerCase()
-      );
-      const headDivisions = headDivisionOptions?.filter(
-        (i: any) =>
-          reformedItem?.headDivisionCode?.toLowerCase()?.trim() ===
-          i?.code?.trim()?.toLowerCase()
-      );
-      const expiryBeforeAfter = expiryBeforeAfterOptions?.filter(
-        (i: any) =>
-          reformedItem?.expiryBeforeAfter?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const baseUnitOfMeasurement = uomOptions?.filter(
-        (i: any) =>
-          reformedItem?.baseUnitOfMeasurement?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const quantityMultiplier = qtyMultiplierOptions()?.filter(
-        (i: any) =>
-          reformedItem?.quantityMultiplier?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const taxCategory = taxOptions?.filter(
-        (i: any) =>
-          reformedItem?.taxCategory?.toLowerCase()?.trim() ===
-          i?.label?.trim()?.toLowerCase()
-      )[0];
-      const expiryPeriod = periodOptions?.filter(
-        (i: any) =>
-          reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
-          i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
-      )[0];
-      const cfas = cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
-        return reformedItem?.cfa
-          ?.toLowerCase()
-          ?.split(',')
-          ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
-      });
+      const divisions = isObject(reformedItem?.divisionCode)
+        ? reformedItem?.divisionCode
+        : divisionDropdownOptions?.filter(
+            (i: any) =>
+              reformedItem?.divisionCode?.toLowerCase()?.trim() ===
+              i?.divisionCode?.trim()?.toLowerCase()
+          );
+      const headDivisions = isObject(reformedItem?.headDivisionCode)
+        ? reformedItem?.headDivisionCode
+        : headDivisionOptions?.filter(
+            (i: any) =>
+              reformedItem?.headDivisionCode?.toLowerCase()?.trim() ===
+              i?.code?.trim()?.toLowerCase()
+          );
+      const expiryBeforeAfter = isObject(reformedItem?.expiryBeforeAfter)
+        ? reformedItem?.expiryBeforeAfter
+        : expiryBeforeAfterOptions?.filter(
+            (i: any) =>
+              reformedItem?.expiryBeforeAfter?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const baseUnitOfMeasurement = isObject(
+        reformedItem?.baseUnitOfMeasurement
+      )
+        ? reformedItem?.baseUnitOfMeasurement
+        : uomOptions?.filter(
+            (i: any) =>
+              reformedItem?.baseUnitOfMeasurement?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const quantityMultiplier = isObject(reformedItem?.quantityMultiplier)
+        ? reformedItem?.quantityMultiplier
+        : qtyMultiplierOptions()?.filter(
+            (i: any) =>
+              reformedItem?.quantityMultiplier
+                ?.toString()
+                ?.toLowerCase()
+                ?.trim() === i?.label?.trim()?.toLowerCase()
+          )[0];
+      const taxCategory = isObject(reformedItem?.taxCategory)
+        ? reformedItem?.taxCategory
+        : taxOptions?.filter(
+            (i: any) =>
+              reformedItem?.taxCategory?.toLowerCase()?.trim() ===
+              i?.label?.trim()?.toLowerCase()
+          )[0];
+      const expiryPeriod = isObject(reformedItem?.expiryPeriod)
+        ? reformedItem?.expiryPeriod
+        : periodOptions?.filter(
+            (i: any) =>
+              reformedItem?.expiryPeriod?.toLowerCase()?.trim() ===
+              i?.label?.split(' ')?.[0]?.trim()?.toLowerCase()
+          )[0];
+      const cfas = isArray(reformedItem?.cfa)
+        ? cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+            return reformedItem?.cfa
+              ?.map(
+                (i: any) =>
+                  i?.cfaCode?.toLowerCase() ||
+                  i?.fulfillmentLocationCode?.toLowerCase()
+              )
+              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+          })
+        : cfaSearchAPIResponse?.currentData?.cfas?.filter((cfa) => {
+            return reformedItem?.cfa
+              ?.toLowerCase()
+              ?.split(',')
+              ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
+          });
       if (
         divisions ||
         cfas ||
@@ -446,9 +474,9 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     parseData(convertedData);
   }, [
     convertedData,
-    divisionDropdownOptions,
-    headDivisionOptions,
-    cfaSearchAPIResponse,
+    divisionDropdownOptions?.length,
+    headDivisionOptions?.length,
+    cfaSearchAPIResponse?.currentData?.cfas?.length,
   ]);
 
   const getRowCellDataMap = (data: ProductUpload[]) => {

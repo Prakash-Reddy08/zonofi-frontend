@@ -71,8 +71,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     useLazyGetHeadDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  console.log('productDetailsResponse', productDetailsResponse);
-
   const detailsInitialState: ProductFormDetails = useMemo(() => {
     return {
       id: 0,

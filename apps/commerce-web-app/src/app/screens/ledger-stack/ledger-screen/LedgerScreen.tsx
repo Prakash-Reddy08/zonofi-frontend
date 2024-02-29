@@ -122,7 +122,8 @@ export const LedgerScreen: React.FC = () => {
     Map<string, string>
   >(new Map());
   const [divisions, setDivisions] = useState<ListItem[]>([]);
-  const [selectedDivisionId, setSelectedDivisionId] = useState<string>();
+  const [selectedDivisionId, setSelectedDivisionId] = useState<string>('all');
+  const [selectedDivisionName, setSelectedDivisionName] = useState<string>();
   const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -515,7 +516,7 @@ export const LedgerScreen: React.FC = () => {
         })) ?? [];
 
       if (data?.length > 0) {
-        data?.unshift({ id: 'all', name: 'All' });
+        data?.unshift({ id: 'all', name: 'All Divisions' });
       }
       setDivisions(data);
     }
@@ -583,6 +584,7 @@ export const LedgerScreen: React.FC = () => {
       })
     );
     setSortDirection('DESC');
+    dispatch(clearAppliedFilter());
   }, [selectedTab]);
 
   useEffect(() => {
@@ -662,7 +664,7 @@ export const LedgerScreen: React.FC = () => {
             <View style={{ paddingHorizontal: 12 }}>
               <CustomHeader
                 heading={{ text: '' }}
-                left={showCreditLimit ? ['allDivisions', 'tabs'] : ['tabs']}
+                left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}
                 right={
                   selectedTab === 1
                     ? ['search', 'filter', 'calendar', 'other', 'pagination']
@@ -699,11 +701,23 @@ export const LedgerScreen: React.FC = () => {
                   setSelectedTab: setSelectedTab,
                   selectedTab: selectedTab,
                   tabContent: tabs,
-                  dropDownTabs: ['All Divisions'],
+                  selectedDropDown: selectedDivisionName
+                    ? selectedDivisionName
+                    : 'All Divisions',
+                  dropDownTabs: [
+                    selectedDivisionName
+                      ? selectedDivisionName
+                      : 'All Divisions',
+                  ],
                 }}
                 listItemsDropDownData={{
                   selectedId: selectedDivisionId,
-                  setSelectedId: setSelectedDivisionId,
+                  setSelectedId: (id: string) => {
+                    setSelectedDivisionId(id);
+                    setSelectedDivisionName(
+                      divisions?.find((x) => x?.id === id).name
+                    );
+                  },
                   listItems: divisions,
                 }}
                 filter={{

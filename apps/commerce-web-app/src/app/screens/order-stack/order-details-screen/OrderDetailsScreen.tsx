@@ -186,6 +186,8 @@ export const OrderDetailsScreen: React.FC = () => {
           ? response?.data?.divisions[0]?.divisionId
           : '',
         searchKey: '',
+        includeOpeningBalance: true,
+        includeOverDue: true,
       };
       fetchSummary(payloadData);
     }
@@ -223,6 +225,9 @@ export const OrderDetailsScreen: React.FC = () => {
         return 'SUBMITTED';
       case 'APPROVED':
         return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
       default:
         return status;
     }

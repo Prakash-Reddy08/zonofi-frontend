@@ -74,6 +74,8 @@ import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
 import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
+import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 
 export const SHARED_SVGS = {
@@ -144,6 +146,8 @@ export const SHARED_SVGS = {
   IssuesTabIcon,
   GroupsTabIcon,
   CustomersTabIcon,
+  PoweredByZonoLogo,
+  PoweredByZonoNavLogo,
   LedgerListIcon,
   WhatsAppIcon,
   MobileGreyIcon,

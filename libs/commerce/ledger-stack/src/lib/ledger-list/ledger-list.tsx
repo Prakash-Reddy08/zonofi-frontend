@@ -1,6 +1,9 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
@@ -57,6 +60,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const textStyle = {
     fontSize: 16,
@@ -75,7 +79,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         credited: (
           <Text
             style={{
-              color: theme.orderStatusTags.cancelled.text,
+              color:
+                loggedInUserType === 'distributor'
+                  ? theme.orderStatusTags.cancelled.text
+                  : colors.middleGreen.color,
               ...textStyle,
             }}
           >
@@ -86,7 +93,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         debited: (
           <Text
             style={{
-              color: colors.middleGreen.color,
+              color:
+                loggedInUserType === 'distributor'
+                  ? colors.middleGreen.color
+                  : theme.orderStatusTags.cancelled.text,
               ...textStyle,
             }}
           >

@@ -36,11 +36,12 @@ export interface PoOrderDetailsListProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
-    poFileLineId: string | undefined
+    updatedLineData?: EditLineData,
+    poFileLineId?: string | undefined
   ) => void;
   saveChangesResponse: any;
   setData: (data: POLines[]) => void;
+  modeOfOrder?: string;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -117,6 +118,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   updateEditableData,
   saveChangesResponse,
   setData,
+  modeOfOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -136,6 +138,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+  
 
   const getEditStyles = (confirm: () => void) => (
     <div
@@ -146,7 +149,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         alignItems: 'center',
         cursor: 'pointer',
         maxHeight: 30,
-        marginRight: -5
+        marginRight: -5,
       }}
     >
       <Icon
@@ -179,9 +182,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   }, [saveChangesResponse]);
 
   const renderStatus = (status: string) => {
-    if (status === 'ORDER_CREATED') {
-      return 'AddingItems';
-    } else if (status === 'MAPPED' || status === 'MAPPING') {
+    if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
     } else {
       return status;
@@ -243,12 +244,12 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ) : null;
       const resetData = () => {
         const resetData = data?.map((x) =>
-        x?.poFileLineId === item?.poFileLineId
-          ? { ...x, updatedQty: x?.quantity }
-          : x
-      );
-      setData(resetData);
-      }  
+          x?.poFileLineId === item?.poFileLineId
+            ? { ...x, updatedQty: x?.quantity }
+            : x
+        );
+        setData(resetData);
+      };
       return {
         sequence: item?.sequence?.toString()
           ? getSequence(item?.sequence, orderItems)
@@ -256,7 +257,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
-          textOverflowLimit: 12,
+          textOverflowLimit: 30,
           navigate: () => {
             setIsOpen(true);
             item?.productVariant?.sku &&
@@ -340,7 +341,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                maxHeight: 30
+                maxHeight: 30,
               }}
             >
               {renderConstance()}
@@ -375,6 +376,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                           poFileLineId
                         );
                       }}
+                      isDraft={
+                        item?.status === 'MAPPED' &&
+                        _.isUndefined(item?.quantity)
+                      }
+                      modeOfOrder={modeOfOrder}
                       isMapped={
                         item?.productVariant?.sku
                           ? item?.productVariant?.sku?.length > 0

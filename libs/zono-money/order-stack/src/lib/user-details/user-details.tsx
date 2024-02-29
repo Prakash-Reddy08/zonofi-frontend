@@ -1,0 +1,50 @@
+import React, { useContext } from 'react';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { SVGS } from '@zonofi/zono-money-design-system';
+import './user-details.scss';
+import { ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+
+/* eslint-disable-next-line */
+export interface UserDetailsProps {}
+
+export const UserDetails: React.FC<UserDetailsProps> = () => {
+  const { theme } = useContext(ThemeContext);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { buyer, seller } = inviteDetails;
+
+  return (
+    <div className="user-details" style={{ background: theme.primary }}>
+      <div
+        className="buyer"
+        style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+      >
+        <SVGS.User height={16} />
+        {`Welcome, ${_.startCase(_.camelCase(buyer?.name || ''))}`}
+      </div>
+      <div className="divider" />
+      <div className="seller-info">
+        <div className="heading" style={theme.fontConfig.semiBold}>
+          ORDER DETAILS
+        </div>
+        <div className="details">
+          <div className="icon">
+            <SVGS.Shop height={18} color={'#768895'} />
+          </div>
+          <div className="seller">
+            <div
+              className="name"
+              style={{ ...theme.fontConfig.medium, color: theme.text.primary }}
+            >
+              {seller?.name}
+              <SVGS.Verified height={16} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default UserDetails;

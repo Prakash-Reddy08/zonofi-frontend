@@ -56,7 +56,7 @@ export interface OrderDetailsListProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData?: EditLineData
   ) => void;
   saveChangesResponse: any;
 }
@@ -334,6 +334,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
+          textOverflowLimit: 30,
         },
         dtProductTitle: (
           <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
@@ -384,7 +385,24 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         orderedQty: {
           product: orderLine,
           productInOrder: orderLine,
-          setOrderData: updateEditableData,
+          setOrderData: (
+            actionType: string,
+            productVariantId: number,
+            updatedLineData?: EditLineData
+          ) => {
+   
+            if (actionType === 'deleteLine') {
+              if (data?.length > 1) {
+                updateEditableData(
+                  actionType,
+                  productVariantId,
+                  updatedLineData
+                );
+              }
+            } else {
+              updateEditableData(actionType, productVariantId, updatedLineData);
+            }
+          },
           showDelete: false,
           editable:
             isEditable &&
@@ -453,21 +471,22 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                       updateEditableData={updateEditableData}
                     />
                   )}
-
-                <div
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => {
-                    updateEditableData(
-                      'deleteLine',
-                      item?.productVariant?.id,
-                      orderLine
-                    );
-                  }}
-                >
-                  <Image
-                    source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
-                  />
-                </div>
+                {data?.length > 1 && (
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      updateEditableData(
+                        'deleteLine',
+                        item?.productVariant?.id,
+                        orderLine
+                      );
+                    }}
+                  >
+                    <Image
+                      source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <div
