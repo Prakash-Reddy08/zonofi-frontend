@@ -100,9 +100,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     if (!validate) {
       setIsNameAlreadyExists(true);
     }
-    if (!folderColor) {
-      validate = false;
-    }
+    // if (!folderColor) {
+    //   validate = false;
+    // }
     if (validate) {
       const payload = {
         workspaceId: workspaceId,
@@ -244,7 +244,12 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       validate = true;
     }
 
-    if (folderName && props.isSubFolder && !selectedFolder) {
+    if (
+      folderName &&
+      props.isSubFolder &&
+      !selectedFolder &&
+      !props.isRenameFolder
+    ) {
       validate = false;
     }
     return (
