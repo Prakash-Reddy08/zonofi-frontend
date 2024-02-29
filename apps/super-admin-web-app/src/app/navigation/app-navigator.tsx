@@ -6,6 +6,7 @@ import {
   SupportUsers as SupportUserScreen,
   SupportUserManageAccessScreen,
 } from '../screens';
+import { PrincipalUserScreen } from '../screens/principal-users-stack';
 
 export const AppNavigator = () => {
   return (
@@ -15,6 +16,10 @@ export const AppNavigator = () => {
       <Route
         path={USERS_LIST.MANAGE_ACCESS}
         element={<SupportUserManageAccessScreen />}
+      />
+      <Route
+        path={USERS_LIST.PRINCIPAL_USERS}
+        element={<PrincipalUserScreen />}
       />
     </Routes>
   );

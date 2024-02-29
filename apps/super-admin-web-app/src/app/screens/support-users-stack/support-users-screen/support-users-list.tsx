@@ -84,35 +84,42 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
         navigate: () => onNavigate(user),
       },
       action: (
-        <Popup
-          trigger={
-            <span
-              style={{
-                color: '#9295a5',
-                fontSize: 24,
-                cursor: 'pointer',
-              }}
-            >
-              &#8942;
-            </span>
-          }
-          position={['left top']}
-          on={['hover']}
-          closeOnDocumentClick
-          nested
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+          }}
         >
-          <div style={supportListStyle.actionMenu}>
-            {actionMenuList.map((menuItem) => (
-              <div
-                className="tooltip-row"
-                style={supportListStyle.actionMenuText}
-                onClick={menuItem.onClick}
+          <Popup
+            trigger={
+              <span
+                style={{
+                  color: '#9295a5',
+                  fontSize: 24,
+                  cursor: 'pointer',
+                }}
               >
-                {menuItem.text}
-              </div>
-            ))}
-          </div>
-        </Popup>
+                &#8942;
+              </span>
+            }
+            position={['left top']}
+            on={['hover']}
+            closeOnDocumentClick
+            nested
+          >
+            <div style={supportListStyle.actionMenu}>
+              {actionMenuList.map((menuItem) => (
+                <div
+                  className="tooltip-row"
+                  style={supportListStyle.actionMenuText}
+                  onClick={menuItem.onClick}
+                >
+                  {menuItem.text}
+                </div>
+              ))}
+            </div>
+          </Popup>
+        </div>
       ),
     }));
   };

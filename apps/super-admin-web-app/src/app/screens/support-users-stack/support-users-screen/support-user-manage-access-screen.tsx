@@ -46,7 +46,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     fetch({
       pageNo,
       pageSize,
-      search: searchTerm,
+      searchKey: searchTerm,
     });
   };
 
