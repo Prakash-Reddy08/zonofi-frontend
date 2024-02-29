@@ -125,7 +125,11 @@ export const OrderDetailsScreen: React.FC = () => {
           plainColor={
             isEdit ? theme.disabledButton.background : theme.secondary
           }
-          outerStyle={{ bottom: 0 }}
+          style={{
+            paddingVertical: 18,
+            borderTopLeftRadius: 4,
+            borderTopRightRadius: 4,
+          }}
           textStyle={[
             theme.fontConfig.bold,
             {
