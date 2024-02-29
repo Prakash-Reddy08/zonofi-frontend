@@ -100,7 +100,11 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
   const tabs = {
     details: (
-      <OrderDetails orderData={orderData} handleNavigate={handleNavigate} />
+      <OrderDetails
+        orderData={orderData}
+        handleNavigate={handleNavigate}
+        isLoading={response?.isLoading}
+      />
     ),
     products: (
       <ProductDetails
@@ -129,15 +133,15 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     }
 
     if (isMountedRef.current) {
-      if (response.isLoading) {
+      if (response?.isLoading) {
         setIsLoading(true);
       }
 
       isMountedRef.current = false;
     }
 
-    if (response.isSuccess) {
-      setOrderData(response.data);
+    if (response?.isSuccess) {
+      setOrderData(response?.data);
     }
   }, [response]);
 
@@ -158,6 +162,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
             onClose={onClose}
+            isLoading={response?.isLoading}
           />
           <div className="tab-container">
             <div className="selected-tab">{tabs[selectedTab]}</div>

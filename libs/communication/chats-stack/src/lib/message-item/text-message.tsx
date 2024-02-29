@@ -109,7 +109,8 @@ const ActionButton: React.FC<{
   action: string;
   onActionButton: (type: string) => void;
 }> = ({ action, onActionButton }) => {
-  const { text, type } = actionButton?.[action] || {};
+  if (!actionButton?.[action]) return null;
+    const { text, type } = actionButton?.[action] || {};
   return (
     <div className="action-button" onClick={() => onActionButton(type)}>
       <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />

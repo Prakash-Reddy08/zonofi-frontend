@@ -218,7 +218,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
         anchor="right"
         PaperProps={{
           sx: {
-            width: view === 'default' ? '25%' : '80%',
+            width: view === 'default' ? '25%' : '65%',
             overflowX: 'hidden',
             zIndex: 999999,
           },

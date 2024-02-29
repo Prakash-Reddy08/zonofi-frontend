@@ -1,11 +1,8 @@
-import React, { useMemo } from 'react';
-import Icon from 'react-native-easy-icon';
+import React, { useContext, useMemo } from 'react';
 import './order-card.scss';
-import Parser from 'html-react-parser';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayData } from './display-data';
 import { OrderMessage } from '@zonofi/seller-rtk-store';
-import { ChatActionType, currencyFormat } from '@zonofi/shared';
+import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
 
 interface OrderCardProps {
@@ -21,91 +18,45 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   data,
   onActionButton,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const variant = useMemo(
     () => getOrderCardVariant(data?.status || ''),
     [data?.status]
   );
 
-  const getValue = (keys: string[]) => {
-    let value = data;
-
-    for (const key of keys) {
-      value = value?.[key];
-    }
-
-    return (value as unknown as string) || '-';
-  };
-
-  const cardData = useMemo(() => {
-    const values = displayData(data?.orderId, data?.inviteId, onActionButton)[
-      variant
-    ];
-    const { header, information, tag, buttons } = values || {};
-
-    return {
-      header:
-        (header?.replace
-          ? header?.text?.replace('X', getValue(header?.replace))
-          : header?.text) || '',
-      information: information?.map(({ key, value, type }) => ({
-        key,
-        value:
-          type === 'amount'
-            ? currencyFormat.format(Number(getValue(value) || '0'))
-            : getValue(value),
-      })),
-      tag,
-      buttons,
-    };
-  }, [data, variant]);
+  const cardData = displayData(theme, data, onActionButton)[variant];
 
   return (
     <div className="msg-card">
-      <div className={`msg-card__header msg-card__header__${variant}`}>
-        <div className="msg-card__bell-icon">
-          <Icon
-            name="notifications-outline"
-            type="ionicon"
-            color="#808285"
-            size={16}
-          />
+      <div className={`header header__${variant}`}>{cardData?.header}</div>
+      <div className="content">
+        <div className="title" style={theme.fontConfig.semiBold}>
+          {cardData?.title}
         </div>
-        <div className={`msg-card__header__text`}>
-          {Parser(cardData?.header)}
-        </div>
-      </div>
-      <div className="msg-card__content">
-        <div className="msg-card__content__left">
-          {cardData.information?.map(({ key, value }, index) => (
-            <div className="msg-card__content__left__item">
-              {index === 0 ? <COMMS_SVGS.Order /> : <COMMS_SVGS.OrderDetail />}
-              <span className="msg-card__content__left__item__key">{key}</span>
-              <span className="msg-card__content__left__item__value">
-                {value}
-              </span>
-            </div>
+        {cardData?.subHeading && (
+          <div className="title" style={theme.fontConfig.regular}>
+            {cardData?.subHeading}
+          </div>
+        )}
+        {cardData.infoSection1?.map(({ key, value }, index) => (
+          <div className="item" key={index}>
+            <span style={theme.fontConfig.regular}>{key}</span>
+            <span style={theme.fontConfig.semiBold}>{value}</span>
+          </div>
+        ))}
+        <div className="divider" />
+        {cardData.infoSection2.map(({ key, value }, index) => (
+          <div className="item" key={index}>
+            <span style={theme.fontConfig.regular}>{key}</span>
+            <span style={theme.fontConfig.regular}>{value}</span>
+          </div>
+        ))}
+        <div className="button-container">
+          {cardData.buttons?.map(({ text, onClick }) => (
+            <button style={theme.fontConfig.regular} onClick={onClick}>
+              {text}
+            </button>
           ))}
-          <div className="msg-card__content__left__buttons">
-            {cardData.buttons?.map(({ text, onClick }) => (
-              <div
-                className="msg-card__content__left__buttons__container"
-                onClick={onClick}
-              >
-                <div className="msg-card__content__left__buttons__text">
-                  {text}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="msg-card__content__right">
-          <div
-            className={`msg-card__content__right__tag msg-card__content__right__tag__${variant}`}
-          >
-            <div className="msg-card__content__right__tag__text">
-              {cardData.tag || ''}
-            </div>
-          </div>
         </div>
       </div>
     </div>

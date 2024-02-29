@@ -348,6 +348,15 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    publishToBot: builder.mutation<void, { body: any }>({
+      query(arg) {
+        return {
+          url: 'bot/api/v1/messages',
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -369,4 +378,5 @@ export const {
   useGetChannelNameMutation,
   useLazyGetAllMediaQuery,
   usePublishMessageMutation,
+  usePublishToBotMutation,
 } = communicationApi;

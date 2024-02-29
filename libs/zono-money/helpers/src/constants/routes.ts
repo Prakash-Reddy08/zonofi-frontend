@@ -78,6 +78,7 @@ export const WEBROUTES = {
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
   UPI_QR_CODE_SCREEN: '/scan-qr',
+  ORDER: '/order',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

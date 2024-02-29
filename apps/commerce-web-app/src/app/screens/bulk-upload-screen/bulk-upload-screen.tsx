@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  LinearGradientCard,
+  ThemeContext,
+} from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
@@ -13,6 +17,9 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 export const BulkUploadScreen: React.FC<any> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,13 +58,30 @@ export const BulkUploadScreen: React.FC<any> = () => {
   };
 
   return (
-    <>
+    <LinearGradientCard
+      colors={['#ECF0F5', '#ECF0F5']}
+      cardStyle={{
+        flex: 1,
+        borderRadius: 4,
+        overflow: 'hidden',
+        height: '100%',
+      }}
+    >
       <BulkUploadHeader
         goBack={goBack}
         goBackText={`Bulk ${screen} Upload`}
         redirectToMapping={false}
       />
-      <View style={{ marginHorizontal: 10 }}>
+      <LinearGradientCard
+        colors={['#ECF0F5', '#ECF0F5']}
+        cardStyle={{
+          flex: 1,
+          borderRadius: 4,
+          margin: 10,
+          marginRight: 4,
+          overflow: 'scroll',
+        }}
+      >
         {convertedData?.length === 0 ? (
           <BulkUploadView
             convertedData={convertedData}
@@ -91,7 +115,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
             screen={screen}
           />
         ) : null}
-      </View>
-    </>
+      </LinearGradientCard>
+    </LinearGradientCard>
   );
 };

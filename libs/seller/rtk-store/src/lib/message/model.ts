@@ -138,56 +138,36 @@ export interface OrderMessage {
   orderType: string;
   inviteId: string;
   poFileId: string;
-  poNumber: string;
-  orderValue: string;
+  ownerDetails: ErDetails;
+  eventTimestamp?: string;
+  userDetails: ErDetails;
   itemCount: number;
-  totalWithTax?: number;
-  orderSaving?: number;
-  orderDate?: string;
-}
-
-export interface OrderMessageAddInfo {
-  status: OrderStatusEnum;
-  totalWithTax: number;
-  refOrderNumber: string;
-  cfaId: string;
-  orderValue: number;
-  ownerDetails: OwnerDetailsClass;
-  orderId: number;
-  inviteId: string;
-  principalWorkspaceId: string;
+  whatsappToken: string;
   poNumber: string;
-  orderSaving: number;
-  eventTimestamp: null;
+  whatsappPhoneNumberId: string;
   appId: string;
-  erpOrderNumber: null;
-  orderType: string;
-  userDetails: OwnerDetailsClass;
-  itemCount: number;
-  generationType: null;
-  orderDate: Date;
+  erpOrderNumber?: string;
+  orderValue: number;
   suggestedOrderNumber: null;
+  principalWorkspaceId: string;
+  orderSaving: number;
+  generationType?: string;
+  orderDate: string;
+  totalWithTax?: number;
 }
 
-export interface OwnerDetailsClass {
-  city: null;
-  contentType: string;
+interface ErDetails {
+  city: null | string;
+  contentType: null | string;
   firstName: string;
   mobile: string;
-  lastName: null;
+  lastName: null | string;
   id: string;
-  userType: string;
-  address: null;
-  subtitle: null;
-  profilePic: null;
+  userType: null | string;
+  address: null | string;
+  subtitle: null | string;
+  profilePic: null | string;
   email: string;
-}
-
-export interface BuyerDetailsClass {
-  userIds: string[];
-  inviteId?: string;
-  workspace: string;
-  workspaceName: string;
 }
 
 export interface ClaimMessage {

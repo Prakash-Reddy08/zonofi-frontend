@@ -83,6 +83,7 @@ export const ProductSearchLine: React.FC<Props> = ({
         </section>
 
         <AddToOrder
+          editable={true}
           product={product.productVariants?.[0]}
           //   @ts-ignore
           productInOrder={productInOrder}
