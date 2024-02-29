@@ -244,7 +244,12 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       validate = true;
     }
 
-    if (folderName && props.isSubFolder && !selectedFolder) {
+    if (
+      folderName &&
+      props.isSubFolder &&
+      !selectedFolder &&
+      !props.isRenameFolder
+    ) {
       validate = false;
     }
     return (
