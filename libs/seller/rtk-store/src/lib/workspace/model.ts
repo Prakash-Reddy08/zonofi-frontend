@@ -184,19 +184,10 @@ export interface CreatePrincipalWorkspaceRequest {
   lastName?: string;
   mobile: string;
   email: string;
-  workspaceDetails?: CreatePrincipalWorkspaceDetails;
+  workspaceDetails: WorkspacePostRequest;
 }
 
-export interface CreatePrincipalWorkspaceDetails {
-  spaceName: string;
+export interface CreatePrincipalWorkspaceDetails extends WorkspacePostRequest {
   code: string;
-  location: string[];
-  companyName: string;
-  companyEmail: string;
-  gstIn: string;
-  isoCountryCode: string;
-  defaultCurrencyCode: string;
-  timeZone: string;
-  address: PhysicalAddress;
   isSeller: boolean;
 }
