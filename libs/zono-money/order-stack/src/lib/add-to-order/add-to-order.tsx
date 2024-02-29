@@ -1,6 +1,6 @@
 import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
 import { EditedOrderLine, ProductVariant } from '@zonofi/zono-money-store';
-import _ from 'lodash';
+import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   FlexAlignType,
@@ -34,6 +34,7 @@ export interface AddToOrderProps {
   editable?: boolean;
   showInfo?: boolean;
   fromAddProduct?: boolean;
+  showUom?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -46,6 +47,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   editable = false,
   showInfo = false,
   fromAddProduct = false,
+  showUom = false,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -168,35 +170,33 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           : 0;
       }
 
-      const newLineData = {
-        skuCode: product?.sku,
-        productTitle: {
-          text: product?.name,
-          promotionId:
-            !_.isUndefined(product?.promotions) &&
-            !_.isUndefined(product?.promotions[0])
-              ? Number(product?.promotions[0])
-              : 0,
-        },
-        pts: product?.price / 100 - disc,
+      const newLineData: EditedOrderLine = {
+        isEdited: true,
+        deleted: false,
+        newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+        createdAt: moment().toISOString(),
+        updatedAt: moment().toISOString(),
+        minOrderQty:
+          product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+        orderId: 0,
         unitPrice: String(product?.price / 100 - disc),
         unitPriceWithTax: String((product?.PTR ?? 0) / 100),
-        uploadedQty: 0,
-        orderedAmt: 0,
-        id: 0,
-        productVariantId: product?.productVariantId,
-        newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
-        isEdited: true,
-        multiMapping: '-',
         divisionId: product?.division && product?.division[0]?.divisionId,
         divisionName: (product?.division && product?.division[0]?.name) || '',
-        minOrderQty: productMOQ,
+        productVariant: {
+          sku: product?.sku,
+          id: product?.id,
+          translations: [{ name: product?.name }],
+        },
+        promotionIds: product?.promotions?.map(({ id }) => id),
+        poFileLineId: '',
       };
+
       setOrderData &&
         setOrderData(
           'addLine',
           productInOrder?.productVariant?.id,
-          newLineData as unknown as EditedOrderLine,
+          newLineData,
           productInOrder?.poFileLineId
         );
     }
@@ -222,7 +222,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       {productInOrder?.newQty ? (
         editable ? (
           <View style={styles.cartContainer}>
-            {product?.baseUom && (
+            {showUom && product?.baseUom && (
               <Text style={[theme.fontConfig.regular, styles.uomText]}>
                 {product?.baseUom}
               </Text>
@@ -340,7 +340,13 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         <Pressable
           onPress={onAdd}
           disabled={false}
-          style={[{ padding: 10, alignItems: 'flex-end' }]}
+          style={{
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            borderColor: theme?.table.underline,
+            borderWidth: 1,
+            borderRadius: 4,
+          }}
         >
           <Text
             style={[
@@ -351,7 +357,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               },
             ]}
           >
-            + Add
+            Add to Order
           </Text>
         </Pressable>
       )}

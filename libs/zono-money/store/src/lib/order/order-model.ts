@@ -58,49 +58,49 @@ export interface OrderInvoiceSummary {
 export interface OrderLine {
   createdAt: string;
   updatedAt: string;
-  initialListPrice: string;
-  listPrice: string;
-  listPriceIncludesTax: boolean;
-  quantity: number;
-  cancelledQuantity: number;
-  minOrderQty: number;
-  erpOrderNumber: null;
+  initialListPrice?: string;
+  listPrice?: string;
+  listPriceIncludesTax?: boolean;
+  quantity?: number;
+  cancelledQuantity?: number;
+  minOrderQty?: number;
+  erpOrderNumber?: null;
   orderId: number;
   unitPrice: string;
   unitPriceWithTax: string;
-  discountedUnitPrice: string;
-  discountedUnitPriceWithTax: string;
-  proratedUnitPrice: string;
-  proratedUnitPriceWithTax: string;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  lineTax: string;
-  divisionId: string;
-  divisionName: string;
-  headDivisionId: string;
-  headDivisonName: null;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  proratedLineTax: string;
-  isDeleted: boolean;
-  id: number;
-  refundId: null;
-  customFields: CustomFields;
+  discountedUnitPrice?: string;
+  discountedUnitPriceWithTax?: string;
+  proratedUnitPrice?: string;
+  proratedUnitPriceWithTax?: string;
+  linePrice?: string;
+  linePriceWithTax?: string;
+  discountedLinePrice?: string;
+  discountedLinePriceWithTax?: string;
+  lineTax?: string;
+  divisionId?: string;
+  divisionName?: string;
+  headDivisionId?: string;
+  headDivisonName?: null;
+  proratedLinePrice?: string;
+  proratedLinePriceWithTax?: string;
+  proratedLineTax?: string;
+  isDeleted?: boolean;
+  id?: number;
+  refundId?: null;
+  customFields?: CustomFields;
   productVariant: OrderProduct;
-  unitPriceWithTaxChangeSinceAdded: number;
-  totalLi: number;
-  discounts: any[];
-  taxLines: TaxLine[];
-  promotionIds: any[];
-  invoiceLineSummary: InvoiceLineSummary;
-  uploadedProductName: string;
-  sequence: number;
-  isMultiMappingAvailable: boolean;
-  distributorProductName: string;
+  unitPriceWithTaxChangeSinceAdded?: number;
+  totalLi?: number;
+  discounts?: any[];
+  taxLines?: TaxLine[];
+  promotionIds?: any[];
+  invoiceLineSummary?: InvoiceLineSummary;
+  uploadedProductName?: string;
+  sequence?: number;
+  isMultiMappingAvailable?: boolean;
+  distributorProductName?: string;
   poFileLineId: string;
-  uploadedQty: number;
+  uploadedQty?: number;
 }
 
 export interface EditedOrderLine extends OrderLine {
@@ -459,4 +459,17 @@ export interface ActiveOrderLine {
   suggestedQuantity: number;
   changedValue: string;
   adjustments: any[];
+}
+
+export interface DeletePoFileRequest {
+  workspaceId: string;
+  poFileLineIds?: string[];
+  poFileId: string;
+  customerId: string;
+  poFileImportSource?: string;
+}
+
+export interface DeletePoFileResponse {
+  success: boolean;
+  message: string;
 }

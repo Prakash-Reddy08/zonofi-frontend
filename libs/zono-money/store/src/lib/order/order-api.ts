@@ -4,6 +4,8 @@ import {
   AddItemToActiveOrderRequest,
   AddItemToActiveOrderResponse,
   Audit,
+  DeletePoFileRequest,
+  DeletePoFileResponse,
   OrderDetailsRequest,
   OrderDetailsResponse,
   OrderLogsRequest,
@@ -116,6 +118,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         body: args,
       }),
     }),
+    deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
+      query: (args) => {
+        const { workspaceId, poFileImportSource, ...otherParams } = args;
+        return {
+          url: `commerce-v2/poFile/${workspaceId}`,
+          method: 'DELETE',
+          body: otherParams,
+        };
+      },
+    }),
   }),
 });
 
@@ -124,4 +136,5 @@ export const {
   useGetTrackPODetailsMutation,
   useGetOrdersLogsMutation,
   useAddItemToActiveOrderMutation,
+  useDeletePoFileMutation,
 } = OrderApi;

@@ -5,6 +5,7 @@ import {
   OrderLine,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
+  useDeletePoFileMutation,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
@@ -14,6 +15,7 @@ import { ProductCard } from './product-card';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import { EditProductCard } from './edit-product-card';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { AddProductsModal } from './add-products-modal';
 
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
@@ -28,7 +30,7 @@ const mapDataForEdit = (orderlines: OrderLine[]): EditedOrderLine[] => {
     ...line,
     deleted: false,
     isEdited: false,
-    newQty: line.quantity,
+    newQty: line.quantity || 0,
   }));
 };
 
@@ -45,10 +47,12 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   const [isEdit, setIsEdit] = React.useState(false);
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedOrderLine[]>([]);
+  const [addProduct, setAddProduct] = React.useState(false);
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [editOrder, editOrderResponse] = useAddItemToActiveOrderMutation();
+  const [deleteLines, deleteLinesResponse] = useDeletePoFileMutation();
 
   const onSearchHandler = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,34 +135,52 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
     const newLines = [...editableData];
 
     const updatedLines: Line[] = [];
+    const deletedLines: string[] = [];
 
     newLines
       ?.filter((item) => item?.isEdited)
       ?.forEach((line) => {
-        const lineData: Line = {
-          productVariantId: line?.productVariant?.id,
-          poFileLineId: line?.poFileLineId,
-          quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
-          operator: line?.newQty > line.quantity ? 'plus' : 'minus',
-        };
-        updatedLines?.push(lineData);
+        if (line.deleted) {
+          deletedLines.push(line?.poFileLineId || '');
+        } else {
+          const lineData: Line = {
+            productVariantId: line?.productVariant?.id,
+
+            quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
+            operator: line?.newQty > (line.quantity || 0) ? 'plus' : 'minus',
+          };
+          if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
+          updatedLines?.push(lineData);
+        }
       });
 
-    editOrder({
-      customerId: inviteId,
-      sellerWorkspaceId: seller?.workspaceId,
-      lines: updatedLines,
-      poFileId: orderData?.poFile?.id,
-      source: orderData?.poFile?.importSource,
-    });
+    if (deletedLines?.length) {
+      deleteLines({
+        customerId: inviteId,
+        workspaceId: seller?.workspaceId,
+        poFileLineIds: deletedLines,
+        poFileId: orderData?.poFile?.id,
+        poFileImportSource: orderData?.poFile?.importSource,
+      });
+    }
+    if (updatedLines?.length) {
+      editOrder({
+        customerId: inviteId,
+        sellerWorkspaceId: seller?.workspaceId,
+        lines: updatedLines,
+        poFileId: orderData?.poFile?.id,
+        source: orderData?.poFile?.importSource,
+      });
+    }
+    if (!deletedLines.length && !updatedLines.length) setIsEdit(false);
   };
 
   React.useEffect(() => {
-    if (editOrderResponse.isSuccess) {
+    if (editOrderResponse.isSuccess || deleteLinesResponse?.isSuccess) {
       getOrder();
       setIsEdit(false);
     }
-  }, [editOrderResponse]);
+  }, [editOrderResponse, deleteLinesResponse]);
 
   return (
     <main className="product-details-container">
@@ -199,7 +221,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
             <ActionButton
               theme={theme}
               icon={{ name: 'plus', type: 'antdesign' }}
-              onClick={() => setIsEdit(true)}
+              onClick={() => setAddProduct(true)}
             />
           </>
         )}
@@ -222,6 +244,15 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
           );
         })}
       </section>
+      <AddProductsModal
+        isVisible={addProduct}
+        onClose={() => {
+          onSaveChanges();
+          setAddProduct(false);
+        }}
+        updateEditableData={updateEditableData}
+        editableData={editableData}
+      />
     </main>
   );
 };

@@ -7,7 +7,7 @@ import {
 
 export const ProductApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getProductsList: builder.mutation<
+    getProducts: builder.mutation<
       ProductListResponse,
       {
         params: ProductsRequestParams;
@@ -25,4 +25,4 @@ export const ProductApi = zonoApi.injectEndpoints({
   }),
 });
 
-export const { useGetProductsListMutation } = ProductApi;
+export const { useGetProductsMutation } = ProductApi;
