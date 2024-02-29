@@ -33,7 +33,7 @@ import {
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
-import { isArray } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -333,12 +333,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       hsnCode: productDetails?.hsn,
       headDivisionCode: '',
       divisionCode: productDetails?.division?.value,
-      manufacturingDate: productDetails?.manufacturingDate
-        ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
-        : '',
-      expiryDate: productDetails?.expiryDate
-        ? dayjs(productDetails?.expiryDate).format('YYYY-MM-DD')
-        : '',
+      manufacturingDate: isObject(productDetails?.manufacturingDate)
+        ? dayjs(productDetails?.manufacturingDate).format('DD/MM/YYYY')
+        : productDetails?.manufacturingDate,
+      expiryDate: isObject(productDetails?.expiryDate)
+        ? dayjs(productDetails?.expiryDate).format('DD/MM/YYYY')
+        : productDetails?.expiryDate,
       expiryBeforeAfter: productDetails?.expiryBeforeAfter?.value,
       expiryPeriod: productDetails?.period?.value,
       buyerPrice: productDetails?.pts,
@@ -573,7 +573,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
-
       setDivisionOptions([
         {
           value: details?.division?.[0]?.divisionCode ?? '',

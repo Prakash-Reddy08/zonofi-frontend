@@ -30,6 +30,7 @@ import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
+import { isObject } from 'lodash';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface isOpenDrawerProps {
@@ -496,7 +497,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       gstNumber: bulkEditRow?.gst,
       cstNumber: bulkEditRow?.cst,
       licenseNumber: bulkEditRow?.dlNumber,
-      licenseExpiryDate: bulkEditRow?.dlExpiry,
+      licenseExpiryDate: isObject(bulkEditRow?.dlExpiry)
+        ? dayjs(bulkEditRow?.dlExpiry).format('DD/MM/YYYY')
+        : bulkEditRow?.dlExpiry,
       upDownCountry: bulkEditRow?.upDownCountry,
       firmName: bulkEditRow?.firmName,
       grossCreditLimit: bulkEditRow?.creditLimit,

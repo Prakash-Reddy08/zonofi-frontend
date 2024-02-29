@@ -36,7 +36,7 @@ import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { isArray } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -320,12 +320,26 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             salesOrg: '',
           };
         });
+
+      const dlExp = reformedItem?.dlExpiry?.includes('-')
+        ? dayjs(
+            reformedItem?.dlExpiry,
+            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.dlExpiry?.includes('/')
+        ? dayjs(
+            reformedItem?.dlExpiry,
+            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.dlExpiry;
+
       if (selectedState || selectedShippingState || divisions || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
           shippingState: selectedShippingState,
           division: divisions,
+          dlExpiry: dlExp,
           cfa: cfas,
           country: 'IN',
         };
@@ -336,6 +350,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         shippingState: {},
         division: [],
         cfa: [],
+        dlExp: '',
         country: 'IN',
       };
     });
@@ -398,8 +413,8 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           CSTNumber: item?.cstNumber,
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
-          dlExpiry: moment(item?.licenseExpiryDate, 'DD-MM-YYYY')
-            ? moment(item?.licenseExpiryDate, 'DD-MM-YYYY').format('YYYY-MM-DD')
+          dlExpiry: item?.licenseExpiryDate
+            ? dayjs(item?.licenseExpiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -433,7 +448,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       fileName: fileName ?? '',
       workspaceId: workspaceDetails?.businessDetails?.id ?? '',
     };
-
     postCustomerBulk(payload);
   };
 
@@ -448,7 +462,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         gstNumber: item?.gstNumber,
         cstNumber: Number(item?.cstNumber),
         licenseNumber: item?.licenseNumber,
-        licenseExpiryDate: item?.licenseExpiryDate,
+        licenseExpiryDate: item?.licenseExpiryDate
+          ? item?.licenseExpiryDate
+          : '',
         division: Array.isArray(item?.division)
           ? item?.division?.map((i: any) => i?.value)?.join(',')
           : item?.division,
