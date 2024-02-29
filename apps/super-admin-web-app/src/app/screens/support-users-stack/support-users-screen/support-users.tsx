@@ -85,9 +85,7 @@ export const SupportUsers: React.FC = () => {
             placeholderText: 'Search by user, mobile number and email Id',
             searchKeyboardHandler: false,
           }}
-          extraJSXElements={[
-            <AddUserAction getUserList={getSupportList} userType="support" />,
-          ]}
+          extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
         />
       </div>
       {supportListResponse?.isUninitialized ||

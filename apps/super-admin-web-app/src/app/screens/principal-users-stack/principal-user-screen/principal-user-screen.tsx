@@ -13,9 +13,9 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { AddUserAction } from '../../support-users-stack';
 import { dummyUsers } from './dummy-data';
 import { PrincipalUserList } from './principal-user-list';
+import { AddPrincipalUserAction } from './add-principal-user-action';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -58,31 +58,6 @@ export const PrincipalUserScreen: React.FC = () => {
       fetchPrincipals(payloadParams);
     }
   }, [pageNo, searchKey, pageSize, sortBy, sortDirection]);
-
-  // React.useEffect(() => {
-  //   if (searchKey) {
-  //     fetchSearchPrincipals(payloadParams);
-  //   }
-  // }, [searchKey]);
-
-  // React.useEffect(() => {
-  //   if (searchKey && searchKey?.length > 1 && principalUserList.length > 0) {
-  //     const filteredList = principalUserList.filter(
-  //       (item) =>
-  //         item?.firstName
-  //           ?.toLowerCase()
-  //           ?.includes(searchKey.toLocaleLowerCase()) ||
-  //         item?.mobile
-  //           ?.toLowerCase()
-  //           ?.includes(searchKey.toLocaleLowerCase()) ||
-  //         item?.email?.toLowerCase()?.includes(searchKey.toLocaleLowerCase())
-  //     );
-  //     console.log('filteredList', filteredList, searchKey);
-  //     setPrincipalUserList(filteredList);
-  //   } else if (searchKey?.length === 0) {
-  //     setPrincipalUserList(dummyUsers);
-  //   }
-  // }, [searchKey]);
 
   const renderSearchCard = (item: CustomerWorkspace, search: string) => {
     return (
@@ -137,11 +112,10 @@ export const PrincipalUserScreen: React.FC = () => {
             searchKeyboardHandler: false,
           }}
           extraJSXElements={[
-            <AddUserAction
+            <AddPrincipalUserAction
               getUserList={() => {
                 fetchPrincipals(payloadParams);
               }}
-              userType="principal"
             />,
           ]}
         />

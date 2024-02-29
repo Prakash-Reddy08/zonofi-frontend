@@ -26,7 +26,6 @@ interface CreateUser {
 
 interface Props {
   getUserList: () => void;
-  userType: 'support' | 'principal';
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -68,12 +67,10 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
+export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
-  const [createPrincipal, createPrincipalRes] =
-    useCreatePrincipalWorkspaceMutation();
   const initialUserDetails = {
     fullName: '',
     mobileNumber: '',
@@ -106,12 +103,9 @@ export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
       firstName: userDetails?.fullName,
       mobile: `091${userDetails?.mobileNumber}`,
       email: userDetails?.emailAdress,
+      role: 'support',
     };
-    if (userType === 'support') {
-      createUser({ ...body, role: 'support' });
-    } else if (userType === 'principal') {
-      createPrincipal(body);
-    }
+    createUser(body);
   };
 
   const inputList = [
@@ -149,20 +143,14 @@ export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
       { header: 'Login URL', text: 'https://app-qa.beta.pharmconnect.com' },
       {
         header: 'Mobile Number (Login Id)',
-        text:
-          userType === 'support'
-            ? createUserResponse.data?.user?.mobile ?? ''
-            : createPrincipalRes.data?.user?.mobile ?? '',
+        text: createUserResponse.data?.user?.mobile ?? '',
       },
       {
         header: 'Email Address (Login Id)',
-        text:
-          userType === 'support'
-            ? createUserResponse.data?.user?.email ?? ''
-            : createPrincipalRes.data?.user?.email ?? '',
+        text: createUserResponse.data?.user?.email ?? '',
       },
     ],
-    [createUserResponse, createPrincipalRes]
+    [createUserResponse]
   );
 
   const createUserContent = () => {
@@ -179,10 +167,10 @@ export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
       >
         <div>
           <div style={styles.createUserText}>
-            {Strings.CREATE_USER.replace('X', capitalize(userType))}
+            {Strings.CREATE_USER.replace('X', 'Support')}
           </div>
           <div style={styles.detailsInfo}>
-            {Strings.USER_FORM_DETAIL.replace('X', userType)}
+            {Strings.USER_FORM_DETAIL.replace('X', 'support')}
           </div>
         </div>
         {inputList.map((inputProps) => (
@@ -266,17 +254,6 @@ export const AddUserAction: React.FC<Props> = ({ getUserList, userType }) => {
       setUserDetails(initialUserDetails);
     }
   }, [createUserResponse]);
-
-  React.useEffect(() => {
-    if (createPrincipalRes.isSuccess) {
-      setShowInviteDetails(true);
-      getUserList();
-    }
-    if (createPrincipalRes.isSuccess || createPrincipalRes.isError) {
-      setUserInputError(initialUserInputError);
-      setUserDetails(initialUserDetails);
-    }
-  }, [createPrincipalRes]);
 
   return (
     <div>
