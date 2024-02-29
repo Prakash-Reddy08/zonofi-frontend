@@ -18,6 +18,7 @@ import {
   ThemeContext,
   getFormattedAmount,
   getCalculatedAmount,
+  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,6 +53,7 @@ export const DistributorHome: React.FC = () => {
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
   const [showMFAModal, setShowMFAModal] = useState(false);
@@ -162,21 +164,23 @@ export const DistributorHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value:
-              // cumulativeReturnsResponse.data?.totalReturns ??
-              0,
+            value: isProdEnv
+              ? 0
+              : cumulativeReturnsResponse.data?.totalReturns ?? 0,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: getCalculatedAmount(
-              // cumulativeReturnsResponse?.data?.totalReturnAmount ??
-              '0'
-            ),
-            fullAmount: getFormattedAmount(
-              // Number(cumulativeReturnsResponse.data?.totalReturnAmount) ??
-              0
-            ),
+            value: isProdEnv
+              ? getCalculatedAmount('0')
+              : getCalculatedAmount(
+                  cumulativeReturnsResponse?.data?.totalReturnAmount ?? '0'
+                ),
+            fullAmount: isProdEnv
+              ? getFormattedAmount(0)
+              : getFormattedAmount(
+                  Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
+                ),
           },
         ],
       },
@@ -286,7 +290,12 @@ export const DistributorHome: React.FC = () => {
           <CustomerInfoCard />
           {summary.map((details, index) => {
             return (
-              <DisplayCard cardInfo={details} key={index} selected={index} />
+              <DisplayCard
+                cardInfo={details}
+                key={index}
+                selected={index}
+                isProdEnv={isProdEnv}
+              />
             );
           })}
         </View>
