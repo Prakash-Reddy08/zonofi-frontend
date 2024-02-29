@@ -276,10 +276,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       minRemShelfLife: Number(productDetails?.shelfLife),
 
       expiryDate: productDetails?.expiryDate
-        ? dayjs(productDetails?.expiryDate).format('YYYY-MM-DD')
+        ? dayjs(productDetails?.expiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       manufacturingDate: productDetails?.manufacturingDate
-        ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
+        ? dayjs(productDetails?.manufacturingDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          )
         : '',
       bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value,
       bestAfter: productDetails?.period?.value,
@@ -654,8 +656,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               };
             })
           : [],
-        manufacturingDate: details?.manufacturingDate,
-        expiryDate: details?.expiryDate,
+        manufacturingDate: details?.manufacturingDate?.includes('-')
+          ? dayjs(details?.manufacturingDate, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.manufacturingDate,
+        expiryDate: details?.expiryDate?.includes('-')
+          ? dayjs(details?.expiryDate, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.expiryDate,
         expiryBeforeAfter: {
           label: details?.bestBeforeOrAfter,
           value: details?.bestBeforeOrAfter,

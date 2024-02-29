@@ -102,7 +102,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     getSelectedFilterIds(appliedFilters, key);
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
-    { divisionCode: string; name: string }[]
+    { divisionCode: string; name: string; isActive: boolean }[]
   >([]);
 
   const uploadProducts = () => {
@@ -115,11 +115,13 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             divisionCFACodes?.push({
               cfaCode: cfaCode,
               divisionCode: item?.divisionCode?.[0]?.divisionCode,
+              isActive: item?.divisionCode?.[0]?.isActive,
             });
           });
         } else {
           divisionCFACodes?.push({
             divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            isActive: item?.divisionCode?.[0]?.isActive,
           });
         }
       } else {
@@ -127,6 +129,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           return {
             cfaCode: i?.fulfillmentLocationCode,
             divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            isActive: item?.divisionCode?.[0]?.isActive,
           };
         });
       }
@@ -190,7 +193,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         divisionCFACodes: divisionCFACodes,
       };
     });
-
     bulkUploadAPI({
       entity: 'PRODUCT_MASTER',
       records: records,
@@ -309,7 +311,11 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     if (divisionsAPIResponse?.isSuccess) {
       const divisionList = divisionsAPIResponse?.data?.divisions?.map(
         (division) => {
-          return { divisionCode: division?.code, name: division?.name };
+          return {
+            divisionCode: division?.code,
+            name: division?.name,
+            isActive: division?.isActive,
+          };
         }
       );
       setDivisionDropdownOptions(divisionList);
@@ -375,11 +381,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const parseData = (filteredData: ProductUpload[]) => {
-    const data = filteredData || convertedData;
+    const data = filteredData;
 
     const temp = data?.map((item: any) => {
       const reformedItem = item;
-
       const divisions = isObject(reformedItem?.divisionCode)
         ? reformedItem?.divisionCode
         : divisionDropdownOptions?.filter(
