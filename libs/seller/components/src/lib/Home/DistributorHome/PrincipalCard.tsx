@@ -205,6 +205,7 @@ const MiniCard: React.FC<MiniCard> = ({
 export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -572,27 +573,34 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
         </View>
       </View>
       {/* ledger strip */}
-      <View style={styles.ledgerStrip}>
-        {/* <View style={styles.flexRow}>
-        <Text
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.eerieBlack.teritiary,
-            fontSize: 16,
-          }}
-        >
-          {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
-        </Text>
-        <Text
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: colors.persianRed.color,
-            fontSize: 16,
-          }}
-        >
-          {getFormattedAmount(Math.abs(ledgerClosingBalance))}
-        </Text>
-        </View> */}
+      <View
+        style={[
+          styles.ledgerStrip,
+          { justifyContent: isProdEnv ? 'center' : 'space-between' },
+        ]}
+      >
+        {!isProdEnv && (
+          <View style={styles.flexRow}>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.eerieBlack.teritiary,
+                fontSize: 16,
+              }}
+            >
+              {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
+            </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: colors.persianRed.color,
+                fontSize: 16,
+              }}
+            >
+              {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            </Text>
+          </View>
+        )}
         <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
           <Text style={styles.linkText}> View Ledger</Text>
         </TouchableOpacity>
@@ -730,7 +738,7 @@ const styles = StyleSheet.create({
   },
   ledgerStrip: {
     flexDirection: 'row',
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
     justifyContent: 'center',
     alignItems: 'center',
     height: '15%',
