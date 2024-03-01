@@ -30,6 +30,7 @@ import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
 import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
+import { isObject } from 'lodash';
 // import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface isOpenDrawerProps {
@@ -445,7 +446,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         gstin: customerDetails?.gst,
         dlNumber: customerDetails?.dlNumber,
         dlExpiry: customerDetails?.dlExpiry
-          ? dayjs(customerDetails?.dlExpiry).format('YYYY-MM-DD')
+          ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : '',
         distributorCode: customerDetails?.code,
         physicalAddress: {
@@ -496,7 +497,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       gstNumber: bulkEditRow?.gst,
       cstNumber: bulkEditRow?.cst,
       licenseNumber: bulkEditRow?.dlNumber,
-      licenseExpiryDate: bulkEditRow?.dlExpiry,
+      licenseExpiryDate: isObject(bulkEditRow?.dlExpiry)
+        ? dayjs(bulkEditRow?.dlExpiry).format('DD/MM/YYYY')
+        : bulkEditRow?.dlExpiry,
       upDownCountry: bulkEditRow?.upDownCountry,
       firmName: bulkEditRow?.firmName,
       grossCreditLimit: bulkEditRow?.creditLimit,
@@ -565,7 +568,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         gst: details?.gstin,
         cst: details?.CSTNumber ?? '',
         dlNumber: details?.dlNumber,
-        dlExpiry: details?.dlExpiry,
+        dlExpiry: details?.dlExpiry?.includes('-')
+          ? dayjs(details?.dlExpiry, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.dlExpiry,
         upDownCountry: '',
         firmName: details?.companyName,
         address1: details?.physicalAddress?.address1,

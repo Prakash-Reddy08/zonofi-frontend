@@ -11,6 +11,7 @@ interface DisplayCard {
   cardInfo: any;
   key: number;
   selected: number;
+  isProdEnv: boolean;
 }
 
 interface DateRange {
@@ -41,6 +42,7 @@ export const DisplayCard: React.FC<DisplayCard> = ({
   cardInfo,
   key,
   selected,
+  isProdEnv = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
@@ -96,7 +98,7 @@ export const DisplayCard: React.FC<DisplayCard> = ({
       </View>
       {/* left section */}
       <View>
-        {cardInfo.heading === 'Cumulative Claims' ? (
+        {isProdEnv && cardInfo.heading === 'Cumulative Claims' ? (
           <span
             style={{
               display: 'flex',

@@ -190,14 +190,13 @@ export const AllInclusiveTable = (props: any) => {
         style={{
           borderSpacing: 0,
           width: '100%',
-          borderCollapse: 'collapse',
           ...TableStyles,
         }}
       >
         <thead
           style={{
             position: 'sticky',
-            top: -2,
+            top: 0,
             zIndex: 99,
             backgroundColor: theme.dropDown.background,
           }}

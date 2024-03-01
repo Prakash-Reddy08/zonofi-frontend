@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -44,6 +44,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { ProductAddDrawer } from '../product-add-drawer/product-add-drawer';
 import { isArray, isObject } from 'lodash';
+import dayjs from 'dayjs';
 
 interface BulkUploadProductProps {
   convertedData: any;
@@ -67,6 +68,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   });
   const [sortBy, setSortBy] = useState('');
   const [editableData, setEditableData] = useState<ProductUpload[]>([]);
+  const [searchedData, setSearchedData] = useState<ProductUpload[]>([]);
+
   const [sortDirection, setSortDirection] = useState('ASC');
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
@@ -75,6 +78,8 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
 
   const [selectedProductToEdit, setSelectedProductToEdit] = useState<any>();
   const [selectedProductToEditIndex, setSelectedProductToEditIndex] =
@@ -97,7 +102,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     getSelectedFilterIds(appliedFilters, key);
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
-    { divisionCode: string; name: string }[]
+    { divisionCode: string; name: string; isActive: boolean }[]
   >([]);
 
   const uploadProducts = () => {
@@ -110,11 +115,13 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             divisionCFACodes?.push({
               cfaCode: cfaCode,
               divisionCode: item?.divisionCode?.[0]?.divisionCode,
+              isActive: item?.divisionCode?.[0]?.isActive,
             });
           });
         } else {
           divisionCFACodes?.push({
             divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            isActive: item?.divisionCode?.[0]?.isActive,
           });
         }
       } else {
@@ -122,6 +129,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           return {
             cfaCode: i?.fulfillmentLocationCode,
             divisionCode: item?.divisionCode?.[0]?.divisionCode,
+            isActive: item?.divisionCode?.[0]?.isActive,
           };
         });
       }
@@ -158,8 +166,14 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             listPrice: Number(item?.buyerPrice) * 100,
             sales: Number(item?.sales),
             minRemShelfLife: Number(item?.shelfLife),
-            expiryDate: item?.expiryDate,
-            manufacturingDate: item?.manufacturingDate,
+            expiryDate: item?.expiryDate
+              ? dayjs(item?.expiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+              : '',
+            manufacturingDate: item?.manufacturingDate
+              ? dayjs(item?.manufacturingDate, 'DD/MM/YYYY').format(
+                  'YYYY-MM-DD'
+                )
+              : '',
             bestBeforeOrAfter: item?.expiryBeforeAfter,
             bestAfter: item?.expiryPeriod,
             ean: '',
@@ -179,7 +193,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         divisionCFACodes: divisionCFACodes,
       };
     });
-
     bulkUploadAPI({
       entity: 'PRODUCT_MASTER',
       records: records,
@@ -219,7 +232,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   );
 
   useEffect(() => {
-    let filteredData = [...convertedData];
+    let filteredData = [...editableData];
 
     if (skuCode) {
       filteredData = filteredData?.filter((data) =>
@@ -227,11 +240,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       );
     }
 
-    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions)[0];
+    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions);
 
-    const cfaFilter = getSelectedIds(ListInputItemOptions.cfa)[0];
-
-    if (divisionsFilter || cfaFilter) {
+    const cfaFilter = getSelectedIds(ListInputItemOptions.cfa);
+    if (divisionsFilter?.length > 0 || cfaFilter?.length > 0) {
       const filteredDivs = divisionsAPIResponse?.data?.divisions
         ?.filter((i) => {
           return divisionsFilter?.includes(i?.id);
@@ -247,14 +259,14 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         ?.map((i) => {
           return i?.fulfillmentLocationCode?.toLowerCase();
         });
-
       if (filteredDivs || filteredCfas) {
         filteredData = filteredData?.filter(
-          (i) =>
-            filteredDivs?.includes(i?.divisionCode?.toLowerCase()) ||
+          (i: any) =>
+            filteredDivs?.includes(
+              i?.divisionCode[0]?.divisionCode?.toLowerCase()
+            ) ||
             i?.cfa
-              ?.toLowerCase()
-              ?.split(',')
+              ?.map((i: any) => i?.cfaCode || i?.fulfillmentLocationCode)
               ?.some((item: any) => filteredCfas?.includes(item))
         );
       }
@@ -267,8 +279,17 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           data?.productName?.toLowerCase().includes(searchText?.toLowerCase())
       );
     }
-    parseData(filteredData);
+    if (
+      (searchText?.length || divisionsFilter?.length || cfaFilter?.length) &&
+      filteredData?.length === 0
+    ) {
+      setFilterEmpty(true);
+    } else {
+      setFilterEmpty(false);
+      setSearchedData(filteredData);
+    }
   }, [
+    editableData,
     searchText,
     skuCode,
     appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
@@ -290,7 +311,11 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     if (divisionsAPIResponse?.isSuccess) {
       const divisionList = divisionsAPIResponse?.data?.divisions?.map(
         (division) => {
-          return { divisionCode: division?.code, name: division?.name };
+          return {
+            divisionCode: division?.code,
+            name: division?.name,
+            isActive: division?.isActive,
+          };
         }
       );
       setDivisionDropdownOptions(divisionList);
@@ -356,11 +381,10 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const parseData = (filteredData: ProductUpload[]) => {
-    const data = filteredData || convertedData;
+    const data = filteredData;
 
     const temp = data?.map((item: any) => {
       const reformedItem = item;
-
       const divisions = isObject(reformedItem?.divisionCode)
         ? reformedItem?.divisionCode
         : divisionDropdownOptions?.filter(
@@ -430,6 +454,32 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               ?.split(',')
               ?.includes(cfa?.fulfillmentLocationCode?.toLowerCase());
           });
+      const mfdDate = reformedItem?.manufacturingDate?.includes('-')
+        ? dayjs(
+            reformedItem?.manufacturingDate,
+            reformedItem?.manufacturingDate?.length > 8
+              ? 'DD-MM-YYYY'
+              : 'DD-MM-YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.manufacturingDate?.includes('/')
+        ? dayjs(
+            reformedItem?.manufacturingDate,
+            reformedItem?.manufacturingDate?.length > 8
+              ? 'DD/MM/YYYY'
+              : 'DD/MM/YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.manufacturingDate;
+      const expDate = reformedItem?.expiryDate?.includes('-')
+        ? dayjs(
+            reformedItem?.expiryDate,
+            reformedItem?.expiryDate?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.expiryDate?.includes('/')
+        ? dayjs(
+            reformedItem?.expiryDate,
+            reformedItem?.expiryDate?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.expiryDate;
       if (
         divisions ||
         cfas ||
@@ -438,15 +488,19 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         quantityMultiplier ||
         baseUnitOfMeasurement ||
         expiryBeforeAfter ||
-        headDivisions
+        headDivisions ||
+        expDate ||
+        mfdDate
       ) {
         return {
           ...reformedItem,
-          expiryBeforeAfter: expiryBeforeAfter?.label,
-          baseUnitOfMeasurement: baseUnitOfMeasurement?.label,
-          quantityMultiplier: quantityMultiplier?.label,
-          taxCategory: taxCategory?.label,
-          expiryPeriod: expiryPeriod?.label,
+          manufacturingDate: mfdDate,
+          expiryDate: expDate,
+          expiryBeforeAfter: expiryBeforeAfter?.label ?? '',
+          baseUnitOfMeasurement: baseUnitOfMeasurement?.label ?? '',
+          quantityMultiplier: quantityMultiplier?.label ?? '',
+          taxCategory: taxCategory?.label ?? '',
+          expiryPeriod: expiryPeriod?.label ?? '',
           cfa: isArray(cfas) ? cfas : [],
           divisionCode: [
             { ...divisions?.[0], headDivision: { ...headDivisions?.[0] } },
@@ -699,40 +753,57 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => <></>,
-            searchData: editableData,
+            searchData: searchedData,
             placeholderText: 'Search by Product Name, SKU Code',
             showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(editableData ?? []) ?? []}
-        wrapperClassName="fixActionColumn"
-      />
-      <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
-        <Button
-          variant={'gradient'}
-          text={`Upload ${editableData?.length} Product(s)`}
-          onPress={uploadProducts}
-          disabled={editableData?.length === 0}
-          outerStyle={{ width: 150 }}
-          gradientColors={
-            editableData?.length === 0
-              ? [colors.grey.color, colors.grey.color]
-              : Object?.values(theme.gradientButton)
-          }
-          plainColor={theme.disabledButton.background}
-          textStyle={[
-            theme.fontConfig.bold,
-            {
-              textAlign: 'center',
-              color: colors.white.color,
-            },
-          ]}
+      {filterEmpty ? (
+        <EmptyView
+          minHeight={'85.5vh'}
+          image={SVGS.NoProducts}
+          header={'No products available.'}
+          subHeader={''}
         />
-      </View>
+      ) : (
+        <View
+          style={{ height: '100%', maxHeight: '82.5vh', overflow: 'scroll' }}
+        >
+          <AllInclusiveTable
+            columns={columns}
+            data={
+              getRowCellDataMap(
+                searchedData?.length > 0 ? searchedData : editableData ?? []
+              ) ?? []
+            }
+            wrapperClassName="fixActionColumn"
+          />
+          <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
+            <Button
+              variant={'gradient'}
+              text={`Upload ${editableData?.length} Products`}
+              onPress={uploadProducts}
+              disabled={editableData?.length === 0}
+              outerStyle={{ width: 180 }}
+              gradientColors={
+                editableData?.length === 0
+                  ? [colors.grey.color, colors.grey.color]
+                  : Object?.values(theme.gradientButton)
+              }
+              plainColor={theme.disabledButton.background}
+              textStyle={[
+                theme.fontConfig.bold,
+                {
+                  textAlign: 'center',
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </View>
+        </View>
+      )}
       <ProductAddDrawer
         isOpenDrawer={isOpenDrawer}
         getProducts={() => {}}

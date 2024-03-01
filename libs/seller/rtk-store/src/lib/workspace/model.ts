@@ -178,3 +178,16 @@ export interface DocumentResponse {
 }
 
 export type DocumentRequest = UploadWorkspaceDocumentRequest;
+
+export interface CreatePrincipalWorkspaceRequest {
+  firstName: string;
+  lastName?: string;
+  mobile: string;
+  email: string;
+  workspaceDetails: WorkspacePostRequest;
+}
+
+export interface CreatePrincipalWorkspaceDetails extends WorkspacePostRequest {
+  code: string;
+  isSeller: boolean;
+}

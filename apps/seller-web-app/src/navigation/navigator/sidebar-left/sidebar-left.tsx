@@ -409,9 +409,10 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           ? styles.sideBar2
           : styles.sideBar,
         {
-          backgroundColor: ['support', 'super-admin'].includes(loggedInUser)
-            ? theme.sideBar.background2
-            : theme.sideBar.background,
+          backgroundColor:
+            ['support', 'super-admin'].includes(loggedInUser) && isPharmConnect
+              ? theme.sideBar.background2
+              : theme.sideBar.background,
           minWidth:
             loggedInUser === 'support' || loggedInUser === 'super-admin'
               ? 65
@@ -432,7 +433,14 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           : renderAppSideBar()}
       </ScrollView>
       {['super-admin', 'support'].includes(loggedInUser) && (
-        <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+        <img
+          src={
+            isPharmConnect
+              ? SHARED_SVGS.brandLogoWhite
+              : SHARED_SVGS.PoweredByZonoNavLogo
+          }
+          style={{ width: 55 }}
+        />
       )}
 
       {!['super-admin', 'support'].includes(loggedInUser) && (
