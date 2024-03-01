@@ -938,7 +938,7 @@ const appTheme: AppTheme = {
       },
       sideBar: {
         background: colors.blackCrow.color,
-        foreground: colors.blueGray.color,
+        foreground: colors.zonoDigitalBlue.color,
         background2: colors.zonoWhite.color,
         right: {
           iconColor: 'rgb(128, 130, 133)',
