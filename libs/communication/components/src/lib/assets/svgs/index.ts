@@ -39,6 +39,9 @@ import { ReactComponent as UploadArrow } from './upload-arrow.svg';
 import { ReactComponent as Invoice } from './invoice.svg';
 import { ReactComponent as DownloadIconBlue } from './download-blue.svg';
 import { ReactComponent as Email } from './email.svg';
+import { ReactComponent as Folder } from './folder.svg';
+import { ReactComponent as SubFolder } from './sub-folder.svg';
+import { ReactComponent as Channel } from './channel.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -82,4 +85,7 @@ export const COMMS_SVGS = {
   Invoice,
   DownloadIconBlue,
   Email,
+  Folder,
+  SubFolder,
+  Channel,
 };
