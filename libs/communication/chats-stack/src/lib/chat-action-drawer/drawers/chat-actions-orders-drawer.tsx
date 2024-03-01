@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { ChatActionType, MessageType } from '@zonofi/shared';
 import {
-  SchemeListMessage,
   dispatch,
   getChatActionDrawer,
   updateChatActionDrawer,

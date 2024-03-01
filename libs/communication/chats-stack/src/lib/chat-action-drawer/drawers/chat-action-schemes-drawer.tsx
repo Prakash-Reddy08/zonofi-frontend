@@ -7,7 +7,7 @@ import {
   SchemeTypes,
 } from '@zonofi/shared';
 import {
-  SchemeListMessage,
+  SchemeListMessageItem,
   getWorkspaceId,
   useAppSelector,
   Scheme,
@@ -21,7 +21,7 @@ import { ChatActionSchemeCard } from '../cards/chat-action-scheme-card';
 interface ChatActionSchemesDrawerProps {
   publishMessage: (
     type: MessageType,
-    data: SchemeListMessage[],
+    data: SchemeListMessageItem[],
     text?: string
   ) => void;
 }
@@ -51,13 +51,25 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const messageData = useMemo(() => {
     return selectedOptions.map((product) => {
-      const { id, pts, title, sku, minimumQty } = product;
-      return {
+      const {
         id,
         pts,
         title,
         sku,
         minimumQty,
+        maximumQty,
+        discountPercentage,
+        promotionType,
+      } = product;
+      return {
+        id,
+        pts,
+        title,
+        sku: sku[0],
+        minimumQty,
+        maximumQty,
+        discountPercentage,
+        promotionType,
       };
     });
   }, [selectedOptions]);
