@@ -6,6 +6,7 @@ import {
   MessagePayload,
   OrderMessage,
   PriceListMessageItem,
+  SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
   updateChatActionDrawer,
@@ -22,7 +23,11 @@ import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
-import { InvoiceListMessage, PriceListMessage } from '../list-message.tsx';
+import {
+  InvoiceListMessage,
+  PriceListMessage,
+  SchemeListMessage,
+} from '../list-message.tsx';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -151,6 +156,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     priceList: (
       <PriceListMessage data={data as PriceListMessageItem[]} text={msgText} />
+    ),
+    schemeList: (
+      <SchemeListMessage
+        data={data as SchemeListMessageItem[]}
+        text={msgText}
+      />
     ),
     order: (
       <OrderCard

@@ -54,6 +54,7 @@ export interface MessagePayload {
     | DownloadMessage
     | MessageEnvelope
     | PriceListMessageItem[]
+    | SchemeListMessageItem[]
     | File
     | any;
   /**
@@ -264,12 +265,15 @@ export interface InvoiceListMessageItem {
   invoiceAmount: number;
 }
 
-export interface SchemeListMessage {
+export interface SchemeListMessageItem {
   id: number;
   pts: number;
   title: string;
   sku: string;
   minimumQty: number;
+  maximumQty: number;
+  discountPercentage: string | number;
+  promotionType: string;
 }
 
 export interface ActionDrawer {
