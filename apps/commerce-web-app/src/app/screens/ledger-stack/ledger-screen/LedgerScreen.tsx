@@ -368,18 +368,31 @@ export const LedgerScreen: React.FC = () => {
       thisFiscalEnd,
     };
   };
+
+  const loggedInUser = useGetLoggedInUserType();
   const firstCardConfig = useMemo(() => {
-    const heading =
+    let heading =
       ledgerSummaryData?.outStandingBalance ||
       summaryData?.outStandingBalance > 0
         ? 'To Receive'
         : 'To Pay';
-
-    const color =
+    if (loggedInUser === 'distributor') {
+      heading =
+        ledgerSummaryData?.outStandingBalance ||
+        summaryData?.outStandingBalance > 0
+          ? 'To Pay'
+          : 'To Receive';
+    }
+    let color =
       heading === 'To Receive'
         ? colors.middleGreen.color
         : theme.orderStatusTags.cancelled.text;
-
+    if (loggedInUser === 'distributor') {
+      color =
+        heading !== 'To Receive'
+          ? colors.middleGreen.color
+          : theme.orderStatusTags.cancelled.text;
+    }
     return {
       heading,
       value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
