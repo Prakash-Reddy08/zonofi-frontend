@@ -14,6 +14,7 @@ import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -57,7 +58,12 @@ export const ChannelsListLeftContainer = (
     >
       <div style={{ marginRight: 8 }}> {icon}</div>
       <div
-        style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 14,
+          alignSelf: 'center',
+          color: 'black',
+        }}
       >
         {' '}
         {name}{' '}
@@ -70,7 +76,7 @@ export const ChannelsListLeftContainer = (
       background: '#E0F1FF',
       borderWidth: 1,
       borderStyle: 'solid',
-      borderColor: '#4481B4',
+      borderColor: theme.secondary,
       boxShadow: '0px 3px 12px #0000001F',
       borderRadius: '74px',
       opacity: 1,
@@ -86,17 +92,17 @@ export const ChannelsListLeftContainer = (
     const popupItemContent = [
       {
         name: 'Folder',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.Folder />,
         onClick: () => setCreateFolderModalOpen(true),
       },
       {
         name: 'Sub-folder',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.SubFolder />,
         onClick: () => setCreateSubFolderModalOpen(true),
       },
       {
         name: 'Channel',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.Channel />,
         onClick: () => setCreateChannelModalOpen(true),
       },
     ];
@@ -127,10 +133,19 @@ export const ChannelsListLeftContainer = (
                 type="antdesign"
                 style={{ marginRight: 8 }}
                 name="pluscircle"
-                color="#4481B4"
+                color={theme.secondary}
                 size={16}
               />
-              <div>Create</div>
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 14,
+                  color: theme.secondary,
+                  marginBottom: 1,
+                }}
+              >
+                Create
+              </div>
             </div>
           )}
           position="top right"
