@@ -84,9 +84,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const AddPrincipalUserAction: React.FC<Props> = ({
-  getUserList,
-}) => {
+export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [createPrincipal, createPrincipalRes] =
@@ -192,7 +190,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
       validationRules: [valueRequired, emailValidate],
     },
     {
-      label: 'Company Name',
+      label: 'Company Name*',
       key: 'companyName',
       validationRules: [valueRequired],
     },
@@ -348,6 +346,13 @@ export const AddPrincipalUserAction: React.FC<Props> = ({
     });
   }, []);
 
+  React.useEffect(() => {
+    if (!isOpenActionPop) {
+      setUserDetails(initialUserDetails);
+      setUserInputError(initialUserInputError);
+    }
+  }, [isOpenActionPop]);
+  
   return (
     <div>
       <div
