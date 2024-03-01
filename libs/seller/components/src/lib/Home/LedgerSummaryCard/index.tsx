@@ -4,7 +4,10 @@ import {
   useLazyGetCustomerPartyAccountQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { ThemeContext, colors, currencyFormat } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -118,6 +121,8 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
     };
   };
 
+  const loggedInUser = useGetLoggedInUserType();
+
   return (
     <View
       style={[
@@ -173,19 +178,19 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
               style={[
                 data?.openingBalance >= 0
                   ? [
-                    styles.creditAmount,
-                    {
-                      color: theme.principalCard.default,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ]
+                      styles.creditAmount,
+                      {
+                        color: theme.principalCard.default,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ]
                   : [
-                    styles.debitAmount,
-                    {
-                      color: theme.principalCard.success,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ],
+                      styles.debitAmount,
+                      {
+                        color: theme.principalCard.success,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ],
               ]}
             >
               {currencyFormat.format(
@@ -285,25 +290,32 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-              {data?.creditAmount > data?.debitAmount ? 'To Pay' : 'To Receive'}
+              {loggedInUser !== 'distributor' &&
+                (data?.creditAmount > data?.debitAmount
+                  ? 'To Pay'
+                  : 'To Receive')}
+              {loggedInUser === 'distributor' &&
+                (data?.creditAmount > data?.debitAmount
+                  ? 'To Pay'
+                  : 'To Receive')}
             </Text>
             <Text
               style={[
                 data?.creditAmount > data?.debitAmount
                   ? [
-                    styles.creditAmount,
-                    {
-                      color: theme.principalCard.danger,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ]
+                      styles.creditAmount,
+                      {
+                        color: theme.principalCard.danger,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ]
                   : [
-                    styles.debitAmount,
-                    {
-                      color: theme.principalCard.success,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ],
+                      styles.debitAmount,
+                      {
+                        color: theme.principalCard.success,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ],
               ]}
             >
               {currencyFormat.format(
