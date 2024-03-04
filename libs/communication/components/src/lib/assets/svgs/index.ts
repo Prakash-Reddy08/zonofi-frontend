@@ -42,6 +42,9 @@ import { ReactComponent as Email } from './email.svg';
 import { ReactComponent as Folder } from './folder.svg';
 import { ReactComponent as SubFolder } from './sub-folder.svg';
 import { ReactComponent as Channel } from './channel.svg';
+import { ReactComponent as CustomersTabIcon } from './customersTabIcon.svg';
+import { ReactComponent as GroupsTabIcon } from './groupsTabIcon.svg';
+import { ReactComponent as IssuesTabIcon } from './issuesTabIcon.svg';
 import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
 import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
 import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
@@ -92,6 +95,9 @@ export const COMMS_SVGS = {
   Folder,
   SubFolder,
   Channel,
+  CustomersTabIcon,
+  GroupsTabIcon,
+  IssuesTabIcon,
   CreateOrdersIcon,
   SendPaymentLinkIcon,
   SendCampaignIcon,
