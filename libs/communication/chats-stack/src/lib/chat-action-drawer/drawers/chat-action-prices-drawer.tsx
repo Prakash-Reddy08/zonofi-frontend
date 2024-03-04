@@ -29,6 +29,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ViewVariant } from './chat-drawer';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -374,6 +375,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const columnConfig =
     view === 'search' ? columnConfigSearch : columnConfigReview;
 
+  const [showTooltip, setShowTooltip] = useState(true);
+
   const getRowCellDataMap = (data: ProductsList[]) => {
     return data.map((product, index) => {
       let isSelected = false;
@@ -423,6 +426,20 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
               updatePrice(product?.id, newVal);
             }}
             key={index}
+            // extraComponent={
+            //   index === 0 && (
+            //     <Popup
+            //       arrow={true}
+            //       open={showTooltip}
+            //       trigger={<></>}
+            //       contentStyle={{ display: 'flex', flexDirection: 'column' }}
+            //     >
+            //       <span>Selling Price</span>
+            //       <span>Input your selling price and select the indicator</span>
+            //       <button onClick={() => setShowTooltip(false)}>Done</button>
+            //     </Popup>
+            //   )
+            // }
           />
         ),
         margin: product?.margin
@@ -601,7 +618,7 @@ const InputField = ({ initialVal, onChange }) => {
             value={val}
           />
         </div>
-        <div
+        {/* <div
           style={{
             borderLeft: '1px solid ' + colors.steelBlue.opacity50,
           }}
@@ -619,7 +636,7 @@ const InputField = ({ initialVal, onChange }) => {
           >
             <COMMS_SVGS.DownArrowGrey width={20} />
           </span>
-        </div>
+        </div> */}
       </div>
     </div>
   );
