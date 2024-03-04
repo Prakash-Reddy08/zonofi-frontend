@@ -127,7 +127,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
       style={{
         ...styles.container,
         backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
-        borderRight: currentThread === tab.id ? '#4481B4 solid 4px' : null,
+        borderWidth: '0px 4px 0px 0px',
+        borderStyle: 'solid',
+        borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
       }}
       onClick={onPress}
     >

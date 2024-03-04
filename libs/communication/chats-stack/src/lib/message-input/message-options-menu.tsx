@@ -8,6 +8,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ChatActionType,
   FileUploadOutput,
+  ThemeContext,
   getDocumentAsync,
 } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
@@ -22,7 +23,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
 }) => {
   const ref = useRef(null);
-
+  const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
 
   const openActionDrawer = (type: ChatActionType) => {
@@ -91,7 +92,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       trigger={
         <COMMS_SVGS.AddButton
           className={`options-icon ${iconClass}`}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'pointer', color: theme.secondary }}
           width={28}
           height={28}
         />
