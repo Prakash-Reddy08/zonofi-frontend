@@ -340,7 +340,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     if (actionDrawer?.open) {
       productsListAPI({
         workspaceId: workspaceId,
-        params: {},
+        params: {
+          pageSize: 40,
+        },
         body: {
           searchKey: searchKey,
         },
@@ -354,7 +356,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         ({ productVariants }) => {
           return {
             ...productVariants[0],
-            newPrice: (productVariants[0]?.price / 100)?.toFixed(2),
+            newPrice: (productVariants[0]?.PTR / 100)?.toFixed(2),
           };
         }
       );
@@ -412,8 +414,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           promotionId: Number(product?.promotions?.[0]?.promotionCode) || 0,
           textOverflowLimit: 40,
         },
-        price: getFormattedAmount(Number(product?.price ?? 0) / 100),
-        currentPrice: getFormattedAmount(Number(product?.price ?? 0) / 100),
+        price: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
+        currentPrice: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
         newPrice: (
           <InputField
             initialVal={product?.newPrice}
@@ -604,17 +606,19 @@ const InputField = ({ initialVal, onChange }) => {
             borderLeft: '1px solid ' + colors.steelBlue.opacity50,
           }}
         />
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <COMMS_SVGS.UpArrowGrey
-            width={20}
-            style={{ cursor: 'pointer' }}
+        <div style={{ display: 'flex' }}>
+          <span
+            style={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
             onClick={() => setVal((Number(val) + 1)?.toFixed(2))}
-          />
-          <COMMS_SVGS.DownArrowGrey
-            width={20}
-            style={{ cursor: 'pointer' }}
+          >
+            <COMMS_SVGS.UpArrowGrey width={20} />
+          </span>
+          <span
+            style={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
             onClick={() => setVal((Number(val) - 1)?.toFixed(2))}
-          />
+          >
+            <COMMS_SVGS.DownArrowGrey width={20} />
+          </span>
         </div>
       </div>
     </div>
