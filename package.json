@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.55",
+  "version": "0.0.56",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
