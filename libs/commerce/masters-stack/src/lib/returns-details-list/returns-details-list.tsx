@@ -247,6 +247,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         data={getRowCellDataMap(data ?? [])}
         minHeight={'72vh'}
         maxHeight={'72vh'}
+        TableStyles={{
+          borderCollapse: 'collapse',
+        }}
       />
       <ProductDetailsDrawer
         open={openDrawer}

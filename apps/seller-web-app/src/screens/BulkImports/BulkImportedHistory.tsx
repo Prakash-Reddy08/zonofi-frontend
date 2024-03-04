@@ -66,9 +66,27 @@ export const BulkImports: React.FC = () => {
 
   const companyCode = workspaceDetails?.code;
 
+  const screenColumnConfig = (entity) => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return 'bulkCfaUpload';
+      case 'DIVISION_MASTER':
+        return 'bulkDivisionUpload';
+      case 'HEADER_DIVISION_MASTER':
+        return 'bulkHeadDivisionUpload';
+      case 'PRODUCT_MASTER':
+        return 'bulkProductUpload';
+      case 'CUSTOMER_MASTER':
+        return 'bulkCustomerUpload';
+      default:
+        return 'bulkCfaUpload';
+    }
+  };
+
   const columnConfig = useAppSelector(
     getConfigByTableKey('bulkUploadImportsConfig')
   );
+
   const selectedConfig = columnConfig;
 
   const defaultInitialDates = {
@@ -171,9 +189,8 @@ export const BulkImports: React.FC = () => {
       const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: 'uploadedFile',
+        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
       };
-
       saveAsCsv({ ...csvReport });
     }
   }, [fileDataResponse]);
@@ -482,16 +499,18 @@ export const BulkImports: React.FC = () => {
         fileName: {
           title: item?.fileName ?? '',
           image: null,
-          isHyperLink: true,
+          isHyperLink: item?.processedRecords === 0 ? false : true,
           navigate: () =>
-            navigate(
-              ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
-                id: item?.id,
-                entity: item?.entity,
-                fileName: item?.fileName,
-                status: item?.status,
-              })
-            ),
+            item?.processedRecords === 0
+              ? null
+              : navigate(
+                  ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
+                    id: item?.id,
+                    entity: item?.entity,
+                    fileName: item?.fileName,
+                    status: item?.status,
+                  })
+                ),
         },
         timeOfUpload: item?.createdAt
           ? moment(item?.createdAt).format('DD/MM/YYYY hh:mm a')

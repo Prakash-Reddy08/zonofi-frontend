@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -200,7 +200,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: 'uploadedFile',
+        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
       };
 
       saveAsCsv({ ...csvReport });
@@ -331,9 +331,7 @@ export const UploadedBulkFileView: React.FC = () => {
         divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
       }
       if (item?.divisionCFACodes?.length) {
-        item?.divisionCFACodes?.map((i) => {
-          cfaCodes = cfaCodes ? cfaCodes + ',' + i?.cfaCode : i?.cfaCode;
-        });
+        cfaCodes = item?.divisionCFACodes?.map((i) => i?.cfaCode);
       } else {
         cfaCodes = '-';
       }
@@ -373,7 +371,11 @@ export const UploadedBulkFileView: React.FC = () => {
 
         productName: item?.name,
 
-        description: item?.productVariants_shortDescription,
+        description: item?.description
+          ? item?.description
+          : item?.productVariants_shortDescription
+          ? item?.productVariants_shortDescription
+          : '',
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
@@ -419,12 +421,12 @@ export const UploadedBulkFileView: React.FC = () => {
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
-        division: item?.cfa?.[0]?.divisionCodes
-          ?.map((i) => i?.label)
-          ?.join(','),
+        division: item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(','),
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
-        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+        cfa: isArray(cfaCodes)
+          ? cfaCodes?.join(',')
+          : item?.cfa?.map((i) => i?.cfaCode)?.join(','),
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:

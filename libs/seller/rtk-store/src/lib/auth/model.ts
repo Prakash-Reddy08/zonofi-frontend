@@ -363,3 +363,13 @@ export interface MappedWorskpaceForSupportResponse {
   statusCode?: number;
   responseStatus?: string;
 }
+
+export interface PrincipalUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  profilePic?: string;
+  email: string;
+  mobile: string;
+  gst: string;
+}

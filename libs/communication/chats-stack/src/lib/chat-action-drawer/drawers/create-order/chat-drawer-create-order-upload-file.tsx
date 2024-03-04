@@ -14,6 +14,11 @@ import '../chat-drawer.scss';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
+import {
+  getCurrentChannel,
+  useAppSelector,
+  usePublishToBotMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
@@ -44,6 +49,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [error, setError] = useState('');
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -260,13 +266,23 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     );
   };
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+
   const renderCreateOrderButton = () => {
     return (
       <Button
         variant={'plain'}
         text={'Create Order'}
         onPress={() => {
-          publishMessage(MessageType.ORDER, uploadedFileDetails);
+          const formData = new FormData();
+          formData.append('file', uploadedFileDetails);
+          formData.append(
+            'activity',
+            JSON.stringify({ type: 'order', channelId: currentChannel?.id })
+          );
+          postBotMessage({
+            body: formData,
+          });
           onCloseDrawer();
         }}
         gradientColors={Object.values(theme.gradientButton)}

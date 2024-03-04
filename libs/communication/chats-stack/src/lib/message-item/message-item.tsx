@@ -1,5 +1,5 @@
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
 import {
@@ -10,7 +10,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import { ChatActionType, MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -129,6 +129,8 @@ const MessageContent: React.FC<MessageContentProps> = ({
     actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
   const ownThread = findThreadIdByUUID(actions, pubnub.getUUID());
 
+  const { theme } = useContext(ThemeContext);
+
   return (
     <>
       {isSubMessage && (
@@ -149,7 +151,9 @@ const MessageContent: React.FC<MessageContentProps> = ({
               title={fName}
               imgUrl={avatar?.contentUrl}
             />
-            <div className="username">{user?.fName}</div>
+            <div style={theme.fontConfig.regular} className="username">
+              {user?.fName}
+            </div>
           </div>
         )}
         <div

@@ -29,4 +29,10 @@ export const superAdminSideBarList = [
     icon: SHARED_SVGS.supportUsersSideBarIcon,
     disabled: true,
   },
+  {
+    path: USERS_LIST?.PRINCIPAL_USERS,
+    name: 'Principal Users',
+    icon: SHARED_SVGS.supportUsersSideBarIcon,
+    disabled: true,
+  },
 ];

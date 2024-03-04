@@ -219,6 +219,13 @@ export type SupportUserColumnKey =
   | 'manage'
   | 'action';
 
+export type PrincipalUserColumnKey =
+  | 'user'
+  | 'mobile'
+  | 'email'
+  | 'gst'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -893,6 +900,7 @@ export type TableKey =
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
   | 'cfaTrackPODetailsDefault'
+  | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'principalInvoice'
   | 'cfaInvoice'
@@ -1026,7 +1034,7 @@ export interface SharedContext {
 
 export interface Font {
   fontFamily: string;
-  fontWeight:
+  fontWeight?:
     | 'normal'
     | 'bold'
     | '100'
@@ -1468,6 +1476,7 @@ export interface Theme {
     firaSansRegular: Font;
     thin?: Font;
     ultraThin?: Font;
+    semiBoldRegFW?: Font;
   };
 }
 

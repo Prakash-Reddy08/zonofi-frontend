@@ -1,5 +1,10 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ChatActionType,
   FileUploadOutput,
@@ -78,6 +83,8 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     },
   ];
 
+  const loggedInUser = useGetLoggedInUserType();
+
   return (
     <Popup
       ref={ref}
@@ -96,12 +103,19 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       onClose={() => setIconClass('')}
     >
       <div className="options-menu">
-        {OPTIONS.map(({ image, onPress, text }, index) => (
-          <div className="item" onClick={onPress} key={index}>
-            <span className="image">{image}</span>
-            <span className="text">{text}</span>
+        {loggedInUser !== 'distributor' ? (
+          OPTIONS.map(({ image, onPress, text }, index) => (
+            <div className="item" onClick={onPress} key={index}>
+              <span className="image">{image}</span>
+              <span className="text">{text}</span>
+            </div>
+          ))
+        ) : (
+          <div className="item" onClick={OPTIONS[5].onPress} key={5}>
+            <span className="image">{OPTIONS[5].image}</span>
+            <span className="text">{OPTIONS[5].text}</span>
           </div>
-        ))}
+        )}
       </div>
     </Popup>
   );

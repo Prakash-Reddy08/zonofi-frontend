@@ -32,6 +32,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   principal: Principal;
@@ -275,6 +276,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     ? allcreateOrderDropDownList
     : allcreateOrderDropDownList.slice(0, 2);
 
+  const loggedInUser = useGetLoggedInUserType();
+
   const placeOrderPopupContent = (
     <View
       style={{
@@ -457,7 +460,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               fontSize: 16,
             }}
           >
-            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
+            {loggedInUser !== 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay')}
+            {loggedInUser === 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Pay' : 'To Receive')}
+            :{' '}
           </Text>
           <Text
             style={{

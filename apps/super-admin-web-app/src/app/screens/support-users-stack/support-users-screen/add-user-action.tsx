@@ -1,9 +1,13 @@
 import { Menu } from '@mui/material';
-import { useAddSupportUserMutation } from '@zonofi/seller-rtk-store';
+import {
+  useAddSupportUserMutation,
+  useCreatePrincipalWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   InputField,
   Strings,
+  Theme,
   ThemeContext,
   colors,
   emailValidate,
@@ -12,18 +16,60 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
+import { capitalize } from 'lodash';
 
-interface CreateSupportUser {
+interface CreateUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
 }
 
 interface Props {
-  getSupportList: () => void;
+  getUserList: () => void;
 }
-export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
+
+const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
+  addUserText: {
+    fontFamily: theme.fontConfig.regular.fontFamily,
+    fontWeight: '600',
+    fontSize: 16,
+    color: theme.secondary,
+    border: '1px solid white',
+    padding: '8px',
+    cursor: 'pointer',
+  },
+  createUserText: {
+    fontFamily: theme.fontConfig.semiBold.fontFamily,
+    fontWeight: '800',
+    fontSize: 16,
+    color: colors.raisinBlack.secondary,
+  },
+  detailsInfo: {
+    fontFamily: theme.fontConfig.regular.fontFamily,
+    fontWeight: '400',
+    fontSize: 12,
+    color: colors.gray.primary,
+    lineHeight: '1.5em',
+    height: '3em',
+  },
+  addUserTextFocus: {
+    fontFamily: theme.fontConfig.regular.fontFamily,
+    fontWeight: '600',
+    fontSize: 16,
+    color: theme.secondary,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: theme.secondary,
+    borderRadius: '4px',
+    backgroundColor: theme.blurBackground.color,
+    padding: '8px',
+    cursor: 'pointer',
+  },
+});
+
+export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
   const { theme } = useContext(ThemeContext);
+  const styles = getStyles(theme);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
   const initialUserDetails = {
     fullName: '',
@@ -36,7 +82,7 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
     emailAdress: false,
   };
   const [userDetails, setUserDetails] =
-    React.useState<CreateSupportUser>(initialUserDetails);
+    React.useState<CreateUser>(initialUserDetails);
   const [userInputError, setUserInputError] = React.useState(
     initialUserInputError
   );
@@ -56,87 +102,22 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
     const body = {
       firstName: userDetails?.fullName,
       mobile: `091${userDetails?.mobileNumber}`,
-      role: 'support',
       email: userDetails?.emailAdress,
+      role: 'support',
     };
     createUser(body);
   };
 
-  const styles: Record<string, React.CSSProperties> = {
-    addUserText: {
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      fontWeight: '600',
-      fontSize: 16,
-      color: theme.secondary,
-      border: '1px solid white',
-      padding: '8px',
-      cursor: 'pointer',
-    },
-    createUserText: {
-      fontFamily: theme.fontConfig.semiBold.fontFamily,
-      fontWeight: '800',
-      fontSize: 16,
-      color: colors.raisinBlack.secondary,
-    },
-    detailsInfo: {
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      fontWeight: '400',
-      fontSize: 12,
-      color: colors.gray.primary,
-      lineHeight: '1.5em',
-      height: '3em',
-    },
-    addUserTextFocus: {
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      fontWeight: '600',
-      fontSize: 16,
-      color: theme.secondary,
-      border: '1px solid #4481B480',
-      borderRadius: '4px',
-      backgroundColor: '#4481B41A',
-      padding: '8px',
-      cursor: 'pointer',
-    },
-  };
   const inputList = [
     {
       label: 'Full Name*',
-      key: 'Full Name*',
-      containerStyle: { flex: 1 },
-      textStyle: { fontSize: 14 },
-      inputHeight: 50,
-      errorStyles: {
-        color: colors.zonoRed.color1,
-      },
+      key: 'fullName',
       validationRules: [valueRequired],
-      onValidate: (isValid: boolean) =>
-        setUserInputError((prev) => ({ ...prev, fullName: isValid })),
-      onChangeText: (item: string) => {
-        setUserDetails((prevState) => ({
-          ...prevState,
-          fullName: item,
-        }));
-      },
     },
     {
       label: 'Mobile Number*',
-      key: 'Mobile Number',
-      containerStyle: { flex: 1 },
-      textStyle: { fontSize: 14 },
-      inputHeight: 50,
-      errorStyles: {
-        color: colors.zonoRed.color1,
-      },
-      autofocus: false,
+      key: 'mobileNumber',
       validationRules: [valueRequired, mobileNumberValidate],
-      onValidate: (isValid: boolean) =>
-        setUserInputError((prev) => ({ ...prev, mobileNumber: isValid })),
-      onChangeText: (item: string) => {
-        setUserDetails((prevState) => ({
-          ...prevState,
-          mobileNumber: item,
-        }));
-      },
       prefix: Strings.MOBILE_PREFIX,
       prefixStyles: {
         paddingTop: 10,
@@ -145,22 +126,8 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
     },
     {
       label: 'Email*',
-      key: 'Email*',
-      containerStyle: { flex: 1 },
-      textStyle: { fontSize: 14 },
-      inputHeight: 50,
-      errorStyles: {
-        color: colors.zonoRed.color1,
-      },
+      key: 'emailAdress',
       validationRules: [valueRequired, emailValidate],
-      onValidate: (isValid: boolean) =>
-        setUserInputError((prev) => ({ ...prev, emailAdress: isValid })),
-      onChangeText: (item: string) => {
-        setUserDetails((prevState) => ({
-          ...prevState,
-          emailAdress: item,
-        }));
-      },
     },
   ];
   const isUserActionDisable = React.useMemo(
@@ -188,7 +155,7 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
 
   const createUserContent = () => {
     return (
-      <div
+      <form
         style={{
           padding: '16px',
           paddingBottom: '10px',
@@ -199,13 +166,36 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
         }}
       >
         <div>
-          <div style={styles.createUserText}>Create Support User</div>
+          <div style={styles.createUserText}>
+            {Strings.CREATE_USER.replace('X', 'Support')}
+          </div>
           <div style={styles.detailsInfo}>
-            Get started by entering the support user details you want to create.
+            {Strings.USER_FORM_DETAIL.replace('X', 'support')}
           </div>
         </div>
         {inputList.map((inputProps) => (
-          <InputField {...inputProps} />
+          <InputField
+            {...inputProps}
+            containerStyle={{ flex: 1 }}
+            textStyle={{ fontSize: 14 }}
+            inputHeight={50}
+            errorStyles={{
+              color: colors.zonoRed.color1,
+            }}
+            autofocus={false}
+            onValidate={(isValid: boolean) =>
+              setUserInputError((prev) => ({
+                ...prev,
+                [inputProps.key]: isValid,
+              }))
+            }
+            onChangeText={(item: string) => {
+              setUserDetails((prevState) => ({
+                ...prevState,
+                [inputProps.key]: item,
+              }));
+            }}
+          />
         ))}
         <Button
           variant={isUserActionDisable ? 'plain' : 'gradient'}
@@ -224,7 +214,7 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
           disabled={isUserActionDisable}
           outerStyle={{ marginTop: 10 }}
         />
-      </div>
+      </form>
     );
   };
 
@@ -257,7 +247,7 @@ export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
   React.useEffect(() => {
     if (createUserResponse.isSuccess) {
       setShowInviteDetails(true);
-      getSupportList();
+      getUserList();
     }
     if (createUserResponse.isSuccess || createUserResponse.isError) {
       setUserInputError(initialUserInputError);

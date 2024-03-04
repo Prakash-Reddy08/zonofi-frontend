@@ -720,6 +720,8 @@
   "CLOSE_CART": "Close Cart (Esc)",
   "TEAM_MEMBER_DETAILS": "Team Member Details",
   "SUPPORT_USER_DETAILS": "Support User Details",
+  "CREATE_USER": "Create X User",
+  "USER_FORM_DETAIL": "Get started by entering the X user details you want to create.",
   "UPLOAD_ORDER_FILE_ALREADY_USED": "This order file is already used. Please re-upload the new file.",
   "TOUR_INTRO_TITLE": "We’d love to show you around so you can see what PharmConnect 2.0 is all about. It will only take a couple of minutes.",
   "TOUR_INTRO_ZONO_DIGITAL_TITLE": "We’d love to show you around so you can see what Zono Digital 2.0 is all about. It will only take a couple of minutes.",

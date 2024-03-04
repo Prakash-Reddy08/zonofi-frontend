@@ -62,7 +62,7 @@ export const ThreadsListScreen: React.FC = () => {
         ) : (
           <Conversation openDetailsDrawer={openChannelDetails} />
         )}
-        {currentChannel?.id && <ThreadListCustomerDetails />}
+        {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
       <ChannelDetailsDrawer
         isThread={true}

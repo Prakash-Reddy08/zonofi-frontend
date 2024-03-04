@@ -209,7 +209,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   }, [toast]);
 
   React.useEffect(() => {
-    fetchCustomers('');
+    fetchCustomers({});
   }, []);
 
   React.useEffect(() => {

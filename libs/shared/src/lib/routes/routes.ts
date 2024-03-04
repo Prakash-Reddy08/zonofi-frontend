@@ -11,6 +11,7 @@ export const SUPER_ADMIN_ROUTES: any = {
 export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
+  PRINCIPAL_USERS: '/principal/users',
 };
 
 export type allRoutesType = {
