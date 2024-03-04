@@ -43,10 +43,12 @@
     cursor: pointer;
 
     &.send {
-      color: var(--chat--light__color--3);
+      // color: var(--chat--light__color--3);
+      color: white;
 
       &__active {
-        color: var(--chat--light__hover--1);
+        color: white
+        // color: var(--chat--light__hover--1);
       }
     }
   }

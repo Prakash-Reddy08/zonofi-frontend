@@ -36,6 +36,7 @@ interface MessageActionsProps {
   onForwardMessage: () => void;
   onEditMessage: () => void;
   onCreateThread: () => void;
+  chatBubbleWidth: number;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -43,6 +44,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   onForwardMessage,
   onEditMessage,
   onCreateThread,
+  chatBubbleWidth,
 }) => {
   const pubnub = usePubNub();
   const navigate = useNavigate();
@@ -226,10 +228,28 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     isPrinicpalTeamMember,
   ]);
 
+  let chatActionPostionStyle = {};
+
+  if (!isOwn) {
+    chatActionPostionStyle = { left: `${50 + chatBubbleWidth - 48 - 70}px` };
+  } else {
+    chatActionPostionStyle = {
+      right: `${50 + chatBubbleWidth - 48 - 70 - 54}px`,
+      // top: 0,
+      transform: 'translateY(-15px)',
+    };
+  }
+
   return (
     requiredActions.length !== 0 && (
       <>
-        <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
+        <div
+          className={`actions actions__${isOwn ? 'left' : 'right'}`}
+          style={{
+            position: 'absolute',
+            ...chatActionPostionStyle,
+          }}
+        >
           {requiredActions.map(({ condition, icon, tooltip }, index) =>
             condition ? (
               <Tooltip key={index} title={tooltip}>
