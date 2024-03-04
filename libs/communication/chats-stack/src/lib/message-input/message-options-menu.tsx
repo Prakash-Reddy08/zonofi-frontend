@@ -85,8 +85,14 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
 
   const loggedInUser = useGetLoggedInUserType();
 
+  const closePopUpAndContinue = (onClickOption) => {
+    setIconClass('');
+    onClickOption();
+  };
+
   return (
     <Popup
+      open={iconClass?.length !== 0}
       ref={ref}
       trigger={
         <COMMS_SVGS.AddButton
@@ -101,17 +107,26 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       arrow={false}
       onOpen={() => setIconClass('rotate-45')}
       onClose={() => setIconClass('')}
+      closeOnDocumentClick={true}
     >
       <div className="options-menu">
         {loggedInUser !== 'distributor' ? (
           OPTIONS.map(({ image, onPress, text }, index) => (
-            <div className="item" onClick={onPress} key={index}>
+            <div
+              className="item"
+              onClick={() => closePopUpAndContinue(onPress)}
+              key={index}
+            >
               <span className="image">{image}</span>
               <span className="text">{text}</span>
             </div>
           ))
         ) : (
-          <div className="item" onClick={OPTIONS[5].onPress} key={5}>
+          <div
+            className="item"
+            onClick={() => closePopUpAndContinue(OPTIONS[5].onPress)}
+            key={5}
+          >
             <span className="image">{OPTIONS[5].image}</span>
             <span className="text">{OPTIONS[5].text}</span>
           </div>

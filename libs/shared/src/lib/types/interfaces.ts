@@ -88,7 +88,8 @@ export type ColumnKey =
   | OrderEditColumnKey
   | CFATrackPODetailsColumnKey
   | CustomerTrackPODetailsColumnKey
-  | ChatActionCreateInvoiceColumnKey;
+  | ChatActionCreateInvoiceColumnKey
+  | ChatActionSendPricesColumnKey;
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
@@ -97,6 +98,14 @@ export type ChatActionCreateInvoiceColumnKey =
   | 'orderedQty'
   | 'invoicedQty'
   | 'invoicedAmt';
+
+export type ChatActionSendPricesColumnKey =
+  | 'skuCodeSelection'
+  | 'title'
+  | 'moq'
+  | 'margin'
+  | 'tax'
+  | 'price';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -902,6 +911,7 @@ export type TableKey =
   | 'cfaTrackPODetailsDefault'
   | 'principalUser'
   | 'chatActionCreateInvoice'
+  | 'chatActionSendPrices'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'

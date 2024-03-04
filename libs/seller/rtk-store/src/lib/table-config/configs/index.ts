@@ -32,5 +32,6 @@ export * from './payment-transaction-config';
 export * from './bulk-product-upload-config';
 export * from './principal-user-config';
 export * from './chat-action-create-invoice-config';
+export * from './chat-action-send-prices-config';
 export * from './ledger-outstanding';
 export * from './workspace-config';
