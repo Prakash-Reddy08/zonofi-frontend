@@ -463,7 +463,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
             {loggedInUser !== 'distributor' &&
               (ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay')}
             {loggedInUser === 'distributor' &&
-              (ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay')}
+              (ledgerClosingBalance < 0 ? 'To Pay' : 'To Receive')}
             :{' '}
           </Text>
           <Text

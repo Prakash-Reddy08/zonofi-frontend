@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
@@ -42,6 +42,17 @@ const TextMessage: React.FC<TextMessageProps> = ({
     }
   }, [isEdit, text]);
 
+  // const containerRef = useRef();
+
+  // const containerHeight = containerRef?.current?.clientHeight;
+  // const textHeight = containerRef?.current?.scrollHeight;
+
+  // if (textHeight > containerHeight) {
+  //   console.log('Text is multiline');
+  // } else {
+  //   console.log('Text is single-line');
+  // }
+
   return isEdit ? (
     <RenderEditMessage
       initialText={text}
@@ -49,7 +60,13 @@ const TextMessage: React.FC<TextMessageProps> = ({
       onCancel={onCancel}
     />
   ) : text.length ? (
-    <div className={className}>
+    <div
+      // ref={containerRef}
+      className={className}
+      // className={
+      //   containerHeight > textHeight ? className : className + '__multiline'
+      // }
+    >
       {Parser(formattedText)}
       {action && (
         <ActionButton action={action} onActionButton={onActionButton} />
@@ -110,7 +127,7 @@ const ActionButton: React.FC<{
   onActionButton: (type: string) => void;
 }> = ({ action, onActionButton }) => {
   if (!actionButton?.[action]) return null;
-    const { text, type } = actionButton?.[action] || {};
+  const { text, type } = actionButton?.[action] || {};
   return (
     <div className="action-button" onClick={() => onActionButton(type)}>
       <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />

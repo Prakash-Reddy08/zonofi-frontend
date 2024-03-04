@@ -1034,7 +1034,7 @@ export interface SharedContext {
 
 export interface Font {
   fontFamily: string;
-  fontWeight:
+  fontWeight?:
     | 'normal'
     | 'bold'
     | '100'
@@ -1476,6 +1476,7 @@ export interface Theme {
     firaSansRegular: Font;
     thin?: Font;
     ultraThin?: Font;
+    semiBoldRegFW?: Font;
   };
 }
 

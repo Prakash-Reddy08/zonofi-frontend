@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import {
@@ -13,6 +13,7 @@ import {
   ChannelDetailsTabs,
   titleTruncate,
   ChannelTypeEnum,
+  ThemeContext,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
@@ -87,14 +88,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     });
   };
 
+  const { theme } = useContext(ThemeContext);
+
   return (
     <div className="pn-header">
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
-          <div className="pn-header__left__text">{title}</div>
+          <div
+            style={theme.fontConfig.semiBold}
+            className="pn-header__left__text"
+          >
+            {title}
+          </div>
           {isApp && (
-            <div className="pn-header__left__about">
+            <div
+              style={theme.fontConfig.regular}
+              className="pn-header__left__about"
+            >
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
                   content={namesString + namesString2}

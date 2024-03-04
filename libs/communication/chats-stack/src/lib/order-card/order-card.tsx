@@ -30,7 +30,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     <div className="msg-card">
       <div className={`header header__${variant}`}>{cardData?.header}</div>
       <div className="content">
-        <div className="title" style={theme.fontConfig.semiBold}>
+        <div className="title" style={theme.fontConfig.semiBoldRegFW}>
           {cardData?.title}
         </div>
         {cardData?.subHeading && (
@@ -41,7 +41,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {cardData.infoSection1?.map(({ key, value }, index) => (
           <div className="item" key={index}>
             <span style={theme.fontConfig.regular}>{key}</span>
-            <span style={theme.fontConfig.semiBold}>{value}</span>
+            <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
           </div>
         ))}
         <div className="divider" />
