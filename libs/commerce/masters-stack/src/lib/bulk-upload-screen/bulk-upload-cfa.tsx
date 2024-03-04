@@ -468,34 +468,38 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       {getStatesAPIResponse?.isFetching ? (
         <TableSkeleton columnCount={5} />
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(editableData ?? []) ?? []}
-          wrapperClassName="fixActionColumn"
-        />
+        <View
+          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
+        >
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+          <View style={{ marginTop: 5, marginRight: 5, alignSelf: 'flex-end' }}>
+            <Button
+              variant={'gradient'}
+              text={`Upload ${editableData?.length} Cfas`}
+              onPress={() => postCfas()}
+              outerStyle={{ width: 180 }}
+              disabled={editableData?.length === 0}
+              gradientColors={
+                editableData?.length === 0
+                  ? [colors.grey.color, colors.grey.color]
+                  : Object?.values(theme.gradientButton)
+              }
+              plainColor={theme.disabledButton.background}
+              textStyle={[
+                theme.fontConfig.bold,
+                {
+                  textAlign: 'center',
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </View>
+        </View>
       )}
-      <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
-        <Button
-          variant={'gradient'}
-          text={`Upload ${editableData?.length} Cfas`}
-          onPress={() => postCfas()}
-          outerStyle={{ width: 150 }}
-          disabled={editableData?.length === 0}
-          gradientColors={
-            editableData?.length === 0
-              ? [colors.grey.color, colors.grey.color]
-              : Object?.values(theme.gradientButton)
-          }
-          plainColor={theme.disabledButton.background}
-          textStyle={[
-            theme.fontConfig.bold,
-            {
-              textAlign: 'center',
-              color: colors.white.color,
-            },
-          ]}
-        />
-      </View>
       <CfaAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
