@@ -136,23 +136,36 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       : collapseOpenState[listItem.id];
   const isParentFolder = listItem.isRoot && listItem.isFolder;
 
-  let itemStyle: React.CSSProperties = { paddingRight: '4px' };
+  let itemStyle: React.CSSProperties = {
+    paddingRight: '4px',
+    borderRadius: '4px',
+  };
+
   if (listItem?.id === currentChannelId) {
-    itemStyle = { background: '#E0F1FF', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#E0F1FF',
+    };
   }
   if (
     !isChannel &&
     selectedFolderData.id === listItem.id &&
     rightClickPopoverOpen
   ) {
-    itemStyle = { background: '#0000000a', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#0000000a',
+    };
   }
   if (
     isChannel &&
     selectedChannelData.id === listItem.id &&
     rightClickPopoverOpen
   ) {
-    itemStyle = { background: '#0000000a', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#0000000a',
+    };
   }
 
   let shadeColor = '';
