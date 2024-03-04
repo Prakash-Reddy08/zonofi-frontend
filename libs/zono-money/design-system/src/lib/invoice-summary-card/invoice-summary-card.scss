@@ -1,0 +1,12 @@
+.invoice-summary-card {
+  box-shadow: 0px 3px 6px #00000014;
+  border-radius: 8px;
+  margin: 0 12px;
+  padding: 16px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+}

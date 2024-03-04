@@ -40,13 +40,14 @@
 
   button {
     border: none;
-    cursor: pointer;
+    background: none;
 
     &.send {
       color: var(--chat--light__color--3);
 
       &__active {
         color: var(--chat--light__hover--1);
+        cursor: pointer;
       }
     }
   }

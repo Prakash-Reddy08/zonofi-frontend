@@ -154,7 +154,7 @@ export const MessageInput: FC<MessageInputProps> = (
       <button
         aria-label="Send"
         className={`${isValidInputText() ? 'send__active' : 'send'}`}
-        disabled={loader || disabled}
+        disabled={loader || disabled || !isValidInputText()}
         onClick={handleSendClick}
         title="Send"
       >

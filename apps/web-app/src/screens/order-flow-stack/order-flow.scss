@@ -1,3 +1,13 @@
-:root {
-  --color-black: #000000;
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100vh;
+  justify-content: space-between;
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
