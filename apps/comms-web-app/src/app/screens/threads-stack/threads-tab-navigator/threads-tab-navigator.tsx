@@ -10,34 +10,41 @@ import {
   updateThreadTabNavigationValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 const ThreadsTabNavigator: React.FC = () => {
   const [tabValue, setTabValue] = React.useState(0);
   const { theme } = useContext(ThemeContext);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
-
+  const selectedTabValue = useAppSelector(getThreadTabNavigationValue);
   const tabContent = [
     {
       label: 'Customers',
-      iconSource: SHARED_SVGS.CustomersTabIcon,
+      Icon: COMMS_SVGS.CustomersTabIcon,
       value: ChannelTypeEnum.CUSTOMERTHREAD,
     },
     {
       label: 'Issues',
-      iconSource: SHARED_SVGS.IssuesTabIcon,
+      Icon: COMMS_SVGS.IssuesTabIcon,
       value: ChannelTypeEnum.ISSUETHREAD,
     },
-    { label: 'Groups', iconSource: SHARED_SVGS.GroupsTabIcon, value: null },
+    { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
   ];
-  const renderTab = ({ label, iconSource, value }) => {
+  const renderTab = ({ label, Icon, value }) => {
+    console.log('selected tab value => ', selectedTabValue, value);
     return (
       <Tab
         style={{
           ...theme.fontConfig.semiBold,
           fontSize: 12,
-          color: label !== 'Customers' ? '#808285' : '#285376',
+          color:
+            selectedTabValue === value ? theme.secondary : theme.text.tertiary,
           textTransform: 'none',
-          width: 120,
+          flex: 1,
+          minWidth: 130,
+          borderBottomWidth: '1px',
+          borderStyle: 'solid',
+          borderColor: selectedTabValue === value ? 'transparent' : '#BFC0C2',
         }}
         value={value}
         disabled={!value}
@@ -49,9 +56,13 @@ const ThreadsTabNavigator: React.FC = () => {
               alignItems: 'center',
             }}
           >
-            <span>
-              <img src={iconSource} />
-            </span>
+            <Icon
+              color={
+                selectedTabValue === value
+                  ? theme.secondary
+                  : theme.text.tertiary
+              }
+            />
             <span> {label} </span>
           </span>
         }
@@ -68,6 +79,11 @@ const ThreadsTabNavigator: React.FC = () => {
       sx={{
         '& .MuiTabs-flexContainer': {
           justifyContent: 'space-between',
+        },
+      }}
+      TabIndicatorProps={{
+        sx: {
+          backgroundColor: theme.secondary,
         },
       }}
     >
