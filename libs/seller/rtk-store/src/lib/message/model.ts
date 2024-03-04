@@ -155,6 +155,7 @@ export interface OrderMessage {
   generationType?: string;
   orderDate: string;
   totalWithTax?: number;
+  tax?: number;
 }
 
 interface ErDetails {
