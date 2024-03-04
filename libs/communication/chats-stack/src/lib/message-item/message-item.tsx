@@ -172,6 +172,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
             allowActions={allowActions}
             isEdit={isEdit}
             onCloseEdit={onCloseEdit}
+            isOwn={isOwn}
           />
           {isForwarded && (
             <MessageContent
