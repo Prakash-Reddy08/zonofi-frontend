@@ -1,5 +1,5 @@
 import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
-import { EditedOrderLine, ProductVariant } from '@zonofi/zono-money-store';
+import { EditedPOLine, ProductVariant } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
@@ -20,11 +20,11 @@ import {
 /* eslint-disable-next-line */
 export interface AddToOrderProps {
   product?: ProductVariant;
-  productInOrder: EditedOrderLine;
+  productInOrder: EditedPOLine;
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditedOrderLine,
+    updatedLineData: EditedPOLine,
     poFileLineId?: string,
     fromAddProduct?: boolean
   ) => void;
@@ -55,13 +55,10 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const [moqError, setMoqError] = useState(false);
   const [justMounted, setJustMounted] = useState(true);
 
-  const productMOQ = useMemo(
-    () => productInOrder?.minOrderQty || 1,
-    [productInOrder]
-  );
+  const productMOQ = useMemo(() => productInOrder?.MOQ || 1, [productInOrder]);
 
   const onIncrement = () => {
-    const newLineData: EditedOrderLine = { ...productInOrder };
+    const newLineData: EditedPOLine = { ...productInOrder };
     if (productInOrder?.newQty) {
       newLineData.newQty = productInOrder?.newQty + productMOQ;
       newLineData.isEdited = true;
@@ -70,7 +67,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     setOrderData &&
       setOrderData(
         'updateLine',
-        productInOrder?.productVariant?.id,
+        productInOrder?.productVariantId || 0,
         newLineData,
         productInOrder?.poFileLineId,
         fromAddProduct
@@ -78,7 +75,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   };
 
   const onDecrement = () => {
-    const newLineData: EditedOrderLine = { ...productInOrder, isEdited: true };
+    const newLineData: EditedPOLine = { ...productInOrder, isEdited: true };
 
     if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
       setMoqError(true);
@@ -98,7 +95,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         setOrderData &&
           setOrderData(
             'deleteLine',
-            productInOrder?.productVariant?.id,
+            productInOrder?.productVariantId || 0,
             newLineData,
             productInOrder?.poFileLineId,
             fromAddProduct
@@ -107,7 +104,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         setOrderData &&
           setOrderData(
             'updateLine',
-            productInOrder?.productVariant?.id,
+            productInOrder?.productVariantId || 0,
             newLineData,
             productInOrder?.poFileLineId,
             fromAddProduct
@@ -117,7 +114,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   };
 
   const onEditQty = () => {
-    const newLineData: EditedOrderLine = { ...productInOrder };
+    const newLineData: EditedPOLine = { ...productInOrder };
     if (productInOrder?.newQty && value) {
       // newQty should be multiplier of productMOQ;
       newLineData.newQty = Math.ceil(Number(value) / productMOQ) * productMOQ;
@@ -127,7 +124,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       setOrderData &&
         setOrderData(
           'deleteLine',
-          productInOrder?.productVariant?.id,
+          productInOrder?.productVariantId || 0,
           productInOrder,
           productInOrder?.poFileLineId
         );
@@ -144,7 +141,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         setOrderData &&
           setOrderData(
             'updateLine',
-            productInOrder?.productVariant?.id,
+            productInOrder?.productVariantId || 0,
             newLineData,
             productInOrder?.poFileLineId,
             fromAddProduct
@@ -170,22 +167,21 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           : 0;
       }
 
-      const newLineData: EditedOrderLine = {
+      const newLineData: EditedPOLine = {
         isEdited: true,
         deleted: false,
         newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
         createdAt: moment().toISOString(),
         updatedAt: moment().toISOString(),
-        minOrderQty:
-          product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+        MOQ: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
         orderId: 0,
         unitPrice: String(product?.price / 100 - disc),
         unitPriceWithTax: String((product?.PTR ?? 0) / 100),
         divisionId: product?.division && product?.division[0]?.divisionId,
         divisionName: (product?.division && product?.division[0]?.name) || '',
+        productVariantId: product?.id,
         productVariant: {
           sku: product?.sku,
-          id: product?.id,
           translations: [{ name: product?.name }],
         },
         promotionIds: product?.promotions?.map(({ id }) => id),
@@ -195,7 +191,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       setOrderData &&
         setOrderData(
           'addLine',
-          productInOrder?.productVariant?.id,
+          productInOrder?.productVariantId || 0,
           newLineData,
           productInOrder?.poFileLineId
         );
@@ -206,7 +202,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     setOrderData &&
       setOrderData(
         'deleteLine',
-        productInOrder?.productVariant?.id,
+        productInOrder?.productVariantId || 0,
         productInOrder,
         productInOrder?.poFileLineId,
         fromAddProduct
@@ -301,7 +297,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 <ProductQuantityInfo
                   orderedQty={Number(productInOrder.newQty) ?? 0}
                   uploadedQty={productInOrder.uploadedQty ?? 0}
-                  minOrderQty={productInOrder.minOrderQty ?? 0}
+                  minOrderQty={productInOrder.MOQ ?? 0}
                 />
               </View>
             )}
@@ -331,7 +327,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               <ProductQuantityInfo
                 orderedQty={Number(productInOrder.newQty) ?? 0}
                 uploadedQty={productInOrder.uploadedQty ?? 0}
-                minOrderQty={productInOrder.minOrderQty ?? 0}
+                minOrderQty={productInOrder.MOQ ?? 0}
               />
             )}
           </View>

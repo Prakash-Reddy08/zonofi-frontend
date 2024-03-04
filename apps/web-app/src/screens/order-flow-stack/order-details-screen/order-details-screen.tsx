@@ -17,7 +17,7 @@ import {
 import {
   getCustomerInvite,
   useCheckoutOrdersMutation,
-  useGetOrderDetailsMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { StyleSheet } from 'react-native';
@@ -33,7 +33,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState('details');
   const [isEdit, setIsEdit] = useState(false);
 
-  const [fetch, response] = useGetOrderDetailsMutation();
+  const [fetch, response] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
   const orderData = useMemo(
@@ -47,11 +47,8 @@ export const OrderDetailsScreen: React.FC = () => {
       body: {
         includeInvoice: true,
         includeTax: true,
-        includeCustomer: true,
-        includePromotions: true,
-        customerId: inviteId,
+        pofileId: orderId,
       },
-      orderId: Number(orderId),
     });
   };
 
@@ -73,11 +70,11 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onConfirm = () => {
-    if (orderData?.poFile?.id)
+    if (orderData?.pofileId)
       checkout({
         customerId: inviteId,
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [orderData?.poFile?.id],
+        poFileIds: [orderData?.pofileId],
       });
   };
 
@@ -98,8 +95,7 @@ export const OrderDetailsScreen: React.FC = () => {
       >
         <UserDetails variant="order" />
         <OrderSummary
-          status={orderData?.status}
-          skuCount={orderData?.skucount?.toString() || ''}
+          skuCount={orderData?.skuCount || ''}
           schemeSavings={getFormattedAmount(Number(orderData?.discount))}
           netOrderValue={getFormattedAmount(Number(orderData?.totalWithTax))}
           tabs={Object.keys(tabs)}
@@ -108,7 +104,7 @@ export const OrderDetailsScreen: React.FC = () => {
         />
         {tabs[selectedTab]}
       </div>
-      {orderData?.status === OrderStatusEnum.ADDING_ITEMS && (
+      {orderData?.lines?.some((line) => line.status === 'ORDER_CREATED') && (
         <Button
           variant={'plain'}
           text={'Confirm'}

@@ -6,7 +6,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { OrderLine } from '@zonofi/zono-money-store';
+import { POLine } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
@@ -14,7 +14,7 @@ import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface ProductCardProps {
-  orderline: OrderLine;
+  orderline: POLine;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
@@ -79,7 +79,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
               gap: 2,
             }}
           >
-            <div>{`SKU: ${orderline.productVariant.sku}`}</div>
+            <div>{`SKU: ${orderline.productVariant?.sku || '-'}`}</div>
             {!isEmpty(orderline.promotionIds) && (
               <Tag
                 label="OFFER APPLIED"
@@ -98,13 +98,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
             ...styles.blackText,
           }}
         >
-          <div>{orderline.productVariant.translations?.[0]?.name ?? ''}</div>
+          <div>{orderline.productVariant?.translations?.[0]?.name ?? ''}</div>
           <div>{orderline.quantity ?? '0'}</div>
         </section>
       </section>
       <section style={styles.greyText}>{`Price: ${getFormattedAmount(
         Number(orderline.unitPrice ?? 0)
-      )} · MOQ: ${orderline.minOrderQty}`}</section>
+      )} · MOQ: ${orderline.MOQ}`}</section>
       <div style={styles.divider} />
       <footer
         style={{

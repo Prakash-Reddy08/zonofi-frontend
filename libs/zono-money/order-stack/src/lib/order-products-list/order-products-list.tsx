@@ -1,15 +1,15 @@
 import {
-  EditedOrderLine,
+  EditedPOLine,
   Line,
-  OrderDetailsResponse,
-  OrderLine,
+  POLine,
+  PoOrderDetailsResponse,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useDeletePoFileMutation,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
-import { OrderStatusEnum, Theme, ThemeContext, debounce } from '@zonofi/shared';
+import { Theme, ThemeContext, debounce } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { ProductCard } from './product-card';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -19,13 +19,13 @@ import { AddProductsModal } from './add-products-modal';
 
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
-  orderData: OrderDetailsResponse;
+  orderData: PoOrderDetailsResponse;
   getOrder: () => void;
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
 }
 
-const mapDataForEdit = (orderlines: OrderLine[]): EditedOrderLine[] => {
+const mapDataForEdit = (orderlines: POLine[]): EditedPOLine[] => {
   return orderlines.map((line) => ({
     ...line,
     deleted: false,
@@ -45,7 +45,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   const [searchKey, setSearchKey] = React.useState('');
-  const [editableData, setEditableData] = React.useState<EditedOrderLine[]>([]);
+  const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
 
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -81,10 +81,10 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   const updateEditableData = (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditedOrderLine
+    updatedLineData: EditedPOLine
   ) => {
     const selectedLineIndex = editableData?.findIndex(
-      (line) => line?.productVariant?.id === productVariantId
+      (line) => line?.productVariantId === productVariantId
     );
     switch (actionType) {
       case 'addLine':
@@ -104,7 +104,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
       case 'deleteLine':
         setEditableData((prevState) => {
           return prevState?.map((data) =>
-            data?.productVariant?.id === productVariantId
+            data?.productVariantId === productVariantId
               ? {
                   ...data,
                   isEdited: true,
@@ -117,7 +117,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
       case 'errorLine':
         setEditableData(
           editableData?.map((data) => {
-            if (data?.productVariant?.id === productVariantId) {
+            if (data?.productVariantId === productVariantId) {
               return { ...data, moqError: updatedLineData.moqError };
             } else {
               return data;
@@ -143,8 +143,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
           deletedLines.push(line?.poFileLineId || '');
         } else {
           const lineData: Line = {
-            productVariantId: line?.productVariant?.id,
-
+            productVariantId: line?.productVariantId || 0,
             quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
             operator: line?.newQty > (line.quantity || 0) ? 'plus' : 'minus',
           };
@@ -158,8 +157,8 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         poFileLineIds: deletedLines,
-        poFileId: orderData?.poFile?.id,
-        poFileImportSource: orderData?.poFile?.importSource,
+        poFileId: orderData?.pofileId,
+        poFileImportSource: orderData?.importSource,
       });
     }
     if (updatedLines?.length) {
@@ -167,8 +166,8 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
         customerId: inviteId,
         sellerWorkspaceId: seller?.workspaceId,
         lines: updatedLines,
-        poFileId: orderData?.poFile?.id,
-        source: orderData?.poFile?.importSource,
+        poFileId: orderData?.pofileId,
+        source: orderData?.importSource,
       });
     }
     if (!deletedLines.length && !updatedLines.length) setIsEdit(false);
@@ -197,7 +196,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
             backgroundColor: theme.primary,
           }}
         />
-        {orderData?.status === OrderStatusEnum.ADDING_ITEMS &&
+        {orderData?.lines?.some((line) => line.status === 'ORDER_CREATED') &&
           (isEdit ? (
             <>
               <ActionButton
@@ -229,7 +228,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
       <section className="product-card-container">
         {filteredOrderLines?.map((orderline, index) => {
           const editOrderLine = editableData.find(
-            (line) => line.id === orderline.id
+            (line) => line.poFileLineId === orderline.poFileLineId
           );
           return isEdit ? (
             editOrderLine && !editOrderLine?.deleted && (

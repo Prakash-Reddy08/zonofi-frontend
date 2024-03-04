@@ -46,12 +46,8 @@ export const ThreadsListScreen: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
 
   const orderDrawerState = useAppSelector(getViewOrderDrawerState);
-  const { state: orderDrawerOpen, orderId, customerId } = orderDrawerState;
-  const closeOpenDrawer = () => {
-    dispatch(
-      updateViewOrderDrawerState({ state: false, orderId: 0, customerId: '' })
-    );
-  };
+
+  const orderDrawerOpen = orderDrawerState?.state;
 
   return (
     <div style={styles.root}>
@@ -77,12 +73,7 @@ export const ThreadsListScreen: React.FC = () => {
       />
       {orderDrawerOpen && (
         <div style={{ width: '30%' }}>
-          <OrderDrawer
-            open={orderDrawerOpen}
-            orderId={orderId}
-            onClose={closeOpenDrawer}
-            customerId={customerId}
-          />
+          <OrderDrawer />
         </div>
       )}
     </div>

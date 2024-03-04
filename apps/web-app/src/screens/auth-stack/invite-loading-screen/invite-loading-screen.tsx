@@ -16,7 +16,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
-  const orderId = searchParams.get('orderId');
+  const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
 
   const [fetchInviteDetails, inviteDetailsResponse] =
