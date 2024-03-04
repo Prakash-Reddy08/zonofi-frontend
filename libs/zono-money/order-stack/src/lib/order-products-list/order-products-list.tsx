@@ -217,11 +217,11 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
                 icon={{ name: 'edit-2', type: 'feather' }}
                 onClick={() => setIsEdit(true)}
               />
-              <ActionButton
+              {/* <ActionButton
                 theme={theme}
                 icon={{ name: 'plus', type: 'antdesign' }}
                 onClick={() => setAddProduct(true)}
-              />
+              /> */}
             </>
           ))}
       </section>
