@@ -102,6 +102,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
 
+  console.log(listInputItemOptions, 'listItems')
+
   const importSource = [
     {
       id: 'upload',
@@ -856,6 +858,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         };
       });
   };
+
+  console.log('getListInputItem', getListInputItem())
 
   const accordionList = () => {
     const stringArray = getStringInputItem();

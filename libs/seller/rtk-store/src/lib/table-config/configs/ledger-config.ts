@@ -61,8 +61,6 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   },
   referenceNumber: {
     name: 'Reference Number',
-    isAdditional: true,
-    isVisible: false,
   },
   clearingDate: {
     name: 'Clearing Date',

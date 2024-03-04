@@ -362,7 +362,7 @@ export const InvoicesScreen: React.FC = () => {
                   ? [ListInputItemOptions.invoiceStatus]
                   : [
                       ListInputItemOptions.invoiceStatus,
-                      ListInputItemOptions.customers,
+                      ListInputItemOptions.cfaCustomers,
                     ],
               stringInputItemOptions: [],
             }}
