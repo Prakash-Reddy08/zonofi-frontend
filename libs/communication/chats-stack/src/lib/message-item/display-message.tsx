@@ -40,6 +40,7 @@ interface DisplayMessageProps {
   allowActions?: boolean;
   isEdit: boolean;
   onCloseEdit?: () => void;
+  isOwn?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -53,6 +54,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
+  isOwn = false,
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
@@ -213,7 +215,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     case ChannelTypeEnum.CUSTOMERTHREAD:
       if (source === 'whatsapp')
         if (actions?.[messageType]) return MessageTemplates['nonEditableText'];
-        else return MessageTemplates['actionText'];
+        else if (!isOwn) return MessageTemplates['actionText'];
+        else return MessageTemplates['nonEditableText'];
       switch (messageType) {
         case MessageType.FORWARD:
           return MessageTemplates['text'];
