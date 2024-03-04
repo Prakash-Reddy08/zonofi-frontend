@@ -44,16 +44,21 @@ export const displayData = (
       { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
       {
         key: 'Total Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
-      { key: 'Discount:', value: getFormattedAmount(data?.orderSaving || 0) },
+      {
+        key: 'Discount:',
+        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+      },
       {
         key: 'Tax:',
-        value: getFormattedAmount(0),
+        value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
         key: 'Net Order Value:',
-        value: getFormattedAmount(data?.totalWithTax || data?.orderValue || 0),
+        value: getFormattedAmount(
+          Number(data?.totalWithTax || data?.orderValue) || 0
+        ),
       },
     ],
     infoSection2: [
@@ -76,14 +81,17 @@ export const displayData = (
         key: 'Total Order Value:',
         value: getFormattedAmount(data?.orderValue || 0),
       },
-      { key: 'Discount:', value: getFormattedAmount(data?.orderSaving || 0) },
+      {
+        key: 'Discount:',
+        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+      },
       {
         key: 'Tax:',
-        value: getFormattedAmount(0),
+        value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
         key: 'Net Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
     infoSection2: [
@@ -106,10 +114,13 @@ export const displayData = (
         key: 'Total Order Value:',
         value: getFormattedAmount(data?.orderValue || 0),
       },
-      { key: 'Discount:', value: getFormattedAmount(data?.orderSaving || 0) },
+      {
+        key: 'Discount:',
+        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+      },
       {
         key: 'Tax:',
-        value: getFormattedAmount(0),
+        value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
         key: 'Net Order Value:',
@@ -141,10 +152,13 @@ export const displayData = (
         key: 'Total Order Value:',
         value: getFormattedAmount(data?.orderValue || 0),
       },
-      { key: 'Discount:', value: getFormattedAmount(data?.orderSaving || 0) },
+      {
+        key: 'Discount:',
+        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+      },
       {
         key: 'Tax:',
-        value: getFormattedAmount(0),
+        value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
         key: 'Net Order Value:',
@@ -178,16 +192,19 @@ export const displayData = (
       { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
       {
         key: 'Total Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
-      { key: 'Discount:', value: getFormattedAmount(data?.orderSaving || 0) },
+      {
+        key: 'Discount:',
+        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+      },
       {
         key: 'Tax:',
-        value: getFormattedAmount(0),
+        value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
         key: 'Net Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
     infoSection2: [
@@ -216,7 +233,7 @@ export const displayData = (
       },
       {
         key: 'Total Invoiced Value:',
-        value: getFormattedAmount(data?.totalWithTax || 0),
+        value: getFormattedAmount(Number(data?.totalWithTax) || 0),
       },
     ],
     infoSection2: [

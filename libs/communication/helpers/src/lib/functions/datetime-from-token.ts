@@ -37,7 +37,7 @@ export const displayDateTime = (
     case 'short':
       if (isToday) return date.toLocaleString('en-US', timeOptions);
       if (isYesterday) return 'Yesterday';
-      return date.toLocaleString('en-US', dateOptions);
+      return date.toLocaleString('en-US', { ...dateOptions, year: undefined });
     case 'date':
       if (isToday) return 'Today';
       if (isYesterday) return 'Yesterday';
