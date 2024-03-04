@@ -8,6 +8,7 @@ import {
   SchemeTypes,
   TableSkeleton,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import {
@@ -28,6 +29,10 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ViewVariant } from './chat-drawer';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+
+interface ProductsList extends ProductVariants {
+  newPrice?: string;
+}
 
 interface ChatActionPricesDrawerProps {
   publishMessage: (
@@ -60,9 +65,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [selectedNote, setSelectedNote] = useState('');
   const [view, updateView] = useState<ViewVariant>('search');
 
-  const [listOptions, setListOptions] = useState<ProductVariants[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [selectedOptions, setSelectedOptions] = useState<ProductVariants[]>([]);
+  const [listOptions, setListOptions] = useState<ProductsList[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<ProductsList[]>([]);
   const [note, setNote] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -73,7 +78,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     return selectedOptions.map((product) => {
       const {
         id,
-        price,
+        newPrice,
         minOrderQty,
         taxCategory,
         sku,
@@ -95,7 +100,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
       return {
         id,
-        price,
+        price: Number(newPrice),
         minOrderQty,
         taxCategory: taxCategory.name,
         sku,
@@ -107,21 +112,23 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   }, [selectedOptions]);
 
   const updatePrice = (productId: number, newPrice: string) => {
-    setSelectedOptions(
-      selectedOptions?.map((product) => {
-        if (product?.id === productId) {
-          return {
-            ...product,
-            price: Number((Number(newPrice) * 100)?.toFixed(2)),
-          };
-        } else {
-          return product;
-        }
-      })
-    );
+    if (typeof Number(newPrice) === 'number') {
+      setSelectedOptions(
+        selectedOptions?.map((product) => {
+          if (product?.id === productId) {
+            return {
+              ...product,
+              newPrice: Number(newPrice)?.toFixed(2),
+            };
+          } else {
+            return product;
+          }
+        })
+      );
+    }
   };
 
-  const onCheckUnCheck = (item: ProductVariants) => {
+  const onCheckUnCheck = (item: ProductsList) => {
     console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
@@ -220,7 +227,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       case 'search':
         return productsListAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : productsListAPIResponse?.data?.products?.length === 0 ? (
+        ) : productsListAPIResponse?.isError ||
+          productsListAPIResponse?.data?.products?.length === 0 ? (
           <span style={{ ...theme.fontConfig.regular }}>No Products Found</span>
         ) : (
           <AllInclusiveTable
@@ -229,7 +237,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           />
         );
       case 'review':
-        return null;
+        return (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(selectedOptions ?? [])}
+          />
+        );
       default:
         return null;
     }
@@ -271,22 +284,24 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                   />
                 </span>
                 {addNoteToggle && (
-                  <div className="note-options">
-                    {NOTE_OPTIONS.map((item) => (
-                      <span
-                        key={item.id}
-                        onClick={() => onClickNoteOption(item)}
-                        className="option"
-                        style={theme.fontConfig.regular}
-                      >
-                        {selectedNote === item.id ? (
-                          <COMMS_SVGS.CheckboxChecked />
-                        ) : (
-                          <COMMS_SVGS.CheckboxUnchecked />
-                        )}
-                        {item.label}
-                      </span>
-                    ))}
+                  <>
+                    <div className="note-options">
+                      {NOTE_OPTIONS.map((item) => (
+                        <span
+                          key={item.id}
+                          onClick={() => onClickNoteOption(item)}
+                          className="option"
+                          style={theme.fontConfig.regular}
+                        >
+                          {selectedNote === item.id ? (
+                            <COMMS_SVGS.CheckboxChecked />
+                          ) : (
+                            <COMMS_SVGS.CheckboxUnchecked />
+                          )}
+                          {item.label}
+                        </span>
+                      ))}
+                    </div>
                     {selectedNote === 'custom' && (
                       <TextInput
                         className={'custom-note'}
@@ -296,7 +311,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                         placeholder="Add Note..."
                       />
                     )}
-                  </div>
+                  </>
                 )}
               </div>
             )}
@@ -336,18 +351,29 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   useEffect(() => {
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
       const productsData = productsListAPIResponse?.data?.products?.map(
-        ({ productVariants }) => productVariants[0]
+        ({ productVariants }) => {
+          return {
+            ...productVariants[0],
+            newPrice: (productVariants[0]?.price / 100)?.toFixed(2),
+          };
+        }
       );
       setListOptions(productsData);
     }
   }, [productsListAPIResponse]);
 
-  const columnConfig = useAppSelector(
+  const columnConfigSearch = useAppSelector(
     getConfigByTableKey('chatActionSendPrices')
   );
+  const columnConfigReview = useAppSelector(
+    getConfigByTableKey('chatActionSendPricesEdit')
+  );
 
-  const getRowCellDataMap = (data: ProductVariants[]) => {
-    return data.map((product) => {
+  const columnConfig =
+    view === 'search' ? columnConfigSearch : columnConfigReview;
+
+  const getRowCellDataMap = (data: ProductsList[]) => {
+    return data.map((product, index) => {
       let isSelected = false;
       selectedOptions?.forEach((selectedProduct) => {
         if (selectedProduct?.id === product?.id) {
@@ -356,19 +382,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       });
 
       return {
+        skuCode: product?.sku,
         skuCodeSelection: {
-          title: product.sku,
+          title: product?.sku,
           image: (
             <span
-              onClick={() => {
-                if (selectedOptions?.includes(product)) {
-                  setSelectedOptions(
-                    selectedOptions.filter((x) => x?.id !== product?.id)
-                  );
-                } else {
-                  setSelectedOptions([...selectedOptions, product]);
-                }
-              }}
+              onClick={() => onCheckUnCheck(product)}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
@@ -394,9 +413,32 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           textOverflowLimit: 40,
         },
         price: getFormattedAmount(Number(product?.price ?? 0) / 100),
+        currentPrice: getFormattedAmount(Number(product?.price ?? 0) / 100),
+        newPrice: (
+          <InputField
+            initialVal={product?.newPrice}
+            onChange={(newVal) => {
+              updatePrice(product?.id, newVal);
+            }}
+            key={index}
+          />
+        ),
         margin: product?.margin,
         moq: product?.minOrderQty,
         tax: product?.taxCategory?.name,
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <COMMS_SVGS.DeleteIcon
+              style={{
+                marginLeft: 8,
+                cursor: 'pointer',
+                color: colors.persianRed.color,
+              }}
+              width={22}
+              onClick={() => onCheckUnCheck(product)}
+            />
+          </div>
+        ),
       };
     });
   };
@@ -408,6 +450,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     () => {},
     null
   );
+
+  console.log('selectedOptions: ', selectedOptions);
+  console.log('listOptions: ', listOptions);
 
   return (
     <Drawer
@@ -484,5 +529,44 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     //   isLoading={productsListAPIResponse?.isLoading}
     //   emptyStateMessage={'No products to list'}
     // />
+  );
+};
+
+const InputField = ({ initialVal, onChange }) => {
+  const [val, setVal] = useState(initialVal);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          padding: 8,
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: colors.steelBlue.opacity50,
+          borderStyle: 'solid',
+          width: 60,
+        }}
+      >
+        {`₹ `}
+        <input
+          style={{
+            border: 'none',
+            textAlign: 'right',
+            width: '100%',
+          }}
+          onChange={(e) => setVal(e?.target.value)}
+          onBlur={() => {
+            onChange(val);
+          }}
+          value={val}
+        />
+      </div>
+    </div>
   );
 };
