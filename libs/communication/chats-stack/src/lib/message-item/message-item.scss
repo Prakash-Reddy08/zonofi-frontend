@@ -377,13 +377,15 @@
     border: var(--border);
     box-shadow: var(--boxShadow);
 
-    &__left {
-      left: 50px;
-    }
+    // &__left {
+    //  right: 76px;
+    // top: 3px;
+    // }
 
-    &__right {
-      right: 50px;
-    }
+    // &__right {
+    //    right: 76px;
+    // top: 3px;
+    // }
 
     & > * {
       margin: 0 4px;
