@@ -6,18 +6,18 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { EditedOrderLine } from '@zonofi/zono-money-store';
+import { EditedPOLine } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import AddToOrder from '../add-to-order/add-to-order';
 
 interface EditProductCardProps {
-  orderline: EditedOrderLine;
+  orderline: EditedPOLine;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditedOrderLine,
+    updatedLineData: EditedPOLine,
     poFileLineId?: string
   ) => void;
 }
@@ -38,7 +38,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
   const handleDeleteLine = () => {
     updateEditableData(
       'deleteLine',
-      orderline?.productVariant?.id,
+      orderline?.productVariantId || 0,
       orderline,
       orderline?.poFileLineId
     );
@@ -71,7 +71,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           )}
         </div>
         <div style={styles.blackText}>
-          {orderline?.productVariant?.translations[0]?.name || ''}
+          {orderline?.productVariant?.translations?.[0]?.name || ''}
         </div>
       </section>
       <section

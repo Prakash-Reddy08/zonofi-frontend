@@ -6,13 +6,22 @@ import './user-details.scss';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 
-/* eslint-disable-next-line */
-export interface UserDetailsProps {}
+type ScreenType = 'order' | 'invoice';
 
-export const UserDetails: React.FC<UserDetailsProps> = () => {
+/* eslint-disable-next-line */
+export interface UserDetailsProps {
+  variant: ScreenType;
+}
+
+export const UserDetails: React.FC<UserDetailsProps> = ({ variant }) => {
   const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { buyer, seller } = inviteDetails;
+
+  const heading: Record<ScreenType, string> = {
+    order: 'ORDER DETAILS',
+    invoice: 'YOU ARE PAYING TO',
+  };
 
   return (
     <div className="user-details" style={{ background: theme.primary }}>
@@ -26,7 +35,7 @@ export const UserDetails: React.FC<UserDetailsProps> = () => {
       <div className="divider" />
       <div className="seller-info">
         <div className="heading" style={theme.fontConfig.semiBold}>
-          ORDER DETAILS
+          {heading[variant]}
         </div>
         <div className="details">
           <div className="icon">
