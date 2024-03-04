@@ -156,7 +156,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     updateView('search');
     setSelectedNote('');
     setAddNoteToggle(false);
-
+    setSearchKey('');
     setSelectedOptions([]);
     setNote('');
     dispatch(
@@ -423,9 +423,17 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             key={index}
           />
         ),
-        margin: product?.margin,
+        margin: product?.margin
+          ? Math.ceil(
+              parseFloat(
+                product?.margin?.slice(0, product?.margin?.length - 1)
+              ) * 100
+            ) /
+              100 +
+            '%'
+          : '-',
         moq: product?.minOrderQty,
-        tax: product?.taxCategory?.name,
+        mrp: getFormattedAmount(product?.MRP / 100),
         action: (
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
@@ -443,12 +451,31 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     });
   };
 
+  const checkboxData = {
+    checkboxIcon:
+      selectedOptions?.length > 0
+        ? selectedOptions?.length ===
+          productsListAPIResponse?.data?.products?.length
+          ? COMMS_SVGS.CheckboxCheckedSVG
+          : COMMS_SVGS.CheckboxNeutralSVG
+        : COMMS_SVGS.CheckboxUncheckedSVG,
+    handleCheckboxClick: () => {
+      if (selectedOptions?.length !== 0) {
+        setSelectedOptions([]);
+      } else {
+        setSelectedOptions(listOptions);
+      }
+    },
+  };
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
     '',
     () => {},
-    null
+    '',
+    () => {},
+    checkboxData
   );
 
   console.log('selectedOptions: ', selectedOptions);
@@ -545,27 +572,50 @@ const InputField = ({ initialVal, onChange }) => {
       <div
         style={{
           display: 'flex',
-          padding: 8,
           borderRadius: 4,
           borderWidth: 1,
           borderColor: colors.steelBlue.opacity50,
           borderStyle: 'solid',
-          width: 60,
+          width: 110,
         }}
       >
-        {`₹ `}
-        <input
+        <div
           style={{
-            border: 'none',
-            textAlign: 'right',
-            width: '100%',
+            display: 'flex',
+            padding: 8,
           }}
-          onChange={(e) => setVal(e?.target.value)}
-          onBlur={() => {
-            onChange(val);
+        >
+          {`₹ `}
+          <input
+            style={{
+              border: 'none',
+              textAlign: 'right',
+              width: '100%',
+            }}
+            onChange={(e) => setVal(e?.target.value)}
+            onBlur={() => {
+              onChange(val);
+            }}
+            value={val}
+          />
+        </div>
+        <div
+          style={{
+            borderLeft: '1px solid ' + colors.steelBlue.opacity50,
           }}
-          value={val}
         />
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <COMMS_SVGS.UpArrowGrey
+            width={20}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setVal((Number(val) + 1)?.toFixed(2))}
+          />
+          <COMMS_SVGS.DownArrowGrey
+            width={20}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setVal((Number(val) - 1)?.toFixed(2))}
+          />
+        </div>
       </div>
     </div>
   );

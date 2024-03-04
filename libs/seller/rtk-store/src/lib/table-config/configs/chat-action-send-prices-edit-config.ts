@@ -23,8 +23,8 @@ export const chatActionSendPricesEditConfig: Record<
     name: 'Margin',
     alignment: 'flex-end',
   },
-  tax: {
-    name: 'Tax',
+  mrp: {
+    name: 'MRP',
     alignment: 'flex-end',
   },
   currentPrice: {

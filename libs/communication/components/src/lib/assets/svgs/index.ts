@@ -27,6 +27,9 @@ import { ReactComponent as CloseCross } from './close.svg';
 import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
 import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
 import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
+import CheckboxCheckedSVG from './checkbox-checked.svg';
+import CheckboxNeutralSVG from './checkbox-neutral.svg';
+import CheckboxUncheckedSVG from './checkbox-unchecked.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Order } from './order.svg';
@@ -42,6 +45,10 @@ import { ReactComponent as Email } from './email.svg';
 import { ReactComponent as Folder } from './folder.svg';
 import { ReactComponent as SubFolder } from './sub-folder.svg';
 import { ReactComponent as Channel } from './channel.svg';
+import { ReactComponent as UpArrowGreen } from './up-arrow-green.svg';
+import { ReactComponent as UpArrowGrey } from './up-arrow-grey.svg';
+import { ReactComponent as DownArrowGreen } from './down-arrow-red.svg';
+import { ReactComponent as DownArrowGrey } from './down-arrow-grey.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -73,6 +80,9 @@ export const COMMS_SVGS = {
   CheckboxChecked,
   CheckboxNeutral,
   CheckboxUnchecked,
+  CheckboxCheckedSVG,
+  CheckboxNeutralSVG,
+  CheckboxUncheckedSVG,
   ReplyArrow,
   RightArrow,
   Order,
@@ -88,4 +98,8 @@ export const COMMS_SVGS = {
   Folder,
   SubFolder,
   Channel,
+  UpArrowGreen,
+  UpArrowGrey,
+  DownArrowGreen,
+  DownArrowGrey,
 };

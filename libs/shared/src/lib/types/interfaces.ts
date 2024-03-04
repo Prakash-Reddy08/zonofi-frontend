@@ -105,7 +105,7 @@ export type ChatActionSendPricesColumnKey =
   | 'title'
   | 'moq'
   | 'margin'
-  | 'tax'
+  | 'mrp'
   | 'price';
 
 export type ChatActionSendPricesEditColumnKey =
@@ -113,7 +113,7 @@ export type ChatActionSendPricesEditColumnKey =
   | 'title'
   | 'moq'
   | 'margin'
-  | 'tax'
+  | 'mrp'
   | 'currentPrice'
   | 'newPrice'
   | 'action';
