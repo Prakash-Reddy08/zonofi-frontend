@@ -13,6 +13,7 @@
   flex-direction: row;
   align-items: center;
   padding: 8px 16px;
+  background-color: var(--chat--light__background--5);
 
   .wrapper {
     background: var(--input__textarea__background);
@@ -40,15 +41,15 @@
 
   button {
     border: none;
-    cursor: pointer;
+    background: none;
 
     &.send {
       // color: var(--chat--light__color--3);
       color: white;
 
       &__active {
-        color: white
-        // color: var(--chat--light__hover--1);
+        color: var(--chat--light__hover--1);
+        cursor: pointer;
       }
     }
   }

@@ -2,7 +2,7 @@ import { ThemeContext, debounce } from '@zonofi/shared';
 import { BottomSheetWeb } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
-  EditedOrderLine,
+  EditedPOLine,
   getCustomerInvite,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
@@ -16,10 +16,10 @@ interface AddProductsModalProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditedOrderLine,
+    updatedLineData: EditedPOLine,
     poFileLineId?: string
   ) => void;
-  editableData: EditedOrderLine[];
+  editableData: EditedPOLine[];
 }
 
 export const AddProductsModal: React.FC<AddProductsModalProps> = ({

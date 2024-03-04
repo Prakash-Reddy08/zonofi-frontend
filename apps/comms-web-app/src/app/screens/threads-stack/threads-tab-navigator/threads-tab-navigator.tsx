@@ -65,6 +65,11 @@ const ThreadsTabNavigator: React.FC = () => {
         dispatch(updateThreadTabNavigationValue(newVal));
         // setTabValue(newVal);
       }}
+      sx={{
+        '& .MuiTabs-flexContainer': {
+          justifyContent: 'space-between',
+        },
+      }}
     >
       {tabContent.map((item) => renderTab(item))}
     </Tabs>

@@ -7,8 +7,11 @@ import {
 } from '@zonofi/comms-threads-stack';
 import {
   CreateOrderResponse,
+  dispatch,
   getSelectedPrincipalAccount,
+  getViewOrderDrawerState,
   getWorkspaceId,
+  updateViewOrderDrawerState,
   useAppSelector,
   useGetOrderDetailsMutation,
   useUpdateOrderMutation,
@@ -25,19 +28,15 @@ import { OrderActionButton } from './order-action-button';
 import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-interface OrderDrawerProps {
-  onClose: () => void;
-  open: boolean;
-  orderId: number;
-  customerId: string;
-}
+export const OrderDrawer: React.FC = () => {
+  const orderDrawerState = useAppSelector(getViewOrderDrawerState);
+  const { state: open, orderId, customerId } = orderDrawerState;
+  const onClose = () => {
+    dispatch(
+      updateViewOrderDrawerState({ state: false, orderId: 0, customerId: '' })
+    );
+  };
 
-export const OrderDrawer: React.FC<OrderDrawerProps> = ({
-  onClose,
-  open,
-  orderId,
-  customerId,
-}) => {
   const navigate = useNavigate();
   const [fetch, response] = useGetOrderDetailsMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();

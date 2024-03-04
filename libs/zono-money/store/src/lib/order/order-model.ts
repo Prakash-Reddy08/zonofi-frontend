@@ -110,6 +110,13 @@ export interface EditedOrderLine extends OrderLine {
   moqError?: boolean;
 }
 
+export interface EditedPOLine extends POLine {
+  isEdited: boolean;
+  deleted: boolean;
+  newQty: number;
+  moqError?: boolean;
+}
+
 export interface CustomFields {
   perItemPrice: null;
   skuType: null;
@@ -123,9 +130,12 @@ export interface InvoiceLineSummary {
 }
 
 export interface OrderProduct {
-  id: number;
-  sku: string;
-  translations: Translation[];
+  id?: number;
+  sku?: string;
+  translations?: Translation[];
+  MOQ?: number;
+  packSize?: number;
+  productVariantId?: number;
 }
 
 export interface Translation {
@@ -147,7 +157,7 @@ export interface PoFile {
 
 export interface PoOrderDetailsResponse {
   divisions: PODivision[];
-  lines: POLines[];
+  lines: POLine[];
   allStatus: PODetailStatus;
   customerId: string;
   pofileId: string;
@@ -170,7 +180,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
 }
 
-export interface POLines {
+export interface POLine {
   poFileLinesId?: string;
   errorMessage?: string;
   poFileLinesStatus?: string;
@@ -212,7 +222,7 @@ export interface POLines {
     taxCategory?: string;
     taxCode?: string;
   }[];
-  promotionIds?: never[];
+  promotionIds?: number[];
   invoiceLineSummary?: {
     totalQty?: number;
     totalAmount?: string;
