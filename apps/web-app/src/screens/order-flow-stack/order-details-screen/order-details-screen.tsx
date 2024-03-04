@@ -17,9 +17,11 @@ import {
 import {
   getCustomerInvite,
   useCheckoutOrdersMutation,
-  useGetOrderDetailsMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { StyleSheet } from 'react-native';
+import '../order-flow.scss';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -31,7 +33,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState('details');
   const [isEdit, setIsEdit] = useState(false);
 
-  const [fetch, response] = useGetOrderDetailsMutation();
+  const [fetch, response] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
   const orderData = useMemo(
@@ -45,11 +47,8 @@ export const OrderDetailsScreen: React.FC = () => {
       body: {
         includeInvoice: true,
         includeTax: true,
-        includeCustomer: true,
-        includePromotions: true,
-        customerId: inviteId,
+        pofileId: orderId,
       },
-      orderId: Number(orderId),
     });
   };
 
@@ -71,11 +70,11 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onConfirm = () => {
-    if (orderData?.poFile?.id)
+    if (orderData?.pofileId)
       checkout({
         customerId: inviteId,
         sellerWorkspaceId: seller?.workspaceId,
-        poFileIds: [orderData?.poFile?.id],
+        poFileIds: [orderData?.pofileId],
       });
   };
 
@@ -86,29 +85,17 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [checkoutResponse]);
 
   return (
-    <div
-      style={{
-        background: colors.cultured.color,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        height: '100vh',
-        justifyContent: 'space-between',
-      }}
-    >
+    <div className="screen" style={{ background: colors.cultured.color }}>
       <div
+        className="container"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 4,
           height:
             orderData?.status === OrderStatusEnum.ADDING_ITEMS ? '94%' : '100%',
         }}
       >
-        <UserDetails />
+        <UserDetails variant="order" />
         <OrderSummary
-          status={orderData?.status}
-          skuCount={orderData?.skucount?.toString() || ''}
+          skuCount={orderData?.skuCount || ''}
           schemeSavings={getFormattedAmount(Number(orderData?.discount))}
           netOrderValue={getFormattedAmount(Number(orderData?.totalWithTax))}
           tabs={Object.keys(tabs)}
@@ -117,7 +104,7 @@ export const OrderDetailsScreen: React.FC = () => {
         />
         {tabs[selectedTab]}
       </div>
-      {orderData?.status === OrderStatusEnum.ADDING_ITEMS && (
+      {orderData?.lines?.some((line) => line.status === 'ORDER_CREATED') && (
         <Button
           variant={'plain'}
           text={'Confirm'}
@@ -125,16 +112,11 @@ export const OrderDetailsScreen: React.FC = () => {
           plainColor={
             isEdit ? theme.disabledButton.background : theme.secondary
           }
-          style={{
-            paddingVertical: 18,
-            borderTopLeftRadius: 4,
-            borderTopRightRadius: 4,
-          }}
+          style={styles.button}
           textStyle={[
             theme.fontConfig.bold,
+            styles.buttonText,
             {
-              fontSize: 16,
-              textAlign: 'center',
               color: isEdit ? theme.disabledButton.text : colors.white.color,
             },
           ]}
@@ -144,3 +126,12 @@ export const OrderDetailsScreen: React.FC = () => {
     </div>
   );
 };
+
+const styles = StyleSheet.create({
+  button: {
+    paddingVertical: 18,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  buttonText: { fontSize: 16, textAlign: 'center' },
+});

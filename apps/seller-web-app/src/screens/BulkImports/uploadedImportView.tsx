@@ -94,6 +94,114 @@ export const UploadedBulkFileView: React.FC = () => {
     }
   }, [entity]);
 
+  const getData = (entity, data) => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return data?.map((i) => {
+          return {
+            cfaName: i?.supplierName ?? '',
+            cfaCode: i?.fulfillmentLocationCode ?? '',
+            mobileNumber: i?.phone ?? '',
+            email: i?.email ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+          };
+        });
+      case 'DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            divisionName: i?.name ?? '',
+            divisionCode: i?.code ?? '',
+            headDivisionName: i?.headDivisionCode ?? '',
+          };
+        });
+      case 'HEADER_DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            headDivisionName: i?.name ?? '',
+            headDivisionCode: i?.code ?? '',
+          };
+        });
+      case 'PRODUCT_MASTER':
+        return data?.map((i) => {
+          return {
+            productName: i?.name ?? '',
+            description: i?.shortDescription ?? '',
+            skuCode: i?.sku ?? '',
+            upcCode: i?.upcCode ?? '',
+            hsnCode: i?.hsnCode ?? '',
+            headDivisionCode: '',
+            divisionCode:
+              `"${i?.divisionCFACodes
+                ?.map((i) => i?.divisionCode)
+                ?.join(',')}"` ?? '',
+            manufacturingDate: i?.manufacturingDate ?? '',
+            expiryDate: i?.expiryDate ?? '',
+            expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
+            expiryPeriod: i?.bestAfter ?? '',
+            buyerPrice: i?.listPrice ?? '',
+            sellerPrice: i?.PTR ?? '',
+            mrp: i?.MRP ?? '',
+            taxCategory: i?.taxCategoryCode ?? '',
+            minOrderQuantity: i?.minOrderQty ?? '',
+            maxOrderQuantity: i?.maxOrderQty ?? '',
+            baseUnitOfMeasurement: i?.baseUom ?? '',
+            quantity: i?.quantity ?? '',
+            packSize: i?.packSize ?? '',
+            quantityMultiplier: i?.qtyMultiplier ?? '',
+            currentStock: i?.stock ?? '',
+            cfaInventory: '',
+            sales: i?.sales ?? '',
+            inventoryDays: '',
+            sortOrder: i?.sortOrder ?? '',
+            shelfLife: i?.minRemShelfLife ?? '',
+            conditions: i?.condition ?? '',
+            warrantyInformation: i?.warrentyInformation ?? '',
+            grossWeight: i?.grossWeight ?? '',
+            netWeight: i?.grossWeight ?? '',
+            volume: i?.volume ?? '',
+            cfa:
+              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
+              '',
+          };
+        });
+      case 'CUSTOMER_MASTER':
+        return data?.map((i) => {
+          return {
+            firmName: i?.companyName ?? '',
+            customerName: i?.name ?? '',
+            customerCode: i?.distributorCode ?? '',
+            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            email: i?.email ?? '',
+            gstNumber: i?.gstin ?? '',
+            cstNumber: i?.CSTNumber ?? '',
+            licenseNumber: i?.dlNumber ?? '',
+            licenseExpiryDate: i?.dlExpiry ?? '',
+            grossCreditLimit: i?.grossCreditLimit ?? '',
+            creditLimitPeriod: i?.creditLimitPeriod ?? '',
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
+            division:
+              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
+              '',
+            addressLine1: i?.address1 ?? '',
+            addressLine2: i?.address2 ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+            shippingAddressIsSameAsPhysicalAddress: '',
+            shippingAddressLine1: i?.shippingAddress1 ?? '',
+            shippingAddressLine2: i?.shippingAddress2 ?? '',
+            shippingPinCode: i?.pincode ?? '',
+            shippingCity: i?.city ?? '',
+            shippingState: i?.state ?? '',
+          };
+        });
+      default:
+        return {};
+    }
+  };
+
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const filteredColumns = { ...columnConfig };
   delete filteredColumns.actions;
@@ -155,7 +263,7 @@ export const UploadedBulkFileView: React.FC = () => {
             ...i?.customerDetails,
             ...i?.customerDetails?.physicalAddress,
             ...i?.customerDetails?.shippingAddress,
-            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+            cfa: i?.cfa,
           };
 
           delete newObj.creditLimitDetails;
@@ -183,7 +291,9 @@ export const UploadedBulkFileView: React.FC = () => {
         });
       }
 
-      const csvArray = data?.map(function (el) {
+      const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+
+      const csvArray = newArr?.map(function (el) {
         const val = Object.assign({}, el);
 
         Object.keys(val).map(function (key) {

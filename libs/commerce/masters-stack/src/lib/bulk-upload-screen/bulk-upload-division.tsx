@@ -464,32 +464,34 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         />
         <AppliedSmartFilterView />
       </View>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(editableData ?? []) ?? []}
-        wrapperClassName="fixActionColumn"
-      />
-      <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
-        <Button
-          variant={'gradient'}
-          text={`Upload ${editableData?.length} ${screen}`}
-          onPress={() => postDivisions()}
-          disabled={editableData?.length === 0}
-          outerStyle={{ width: 150 }}
-          gradientColors={
-            editableData?.length === 0
-              ? [colors.grey.color, colors.grey.color]
-              : Object?.values(theme.gradientButton)
-          }
-          plainColor={theme.disabledButton.background}
-          textStyle={[
-            theme.fontConfig.bold,
-            {
-              textAlign: 'center',
-              color: colors.white.color,
-            },
-          ]}
+      <View style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(editableData ?? []) ?? []}
+          wrapperClassName="fixActionColumn"
         />
+        <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
+          <Button
+            variant={'gradient'}
+            text={`Upload ${editableData?.length} ${screen}`}
+            onPress={() => postDivisions()}
+            disabled={editableData?.length === 0}
+            outerStyle={{ width: 180 }}
+            gradientColors={
+              editableData?.length === 0
+                ? [colors.grey.color, colors.grey.color]
+                : Object?.values(theme.gradientButton)
+            }
+            plainColor={theme.disabledButton.background}
+            textStyle={[
+              theme.fontConfig.bold,
+              {
+                textAlign: 'center',
+                color: colors.white.color,
+              },
+            ]}
+          />
+        </View>
       </View>
       <DivisionAddDrawer
         isOpenDrawer={isOpenDrawer}
