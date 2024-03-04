@@ -236,7 +236,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     chatActionPostionStyle = {
       right: `${50 + chatBubbleWidth - 48 - 70 - 54}px`,
       // top: 0,
-      transform: 'translateY(-15px)',
+      transform: 'translateY(-30px)',
     };
   }
 
