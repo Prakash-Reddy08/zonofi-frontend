@@ -165,7 +165,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.displayFlex,
           }}
         >
-          <div style={styles.text}>
+          <div style={{ ...styles.text, maxWidth: 200 }}>
             {titleTruncate(tab.latestMessage || '', 40)}
           </div>
           <div style={styles.dateTimeText}>
