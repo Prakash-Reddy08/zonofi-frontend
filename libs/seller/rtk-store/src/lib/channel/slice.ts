@@ -39,6 +39,12 @@ export interface InviteChannelData {
   modalOpen: boolean;
 }
 
+interface OrderDrawerState {
+  state: boolean;
+  orderId: number;
+  customerId: string;
+}
+
 export interface CommsState {
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
@@ -55,7 +61,7 @@ export interface CommsState {
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
-  viewOrderDrawer: { state: boolean; orderId: number; customerId: string };
+  viewOrderDrawer: OrderDrawerState;
   threadTabNavigationValue: ChannelTypeEnum;
 }
 
@@ -269,14 +275,7 @@ export const commsSlice = createSlice({
     updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
       state.isCreateNewThread = action.payload;
     },
-    updateViewOrderDrawerState(
-      state,
-      action: PayloadAction<{
-        state: boolean;
-        orderId: number;
-        customerId: string;
-      }>
-    ) {
+    updateViewOrderDrawerState(state, action: PayloadAction<OrderDrawerState>) {
       state.viewOrderDrawer = action.payload;
     },
     clearAllChannelData(state) {

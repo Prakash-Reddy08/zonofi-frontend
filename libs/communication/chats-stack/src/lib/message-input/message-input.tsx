@@ -20,6 +20,7 @@ import MessageOptionsMenu from './message-options-menu';
 import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
 import { MessagePreview } from './message-preview';
 import { TextInput } from '../text-input';
+import Icon from 'react-native-easy-icon';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -154,11 +155,15 @@ export const MessageInput: FC<MessageInputProps> = (
       <button
         aria-label="Send"
         className={`${isValidInputText() ? 'send__active' : 'send'}`}
-        disabled={loader || disabled}
+        disabled={loader || disabled || !isValidInputText()}
         onClick={handleSendClick}
         title="Send"
       >
-        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+        {loader ? (
+          <COMMS_SVGS.SpinnerIcon />
+        ) : (
+          <Icon type="ionicon" name="send-sharp" />
+        )}
       </button>
     </div>
   );

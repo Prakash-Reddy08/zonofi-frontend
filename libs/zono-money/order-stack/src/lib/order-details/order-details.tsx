@@ -4,14 +4,14 @@ import {
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import { OrderDetailsResponse } from '@zonofi/zono-money-store';
+import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import './order-details.scss';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsProps {
-  orderData: OrderDetailsResponse;
+  orderData: PoOrderDetailsResponse;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
@@ -27,10 +27,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
         <div className="item__row">
           <div className="item">
             <div className="item__data" style={styles?.['itemHeader']}>
-              Order Number
+              Ordered By
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {orderData?.refOrderNumber || '-'}
+              {orderData?.orderedBy || '-'}
             </div>
           </div>
           <div className="item">
@@ -38,7 +38,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
               Created On
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {moment(orderData?.createdAt).format('D MMM YYYY, hh:mm A')}
+              {moment(orderData?.uploadedDate).format('D MMM YYYY, hh:mm A')}
             </div>
           </div>
         </div>
@@ -48,7 +48,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
               PO Number
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {orderData?.poFile?.poNumber || '-'}
+              {orderData?.poNumber || '-'}
             </div>
           </div>
           <div className="item">
@@ -71,7 +71,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
           </div>
           <div className="item__data" style={styles?.['itemValue']}>
             {getFormattedAmount(
-              Number(orderData?.subTotal) + Number(orderData?.discount)
+              Number(orderData?.totalWithTax) + Number(orderData?.discount)
             )}
           </div>
         </div>
@@ -91,7 +91,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
             Tax
           </div>
           <div className="item__data" style={styles?.['itemValue']}>
-            {getFormattedAmount(Number(orderData?.taxAmount))}
+            {getFormattedAmount(Number(orderData?.tax))}
           </div>
         </div>
         <div className="item__row">
@@ -99,7 +99,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
             Net Order Value
           </div>
           <div className="item__data" style={styles?.['itemValue']}>
-            {getFormattedAmount(Number(orderData?.subTotalWithTax))}
+            {getFormattedAmount(Number(orderData?.totalWithTax))}
           </div>
         </div>
       </div>

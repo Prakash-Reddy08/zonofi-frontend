@@ -127,7 +127,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
       style={{
         ...styles.container,
         backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
-        borderRight: currentThread === tab.id ? '#4481B4 solid 4px' : null,
+        borderWidth: '0px 4px 0px 0px',
+        borderStyle: 'solid',
+        borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
       }}
       onClick={onPress}
     >
@@ -163,7 +165,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.displayFlex,
           }}
         >
-          <div style={styles.text}>
+          <div style={{ ...styles.text, maxWidth: 200 }}>
             {titleTruncate(tab.latestMessage || '', 40)}
           </div>
           <div style={styles.dateTimeText}>

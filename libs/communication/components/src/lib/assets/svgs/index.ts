@@ -49,6 +49,13 @@ import { ReactComponent as UpArrowGreen } from './up-arrow-green.svg';
 import { ReactComponent as UpArrowGrey } from './up-arrow-grey.svg';
 import { ReactComponent as DownArrowGreen } from './down-arrow-red.svg';
 import { ReactComponent as DownArrowGrey } from './down-arrow-grey.svg';
+import { ReactComponent as CustomersTabIcon } from './customersTabIcon.svg';
+import { ReactComponent as GroupsTabIcon } from './groupsTabIcon.svg';
+import { ReactComponent as IssuesTabIcon } from './issuesTabIcon.svg';
+import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
+import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
+import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
+
 
 export const COMMS_SVGS = {
   Airplane,
@@ -102,4 +109,10 @@ export const COMMS_SVGS = {
   UpArrowGrey,
   DownArrowGreen,
   DownArrowGrey,
+  CustomersTabIcon,
+  GroupsTabIcon,
+  IssuesTabIcon,
+  CreateOrdersIcon,
+  SendPaymentLinkIcon,
+  SendCampaignIcon,
 };

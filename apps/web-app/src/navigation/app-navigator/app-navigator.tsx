@@ -29,6 +29,7 @@ import {
   UpiQRCodeScreen,
   InviteLoadingScreen,
   OrderDetailsScreen,
+  ViewInvoiceScreen,
 } from '../../screens';
 import {
   getIsAuthenticated,
@@ -66,8 +67,11 @@ export const AppNavigator = () => {
         <Route element={<RequireGuestAuth />}>
           {/* <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} /> */}
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />
-          <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
-            <Route path=":invoiceId" element={<InvoiceScreen />} />
+          <Route
+            path={WEBROUTES.INVOICE_SCREEN}
+            element={<ViewInvoiceScreen />}
+          >
+            <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
           </Route>
           <Route
             path={WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}
