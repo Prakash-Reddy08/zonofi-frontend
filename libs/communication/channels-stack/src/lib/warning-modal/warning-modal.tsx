@@ -27,10 +27,12 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   content = '',
   cancelButton,
   primaryButton,
-  primaryButtonColors = ['#4481B4', '#22415A'],
+  primaryButtonColors,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const gradientColor = `linear-gradient(90deg, ${primaryButtonColors[0]}, ${primaryButtonColors[1]})`;
+  const primaryButtonColours =
+    primaryButtonColors ?? Object.values(theme.gradientButton);
+  const gradientColor = `linear-gradient(90deg, ${primaryButtonColours[0]}, ${primaryButtonColours[1]})`;
   return (
     <Modal
       open={open}

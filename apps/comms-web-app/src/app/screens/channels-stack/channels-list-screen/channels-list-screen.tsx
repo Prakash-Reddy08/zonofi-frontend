@@ -5,6 +5,7 @@ import {
   globalStyles,
   MultiToastType,
   MultiToast,
+  colors,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
@@ -23,8 +24,21 @@ import {
   updateInviteChannelData,
 } from '@zonofi/seller-rtk-store';
 
+const getStyles = (): Record<string, React.CSSProperties> => ({
+  container: {
+    display: 'flex',
+    flex: 1,
+    border: '1px solid #BFC0C2',
+    borderRadius: 4,
+    margin: 8,
+    background: colors.white.color,
+    overflow: 'hidden',
+  },
+});
+
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+  const styles = getStyles();
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
@@ -42,7 +56,7 @@ export const ChannelsListScreen: React.FC = () => {
   const inviteChannelData = useAppSelector(getInviteChannelData);
 
   return (
-    <ListingPageBaseLayout colors={Object.values([''])}>
+    <div style={styles.container}>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -148,6 +162,6 @@ export const ChannelsListScreen: React.FC = () => {
           modalOpen={inviteChannelData.modalOpen}
         />
       )}
-    </ListingPageBaseLayout>
+    </div>
   );
 };

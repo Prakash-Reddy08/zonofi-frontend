@@ -73,6 +73,7 @@ export const AddChannelMembersHeader: React.FC<
               ...globalStyles.pL20,
               ...globalStyles.pR20,
               ...globalStyles.mR12,
+              cursor: 'pointer'
             }}
             onClick={openSkipModal}
           >
