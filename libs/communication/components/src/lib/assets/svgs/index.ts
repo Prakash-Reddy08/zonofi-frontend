@@ -42,6 +42,10 @@ import { ReactComponent as Email } from './email.svg';
 import { ReactComponent as Folder } from './folder.svg';
 import { ReactComponent as SubFolder } from './sub-folder.svg';
 import { ReactComponent as Channel } from './channel.svg';
+import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
+import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
+import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
+
 
 export const COMMS_SVGS = {
   Airplane,
@@ -88,4 +92,7 @@ export const COMMS_SVGS = {
   Folder,
   SubFolder,
   Channel,
+  CreateOrdersIcon,
+  SendPaymentLinkIcon,
+  SendCampaignIcon,
 };

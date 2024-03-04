@@ -52,6 +52,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
 
   const OPTIONS = [
     {
+      text: 'Create Order',
+      image: <COMMS_SVGS.CreateOrdersIcon />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
+    },
+    {
       text: 'Send Prices',
       image: <COMMS_SVGS.MsgCatalog />,
       onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
@@ -61,20 +66,26 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.MsgScheme />,
       onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
     },
-    {
-      text: 'Send Orders',
-      image: <COMMS_SVGS.Orders />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
-    },
+
     {
       text: 'Send Invoices',
       image: <COMMS_SVGS.Invoices />,
       onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
     },
     {
-      text: 'Send Ledgers',
+      text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
+    },
+    {
+      text: 'Send Payment Link',
+      image: <COMMS_SVGS.SendPaymentLinkIcon />,
+      onPress: () => {},
+    },
+    {
+      text: 'Send Campaign',
+      image: <COMMS_SVGS.SendCampaignIcon />,
+      onPress: () => {},
     },
     {
       text: 'Upload Media',
