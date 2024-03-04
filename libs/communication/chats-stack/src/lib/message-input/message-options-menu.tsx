@@ -134,24 +134,14 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
             </div>
           ))
         ) : (
-          <>
-            <div
-              className="item"
-              onClick={() => closePopUpAndContinue(OPTIONS[5].onPress)}
-              key={5}
-            >
-              <span className="image">{OPTIONS[5].image}</span>
-              <span className="text">{OPTIONS[5].text}</span>
-            </div>
-            <div
-              className="item"
-              onClick={() => closePopUpAndContinue(OPTIONS[7].onPress)}
-              key={7}
-            >
-              <span className="image">{OPTIONS[7].image}</span>
-              <span className="text">{OPTIONS[7].text}</span>
-            </div>
-          </>
+          <div
+            className="item"
+            onClick={() => closePopUpAndContinue(OPTIONS[7].onPress)}
+            key={7}
+          >
+            <span className="image">{OPTIONS[7].image}</span>
+            <span className="text">{OPTIONS[7].text}</span>
+          </div>
         )}
       </div>
     </Popup>
