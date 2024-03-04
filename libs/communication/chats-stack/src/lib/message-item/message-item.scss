@@ -4,6 +4,7 @@
   --font-regular-8-italic: italic normal normal 8px/11px
     var(--chat__font-regular);
   --font-regular-14: normal normal normal 14px/19px var(--chat__font-regular);
+  --font-regular-16: normal normal normal 16px/19px var(--chat__font-regular);
   --font-semi-bold-14: normal normal 600 14px/19px var(--chat__font-semibold);
   --text-black: var(--chat--light__color--1);
   --text-grey: var(--chat--light__color--2);
@@ -107,18 +108,25 @@
 
         .bubble {
           background: var(--msg__background);
-          font: var(--font-regular-14);
+          font: var(--font-regular-16);
           color: var(--text-black);
           border-radius: 8px;
-          padding: 6px 12px;
+          padding: 8px 16px;
           width: fit-content;
           display: flex;
           flex-direction: column;
           flex: 1;
+          border: 1px solid #D5DAE3 ;
+
+         
 
           &__own {
             background: var(--msg-own__background);
             color: var(--text-white);
+
+             &__multiline{
+            border-radius: 4px;
+          }
           }
 
           .action-button {
@@ -276,7 +284,7 @@
         }
 
         .footer {
-          font: var(--font-regular-8);
+          font: var(--font-regular-12);
           color: var(--text-grey);
           display: flex;
           flex-direction: row;

@@ -14,11 +14,12 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   LoadingSpinner,
   OrderStatusEnum,
+  ThemeContext,
   colors,
   debounce,
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import { EditProductCard } from './edit-product-card';
 import { ProductSearchCard } from './product-search-card';
@@ -274,9 +275,11 @@ export const ProductDetails: React.FC<ProductDetails> = ({
     }
   }, [isEdit]);
 
+  const { theme } = useContext(ThemeContext);
+
   return (
     <main className="product-details-container">
-      <section className="search-section">
+      <section className="search-section" style={theme.fontConfig.regular}>
         <input
           type="text"
           name="product search"

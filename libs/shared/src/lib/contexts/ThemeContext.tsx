@@ -870,6 +870,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
       },
+      semiBoldRegFW: {
+        fontFamily: 'Segoe-UI-SemiBold',
+        fontWeight: '500' as const,
+      },
       regular: {
         fontFamily: 'Segoe-UI',
         fontWeight: '500' as const,
@@ -1329,7 +1333,11 @@ const appTheme: AppTheme = {
         },
         semiBold: {
           fontFamily: 'HelveticaNeue-Medium',
-          fontWeight: '600' as const,
+          fontWeight: 'normal',
+        },
+        semiBoldRegFW: {
+          fontFamily: 'HelveticaNeue-Medium',
+          fontWeight: '500' as const,
         },
         medium: {
           fontFamily: 'HelveticaNeue-Medium',
