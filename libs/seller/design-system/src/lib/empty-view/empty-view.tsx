@@ -8,7 +8,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface EmptyViewProps {
   image: string;
   header: string;
-  subHeader: string;
+  subHeader?: string;
   action?: { text: string; function: () => void };
 }
 
@@ -48,15 +48,17 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           >
             {header}
           </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: theme.filter.text,
-              fontSize: 12,
-            }}
-          >
-            {subHeader}
-          </Text>
+          {subHeader && (
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.filter.text,
+                fontSize: 12,
+              }}
+            >
+              {subHeader}
+            </Text>
+          )}
         </View>
         {action && (
           <Text

@@ -174,12 +174,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       const fileKeys = data?.length > 0 ? Object?.keys(data?.[0]) : [];
       const configKeys =
         selectedConfig && Object.keys(selectedConfig).slice(0, -1);
-      console.log('fileKeys: ', fileKeys);
-      console.log('configKeys: ', configKeys);
-      console.log(
-        'configKeys?.every((i) => fileKeys?.includes(i));: ',
-        configKeys?.every((i) => fileKeys?.includes(i))
-      );
+
       validCsvHeaders = configKeys?.every((i) => fileKeys?.includes(i));
       if (!validCsvHeaders) {
         setFileUploaded(true);

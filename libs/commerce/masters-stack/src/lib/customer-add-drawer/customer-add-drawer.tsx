@@ -486,6 +486,15 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   };
 
   const onBulkEditSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     const newObj = {
       customerName: bulkEditRow?.name,
       customerCode: bulkEditRow?.code,
