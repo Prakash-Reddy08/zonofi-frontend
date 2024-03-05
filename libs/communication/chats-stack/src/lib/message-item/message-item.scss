@@ -245,11 +245,11 @@
           width: 100%;
           border: var(--border);
           border-radius: 4px;
-          padding: 0 12px;
+          padding: 4px 12px;
           display: flex;
           flex-direction: row;
           justify-content: space-between;
-          align-items: center;
+          align-items: flex-start;
           background: var(--text-white);
 
           &__textarea {
