@@ -130,7 +130,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   };
 
   const onCheckUnCheck = (item: ProductsList) => {
-    console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
         return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
@@ -496,9 +495,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     () => {},
     checkboxData
   );
-
-  console.log('selectedOptions: ', selectedOptions);
-  console.log('listOptions: ', listOptions);
 
   return (
     <Drawer
