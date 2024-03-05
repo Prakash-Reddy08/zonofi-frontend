@@ -44,7 +44,7 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       const { value: newText } = event.target;
       const newRows = newText.split('\n').length;
-      if (newRows !== rows) {
+      if (newRows < 5) {
         inputRef.current?.setAttribute('rows', String(newRows));
       }
       onInputChange(newText);
