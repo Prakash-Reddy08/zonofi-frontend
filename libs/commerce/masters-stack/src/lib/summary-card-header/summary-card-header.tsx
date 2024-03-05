@@ -1,5 +1,11 @@
-import React, { useContext } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import React, { useContext, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  Text,
+  Touchable,
+  TouchableOpacity,
+} from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
 /* eslint-disable-next-line */
@@ -8,21 +14,26 @@ interface Cards {
   heading: string;
   value: string | number;
   color: string;
+  isButton?: boolean;
+  buttonAction?: () => void;
 }
 export interface SummaryCardHeaderProps {
   heading: string;
   cards: Cards[];
   extraCard?: React.ReactNode;
+  setSelected?: React.Dispatch<React.SetStateAction<string>>;
+  selected?: string;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   heading,
   cards,
   extraCard,
+  setSelected,
+  selected
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   return (
     <View style={styles.container}>
       <Text
@@ -38,15 +49,40 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {extraCard && extraCard}
-        {cards.map((x, index) => (
-          <View style={{ marginLeft: 10 }} key={index}>
-            <SummaryCard
-              heading={x?.heading}
-              value={x?.value?.toString()}
-              color={x?.color ?? theme.text.primary}
-            />
-          </View>
-        ))}
+        {cards.map((x, index) =>
+          x?.isButton ? (
+            <TouchableOpacity
+              style={[
+                { marginLeft: 10 },
+                selected === x?.heading && {
+                  borderStyle: 'solid',
+                  borderWidth: 1.6,
+                  borderColor: '#4481B4',
+                  borderRadius: 6,
+                },
+              ]}
+              key={index}
+              onPress={() => {
+                setSelected && setSelected(x?.heading);
+                x?.buttonAction && x?.buttonAction();
+              }}
+            >
+              <SummaryCard
+                heading={x?.heading}
+                value={x?.value?.toString()}
+                color={x?.color ?? theme.text.primary}
+              />
+            </TouchableOpacity>
+          ) : (
+            <View style={{ marginLeft: 10 }} key={index}>
+              <SummaryCard
+                heading={x?.heading}
+                value={x?.value?.toString()}
+                color={x?.color ?? theme.text.primary}
+              />
+            </View>
+          )
+        )}
       </View>
     </View>
   );
@@ -61,7 +97,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 20,
-    paddingLeft: 12
+    paddingLeft: 12,
   },
 });
 

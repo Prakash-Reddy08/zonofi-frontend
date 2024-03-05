@@ -43,7 +43,7 @@ export enum ListInputItemOptions {
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ', 
   orderNumber = 'Order Number',
-
+  cfaPrincipalCustomers = 'Customers  ',
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type'
