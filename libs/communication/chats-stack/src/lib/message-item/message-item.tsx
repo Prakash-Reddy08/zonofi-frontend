@@ -67,16 +67,13 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
+            messageActionsProps={{
+              setIsEdit,
+              setAddThreadMembersDrawerOpen,
+              setOpenForwardModal,
+            }}
           />
         </div>
-        {/* {allowMessageActions && (
-          <MessageActions
-            envelope={envelope}
-            onForwardMessage={() => setOpenForwardModal(true)}
-            onEditMessage={() => setIsEdit(true)}
-            onCreateThread={() => setAddThreadMembersDrawerOpen(true)}
-          />
-        )} */}
       </div>
       <ForwardMessage
         openModal={openForwardModal}
