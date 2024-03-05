@@ -859,8 +859,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
   };
 
-  console.log('getListInputItem', getListInputItem())
-
   const accordionList = () => {
     const stringArray = getStringInputItem();
     const listArray = getListInputItem()?.filter(

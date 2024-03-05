@@ -3,7 +3,7 @@ import {
   getConfigValue,
   getQueryParams,
 } from '@zonofi/shared';
-import { Api } from '../api/root-api';
+import { Api, } from '../api/root-api';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -34,6 +34,7 @@ import {
   getOutstandingCustomerList,
 } from '../customers/slice';
 import { addListInputItems } from '../filter';
+import { dispatch as dispatchToStore } from '../root';
 
 let INVITE_ID: string;
 
@@ -116,7 +117,7 @@ export const invoiceApi = Api.injectEndpoints({
           dispatch(
             addListInputItems({
               inputItems: customerInputItems,
-              key: ListInputItemOptions.cfaCustomers,
+              key: ListInputItemOptions.cfaPrincipalCustomers,
             })
           );
         });
