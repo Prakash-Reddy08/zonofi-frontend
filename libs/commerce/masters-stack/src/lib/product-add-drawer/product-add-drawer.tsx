@@ -327,13 +327,21 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onBulkSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     const newObj = {
       productName: productDetails?.title,
       description: productDetails?.description,
       skuCode: productDetails?.sku,
       upcCode: productDetails?.upc,
       hsnCode: productDetails?.hsn,
-      headDivisionCode: '',
+      headDivisionCode: productDetails?.headDivision?.value ?? '',
       divisionCode: productDetails?.division?.value,
       manufacturingDate: isObject(productDetails?.manufacturingDate)
         ? dayjs(productDetails?.manufacturingDate).format('DD/MM/YYYY')
@@ -342,7 +350,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         ? dayjs(productDetails?.expiryDate).format('DD/MM/YYYY')
         : productDetails?.expiryDate,
       expiryBeforeAfter: productDetails?.expiryBeforeAfter?.value,
-      expiryPeriod: productDetails?.period?.value,
+      expiryPeriod: productDetails?.period,
       buyerPrice: productDetails?.pts,
       sellerPrice: productDetails?.ptr,
       mrp: productDetails?.mrp,
