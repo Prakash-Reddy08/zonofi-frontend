@@ -42,17 +42,6 @@ const TextMessage: React.FC<TextMessageProps> = ({
     }
   }, [isEdit, text]);
 
-  // const containerRef = useRef();
-
-  // const containerHeight = containerRef?.current?.clientHeight;
-  // const textHeight = containerRef?.current?.scrollHeight;
-
-  // if (textHeight > containerHeight) {
-  //   console.log('Text is multiline');
-  // } else {
-  //   console.log('Text is single-line');
-  // }
-
   return isEdit ? (
     <RenderEditMessage
       initialText={text}
@@ -60,13 +49,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
       onCancel={onCancel}
     />
   ) : text.length ? (
-    <div
-      // ref={containerRef}
-      className={className}
-      // className={
-      //   containerHeight > textHeight ? className : className + '__multiline'
-      // }
-    >
+    <div className={className}>
       {Parser(formattedText)}
       {action && (
         <ActionButton action={action} onActionButton={onActionButton} />

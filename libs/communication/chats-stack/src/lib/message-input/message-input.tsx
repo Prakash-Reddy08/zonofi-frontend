@@ -7,6 +7,8 @@ import React, {
   useRef,
   DetailedHTMLProps,
   TextareaHTMLAttributes,
+  useMemo,
+  useContext,
 } from 'react';
 import {
   COMMS_SVGS,
@@ -17,10 +19,9 @@ import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
-import { ChatActionType, FileUploadOutput, MessageType } from '@zonofi/shared';
+import { FileUploadOutput, MessageType, ThemeContext } from '@zonofi/shared';
 import { MessagePreview } from './message-preview';
 import { TextInput } from '../text-input';
-import Icon from 'react-native-easy-icon';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -56,6 +57,7 @@ export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
   const { disabled, draftMessage, typingIndicator, hidden } = props;
+  const { theme } = useContext(ThemeContext);
 
   const {
     file,
@@ -131,6 +133,11 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
+  const inputDisabled = useMemo(
+    () => loader || disabled || !isValidInputText(),
+    [disabled, isValidInputText, loader]
+  );
+
   return (
     <div className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}>
       <MessageOptionsMenu handleFileChange={handleFileChange} />
@@ -155,15 +162,12 @@ export const MessageInput: FC<MessageInputProps> = (
       <button
         aria-label="Send"
         className={`${isValidInputText() ? 'send__active' : 'send'}`}
-        disabled={loader || disabled || !isValidInputText()}
+        disabled={inputDisabled}
         onClick={handleSendClick}
         title="Send"
+        style={{ color: inputDisabled ? '#BFC0C2' : theme.secondary }}
       >
-        {loader ? (
-          <COMMS_SVGS.SpinnerIcon />
-        ) : (
-          <Icon type="ionicon" name="send-sharp" />
-        )}
+        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
       </button>
     </div>
   );
