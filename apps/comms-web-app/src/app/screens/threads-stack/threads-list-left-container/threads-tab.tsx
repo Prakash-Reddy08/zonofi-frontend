@@ -172,7 +172,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
-        <div style={styles.tag}>{tab.latestTransactionMessage}</div>
+        {tab.unreadCount > 0 && (
+          <div style={styles.tag}>{tab.latestTransactionMessage}</div>
+        )}
       </div>
     </div>
   );

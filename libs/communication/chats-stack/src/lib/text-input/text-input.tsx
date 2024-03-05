@@ -30,7 +30,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   onEnterPress,
   placeholder = '',
   emojiEnabled = false,
-  rows,
+  rows = 1,
 }) => {
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -43,6 +43,10 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
+      const newRows = newText.split('\n').length;
+      if (newRows !== rows) {
+        inputRef.current?.setAttribute('rows', String(newRows));
+      }
       onInputChange(newText);
     } catch (e) {
       console.error(e);
