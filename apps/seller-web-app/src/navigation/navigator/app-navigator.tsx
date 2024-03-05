@@ -17,7 +17,6 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
-  WhatsAppOnboardingScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -29,7 +28,6 @@ import {
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
@@ -198,17 +196,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
               referenceNumber: 0,
             })
           );
-          dispatch(
-            updatePrincipalWorkspaceDetails({
-              sellerId: foundPrincipal.principalWorkspaceId,
-              customerId: foundPrincipal.clientWorkspaceId,
-              type: '',
-              inviteId: foundPrincipal.inviteId,
-              id: foundPrincipal.id,
-              isCfa: false,
-              spaceName: foundPrincipal.spaceName,
-            })
-          );
         }
       }
     }
@@ -239,17 +226,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                 spaceName: foundPrincipal.spaceName,
                 workspaceId: foundPrincipal.clientWorkspaceId,
                 referenceNumber: 0,
-              })
-            );
-            dispatch(
-              updatePrincipalWorkspaceDetails({
-                sellerId: foundPrincipal.principalWorkspaceId,
-                customerId: foundPrincipal.clientWorkspaceId,
-                type: '',
-                inviteId: foundPrincipal.inviteId,
-                id: foundPrincipal.id,
-                isCfa: false,
-                spaceName: foundPrincipal.spaceName,
               })
             );
           }

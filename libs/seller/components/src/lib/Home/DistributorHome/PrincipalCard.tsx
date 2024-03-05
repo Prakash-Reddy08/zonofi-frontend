@@ -5,7 +5,6 @@ import {
   Principal,
   dispatch,
   updateHeaderVisible,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
@@ -282,18 +281,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      })
-    );
-
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        spaceName: principal?.spaceName,
-        id: principal?.id,
-        inviteId: principal?.inviteId,
-        sellerId: principal?.principalWorkspaceId,
-        customerId: principal?.clientWorkspaceId,
-        isCfa: false,
-        type: 'P',
       })
     );
   };

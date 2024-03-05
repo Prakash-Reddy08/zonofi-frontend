@@ -138,9 +138,8 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const isParentFolder = listItem.isRoot && listItem.isFolder;
 
   let itemStyle: React.CSSProperties = {
-    // paddingRight: '4px',
-    // borderRadius: '4px',
-    // width: '100%',
+    paddingRight: '8px',
+    borderRadius: '4px',
   };
 
   if (listItem?.id === currentChannelId) {

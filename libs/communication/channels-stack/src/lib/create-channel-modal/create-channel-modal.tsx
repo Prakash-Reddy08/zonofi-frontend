@@ -1,7 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Modal } from '@mui/material';
 import Icon from 'react-native-easy-icon';
-import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
+import {
+  GradientButton,
+  PlainButton,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import {
   CreateChannelRequest,
   upsertChannel,
@@ -19,6 +24,8 @@ import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { SelectedChannelType } from '../channel-side-panel-list/channels-side-panel-list';
+import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
+import { getChannelPathMetaData } from '@zonofi/comms-helpers';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
@@ -43,6 +50,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
+  const folderList = useAppSelector(getAllFolders);
   const folderListData = Object.values(useAppSelector(getAllFolders));
 
   useEffect(() => {
@@ -151,6 +159,63 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     createChannel(payload);
   };
 
+  const channelPathMetaData = getChannelPathMetaData(
+    folderList,
+    props?.selectedFolderIdForCreateChannel || ''
+  );
+
+  console.log('channelPathMetaData: ', channelPathMetaData);
+  console.log('props: ', props);
+
+  const renderPath = () => {
+    return (
+      <>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: 12,
+            letterSpacing: '0.4px',
+            display: 'flex',
+            alignItems: 'center',
+            color: colors.gray.primary,
+          }}
+        >
+          {channelPathMetaData?.map((item) => {
+            if (item?.parentId) {
+              return (
+                <>
+                  /&nbsp;
+                  <Icon
+                    name="folder"
+                    size={18}
+                    color={
+                      colorShadeConfig[channelPathMetaData?.[0]?.colorCode]?.[
+                        Number(item?.shadeVariation)
+                      ]
+                    }
+                    type="ionicon"
+                  />
+                  &nbsp;{item?.name}
+                </>
+              );
+            }
+            return (
+              <>
+                <Icon
+                  name="megaphone"
+                  size={18}
+                  color={item.colorCode ? item.colorCode : '#5995C7'}
+                  type="foundation"
+                />
+                &nbsp;{item?.name}&nbsp;
+              </>
+            );
+          })}
+        </span>
+      </>
+    );
+  };
+
   const getPathFormat = () => {
     const parentFolderExists = folderListData.find(
       (item) => item.id === props.selectedFolderIdForCreateChannel
@@ -236,9 +301,10 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         </div>
         {props.selectedFolderIdForCreateChannel && (
           <div style={modalSubtitleStyle}>
-            <Icon type="material-community" name="broadcast" size={16} />{' '}
+            {/* <Icon type="material-community" name="broadcast" size={16} />{' '}
             {getPathFormat().f1}
-            {getPathFormat().f2 && childPathRender()}
+            {getPathFormat().f2 && childPathRender()} */}
+            {renderPath()}
           </div>
         )}
       </div>
