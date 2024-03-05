@@ -18,7 +18,7 @@ export interface SummaryCardProps {
 export const SummaryCard: React.FC<SummaryCardProps> = ({
   heading,
   value,
-  color,
+  color
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

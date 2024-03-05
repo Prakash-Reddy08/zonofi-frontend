@@ -163,7 +163,7 @@
 
     .note-options {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       gap: 12px;
 
       .option {
@@ -172,15 +172,16 @@
         display: flex;
         flex-direction: row;
         gap: 8px;
+        cursor: pointer;
       }
-
-      .custom-note {
-        border-radius: 8px;
-        border: 1px solid var(--chat--light__border--1);
-        width: 100%;
-        padding: 12px;
-        resize: none;
-      }
+    }
+    .custom-note {
+      border-radius: 8px;
+      border: 1px solid var(--chat--light__border--1);
+      width: 100%;
+      padding: 12px;
+      resize: none;
+      max-width: 250px;
     }
   }
 }

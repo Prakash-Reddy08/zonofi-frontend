@@ -54,6 +54,7 @@ export const filtersSlice = createSlice({
         parentIdRequired?: boolean;
       }>
     ) {
+      console.log(state, action.payload.key)
       // @ts-ignore
       state.filters.listInputItem[action.payload.key] =
         action.payload.inputItems?.map((x) => {
