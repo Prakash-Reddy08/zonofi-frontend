@@ -70,6 +70,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [listOptions, setListOptions] = useState<ProductsList[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<ProductsList[]>([]);
   const [note, setNote] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [productsListAPI, productsListAPIResponse] =
@@ -488,10 +491,10 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );
