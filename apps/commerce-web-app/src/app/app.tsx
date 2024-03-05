@@ -26,9 +26,9 @@ const App = () => {
 
   React.useEffect(() => {
     if (selectedPrincipal) {
-      const { id, inviteId } = selectedPrincipal;
+      const { id, inviteId } = selectedPrincipal || {};
       const { spaceName, clientWorkspaceId, principalWorkspaceId } =
-        linkedWorkspace;
+        linkedWorkspace || {};
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: ['principal', 'cfa'].includes(loggedInUserType)
