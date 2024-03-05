@@ -12,7 +12,7 @@ import {
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
-import backgroundImage from './chat-bg-image.png';
+import backgroundImage from './chat-bg-image.svg';
 import {
   useIntersectionObserver,
   useMutationObserver,
@@ -220,9 +220,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     <div
       style={{
         backgroundImage: `url(${backgroundImage})`,
-        backgroundPosition: 'center',
+        // backgroundPosition: 'center',
         backgroundRepeat: 'repeat',
-        backgroundSize: 'cover',
+        backgroundColor: '#FCF9F3'
+        // backgroundSize: 'cover',
       }}
       className={`pn-msg-list`}
     >
