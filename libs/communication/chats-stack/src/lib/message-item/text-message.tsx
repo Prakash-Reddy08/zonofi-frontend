@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
-import { ChatActionType, MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 interface TextMessageProps {
@@ -42,6 +42,8 @@ const TextMessage: React.FC<TextMessageProps> = ({
     }
   }, [isEdit, text]);
 
+  const { theme } = useContext(ThemeContext);
+
   // const containerRef = useRef();
 
   // const containerHeight = containerRef?.current?.clientHeight;
@@ -63,6 +65,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
     <div
       // ref={containerRef}
       className={className}
+      style={{ ...theme.fontConfig.regular, fontSize: 14 }}
       // className={
       //   containerHeight > textHeight ? className : className + '__multiline'
       // }
