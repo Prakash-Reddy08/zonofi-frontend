@@ -67,16 +67,13 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
+            messageActionsProps={{
+              setIsEdit,
+              setAddThreadMembersDrawerOpen,
+              setOpenForwardModal,
+            }}
           />
         </div>
-        {/* {allowMessageActions && (
-          <MessageActions
-            envelope={envelope}
-            onForwardMessage={() => setOpenForwardModal(true)}
-            onEditMessage={() => setIsEdit(true)}
-            onCreateThread={() => setAddThreadMembersDrawerOpen(true)}
-          />
-        )} */}
       </div>
       <ForwardMessage
         openModal={openForwardModal}
@@ -137,7 +134,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
 
   const { theme } = useContext(ThemeContext);
 
-  const myElementRef = useRef();
+  const myElementRef = useRef<any>();
 
   const allowMessageActions =
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
@@ -149,7 +146,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
     const getWidth = () => {
       const element = myElementRef.current;
       if (element) {
-        //@ts-ignore
         const width = element && element?.getBoundingClientRect().width;
         console.log('Element width:', width);
         setChatBubbleWidth(width);

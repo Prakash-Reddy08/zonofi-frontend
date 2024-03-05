@@ -331,6 +331,10 @@ export interface InvoiceRequest {
   invoiceStatus?: string;
   searchKey?: string;
 }
+interface CustomerData {
+  customerId: string;
+  name: string;
+}
 
 export interface InvoiceList {
   invoices: Invoice[];
@@ -339,6 +343,7 @@ export interface InvoiceList {
   endRecord: number;
   statusCode: number;
   responseStatus: string;
+  customers: CustomerData[]
 }
 
 export interface InvPayment {
