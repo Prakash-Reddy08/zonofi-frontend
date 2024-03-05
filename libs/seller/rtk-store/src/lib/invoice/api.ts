@@ -1,5 +1,9 @@
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
-import { Api } from '../api/root-api';
+import {
+  ListInputItemOptions,
+  getConfigValue,
+  getQueryParams,
+} from '@zonofi/shared';
+import { Api, } from '../api/root-api';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -29,6 +33,8 @@ import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
+import { addListInputItems } from '../filter';
+import { dispatch as dispatchToStore } from '../root';
 
 let INVITE_ID: string;
 
@@ -100,20 +106,22 @@ export const invoiceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
-      //   try {
-      //     const { data } = await queryFulfilled;
-      //     let workspaces = store.getState().workspace.workspaces;
-      //     workspaces = workspaces.map((x) =>
-      //       x.id === id.workspaceId
-      //         ? { ...x, isPaymentInvoicesAvailable: data.totalInvoices > 0 }
-      //         : x
-      //     );
-      //     dispatch(addWorkspace(workspaces));
-      //   } catch (err) {
-      //     console.log(err, 'dispatchErr');
-      //   }
-      // },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerInputItems = response?.data?.customers?.map((x) => ({
+            id: x?.customerId,
+            value: x?.name,
+            selected: false,
+            eitherOr: true,
+          }));
+          dispatch(
+            addListInputItems({
+              inputItems: customerInputItems,
+              key: ListInputItemOptions.cfaPrincipalCustomers,
+            })
+          );
+        });
+      },
     }),
     getCommunicationTemplate: builder.query<
       CommunicationResponse,
