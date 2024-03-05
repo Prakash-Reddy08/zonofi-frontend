@@ -613,9 +613,21 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           label: details?.division?.[0]?.headDivision?.name ?? '',
         },
         collection: '',
-        pts: (details?.price / 100).toFixed(2),
-        ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
-        mrp: (details?.MRP / 100).toFixed(2),
+        pts: details?.price
+          ? isBulkEdit
+            ? details?.price?.toString()
+            : (details?.price / 100).toFixed(2)
+          : '',
+        ptr: details?.PTR
+          ? isBulkEdit
+            ? details?.PTR?.toString()
+            : (details?.PTR / 100).toFixed(2)
+          : '',
+        mrp: details?.MRP
+          ? isBulkEdit
+            ? details?.MRP?.toString()
+            : (details?.MRP / 100).toFixed(2)
+          : '',
         tax: {
           value: details?.taxCategory?.name,
           label: details?.taxCategory?.name,
