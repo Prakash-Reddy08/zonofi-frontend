@@ -28,7 +28,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   return (
     <div className="msg-card">
-      {/* <div className={`header header__${variant}`}>{cardData?.header}</div> */}
+      <div className={`header header__${variant}`}>{cardData?.header}</div>
       <div className="content">
         <div className="title" style={theme.fontConfig.semiBoldRegFW}>
           {cardData?.title}

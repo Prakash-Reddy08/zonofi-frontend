@@ -36,7 +36,7 @@ export const displayData = (
         .
       </div>
     ),
-    title: '📦New Order: ',
+    title: '📦 New Order: ',
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
         {`Hooray! A new order has been created by ${
@@ -47,19 +47,19 @@ export const displayData = (
     infoSection1: [
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value: ',
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
       {
-        key: 'Discount: ',
+        key: '💸 Discount: ',
         value: getFormattedAmount(Number(data?.orderSaving) || 0),
       },
       {
-        key: 'Tax: ',
+        key: '🧾 Tax: ',
         value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
-        key: 'Net Order Value: ',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(
           Number(data?.totalWithTax || data?.orderValue) || 0
         ),
@@ -77,30 +77,30 @@ export const displayData = (
         Final Estimate
       </div>
     ),
-    title: '📋This is your final estimate',
+    title: '📋 This is your final estimate',
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
         Your order{' '}
         <span style={theme.fontConfig.semiBold}>{data?.refOrderNumber}</span>{' '}
-        has been successfully confirmed and is now being processed.
+        has been successfully confirmed and is now being processed. 🔄
       </div>
     ),
     infoSection1: [
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value: ',
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
       {
-        key: 'Discount: ',
+        key: '💸 Discount: ',
         value: getFormattedAmount(Number(data?.orderSaving) || 0),
       },
       {
-        key: 'Tax: ',
+        key: '🧾 Tax: ',
         value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
-        key: 'Net Order Value: ',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
@@ -116,24 +116,24 @@ export const displayData = (
         You have Approved the Order
       </div>
     ),
-    title: '✅Your Order has been Approved by CFA',
+    title: '✅ Your Order has been Approved by CFA',
     infoSection1: [
       { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value: ',
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
       {
-        key: 'Discount: ',
+        key: '💸 Discount: ',
         value: getFormattedAmount(Number(data?.orderSaving) || 0),
       },
       {
-        key: 'Tax: ',
+        key: '🧾 Tax: ',
         value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
-        key: 'Net Order Value: ',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
@@ -159,19 +159,19 @@ export const displayData = (
       { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value: ',
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
       {
-        key: 'Discount: ',
+        key: '💸 Discount: ',
         value: getFormattedAmount(Number(data?.orderSaving) || 0),
       },
       {
-        key: 'Tax: ',
+        key: '🧾 Tax: ',
         value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
-        key: 'Net Order Value: ',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
@@ -196,24 +196,24 @@ export const displayData = (
         has been confirmed.
       </div>
     ),
-    title: '📦Order Confirmed: ',
+    title: '📦 Order Confirmed: ',
     infoSection1: [
       { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value: ',
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
       {
-        key: 'Discount: ',
+        key: '💸 Discount: ',
         value: getFormattedAmount(Number(data?.orderSaving) || 0),
       },
       {
-        key: 'Tax: ',
+        key: '🧾 Tax: ',
         value: getFormattedAmount(Number(data?.tax) || 0),
       },
       {
-        key: 'Net Order Value: ',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
@@ -234,7 +234,7 @@ export const displayData = (
         You have Invoiced the Order
       </div>
     ),
-    title: '🧾Your Order has been Invoiced',
+    title: '🧾 Your Order has been Invoiced',
     infoSection1: [
       { key: 'Invoice Number: ', value: '-' },
       {
