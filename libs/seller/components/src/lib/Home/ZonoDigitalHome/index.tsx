@@ -6,7 +6,6 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
   useGetCumulativeOrdersMutation,
@@ -210,17 +209,6 @@ export const ZonoDigitalHome: React.FC = () => {
           spaceName: linkedWorkspaces[0].spaceName,
           workspaceId: linkedWorkspaces[0].clientWorkspaceId,
           referenceNumber: 0,
-        })
-      );
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: linkedWorkspaces[0].principalWorkspaceId,
-          customerId: linkedWorkspaces[0].clientWorkspaceId,
-          type: '',
-          inviteId: linkedWorkspaces[0].inviteId,
-          id: linkedWorkspaces[0].id,
-          isCfa: isCfa,
-          spaceName: linkedWorkspaces[0].spaceName,
         })
       );
     }

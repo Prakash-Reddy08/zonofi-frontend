@@ -1,12 +1,12 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import {
-  addToken,
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
   persistor,
   store,
-  updateCurrentOrderId,
   updatePrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -14,47 +14,37 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-const App = ({
-  token,
-  clientWorkspaceId,
-  transactionType,
-  inviteId,
-  principalId,
-  principalWorkspaceId,
-  orderId = '',
-  isCfa,
-  spaceName,
-}) => {
-  React.useEffect(() => {
-    dispatch(updateCurrentOrderId(orderId));
-  }, [orderId]);
+const App = () => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const loggedInUserType = useGetLoggedInUserType();
 
   React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  React.useEffect(() => {
-    if (principalWorkspaceId) {
-      console.log('im updating 1', principalWorkspaceId, selectedPrincipal);
+    if (selectedPrincipal) {
+      const { id, inviteId } = selectedPrincipal;
+      const { spaceName, clientWorkspaceId, principalWorkspaceId } =
+        linkedWorkspace;
       dispatch(
         updatePrincipalWorkspaceDetails({
-          sellerId: principalWorkspaceId,
+          sellerId: ['principal', 'cfa'].includes(loggedInUserType)
+            ? workspaceId
+            : principalWorkspaceId,
           customerId: clientWorkspaceId,
-          type: transactionType,
           inviteId: inviteId,
-          id: principalId,
-          isCfa: isCfa,
+          type: loggedInUserType === 'principal' ? 'S' : 'P',
+          id: id,
           spaceName: spaceName,
+          isCfa: loggedInUserType === 'cfa',
         })
       );
     }
-  }, [principalWorkspaceId]);
-  
+  }, [linkedWorkspace, loggedInUserType, selectedPrincipal, workspaceId]);
+
   return (
     <SafeAreaView style={{ height: '100%' }}>
       <style type="text/css">{fonts}</style>
