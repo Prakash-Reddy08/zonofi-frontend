@@ -138,8 +138,9 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const isParentFolder = listItem.isRoot && listItem.isFolder;
 
   let itemStyle: React.CSSProperties = {
-    paddingRight: '4px',
-    borderRadius: '4px',
+    // paddingRight: '4px',
+    // borderRadius: '4px',
+    // width: '100%',
   };
 
   if (listItem?.id === currentChannelId) {
@@ -631,7 +632,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   ];
 
   return (
-    <>
+    <div>
       <ListItemButton
         key={listItem.id}
         onClick={() => {
@@ -840,7 +841,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       {isChannel &&
         selectedChannelData.id === listItem.id &&
         PopoverRightClickForChannel()}
-    </>
+    </div>
   );
 };
 
