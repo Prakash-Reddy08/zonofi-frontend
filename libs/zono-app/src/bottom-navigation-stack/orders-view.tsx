@@ -140,8 +140,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       includeCFA: true,
       includeDivision: true,
       includeProductInfo: true,
-      startDate: moment(dateRange?.startDate?.toString()).format('YYYY-MM-DD'),
-      endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+      endDate: moment(dateRange?.endDate?.toString()).format().toString(),
     });
   }, []);
 
@@ -165,10 +165,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });

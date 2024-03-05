@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ViewStyle } from 'react-native';
+import { View, Text, ViewStyle, StyleProp } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { VictoryPie } from 'victory-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
@@ -18,7 +18,7 @@ interface Props {
     left: number;
     right: number;
   };
-  labelContainerStyle?: ViewStyle;
+  labelContainerStyle?: StyleProp<ViewStyle>;
 }
 
 export const HalfDoughnutChart: React.FC<Props> = ({
@@ -57,6 +57,7 @@ export const HalfDoughnutChart: React.FC<Props> = ({
         height={height}
         width={width}
         style={{ labels: { display: 'none' } }}
+        cornerRadius={10}
         padding={padding}
       />
       <View style={labelContainerStyle}>

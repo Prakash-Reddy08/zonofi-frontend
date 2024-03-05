@@ -1,18 +1,25 @@
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
-import { globalStyles } from '../styles';
-import { Platform, Text, TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Alert, Platform, Text, TouchableOpacity, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { GradientButton } from '../common';
 import {
+  SelectedPrincipal,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
-import { PERMISSIONS, request } from 'react-native-permissions';
+import {
+  check,
+  openSettings,
+  PERMISSIONS,
+  request,
+  RESULTS,
+} from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
 
 import moment from 'moment';
@@ -44,38 +51,109 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     if (response.isSuccess) {
       pagerViewRef?.current?.setPage(1);
     } else if (response?.isError) {
+      pagerViewRef?.current?.setPage(2);
     }
   }, [response]);
 
   const userDetails = useAppSelector(getUserData);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const getLatLngAndRecordCheckIn = async () => {
-    const granted =
-      Platform.OS === 'android'
-        ? await request(PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION)
-        : await request(PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE);
-    if (granted === 'granted') {
-      Geolocation.getCurrentPosition(
-        (position) => {
-          post({
-            userId: selectedPrincipalAccount.inviteId,
-            customerId: userDetails.id,
-            lat: position.coords.latitude.toString(),
-            lng: position.coords.longitude.toString(),
-            visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-          });
-        },
-        (error) => {},
+
+  const showAlert = () => {
+    Alert.alert(
+      Strings.X_PERMISSION.replace('X', 'Location'),
+      Strings.LOCATION_OPEN_SETTINGS,
+      [
         {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-          //   showLocationDialog: true,
-        }
-      );
-    } else {
+          text: Strings.OPEN_SETTINGS,
+          style: 'cancel',
+          onPress: () => {
+            openSettings().catch(() => {});
+          },
+        },
+
+        {
+          text: Strings.OK,
+          onPress: () => {
+            close?.();
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  };
+
+  const requestLocationPermission = () => {
+    request(
+      Platform.OS === 'android'
+        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
+        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
+    ).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          onGrantedLocationPermissionPostCheckin();
+          break;
+        case RESULTS.LIMITED:
+          onGrantedLocationPermissionPostCheckin();
+          break;
+        case RESULTS.BLOCKED:
+          showAlert();
+          break;
+        default:
+          close?.();
+          break;
+      }
+    });
+  };
+  const getLatLngAndRecordCheckIn = async () => {
+    const result = await check(
+      Platform.OS === 'android'
+        ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
+        : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
+    );
+
+    switch (result) {
+      case RESULTS.UNAVAILABLE:
+        Alert.alert('Feature is unavailable');
+        close?.();
+        break;
+      case RESULTS.DENIED:
+        requestLocationPermission();
+        break;
+      case RESULTS.LIMITED:
+        onGrantedLocationPermissionPostCheckin();
+
+        break;
+      case RESULTS.GRANTED:
+        onGrantedLocationPermissionPostCheckin();
+
+        break;
+      case RESULTS.BLOCKED:
+        showAlert();
+        break;
     }
   };
+
+  const onGrantedLocationPermissionPostCheckin = () => {
+    Geolocation.getCurrentPosition(
+      (position) => {
+        post({
+          userId: selectedPrincipalAccount.inviteId,
+          customerId: userDetails.id,
+          lat: position.coords.latitude.toString(),
+          lng: position.coords.longitude.toString(),
+          visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+        });
+      },
+      (error) => {},
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 10000,
+        //   showLocationDialog: true,
+      }
+    );
+  };
+
   return (
     <BottomSheetView
       style={[globalStyles.flex1]}
@@ -84,84 +162,27 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       <PagerView
         ref={pagerViewRef}
         initialPage={0}
-        style={[{ width: '100%', height: 500 }]}
+        scrollEnabled={false}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.7 }]}
       >
-        <View
+        <RequestCheckInView
           key={1}
-          style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}
-        >
-          <SVGS.MapPin />
-          <Text
-            style={[
-              globalStyles.poppinBold20,
-              globalStyles.mB8,
-              globalStyles.mT30,
-            ]}
-          >
-            {Strings.CHECKIN}
-          </Text>
-          <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
-            {Strings.YOU_SURE_CHECK_IN_X.replace(
-              'X',
-              selectedPrincipalAccount.spaceName
-            )}
-          </Text>
-
-          <GradientButton
-            onPress={getLatLngAndRecordCheckIn}
-            containerStyle={[
-              globalStyles.alignItemsCenter,
-              globalStyles.borderRd6,
-              globalStyles.pV16,
-              globalStyles.mH16,
-              globalStyles.mT30,
-            ]}
-            gradientColor={['#183FCD', '#1439BB', '#1231A6']}
-            text="Yes, Check In"
-            isLoading={response?.isLoading}
-          />
-
-          <TouchableOpacity onPress={close} style={[globalStyles.mV25]}>
-            <Text style={[globalStyles.poppinBold16, { color: '#004DBF' }]}>
-              {Strings.CANCEL}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View
-          style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}
-        >
-          <SVGS.SuccessCheckIn />
-          <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
-            {formatDateTime(response?.data?.visitedDateTime)}
-          </Text>
-
-          <View style={[globalStyles.flexColAlCenterJcCenter]}>
-            <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
-              You have completed the check in at
-            </Text>
-
-            <View style={[globalStyles.flexColAlCenterJcCenter]}>
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <SVGS.ShopLocation />
-                <Text style={[globalStyles.poppinMedium14]}>
-                  {selectedPrincipalAccount?.spaceName}
-                </Text>
-              </View>
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Icon name="map-pin" type="feather" />
-                <Text style={[globalStyles.poppinRegular14]}>
-                  {'Nagole Hyderabad'}
-                </Text>
-              </View>
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Icon name="phone" type="feather" />
-                <Text style={[globalStyles.poppinRegular14]}>
-                  {selectedPrincipalAccount?.referenceNumber}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
+          getLatLngAndRecordCheckIn={getLatLngAndRecordCheckIn}
+          selectedPrincipalAccount={selectedPrincipalAccount}
+          isLoading={response?.isLoading}
+          close={close}
+        />
+        <SuccessfullCheckinView
+          key={2}
+          selectedPrincipalAccount={selectedPrincipalAccount}
+          visitedDateTime={response?.data?.visitedDateTime}
+        />
+        <ErrorCheckInView
+          key={3}
+          closeModal={() => {
+            close?.();
+          }}
+        />
       </PagerView>
     </BottomSheetView>
   );
@@ -179,3 +200,160 @@ function formatDateTime(visitedDateTime) {
     'h:mm A'
   )}`;
 }
+
+interface RequestCheckInViewProps {
+  getLatLngAndRecordCheckIn: () => Promise<void>;
+  selectedPrincipalAccount: SelectedPrincipal;
+  isLoading?: boolean;
+  close?: () => void;
+}
+
+const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
+  getLatLngAndRecordCheckIn,
+  selectedPrincipalAccount,
+  isLoading,
+  close,
+}) => {
+  return (
+    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
+      <SVGS.MapPin />
+      <Text
+        style={[globalStyles.poppinBold20, globalStyles.mB8, globalStyles.mT30]}
+      >
+        {Strings.CHECKIN}
+      </Text>
+      <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
+        {Strings.YOU_SURE_CHECK_IN_X.replace(
+          'X',
+          selectedPrincipalAccount.spaceName
+        )}
+      </Text>
+
+      <GradientButton
+        onPress={getLatLngAndRecordCheckIn}
+        containerStyle={[
+          globalStyles.alignItemsCenter,
+          globalStyles.borderRd6,
+          globalStyles.pV16,
+          globalStyles.mH16,
+          globalStyles.mT30,
+        ]}
+        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        text="Yes, Check In"
+        isLoading={isLoading}
+      />
+
+      <TouchableOpacity onPress={close} style={[globalStyles.mV25]}>
+        <Text style={[globalStyles.poppinBold16, { color: '#004DBF' }]}>
+          {Strings.CANCEL}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+interface SuccessfullCheckinViewProps {
+  visitedDateTime: string;
+  selectedPrincipalAccount: SelectedPrincipal;
+}
+
+const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
+  visitedDateTime,
+  selectedPrincipalAccount,
+}) => {
+  return (
+    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
+      <SVGS.SuccessCheckIn />
+      <Text
+        style={[
+          globalStyles.poppinBold20,
+          globalStyles.pT20,
+          { color: colors['lightTheme'].cashyGreen },
+        ]}
+      >
+        Checked In
+      </Text>
+      <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
+        {formatDateTime(visitedDateTime)}
+      </Text>
+
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <Text
+          style={[
+            globalStyles.poppinRegular14,
+            globalStyles.flexWrap,
+            globalStyles.pT12,
+          ]}
+        >
+          You have completed the check in at
+        </Text>
+
+        <View
+          style={[globalStyles.flexColAlFlexStartJcCenter, globalStyles.pT14]}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+            <SVGS.ShopLocation />
+            <Text style={[globalStyles.poppinMedium14, globalStyles.pL8]}>
+              {selectedPrincipalAccount?.spaceName}
+            </Text>
+          </View>
+          <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+            <Icon name="map-pin" type="feather" style={[globalStyles.pV10]} />
+            <Text
+              style={[
+                globalStyles.poppinRegular14,
+                globalStyles.pV10,
+                globalStyles.pL8,
+              ]}
+            >
+              {'Nagole Hyderabad'}
+            </Text>
+          </View>
+          <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+            <Icon name="phone" type="feather" />
+            <Text style={[globalStyles.poppinRegular14, globalStyles.pL8]}>
+              {selectedPrincipalAccount?.referenceNumber}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+interface ErrorCheckInViewProps {
+  closeModal: () => void;
+}
+
+const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({ closeModal }) => {
+  return (
+    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
+      <Text style={[{ fontSize: 60 }, globalStyles.mB8, globalStyles.mT30]}>
+        😔
+      </Text>
+      <Text
+        style={[
+          globalStyles.poppinBold20,
+          globalStyles.flexWrap,
+          globalStyles.pH20,
+          globalStyles.textAlignCenter,
+        ]}
+      >
+        Uh Oh, Checkin didn't happen. There seems to be an issue at our end.
+      </Text>
+
+      <GradientButton
+        onPress={closeModal}
+        containerStyle={[
+          globalStyles.alignItemsCenter,
+          globalStyles.borderRd6,
+          globalStyles.pV16,
+          globalStyles.mH16,
+          globalStyles.mT30,
+        ]}
+        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        text="Please try again"
+      />
+    </View>
+  );
+};

@@ -11,6 +11,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
@@ -43,7 +45,9 @@ export const OrderDetailsCheckoutModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         style={styles.shadowEffect}
-        bottomInset={bottomInsets}
+        bottomInset={
+          UltimateConfig.APP === AppName.SALES_REP ? 0 : bottomInsets
+        }
       >
         <OrderDetailsCheckoutModalView
           handleContentLayout={handleContentLayout}

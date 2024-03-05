@@ -13,6 +13,8 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, TourGuideConfig } from '../constants';
 import { NofiticationBell } from './notification-bell';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface HomeScreenHeaderProps {
   openDrawer: () => void;
@@ -38,18 +40,11 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         },
       ]}
     >
-      <CopilotStep
-        text={TourGuideConfig.two.text}
-        order={TourGuideConfig.two.order}
-        name={TourGuideConfig.two.name}
-      >
-        <CopilotTouchableOpacity
-          style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
-          onPress={openDrawer}
-        >
+      {UltimateConfig.APP === AppName.SALES_REP ? (
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
           <Avatar
-            profileUrl={selectedPrincipalAccount.profilePic}
-            title={selectedPrincipalAccount.spaceName}
+            profileUrl={selectedPrincipalAccount?.profilePic}
+            title={selectedPrincipalAccount?.spaceName}
           />
           <View style={[globalStyles.flexColumn]}>
             <View style={[globalStyles.flexRowAlCenter]}>
@@ -62,7 +57,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               >
                 {_.startCase(selectedPrincipalAccount?.spaceName)}
               </Text>
-              {linkedWorkSpaces.length > 1 && (
+              {linkedWorkSpaces?.length > 1 && (
                 <Icon
                   type="feather"
                   name="chevron-down"
@@ -81,19 +76,72 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               {selectedPrincipalAccount?.customerCode}
             </Text>
           </View>
-        </CopilotTouchableOpacity>
-      </CopilotStep>
+        </View>
+      ) : (
+        <CopilotStep
+          text={TourGuideConfig.two.text}
+          order={TourGuideConfig.two.order}
+          name={TourGuideConfig.two.name}
+        >
+          <CopilotTouchableOpacity
+            style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
+            onPress={openDrawer}
+          >
+            <Avatar
+              profileUrl={selectedPrincipalAccount?.profilePic}
+              title={selectedPrincipalAccount?.spaceName}
+            />
+            <View style={[globalStyles.flexColumn]}>
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Text
+                  style={[
+                    globalStyles.poppinMedium16,
+                    globalStyles.textAlignVerticalBottom,
+                    { color: colors['lightTheme'].homeScreenHeaderText },
+                  ]}
+                >
+                  {_.startCase(selectedPrincipalAccount?.spaceName)}
+                </Text>
+                {linkedWorkSpaces?.length > 1 && (
+                  <Icon
+                    type="feather"
+                    name="chevron-down"
+                    color={colors['lightTheme'].homeScreenHeaderText}
+                    size={20}
+                    style={globalStyles.mL8}
+                  />
+                )}
+              </View>
+              <Text
+                style={[
+                  globalStyles.poppinMedium12,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {selectedPrincipalAccount?.customerCode}
+              </Text>
+            </View>
+          </CopilotTouchableOpacity>
+        </CopilotStep>
+      )}
 
-      <CopilotStep
-        text={TourGuideConfig.three.text}
-        order={TourGuideConfig.three.order}
-        name={TourGuideConfig.three.name}
-      >
+      {UltimateConfig.APP === AppName.SALES_REP ? (
         <NofiticationBell
           onPress={navigateToFeeds}
           selectedPrincipalAccount={selectedPrincipalAccount}
         />
-      </CopilotStep>
+      ) : (
+        <CopilotStep
+          text={TourGuideConfig.three.text}
+          order={TourGuideConfig.three.order}
+          name={TourGuideConfig.three.name}
+        >
+          <NofiticationBell
+            onPress={navigateToFeeds}
+            selectedPrincipalAccount={selectedPrincipalAccount}
+          />
+        </CopilotStep>
+      )}
     </SafeAreaView>
   );
 };

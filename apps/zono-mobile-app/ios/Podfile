@@ -18,7 +18,8 @@ node_require('react-native-permissions/scripts/setup.rb')
 
 $FirebaseSDKVersion = '10.19.0'
 
-platform :ios, min_ios_version_supported
+# platform :ios, min_ios_version_supported
+platform :ios, '13.0'
 prepare_react_native_project!
 
 setup_permissions([
@@ -29,9 +30,9 @@ setup_permissions([
   'Camera',
   # 'Contacts',
   # 'FaceID',
-  # 'LocationAccuracy',
-  # 'LocationAlways',
-  # 'LocationWhenInUse',
+  'LocationAccuracy',
+  'LocationAlways',
+  'LocationWhenInUse',
   # 'MediaLibrary',
   # 'Microphone',
   # 'Motion',

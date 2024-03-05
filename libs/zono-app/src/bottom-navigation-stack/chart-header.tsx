@@ -1,6 +1,8 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
+import { Switch } from 'react-native-paper';
+import React from 'react';
 
 interface ChartHeaderProps {
   headerText: string;
@@ -15,6 +17,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
   label2,
   dateRange = 'Jan 2024 - June 2024',
 }) => {
+  const [valueChange, setValueChange] = React.useState(true);
   return (
     <View style={{ backgroundColor: colors['lightTheme'].white }}>
       <View
@@ -24,33 +27,57 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
-        <Text
-          style={[
-            globalStyles.poppinSemiBold14,
-            { color: colors['lightTheme'].black },
-          ]}
-        >
-          {headerText}
-        </Text>
-        <TouchableOpacity style={[globalStyles.flexRow]}>
+        <View>
           <Text
             style={[
-              globalStyles.poppinMedium12,
-              { color: colors['lightTheme'].grey },
+              globalStyles.poppinSemiBold16,
+              { color: colors['lightTheme'].black },
             ]}
           >
-            {dateRange}
+            {headerText}
           </Text>
-          <Icon
-            type={'entypo'}
-            name={'chevron-thin-down'}
-            size={14}
-            color={colors['lightTheme'].grey}
-            style={[globalStyles.pH4]}
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              type="ionicon"
+              name="calendar-outline"
+              color="#626F86"
+              size={15}
+            />
+            <View style={[globalStyles.flexColumn, globalStyles.mL8]}>
+              <Text style={[globalStyles.poppinMedium10, { color: '#626F86' }]}>
+                {dateRange}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Text
+            style={[
+              globalStyles.poppinMedium14,
+              globalStyles.mR8,
+              { color: colors['lightTheme'].grey75Opacity },
+            ]}
+          >
+            {'Value'}
+          </Text>
+          <Switch
+            trackColor={{
+              false: colors['lightTheme'].grey,
+              true: colors['lightTheme'].crayolaBlue,
+            }}
+            thumbColor={colors['lightTheme'].white}
+            onValueChange={(value) => {
+              // allSelectionHandler(value);
+              // setIsSwitchOn(value);
+              setValueChange(value);
+            }}
+            value={valueChange}
           />
-        </TouchableOpacity>
+        </View>
       </View>
-      {label1 && label2 && (
+
+      {/* {label1 && label2 && (
         <View
           style={[
             globalStyles.flexRow,
@@ -79,7 +106,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
             {label2}
           </Text>
         </View>
-      )}
+      )} */}
     </View>
   );
 };
