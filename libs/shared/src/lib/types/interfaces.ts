@@ -122,6 +122,7 @@ export type ChatActionViewOrderColumnKey =
   | 'skuCode'
   | 'title'
   | 'moq'
+  | 'price'
   | 'quantity'
   | 'total';
 
@@ -129,6 +130,7 @@ export type ChatActionViewOrderEditColumnKey =
   | 'skuCode'
   | 'title'
   | 'moq'
+  | 'price'
   | 'quantity'
   | 'total'
   | 'action';

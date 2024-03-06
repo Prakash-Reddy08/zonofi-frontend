@@ -13,6 +13,11 @@ export const chatActionViewOrderConfig: Record<
     alignment: 'flex-end',
     sortField: 'MOQ',
   },
+  price: {
+    name: 'Price',
+    alignment: 'flex-end',
+    sortField: 'price',
+  },
   quantity: {
     name: 'Quantity',
     alignment: 'flex-end',
@@ -21,6 +26,6 @@ export const chatActionViewOrderConfig: Record<
   total: {
     name: 'Total',
     alignment: 'flex-end',
-    sortField: 'totalWithTax',
+    sortField: 'total',
   },
 };

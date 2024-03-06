@@ -1,6 +1,5 @@
 import { Drawer } from '@mui/material';
 import {
-  POLines,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
@@ -10,6 +9,7 @@ import {
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
@@ -27,33 +27,43 @@ import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 
+interface OrderDataLine {
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  total: number;
+}
+interface OrderData {
+  skuCount: string;
+  discount: number;
+  totalWithTax: number;
+  invoiceNumber: string;
+  invoiceValue: number;
+  createdDate: string;
+  lines: OrderDataLine[];
+}
+
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
 
   const [isEdit, setIsEdit] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [data, setData] = useState<OrderData>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
+  const [approveOrder, approveOrderResponse] = useUpdatePOStatusMutation();
   const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
   );
   const [searchKey, setSearchKey] = useState<string>('');
-
-  const poData = useMemo(
-    () => (poFileResponse?.isSuccess ? poFileResponse?.data : undefined),
-    [poFileResponse]
-  );
-
-  const orderData = useMemo(
-    () => (orderResponse?.isSuccess ? orderResponse?.data : undefined),
-    [orderResponse]
-  );
 
   const { open, orderId, customerId } = actionDrawer;
 
@@ -68,6 +78,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         timetoken: '',
       })
     );
+    setData(undefined);
   };
 
   const getOrder = () => {
@@ -97,8 +108,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   useEffect(() => {
-    getOrder();
-  }, [orderId]);
+    if (open) getOrder();
+  }, [orderId, open]);
 
   const viewActionContent = [
     {
@@ -175,28 +186,77 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     </div>
   );
   
-  const data = useMemo(() => {
-    if (orderData) {
-      const { skucount, discount, totalWithTax, invoiceSummary } =
-        orderData || {};
-      return {
+  
+  useEffect(() => {
+    if (orderResponse?.isSuccess && orderResponse?.data) {
+      const orderData = orderResponse?.data;
+      const {
+        skucount,
+        discount,
+        totalWithTax,
+        invoiceSummary,
+        createdAt,
+        lines,
+      } = orderData || {};
+      const orderlines = lines?.map((line) => {
+        const {
+          productVariant,
+          minOrderQty,
+          quantity,
+          unitPrice,
+          linePriceWithTax,
+        } = line || {};
+        return {
+          skuCode: productVariant?.sku || '-',
+          title: productVariant?.translations?.[0]?.name || '-',
+          moq: minOrderQty,
+          quantity,
+          price: Number(unitPrice),
+          total: Number(linePriceWithTax),
+        };
+      });
+      setData({
         skuCount: skucount.toString(),
         discount: Number(discount),
         totalWithTax: Number(totalWithTax),
         invoiceNumber: '-',
         invoiceValue: Number(invoiceSummary?.totalAmount),
-      };
-    } else {
-      const { skuCount, discount, totalWithTax, invoiceSummary } = poData || {};
-      return {
+        createdDate: createdAt,
+        lines: orderlines,
+      });
+    } else if (poFileResponse?.isSuccess && poFileResponse?.data) {
+      const poData = poFileResponse?.data;
+      const {
+        skuCount,
+        discount,
+        totalWithTax,
+        invoiceSummary,
+        uploadedDate,
+        lines,
+      } = poData || {};
+      const polines = lines?.map((line) => {
+        const { productVariant, MOQ, unitPrice, quantity, linePriceWithTax } =
+          line || {};
+        return {
+          skuCode: productVariant?.sku || '-',
+          title: productVariant?.translations?.[0]?.name || '-',
+          moq: MOQ,
+          price: Number(unitPrice),
+          quantity,
+          total: Number(linePriceWithTax),
+        };
+      });
+      setData({
         skuCount: skuCount,
         discount: Number(discount),
         totalWithTax: Number(totalWithTax),
         invoiceNumber: '-',
         invoiceValue: Number(invoiceSummary?.totalAmount),
-      };
+        createdDate: uploadedDate,
+        lines: polines,
+      });
     }
-  }, [orderData, poData]);
+  }, [orderResponse, poFileResponse]);
 
   const summaryData = [
     { header: 'SKU Count', value: data?.skuCount || '' },
@@ -215,7 +275,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     },
     {
       header: 'Invoice Number',
-      value: data.invoiceNumber,
+      value: data?.invoiceNumber,
     },
     {
       header: 'Invoice Value',
@@ -233,25 +293,28 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     SHARED_SVGS.SortIcon
   );
 
-  const getRowCellViewPoDataMap = (data: POLines[]) => {
-    return data.map((item) => ({
-      skuCode: item?.productVariant?.sku || '-',
-      title: item?.productVariant?.translations?.[0]?.name || '-',
-      moq: item?.MOQ,
-      quantity: item?.quantity,
-      total: getFormattedAmount(Number(item?.totalWithTax)),
+  const getRowCellDataMap = (data: OrderDataLine[]) => {
+    return data?.map((item) => ({
+      ...item,
+      price: getFormattedAmount(item?.price || 0),
+      total: getFormattedAmount(item?.total || 0),
     }));
   };
 
-  const getRowCellEditPoDataMap = (data: POLines[]) => {
-    return data.map((item) => ({
-      skuCode: item?.productVariant?.sku || '-',
-      title: item?.productVariant?.translations?.[0]?.name || '-',
-      moq: item?.MOQ,
-      quantity: item?.quantity,
-      total: getFormattedAmount(Number(item?.totalWithTax)),
-    }));
+  const handleApprove = () => {
+    approveOrder({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      customerId: customerId,
+      poFileId: String(orderId),
+      status: 'Approved',
+    });
   };
+
+  useEffect(() => {
+    if (approveOrderResponse.isSuccess) {
+      getOrder();
+    }
+  }, [approveOrderResponse]);
 
   return (
     <Drawer
@@ -272,7 +335,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             className="sub-title"
             style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
           >
-            {`Created on ${moment(poData?.uploadedDate).format(
+            {`Created on ${moment(data?.createdDate).format(
               'D MMM YYYY, hh:mm A'
             )}`}
           </div>
@@ -319,20 +382,23 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       </section>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellViewPoDataMap(poData?.lines || [])}
+        data={getRowCellDataMap(data?.lines || [])}
       />
       <footer>
         <div
           style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
         >
-          {`${poData?.skuCount} Products`}
+          {`${data?.skuCount} Products`}
         </div>
         <div className="button-container">
           <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
             <COMMS_SVGS.CloseCross />
             Reject
           </button>
-          <button style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}>
+          <button
+            style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
+            onClick={handleApprove}
+          >
             <COMMS_SVGS.DoneTick />
             Approve
           </button>
