@@ -5,6 +5,7 @@ import {
 import React from 'react';
 import './avatar.scss';
 import { Emoji } from 'emoji-picker-react';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface AvatarProps {
   id: string;
@@ -12,6 +13,7 @@ interface AvatarProps {
   imgUrl?: string;
   size: 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
   emoji?: string;
+  source?: string;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -20,6 +22,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   imgUrl,
   size,
   emoji,
+  source = '',
 }) => {
   const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
   return (
@@ -29,7 +32,14 @@ export const Avatar: React.FC<AvatarProps> = ({
         backgroundColor: getPredefinedColor(id),
       }}
     >
-      {imgUrl ? (
+      {source === 'whatsapp' ? (
+        <img
+          src={SHARED_SVGS.WhatsAppIcon}
+          alt="User avatar"
+          height={fontSize[size]}
+          width={fontSize[size]}
+        />
+      ) : imgUrl ? (
         <img
           src={imgUrl}
           alt="User avatar"
