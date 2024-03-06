@@ -168,11 +168,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     order: (
       <OrderCard
         data={data as OrderMessage}
-        onActionButton={(
-          type: ChatActionType,
-          orderId: number,
-          customerId: string
-        ) => openActionDrawer(type, [], '', orderId, customerId)}
+        onActionButton={(type: ChatActionType) =>
+          openActionDrawer(
+            type,
+            [],
+            '',
+            (data as OrderMessage)?.orderId,
+            (data as OrderMessage)?.inviteId
+          )
+        }
       />
     ),
     media: (

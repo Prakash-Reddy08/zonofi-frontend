@@ -11,7 +11,7 @@ import {
   PartyAccountBook,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { ChatActionLedgerCard } from '../cards/chat-action-ledger-card';
+import { ChatActionLedgerCard } from '../cards';
 import { GenericChatDrawer } from './chat-drawer-generic';
 
 interface ChatActionSchemesDrawerProps {

@@ -29,7 +29,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ViewVariant } from './chat-drawer';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -72,7 +71,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [note, setNote] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [productsListAPI, productsListAPIResponse] =
