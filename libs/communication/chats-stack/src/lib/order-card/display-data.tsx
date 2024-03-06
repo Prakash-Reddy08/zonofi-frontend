@@ -1,25 +1,19 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
-import {
-  OrderMessage,
-  dispatch,
-  updateViewOrderDrawerState,
-} from '@zonofi/seller-rtk-store';
+import { OrderMessage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
+import { orderCardImg } from './png';
 
 export const displayData = (
   theme: Theme,
   data: OrderMessage,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton: (type: ChatActionType) => void
 ): {
   [key: string]: {
     header: string;
     title: string;
     subHeading?: JSX.Element;
+    image?: string;
     infoSection1: { key: string; value: string }[];
     buttons: { text: string; onClick: () => void }[];
   };
@@ -27,25 +21,26 @@ export const displayData = (
   addingItems: {
     header: 'New “Order” has been created',
     title: '🛒 New Order Created 🎉',
+    image: orderCardImg.orderCreated,
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        Namaste, We have received your order. Feel free to review and edit or
-        confirm the order.
+        Namaste, We have received your order. Please review and edit or confirm
+        the order.
       </div>
     ),
     infoSection1: [
+      {
+        key: '🛍️Order Id: ',
+        value: data?.refOrderNumber || '',
+      },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      {
-        key: '💸 Discount: ',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: '🧾 Tax: ',
-        value: getFormattedAmount(Number(data?.tax) || 0),
+        value: ` ${getFormattedAmount(
+          Number(data?.orderValue) || 0
+        )} | Discount: ${getFormattedAmount(
+          Number(data?.orderSaving) || 0
+        )} | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`,
       },
       {
         key: '💳 Net Order Value: ',
@@ -54,40 +49,38 @@ export const displayData = (
         ),
       },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
     header: 'Final Estimate',
-    title: '📋 Final Order Estimate',
+    title: '📋 Order Estimate',
+    image: orderCardImg.orderSubmitted,
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        Your{' '}
-        <span style={theme.fontConfig.semiBold}>
-          Order 🛍️ {data?.refOrderNumber}
-        </span>{' '}
-        is confirmed, and now it is being processed 🔄
+        Thanks for your confirmation! Your order estimate is
       </div>
     ),
     infoSection1: [
+      {
+        key: '🛍️ Order Id: ',
+        value: data?.refOrderNumber || '',
+      },
+
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-      {
-        key: '💸 Discount: ',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: '🧾 Tax: ',
-        value: getFormattedAmount(Number(data?.tax) || 0),
+        value: ` ${getFormattedAmount(
+          Number(data?.orderValue) || 0
+        )} | Discount: ${getFormattedAmount(
+          Number(data?.orderSaving) || 0
+        )} | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`,
       },
       {
         key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   approved: {
     header: 'You have Approved the Order',
@@ -105,27 +98,18 @@ export const displayData = (
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-      {
-        key: '💸 Discount: ',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: '🧾 Tax: ',
-        value: getFormattedAmount(Number(data?.tax) || 0),
+        value: ` ${getFormattedAmount(
+          Number(data?.orderValue) || 0
+        )} | Discount: ${getFormattedAmount(
+          Number(data?.orderSaving) || 0
+        )} | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`,
       },
       {
         key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   waitingForCNF: {
     header: 'Your order is waiting for confirmation',
@@ -134,134 +118,88 @@ export const displayData = (
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-      {
-        key: '💸 Discount: ',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: '🧾 Tax: ',
-        value: getFormattedAmount(Number(data?.tax) || 0),
+        value: ` ${getFormattedAmount(
+          Number(data?.orderValue) || 0
+        )} | Discount: ${getFormattedAmount(
+          Number(data?.orderSaving) || 0
+        )} | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`,
       },
       {
         key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   confirmed: {
     header: 'Your order is confirmed',
-    title: '✅ Order Confirmed',
+    title: '✅ Final Order Estimate',
+    image: orderCardImg.orderConfirmed,
     infoSection1: [
+      {
+        key: '🛍️ Order Id: ',
+        value: data?.refOrderNumber || '',
+      },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      {
-        key: '💸 Discount: ',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: '🧾 Tax: ',
-        value: getFormattedAmount(Number(data?.tax) || 0),
+        value: ` ${getFormattedAmount(
+          Number(data?.orderValue) || 0
+        )} | Discount: ${getFormattedAmount(
+          Number(data?.orderSaving) || 0
+        )} | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`,
       },
       {
         key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   billed: {
     header: 'You have Invoiced the Order',
-    title: '💵 Order Billed',
+    title: '💵 Invoice Details',
+    image: orderCardImg.invoiceCreated,
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        📄 New <span style={theme.fontConfig.semiBold}>Invoice {'-'}</span> for
-        <span style={theme.fontConfig.semiBold}>
-          Order {data?.refOrderNumber}
-        </span>
-        , has been generated 🎉
+        A new invoice has been raised for you!
       </div>
     ),
     infoSection1: [
+      { key: '📄 Invoice No. : ', value: '-' },
       {
         key: '💸 Total Invoiced Value: ',
         value: getFormattedAmount(Number(data?.totalWithTax) || 0),
       },
-
       {
-        key: '📄 Total Invoiced SKU’s: ',
-        value: data?.itemCount?.toString() || '-',
-      },
-      {
-        key: '💰 Net Order Value: ',
-        value: getFormattedAmount(Number(data?.totalWithTax) || 0),
-      },
-      {
-        key: '🗓️ Invoice Due Date: ',
+        key: '🗓️ Invoice Date: ',
         value: '-',
       },
+      { key: '⏰ Due Date: ', value: '-' },
+      // {
+      //   key: 'Total Invoiced SKU’s: ',
+      //   value: data?.itemCount?.toString() || '-',
+      // },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, [
-      'viewOrder',
-      'downloadInvoice',
-    ]),
+    buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
   },
 });
 
 const actionsButtons = (
-  id: number,
-  customerId: string,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton?: (type: ChatActionType) => void
 ): { [key: string]: { text: string; onClick: () => void } } => ({
   viewOrder: {
     text: 'View Order',
-    onClick: () => {
-      dispatch(
-        updateViewOrderDrawerState({
-          state: true,
-          orderId: id,
-          customerId: customerId,
-        })
-      );
-    },
+    onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
   downloadInvoice: { text: 'Download Invoice', onClick: () => {} },
   createInvoice: {
     text: 'Create Invoice',
-    onClick: () =>
-      onActionButton(ChatActionType.CREATE_INVOICE, id, customerId),
+    onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
   },
 });
 
 const getButtons = (
-  id: number,
-  customerId: string,
   buttons: string[],
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
-) =>
-  buttons.map(
-    (buttonKey) => actionsButtons(id, customerId, onActionButton)[buttonKey]
-  );
+  onActionButton: (type: ChatActionType) => void
+) => buttons.map((buttonKey) => actionsButtons(onActionButton)[buttonKey]);

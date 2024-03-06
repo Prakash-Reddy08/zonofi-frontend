@@ -1,0 +1,31 @@
+import { ChatActionViewOrderColumnKey, ColumnConfig } from '@zonofi/shared';
+
+export const chatActionViewOrderConfig: Record<
+  ChatActionViewOrderColumnKey,
+  ColumnConfig
+> = {
+  skuCode: { name: 'SKU Code' },
+  title: {
+    name: 'Product Title',
+  },
+  moq: {
+    name: 'MOQ',
+    alignment: 'flex-end',
+    sortField: 'MOQ',
+  },
+  price: {
+    name: 'Price',
+    alignment: 'flex-end',
+    sortField: 'price',
+  },
+  quantity: {
+    name: 'Quantity',
+    alignment: 'flex-end',
+    sortField: 'quantity',
+  },
+  total: {
+    name: 'Total',
+    alignment: 'flex-end',
+    sortField: 'total',
+  },
+};

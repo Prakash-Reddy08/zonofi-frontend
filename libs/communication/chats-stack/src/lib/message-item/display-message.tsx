@@ -17,6 +17,7 @@ import {
   ChannelTypeEnum,
   ChatActionType,
   MessageType,
+  OrderImportSourceEnum,
 } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
@@ -122,7 +123,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     type: ChatActionType,
     suggestions?: string[],
     timetoken?: string,
-    orderId?: number,
+    orderId?: string,
     customerId?: string
   ) => {
     dispatch(
@@ -135,6 +136,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         customerId,
       })
     );
+  };
+
+  const onOrderActionButton = (type: ChatActionType) => {
+    const orderData = data as OrderMessage;
+    const { poFileId, poNumber, inviteId, orderId, orderType } =
+      orderData || {};
+    const reqId =
+      type === ChatActionType?.VIEW_ORDER &&
+      orderType !== OrderImportSourceEnum.MANUAL
+        ? poFileId || poNumber
+        : String(orderId);
+    openActionDrawer(type, [], '', reqId, inviteId);
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
@@ -168,11 +181,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     order: (
       <OrderCard
         data={data as OrderMessage}
-        onActionButton={(
-          type: ChatActionType,
-          orderId: number,
-          customerId: string
-        ) => openActionDrawer(type, [], '', orderId, customerId)}
+        onActionButton={onOrderActionButton}
       />
     ),
     media: (
