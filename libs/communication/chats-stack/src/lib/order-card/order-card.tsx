@@ -28,36 +28,38 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   return (
     <div className="msg-card">
-      <div className={`header header__${variant}`}>{cardData?.header}</div>
+      <div
+        className={`header header__${variant}`}
+        style={theme.fontConfig.semiBold}
+      >
+        {cardData?.header}
+      </div>
       <div className="content">
-        <div className="title" style={theme.fontConfig.semiBoldRegFW}>
+        <div className="text" style={theme.fontConfig.semiBoldRegFW}>
           {cardData?.title}
         </div>
-        {cardData?.subHeading && (
-          <div className="title" style={theme.fontConfig.regular}>
-            {cardData?.subHeading}
-          </div>
-        )}
+        {cardData?.subHeading}
         {cardData.infoSection1?.map(({ key, value }, index) => (
           <div className="item" key={index}>
             <span style={theme.fontConfig.regular}>{key}</span>
             <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
           </div>
         ))}
-        <div className="divider" />
-        {cardData.infoSection2.map(({ key, value }, index) => (
-          <div className="item" key={index}>
-            <span style={theme.fontConfig.regular}>{key}</span>
-            <span style={theme.fontConfig.regular}>{value}</span>
-          </div>
+      </div>
+      <div className="button-container">
+        {cardData.buttons?.map(({ text, onClick }, index) => (
+          <button
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: theme.secondary,
+              borderBottomWidth:
+                index === cardData?.buttons?.length - 1 ? 0 : 1,
+            }}
+            onClick={onClick}
+          >
+            {text}
+          </button>
         ))}
-        <div className="button-container">
-          {cardData.buttons?.map(({ text, onClick }) => (
-            <button style={theme.fontConfig.regular} onClick={onClick}>
-              {text}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
