@@ -1,4 +1,10 @@
-import { List, Skeleton } from '@mui/material';
+import {
+  Collapse,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  Skeleton,
+} from '@mui/material';
 import {
   getUserData,
   getWorkspace,
@@ -8,13 +14,14 @@ import {
   ChannelListRequest,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { globalStyles } from '@zonofi/shared';
+import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
 import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 import { ChannelItem } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
+import Icon from 'react-native-easy-icon';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -41,6 +48,8 @@ export type SelectedChannelType = {
 };
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
+  const { theme } = React.useContext(ThemeContext);
+  const styles = getStyles(theme);
   const [rightClickPopoverOpen, setRightClickPopoverOpen] =
     React.useState(false);
   const [moveFolderModalOpen, setMoveFolderModalOpen] = React.useState(false);
@@ -51,7 +60,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     React.useState(false);
   const [renameChannelModalOpen, setRenameChannelModalOpen] =
     React.useState(false);
-
+  const [collapseChannel, setCollapseChannel] = React.useState(false);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
 
   const [selectedFolderData, setSelectedFolderData] =
@@ -104,7 +113,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       style={{
         width: '100%',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         flexDirection: 'column',
         justifyContent: 'flex-start',
         overflowY: 'auto',
@@ -115,49 +124,80 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         // borderTopWidth: 1,
         borderBottomWidth: 0,
         borderRightWidth: 0,
+        // overflowX: 'hidden',
       }}
     >
-      <List
-        sx={{
-          ...globalStyles.width100,
-          ...globalStyles.height100,
-          overflowY: 'scroll',
+      {loggedInUser === 'distributor' && (
+        <ListItemButton
+          onClick={() => {
+            setCollapseChannel(!collapseChannel);
+          }}
+          style={{
+            width: '100%',
+          }}
+        >
+          <ListItemIcon style={styles.listItemIcon}>
+            <Icon
+              name={!collapseChannel ? 'caretdown' : 'caretright'}
+              style={{ marginRight: 8 }}
+              size={8}
+              color={colors.grey.color}
+              type="antdesign"
+            />
+          </ListItemIcon>
+          <div style={styles.channelHeaderText}> Channels </div>
+        </ListItemButton>
+      )}
+      <Collapse
+        in={!collapseChannel}
+        timeout="auto"
+        unmountOnExit
+        style={{
+          width: '100%',
         }}
-        component="nav"
-        aria-labelledby="nested-list-subheader"
       >
-        {channelListResponse?.isFetching
-          ? items.map((item, index) => {
-              return (
-                <Skeleton
-                  sx={{ height: '16px', ...globalStyles.m4 }}
-                  animation="wave"
-                  key={index}
+        <List
+          sx={{
+            ...globalStyles.width100,
+            ...globalStyles.height100,
+            overflow: 'auto',
+          }}
+          component="nav"
+          aria-labelledby="nested-list-subheader"
+        >
+          {channelListResponse?.isFetching
+            ? items.map((item, index) => {
+                return (
+                  <Skeleton
+                    sx={{ height: '16px', ...globalStyles.m4 }}
+                    animation="wave"
+                    key={index}
+                  />
+                );
+              })
+            : nestedChannelsList?.map((chnl) => (
+                <ChannelItem
+                  {...props}
+                  listItem={chnl}
+                  key={chnl.id}
+                  selectedFolderData={selectedFolderData}
+                  rightClickPopoverOpen={rightClickPopoverOpen}
+                  selectedChannelData={selectedChannelData}
+                  setRightClickPopoverOpen={setRightClickPopoverOpen}
+                  setSelectedFolderData={setSelectedFolderData}
+                  setSelectedChannelData={setSelectedChannelData}
+                  setRenameFolderModalOpen={setRenameFolderModalOpen}
+                  setWarningModalOpen={setWarningModalOpen}
+                  setRenameSubfolderOpen={setRenameSubfolderOpen}
+                  setRenameChannelModalOpen={setRenameChannelModalOpen}
+                  setSelectedMoveFolderId={setSelectedMoveFolderId}
+                  setMoveFolderModalOpen={setMoveFolderModalOpen}
+                  setMoveChannelModalOpen={setMoveChannelModalOpen}
                 />
-              );
-            })
-          : nestedChannelsList?.map((chnl) => (
-              <ChannelItem
-                {...props}
-                listItem={chnl}
-                key={chnl.id}
-                selectedFolderData={selectedFolderData}
-                rightClickPopoverOpen={rightClickPopoverOpen}
-                selectedChannelData={selectedChannelData}
-                setRightClickPopoverOpen={setRightClickPopoverOpen}
-                setSelectedFolderData={setSelectedFolderData}
-                setSelectedChannelData={setSelectedChannelData}
-                setRenameFolderModalOpen={setRenameFolderModalOpen}
-                setWarningModalOpen={setWarningModalOpen}
-                setRenameSubfolderOpen={setRenameSubfolderOpen}
-                setRenameChannelModalOpen={setRenameChannelModalOpen}
-                setSelectedMoveFolderId={setSelectedMoveFolderId}
-                setMoveFolderModalOpen={setMoveFolderModalOpen}
-                setMoveChannelModalOpen={setMoveChannelModalOpen}
-              />
-            ))}
-        <AppSection />
-      </List>
+              ))}
+        </List>
+      </Collapse>
+      <AppSection />
       <ChannelListModals
         moveFolderModalOpen={moveFolderModalOpen}
         setMoveFolderModalOpen={setMoveFolderModalOpen}
@@ -178,3 +218,23 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     </div>
   );
 };
+
+type skey = 'channelHeaderText' | 'listItemIcon';
+
+const getStyles = (theme: Theme): Record<skey, React.CSSProperties> => ({
+  channelHeaderText: {
+    ...theme.fontConfig.bold,
+    fontSize: 14,
+    color: colors.raisinBlack.secondary,
+    paddingInline: 8,
+  },
+  listItemIcon: {
+    width: 'auto',
+    marginRight: 8,
+    minWidth: 0,
+    height: 24,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+});
