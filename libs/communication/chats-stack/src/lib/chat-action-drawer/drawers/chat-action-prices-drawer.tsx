@@ -70,6 +70,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [listOptions, setListOptions] = useState<ProductsList[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<ProductsList[]>([]);
   const [note, setNote] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [productsListAPI, productsListAPIResponse] =
@@ -130,7 +133,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   };
 
   const onCheckUnCheck = (item: ProductsList) => {
-    console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
         return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
@@ -489,16 +491,13 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );
-
-  console.log('selectedOptions: ', selectedOptions);
-  console.log('listOptions: ', listOptions);
 
   return (
     <Drawer

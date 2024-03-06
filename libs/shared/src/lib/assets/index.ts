@@ -77,6 +77,7 @@ import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
 import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
 import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
+import SortIcon from './svgs/sort.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -153,4 +154,5 @@ export const SHARED_SVGS = {
   MobileGreyIcon,
   FormGreyIcon,
   FacebookGreyIcon,
+  SortIcon,
 };
