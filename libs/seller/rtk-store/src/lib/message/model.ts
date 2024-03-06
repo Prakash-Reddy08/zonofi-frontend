@@ -282,6 +282,6 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions?: string[];
   timetoken?: string;
-  orderId?: number;
+  orderId?: number | string;
   customerId?: string;
 }

@@ -7,11 +7,11 @@ import {
 } from '@mui/material';
 import {
   getUserData,
-  getWorkspace,
   useAppSelector,
   useLazyGetChannelsQuery,
   getSelectedPrincipalAccount,
   ChannelListRequest,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
@@ -80,7 +80,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     });
   const [selectedMoveFolderId, setSelectedMoveFolderId] = React.useState('');
   const inviteId = useAppSelector(getUserData).inviteId || '';
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
 

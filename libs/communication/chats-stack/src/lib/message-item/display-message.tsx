@@ -122,7 +122,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     type: ChatActionType,
     suggestions?: string[],
     timetoken?: string,
-    orderId?: number,
+    orderId?: number | string,
     customerId?: string
   ) => {
     dispatch(
@@ -134,6 +134,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         orderId,
         customerId,
       })
+    );
+  };
+
+  const onOrderActionButton = (type: ChatActionType) => {
+    const orderData = data as OrderMessage;
+    const { poFileId, poNumber, inviteId, orderId } = orderData || {};
+    openActionDrawer(
+      type,
+      [],
+      '',
+      type === ChatActionType?.VIEW_ORDER ? poFileId || poNumber : orderId,
+      inviteId
     );
   };
 
@@ -168,15 +180,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     order: (
       <OrderCard
         data={data as OrderMessage}
-        onActionButton={(type: ChatActionType) =>
-          openActionDrawer(
-            type,
-            [],
-            '',
-            (data as OrderMessage)?.orderId,
-            (data as OrderMessage)?.inviteId
-          )
-        }
+        onActionButton={onOrderActionButton}
       />
     ),
     media: (

@@ -1,0 +1,47 @@
+.section {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #dfe0e0;
+
+  .header-content {
+    display: flex;
+    flex-direction: column;
+
+    .title {
+      font-size: 12px;
+      line-height: 20px;
+      letter-spacing: -0.12px;
+      color: #676769;
+    }
+
+    .sub-title {
+      font-size: 16px;
+      line-height: 25px;
+    }
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.order-summary {
+  .header-text {
+    font: normal normal normal 12px/20px Segoe UI;
+    letter-spacing: -0.12px;
+    color: #676769;
+  }
+
+  .header-value {
+    font: normal normal normal 16px/25px Segoe UI;
+    letter-spacing: 0px;
+    color: #1d1d22;
+  }
+}
