@@ -16,6 +16,7 @@ import {
   ChatActionInvoicesDrawer,
   ChatActionPricesDrawer,
   ChatActionSchemesDrawer,
+  ChatActionViewOrderDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateOrder,
 } from './drawers';
@@ -90,6 +91,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.VIEW_ORDER:
+      return <ChatActionViewOrderDrawer />;
     default:
       return null;
   }
