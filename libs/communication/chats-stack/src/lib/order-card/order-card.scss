@@ -16,6 +16,8 @@
   border-radius: 12px;
   flex-wrap: wrap;
   min-width: 400px;
+  background: var(--chat--light__background--1);
+  color: var(--chat--light__color--1);
 
   .header {
     display: flex;
@@ -24,6 +26,8 @@
     padding: 12px 14px;
     border-radius: 12px 12px 0 0;
     gap: 12px;
+    font-size: 14px;
+    line-height: 19px;
 
     &__addingItems,
     &__submitted {
@@ -33,6 +37,7 @@
 
     &__waitingForCNF {
       background: var(--header-orange-background);
+      color: var(--chat--light__color--1);
     }
 
     &__confirmed,
@@ -45,11 +50,6 @@
       background: var(--header-lavender-background);
       color: var(--chat--light__color--1);
     }
-
-    .text {
-      font-size: 14px;
-      line-height: 19px;
-    }
   }
 
   .content {
@@ -57,12 +57,10 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: white;
-    border-radius: 0 0 12px 12px;
-    color: var(--chat--light__color--1);
     gap: 12px;
+    border-bottom: 1px solid var(--chat--light__border--3);
 
-    .title {
+    .text {
       font-size: 14px;
       line-height: 19px;
       letter-spacing: -0.14px;
@@ -76,25 +74,19 @@
       flex-direction: row;
       gap: 4px;
     }
+  }
 
-    .divider {
-      border-top: 1px dashed var(--chat--light__color--1);
-    }
+  .button-container {
+    display: flex;
+    flex-direction: column;
 
-    .button-container {
-      display: flex;
-      flex-direction: row;
-      gap: 12px;
-
-      button {
-        border-radius: 4px;
-        padding: 8px 16px;
-        border: none;
-        font-size: 14px;
-        color: #f2f2f2;
-        background: #4481b4;
-        cursor: pointer;
-      }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-bottom: 1px solid var(--chat--light__border--3);
+      font-size: 14px;
+      background: none;
+      cursor: pointer;
     }
   }
 }
