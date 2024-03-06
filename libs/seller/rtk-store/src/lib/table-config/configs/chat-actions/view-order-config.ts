@@ -7,7 +7,6 @@ export const chatActionViewOrderConfig: Record<
   skuCode: { name: 'SKU Code' },
   title: {
     name: 'Product Title',
-    field: 'multiLine',
   },
   moq: {
     name: 'MOQ',

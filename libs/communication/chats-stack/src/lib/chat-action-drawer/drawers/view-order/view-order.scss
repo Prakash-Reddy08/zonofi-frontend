@@ -1,4 +1,4 @@
-.section {
+section {
   padding: 20px 24px;
   display: flex;
   flex-direction: row;
@@ -32,16 +32,35 @@
   }
 }
 
-.order-summary {
-  .header-text {
-    font: normal normal normal 12px/20px Segoe UI;
-    letter-spacing: -0.12px;
-    color: #676769;
-  }
+footer {
+  box-shadow: 0px 0px 6px #00000029;
+  border-radius: 4px 4px 4px 0px;
+  padding: 8px 24px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 19px;
 
-  .header-value {
-    font: normal normal normal 16px/25px Segoe UI;
-    letter-spacing: 0px;
-    color: #1d1d22;
+  .button-container {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+
+    button {
+      border: none;
+      background: none;
+      border-radius: 44px;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      min-width: 125px;
+      gap: 8px;
+    }
   }
 }

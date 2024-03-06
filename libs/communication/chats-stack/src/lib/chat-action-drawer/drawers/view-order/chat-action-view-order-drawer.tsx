@@ -8,6 +8,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -35,18 +36,24 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetch, response] = useGetTrackPODetailsMutation();
+  const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
+  const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
   const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
   );
 
-  const orderData = useMemo(
-    () => (response?.isSuccess ? response?.data : undefined),
-    [response]
+  const poData = useMemo(
+    () => (poFileResponse?.isSuccess ? poFileResponse?.data : undefined),
+    [poFileResponse]
   );
 
-  const { open, orderId } = actionDrawer;
+  const orderData = useMemo(
+    () => (orderResponse?.isSuccess ? orderResponse?.data : undefined),
+    [orderResponse]
+  );
+
+  const { open, orderId, customerId } = actionDrawer;
 
   const onCloseActionDrawer = () => {
     dispatch(
@@ -62,8 +69,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const getOrder = () => {
-    if (_.isNaN(Number(orderId)))
-      fetch({
+    if (_.isNaN(Number(orderId))) {
+      fetchPoFile({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
           includeInvoice: true,
@@ -71,36 +78,71 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           pofileId: String(orderId),
         },
       });
+    } else {
+      fetchOrder({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        orderId: Number(orderId),
+        dispatchFilters: false,
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          includeCustomer: true,
+          includePromotions: true,
+          customerId,
+        },
+      });
+    }
   };
 
   useEffect(() => {
     getOrder();
   }, [orderId]);
 
+  const data = useMemo(() => {
+    if (orderData) {
+      const { skucount, discount, totalWithTax, invoiceSummary } =
+        orderData || {};
+      return {
+        skuCount: skucount.toString(),
+        discount: Number(discount),
+        totalWithTax: Number(totalWithTax),
+        invoiceNumber: '-',
+        invoiceValue: Number(invoiceSummary?.totalAmount),
+      };
+    } else {
+      const { skuCount, discount, totalWithTax, invoiceSummary } = poData || {};
+      return {
+        skuCount: skuCount,
+        discount: Number(discount),
+        totalWithTax: Number(totalWithTax),
+        invoiceNumber: '-',
+        invoiceValue: Number(invoiceSummary?.totalAmount),
+      };
+    }
+  }, [orderData, poData]);
+
   const summaryData = [
-    { header: 'SKU Count', value: orderData?.skuCount || '' },
+    { header: 'SKU Count', value: data?.skuCount || '' },
     {
       header: 'Total Order Value',
-      value: getFormattedAmount(
-        Number(orderData?.totalWithTax) + Number(orderData?.discount)
-      ),
+      value: getFormattedAmount(data?.totalWithTax + data?.discount),
     },
     {
       header: 'Scheme Savings',
-      value: `- ${getFormattedAmount(Number(orderData?.discount))}`,
+      value: `- ${getFormattedAmount(data?.discount)}`,
       color: '#6BBE4E',
     },
     {
       header: 'Net Order Value',
-      value: getFormattedAmount(Number(orderData?.totalWithTax)),
+      value: getFormattedAmount(data?.totalWithTax),
     },
     {
       header: 'Invoice Number',
-      value: '-',
+      value: data.invoiceNumber,
     },
     {
       header: 'Invoice Value',
-      value: getFormattedAmount(Number(orderData?.invoiceSummary?.totalAmount)),
+      value: getFormattedAmount(data?.invoiceValue),
     },
   ];
 
@@ -111,14 +153,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     setSortBy,
     sortDirection,
     setSortDirection,
-    SHARED_SVGS.SortIcon,
-    () => {}
+    SHARED_SVGS.SortIcon
   );
 
-  const getRowCellDataMap = (data: POLines[]) => {
+  const getRowCellPoDataMap = (data: POLines[]) => {
     return data.map((item) => ({
-      skuCode: item?.productVariant?.sku || '',
-      title: [item?.productVariant?.translations?.[0], item?.promotionId],
+      skuCode: item?.productVariant?.sku || '-',
+      title: item?.productVariant?.translations?.[0]?.name || '-',
       moq: item?.MOQ,
       quantity: item?.quantity,
       total: getFormattedAmount(Number(item?.totalWithTax)),
@@ -135,7 +176,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       }}
       id="chat-drawer-root"
     >
-      <div className="section">
+      <section>
         <div className="header-content">
           <div className="title" style={theme.fontConfig.regular}>
             Order Details
@@ -144,7 +185,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             className="sub-title"
             style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
           >
-            {`Created on ${moment(orderData?.uploadedDate).format(
+            {`Created on ${moment(poData?.uploadedDate).format(
               'D MMM YYYY, hh:mm A'
             )}`}
           </div>
@@ -153,8 +194,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           color={colors.gray.primary}
           onClick={onCloseActionDrawer}
         />
-      </div>
-      <div className="section">
+      </section>
+      <section>
         {summaryData.map(({ header, value, color }) => (
           <div className="item">
             <div
@@ -175,11 +216,28 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             </div>
           </div>
         ))}
-      </div>
-      {/* <AllInclusiveTable
+      </section>
+      <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(orderData?.lines || [])}
-      /> */}
+        data={getRowCellPoDataMap(poData?.lines || [])}
+      />
+      <footer>
+        <div
+          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
+        >
+          {`${poData?.skuCount} Products`}
+        </div>
+        <div className="button-container">
+          <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+            <COMMS_SVGS.CloseCross />
+            Reject
+          </button>
+          <button style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}>
+            <COMMS_SVGS.DoneTick />
+            Approve
+          </button>
+        </div>
+      </footer>
     </Drawer>
   );
 };

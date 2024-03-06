@@ -1918,3 +1918,10 @@ export interface UpdatePoFileResponse {
   message: string;
   errorsResponse: string[];
 }
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
+}
