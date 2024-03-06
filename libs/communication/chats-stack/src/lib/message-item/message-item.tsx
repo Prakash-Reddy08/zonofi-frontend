@@ -192,7 +192,13 @@ const MessageContent: React.FC<MessageContentProps> = ({
               size="mini"
               title={fName || channelName}
               imgUrl={avatar?.contentUrl}
-              source={source}
+              source={
+                source === 'whatsapp'
+                  ? 'whatsapp'
+                  : fName === 'bot'
+                  ? 'bot'
+                  : ''
+              }
             />
             <div style={theme.fontConfig.regular} className="username">
               {fName || channelName}
@@ -207,7 +213,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
         >
           <DisplayMessage
             messageType={messageType}
-            className={getElementClass('bubble', isOwn)}
+            className={getElementClass('bubble', isOwn, fName === 'bot')}
             message={message}
             channel={channel}
             actions={actions}
@@ -286,7 +292,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
   );
 };
 
-const getElementClass = (className: string, isOwn: boolean) => {
+const getElementClass = (className: string, isOwn: boolean, isBot = false) => {
+  if (isBot) {
+    return `${className} ${className}__bot`;
+  }
   if (isOwn) {
     return `${className} ${className}__own`;
   } else return className;
