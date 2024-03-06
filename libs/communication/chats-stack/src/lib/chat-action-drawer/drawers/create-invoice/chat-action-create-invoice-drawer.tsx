@@ -140,7 +140,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   useEffect(() => {
     if (actionDrawer?.orderId && actionDrawer?.customerId) {
       fetchOrderDetails({
-        orderId: actionDrawer?.orderId,
+        orderId: Number(actionDrawer?.orderId),
         workspaceId: workspaceId,
         dispatchFilters: false,
         body: {

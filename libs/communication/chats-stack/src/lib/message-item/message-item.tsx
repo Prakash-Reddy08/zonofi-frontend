@@ -1,4 +1,8 @@
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import {
+  MessageEnvelope,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import React, { useContext, useRef, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
@@ -140,6 +144,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
+  const channelName = useAppSelector(getCurrentChannel)?.channelName;
 
   React.useEffect(() => {
     // Function to get the width of the element
@@ -180,17 +185,17 @@ const MessageContent: React.FC<MessageContentProps> = ({
           isSubMessage ? 'forwarded-marker' : ''
         }`}
       >
-        {!isSubMessage && user && !isOwn && (
+        {!isSubMessage && !isOwn && (
           <div className={getElementClass('user-sign', isOwn)}>
             <Avatar
-              id={id}
+              id={id || channel}
               size="mini"
-              title={fName}
+              title={fName || channelName}
               imgUrl={avatar?.contentUrl}
               source={source}
             />
             <div style={theme.fontConfig.regular} className="username">
-              {user?.fName}
+              {fName || channelName}
             </div>
           </div>
         )}
