@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
 import {
   OrderMessage,
@@ -5,7 +6,6 @@ import {
   updateViewOrderDrawerState,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
-import _ from 'lodash';
 
 export const displayData = (
   theme: Theme,
@@ -17,31 +17,20 @@ export const displayData = (
   ) => void
 ): {
   [key: string]: {
-    header: JSX.Element;
+    header: string;
     title: string;
     subHeading?: JSX.Element;
     infoSection1: { key: string; value: string }[];
-    infoSection2: { key: string; value: string }[];
     buttons: { text: string; onClick: () => void }[];
   };
 } => ({
   addingItems: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        New "<span style={theme.fontConfig.semiBold}>Order</span>" has been
-        created by{' '}
-        <span style={theme.fontConfig.semiBold}>
-          {data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'}
-        </span>
-        .
-      </div>
-    ),
-    title: '📦 New Order: ',
+    header: 'New “Order” has been created',
+    title: '🛒 New Order Created 🎉',
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        {`Hooray! A new order has been created by ${
-          data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'
-        }`}
+        Namaste, We have received your order. Feel free to review and edit or
+        confirm the order.
       </div>
     ),
     infoSection1: [
@@ -65,24 +54,18 @@ export const displayData = (
         ),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
-    ],
     buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
   },
   submitted: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        Final Estimate
-      </div>
-    ),
-    title: '📋 This is your final estimate',
+    header: 'Final Estimate',
+    title: '📋 Final Order Estimate',
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        Your order{' '}
-        <span style={theme.fontConfig.semiBold}>{data?.refOrderNumber}</span>{' '}
-        has been successfully confirmed and is now being processed. 🔄
+        Your{' '}
+        <span style={theme.fontConfig.semiBold}>
+          Order 🛍️ {data?.refOrderNumber}
+        </span>{' '}
+        is confirmed, and now it is being processed 🔄
       </div>
     ),
     infoSection1: [
@@ -103,22 +86,22 @@ export const displayData = (
         key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
-    ],
-    infoSection2: [
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
     ],
     buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
   },
   approved: {
-    header: (
-      <div className="text" style={theme.fontConfig.semiBold}>
-        You have Approved the Order
+    header: 'You have Approved the Order',
+    title: '✅ Order Approved',
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        You have approved the{' '}
+        <span style={theme.fontConfig.semiBold}>
+          Order 🛍️ {data?.refOrderNumber}
+        </span>
+        , and now you can invoice the order.
       </div>
     ),
-    title: '✅ Your Order has been Approved by CFA',
     infoSection1: [
-      { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
@@ -137,26 +120,17 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
-    ],
     buttons: getButtons(
       data?.orderId,
       data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      ['createInvoice', 'viewOrder'],
       onActionButton
     ),
   },
   waitingForCNF: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        Order Waiting for Confirmation
-      </div>
-    ),
-    title: 'Your order is approved',
+    header: 'Your order is waiting for confirmation',
+    title: 'Order Waiting for Confirmation',
     infoSection1: [
-      { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
@@ -175,30 +149,17 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
-    ],
     buttons: getButtons(
       data?.orderId,
       data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      ['createInvoice', 'viewOrder'],
       onActionButton
     ),
   },
   confirmed: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        "<span style={theme.fontConfig.semiBold}>Order</span>" for{' '}
-        <span style={theme.fontConfig.semiBold}>
-          {data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'}
-        </span>{' '}
-        has been confirmed.
-      </div>
-    ),
-    title: '📦 Order Confirmed: ',
+    header: 'Your order is confirmed',
+    title: '✅ Order Confirmed',
     infoSection1: [
-      { key: 'Order Number: ', value: data?.refOrderNumber },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
         key: '💰 Total Order Value: ',
@@ -217,24 +178,25 @@ export const displayData = (
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
-    ],
     buttons: getButtons(
       data?.orderId,
       data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      ['createInvoice', 'viewOrder'],
       onActionButton
     ),
   },
   billed: {
-    header: (
-      <div className="text" style={theme.fontConfig.semiBold}>
-        You have Invoiced the Order
+    header: 'You have Invoiced the Order',
+    title: '💵 Order Billed',
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        📄 New <span style={theme.fontConfig.semiBold}>Invoice {'-'}</span> for
+        <span style={theme.fontConfig.semiBold}>
+          Order {data?.refOrderNumber}
+        </span>
+        , has been generated 🎉
       </div>
     ),
-    title: '🧾 Your Order has been Invoiced',
     infoSection1: [
       { key: 'Invoice Number: ', value: '-' },
       {
@@ -245,11 +207,6 @@ export const displayData = (
         key: 'Total Invoiced Value: ',
         value: getFormattedAmount(Number(data?.totalWithTax) || 0),
       },
-    ],
-    infoSection2: [
-      { key: 'Order Number: ', value: data?.refOrderNumber },
-      { key: 'Order Status: ', value: data?.status },
-      { key: 'Order Type: ', value: `${_.startCase(data?.orderType)} Order` },
     ],
     buttons: getButtons(data?.orderId, data?.inviteId, [
       'viewOrder',
