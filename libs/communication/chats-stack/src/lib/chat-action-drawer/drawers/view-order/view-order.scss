@@ -30,6 +30,39 @@
     font-size: 14px;
     line-height: 20px;
   }
+
+  .search_bar {
+    display: flex;
+    border: 1px solid var(--chat--light__border--3);
+    border-radius: 10px;
+    padding: 6px 10px;
+    align-items: center;
+    flex: 0.5;
+
+    .icon {
+      margin-right: 10px;
+    }
+
+    input {
+      font-size: 13px;
+      padding-block: 4px;
+      border: none;
+      flex: 1;
+    }
+  }
+
+  .action-section {
+    display: flex;
+    gap: 12px;
+  }
+
+  button {
+    border-style: solid;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
 }
 
 .order-summary {

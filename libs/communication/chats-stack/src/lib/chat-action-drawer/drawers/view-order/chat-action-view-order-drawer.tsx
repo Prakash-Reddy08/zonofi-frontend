@@ -24,6 +24,7 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -40,7 +41,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
   );
-
+  const [searchKey, setSearchKey] = useState<string>('');
   const orderData = useMemo(
     () => (response?.isSuccess ? response?.data : undefined),
     [response]
@@ -76,6 +77,81 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   useEffect(() => {
     getOrder();
   }, [orderId]);
+
+  const viewActionContent = [
+    {
+      icon: (
+        <Icon
+          name="edit-2"
+          type="feather"
+          color={theme.text.tertiary}
+          size={24}
+          onPress={() => {
+            setIsEdit(true);
+          }}
+        />
+      ),
+    },
+    {
+      icon: (
+        <Icon
+          name="image"
+          type="feather"
+          color={theme.text.tertiary}
+          size={24}
+          onPress={() => {}}
+        />
+      ),
+    },
+    {
+      icon: (
+        <Icon
+          name="external-link"
+          type="feather"
+          color={theme.text.tertiary}
+          size={24}
+          onPress={() => {}}
+        />
+      ),
+    },
+  ];
+
+  const viewActions = () => (
+    <div className="action-section">
+      {viewActionContent.map(({ icon }) => icon)}
+    </div>
+  );
+
+  const editActions = () => (
+    <div className="action-section">
+      <button
+        style={{
+          ...theme.fontConfig.regular,
+          border: `1px solid ${theme.secondary}`,
+          backgroundColor: theme.primary,
+          color: theme.secondary,
+        }}
+        onClick={() => {
+          setIsEdit(false);
+        }}
+      >
+        Cancel
+      </button>
+      <button
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#F2F2F2',
+          background: theme.secondary,
+          border: 'none',
+        }}
+        onClick={() => {
+          setIsEdit(false);
+        }}
+      >
+        Save Changes{' '}
+      </button>
+    </div>
+  );
 
   const summaryData = [
     { header: 'SKU Count', value: orderData?.skuCount || '' },
@@ -152,6 +228,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         <COMMS_SVGS.CloseCross
           color={colors.gray.primary}
           onClick={onCloseActionDrawer}
+          style={{ cursor: 'pointer' }}
         />
       </div>
       <div className="section">
@@ -175,6 +252,18 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             </div>
           </div>
         ))}
+      </div>
+      <div className="section">
+        <div className="search_bar">
+          <COMMS_SVGS.Search className="icon" />
+          <input
+            value={searchKey}
+            onChange={(e) => setSearchKey(e?.target?.value)}
+            placeholder={'Search SKU, Product Name'}
+            style={theme.fontConfig.regular}
+          />
+        </div>
+        {isEdit ? editActions() : viewActions()}
       </div>
       {/* <AllInclusiveTable
         columns={columns}
