@@ -16,25 +16,14 @@ import {
   ThemeContext,
   getFormattedAmount,
   colors,
-  SHARED_SVGS,
-  AllInclusiveTable,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import moment from 'moment';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
+import { OrderDataLine, ViewOrderTable } from './view-order-table';
 
-interface OrderDataLine {
-  skuCode: string;
-  title: string;
-  moq: number;
-  quantity: number;
-  price: number;
-  total: number;
-}
 interface OrderData {
   skuCount: string;
   discount: number;
@@ -49,8 +38,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
 
   const [isEdit, setIsEdit] = useState(false);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('');
+  const [sort, setSort] = useState<{ by: string; dir: string }>({
+    by: '',
+    dir: 'ASC',
+  });
   const [data, setData] = useState<OrderData>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -63,7 +54,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
   );
-  const [searchKey, setSearchKey] = useState<string>('');
 
   const { open, orderId, customerId } = actionDrawer;
 
@@ -111,82 +101,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     if (open) getOrder();
   }, [orderId, open]);
 
-  const viewActionContent = [
-    {
-      icon: (
-        <Icon
-          name="edit-2"
-          type="feather"
-          color={theme.text.tertiary}
-          size={24}
-          onPress={() => {
-            setIsEdit(true);
-          }}
-        />
-      ),
-    },
-    {
-      icon: (
-        <Icon
-          name="image"
-          type="feather"
-          color={theme.text.tertiary}
-          size={24}
-          onPress={() => {}}
-        />
-      ),
-    },
-    {
-      icon: (
-        <Icon
-          name="external-link"
-          type="feather"
-          color={theme.text.tertiary}
-          size={24}
-          onPress={() => {}}
-        />
-      ),
-    },
-  ];
-
-  const viewActions = () => (
-    <div className="action-section">
-      {viewActionContent.map(({ icon }) => icon)}
-    </div>
-  );
-
-  const editActions = () => (
-    <div className="action-section">
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          border: `1px solid ${theme.secondary}`,
-          backgroundColor: theme.primary,
-          color: theme.secondary,
-        }}
-        onClick={() => {
-          setIsEdit(false);
-        }}
-      >
-        Cancel
-      </button>
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          color: '#F2F2F2',
-          background: theme.secondary,
-          border: 'none',
-        }}
-        onClick={() => {
-          setIsEdit(false);
-        }}
-      >
-        Save Changes{' '}
-      </button>
-    </div>
-  );
-  
-  
   useEffect(() => {
     if (orderResponse?.isSuccess && orderResponse?.data) {
       const orderData = orderResponse?.data;
@@ -197,6 +111,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         invoiceSummary,
         createdAt,
         lines,
+        id: orderId,
       } = orderData || {};
       const orderlines = lines?.map((line) => {
         const {
@@ -205,6 +120,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           quantity,
           unitPrice,
           linePriceWithTax,
+          id: orderLineId,
+          poFileLineId,
         } = line || {};
         return {
           skuCode: productVariant?.sku || '-',
@@ -213,6 +130,9 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           quantity,
           price: Number(unitPrice),
           total: Number(linePriceWithTax),
+          orderId,
+          orderLineId,
+          poFileLineId,
         };
       });
       setData({
@@ -235,8 +155,16 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         lines,
       } = poData || {};
       const polines = lines?.map((line) => {
-        const { productVariant, MOQ, unitPrice, quantity, linePriceWithTax } =
-          line || {};
+        const {
+          productVariant,
+          MOQ,
+          unitPrice,
+          quantity,
+          linePriceWithTax,
+          orderId,
+          orderLineId,
+          poFileLineId,
+        } = line || {};
         return {
           skuCode: productVariant?.sku || '-',
           title: productVariant?.translations?.[0]?.name || '-',
@@ -244,6 +172,9 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           price: Number(unitPrice),
           quantity,
           total: Number(linePriceWithTax),
+          orderId,
+          orderLineId,
+          poFileLineId,
         };
       });
       setData({
@@ -283,23 +214,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     },
   ];
 
-  const columnConfig = viewConfig;
-
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon
-  );
-
-  const getRowCellDataMap = (data: OrderDataLine[]) => {
-    return data?.map((item) => ({
-      ...item,
-      price: getFormattedAmount(item?.price || 0),
-      total: getFormattedAmount(item?.total || 0),
-    }));
-  };
+  const columnConfig = isEdit ? editConfig : viewConfig;
 
   const handleApprove = () => {
     approveOrder({
@@ -368,21 +283,15 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           </div>
         ))}
       </section>
-      <section>
-        <div className="search_bar">
-          <COMMS_SVGS.Search className="icon" />
-          <input
-            value={searchKey}
-            onChange={(e) => setSearchKey(e?.target?.value)}
-            placeholder={'Search SKU, Product Name'}
-            style={theme.fontConfig.regular}
-          />
-        </div>
-        {isEdit ? editActions() : viewActions()}
-      </section>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(data?.lines || [])}
+      <ViewOrderTable
+        columnConfig={viewConfig}
+        setSortBy={(val) => setSort((prev) => ({ ...prev, by: val }))}
+        setSortDirection={(val) => setSort((prev) => ({ ...prev, dir: val }))}
+        sortDirection={sort.dir}
+        data={data?.lines || []}
+        setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
       />
       <footer>
         <div
@@ -397,7 +306,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           </button>
           <button
             style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-            onClick={handleApprove}
+            // onClick={handleApprove}
           >
             <COMMS_SVGS.DoneTick />
             Approve
