@@ -14,12 +14,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import {
-  ChatActionType,
-  MessageType,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -149,7 +144,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const channelName = useAppSelector(getCurrentChannel)?.channelName;
 
   React.useEffect(() => {
     // Function to get the width of the element
@@ -190,27 +185,23 @@ const MessageContent: React.FC<MessageContentProps> = ({
           isSubMessage ? 'forwarded-marker' : ''
         }`}
       >
-        {!isSubMessage && user && !isOwn && (
+        {!isSubMessage && !isOwn && (
           <div className={getElementClass('user-sign', isOwn)}>
             <Avatar
-              id={id}
+              id={id || channel}
               size="mini"
-              title={fName}
+              title={fName || channelName}
               imgUrl={avatar?.contentUrl}
+              source={
+                source === 'whatsapp'
+                  ? 'whatsapp'
+                  : fName === 'bot'
+                  ? 'bot'
+                  : ''
+              }
             />
             <div style={theme.fontConfig.regular} className="username">
-              {user?.fName}
-            </div>
-          </div>
-        )}
-        {source === 'whatsapp' && (
-          <div className={getElementClass('user-sign', isOwn)}>
-            <img
-              src={SHARED_SVGS.WhatsAppIcon}
-              style={{ marginLeft: 8, marginRight: 8 }}
-            />
-            <div style={theme.fontConfig.regular} className="username">
-              {currentChannel?.channelName}
+              {fName || channelName}
             </div>
           </div>
         )}
@@ -222,7 +213,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
         >
           <DisplayMessage
             messageType={messageType}
-            className={getElementClass('bubble', isOwn)}
+            className={getElementClass('bubble', isOwn, fName === 'bot')}
             message={message}
             channel={channel}
             actions={actions}
@@ -301,7 +292,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
   );
 };
 
-const getElementClass = (className: string, isOwn: boolean) => {
+const getElementClass = (className: string, isOwn: boolean, isBot = false) => {
+  if (isBot) {
+    return `${className} ${className}__bot`;
+  }
   if (isOwn) {
     return `${className} ${className}__own`;
   } else return className;
