@@ -24,12 +24,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
   return (
     <div className="msg-card">
-      <div
+      {cardData?.image && (
+        <div>
+          <img src={cardData.image} />
+        </div>
+      )}
+      {/* <div
         className={`header header__${variant}`}
         style={theme.fontConfig.semiBold}
       >
         {cardData?.header}
-      </div>
+      </div> */}
       <div className="content">
         <div className="text" style={theme.fontConfig.semiBoldRegFW}>
           {cardData?.title}

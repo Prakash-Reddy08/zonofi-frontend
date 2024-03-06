@@ -15,9 +15,15 @@
   border: 1px solid var(--chat--light__border--3);
   border-radius: 12px;
   flex-wrap: wrap;
-  min-width: 400px;
+  max-width: 500px;
+  min-width: 300px;
   background: var(--chat--light__background--1);
   color: var(--chat--light__color--1);
+
+  img {
+    width: 100%;
+    aspect-ratio: 300 / 144;
+  }
 
   .header {
     display: flex;
@@ -81,9 +87,9 @@
     flex-direction: column;
 
     button {
-      padding: 8px 16px;
+      padding: 16px;
       border: none;
-      border-bottom: 1px solid var(--chat--light__border--3);
+      border-bottom: 1px solid var(--chat--light__border--1);
       font-size: 14px;
       background: none;
       cursor: pointer;
