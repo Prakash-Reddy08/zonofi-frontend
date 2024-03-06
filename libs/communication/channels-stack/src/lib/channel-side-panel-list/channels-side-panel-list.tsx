@@ -127,43 +127,43 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         // overflowX: 'hidden',
       }}
     >
-      {loggedInUser === 'distributor' && (
-        <ListItemButton
-          onClick={() => {
-            setCollapseChannel(!collapseChannel);
-          }}
+      <List
+        sx={{
+          ...globalStyles.width100,
+          ...globalStyles.height100,
+          overflow: 'auto',
+        }}
+        component="nav"
+        aria-labelledby="nested-list-subheader"
+      >
+        {loggedInUser === 'distributor' && (
+          <ListItemButton
+            onClick={() => {
+              setCollapseChannel(!collapseChannel);
+            }}
+            style={{
+              width: '100%',
+            }}
+          >
+            <ListItemIcon style={styles.listItemIcon}>
+              <Icon
+                name={!collapseChannel ? 'caretdown' : 'caretright'}
+                style={{ marginRight: 8 }}
+                size={8}
+                color={colors.grey.color}
+                type="antdesign"
+              />
+            </ListItemIcon>
+            <div style={styles.channelHeaderText}> Channels </div>
+          </ListItemButton>
+        )}
+        <Collapse
+          in={!collapseChannel}
+          timeout="auto"
+          unmountOnExit
           style={{
             width: '100%',
           }}
-        >
-          <ListItemIcon style={styles.listItemIcon}>
-            <Icon
-              name={!collapseChannel ? 'caretdown' : 'caretright'}
-              style={{ marginRight: 8 }}
-              size={8}
-              color={colors.grey.color}
-              type="antdesign"
-            />
-          </ListItemIcon>
-          <div style={styles.channelHeaderText}> Channels </div>
-        </ListItemButton>
-      )}
-      <Collapse
-        in={!collapseChannel}
-        timeout="auto"
-        unmountOnExit
-        style={{
-          width: '100%',
-        }}
-      >
-        <List
-          sx={{
-            ...globalStyles.width100,
-            ...globalStyles.height100,
-            overflow: 'auto',
-          }}
-          component="nav"
-          aria-labelledby="nested-list-subheader"
         >
           {channelListResponse?.isFetching
             ? items.map((item, index) => {
@@ -195,9 +195,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   setMoveChannelModalOpen={setMoveChannelModalOpen}
                 />
               ))}
-        </List>
-      </Collapse>
-      <AppSection />
+        </Collapse>
+        <AppSection />
+      </List>
       <ChannelListModals
         moveFolderModalOpen={moveFolderModalOpen}
         setMoveFolderModalOpen={setMoveFolderModalOpen}
