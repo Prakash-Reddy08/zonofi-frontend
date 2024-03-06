@@ -33,12 +33,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       }}
     >
       {source === 'whatsapp' ? (
-        <img
-          src={SHARED_SVGS.WhatsAppIcon}
-          alt="User avatar"
-          height={fontSize[size]}
-          width={fontSize[size]}
-        />
+        <img src={SHARED_SVGS.WhatsAppIcon} alt="User avatar" />
       ) : imgUrl ? (
         <img
           src={imgUrl}
