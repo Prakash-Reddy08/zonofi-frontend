@@ -160,7 +160,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   return (
     <>
-      <section>
+      {/* <section>
         <div className="search_bar">
           <COMMS_SVGS.Search className="icon" />
           <input
@@ -171,7 +171,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           />
         </div>
         {isEdit ? editActions() : viewActions()}
-      </section>
+      </section> */}
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data || [])}

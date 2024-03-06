@@ -284,7 +284,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         ))}
       </section>
       <ViewOrderTable
-        columnConfig={columnConfig}
+        columnConfig={viewConfig}
         setSortBy={(val) => setSort((prev) => ({ ...prev, by: val }))}
         setSortDirection={(val) => setSort((prev) => ({ ...prev, dir: val }))}
         sortDirection={sort.dir}
@@ -306,7 +306,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           </button>
           <button
             style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-            onClick={handleApprove}
+            // onClick={handleApprove}
           >
             <COMMS_SVGS.DoneTick />
             Approve
