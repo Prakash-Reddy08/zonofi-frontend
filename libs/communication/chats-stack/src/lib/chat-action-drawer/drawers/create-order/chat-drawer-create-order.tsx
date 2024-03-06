@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { Drawer, Tab, Tabs } from '@mui/material';
-import { MessageType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  ChatActionType,
+  MessageType,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import '../chat-drawer.scss';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 
 type TabType = 'UploadFile' | 'InputText';
 
-interface ChatDrawerForCreateOrderProps<T> {
-  isOpen: boolean;
-  onCloseDrawer: () => void;
+interface ChatDrawerForCreateOrderProps {
   publishMessage: (
     type: MessageType,
     data: File | string,
@@ -19,18 +28,28 @@ interface ChatDrawerForCreateOrderProps<T> {
   ) => void;
 }
 
-export const ChatDrawerForCreateOrder = <T,>({
-  isOpen,
-  onCloseDrawer,
-  publishMessage,
-}: ChatDrawerForCreateOrderProps<T>) => {
+export const ChatDrawerForCreateOrder: React.FC<
+  ChatDrawerForCreateOrderProps
+> = ({ publishMessage }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId } = currentChannel || {};
   const [currentTab, setCurrentTab] = useState<TabType>('UploadFile');
 
-  const onCloseActionDrawer = () => {
-    onCloseDrawer();
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const isOpen = actionDrawer?.open;
+
+  const onCloseDrawer = () => {
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_ORDERS,
+        suggestions: [],
+        orderId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
   };
 
   const renderTabs = () => {
@@ -99,7 +118,7 @@ export const ChatDrawerForCreateOrder = <T,>({
   return (
     <Drawer
       open={isOpen}
-      onClose={onCloseActionDrawer}
+      onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
         sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
@@ -120,7 +139,7 @@ export const ChatDrawerForCreateOrder = <T,>({
         </div>
         <img
           src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseActionDrawer()}
+          onClick={onCloseDrawer}
           style={{ cursor: 'pointer' }}
           alt=""
         />

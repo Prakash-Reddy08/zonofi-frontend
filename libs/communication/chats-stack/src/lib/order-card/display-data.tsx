@@ -1,20 +1,12 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
-import {
-  OrderMessage,
-  dispatch,
-  updateViewOrderDrawerState,
-} from '@zonofi/seller-rtk-store';
+import { OrderMessage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 
 export const displayData = (
   theme: Theme,
   data: OrderMessage,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton: (type: ChatActionType) => void
 ): {
   [key: string]: {
     header: string;
@@ -54,7 +46,7 @@ export const displayData = (
         ),
       },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
     header: 'Final Estimate',
@@ -87,7 +79,7 @@ export const displayData = (
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   approved: {
     header: 'You have Approved the Order',
@@ -120,12 +112,7 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   waitingForCNF: {
     header: 'Your order is waiting for confirmation',
@@ -149,12 +136,7 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   confirmed: {
     header: 'Your order is confirmed',
@@ -178,12 +160,7 @@ export const displayData = (
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['createInvoice', 'viewOrder'],
-      onActionButton
-    ),
+    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
   },
   billed: {
     header: 'You have Invoiced the Order',
@@ -208,52 +185,28 @@ export const displayData = (
         value: getFormattedAmount(Number(data?.totalWithTax) || 0),
       },
     ],
-    buttons: getButtons(data?.orderId, data?.inviteId, [
-      'viewOrder',
-      'downloadInvoice',
-    ]),
+    buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
   },
 });
 
 const actionsButtons = (
-  id: number,
-  customerId: string,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton?: (type: ChatActionType) => void
 ): { [key: string]: { text: string; onClick: () => void } } => ({
   viewOrder: {
     text: 'View Order',
-    onClick: () => {
-      dispatch(
-        updateViewOrderDrawerState({
-          state: true,
-          orderId: id,
-          customerId: customerId,
-        })
-      );
-    },
+    onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
   downloadInvoice: { text: 'Download Invoice', onClick: () => {} },
   createInvoice: {
     text: 'Create Invoice',
-    onClick: () =>
-      onActionButton(ChatActionType.CREATE_INVOICE, id, customerId),
+    onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
   },
 });
 
 const getButtons = (
-  id: number,
-  customerId: string,
   buttons: string[],
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton: (type: ChatActionType) => void
 ) =>
-  Object.entries(actionsButtons(id, customerId, onActionButton))
+  Object.entries(actionsButtons(onActionButton))
     .filter(([key, _v]) => buttons.includes(key))
     .map(([_k, value]) => value);

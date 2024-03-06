@@ -7,11 +7,7 @@ import { getOrderCardVariant } from '@zonofi/comms-helpers';
 
 interface OrderCardProps {
   data: OrderMessage;
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void;
+  onActionButton?: (type: ChatActionType) => void;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({

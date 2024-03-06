@@ -4,7 +4,6 @@ import {
   ChatActionNoteOption,
   ChatActionType,
   MessageType,
-  SchemeTypes,
 } from '@zonofi/shared';
 import {
   SchemeListMessageItem,
@@ -16,7 +15,7 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionSchemeCard } from '../cards/chat-action-scheme-card';
+import { ChatActionSchemeCard } from '../cards';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (

@@ -11,16 +11,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
-import { ChatActionOrdersDrawer } from './drawers/chat-actions-orders-drawer';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
   ChatActionPricesDrawer,
   ChatActionSchemesDrawer,
+  ChatActionsLedgersDrawer,
+  ChatDrawerForCreateOrder,
 } from './drawers';
-import { ChatActionsLedgersDrawer } from './drawers/chat-action-ledgers-drawer';
 
-export const ChatActionDrawer: React.FC<any> = () => {
+export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
   const publishFunction = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
@@ -60,11 +60,12 @@ export const ChatActionDrawer: React.FC<any> = () => {
       await publishFunction
         .publishMessage(channelId, message, userId)
         .then(() => {
-          pubnub.addMessageAction({
-            channel: channelId,
-            messageTimetoken: timetoken,
-            action: { type: type, value: messageId },
-          });
+          if (timetoken)
+            pubnub.addMessageAction({
+              channel: channelId,
+              messageTimetoken: timetoken,
+              action: { type: type, value: messageId },
+            });
         });
     } catch (e) {
       console.error(e);
@@ -86,7 +87,7 @@ export const ChatActionDrawer: React.FC<any> = () => {
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.SEND_ORDERS:
-      return <ChatActionOrdersDrawer publishMessage={onPublishMessage} />;
+      return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_LEDGER:
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     default:

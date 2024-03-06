@@ -10,12 +10,8 @@ import { Avatar } from '../../avatar';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import './chat-drawer-generic.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { TextInput } from '../../text-input';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import moment from 'moment';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { CalendarComponent } from 'libs/seller/design-system/src/lib/date-range-calender-view/date-range-calender-view';
+import { CalendarComponent } from '@zonofi/seller-design-system';
 
 export type ViewVariant = 'search' | 'review' | 'ledger';
 
