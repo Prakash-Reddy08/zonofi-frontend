@@ -198,14 +198,22 @@ export const displayData = (
       </div>
     ),
     infoSection1: [
-      { key: 'Invoice Number: ', value: '-' },
       {
-        key: 'Total Invoiced SKU’s: ',
+        key: '💸 Total Invoiced Value: ',
+        value: getFormattedAmount(Number(data?.totalWithTax) || 0),
+      },
+
+      {
+        key: '📄 Total Invoiced SKU’s: ',
         value: data?.itemCount?.toString() || '-',
       },
       {
-        key: 'Total Invoiced Value: ',
+        key: '💰 Net Order Value: ',
         value: getFormattedAmount(Number(data?.totalWithTax) || 0),
+      },
+      {
+        key: '🗓️ Invoice Due Date: ',
+        value: '-',
       },
     ],
     buttons: getButtons(data?.orderId, data?.inviteId, [
@@ -254,6 +262,6 @@ const getButtons = (
     customerId: string
   ) => void
 ) =>
-  Object.entries(actionsButtons(id, customerId, onActionButton))
-    .filter(([key, _v]) => buttons.includes(key))
-    .map(([_k, value]) => value);
+  buttons.map(
+    (buttonKey) => actionsButtons(id, customerId, onActionButton)[buttonKey]
+  );
