@@ -12,18 +12,19 @@ export const chatActionViewOrderEditConfig: Record<
   moq: {
     name: 'MOQ',
     alignment: 'flex-end',
-    sortField: 'MOQ',
+  },
+  price: {
+    name: 'Price',
+    alignment: 'flex-end',
   },
   quantity: {
     name: 'Quantity',
     alignment: 'flex-end',
-    sortField: 'quantity',
     field: 'component',
   },
   total: {
     name: 'Total',
     alignment: 'flex-end',
-    sortField: 'totalWithTax',
   },
   action: { name: '', field: 'component' },
 };
