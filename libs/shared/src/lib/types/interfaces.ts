@@ -118,6 +118,21 @@ export type ChatActionSendPricesEditColumnKey =
   | 'newPrice'
   | 'action';
 
+export type ChatActionViewOrderColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'quantity'
+  | 'total';
+
+export type ChatActionViewOrderEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'quantity'
+  | 'total'
+  | 'action';
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -924,6 +939,8 @@ export type TableKey =
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
   | 'chatActionSendPricesEdit'
+  | 'chatActionViewOrder'
+  | 'chatActionViewOrderEdit'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'

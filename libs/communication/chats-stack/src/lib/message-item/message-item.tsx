@@ -1,8 +1,4 @@
-import {
-  MessageEnvelope,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import React, { useContext, useRef, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
@@ -14,12 +10,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import {
-  ChatActionType,
-  MessageType,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -149,7 +140,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
-  const currentChannel = useAppSelector(getCurrentChannel);
 
   React.useEffect(() => {
     // Function to get the width of the element
@@ -197,20 +187,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
               size="mini"
               title={fName}
               imgUrl={avatar?.contentUrl}
+              source={source}
             />
             <div style={theme.fontConfig.regular} className="username">
               {user?.fName}
-            </div>
-          </div>
-        )}
-        {source === 'whatsapp' && (
-          <div className={getElementClass('user-sign', isOwn)}>
-            <img
-              src={SHARED_SVGS.WhatsAppIcon}
-              style={{ marginLeft: 8, marginRight: 8 }}
-            />
-            <div style={theme.fontConfig.regular} className="username">
-              {currentChannel?.channelName}
             </div>
           </div>
         )}
