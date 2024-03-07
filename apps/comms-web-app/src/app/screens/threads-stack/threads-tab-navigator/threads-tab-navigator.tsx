@@ -62,8 +62,10 @@ const ThreadsTabNavigator: React.FC = () => {
                   ? theme.secondary
                   : theme.text.tertiary
               }
+              height={24}
+              width={24}
             />
-            <span> {label} </span>
+            <span style={{ fontSize: 14 }}> {label} </span>
           </span>
         }
       />
