@@ -362,7 +362,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   };
   return (
     <div
-      style={styles.container}
+      style={styles.container as React.CSSProperties}
       className="principal-card"
       id="dt-tour-principal-card"
     >
@@ -578,6 +578,7 @@ const styles = StyleSheet.create({
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
+    boxSizing: 'border-box',
   },
   ledgerStrip: {
     display: 'flex',

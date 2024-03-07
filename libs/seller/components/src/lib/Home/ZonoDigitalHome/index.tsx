@@ -253,7 +253,7 @@ export const ZonoDigitalHome: React.FC = () => {
         paddingInline: 15,
         paddingBlock: 8,
         backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.3), rgba(119, 138, 240, 0.3), transparent 70%),
-           radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.3), rgba(119, 196, 240, 0.3),transparent 70%)`,
+           radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.3), rgba(119, 196, 240, 0.3), transparent 70%)`,
       }}
     >
       <TopHeader
