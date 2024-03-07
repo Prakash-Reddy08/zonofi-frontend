@@ -114,7 +114,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
           height={28}
         />
       }
-      on={'click'}
+      on={['click', 'hover']}
       position={'top left'}
       arrow={false}
       onOpen={() => setIconClass('rotate-45')}
