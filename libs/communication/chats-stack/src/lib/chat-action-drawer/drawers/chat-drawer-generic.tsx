@@ -5,6 +5,7 @@ import {
   LoadingSpinner,
   SHARED_SVGS,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import { Avatar } from '../../avatar';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
@@ -222,11 +223,10 @@ export const GenericChatDrawer = <T,>({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseActionDrawer()}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />

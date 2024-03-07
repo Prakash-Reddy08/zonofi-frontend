@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { ChatActionType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { ChatActionType, ThemeContext, colors } from '@zonofi/shared';
 import {
   ItemList,
   LineData,
@@ -17,6 +17,7 @@ import { Avatar } from '../../../avatar';
 import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -249,11 +250,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             </>
           )}
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
-          onClick={() => onClosePriceDrawer()}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onClosePriceDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />

@@ -55,7 +55,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [view, updateView] = useState<ViewVariant>('search');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
-  const [note, setNote] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('dueDate');
 
@@ -154,7 +153,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     updateView('search');
     setSearchKey('');
     setSelectedOptions([]);
-    setNote('');
     dispatch(
       updateChatActionDrawer({
         open: false,
@@ -318,7 +316,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  publishMessage(MessageType.PRICE_LIST, messageData, note);
+                  publishMessage(MessageType.INVOICE_LIST, messageData);
                   onCloseActionDrawer();
                 }}
               >
@@ -511,11 +509,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
           onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />
