@@ -207,8 +207,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     }
   }, [createInvoiceResponse]);
 
-  console.log('listOptions: ', listOptions);
-
   return (
     <Drawer
       open={actionDrawer?.open}
