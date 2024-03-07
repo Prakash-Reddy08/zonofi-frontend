@@ -40,12 +40,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           {cardData?.title}
         </div>
         {cardData?.subHeading}
-        {cardData.infoSection1?.map(({ key, value }, index) => (
-          <div className="item" key={index}>
-            <span style={theme.fontConfig.regular}>{key}</span>
-            <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
-          </div>
-        ))}
+        <div>
+          {cardData.infoSection1?.map(({ key, value }, index) => (
+            <div className="item" key={index}>
+              <span style={theme.fontConfig.regular}>{key}</span>
+              <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="button-container">
         {cardData.buttons?.map(({ text, onClick }, index) => (
