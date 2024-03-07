@@ -1,7 +1,8 @@
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import './order-summary.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
+import { getOrderCardVariant } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface OrderSummaryProps {
@@ -11,6 +12,7 @@ export interface OrderSummaryProps {
   tabs: string[];
   selectedTab: string;
   setSelectedTab: (tab: string) => void;
+  status: string;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -20,8 +22,11 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   tabs,
   selectedTab,
   setSelectedTab,
+  status,
 }) => {
   const { theme } = useContext(ThemeContext);
+
+  const variant = useMemo(() => getOrderCardVariant(status || ''), [status]);
 
   const data = [
     { header: 'SKU Count', value: skuCount },
@@ -38,6 +43,9 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
           >
             Order Details
+          </span>
+          <span className={`tag tag__${variant}`} style={theme.fontConfig.bold}>
+            {variant}
           </span>
         </span>
       </div>

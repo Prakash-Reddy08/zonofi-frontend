@@ -27,10 +27,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
         <div className="item__row">
           <div className="item">
             <div className="item__data" style={styles?.['itemHeader']}>
-              Ordered By
+              Order Number
             </div>
             <div className="item__data" style={styles?.['itemValue']}>
-              {orderData?.orderedBy || '-'}
+              {orderData?.refOrderNumber || '-'}
             </div>
           </div>
           <div className="item">
