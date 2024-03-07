@@ -7,11 +7,11 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
+  debounce,
   getFormattedAmount,
 } from '@zonofi/shared';
-import _, { debounce } from 'lodash';
+import _ from 'lodash';
 import React, { useState } from 'react';
-import Icon from 'react-native-easy-icon';
 
 export interface OrderDataLine {
   orderId: number;
