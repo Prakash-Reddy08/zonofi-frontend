@@ -142,7 +142,6 @@ export const InputField: React.FC<InputFieldProps> = ({
             number = number.substring(0, 10);
           }
           const text_ = label === 'Mobile Number*' ? number : text;
-          console.log('text_', text_)
           if (!_.isUndefined(onChangeText)) {
             onChangeText(text_, name);
           }
