@@ -274,17 +274,21 @@
 
   &__header {
     font-size: 24px;
+    padding-bottom: 4px;
 
     &__highlight {
       font-weight: 900;
+      padding-bottom: 4px;
     }
   }
 
   &__subText {
     font-size: 16px;
+    padding-bottom: 4px;
     color: var(--chat--light__color--2);
 
     &__highlight {
+      padding-bottom: 4px;
       color: var(--chat--light__color--1);
     }
   }

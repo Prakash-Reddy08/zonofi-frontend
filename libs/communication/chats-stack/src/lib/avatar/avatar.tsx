@@ -1,4 +1,5 @@
 import {
+  COMMS_SVGS,
   getNameInitials,
   getPredefinedColor,
 } from '@zonofi/communication-components';
@@ -35,6 +36,8 @@ export const Avatar: React.FC<AvatarProps> = ({
     >
       {source === 'whatsapp' ? (
         <img src={SHARED_SVGS.WhatsAppIcon} alt="User avatar" />
+      ) : source === 'bot' ? (
+        <COMMS_SVGS.ZoeyIcon />
       ) : imgUrl ? (
         <img
           src={imgUrl}

@@ -84,7 +84,6 @@ export const AppSection: React.FC = () => {
     ...theme.fontConfig.bold,
     fontSize: 14,
     color: colors.raisinBlack.secondary,
-    padding: 8,
   };
 
   const appChannelList = appChannels
@@ -98,7 +97,7 @@ export const AppSection: React.FC = () => {
           setOpen(!open);
         }}
       >
-        <ListItemIcon style={listItemIconStyle}>
+        <ListItemIcon style={{ ...listItemIconStyle, marginRight: 0 }}>
           <Icon
             name={open ? 'caretdown' : 'caretright'}
             style={{ marginRight: 8 }}
@@ -107,7 +106,7 @@ export const AppSection: React.FC = () => {
             type="antdesign"
           />
         </ListItemIcon>
-        <div style={appHeaderTextStyle}> APPS </div>
+        <div style={appHeaderTextStyle}> Apps </div>
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>

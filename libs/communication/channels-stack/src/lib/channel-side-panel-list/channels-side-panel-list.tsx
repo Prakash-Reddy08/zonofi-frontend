@@ -226,11 +226,9 @@ const getStyles = (theme: Theme): Record<skey, React.CSSProperties> => ({
     ...theme.fontConfig.bold,
     fontSize: 14,
     color: colors.raisinBlack.secondary,
-    paddingInline: 8,
   },
   listItemIcon: {
     width: 'auto',
-    marginRight: 8,
     minWidth: 0,
     height: 24,
     display: 'flex',

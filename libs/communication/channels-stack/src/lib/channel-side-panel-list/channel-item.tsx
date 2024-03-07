@@ -140,6 +140,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   let itemStyle: React.CSSProperties = {
     // paddingRight: '8px',
     // borderRadius: '4px',
+    paddingLeft: loggedInUser === 'distributor' ? 4 : 2,
   };
 
   if (listItem?.id === currentChannelId) {

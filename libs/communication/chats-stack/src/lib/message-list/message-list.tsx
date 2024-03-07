@@ -66,7 +66,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   } = useMessageListCore(props);
 
   const location = useLocation();
-
+  const { theme } = React.useContext(ThemeContext);
   const lastMessageUniqueReactions = Object.keys(
     messages.slice(-1)[0]?.actions?.['reaction'] || {}
   );
@@ -218,7 +218,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const { theme } = useContext(ThemeContext);
   return (
     <div
       style={{

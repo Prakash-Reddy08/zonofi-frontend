@@ -249,22 +249,24 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         ) : (
           <>
             <div className="divider" />
-            <CustomHeader
-              left={[]}
-              right={['pagination']}
-              pagination={{
-                startRecord: productsListAPIResponse?.data?.startRecord ?? 0,
-                endRecord: productsListAPIResponse?.data?.endRecord ?? 0,
-                totalRecords: productsListAPIResponse?.data?.total ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  productsListAPIResponse?.data?.total / pageSize
-                ),
-                setPageSize: onSelectPage,
-                pageSize: pageSize,
-              }}
-            />
+            <div style={{ paddingRight: 10 }}>
+              <CustomHeader
+                left={[]}
+                right={['pagination']}
+                pagination={{
+                  startRecord: productsListAPIResponse?.data?.startRecord ?? 0,
+                  endRecord: productsListAPIResponse?.data?.endRecord ?? 0,
+                  totalRecords: productsListAPIResponse?.data?.total ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    productsListAPIResponse?.data?.total / pageSize
+                  ),
+                  setPageSize: onSelectPage,
+                  pageSize: pageSize,
+                }}
+              />
+            </div>
             {productsListAPIResponse?.isLoading ? (
               <TableSkeleton columnCount={5} />
             ) : (

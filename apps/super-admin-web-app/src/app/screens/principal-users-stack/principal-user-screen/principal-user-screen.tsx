@@ -93,7 +93,7 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div style={{ paddingLeft: '16px', zIndex: 9 }}>
+      <div style={{ paddingLeft: '16px', zIndex: 9, marginTop: 8, marginBottom: 8 }}>
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}

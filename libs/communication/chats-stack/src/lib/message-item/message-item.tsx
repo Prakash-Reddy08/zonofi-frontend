@@ -202,7 +202,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
               }
             />
             <div style={theme.fontConfig.regular} className="username">
-              {fName || channelName}
+              {fName === 'bot' ? 'Zoey AI' : fName || channelName}
             </div>
           </div>
         )}

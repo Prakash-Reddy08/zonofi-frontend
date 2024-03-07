@@ -114,14 +114,14 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
           height={28}
         />
       }
-      on={'click'}
+      on={['click', 'hover']}
       position={'top left'}
       arrow={false}
       onOpen={() => setIconClass('rotate-45')}
       onClose={() => setIconClass('')}
       closeOnDocumentClick={true}
     >
-      <div className="options-menu">
+      <div className="options-menu" style={{ marginBottom: 8 }}>
         {loggedInUser !== 'distributor' ? (
           OPTIONS.map(({ image, onPress, text }, index) => (
             <div
@@ -130,7 +130,9 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
               key={index}
             >
               <span className="image">{image}</span>
-              <span className="text">{text}</span>
+              <span className="text" style={theme.fontConfig.regular}>
+                {text}
+              </span>
             </div>
           ))
         ) : (
