@@ -1,0 +1,49 @@
+@media screen and (max-width: 1440px) {
+  .comms-font-size-mini {
+    font-size: 8px !important;
+  }
+  .comms-font-size-small {
+    font-size: 10px !important;
+  }
+  .comms-font-size-regular {
+    font-size: 12px !important;
+  }
+  .comms-font-size-medium {
+    font-size: 14px !important;
+  }
+  .comms-font-size-sub-heading {
+    font-size: 16px !important;
+  }
+  .comms-font-size-heading {
+    font-size: 18px !important;
+  }
+
+  .comms-threads-list-container {
+    width: 340px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .comms-font-size-mini {
+    font-size: 10px !important;
+  }
+  .comms-font-size-small {
+    font-size: 12px !important;
+  }
+  .comms-font-size-regular {
+    font-size: 14px !important;
+  }
+  .comms-font-size-medium {
+    font-size: 16px !important;
+  }
+  .comms-font-size-sub-heading {
+    font-size: 18px !important;
+  }
+  .comms-font-size-heading {
+    font-size: 20px !important;
+  }
+
+  .comms-threads-list-container {
+    width: 400px;
+  }
+}

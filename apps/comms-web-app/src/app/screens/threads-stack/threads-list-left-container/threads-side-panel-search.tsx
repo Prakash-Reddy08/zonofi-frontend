@@ -36,19 +36,20 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         style={{
           display: 'flex',
           justifyContent: 'center',
-          height: 52,
+          height: 48,
           marginLeft: 16,
           width: 'auto',
           background: '#ECF0F4',
           margin: 10,
           borderRadius: 4,
         }}
+        className="comms-font-size-regular"
         disableUnderline={true}
         value={threadListSearchQuery}
         onChange={(e) => {
           dispatch(updateThreadListSearchQuery(e.target.value));
         }}
-        sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
+        sx={{ ...theme.fontConfig.medium, color: '#808285' }}
         placeholder="Search or start new thread"
         startAdornment={
           <InputAdornment

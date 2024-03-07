@@ -33,6 +33,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           marginBottom: 16,
           ...theme.fontConfig.semiBold,
         }}
+        className="comms-font-size-medium"
       >
         Invoice Details
       </span>
@@ -163,6 +164,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           marginBottom: 16,
           ...theme.fontConfig.semiBold,
         }}
+        className="comms-font-size-medium"
       >
         Upload Invoice
       </span>

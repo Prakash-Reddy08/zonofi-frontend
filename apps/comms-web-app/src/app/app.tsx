@@ -15,6 +15,7 @@ import {
   useGetAllChannelsMetaData,
   useGetUnreadMessageCount,
 } from '@zonofi/shared';
+import './app.scss';
 
 function App(): JSX.Element {
   const pubnub = usePubNub();
