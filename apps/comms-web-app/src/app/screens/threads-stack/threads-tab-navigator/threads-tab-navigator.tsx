@@ -57,8 +57,6 @@ const ThreadsTabNavigator: React.FC = () => {
             }}
           >
             <Icon
-              width={20}
-              height={20}
               color={
                 selectedTabValue === value
                   ? theme.secondary
@@ -67,7 +65,7 @@ const ThreadsTabNavigator: React.FC = () => {
               height={24}
               width={24}
             />
-            <span style={{ fontSize: 14 }}> {label} </span>
+            <span> {label} </span>
           </span>
         }
       />
