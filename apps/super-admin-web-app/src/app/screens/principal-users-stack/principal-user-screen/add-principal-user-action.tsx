@@ -370,7 +370,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = React.useCallback(() => {
     return (
-      <div style={styles.modalContainer}>
+      <div style={{...styles.modalContainer, height: 330,}}>
         <div style={styles.createUserText}>
           You have successfully created user
         </div>
