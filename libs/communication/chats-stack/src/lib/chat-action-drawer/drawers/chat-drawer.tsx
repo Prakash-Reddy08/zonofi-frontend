@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
   ChatActionNoteOption,
-  LoadingSpinner,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';

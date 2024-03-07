@@ -81,8 +81,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
-  // const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  const userTypeOptions = ['CFA', 'Member'];
+  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  // const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member (Default)'];
   const [toastMessage, setToastMessage] = useState<ToastObj>();
 
@@ -114,7 +114,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
 
-  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+  const userRoleOptions = rolesResponse?.data?.roles
+    ?.map((x) => x?.title)
+    ?.filter((y) => y === 'Member' || y === 'Admin');
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -177,7 +179,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
   const validateDivision = () => {
     const isDivision =
-      teamDetails?.type === 'Sales' ? selectedDivision?.length > 0 : true;
+      teamDetails?.type === 'Sales' ? selectedDivisions?.length > 0 : true;
     return isDivision;
   };
 
@@ -449,16 +451,19 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
             const isValueIncludes = itemList.some((x) => x[key] === v);
             if (!isValueIncludes) {
-              // setItemList([...itemList, { id: item?.id, [key]: v }]); // uncomment this line for multi cfa/division selection
-              setItemList([{ id: item?.id, [key]: v }]); // comment for multi selection
+              type === 'Division' &&
+                setItemList([...itemList, { id: item?.id, [key]: v }]); // use this line for multi cfa/division selection
+              type !== 'Division' && setItemList([{ id: item?.id, [key]: v }]); // use this only for single selection
             }
-            // uncomment the below code for multi cfa/division selection
-            // setSelectedItems(
-            //   [...selectedItems, item.id].filter(
-            //     (each, index, array) => array.indexOf(each) === index
-            //   )
-            // );
-            setSelectedItems([item.id]); // comment for multi selection
+            // use the below code for multi cfa/division selection
+            type === 'Division' &&
+              setSelectedItems(
+                [...selectedItems, item.id].filter(
+                  (each, index, array) => array.indexOf(each) === index
+                )
+              );
+
+            type !== 'Division' && setSelectedItems([item.id]); // use this only for single selection
             const list = [...itemList, { id: item?.id, [key]: v }];
             setSearchInput('');
             setDropDown(true, list);

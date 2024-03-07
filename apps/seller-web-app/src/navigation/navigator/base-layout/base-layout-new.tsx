@@ -323,7 +323,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         }}
         rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
       />
-      {zoomLevel < 79 ? (
+      {/* {zoomLevel < 79 ? (
         <div
           style={{
             flex: 1,
@@ -332,7 +332,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         >
           {renderWrapperComponent()}
         </div>
-      ) : (
+      ) : ( */}
         <View
           style={{
             flex: 1,
@@ -340,7 +340,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         >
           {renderWrapperComponent()}
         </View>
-      )}
+      {/* )} */}
 
       {loggedInUserType === 'distributor' ? (
         <Joyride

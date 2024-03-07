@@ -388,6 +388,32 @@ const styles = EStyleSheet.create({
     padding: 3,
     ...fontConfig.default.regular,
   },
+  tagContainer: {
+    borderWidth: 0.5,
+    borderRadius: 3,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 2,
+    marginVertical: 3,
+    alignItems: 'center',
+  },
+  tagText: {
+    fontSize: 12,
+    color: colors.white.color,
+    lineHeight: 25,
+    ...fontConfig.default.regular,
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 14,
+    width: 14,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.manatee.color,
+  },
 });
 
 export default SelectDropDown;
@@ -460,6 +486,9 @@ export const getTag = (
 
               {
                 color: bgColor?.color,
+                padding: 2,
+                paddingHorizontal: 3,
+                borderRadius:2,
                 backgroundColor: bgColor.background,
               },
             ]}

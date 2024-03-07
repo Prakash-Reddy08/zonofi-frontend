@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionInvoiceCard } from '../cards/chat-action-invoice-card';
+import { ChatActionInvoiceCard } from '../cards';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;

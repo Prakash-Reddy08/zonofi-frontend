@@ -18,6 +18,8 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
+  colors,
+  CustomPopUp,
   CustomSvg,
   Environment,
   getConfigValue,
@@ -167,41 +169,104 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   }}
                 />
               )}
-              <View
-                style={[
-                  {
-                    width: 70,
-                    backgroundColor: hovered ? '#ffffff33' : 'transparent',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    paddingVertical: 10,
-                    borderRadius: 4,
-                  },
-                ]}
-              >
-                <CustomSvg
-                  colors={
-                    isHighlighted
-                      ? { fill: theme.sideBar.right.hoverIconColor }
-                      : { fill: theme.sideBar.right.iconColor }
+              {displayText === 'Customers' ? (
+                <CustomPopUp
+                  icon={
+                    <View
+                      style={[
+                        {
+                          width: 70,
+                          backgroundColor: hovered
+                            ? '#ffffff33'
+                            : 'transparent',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          paddingVertical: 10,
+                          borderRadius: 4,
+                        },
+                      ]}
+                    >
+                      <CustomSvg
+                        colors={
+                          isHighlighted
+                            ? { fill: theme.sideBar.right.hoverIconColor }
+                            : { fill: theme.sideBar.right.iconColor }
+                        }
+                        width={24}
+                        height={24}
+                        svg={icon}
+                      />
+                      <Text
+                        style={{
+                          color: isHighlighted
+                            ? theme.sideBar.right.hoverIconColor
+                            : theme.sideBar.right.iconColor,
+                          textAlign: 'center',
+                          fontSize: 12,
+                          ...theme.fontConfig.semiBold,
+                        }}
+                      >
+                        {displayText}
+                      </Text>
+                    </View>
                   }
-                  width={24}
-                  height={24}
-                  svg={icon}
-                />
-                <Text
-                  style={{
-                    color: isHighlighted
-                      ? theme.sideBar.right.hoverIconColor
-                      : theme.sideBar.right.iconColor,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    ...theme.fontConfig.semiBold,
+                  arrow={true}
+                  color={'transparent'}
+                  event={'hover'}
+                  content={
+                    <span
+                      style={{
+                        marginTop: -17,
+                        color: colors.white.color,
+                        ...theme.fontConfig.regular,
+                        fontSize: 13
+                      }}
+                    >
+                      Distributors
+                    </span>
+                  }
+                  border={{
+                    borderRadius: 3,
                   }}
+                />
+              ) : (
+                <View
+                  style={[
+                    {
+                      width: 70,
+                      backgroundColor: hovered ? '#ffffff33' : 'transparent',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      paddingVertical: 10,
+                      borderRadius: 4,
+                    },
+                  ]}
                 >
-                  {displayText}
-                </Text>
-              </View>
+                  <CustomSvg
+                    colors={
+                      isHighlighted
+                        ? { fill: theme.sideBar.right.hoverIconColor }
+                        : { fill: theme.sideBar.right.iconColor }
+                    }
+                    width={24}
+                    height={24}
+                    svg={icon}
+                  />
+                  <Text
+                    style={{
+                      color: isHighlighted
+                        ? theme.sideBar.right.hoverIconColor
+                        : theme.sideBar.right.iconColor,
+                      textAlign: 'center',
+                      fontSize: 12,
+                      ...theme.fontConfig.semiBold,
+                    }}
+                  >
+                    {displayText}
+                  </Text>
+                </View>
+              )}
+
               {/* {isHighlighted && (
                 <View
                   style={{

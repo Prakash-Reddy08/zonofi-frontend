@@ -1,4 +1,9 @@
-import { CustomHeader, SearchCard } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  EmptyView,
+  SearchCard,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
   PrincipalUser,
@@ -9,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -16,6 +22,7 @@ import React, { useContext } from 'react';
 import { dummyUsers } from './dummy-data';
 import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
+import { isEmpty } from 'lodash';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -122,11 +129,16 @@ export const PrincipalUserScreen: React.FC = () => {
       </div>
       {principalsRes.isFetching ? (
         <TableSkeleton columnCount={5} />
-      ) : (
+      ) : !isEmpty(principalsRes.data?.workspaces) ? (
         <PrincipalUserList
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
+        />
+      ) : (
+        <EmptyView
+          image={Z_SVGS.InfoIcon}
+          header={'No principal user found.'}
         />
       )}
     </ListingPageBaseLayout>
