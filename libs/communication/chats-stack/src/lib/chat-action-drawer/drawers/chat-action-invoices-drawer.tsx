@@ -1,16 +1,34 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChatDrawer } from './chat-drawer';
-import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ChatActionType,
+  MessageType,
+  SHARED_SVGS,
+  TableSkeleton,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import {
   Invoice,
   dispatch,
   getChatActionDrawer,
+  getConfigByTableKey,
+  getCurrentChannel,
+  getPaginationKey,
   getWorkspaceId,
   updateChatActionDrawer,
+  updatePaginationKey,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionInvoiceCard } from '../cards';
+import { Drawer } from '@mui/material';
+import { Avatar } from '../../avatar';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { ViewVariant } from './chat-drawer';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { isEmpty } from 'lodash';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -20,12 +38,22 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   publishMessage,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [listOptions, setListOptions] = useState<any[]>([]);
-  const [searchKey, setSearchKey] = useState<string>('');
-  const [selectedOptions, setSelectedOptions] = useState<Invoice[]>([]);
 
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { id, channelName, emojiId, customerId } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const pagination = useAppSelector(getPaginationKey);
+
+  const [searchKey, setSearchKey] = useState<string>('');
+  const [listOptions, setListOptions] = useState<Invoice[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<Invoice[]>([]);
+  const [view, updateView] = useState<ViewVariant>('search');
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [note, setNote] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('dueDate');
 
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
 
@@ -41,18 +69,27 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   };
 
-  const onCloseInvoiceDrawer = () => {
+  const onCloseActionDrawer = () => {
+    updateView('search');
+    setSearchKey('');
     setSelectedOptions([]);
+    setNote('');
     dispatch(
       updateChatActionDrawer({
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
         orderId: null,
-        customerId: '',
+        customerId: undefined,
         timetoken: '',
       })
     );
+  };
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const messageData = useMemo(() => {
@@ -68,17 +105,154 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     });
   }, [selectedOptions]);
 
+  const renderTopSection = () => {
+    switch (view) {
+      case 'search':
+        return (
+          <div className="search">
+            <div className="search_bar">
+              <COMMS_SVGS.Search className="icon" />
+              <input
+                value={searchKey}
+                onChange={(e) => setSearchKey(e?.target?.value)}
+                placeholder={'Search by Invoice Number'}
+                style={theme.fontConfig.regular}
+              />
+            </div>
+          </div>
+        );
+      case 'review':
+        return (
+          <div>
+            <div
+              className="review"
+              style={theme.fontConfig.semiBold}
+              onClick={() => updateView('search')}
+            >
+              <COMMS_SVGS.RightArrow className="arrow" />
+              Back
+            </div>
+            <div className="divider" />
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const renderTable = () => {
+    switch (view) {
+      case 'search':
+        return invoiceListAPIResponse?.isError ||
+          invoiceListAPIResponse?.data?.invoices?.length === 0 ? (
+          <span style={{ ...theme.fontConfig.regular, padding: 14 }}>
+            No Invoices Found
+          </span>
+        ) : (
+          <>
+            <div className="divider" />
+            <div style={{ paddingRight: 10 }}>
+              <CustomHeader
+                left={[]}
+                right={['pagination']}
+                pagination={{
+                  startRecord: invoiceListAPIResponse?.data?.startRecord ?? 0,
+                  endRecord: invoiceListAPIResponse?.data?.endRecord ?? 0,
+                  totalRecords:
+                    invoiceListAPIResponse?.data?.totalInvoices ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    invoiceListAPIResponse?.data?.totalInvoices / pageSize
+                  ),
+                  setPageSize: onSelectPage,
+                  pageSize: pageSize,
+                }}
+              />
+            </div>
+            {invoiceListAPIResponse?.isLoading ? (
+              <TableSkeleton columnCount={5} />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getRowCellDataMap(listOptions ?? [])}
+              />
+            )}
+          </>
+        );
+      case 'review':
+        return (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(selectedOptions ?? [])}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  const renderFooter = () => {
+    switch (view) {
+      case 'search':
+        return (
+          <div className="action-footer">
+            <div className="action-bar">
+              <span className="selected-text" style={theme.fontConfig.semiBold}>
+                {`${selectedOptions.length} Invoices Selected`}
+              </span>
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={() => updateView('review')}
+              >
+                Review and Send
+                <COMMS_SVGS.RightArrow />
+              </button>
+            </div>
+          </div>
+        );
+      case 'review':
+        return (
+          <div className="action-footer">
+            <div className="action-bar">
+              <span className="selected-text" style={theme.fontConfig.semiBold}>
+                {`${selectedOptions.length} Selected`}
+              </span>
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={() => {
+                  publishMessage(MessageType.PRICE_LIST, messageData, note);
+                  onCloseActionDrawer();
+                }}
+              >
+                Send Invoices
+              </button>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
   useEffect(() => {
     if (actionDrawer?.open) {
+      const payload = {
+        workspaceId: workspaceId,
+        inviteId: customerId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+      };
       if (searchKey?.length) {
         invoiceListAPI({
-          workspaceId: workspaceId,
           searchKey: searchKey,
+          pageNo: 1,
+          ...payload,
         });
       } else {
-        invoiceListAPI({
-          workspaceId: workspaceId,
-        });
+        invoiceListAPI(payload);
       }
     }
   }, [actionDrawer?.open, searchKey]);
@@ -89,33 +263,154 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   }, [invoiceListAPIResponse]);
 
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('chatActionSendInvoices')
+  );
+
+  const getRowCellDataMap = (data: Invoice[]) => {
+    return data.map((invoice, index) => {
+      let isSelected = false;
+      selectedOptions?.forEach((selectedInvoice) => {
+        if (selectedInvoice?.id === invoice?.id) {
+          isSelected = true;
+        }
+      });
+
+      return {
+        invoiceNumber: {
+          title: invoice?.docNumber,
+          image: (
+            <span
+              onClick={() => onCheckUnCheck(invoice)}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor: 'pointer',
+              }}
+            >
+              {isSelected ? (
+                <COMMS_SVGS.CheckboxChecked />
+              ) : (
+                <COMMS_SVGS.CheckboxUnchecked />
+              )}
+            </span>
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            // onOpenDrawer(Number(product?.id));
+          },
+          textOverflowLimit: 50,
+        },
+        coNumber: isEmpty(invoice?.erpOrderNmber)
+          ? invoice?.erpOrderNmber
+          : '-',
+        status: invoice?.status,
+        dueDate: invoice?.dueDate,
+        invoiceAmount: invoice?.invoiceAmount,
+        amountPaid: invoice?.paidAmount,
+        paymentId: '-',
+        action: <></>,
+      };
+    });
+  };
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedOptions?.length > 0
+        ? selectedOptions?.length ===
+          invoiceListAPIResponse?.data?.invoices?.length
+          ? COMMS_SVGS.CheckboxCheckedSVG
+          : COMMS_SVGS.CheckboxNeutralSVG
+        : COMMS_SVGS.CheckboxUncheckedSVG,
+    handleCheckboxClick: () => {
+      if (selectedOptions?.length !== 0) {
+        setSelectedOptions([]);
+      } else {
+        setSelectedOptions(listOptions);
+      }
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
+    () => {},
+    checkboxData
+  );
+
   return (
-    <ChatDrawer
-      isOpen={actionDrawer?.open}
-      onCloseDrawer={onCloseInvoiceDrawer}
-      search={{
-        searchKey,
-        onSearch: (text) => setSearchKey(text),
-        placeholder: 'Search by invoice number',
-        suggestions: [],
+    <Drawer
+      open={actionDrawer?.open}
+      onClose={onCloseActionDrawer}
+      anchor="right"
+      PaperProps={{
+        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
       }}
-      headingText={actionDrawer?.type}
-      list={listOptions}
-      selectedOptions={selectedOptions}
-      renderItem={(item, isSelected, isReview) => (
-        <ChatActionInvoiceCard
-          invoice={item}
-          isSelected={isSelected}
-          onCheckUnCheck={onCheckUnCheck}
-          isReview={isReview}
+      id="chat-drawer-root"
+    >
+      <div className="header">
+        <div className="title">
+          <span className="heading" style={theme.fontConfig.regular}>
+            {actionDrawer?.type + ` to`}
+          </span>
+          <span className="sub-heading" style={theme.fontConfig.semiBold}>
+            <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
+            {` ${channelName}`}
+          </span>
+        </div>
+        <img
+          src={SHARED_SVGS.HoverActive}
+          onClick={onCloseActionDrawer}
+          style={{ cursor: 'pointer' }}
+          alt=""
         />
-      )}
-      publishMessage={() => {
-        publishMessage(MessageType.INVOICE_LIST, messageData);
-        onCloseInvoiceDrawer();
-      }}
-      isLoading={invoiceListAPIResponse?.isLoading}
-      emptyStateMessage={'No invoices to list'}
-    />
+      </div>
+      <div className="divider" />
+      <div className="contents">
+        {renderTopSection()}
+        <div
+          className="list"
+          style={{
+            paddingLeft: 0,
+            paddingRight: 0,
+            paddingTop: 14,
+            paddingBottom: 14,
+          }}
+        >
+          {renderTable()}
+        </div>
+        {selectedOptions.length > 0 && renderFooter()}
+      </div>
+    </Drawer>
+    // <ChatDrawer
+    //   isOpen={actionDrawer?.open}
+    //   onCloseDrawer={onCloseInvoiceDrawer}
+    //   search={{
+    //     searchKey,
+    //     onSearch: (text) => setSearchKey(text),
+    //     placeholder: 'Search by invoice number',
+    //     suggestions: [],
+    //   }}
+    //   headingText={actionDrawer?.type}
+    //   list={listOptions}
+    //   selectedOptions={selectedOptions}
+    //   renderItem={(item, isSelected, isReview) => (
+    //     <ChatActionInvoiceCard
+    //       invoice={item}
+    //       isSelected={isSelected}
+    //       onCheckUnCheck={onCheckUnCheck}
+    //       isReview={isReview}
+    //     />
+    //   )}
+    //   publishMessage={() => {
+    //     publishMessage(MessageType.INVOICE_LIST, messageData);
+    //     onCloseInvoiceDrawer();
+    //   }}
+    //   isLoading={invoiceListAPIResponse?.isLoading}
+    //   emptyStateMessage={'No invoices to list'}
+    // />
   );
 };
