@@ -1,4 +1,5 @@
 :root {
+  --font-regular-10: normal normal normal 10px/13px var(--chat__font-regular);
   --font-regular-12: normal normal normal 12px/16px var(--chat__font-regular);
   --font-regular-8: normal normal normal 8px/11px var(--chat__font-regular);
   --font-regular-8-italic: italic normal normal 8px/11px
@@ -11,6 +12,8 @@
   --text-white: var(--chat--light__background--1);
   --issue-marker: 2px solid var(--chat--light__border--1);
   --msg-own__background: var(--chat--light__hover--1);
+  --msg_bot_background: #f4f0ff;
+  --msg_bot_border: #baa0ff;
   --msg__background: var(--chat--light__background--4);
   --msg-hover__background: var(--chat--light__hover--3);
 
@@ -116,17 +119,17 @@
           display: flex;
           flex-direction: column;
           flex: 1;
-          border: 1px solid #D5DAE3 ;
-
-         
+          border: 1px solid #d5dae3;
+          white-space: pre-line;
 
           &__own {
             background: var(--msg-own__background);
             color: var(--text-white);
-
-             &__multiline{
-            border-radius: 4px;
           }
+
+          &__bot {
+            background: var(--msg_bot_background);
+            border: 1px solid var(--msg_bot_border);
           }
 
           .action-button {
@@ -250,11 +253,11 @@
           width: 100%;
           border: var(--border);
           border-radius: 4px;
-          padding: 0 12px;
+          padding: 4px 12px;
           display: flex;
           flex-direction: row;
           justify-content: space-between;
-          align-items: center;
+          align-items: flex-start;
           background: var(--text-white);
 
           &__textarea {
@@ -284,7 +287,7 @@
         }
 
         .footer {
-          font: var(--font-regular-12);
+          font: var(--font-regular-10);
           color: var(--text-grey);
           display: flex;
           flex-direction: row;
@@ -377,13 +380,15 @@
     border: var(--border);
     box-shadow: var(--boxShadow);
 
-    &__left {
-      left: 50px;
-    }
+    // &__left {
+    //  right: 76px;
+    // top: 3px;
+    // }
 
-    &__right {
-      right: 50px;
-    }
+    // &__right {
+    //    right: 76px;
+    // top: 3px;
+    // }
 
     & > * {
       margin: 0 4px;

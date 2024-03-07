@@ -47,7 +47,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
         }}
         disabled={props.disableInput || false}
         value={props.channelName}
-        label="Name"
+        label="Folder Name"
         style={{ width: '100%' }}
         onChange={(e) => {
           const maxLength = 24;
@@ -93,6 +93,16 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
           )}
         </FormControl>
       </div>
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#808285',
+          fontSize: 16,
+          lineHeight: '22px',
+        }}
+      >
+        Use a name that is easy to categorise the channels.
+      </span>
     </div>
   );
 };

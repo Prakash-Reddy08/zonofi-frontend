@@ -6,12 +6,17 @@ import React, {
   KeyboardEvent,
   useCallback,
   useContext,
+  useEffect,
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
 import { ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+// @ts-ignore
+import i18n from '@emoji-mart/data/i18n/en.json';
+i18n.pick = '';
 
 interface TextInputProps {
   className: string;
@@ -30,7 +35,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   onEnterPress,
   placeholder = '',
   emojiEnabled = false,
-  rows,
+  rows = 1,
 }) => {
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -43,6 +48,10 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
+      const newRows = newText.split('\n').length;
+      if (newRows < 5) {
+        inputRef.current?.setAttribute('rows', String(newRows));
+      }
       onInputChange(newText);
     } catch (e) {
       console.error(e);
@@ -54,6 +63,7 @@ export const TextInput: React.FC<TextInputProps> = ({
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         onEnterPress && onEnterPress();
+        inputRef.current?.setAttribute('rows', String(rows));
       }
     } catch (e) {
       console.error(e);
@@ -74,6 +84,14 @@ export const TextInput: React.FC<TextInputProps> = ({
     [initialText, onInputChange]
   );
 
+  useEffect(() => {
+    const input = inputRef?.current;
+    if (input) {
+      const { value } = input;
+      if (_.isEmpty(value)) input?.setAttribute('rows', String(rows));
+    }
+  });
+
   return (
     <div className="pn-input">
       <textarea
@@ -85,7 +103,11 @@ export const TextInput: React.FC<TextInputProps> = ({
         ref={inputRef}
         rows={rows}
         value={initialText}
-        style={theme.fontConfig.regular}
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 14,
+          alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
+        }}
       />
       {emojiEnabled && (
         <div className="pn-input__emoji-toggle">
@@ -102,9 +124,12 @@ export const TextInput: React.FC<TextInputProps> = ({
               ref={pickerRef}
               style={{ left: 'unset' }}
             >
-              {React.cloneElement(<Picker data={emojiData} />, {
-                onEmojiSelect: handleEmojiInsertion,
-              })}
+              {React.cloneElement(
+                <Picker data={emojiData} i18n={i18n} theme={'light'} />,
+                {
+                  onEmojiSelect: handleEmojiInsertion,
+                }
+              )}
             </div>
           )}
         </div>

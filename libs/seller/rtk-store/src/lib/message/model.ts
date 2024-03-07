@@ -1,6 +1,7 @@
 import {
   ChatActionType,
   MessageType,
+  OrderImportSourceEnum,
   OrderStatusEnum,
   PnGcmMessageType,
 } from '@zonofi/shared';
@@ -136,7 +137,7 @@ export interface OrderMessage {
   orderId: number;
   refOrderNumber: string;
   cfaId: string;
-  orderType: string;
+  orderType: OrderImportSourceEnum;
   inviteId: string;
   poFileId: string;
   ownerDetails: ErDetails;
@@ -155,6 +156,15 @@ export interface OrderMessage {
   generationType?: string;
   orderDate: string;
   totalWithTax?: number;
+  tax?: number;
+}
+export interface PaymentMesssage extends OrderMessage {
+  type: string;
+  date: string;
+  amountReceived: number;
+  bankTransactionId: string;
+  upiId: string;
+  upiTransactionId: string;
 }
 
 interface ErDetails {
@@ -281,6 +291,6 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions?: string[];
   timetoken?: string;
-  orderId?: number;
+  orderId?: string;
   customerId?: string;
 }

@@ -4,7 +4,6 @@ import {
   ChatActionNoteOption,
   ChatActionType,
   MessageType,
-  SchemeTypes,
 } from '@zonofi/shared';
 import {
   SchemeListMessageItem,
@@ -16,7 +15,7 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionSchemeCard } from '../cards/chat-action-scheme-card';
+import { ChatActionSchemeCard } from '../cards';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (
@@ -90,7 +89,6 @@ export const ChatActionSchemesDrawer: React.FC<
   };
 
   const onCheckUnCheck = (item: Scheme) => {
-    console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
         return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];

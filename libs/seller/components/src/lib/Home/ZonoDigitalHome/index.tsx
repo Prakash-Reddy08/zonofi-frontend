@@ -6,7 +6,6 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
   useGetCumulativeOrdersMutation,
@@ -212,17 +211,6 @@ export const ZonoDigitalHome: React.FC = () => {
           referenceNumber: 0,
         })
       );
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: linkedWorkspaces[0].principalWorkspaceId,
-          customerId: linkedWorkspaces[0].clientWorkspaceId,
-          type: '',
-          inviteId: linkedWorkspaces[0].inviteId,
-          id: linkedWorkspaces[0].id,
-          isCfa: isCfa,
-          spaceName: linkedWorkspaces[0].spaceName,
-        })
-      );
     }
   }, [linkedWorkspaces]);
 
@@ -265,7 +253,7 @@ export const ZonoDigitalHome: React.FC = () => {
         paddingInline: 15,
         paddingBlock: 8,
         backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.3), rgba(119, 138, 240, 0.3), transparent 70%),
-           radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.3), rgba(119, 196, 240, 0.3),transparent 70%)`,
+           radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.3), rgba(119, 196, 240, 0.3), transparent 70%)`,
       }}
     >
       <TopHeader

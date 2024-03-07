@@ -69,7 +69,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ marginBottom: 8 }}>
+      <div style={{ marginBottom: 10 }}>
         <FormControl
           style={{ width: '100%' }}
           error={props.validationError}
@@ -99,7 +99,14 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
           )}
         </FormControl>
       </div>
-      <div style={{ ...theme.fontConfig.regular, color: '#808285' }}>
+      <div
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#808285',
+          fontSize: 16,
+          lineHeight: '22px',
+        }}
+      >
         Channels forum can be used for conversations. Use a name that is easy to
         find and understandable.
       </div>

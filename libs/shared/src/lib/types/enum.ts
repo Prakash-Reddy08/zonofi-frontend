@@ -607,6 +607,7 @@ export enum ListInputItemOptions {
   invoice = 'Invoice',
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
+  cfaPrincipalCustomers = 'Customers  ',
   importSources = 'Import Sources',
   returnStatus = 'Order Status',
 }
@@ -655,6 +656,7 @@ export enum MessageType {
   PRICE_LIST = 'priceList',
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
+  PAYMENT = 'payment',
 }
 
 export enum AppId {
@@ -699,4 +701,5 @@ export enum ChatActionType {
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
   CREATE_INVOICE = 'Create Invoice',
+  VIEW_ORDER = 'View Order',
 }

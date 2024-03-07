@@ -74,7 +74,7 @@ export const ChannelsSidePanelHeader = (
         borderColor: '#BFC0C2',
         borderStyle: 'solid',
         borderLeftWidth: 0,
-        borderTopWidth: 1,
+        borderTopWidth: 0,
         borderBottomWidth: 1,
         borderRightWidth: 0,
       }}

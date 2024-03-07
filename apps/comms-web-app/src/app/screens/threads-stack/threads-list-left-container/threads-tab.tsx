@@ -69,7 +69,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     // borderRadius: 4,
     cursor: 'pointer',
-    paddingInline: 4,
+    paddingInline: 8,
     paddingBlock: 12,
     // borderBottom: '1px #BFC0C2 solid',
   },
@@ -127,7 +127,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
       style={{
         ...styles.container,
         backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
-        borderRight: currentThread === tab.id ? '#4481B4 solid 4px' : null,
+        borderWidth: '0px 4px 0px 0px',
+        borderStyle: 'solid',
+        borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
       }}
       onClick={onPress}
     >
@@ -163,14 +165,16 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.displayFlex,
           }}
         >
-          <div style={styles.text}>
+          <div style={{ ...styles.text, maxWidth: 200 }}>
             {titleTruncate(tab.latestMessage || '', 40)}
           </div>
           <div style={styles.dateTimeText}>
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
-        <div style={styles.tag}>{tab.latestTransactionMessage}</div>
+        {tab.unreadCount > 0 && (
+          <div style={styles.tag}>{tab.latestTransactionMessage}</div>
+        )}
       </div>
     </div>
   );

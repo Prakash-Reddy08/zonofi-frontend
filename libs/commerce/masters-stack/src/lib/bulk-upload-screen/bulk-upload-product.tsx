@@ -146,6 +146,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             shortDescription: item?.description,
             taxCategoryCode: item?.taxCategory,
             hsnCode: item?.hsnCode,
+            enabled: true,
             baseUom: item?.baseUnitOfMeasurement,
             packSize: Number(item?.packSize),
             minOrderQty: Number(item?.minOrderQuantity),
@@ -595,7 +596,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
                 setSelectedProductToEditIndex(index);
-                console.log('item', item);
                 setSelectedProductToEdit([
                   {
                     parentSku: '',
@@ -769,7 +769,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         />
       ) : (
         <View
-          style={{ height: '100%', maxHeight: '82.5vh', overflow: 'scroll' }}
+          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
         >
           <AllInclusiveTable
             columns={columns}

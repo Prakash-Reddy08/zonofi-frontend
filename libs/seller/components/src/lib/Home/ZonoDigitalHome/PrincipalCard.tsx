@@ -3,12 +3,11 @@ import {
   Principal,
   dispatch,
   updateHeaderVisible,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
-  useOrderSchemeSummaryMutation
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -18,7 +17,7 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount
+  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -142,17 +141,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      })
-    );
-
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        spaceName: principal?.spaceName,
-        id: principal?.id,
-        inviteId: principal?.inviteId,
-        sellerId: principal?.principalWorkspaceId,
-        customerId: principal?.clientWorkspaceId,
-        isCfa: false,
       })
     );
   };
@@ -374,7 +362,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   };
   return (
     <div
-      style={styles.container}
+      style={styles.container as React.CSSProperties}
       className="principal-card"
       id="dt-tour-principal-card"
     >
@@ -590,6 +578,7 @@ const styles = StyleSheet.create({
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
+    boxSizing: 'border-box',
   },
   ledgerStrip: {
     display: 'flex',

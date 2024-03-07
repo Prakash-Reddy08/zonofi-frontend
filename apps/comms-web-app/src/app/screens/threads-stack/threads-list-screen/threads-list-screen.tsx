@@ -23,6 +23,7 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
     borderRadius: 4,
     margin: 8,
     background: colors.white.color,
+    overflow: 'hidden',
   },
   content: {
     flex: 1,

@@ -180,7 +180,7 @@ export const AllInclusiveTable = (props: any) => {
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
         ...tableContainerStyles,
-        ...zoomLevelStyles,
+        // ...zoomLevelStyles,
       }}
       className={wrapperClassName}
       ref={containerRef}

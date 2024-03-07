@@ -186,13 +186,6 @@ export const ChannelsListLeftContainer = (
         ...globalStyles.flexColAlCenterJcFlexStart,
         ...globalStyles.flex1,
         ...globalStyles.height100,
-        borderColor: '#BFC0C2',
-        borderStyle: 'solid',
-        borderLeftWidth: 1,
-        borderTopWidth: 0,
-        // borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderRightWidth: 0,
         background: 'white',
       }}
     >
