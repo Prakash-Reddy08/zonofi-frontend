@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   ChatActionType,
+  LoadingSpinner,
   MessageType,
   SHARED_SVGS,
   TableSkeleton,
@@ -20,6 +21,7 @@ import {
   updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
+  useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
@@ -28,7 +30,8 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ViewVariant } from './chat-drawer';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
+import moment from 'moment';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -56,6 +59,83 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [sortBy, setSortBy] = useState('dueDate');
 
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
+  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+    useDownloadOrderInvoiceMutation();
+
+  enum PaymentCodes {
+    All_Payments = '',
+    Pending = 'P',
+    PartiallyPaid = 'PP',
+    Paid = 'PD',
+    Cancelled = 'C',
+    OverDue = 'OD',
+    UnPaid = 'UD',
+  }
+
+  const getInvoiceStatus = (status, theme) => {
+    switch (status) {
+      case PaymentCodes.All_Payments:
+        return getTag(
+          'All PAYMENTS',
+          theme.orderStatusTags.submitted.backgroundColor,
+          theme.orderStatusTags.submitted.text
+        );
+      case PaymentCodes.Cancelled:
+        return getTag(
+          'CANCELLED',
+          theme.orderStatusTags.cancelled.backgroundColor,
+          theme.orderStatusTags.cancelled.text
+        );
+      case PaymentCodes.PartiallyPaid:
+        return getTag(
+          'PARTIALLY PAID',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      case PaymentCodes.OverDue:
+        return getTag(
+          'OVER DUE',
+          theme.orderStatusTags.cancelled.backgroundColor,
+          theme.orderStatusTags.cancelled.text
+        );
+      case PaymentCodes.Paid:
+        return getTag(
+          'PAID',
+          theme.orderStatusTags.submitted.backgroundColor,
+          theme.orderStatusTags.submitted.text
+        );
+      case PaymentCodes.Pending:
+        return getTag(
+          'PENDING',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      case PaymentCodes.UnPaid:
+        return getTag(
+          'UN PAID',
+          theme.orderStatusTags.waiting.backgroundColor,
+          theme.orderStatusTags.waiting.text
+        );
+      default:
+        return null;
+    }
+  };
+
+  const getTag = (mainText: string, background: string, color: string) => (
+    <span
+      style={{
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+        color: color,
+        fontSize: 11,
+        padding: '3px 6px',
+        ...theme.fontConfig.regular,
+      }}
+    >
+      {mainText}
+    </span>
+  );
 
   const onCheckUnCheck = (item: Invoice) => {
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
@@ -84,6 +164,20 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         timetoken: '',
       })
     );
+  };
+
+  const onDownload = (selectedInvoice: Invoice) => {
+    downloadInvoiceAPI({
+      workspaceId: workspaceId,
+      body: {
+        invoiceIds: [selectedInvoice?.id],
+        downloadFormat: 'text/csv',
+        includePayment: true,
+        startDate: '',
+        endDate: '',
+        downloadType: 'AIOCD',
+      },
+    });
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -170,7 +264,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                 }}
               />
             </div>
-            {invoiceListAPIResponse?.isLoading ? (
+            {invoiceListAPIResponse?.isFetching ? (
               <TableSkeleton columnCount={5} />
             ) : (
               <AllInclusiveTable
@@ -255,7 +349,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         invoiceListAPI(payload);
       }
     }
-  }, [actionDrawer?.open, searchKey]);
+  }, [actionDrawer?.open, searchKey, pageNo, pageSize, sortBy, sortDirection]);
 
   useEffect(() => {
     if (invoiceListAPIResponse?.isSuccess && invoiceListAPIResponse?.data) {
@@ -263,9 +357,21 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   }, [invoiceListAPIResponse]);
 
-  const columnConfig = useAppSelector(
+  const sendInvoiceColumnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendInvoices')
   );
+
+  const columnConfig =
+    view === 'search'
+      ? sendInvoiceColumnConfig
+      : {
+          ...sendInvoiceColumnConfig,
+          invoiceNumber: {
+            name: 'Invoice',
+            field: 'NavigateLink',
+            isCheckboxField: false,
+          },
+        };
 
   const getRowCellDataMap = (data: Invoice[]) => {
     return data.map((invoice, index) => {
@@ -301,15 +407,31 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           },
           textOverflowLimit: 50,
         },
-        coNumber: isEmpty(invoice?.erpOrderNmber)
+        coNumber: !isEmpty(invoice?.erpOrderNmber)
           ? invoice?.erpOrderNmber
           : '-',
-        status: invoice?.status,
-        dueDate: invoice?.dueDate,
-        invoiceAmount: invoice?.invoiceAmount,
-        amountPaid: invoice?.paidAmount,
+        status: getInvoiceStatus(invoice?.invoiceStatus, theme),
+        dueDate: !isNull(invoice?.dueDate)
+          ? moment(invoice?.dueDate).format('Do MMM, YYYY')
+          : '-',
+        invoiceAmount: getFormattedAmount(invoice?.invoiceAmount),
+        amountPaid: getFormattedAmount(invoice?.paidAmount),
         paymentId: '-',
-        action: <></>,
+        action: (
+          <>
+            {downloadInvoiceAPIResponse?.isLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : (
+              <COMMS_SVGS.DownloadIconBlue
+                style={{
+                  cursor: 'pointer',
+                }}
+                width={20}
+                onClick={() => onDownload(invoice)}
+              />
+            )}
+          </>
+        ),
       };
     });
   };
