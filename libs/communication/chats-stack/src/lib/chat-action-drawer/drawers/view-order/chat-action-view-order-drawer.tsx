@@ -1,5 +1,9 @@
 import { Drawer } from '@mui/material';
 import {
+  CreateOrderResponse,
+  Line,
+  PoOrderDetailsResponse,
+  UpdatedLine,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
@@ -7,8 +11,12 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useDeletePoFileMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useUpdateActiveOrderItemMutation,
+  useUpdateOrderByCfaMutation,
+  useUpdateOrderMutation,
   useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -16,13 +24,15 @@ import {
   ThemeContext,
   getFormattedAmount,
   colors,
+  OrderStatusEnum,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import moment from 'moment';
 import { OrderDataLine, ViewOrderTable } from './view-order-table';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderData {
   skuCount: string;
@@ -32,10 +42,15 @@ interface OrderData {
   invoiceValue: number;
   createdDate: string;
   lines: OrderDataLine[];
+  importSource: string;
+  poFileId: string;
+  status: string;
+  orderNumber?: string;
 }
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+  const loggedInUser = useGetLoggedInUserType();
 
   const [isEdit, setIsEdit] = useState(false);
   const [sort, setSort] = useState<{ by: string; dir: string }>({
@@ -49,7 +64,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
-  const [approveOrder, approveOrderResponse] = useUpdatePOStatusMutation();
+  const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
+  const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [editOrderByCfa, cfaEditOrderResponse] = useUpdateOrderByCfaMutation();
+  const [editOrderByCustomer, customerEditOrderResponse] =
+    useUpdateActiveOrderItemMutation();
+  const [deleteLinesByCustomer, customerDeleteLinesResponse] =
+    useDeletePoFileMutation();
   const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
@@ -97,97 +118,94 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (open) getOrder();
-  }, [orderId, open]);
+  const onEditOrder = (orderId: string, lines: OrderDataLine[]) => {
+    if (loggedInUser === 'cfa') {
+      const updatedLines: UpdatedLine[] = lines?.map((line) => {
+        const { productVariantId, newQty, poFileLineId } = line;
+        const lineData: UpdatedLine = {
+          productVariantId,
+          quantity: newQty?.toString(),
+        };
+        if (poFileLineId) lineData.poFileLineId = poFileLineId;
+        return lineData;
+      });
+      editOrderByCfa({
+        workspaceId: workspaceId,
+        body: {
+          orderId: orderId,
+          customerId: customerId,
+          lines: updatedLines,
+        },
+      });
+    } else if (loggedInUser === 'distributor') {
+      const newLines = [...(data?.lines || [])];
+      const updatedLines: Line[] = [];
+      const deletedLines: string[] = [];
 
-  useEffect(() => {
-    if (orderResponse?.isSuccess && orderResponse?.data) {
-      const orderData = orderResponse?.data;
-      const {
-        skucount,
-        discount,
-        totalWithTax,
-        invoiceSummary,
-        createdAt,
-        lines,
-        id: orderId,
-      } = orderData || {};
-      const orderlines = lines?.map((line) => {
-        const {
-          productVariant,
-          minOrderQty,
-          quantity,
-          unitPrice,
-          linePriceWithTax,
-          id: orderLineId,
-          poFileLineId,
-        } = line || {};
-        return {
-          skuCode: productVariant?.sku || '-',
-          title: productVariant?.translations?.[0]?.name || '-',
-          moq: minOrderQty,
-          quantity,
-          price: Number(unitPrice),
-          total: Number(linePriceWithTax),
-          orderId,
-          orderLineId,
-          poFileLineId,
-        };
-      });
-      setData({
-        skuCount: skucount.toString(),
-        discount: Number(discount),
-        totalWithTax: Number(totalWithTax),
-        invoiceNumber: '-',
-        invoiceValue: Number(invoiceSummary?.totalAmount),
-        createdDate: createdAt,
-        lines: orderlines,
-      });
-    } else if (poFileResponse?.isSuccess && poFileResponse?.data) {
-      const poData = poFileResponse?.data;
-      const {
-        skuCount,
-        discount,
-        totalWithTax,
-        invoiceSummary,
-        uploadedDate,
-        lines,
-      } = poData || {};
-      const polines = lines?.map((line) => {
-        const {
-          productVariant,
-          MOQ,
-          unitPrice,
-          quantity,
-          linePriceWithTax,
-          orderId,
-          orderLineId,
-          poFileLineId,
-        } = line || {};
-        return {
-          skuCode: productVariant?.sku || '-',
-          title: productVariant?.translations?.[0]?.name || '-',
-          moq: MOQ,
-          price: Number(unitPrice),
-          quantity,
-          total: Number(linePriceWithTax),
-          orderId,
-          orderLineId,
-          poFileLineId,
-        };
-      });
-      setData({
-        skuCount: skuCount,
-        discount: Number(discount),
-        totalWithTax: Number(totalWithTax),
-        invoiceNumber: '-',
-        invoiceValue: Number(invoiceSummary?.totalAmount),
-        createdDate: uploadedDate,
-        lines: polines,
-      });
+      newLines
+        ?.filter((item) => item?.newQty !== item?.quantity)
+        ?.forEach((line) => {
+          if (line.deleted) {
+            deletedLines.push(line?.poFileLineId || '');
+          } else {
+            const lineData: Line = {
+              productVariantId: line?.productVariantId || 0,
+              quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
+              operator: line?.newQty > (line.quantity || 0) ? 'plus' : 'minus',
+            };
+            if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
+            updatedLines?.push(lineData);
+          }
+        });
+
+      if (deletedLines?.length) {
+        deleteLinesByCustomer({
+          customerId: customerId,
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          poFileLineIds: deletedLines,
+          poFileId: data[0]?.poFileId,
+          poFileImportSource: data?.importSource,
+        });
+      }
+      if (updatedLines?.length) {
+        editOrderByCustomer({
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+          body: {
+            customerId,
+            lines: updatedLines,
+            sellerWorkspaceId:
+              selectedPrincipal?.principalWorkspaceId || workspaceId,
+            poFileId: data[0]?.poFileId,
+            source: data?.importSource,
+          },
+        });
+      }
     }
-  }, [orderResponse, poFileResponse]);
+  };
+
+  const onSaveChanges = async () => {
+    const groupedOrders: Record<string, OrderDataLine[]> = {};
+    const updatedLines = data?.lines?.filter(
+      (item) => item?.newQty !== item?.quantity
+    );
+    updatedLines.forEach((orderDataLine) => {
+      const orderId = orderDataLine.orderId?.toString();
+      if (groupedOrders[orderId]) {
+        groupedOrders[orderId].push(orderDataLine);
+      } else {
+        groupedOrders[orderId] = [orderDataLine];
+      }
+    });
+
+    await Promise.all(
+      Object.entries(groupedOrders).map(([orderId, lines]) =>
+        onEditOrder(orderId, lines)
+      )
+    );
+
+    setIsEdit(false);
+  };
 
   const summaryData = [
     { header: 'SKU Count', value: data?.skuCount || '' },
@@ -217,19 +235,65 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const columnConfig = isEdit ? editConfig : viewConfig;
 
   const handleApprove = () => {
-    approveOrder({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      customerId: customerId,
-      poFileId: String(orderId),
-      status: 'Approved',
-    });
+    if (_.isNaN(Number(orderId))) {
+      approvePo({
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        customerId: customerId,
+        poFileId: orderId?.toString(),
+        status: 'Approved',
+      });
+    } else {
+      approveOrder({
+        workspaceId: workspaceId,
+        body: [
+          {
+            orderId: Number(orderId),
+            status: OrderStatusEnum.APPROVED,
+          },
+        ],
+      });
+    }
   };
 
   useEffect(() => {
-    if (approveOrderResponse.isSuccess) {
+    if (open) getOrder();
+  }, [orderId, open]);
+
+  useEffect(() => {
+    if (orderResponse?.isSuccess && orderResponse?.data) {
+      const orderData = extractDataFromOrder(orderResponse?.data);
+      setData(orderData);
+    } else if (poFileResponse?.isSuccess && poFileResponse?.data) {
+      const poData = extractDataFromPO(poFileResponse?.data);
+      setData(poData);
+    }
+  }, [orderResponse, poFileResponse]);
+
+  useEffect(() => {
+    if (
+      cfaEditOrderResponse?.isSuccess ||
+      customerEditOrderResponse?.isSuccess ||
+      customerDeleteLinesResponse?.isSuccess ||
+      approvePoResponse?.isSuccess ||
+      approveOrderResponse?.isSuccess
+    ) {
       getOrder();
     }
-  }, [approveOrderResponse]);
+  }, [
+    approveOrderResponse,
+    approvePoResponse,
+    cfaEditOrderResponse,
+    customerDeleteLinesResponse,
+    customerEditOrderResponse,
+  ]);
+
+  const allowEdit = useMemo(() => {
+    if (loggedInUser === 'distributor')
+      return data?.status === OrderStatusEnum.ADDING_ITEMS;
+    if (loggedInUser === 'cfa') return data?.status === 'Submitted';
+    return false;
+  }, [loggedInUser, data]);
 
   return (
     <Drawer
@@ -237,7 +301,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       onClose={onCloseActionDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
       }}
       id="chat-drawer-root"
     >
@@ -252,7 +316,15 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           >
             {`Created on ${moment(data?.createdDate).format(
               'D MMM YYYY, hh:mm A'
-            )}`}
+            )} ${data?.orderNumber ? `with Order No:` : ''}`}
+            {data?.orderNumber && (
+              <div style={theme.fontConfig.semiBold}>{data.orderNumber}</div>
+            )}
+            {data?.status && (
+              <div className="tag" style={theme.fontConfig.bold}>
+                {data.status}
+              </div>
+            )}
           </div>
         </div>
         <COMMS_SVGS.CloseCross
@@ -284,7 +356,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         ))}
       </section>
       <ViewOrderTable
-        columnConfig={viewConfig}
+        columnConfig={columnConfig}
         setSortBy={(val) => setSort((prev) => ({ ...prev, by: val }))}
         setSortDirection={(val) => setSort((prev) => ({ ...prev, dir: val }))}
         sortDirection={sort.dir}
@@ -292,27 +364,149 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
+        onSaveChanges={onSaveChanges}
+        allowEdit={allowEdit}
       />
-      <footer>
-        <div
-          style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
-        >
-          {`${data?.skuCount} Products`}
-        </div>
-        <div className="button-container">
-          <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
-            <COMMS_SVGS.CloseCross />
-            Reject
-          </button>
-          <button
-            style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-            // onClick={handleApprove}
+      {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
+        <footer>
+          <div
+            style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
           >
-            <COMMS_SVGS.DoneTick />
-            Approve
-          </button>
-        </div>
-      </footer>
+            {`${data?.skuCount} Products`}
+          </div>
+          <div className="button-container">
+            <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+              <COMMS_SVGS.CloseCross />
+              Reject
+            </button>
+            <button
+              style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
+              onClick={handleApprove}
+            >
+              <COMMS_SVGS.DoneTick />
+              Approve
+            </button>
+          </div>
+        </footer>
+      )}
     </Drawer>
   );
+};
+
+const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
+  const {
+    skucount,
+    discount,
+    totalWithTax,
+    invoiceSummary,
+    createdAt,
+    lines,
+    id: orderId,
+    poFile,
+    status,
+    refOrderNumber,
+  } = data || {};
+  const orderlines: OrderDataLine[] = lines?.map((line) => {
+    const {
+      productVariant,
+      minOrderQty,
+      quantity,
+      unitPrice,
+      linePriceWithTax,
+      id: orderLineId,
+      poFileLineId,
+    } = line || {};
+    return {
+      skuCode: productVariant?.sku || '-',
+      title: productVariant?.translations?.[0]?.name || '-',
+      moq: minOrderQty,
+      quantity,
+      price: Number(unitPrice),
+      total: Number(linePriceWithTax),
+      orderId,
+      orderLineId,
+      poFileLineId,
+      newQty: quantity,
+      productVariantId: productVariant?.id,
+      deleted: false,
+    };
+  });
+
+  return {
+    skuCount: skucount?.toString(),
+    discount: Number(discount),
+    totalWithTax: Number(totalWithTax),
+    invoiceNumber: '-',
+    invoiceValue: Number(invoiceSummary?.totalAmount),
+    createdDate: createdAt,
+    lines: orderlines,
+    importSource: poFile?.importSource,
+    poFileId: poFile?.id,
+    status:
+      status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
+    orderNumber: refOrderNumber,
+  };
+};
+
+const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
+  const {
+    skuCount,
+    discount,
+    totalWithTax,
+    invoiceSummary,
+    uploadedDate,
+    lines,
+    importSource,
+    pofileId,
+    orderState,
+    refOrderNumber,
+  } = data || {};
+  const polines: OrderDataLine[] = lines?.map((line) => {
+    const {
+      productVariant,
+      MOQ,
+      unitPrice,
+      quantity,
+      linePriceWithTax,
+      orderId,
+      orderLineId,
+      poFileLineId,
+      productVariantId,
+      distributorProductName,
+    } = line || {};
+    return {
+      skuCode: productVariant?.sku || '-',
+      title:
+        productVariant?.translations?.[0]?.name ||
+        distributorProductName ||
+        '-',
+      moq: MOQ,
+      price: Number(unitPrice),
+      quantity,
+      total: Number(linePriceWithTax),
+      orderId,
+      orderLineId,
+      poFileLineId,
+      newQty: quantity,
+      productVariantId,
+      deleted: false,
+    };
+  });
+
+  return {
+    skuCount: skuCount,
+    discount: Number(discount),
+    totalWithTax: Number(totalWithTax),
+    invoiceNumber: '-',
+    invoiceValue: Number(invoiceSummary?.totalAmount),
+    createdDate: uploadedDate,
+    lines: polines,
+    importSource,
+    poFileId: pofileId,
+    status:
+      orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+        ? 'Submitted'
+        : orderState,
+    orderNumber: refOrderNumber,
+  };
 };

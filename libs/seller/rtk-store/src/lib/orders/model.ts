@@ -1,10 +1,12 @@
+import { OrderStatusEnum } from '@zonofi/shared';
+
 export enum OrderLogsTypes {
   UPDATE = 'update',
   DELETE = 'delete',
   INSERT = 'insert',
   REMAPPED = 'remapped',
 }
-/* eslint-disable @typescript-eslint/no-empty-interface */
+
 export enum ModifiedQtyInput {
   APPLIED = 'Applied',
   NOT_APPLIED = 'NotApplied',
@@ -1320,6 +1322,8 @@ export interface PoOrderDetailsResponse {
   companyName: string;
   orderedBy: OrderBy;
   invoiceSummary: POInvoice;
+  orderState?: OrderStatusEnum;
+  refOrderNumber?: string;
 }
 
 export interface PODivision {

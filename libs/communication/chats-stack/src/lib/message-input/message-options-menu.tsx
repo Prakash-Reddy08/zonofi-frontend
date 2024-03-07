@@ -78,16 +78,16 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
     },
-    {
-      text: 'Send Payment Link',
-      image: <COMMS_SVGS.SendPaymentLinkIcon />,
-      onPress: () => {},
-    },
-    {
-      text: 'Send Campaign',
-      image: <COMMS_SVGS.SendCampaignIcon />,
-      onPress: () => {},
-    },
+    // {
+    //   text: 'Send Payment Link',
+    //   image: <COMMS_SVGS.SendPaymentLinkIcon />,
+    //   onPress: () => {},
+    // },
+    // {
+    //   text: 'Send Campaign',
+    //   image: <COMMS_SVGS.SendCampaignIcon />,
+    //   onPress: () => {},
+    // },
     {
       text: 'Upload Media',
       image: <COMMS_SVGS.UploadArrow />,
@@ -138,11 +138,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
         ) : (
           <div
             className="item"
-            onClick={() => closePopUpAndContinue(OPTIONS[7].onPress)}
-            key={7}
+            onClick={() => closePopUpAndContinue(OPTIONS[-1].onPress)}
+            key={-1}
           >
-            <span className="image">{OPTIONS[7].image}</span>
-            <span className="text">{OPTIONS[7].text}</span>
+            <span className="image">{OPTIONS[-1]?.image}</span>
+            <span className="text">{OPTIONS[-1]?.text}</span>
           </div>
         )}
       </div>

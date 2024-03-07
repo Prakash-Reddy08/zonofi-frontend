@@ -3,6 +3,7 @@ import React, {
   ReactElement,
   UIEvent,
   useCallback,
+  useContext,
   useEffect,
   useRef,
 } from 'react';
@@ -217,6 +218,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
+  const { theme } = useContext(ThemeContext);
   return (
     <div
       style={{
@@ -241,7 +243,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
-
         {_.isEmpty(channel) ? (
           <div className="pn-msg__empty" style={theme.fontConfig.regular}>
             Please select a {entityName}

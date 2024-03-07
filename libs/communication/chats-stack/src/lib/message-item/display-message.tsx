@@ -197,6 +197,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onCancel={onCancelEdit}
       />
     ),
+    nonEditableMedia: (
+      <MediaMessage
+        text={initialText}
+        media={media}
+        scrollToBottom={scrollToBottom}
+        className={className}
+        isEdit={false}
+      />
+    ),
     text: (
       <TextMessage
         text={initialText}
@@ -224,6 +233,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     case ChannelTypeEnum.CUSTOMERTHREAD:
       if (source === 'whatsapp')
         if (actions?.[messageType]) return MessageTemplates['nonEditableText'];
+        else if (messageType === MessageType.MEDIA)
+          return MessageTemplates['nonEditableMedia'];
         else if (!isOwn) return MessageTemplates['actionText'];
         else return MessageTemplates['nonEditableText'];
       switch (messageType) {
