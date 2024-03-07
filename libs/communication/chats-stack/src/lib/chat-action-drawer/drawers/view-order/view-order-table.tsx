@@ -1,3 +1,4 @@
+import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -6,11 +7,11 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
+  debounce,
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
-import Icon from 'react-native-easy-icon';
 
 export interface OrderDataLine {
   orderId: number;
@@ -37,6 +38,7 @@ interface ViewOrderTableProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   onSaveChanges: () => void;
+  allowEdit: boolean;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -49,6 +51,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   isEdit,
   setIsEdit,
   onSaveChanges,
+  allowEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [searchKey, setSearchKey] = useState<string>('');
@@ -59,6 +62,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon
+  );
+
+  const onSearchHandler = debounce(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (!isEdit) {
+        setSearchKey(e.target.value);
+      }
+    },
+    isEdit ? 500 : 0
   );
 
   const deleteItem = (lineId: number) => {
@@ -98,6 +110,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
       ?.filter((x) => !x.deleted)
+      ?.filter(
+        (line) =>
+          isEdit ||
+          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
+      )
       ?.map((item, index) => ({
         ...item,
         quantity:
@@ -133,18 +150,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const viewActions = () => (
     <div className="action-section">
-      {/* <Tooltip title={'Edit Order'}> */}
-      <Icon
-        name="edit-2"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {
-          setIsEdit(true);
-        }}
-      />
-      {/* </Tooltip> */}
-      {/* <Tooltip title ={'View Parsed Image'}> */}
+      <Tooltip title={'Edit Order'}>
+        <div className="button" onClick={() => setIsEdit(true)}>
+          <COMMS_SVGS.EditIcon />
+        </div>
+      </Tooltip>
+      {/* <Tooltip title ={'View Parsed Image'}>
+        
       <Icon
         name="image"
         type="feather"
@@ -152,8 +164,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         size={24}
         onPress={() => {}}
       />
-      {/* </Tooltip> */}
-      {/* <Tooltip title={'View Order Details in Orders'}> */}
+      </Tooltip>
+      <Tooltip title={'View Order Details in Orders'}>
       <Icon
         name="external-link"
         type="feather"
@@ -161,7 +173,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         size={24}
         onPress={() => {}}
       />
-      {/* </Tooltip> */}
+      </Tooltip> */}
     </div>
   );
 
@@ -199,16 +211,20 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   return (
     <>
       <section>
-        <div className="search_bar">
-          <COMMS_SVGS.Search className="icon" />
-          <input
-            value={searchKey}
-            onChange={(e) => setSearchKey(e?.target?.value)}
-            placeholder={'Search SKU, Product Name'}
-            style={theme.fontConfig.regular}
-          />
-        </div>
-        {isEdit ? editActions() : viewActions()}
+        {!isEdit ? (
+          <div className="search_bar">
+            <COMMS_SVGS.Search className="icon" />
+            <input
+              // value={searchKey}
+              onChange={onSearchHandler}
+              placeholder={'Search SKU, Product Name'}
+              style={theme.fontConfig.regular}
+            />
+          </div>
+        ) : (
+          <div />
+        )}
+        {allowEdit && (isEdit ? editActions() : viewActions())}
       </section>
       <AllInclusiveTable
         columns={columns}

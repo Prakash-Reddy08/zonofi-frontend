@@ -16,6 +16,7 @@ import {
   useGetTrackPODetailsMutation,
   useUpdateActiveOrderItemMutation,
   useUpdateOrderByCfaMutation,
+  useUpdateOrderMutation,
   useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -25,7 +26,7 @@ import {
   colors,
   OrderStatusEnum,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -44,6 +45,7 @@ interface OrderData {
   importSource: string;
   poFileId: string;
   status: string;
+  orderNumber?: string;
 }
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
@@ -62,7 +64,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
-  const [approveOrder, approveOrderResponse] = useUpdatePOStatusMutation();
+  const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
+  const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   const [editOrderByCfa, cfaEditOrderResponse] = useUpdateOrderByCfaMutation();
   const [editOrderByCustomer, customerEditOrderResponse] =
     useUpdateActiveOrderItemMutation();
@@ -232,12 +235,25 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const columnConfig = isEdit ? editConfig : viewConfig;
 
   const handleApprove = () => {
-    approveOrder({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      customerId: customerId,
-      poFileId: String(orderId),
-      status: 'Approved',
-    });
+    if (_.isNaN(Number(orderId))) {
+      approvePo({
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        customerId: customerId,
+        poFileId: orderId?.toString(),
+        status: 'Approved',
+      });
+    } else {
+      approveOrder({
+        workspaceId: workspaceId,
+        body: [
+          {
+            orderId: Number(orderId),
+            status: OrderStatusEnum.APPROVED,
+          },
+        ],
+      });
+    }
   };
 
   useEffect(() => {
@@ -259,16 +275,25 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       cfaEditOrderResponse?.isSuccess ||
       customerEditOrderResponse?.isSuccess ||
       customerDeleteLinesResponse?.isSuccess ||
+      approvePoResponse?.isSuccess ||
       approveOrderResponse?.isSuccess
     ) {
       getOrder();
     }
   }, [
     approveOrderResponse,
+    approvePoResponse,
     cfaEditOrderResponse,
     customerDeleteLinesResponse,
     customerEditOrderResponse,
   ]);
+
+  const allowEdit = useMemo(() => {
+    if (loggedInUser === 'distributor')
+      return data?.status === OrderStatusEnum.ADDING_ITEMS;
+    if (loggedInUser === 'cfa') return data?.status === 'Submitted';
+    return false;
+  }, [loggedInUser, data]);
 
   return (
     <Drawer
@@ -276,7 +301,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       onClose={onCloseActionDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '50%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
       }}
       id="chat-drawer-root"
     >
@@ -291,7 +316,15 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           >
             {`Created on ${moment(data?.createdDate).format(
               'D MMM YYYY, hh:mm A'
-            )}`}
+            )} ${data?.orderNumber ? `with Order No:` : ''}`}
+            {data?.orderNumber && (
+              <div style={theme.fontConfig.semiBold}>{data.orderNumber}</div>
+            )}
+            {data?.status && (
+              <div className="tag" style={theme.fontConfig.bold}>
+                {data.status}
+              </div>
+            )}
           </div>
         </div>
         <COMMS_SVGS.CloseCross
@@ -332,8 +365,9 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         onSaveChanges={onSaveChanges}
+        allowEdit={allowEdit}
       />
-      {loggedInUser === 'cfa' && (
+      {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
         <footer>
           <div
             style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
@@ -370,6 +404,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     id: orderId,
     poFile,
     status,
+    refOrderNumber,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -409,6 +444,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
+    orderNumber: refOrderNumber,
   };
 };
 
@@ -422,7 +458,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     lines,
     importSource,
     pofileId,
-    status,
+    orderState,
+    refOrderNumber,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -466,6 +503,10 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     lines: polines,
     importSource,
     poFileId: pofileId,
-    status,
+    status:
+      orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+        ? 'Submitted'
+        : orderState,
+    orderNumber: refOrderNumber,
   };
 };
