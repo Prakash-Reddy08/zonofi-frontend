@@ -5,6 +5,7 @@ import {
   MessageAction,
   MessagePayload,
   OrderMessage,
+  PaymentMesssage,
   PriceListMessageItem,
   SchemeListMessageItem,
   dispatch,
@@ -181,6 +182,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     order: (
       <OrderCard
         data={data as OrderMessage}
+        onActionButton={onOrderActionButton}
+      />
+    ),
+    payment: (
+      <OrderCard
+        data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
       />
     ),
