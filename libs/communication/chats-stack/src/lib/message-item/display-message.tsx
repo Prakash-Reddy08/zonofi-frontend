@@ -9,8 +9,10 @@ import {
   SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
+  getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
@@ -59,6 +61,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+    useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
   const { text: msgText, media: msgMedia, data, source } = message || {};
 
@@ -139,6 +144,25 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onOrderActionButton = (type: ChatActionType) => {
+    if (type === ChatActionType.DOWNLOAD_INVOICE) {
+      console.log('orderData: ', data);
+
+      // Need to get invoice id from message data
+
+      // downloadInvoiceAPI({
+      //   workspaceId: workspaceId,
+      //   body: {
+      //     invoiceIds: [data?.invoiceId],
+      //     downloadFormat: 'text/csv',
+      //     includePayment: true,
+      //     includeHeaders: true,
+      //     startDate: '',
+      //     endDate: '',
+      //     downloadType: 'AIOCD',
+      //   },
+      // });
+      return;
+    }
     const orderData = data as OrderMessage;
     const { poFileId, poNumber, inviteId, orderId, orderType } =
       orderData || {};

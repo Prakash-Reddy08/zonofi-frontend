@@ -701,4 +701,5 @@ export enum ChatActionType {
   SEND_LEDGER = 'Send Ledger',
   CREATE_INVOICE = 'Create Invoice',
   VIEW_ORDER = 'View Order',
+  DOWNLOAD_INVOICE = 'Download Invoice',
 }
