@@ -218,7 +218,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const { theme } = useContext(ThemeContext);
   return (
     <div
       style={{
