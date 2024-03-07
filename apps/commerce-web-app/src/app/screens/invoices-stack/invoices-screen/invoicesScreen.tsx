@@ -138,7 +138,7 @@ export const InvoicesScreen: React.FC = () => {
     );
   };
   const invoiceStatus = getSelectedIds(ListInputItemOptions.invoiceStatus)[0];
-  const customerName = getSelectedValues(ListInputItemOptions.customers)[0];
+  const inviteId = getSelectedIds(ListInputItemOptions.cfaPrincipalCustomers)[0];
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
@@ -157,7 +157,7 @@ export const InvoicesScreen: React.FC = () => {
       sortBy: sortBy,
       sortDirection: sortDirection,
       ...(invoiceStatus ? {invoiceStatus} : []),
-      ...(customerName ? {customerName} : []),
+      ...(inviteId ? {inviteId} : []),
       workspaceId: selectedPrincipal.sellerId,
     };
 
@@ -168,7 +168,7 @@ export const InvoicesScreen: React.FC = () => {
     if (invoiceStatus?.length > 0) {
       requestObject = {
         invoiceStatus,
-        customerName,
+        inviteId,
         ...requestObject,
       };
     }
@@ -200,6 +200,7 @@ export const InvoicesScreen: React.FC = () => {
         startDate: `${moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 00:00:00`,
+        ...(inviteId ? {inviteId} : []),
       },
       workspaceId: selectedPrincipal.sellerId,
     });
@@ -362,7 +363,7 @@ export const InvoicesScreen: React.FC = () => {
                   ? [ListInputItemOptions.invoiceStatus]
                   : [
                       ListInputItemOptions.invoiceStatus,
-                      ListInputItemOptions.customers,
+                      ListInputItemOptions.cfaPrincipalCustomers,
                     ],
               stringInputItemOptions: [],
             }}
@@ -413,7 +414,7 @@ export const InvoicesScreen: React.FC = () => {
             height: '79%',
           }}
         >
-          {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
+          {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
             <View style={{ height: '72vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}

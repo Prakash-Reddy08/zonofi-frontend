@@ -74,15 +74,21 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   }, []);
 
   React.useEffect(() => {
+    return () => setIsNameAlreadyExists(false);
+  }, []);
+
+  React.useEffect(() => {
     if (props.isRenameFolder) {
-      setFolderName(props.folderData.name);
-      setFolderColor(props.folderData?.colorCode);
-      setSelectedFolder(props.folderData?.parentId);
+      props?.folderData?.name && setFolderName(props.folderData.name);
+      props.folderData?.colorCode &&
+        setFolderColor(props.folderData?.colorCode);
+      props.folderData?.parentId &&
+        setSelectedFolder(props.folderData?.parentId);
       setSubfolderColorVariationIndex(
         Number(props?.folderData?.shadeVariation)
       );
     }
-  }, []);
+  }, [props.folderData]);
 
   const handleCreateChannel = () => {
     let validate = true;
@@ -100,9 +106,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     if (!validate) {
       setIsNameAlreadyExists(true);
     }
-    if (!folderColor) {
-      validate = false;
-    }
+    // if (!folderColor) {
+    //   validate = false;
+    // }
     if (validate) {
       const payload = {
         workspaceId: workspaceId,
@@ -244,7 +250,12 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       validate = true;
     }
 
-    if (folderName && props.isSubFolder && !selectedFolder) {
+    if (
+      folderName &&
+      props.isSubFolder &&
+      !selectedFolder &&
+      !props.isRenameFolder
+    ) {
       validate = false;
     }
     return (

@@ -36,6 +36,7 @@ const sidebarKeyDisplayTextMap = {
 const sidebarKeyDisplayTextMapForSuperAdmin = {
   [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
   [USERS_LIST?.USERS]: 'Platform Support Users',
+  [USERS_LIST?.PRINCIPAL_USERS]: 'Platform Principal Users',
 };
 
 export const AppHeader = ({

@@ -184,7 +184,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [orderData, configDetailsRes,  customerDivisionCreditLimitRes]);
+  }, [orderData, configDetailsRes, customerDivisionCreditLimitRes]);
 
   const product = useMemo(() => {
     const selectedOrderIds =
@@ -304,6 +304,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         data={groupedData}
         ExpandableComponent={CfaView}
         isExpandable={true}
+        TableStyles={{
+          borderCollapse: 'collapse',
+        }}
       />
       <DeleteWarningModal
         open={openWarningModal}

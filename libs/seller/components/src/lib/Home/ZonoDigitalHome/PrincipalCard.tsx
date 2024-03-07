@@ -3,12 +3,11 @@ import {
   Principal,
   dispatch,
   updateHeaderVisible,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
-  useOrderSchemeSummaryMutation
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -18,7 +17,7 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount
+  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -32,6 +31,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   principal: Principal;
@@ -141,17 +141,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      })
-    );
-
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        spaceName: principal?.spaceName,
-        id: principal?.id,
-        inviteId: principal?.inviteId,
-        sellerId: principal?.principalWorkspaceId,
-        customerId: principal?.clientWorkspaceId,
-        isCfa: false,
       })
     );
   };
@@ -274,6 +263,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const createOrderDropDownList = isPharmConnect
     ? allcreateOrderDropDownList
     : allcreateOrderDropDownList.slice(0, 2);
+
+  const loggedInUser = useGetLoggedInUserType();
 
   const placeOrderPopupContent = (
     <View
@@ -457,7 +448,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               fontSize: 16,
             }}
           >
-            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
+            {loggedInUser !== 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay')}
+            {loggedInUser === 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Pay' : 'To Receive')}
+            :{' '}
           </Text>
           <Text
             style={{

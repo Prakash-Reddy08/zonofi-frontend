@@ -39,6 +39,7 @@ import {
   actionToastContent,
 } from '@zonofi/shared';
 import PopupItem from './popup-item';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface Item {
   isFolder: boolean;
@@ -136,23 +137,36 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       : collapseOpenState[listItem.id];
   const isParentFolder = listItem.isRoot && listItem.isFolder;
 
-  let itemStyle: React.CSSProperties = { paddingRight: '4px' };
+  let itemStyle: React.CSSProperties = {
+    // paddingRight: '8px',
+    // borderRadius: '4px',
+  };
+
   if (listItem?.id === currentChannelId) {
-    itemStyle = { background: '#E0F1FF', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#E0F1FF',
+    };
   }
   if (
     !isChannel &&
     selectedFolderData.id === listItem.id &&
     rightClickPopoverOpen
   ) {
-    itemStyle = { background: '#0000000a', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#0000000a',
+    };
   }
   if (
     isChannel &&
     selectedChannelData.id === listItem.id &&
     rightClickPopoverOpen
   ) {
-    itemStyle = { background: '#0000000a', paddingRight: '4px' };
+    itemStyle = {
+      ...itemStyle,
+      background: '#0000000a',
+    };
   }
 
   let shadeColor = '';
@@ -470,7 +484,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const popupItemContentForFolder: PopupItem[] = [
     {
       name: 'Create Channel',
-      icon: <Icon name="globe" size={12} color="#808285" type="feather" />,
+      icon: <COMMS_SVGS.Channel />,
       onClick: () => {
         setCreateChannelModalOpen(true);
         setRightClickPopoverOpen(false);
@@ -617,7 +631,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   ];
 
   return (
-    <>
+    <div>
       <ListItemButton
         key={listItem.id}
         onClick={() => {
@@ -826,7 +840,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       {isChannel &&
         selectedChannelData.id === listItem.id &&
         PopoverRightClickForChannel()}
-    </>
+    </div>
   );
 };
 

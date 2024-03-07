@@ -7,8 +7,9 @@ import { AppNavigator } from '../navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { ToastComponent } from '@zonofi/zono-money-design-system';
-import { ErrorVariants, getConfigValue } from '@zonofi/zono-money-helpers';
-import { Button, SafeAreaView } from 'react-native';
+import { getConfigValue } from '@zonofi/zono-money-helpers';
+import { SafeAreaView } from 'react-native';
+import { ThemeContextProvider } from '@zonofi/shared';
 
 function addExternalLib(url: string) {
   const script = document.createElement('script');
@@ -34,7 +35,9 @@ export function App() {
       <Provider store={store}>
         <PubNubProvider client={pubNubClient}>
           <PersistGate loading={null} persistor={persistor}>
-            <AppNavigator />
+            <ThemeContextProvider>
+              <AppNavigator />
+            </ThemeContextProvider>
           </PersistGate>
         </PubNubProvider>
         <ToastComponent />

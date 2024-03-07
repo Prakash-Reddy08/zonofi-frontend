@@ -5,6 +5,7 @@ import {
   WorkspacePostRequest,
   DocumentResponse,
   DocumentRequest,
+  CreatePrincipalWorkspaceRequest,
 } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
@@ -121,6 +122,18 @@ export const workspaceApi = Api.injectEndpoints({
           });
       },
     }),
+    createPrincipalWorkspace: builder.mutation<
+      any,
+      CreatePrincipalWorkspaceRequest
+    >({
+      query(arg) {
+        return {
+          url: 'admin/principal/workspace',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -133,4 +146,5 @@ export const {
   useLazyGetDocumentsQuery,
   useGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
+  useCreatePrincipalWorkspaceMutation,
 } = workspaceApi;

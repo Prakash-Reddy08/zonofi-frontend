@@ -6,6 +6,7 @@ import {
   MessagePayload,
   OrderMessage,
   PriceListMessageItem,
+  SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
   updateChatActionDrawer,
@@ -16,13 +17,18 @@ import {
   ChannelTypeEnum,
   ChatActionType,
   MessageType,
+  OrderImportSourceEnum,
 } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
-import { InvoiceListMessage, PriceListMessage } from '../list-message.tsx';
+import {
+  InvoiceListMessage,
+  PriceListMessage,
+  SchemeListMessage,
+} from '../list-message.tsx';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -35,6 +41,7 @@ interface DisplayMessageProps {
   allowActions?: boolean;
   isEdit: boolean;
   onCloseEdit?: () => void;
+  isOwn?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -48,6 +55,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   allowActions,
   isEdit,
   onCloseEdit,
+  isOwn = false,
 }) => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
@@ -115,7 +123,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     type: ChatActionType,
     suggestions?: string[],
     timetoken?: string,
-    orderId?: number,
+    orderId?: string,
     customerId?: string
   ) => {
     dispatch(
@@ -128,6 +136,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         customerId,
       })
     );
+  };
+
+  const onOrderActionButton = (type: ChatActionType) => {
+    const orderData = data as OrderMessage;
+    const { poFileId, poNumber, inviteId, orderId, orderType } =
+      orderData || {};
+    const reqId =
+      type === ChatActionType?.VIEW_ORDER &&
+      orderType !== OrderImportSourceEnum.MANUAL
+        ? poFileId || poNumber
+        : String(orderId);
+    openActionDrawer(type, [], '', reqId, inviteId);
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
@@ -152,14 +172,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     priceList: (
       <PriceListMessage data={data as PriceListMessageItem[]} text={msgText} />
     ),
+    schemeList: (
+      <SchemeListMessage
+        data={data as SchemeListMessageItem[]}
+        text={msgText}
+      />
+    ),
     order: (
       <OrderCard
         data={data as OrderMessage}
-        onActionButton={(
-          type: ChatActionType,
-          orderId: number,
-          customerId: string
-        ) => openActionDrawer(type, [], '', orderId, customerId)}
+        onActionButton={onOrderActionButton}
       />
     ),
     media: (
@@ -202,7 +224,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     case ChannelTypeEnum.CUSTOMERTHREAD:
       if (source === 'whatsapp')
         if (actions?.[messageType]) return MessageTemplates['nonEditableText'];
-        else return MessageTemplates['actionText'];
+        else if (!isOwn) return MessageTemplates['actionText'];
+        else return MessageTemplates['nonEditableText'];
       switch (messageType) {
         case MessageType.FORWARD:
           return MessageTemplates['text'];

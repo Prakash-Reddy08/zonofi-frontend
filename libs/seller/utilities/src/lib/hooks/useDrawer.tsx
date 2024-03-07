@@ -381,7 +381,7 @@ export const useDrawer = ({
                 key={index}
                 value={
                   formDetails[drawerInput?.name]
-                    ? dayjs(formDetails[drawerInput?.name])
+                    ? dayjs(formDetails[drawerInput?.name], 'DD/MM/YYYY')
                     : null
                 }
                 format="DD/MM/YYYY"

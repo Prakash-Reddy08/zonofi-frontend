@@ -92,7 +92,7 @@ export const AppSection: React.FC = () => {
     .filter((ch) => !_.isNull(ch));
 
   return (
-    <div>
+    <div style={{ width: '100%' }}>
       <ListItemButton
         onClick={() => {
           setOpen(!open);

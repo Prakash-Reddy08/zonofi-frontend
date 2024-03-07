@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.55",
+  "version": "0.0.57",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -11,6 +11,8 @@
     "start-web:prod": "npx env-cmd -f .env.production nx serve web-app",
     "build-web:prod": "npx env-cmd -f .env.production nx build web-app",
     "build-web:qa": "npx env-cmd -f .env.development nx build web-app",
+    "start-zono-money-web:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx serve web-app --configuration=development",
+    "build-zono-money-web:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build web-app --configuration=development",
     "start-commerce-web-app:dev": "npx env-cmd -f .env.seller.qa nx serve commerce-web-app",
     "start-commerce-web-app:prod": "nx serve commerce-web-app",
     "start-communication-web-app:dev": "npx env-cmd -f .env.seller.qa nx serve communication-web-app",

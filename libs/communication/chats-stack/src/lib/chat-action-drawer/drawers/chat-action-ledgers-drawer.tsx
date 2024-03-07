@@ -1,10 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChatDrawer } from './chat-drawer';
+import React, { useEffect, useState } from 'react';
 import { ChatActionType, MessageType } from '@zonofi/shared';
 import {
-  SchemeListMessage,
   useAppSelector,
-  Scheme,
   dispatch,
   updateChatActionDrawer,
   getChatActionDrawer,
@@ -14,15 +11,11 @@ import {
   PartyAccountBook,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { ChatActionLedgerCard } from '../cards/chat-action-ledger-card';
+import { ChatActionLedgerCard } from '../cards';
 import { GenericChatDrawer } from './chat-drawer-generic';
 
 interface ChatActionSchemesDrawerProps {
-  publishMessage: (
-    type: MessageType,
-    data: SchemeListMessage[],
-    text?: string
-  ) => void;
+  publishMessage: (type: MessageType, data: any[], text?: string) => void;
 }
 
 export const ChatActionsLedgersDrawer: React.FC<

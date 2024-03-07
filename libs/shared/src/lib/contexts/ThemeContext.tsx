@@ -870,6 +870,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
       },
+      semiBoldRegFW: {
+        fontFamily: 'Segoe-UI-SemiBold',
+        fontWeight: '500' as const,
+      },
       regular: {
         fontFamily: 'Segoe-UI',
         fontWeight: '500' as const,
@@ -938,7 +942,7 @@ const appTheme: AppTheme = {
       },
       sideBar: {
         background: colors.blackCrow.color,
-        foreground: colors.blueGray.color,
+        foreground: colors.zonoDigitalBlue.color,
         background2: colors.zonoWhite.color,
         right: {
           iconColor: 'rgb(128, 130, 133)',
@@ -1324,12 +1328,16 @@ const appTheme: AppTheme = {
       },
       fontConfig: {
         bold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'HelveticaNeue-Bold',
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue',
-          fontWeight: '600' as const,
+          fontFamily: 'HelveticaNeue-Medium',
+          fontWeight: 'normal',
+        },
+        semiBoldRegFW: {
+          fontFamily: 'HelveticaNeue-Medium',
+          fontWeight: '500' as const,
         },
         medium: {
           fontFamily: 'HelveticaNeue-Medium',

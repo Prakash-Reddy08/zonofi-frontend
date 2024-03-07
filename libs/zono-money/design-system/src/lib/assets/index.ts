@@ -48,6 +48,12 @@ import ZonoLogoWithTitle from './svgs/ZonoLogoWithTitle.svg';
 import ShareLedger from './svgs/share_ledger.svg';
 import SharePayment from './svgs/payment-link.svg';
 import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
+import { ReactComponent as User } from './svgs/user-icon.svg';
+import { ReactComponent as Shop } from './svgs/shop.svg';
+import { ReactComponent as Verified } from './svgs/verified.svg';
+import { ReactComponent as EditIcon } from './svgs/edit.svg';
+import { ReactComponent as DoubleTick } from './svgs/double_tick.svg';
+import { ReactComponent as Plus } from './svgs/plus.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -95,6 +101,12 @@ export const SVGS = {
   ZonoLogoWithTitle: ZonoLogoWithTitle,
   ShareLedger: ShareLedger,
   SharePayment: SharePayment,
+  User,
+  Shop,
+  Verified,
+  EditIcon,
+  DoubleTick,
+  Plus,
 };
 
 export const PNGS = {

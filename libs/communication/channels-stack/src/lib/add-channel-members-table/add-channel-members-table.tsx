@@ -209,7 +209,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         return {
           teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-          mobile: item?.mobile,
+          mobile: item?.mobile ? `+91-${item?.mobile?.slice(3)}` : '',
           status: item?.isActive ? 'Active' : 'Inactive',
           role: (
             <Select

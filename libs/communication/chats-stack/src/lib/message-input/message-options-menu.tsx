@@ -1,8 +1,14 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ChatActionType,
   FileUploadOutput,
+  ThemeContext,
   getDocumentAsync,
 } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
@@ -17,7 +23,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
 }) => {
   const ref = useRef(null);
-
+  const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
 
   const openActionDrawer = (type: ChatActionType) => {
@@ -47,6 +53,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
 
   const OPTIONS = [
     {
+      text: 'Create Order',
+      image: <COMMS_SVGS.CreateOrdersIcon />,
+      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
+    },
+    {
       text: 'Send Prices',
       image: <COMMS_SVGS.MsgCatalog />,
       onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
@@ -56,20 +67,26 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.MsgScheme />,
       onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
     },
-    {
-      text: 'Send Orders',
-      image: <COMMS_SVGS.Orders />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
-    },
+
     {
       text: 'Send Invoices',
       image: <COMMS_SVGS.Invoices />,
       onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
     },
     {
-      text: 'Send Ledgers',
+      text: 'Send Ledger',
       image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
+    },
+    {
+      text: 'Send Payment Link',
+      image: <COMMS_SVGS.SendPaymentLinkIcon />,
+      onPress: () => {},
+    },
+    {
+      text: 'Send Campaign',
+      image: <COMMS_SVGS.SendCampaignIcon />,
+      onPress: () => {},
     },
     {
       text: 'Upload Media',
@@ -78,13 +95,21 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     },
   ];
 
+  const loggedInUser = useGetLoggedInUserType();
+
+  const closePopUpAndContinue = (onClickOption) => {
+    setIconClass('');
+    onClickOption();
+  };
+
   return (
     <Popup
+      open={iconClass?.length !== 0}
       ref={ref}
       trigger={
         <COMMS_SVGS.AddButton
           className={`options-icon ${iconClass}`}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'pointer', color: theme.secondary }}
           width={28}
           height={28}
         />
@@ -94,14 +119,30 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       arrow={false}
       onOpen={() => setIconClass('rotate-45')}
       onClose={() => setIconClass('')}
+      closeOnDocumentClick={true}
     >
       <div className="options-menu">
-        {OPTIONS.map(({ image, onPress, text }, index) => (
-          <div className="item" onClick={onPress} key={index}>
-            <span className="image">{image}</span>
-            <span className="text">{text}</span>
+        {loggedInUser !== 'distributor' ? (
+          OPTIONS.map(({ image, onPress, text }, index) => (
+            <div
+              className="item"
+              onClick={() => closePopUpAndContinue(onPress)}
+              key={index}
+            >
+              <span className="image">{image}</span>
+              <span className="text">{text}</span>
+            </div>
+          ))
+        ) : (
+          <div
+            className="item"
+            onClick={() => closePopUpAndContinue(OPTIONS[7].onPress)}
+            key={7}
+          >
+            <span className="image">{OPTIONS[7].image}</span>
+            <span className="text">{OPTIONS[7].text}</span>
           </div>
-        ))}
+        )}
       </div>
     </Popup>
   );

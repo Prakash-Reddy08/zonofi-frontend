@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
-import { ChatActionType, MessageType } from '@zonofi/shared';
+import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 interface TextMessageProps {
@@ -42,6 +42,8 @@ const TextMessage: React.FC<TextMessageProps> = ({
     }
   }, [isEdit, text]);
 
+  const { theme } = useContext(ThemeContext);
+
   return isEdit ? (
     <RenderEditMessage
       initialText={text}
@@ -49,7 +51,10 @@ const TextMessage: React.FC<TextMessageProps> = ({
       onCancel={onCancel}
     />
   ) : text.length ? (
-    <div className={className}>
+    <div
+      className={className}
+      style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+    >
       {Parser(formattedText)}
       {action && (
         <ActionButton action={action} onActionButton={onActionButton} />
@@ -82,7 +87,11 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
         onInputChange={setText}
         onEnterPress={handleConfirm}
         initialText={text}
-        rows={Math.ceil(initialText?.length / 100) || 1}
+        rows={Math.max(
+          text.split('\n').length,
+          Math.ceil(initialText?.length / 100),
+          1
+        )}
       />
       <div className="edit__options">
         <COMMS_SVGS.CloseCross className="icon" onClick={onCancel} />
@@ -109,6 +118,7 @@ const ActionButton: React.FC<{
   action: string;
   onActionButton: (type: string) => void;
 }> = ({ action, onActionButton }) => {
+  if (!actionButton?.[action]) return null;
   const { text, type } = actionButton?.[action] || {};
   return (
     <div className="action-button" onClick={() => onActionButton(type)}>

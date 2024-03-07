@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import {
-  Button,
-  MessageType,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, MessageType, ThemeContext, colors } from '@zonofi/shared';
 import '../chat-drawer.scss';
-import { Input, TextField } from '@mui/material';
+import {
+  getCurrentChannel,
+  useAppSelector,
+  usePublishToBotMutation,
+} from '@zonofi/seller-rtk-store';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -24,13 +22,29 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
 
   const [orderInput, setOrderInput] = useState('');
 
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+
+  const currentChannel = useAppSelector(getCurrentChannel);
+
   const renderCreateOrderButton = () => {
     return (
       <Button
         variant={'plain'}
         text={'Create Order'}
         onPress={() => {
-          publishMessage(MessageType.ORDER, orderInput);
+          const formData = new FormData();
+
+          formData.append(
+            'activity',
+            JSON.stringify({
+              type: 'order',
+              channelId: currentChannel?.id,
+              text: orderInput,
+            })
+          );
+          postBotMessage({
+            body: formData,
+          });
           onCloseDrawer();
         }}
         gradientColors={Object.values(theme.gradientButton)}

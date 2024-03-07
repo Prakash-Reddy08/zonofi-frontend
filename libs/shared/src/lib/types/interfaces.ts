@@ -88,7 +88,9 @@ export type ColumnKey =
   | OrderEditColumnKey
   | CFATrackPODetailsColumnKey
   | CustomerTrackPODetailsColumnKey
-  | ChatActionCreateInvoiceColumnKey;
+  | ChatActionCreateInvoiceColumnKey
+  | ChatActionSendPricesColumnKey
+  | ChatActionSendPricesEditColumnKey;
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
@@ -97,6 +99,41 @@ export type ChatActionCreateInvoiceColumnKey =
   | 'orderedQty'
   | 'invoicedQty'
   | 'invoicedAmt';
+
+export type ChatActionSendPricesColumnKey =
+  | 'skuCodeSelection'
+  | 'title'
+  | 'moq'
+  | 'margin'
+  | 'mrp'
+  | 'price';
+
+export type ChatActionSendPricesEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'margin'
+  | 'mrp'
+  | 'currentPrice'
+  | 'newPrice'
+  | 'action';
+
+export type ChatActionViewOrderColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'price'
+  | 'quantity'
+  | 'total';
+
+export type ChatActionViewOrderEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'price'
+  | 'quantity'
+  | 'total'
+  | 'action';
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -217,6 +254,13 @@ export type SupportUserColumnKey =
   | 'email'
   | 'access'
   | 'manage'
+  | 'action';
+
+export type PrincipalUserColumnKey =
+  | 'user'
+  | 'mobile'
+  | 'email'
+  | 'gst'
   | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
@@ -893,7 +937,12 @@ export type TableKey =
   | 'orderDetailsUploadCon'
   | 'orderDetailsDefault'
   | 'cfaTrackPODetailsDefault'
+  | 'principalUser'
   | 'chatActionCreateInvoice'
+  | 'chatActionSendPrices'
+  | 'chatActionSendPricesEdit'
+  | 'chatActionViewOrder'
+  | 'chatActionViewOrderEdit'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'
@@ -1026,7 +1075,7 @@ export interface SharedContext {
 
 export interface Font {
   fontFamily: string;
-  fontWeight:
+  fontWeight?:
     | 'normal'
     | 'bold'
     | '100'
@@ -1468,6 +1517,7 @@ export interface Theme {
     firaSansRegular: Font;
     thin?: Font;
     ultraThin?: Font;
+    semiBoldRegFW?: Font;
   };
 }
 

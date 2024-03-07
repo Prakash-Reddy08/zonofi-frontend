@@ -29,7 +29,7 @@ function getCustomWebpackConfig(webpackConfig) {
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
       {
-        test: /\.(js|jsx|ts)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -53,17 +53,24 @@ function getCustomWebpackConfig(webpackConfig) {
           );
         },
         use: {
-          loader: require.resolve(
-            '@nrwl/webpack/src/utils/web-babel-loader.js'
-          ),
+          loader: require.resolve('babel-loader'),
           options: {
+            cacheDirectory: true,
             presets: [
               [
                 '@nrwl/react/babel',
                 {
                   runtime: 'automatic',
+                  importSource: 'react',
                   useBuiltIns: 'usage',
                   loose: true,
+                  decorators: {
+                    decoratorsBeforeExport: true,
+                    legacy: false,
+                  },
+                  classProperties: {
+                    loose: false,
+                  },
                 },
               ],
               [
@@ -72,9 +79,7 @@ function getCustomWebpackConfig(webpackConfig) {
                   useBuiltIns: 'entry',
                   loose: true,
                   shippedProposals: true,
-                  targets: {
-                    node: 'current',
-                  },
+                  corejs: 3,
                 },
               ],
               '@babel/preset-react',
@@ -94,6 +99,12 @@ function getCustomWebpackConfig(webpackConfig) {
                   },
                 },
               ],
+              ['@babel/plugin-proposal-private-methods', { loose: true }],
+              [
+                '@babel/plugin-proposal-private-property-in-object',
+                { loose: true },
+              ],
+              ['@babel/plugin-proposal-class-properties', { loose: true }],
               ['@babel/plugin-transform-react-jsx', { loose: true }],
               ['@babel/plugin-proposal-export-default-from', { loose: true }],
             ],

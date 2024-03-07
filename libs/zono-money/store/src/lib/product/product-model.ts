@@ -1,0 +1,150 @@
+export interface ProductsRequestParams {
+  pageNo?: number;
+  pageSize?: number;
+  customerId?: string;
+  sellerWorkspaceId?: number;
+}
+
+export interface ProductsRequestBody {
+  includeFacets?: boolean;
+  searchKey?: string;
+  includeDivisions?: boolean;
+  includeCfas?: boolean;
+  includeCollections?: boolean;
+  divisionIdFilter?: string[];
+  divisionOperator?: boolean;
+  divisionIds?: string[];
+  facetValueIds?: string[];
+  facetValueOperator?: boolean;
+  collectionId?: string;
+  skuCode?: string | number;
+  productVariantId?: string | number;
+  statusFilter?: string;
+  sortDirection?: string;
+  sortBy?: string;
+  customerId?: string;
+}
+
+export interface ProductListResponse {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product[];
+  divisionSummary: ProductDivision[];
+  facets: any[];
+  cfaSummary: ProductCfa[];
+  status: string;
+  statusCode: number;
+  input: ProductInput;
+}
+
+export interface ProductCfa {
+  cfaCode: string;
+  cfaId: string;
+  supplierName: string;
+  minOrderQty: number;
+}
+
+export interface ProductDivision {
+  divisionCode: string;
+  divisionId: string;
+  name: string;
+  headDivisionId: string;
+  headDivision: ProductHeadDivision;
+}
+
+export interface ProductHeadDivision {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface ProductInput {
+  skip: number;
+  sort: {
+    productId: string;
+  };
+  take: string;
+}
+
+export interface Product {
+  parentSku: string;
+  productAsset: any;
+  source: string;
+  preview: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
+
+export interface ProductVariant {
+  facets: any[];
+  taxCategory: ProductTaxCategory;
+  enabled: boolean;
+  price: number;
+  MRP: number;
+  PTR: number;
+  isSpecial: boolean;
+  sku: string;
+  sortOrder: number;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  name: string;
+  shortName: string;
+  shortDescription: string;
+  productVariantId: number;
+  ean: string;
+  erpId: string;
+  erpPriceUOM: string;
+  erpUOM: string;
+  ZINS: boolean;
+  hsnCode: string;
+  upcCode: string;
+  baseUom: string;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  manufacturingDate: null;
+  expiryDate: null;
+  bestBeforeOrAfter: null;
+  bestAfter: null;
+  minOrderQty: number;
+  maxOrderQty: number;
+  minRemShelfLife: null;
+  qtyMultiplier: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
+  division: ProductDivision[];
+  cfas: ProductCfa[];
+  collections: string[];
+  promotions: ProductPromotion[];
+  stock: number;
+  sales: number;
+  margin: string;
+  isActiveForOrderCfaIds: string[];
+  salesOrg: null;
+}
+
+export interface ProductPromotion {
+  id: number;
+  name: string;
+  promotionType: string;
+  promotionCode: string;
+  enabled: boolean;
+  startsAt: Date;
+  endsAt: Date;
+  productVariantId: number;
+  discount: string;
+  discountType: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotionSubType: null;
+  promotion: string;
+}
+
+export interface ProductTaxCategory {
+  id: number;
+  name: string;
+}

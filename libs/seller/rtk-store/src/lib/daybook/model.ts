@@ -147,6 +147,7 @@ export interface DueTodayByCustomersResponse {
 export interface DaybookSummaryRequest {
   startDate: string;
   endDate: string;
+  inviteId?: string;
 }
 export interface DaybookSummaryResponse {
   paid: number;

@@ -46,6 +46,9 @@ import {
   ConfigModule,
   CreditLimitStrategy,
   updateColumnToggleState,
+  updateListSearchInputItem,
+  updateAppliedFilters,
+  updateListInputItem,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -142,6 +145,7 @@ export const LedgerScreen: React.FC = () => {
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [selected, setSelected] = useState('');
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
@@ -368,22 +372,40 @@ export const LedgerScreen: React.FC = () => {
       thisFiscalEnd,
     };
   };
+
+  const loggedInUser = useGetLoggedInUserType();
   const firstCardConfig = useMemo(() => {
-    const heading =
+    let heading =
       ledgerSummaryData?.outStandingBalance ||
       summaryData?.outStandingBalance > 0
         ? 'To Receive'
         : 'To Pay';
-
-    const color =
+    if (loggedInUser === 'distributor') {
+      heading =
+        ledgerSummaryData?.outStandingBalance ||
+        summaryData?.outStandingBalance > 0
+          ? 'To Pay'
+          : 'To Receive';
+    }
+    let color =
       heading === 'To Receive'
         ? colors.middleGreen.color
         : theme.orderStatusTags.cancelled.text;
-
+    if (loggedInUser === 'distributor') {
+      color =
+        heading !== 'To Receive'
+          ? colors.middleGreen.color
+          : theme.orderStatusTags.cancelled.text;
+    }
     return {
       heading,
       value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
       color,
+      isButton: true,
+      buttonAction: () => {
+        dispatch(clearAppliedFilter());
+        setSelectedTab(1);
+      },
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
 
@@ -392,16 +414,73 @@ export const LedgerScreen: React.FC = () => {
       heading: 'Opening Balance',
       value: ledgerSummaryData?.openingBalance ?? 0,
       color: theme.text.primary,
+      isButton: false,
     },
     {
       heading: 'Credited',
       value: ledgerSummaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
+      isButton: true,
+      buttonAction: () => {
+        setSelectedTab(0);
+        dispatch(
+          updateListInputItem({
+            value: [
+              {
+                id: 'PYMNT',
+                value: 'Payment Transaction',
+                selected: true,
+                icon: '',
+                parentId: '',
+                eitherOr: false,
+              },
+            ],
+            key: ListInputItemOptions.ledgerTransactionType,
+          })
+        );
+        dispatch(updateAppliedFilters());
+      },
     },
     {
       heading: 'Debited',
       value: ledgerSummaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
+      isButton: true,
+      buttonAction: () => {
+        dispatch(
+          updateListInputItem({
+            value: [
+              {
+                id: 'CN',
+                value: 'Credit Note',
+                selected: true,
+                icon: '',
+                parentId: '',
+                eitherOr: false,
+              },
+              {
+                id: 'DN',
+                value: 'Debit Note',
+                selected: true,
+                icon: '',
+                parentId: '',
+                eitherOr: false,
+              },
+              {
+                id: 'INV',
+                value: 'Purchase Invoice',
+                selected: true,
+                icon: '',
+                parentId: '',
+                eitherOr: false,
+              },
+            ],
+            key: ListInputItemOptions.ledgerTransactionType,
+          })
+        );
+
+        dispatch(updateAppliedFilters());
+      },
     },
     firstCardConfig,
   ];
@@ -416,6 +495,8 @@ export const LedgerScreen: React.FC = () => {
         heading: 'Credit Limit',
         value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
+        isButton: false,
+        buttonAction: () => {},
       },
       ...cards,
     ];
@@ -425,6 +506,8 @@ export const LedgerScreen: React.FC = () => {
         heading: 'Credit Limit',
         value: ledgerSummaryData?.creditLimit ?? 0,
         color: theme.text.primary,
+        isButton: false,
+        buttonAction: () => {},
       },
       ...cards,
     ];
@@ -442,6 +525,19 @@ export const LedgerScreen: React.FC = () => {
       />
     );
   };
+
+  useEffect(() => {
+    if (Object.keys(appliedFilters)?.length > 0) {
+      Object.keys(appliedFilters?.listInputItem)?.map((key) => {
+        console.log('array', appliedFilters?.listInputItem[key]);
+        if (
+          appliedFilters?.listInputItem[key].every((x) => x?.selected === false)
+        ) {
+          setSelected('');
+        }
+      });
+    }
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (showCreditLimit) {
@@ -584,7 +680,24 @@ export const LedgerScreen: React.FC = () => {
       })
     );
     setSortDirection('DESC');
-    dispatch(clearAppliedFilter());
+    (selected !== 'Credited' || selectedTab === 1) &&
+      dispatch(clearAppliedFilter());
+    // console.log('selected', selected)
+    let heading =
+      ledgerSummaryData?.outStandingBalance ||
+      summaryData?.outStandingBalance > 0
+        ? 'To Receive'
+        : 'To Pay';
+    if (loggedInUser === 'distributor') {
+      heading =
+        ledgerSummaryData?.outStandingBalance ||
+        summaryData?.outStandingBalance > 0
+          ? 'To Pay'
+          : 'To Receive';
+    }
+    (selected !== 'Credited' || selectedTab === 1) &&
+      (selected !== heading || selectedTab === 0) &&
+      setSelected('');
   }, [selectedTab]);
 
   useEffect(() => {
@@ -646,7 +759,12 @@ export const LedgerScreen: React.FC = () => {
           </Text>
         </View>
       ) : (
-        <SummaryCardHeader heading={'Ledger'} cards={cards} />
+        <SummaryCardHeader
+          heading={'Ledger'}
+          cards={cards}
+          setSelected={setSelected}
+          selected={selected}
+        />
       )}
 
       <LinearGradientCard
@@ -661,7 +779,7 @@ export const LedgerScreen: React.FC = () => {
           <ComingSoon featureName="Ledger" />
         ) : (
           <>
-            <View style={{ paddingHorizontal: 12 }}>
+            <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
               <CustomHeader
                 heading={{ text: '' }}
                 left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}

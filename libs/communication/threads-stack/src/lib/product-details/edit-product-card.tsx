@@ -146,6 +146,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
         >
           <div style={styles.greyText}>Quantity</div>
           <AddToOrder
+            editable={true}
             product={editline as any}
             productInOrder={editline}
             setOrderData={updateEditableData}

@@ -36,7 +36,7 @@ import { CustomerAddDrawer } from '../customer-add-drawer/customer-add-drawer';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { isArray } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 interface BulkCustomerProps {
   convertedData: any;
@@ -263,27 +263,20 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           shippingPinCode: item?.pinCode,
         };
       }
-
-      const selectedState = stateOptions?.find((state) => {
-        if (reformedItem?.state?.value) {
-          return reformedItem?.state;
-        } else {
-          return (
-            state?.label?.toLowerCase()?.trim() ===
-            reformedItem?.state?.toString()?.toLowerCase()?.trim()
-          );
-        }
-      });
-      const selectedShippingState = shippingStateOptions?.find((state) => {
-        if (reformedItem?.shippingState?.value) {
-          return reformedItem?.shippingState;
-        } else {
-          return (
-            state?.label?.toLowerCase()?.trim() ===
-            reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
-          );
-        }
-      });
+      const selectedState = reformedItem?.state?.value
+        ? reformedItem?.state
+        : stateOptions?.filter(
+            (state) =>
+              state?.label?.toLowerCase()?.trim() ===
+              reformedItem?.state?.toString()?.toLowerCase()?.trim()
+          )[0];
+      const selectedShippingState = reformedItem?.shippingState?.value
+        ? reformedItem?.shippingState
+        : shippingStateOptions?.filter(
+            (state) =>
+              state?.label?.toLowerCase()?.trim() ===
+              reformedItem?.shippingState?.toString()?.toLowerCase()?.trim()
+          )[0];
       const divisions = divisionDropdownOptions?.filter((i) => {
         if (isArray(reformedItem?.division)) {
           return reformedItem?.division
@@ -320,12 +313,25 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             salesOrg: '',
           };
         });
+
+      const dlExp = reformedItem?.dlExpiry?.includes('-')
+        ? dayjs(
+            reformedItem?.dlExpiry,
+            reformedItem?.dlExpiry?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.dlExpiry?.includes('/')
+        ? dayjs(
+            reformedItem?.dlExpiry,
+            reformedItem?.dlExpiry?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+          ).format('DD/MM/YYYY')
+        : reformedItem?.dlExpiry;
       if (selectedState || selectedShippingState || divisions || cfas) {
         return {
           ...reformedItem,
           state: selectedState,
           shippingState: selectedShippingState,
           division: divisions,
+          dlExpiry: dlExp,
           cfa: cfas,
           country: 'IN',
         };
@@ -336,6 +342,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         shippingState: {},
         division: [],
         cfa: [],
+        dlExp: '',
         country: 'IN',
       };
     });
@@ -398,8 +405,8 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           CSTNumber: item?.cstNumber,
           gstin: item?.gstNumber,
           dlNumber: item?.licenseNumber,
-          dlExpiry: moment(item?.licenseExpiryDate, 'DD-MM-YYYY')
-            ? moment(item?.licenseExpiryDate, 'DD-MM-YYYY').format('YYYY-MM-DD')
+          dlExpiry: item?.licenseExpiryDate
+            ? dayjs(item?.licenseExpiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
             : '',
           distributorCode: item?.customerCode,
           physicalAddress: {
@@ -433,7 +440,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       fileName: fileName ?? '',
       workspaceId: workspaceDetails?.businessDetails?.id ?? '',
     };
-
     postCustomerBulk(payload);
   };
 
@@ -448,7 +454,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         gstNumber: item?.gstNumber,
         cstNumber: Number(item?.cstNumber),
         licenseNumber: item?.licenseNumber,
-        licenseExpiryDate: item?.licenseExpiryDate,
+        licenseExpiryDate: item?.licenseExpiryDate
+          ? item?.licenseExpiryDate
+          : '',
         division: Array.isArray(item?.division)
           ? item?.division?.map((i: any) => i?.value)?.join(',')
           : item?.division,
@@ -516,7 +524,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                   cfa: item?.cfa,
                   division: item?.division,
                   shippingSameAsPhysical: ['true', 'false']?.includes(
-                    item?.shippingAddressIsSameAsPhysicalAddress?.toLowerCase()
+                    item?.shippingAddressIsSameAsPhysicalAddress
+                      ?.toString()
+                      ?.toLowerCase()
                   )
                     ? Boolean(item?.shippingAddressIsSameAsPhysicalAddress)
                     : false,
@@ -630,32 +640,34 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         />
         <AppliedSmartFilterView />
       </View>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(editableData ?? []) ?? []}
-        wrapperClassName="fixActionColumn"
-      />
-      <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
-        <Button
-          variant={'gradient'}
-          text={`Upload ${editableData?.length} ${screen}`}
-          onPress={() => postCustomers()}
-          disabled={editableData?.length === 0}
-          outerStyle={{ width: 150 }}
-          gradientColors={
-            editableData?.length === 0
-              ? [colors.grey.color, colors.grey.color]
-              : Object?.values(theme.gradientButton)
-          }
-          plainColor={theme.disabledButton.background}
-          textStyle={[
-            theme.fontConfig.bold,
-            {
-              textAlign: 'center',
-              color: colors.white.color,
-            },
-          ]}
+      <View style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(editableData ?? []) ?? []}
+          wrapperClassName="fixActionColumn"
         />
+        <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
+          <Button
+            variant={'gradient'}
+            text={`Upload ${editableData?.length} ${screen}`}
+            onPress={() => postCustomers()}
+            disabled={editableData?.length === 0}
+            outerStyle={{ width: 180 }}
+            gradientColors={
+              editableData?.length === 0
+                ? [colors.grey.color, colors.grey.color]
+                : Object?.values(theme.gradientButton)
+            }
+            plainColor={theme.disabledButton.background}
+            textStyle={[
+              theme.fontConfig.bold,
+              {
+                textAlign: 'center',
+                color: colors.white.color,
+              },
+            ]}
+          />
+        </View>
       </View>
       <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}

@@ -7,6 +7,8 @@ import {
 import {
   AllInclusiveTable,
   colors,
+  Environment,
+  getConfigValue,
   LoadingSpinner,
   Tag,
   textInputValidate,
@@ -22,6 +24,7 @@ export interface ProductCfaListProps {
   data: Cfa[];
   isLoading: boolean;
   type: string;
+  division: any[];
 }
 
 const divisions = ['SENORA', 'Cross Div Pharma', 'MILMET'];
@@ -30,6 +33,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   data,
   isLoading,
   type,
+  division,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,6 +41,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const [cfaDetails, setCfaDetails] = useState(data);
   const [sortDirection, setSortDirection] = useState('');
   const [sortBy, setSortBy] = useState('');
+
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   useEffect(() => {
     if (value !== '') {
@@ -108,7 +114,9 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         ],
         currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
         moq: item.minOrderQty,
-        divisions: (
+        divisions: isZonoDigital ? (
+          division[0]?.name
+        ) : (
           <></>
           // <CustomPopUp
           //   icon={
