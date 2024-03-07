@@ -178,6 +178,8 @@ export interface PoOrderDetailsResponse {
   companyName: string;
   orderedBy: OrderBy;
   invoiceSummary: POInvoice;
+  orderState?: string;
+  refOrderNumber?: string;
 }
 
 export interface POLine {

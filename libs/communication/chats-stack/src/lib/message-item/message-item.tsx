@@ -173,6 +173,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     };
   }, []);
 
+
   return (
     <>
       {isSubMessage && (
@@ -201,7 +202,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
               }
             />
             <div style={theme.fontConfig.regular} className="username">
-              {fName || channelName}
+              {fName === 'bot' ? 'Zoey AI' : fName || channelName}
             </div>
           </div>
         )}
@@ -247,7 +248,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
             />
           )}
           {!isSubMessage && (
-            <div className={getElementClass('footer', isOwn)}>
+            <div
+              style={theme.fontConfig.regular}
+              className={getElementClass('footer', isOwn)}
+            >
               {displayDateTime(String(timetoken), 'time')}
               {isEdited && (
                 <>

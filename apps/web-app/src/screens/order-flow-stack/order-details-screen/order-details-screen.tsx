@@ -101,6 +101,7 @@ export const OrderDetailsScreen: React.FC = () => {
           tabs={Object.keys(tabs)}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
+          status={orderData?.orderState || ''}
         />
         {tabs[selectedTab]}
       </div>

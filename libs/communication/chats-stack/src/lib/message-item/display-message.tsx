@@ -5,6 +5,7 @@ import {
   MessageAction,
   MessagePayload,
   OrderMessage,
+  PaymentMesssage,
   PriceListMessageItem,
   SchemeListMessageItem,
   dispatch,
@@ -208,6 +209,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
       />
     ),
+    payment: (
+      <OrderCard
+        data={data as PaymentMesssage}
+        onActionButton={onOrderActionButton}
+      />
+    ),
     media: (
       <MediaMessage
         text={initialText}
@@ -219,6 +226,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
         onConfirm={onEditMessage}
         onCancel={onCancelEdit}
+      />
+    ),
+    nonEditableMedia: (
+      <MediaMessage
+        text={initialText}
+        media={media}
+        scrollToBottom={scrollToBottom}
+        className={className}
+        isEdit={false}
       />
     ),
     text: (
@@ -248,6 +264,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     case ChannelTypeEnum.CUSTOMERTHREAD:
       if (source === 'whatsapp')
         if (actions?.[messageType]) return MessageTemplates['nonEditableText'];
+        else if (messageType === MessageType.MEDIA)
+          return MessageTemplates['nonEditableMedia'];
         else if (!isOwn) return MessageTemplates['actionText'];
         else return MessageTemplates['nonEditableText'];
       switch (messageType) {

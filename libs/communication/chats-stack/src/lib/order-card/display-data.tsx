@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
-import { OrderMessage } from '@zonofi/seller-rtk-store';
+import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import { isEmpty } from 'lodash';
@@ -13,16 +13,15 @@ export const displayData = (
   loggedInUserType: loggedInUserType
 ): {
   [key: string]: {
-    header: string;
-    title: string;
+    title?: string;
+    subTitle?: string;
     subHeading?: JSX.Element;
     image?: string;
     infoSection1: { key: string; value: string }[];
-    buttons: { text: string; onClick: () => void }[];
+    buttons?: { text: string; onClick: () => void; color?: string }[];
   };
 } => ({
   addingItems: {
-    header: 'New “Order” has been created',
     title: '🛒 New Order Created 🎉',
     image: orderCardImg.orderCreated,
     subHeading: (
@@ -67,7 +66,6 @@ export const displayData = (
     buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
-    header: 'Final Estimate',
     title: '📋 Order Estimate',
     image: orderCardImg.orderSubmitted,
     subHeading: (
@@ -110,7 +108,6 @@ export const displayData = (
     buttons: getButtons(['viewOrder'], onActionButton),
   },
   approved: {
-    header: 'You have Approved the Order',
     title: '✅ Order Approved',
     subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
@@ -156,7 +153,6 @@ export const displayData = (
     ),
   },
   waitingForCNF: {
-    header: 'Your order is waiting for confirmation',
     title: 'Order Waiting for Confirmation',
     infoSection1: [
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
@@ -193,7 +189,6 @@ export const displayData = (
     ),
   },
   confirmed: {
-    header: 'Your order is confirmed',
     title: '✅ Final Order Estimate',
     image: orderCardImg.orderConfirmed,
     infoSection1: [
@@ -235,7 +230,6 @@ export const displayData = (
     ),
   },
   billed: {
-    header: 'You have Invoiced the Order',
     title: '💵 Invoice Details',
     image: orderCardImg.invoiceCreated,
     subHeading: (
@@ -261,11 +255,106 @@ export const displayData = (
     ],
     buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
   },
+  paymentConfirmation: {
+    subTitle: 'Payment Details Confirmed',
+    image: orderCardImg.paymentConfirmation,
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        Your payment is confirmed! We will update your ledger accordingly.
+      </div>
+    ),
+    infoSection1: [
+      ...((data as PaymentMesssage)?.date
+        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
+        : []),
+      {
+        key: '💲Amount Received: ',
+        value: getFormattedAmount(
+          (data as PaymentMesssage)?.amountReceived || 0
+        ),
+      },
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🏛️ Bank Transaction Id ',
+              value: (data as PaymentMesssage)?.bankTransactionId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🆔 UPI ID: ',
+              value: (data as PaymentMesssage)?.upiId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🔁 UPI Transaction Id:',
+              value: (data as PaymentMesssage)?.upiTransactionId,
+            },
+          ]
+        : []),
+    ],
+  },
+  paymentRecieved: {
+    subTitle: 'Your Payment Details',
+    image: orderCardImg.paymentReceived,
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        Thanks for doing the payment! We will confirm the receipt in a short
+        while!
+      </div>
+    ),
+    infoSection1: [
+      ...((data as PaymentMesssage)?.date
+        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
+        : []),
+      {
+        key: '💲Amount Received: ',
+        value: getFormattedAmount(
+          (data as PaymentMesssage)?.amountReceived || 0
+        ),
+      },
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🏛️ Bank Transaction Id ',
+              value: (data as PaymentMesssage)?.bankTransactionId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🆔 UPI ID: ',
+              value: (data as PaymentMesssage)?.upiId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🔁 UPI Transaction Id:',
+              value: (data as PaymentMesssage)?.upiTransactionId,
+            },
+          ]
+        : []),
+    ],
+    buttons: getButtons(
+      ['confirmPaymentReceived', 'paymentNotReceived'],
+      onActionButton
+    ),
+  },
 });
 
 const actionsButtons = (
-  onActionButton?: (type: ChatActionType | 'downloadInvoice') => void
-): { [key: string]: { text: string; onClick: () => void } } => ({
+  onActionButton?: (type: ChatActionType) => void
+): {
+  [key: string]: { text: string; onClick: () => void; color?: string };
+} => ({
   viewOrder: {
     text: 'View Order',
     onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
@@ -277,6 +366,15 @@ const actionsButtons = (
   createInvoice: {
     text: 'Create Invoice',
     onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
+  },
+  confirmPaymentReceived: {
+    text: 'Confirm Payment Received',
+    onClick: () => {},
+  },
+  paymentNotReceived: {
+    text: 'Payment Not Received',
+    onClick: () => {},
+    color: '#EA0500',
   },
 });
 

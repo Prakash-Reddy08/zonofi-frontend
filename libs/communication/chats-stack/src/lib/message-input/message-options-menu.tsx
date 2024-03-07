@@ -78,16 +78,16 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
     },
-    {
-      text: 'Send Payment Link',
-      image: <COMMS_SVGS.SendPaymentLinkIcon />,
-      onPress: () => {},
-    },
-    {
-      text: 'Send Campaign',
-      image: <COMMS_SVGS.SendCampaignIcon />,
-      onPress: () => {},
-    },
+    // {
+    //   text: 'Send Payment Link',
+    //   image: <COMMS_SVGS.SendPaymentLinkIcon />,
+    //   onPress: () => {},
+    // },
+    // {
+    //   text: 'Send Campaign',
+    //   image: <COMMS_SVGS.SendCampaignIcon />,
+    //   onPress: () => {},
+    // },
     {
       text: 'Upload Media',
       image: <COMMS_SVGS.UploadArrow />,
@@ -114,14 +114,14 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
           height={28}
         />
       }
-      on={'click'}
+      on={['click', 'hover']}
       position={'top left'}
       arrow={false}
       onOpen={() => setIconClass('rotate-45')}
       onClose={() => setIconClass('')}
       closeOnDocumentClick={true}
     >
-      <div className="options-menu">
+      <div className="options-menu" style={{ marginBottom: 8 }}>
         {loggedInUser !== 'distributor' ? (
           OPTIONS.map(({ image, onPress, text }, index) => (
             <div
@@ -130,17 +130,19 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
               key={index}
             >
               <span className="image">{image}</span>
-              <span className="text">{text}</span>
+              <span className="text" style={theme.fontConfig.regular}>
+                {text}
+              </span>
             </div>
           ))
         ) : (
           <div
             className="item"
-            onClick={() => closePopUpAndContinue(OPTIONS[7].onPress)}
-            key={7}
+            onClick={() => closePopUpAndContinue(OPTIONS[-1].onPress)}
+            key={-1}
           >
-            <span className="image">{OPTIONS[7].image}</span>
-            <span className="text">{OPTIONS[7].text}</span>
+            <span className="image">{OPTIONS[-1]?.image}</span>
+            <span className="text">{OPTIONS[-1]?.text}</span>
           </div>
         )}
       </div>

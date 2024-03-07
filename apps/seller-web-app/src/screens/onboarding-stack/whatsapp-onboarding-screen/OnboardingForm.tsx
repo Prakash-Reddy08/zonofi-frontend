@@ -163,7 +163,7 @@ export const OnboardingForm: React.FC<Props> = ({
             {' '}
             Register Now
           </button>
-          <div style={styles.bottomlink}>
+          {/* <div style={styles.bottomlink}>
             <span
               style={{
                 ...styles.textNormalBlack,
@@ -173,7 +173,7 @@ export const OnboardingForm: React.FC<Props> = ({
               Or we will register for you,
             </span>
             <span style={styles.textUnderline}>Just fill the form</span>
-          </div>
+          </div> */}
         </div>
       </section>
     </>

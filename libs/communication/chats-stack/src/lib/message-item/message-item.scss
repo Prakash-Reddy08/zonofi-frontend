@@ -1,4 +1,5 @@
 :root {
+  --font-regular-10: normal normal normal 10px/13px var(--chat__font-regular);
   --font-regular-12: normal normal normal 12px/16px var(--chat__font-regular);
   --font-regular-8: normal normal normal 8px/11px var(--chat__font-regular);
   --font-regular-8-italic: italic normal normal 8px/11px
@@ -286,7 +287,7 @@
         }
 
         .footer {
-          font: var(--font-regular-8);
+          font: var(--font-regular-10);
           color: var(--text-grey);
           display: flex;
           flex-direction: row;
