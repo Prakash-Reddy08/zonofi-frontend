@@ -89,7 +89,6 @@ export const ChatActionSchemesDrawer: React.FC<
   };
 
   const onCheckUnCheck = (item: Scheme) => {
-    console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
         return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
