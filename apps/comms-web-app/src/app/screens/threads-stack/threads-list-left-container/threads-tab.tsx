@@ -144,6 +144,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           ...globalStyles.flexColumn,
           ...globalStyles.flex1,
           marginRight: 11,
+          justifyContent: 'center',
+          // alignItems: 'flex-start',
         }}
       >
         <div
