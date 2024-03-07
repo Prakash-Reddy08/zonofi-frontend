@@ -14,6 +14,9 @@ import { useOuterClick } from '../helpers';
 import './text-input.scss';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
+// @ts-ignore
+import i18n from '@emoji-mart/data/i18n/en.json';
+i18n.pick = '';
 
 interface TextInputProps {
   className: string;
@@ -120,9 +123,12 @@ export const TextInput: React.FC<TextInputProps> = ({
               ref={pickerRef}
               style={{ left: 'unset' }}
             >
-              {React.cloneElement(<Picker data={emojiData} />, {
-                onEmojiSelect: handleEmojiInsertion,
-              })}
+              {React.cloneElement(
+                <Picker data={emojiData} i18n={i18n} theme={'light'} />,
+                {
+                  onEmojiSelect: handleEmojiInsertion,
+                }
+              )}
             </div>
           )}
         </div>
