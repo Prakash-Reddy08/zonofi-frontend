@@ -15,12 +15,12 @@ import {
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useRef } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
+import Popup from 'reactjs-popup';
 
 interface CreateUser {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   mobile: string;
   email: string;
   companyName: string;
@@ -30,8 +30,7 @@ interface CreateUser {
 }
 
 interface User {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   mobile: string;
   email: string;
 }
@@ -82,6 +81,33 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: '8px',
     cursor: 'pointer',
   },
+  buttonStyles: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    background: `linear-gradient(to right, ${
+      Object.values(theme.gradientButton)[0]
+    }, ${Object.values(theme.gradientButton)[1]})`,
+    cursor: 'pointer',
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 36,
+    width: 135,
+    marginRight: 20,
+  },
+  modalContainer: {
+    boxShadow: '0px 3px 6px #00000029',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    width: 460,
+    borderRadius: 8,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    padding: 20,
+    backgroundColor: theme?.menu?.background,
+    borderColor: '#DFE0E0',
+    height: 473,
+  },
 });
 
 export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
@@ -94,10 +120,10 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   const [address, setAddress] = React.useState<Address>();
   const [personalInfo, setPersonalInfo] = React.useState<User>();
   const [companyInfo, setCompanyInfo] = React.useState<Company>();
+  const popupRef = useRef() as any;
 
   const initialUserDetails = {
-    firstName: '',
-    lastName: '',
+    fullName: '',
     mobile: '',
     email: '',
     companyName: '',
@@ -107,8 +133,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   };
 
   const initialUserInputError = {
-    firstName: false,
-    lastName: false,
+    fullName: false,
     mobile: false,
     email: false,
     companyName: false,
@@ -138,8 +163,8 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const onCreateUser = () => {
     const body: any = {
-      firstName: userDetails?.firstName,
-      lastName: userDetails?.lastName,
+      firstName: userDetails?.fullName,
+      lastName: '',
       mobile: `091${userDetails?.mobile}`,
       email: userDetails?.email,
       workspaceDetails: {
@@ -166,13 +191,9 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inputList = [
     {
-      label: 'First Name*',
-      key: 'firstName',
+      label: 'Full Name*',
+      key: 'fullName',
       validationRules: [valueRequired],
-    },
-    {
-      label: 'Last Name',
-      key: 'lastName',
     },
     {
       label: 'Mobile Number*',
@@ -205,7 +226,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       validationRules: [emailValidate],
     },
     {
-      label: 'GST Number *',
+      label: 'GST Number*',
       key: 'gstin',
       validationRules: [valueRequired],
     },
@@ -214,7 +235,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
   const isUserActionDisable = React.useMemo(
     () =>
       !userInputError.email ||
-      !userInputError.firstName ||
+      !userInputError.fullName ||
       !userInputError.mobile ||
       !userInputError.companyName ||
       !userInputError.code ||
@@ -239,16 +260,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const createUserContent = () => {
     return (
-      <form
-        style={{
-          padding: '16px',
-          paddingBottom: '10px',
-          backgroundColor: 'white',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
-        }}
-      >
+      <form style={styles.modalContainer}>
         <div style={styles.createUserText}>
           {Strings.CREATE_USER.replace('X', 'Principal')}
         </div>
@@ -259,9 +271,23 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         {inputList.map((inputProps) => (
           <InputField
             {...inputProps}
-            containerStyle={{ flex: 1 }}
-            textStyle={{ fontSize: 14 }}
+            containerStyle={{
+              flex: 1,
+            }}
+            textStyle={{
+              // borderWidth: 1,
+              // height: 50,
+              // borderRadius: 8,
+              // marginTop: 12,
+              // width: 198,
+              // zIndex: 0,
+              // borderColor: theme?.input?.border,
+              // marginRight: 18,
+              fontSize: 14,
+              fontFamily: theme?.fontConfig?.regular?.fontFamily,
+            }}
             inputHeight={50}
+            width={198}
             errorStyles={{
               color: colors.zonoRed.color1,
             }}
@@ -303,16 +329,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = React.useCallback(() => {
     return (
-      <div
-        style={{
-          padding: '16px',
-          paddingBottom: '10px',
-          backgroundColor: 'white',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
-        }}
-      >
+      <div style={styles.modalContainer}>
         <div style={styles.createUserText}>
           You have successfully created user
         </div>
@@ -352,27 +369,32 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       setUserInputError(initialUserInputError);
     }
   }, [isOpenActionPop]);
-  
+
   return (
     <div>
-      <div
-        style={isOpenActionPop ? styles.addUserTextFocus : styles.addUserText}
-        // @ts-ignore
-        onClick={handleClick}
-      >
-        + Add New User
-      </div>
-      <Menu
-        id="basic-menu"
-        anchorEl={userInputListElement}
+      <Popup
+        ref={popupRef}
+        trigger={
+          <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
+            <text style={{ color: '#fff', letterSpacing: 0 }}>
+              + Add New User
+            </text>
+          </button>
+        }
         open={isOpenActionPop}
-        onClose={handleClose}
-        MenuListProps={{
-          'aria-labelledby': 'basic-button',
+        // onOpen={() => {
+
+        // }}
+        on={['click']}
+        onClose={() => {
+          handleClose();
         }}
+        closeOnDocumentClick={true}
+        position={['bottom right', 'bottom left', 'top center']}
+        contentStyle={{ zIndex: 420000 }}
       >
         {showInviteDetails ? inviteDetailsContent() : createUserContent()}
-      </Menu>
+      </Popup>
     </div>
   );
 };
