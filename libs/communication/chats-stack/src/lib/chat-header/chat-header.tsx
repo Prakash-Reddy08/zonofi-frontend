@@ -138,7 +138,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             className="pn-header__right__button"
           >
             <Tooltip title="Info">
-              <COMMS_SVGS.InfoIcon />
+              <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
             </Tooltip>
           </span>
         </div>

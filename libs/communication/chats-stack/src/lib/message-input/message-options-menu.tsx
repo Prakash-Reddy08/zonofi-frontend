@@ -78,16 +78,16 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       image: <COMMS_SVGS.Ledgers />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
     },
-    {
-      text: 'Send Payment Link',
-      image: <COMMS_SVGS.SendPaymentLinkIcon />,
-      onPress: () => {},
-    },
-    {
-      text: 'Send Campaign',
-      image: <COMMS_SVGS.SendCampaignIcon />,
-      onPress: () => {},
-    },
+    // {
+    //   text: 'Send Payment Link',
+    //   image: <COMMS_SVGS.SendPaymentLinkIcon />,
+    //   onPress: () => {},
+    // },
+    // {
+    //   text: 'Send Campaign',
+    //   image: <COMMS_SVGS.SendCampaignIcon />,
+    //   onPress: () => {},
+    // },
     {
       text: 'Upload Media',
       image: <COMMS_SVGS.UploadArrow />,
