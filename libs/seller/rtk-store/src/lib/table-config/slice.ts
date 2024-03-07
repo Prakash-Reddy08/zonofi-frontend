@@ -81,6 +81,7 @@ import {
   chatActionSendPricesEditConfig,
   chatActionViewOrderConfig,
   chatActionViewOrderEditConfig,
+  chatActionSendInvoicesConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -168,6 +169,7 @@ export const initialTableConfigState: TableConfig = {
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,
     chatActionViewOrder: chatActionViewOrderConfig,
     chatActionViewOrderEdit: chatActionViewOrderEditConfig,
+    chatActionSendInvoices: chatActionSendInvoicesConfig,
     ledgerOutstanding: ledgerOutstandingConfig,
     workspace: workspaceConfig,
   },

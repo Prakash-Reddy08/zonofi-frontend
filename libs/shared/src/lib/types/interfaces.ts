@@ -135,6 +135,16 @@ export type ChatActionViewOrderEditColumnKey =
   | 'total'
   | 'action';
 
+export type ChatActionSendInvoicesColumnKey =
+  | 'invoiceNumber'
+  | 'coNumber'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountPaid'
+  | 'paymentId'
+  | 'action';
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -943,6 +953,7 @@ export type TableKey =
   | 'chatActionSendPricesEdit'
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
+  | 'chatActionSendInvoices'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'
