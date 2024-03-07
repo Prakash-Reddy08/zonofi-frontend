@@ -108,6 +108,17 @@ export type ChatActionSendPricesColumnKey =
   | 'mrp'
   | 'price';
 
+
+export type ChatActionSendLedgerColumnKey =
+    | 'documentNo'
+    | 'division'
+    | 'documentType'
+    | 'credited'
+    | 'debit'
+    | 'balance'
+    | 'referenceNo';
+
+
 export type ChatActionSendPricesEditColumnKey =
   | 'skuCode'
   | 'title'
@@ -954,6 +965,7 @@ export type TableKey =
   | 'chatActionViewOrder'
   | 'chatActionViewOrderEdit'
   | 'chatActionSendInvoices'
+| 'chatActionSendLedger'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'
