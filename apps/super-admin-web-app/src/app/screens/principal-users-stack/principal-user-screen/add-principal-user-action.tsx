@@ -106,7 +106,15 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     padding: 20,
     backgroundColor: theme?.menu?.background,
     borderColor: '#DFE0E0',
-    height: 473,
+    minHeight: 473,
+    height: 'auto',
+  },
+  headingTextStyles: {
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.semiBold.fontFamily,
+    marginTop: 16,
+    marginBottom: 6,
   },
 });
 
@@ -206,17 +214,17 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       maxLength: 10,
     },
     {
-      label: 'Email*',
+      label: 'Email* ',
       key: 'email',
       validationRules: [valueRequired, emailValidate],
     },
     {
-      label: 'Company Name*',
+      label: 'Company Name* ',
       key: 'companyName',
       validationRules: [valueRequired],
     },
     {
-      label: 'Company Code*',
+      label: 'Company Code* ',
       key: 'code',
       validationRules: [valueRequired],
     },
@@ -226,11 +234,40 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
       validationRules: [emailValidate],
     },
     {
-      label: 'GST Number*',
+      label: 'GST Number*  ',
       key: 'gstin',
       validationRules: [valueRequired],
     },
   ];
+
+  const getInputWidth = (key) => {
+    switch (key) {
+      case 'fullName':
+      case 'mobile':
+      case 'companyName':
+      case 'code':
+      case 'gstin':
+        return 225;
+      case 'companyEmail':
+      case 'email':
+        return '100%';
+      default:
+        return 198;
+    }
+  };
+  const getInputMargin = (key) => {
+    switch (key) {
+      case 'fullName':
+      case 'companyName':
+      case 'gstin':
+        return 10;
+      case 'companyEmail':
+      case 'email':
+        return '100%';
+      default:
+        return 0;
+    }
+  };
 
   const isUserActionDisable = React.useMemo(
     () =>
@@ -267,45 +304,49 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         <div style={styles.detailsInfo}>
           {Strings.USER_FORM_DETAIL.replace('X', 'principal')}
         </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+          {inputList.map((inputProps) => (
+            <>
+              {inputProps?.key === 'companyName' && (
+                <div style={{ width: '100%' }}>
+                  <p style={styles.headingTextStyles}>Firm Details</p>
+                </div>
+              )}
 
-        {inputList.map((inputProps) => (
-          <InputField
-            {...inputProps}
-            containerStyle={{
-              flex: 1,
-            }}
-            textStyle={{
-              // borderWidth: 1,
-              // height: 50,
-              // borderRadius: 8,
-              // marginTop: 12,
-              // width: 198,
-              // zIndex: 0,
-              // borderColor: theme?.input?.border,
-              // marginRight: 18,
-              fontSize: 14,
-              fontFamily: theme?.fontConfig?.regular?.fontFamily,
-            }}
-            inputHeight={50}
-            width={198}
-            errorStyles={{
-              color: colors.zonoRed.color1,
-            }}
-            autofocus={false}
-            onValidate={(isValid: boolean) =>
-              setUserInputError((prev) => ({
-                ...prev,
-                [inputProps.key]: isValid,
-              }))
-            }
-            onChangeText={(item: string) => {
-              setUserDetails((prevState) => ({
-                ...prevState,
-                [inputProps.key]: item,
-              }));
-            }}
-          />
-        ))}
+              <InputField
+                {...inputProps}
+                containerStyle={{
+                  width: getInputWidth(inputProps?.key),
+                  marginRight: getInputMargin(inputProps?.key),
+                }}
+                textStyle={{
+                  fontSize: 14,
+                  fontFamily: theme?.fontConfig?.regular?.fontFamily,
+                }}
+                inputHeight={45}
+                width={getInputWidth(inputProps?.key)}
+                errorStyles={{
+                  color: colors.redLinearGradient.firstColor,
+                  marginTop: -5,
+                }}
+                autofocus={false}
+                onValidate={(isValid: boolean) =>
+                  setUserInputError((prev) => ({
+                    ...prev,
+                    [inputProps.key]: isValid,
+                  }))
+                }
+                onChangeText={(item: string) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    [inputProps.key]: item,
+                  }));
+                }}
+              />
+            </>
+          ))}
+        </div>
+
         <Button
           variant={isUserActionDisable ? 'plain' : 'gradient'}
           text={createPrincipalRes.isLoading ? 'Loading...' : 'Create'}
