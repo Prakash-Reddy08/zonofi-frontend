@@ -68,8 +68,8 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
   stepImage: {
     width: '100%',
     height: '80%',
-    border: '1px solid #BFC0C2',
-    borderRadius: 8,
+    // border: '1px solid #BFC0C2',
+    // borderRadius: 8,
   },
   dotContainer: {
     display: 'flex',
