@@ -36,7 +36,7 @@ const ThreadsTabNavigator: React.FC = () => {
       <Tab
         style={{
           ...theme.fontConfig.semiBold,
-          fontSize: 12,
+          fontSize: 14,
           color:
             selectedTabValue === value ? theme.secondary : theme.text.tertiary,
           textTransform: 'none',
@@ -57,6 +57,8 @@ const ThreadsTabNavigator: React.FC = () => {
             }}
           >
             <Icon
+              width={20}
+              height={20}
               color={
                 selectedTabValue === value
                   ? theme.secondary
@@ -84,6 +86,7 @@ const ThreadsTabNavigator: React.FC = () => {
       TabIndicatorProps={{
         sx: {
           backgroundColor: theme.secondary,
+          fontSize: 14,
         },
       }}
     >
