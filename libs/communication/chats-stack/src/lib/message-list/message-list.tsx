@@ -26,6 +26,7 @@ import { displayDateTime } from '@zonofi/comms-helpers';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
+import { ThemeContext } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -64,7 +65,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   } = useMessageListCore(props);
 
   const location = useLocation();
-
+  const { theme } = React.useContext(ThemeContext);
   const lastMessageUniqueReactions = Object.keys(
     messages.slice(-1)[0]?.actions?.['reaction'] || {}
   );
@@ -222,7 +223,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         backgroundImage: `url(${backgroundImage})`,
         // backgroundPosition: 'center',
         backgroundRepeat: 'repeat',
-        backgroundColor: '#FCF9F3'
+        backgroundColor: '#FCF9F3',
         // backgroundSize: 'cover',
       }}
       className={`pn-msg-list`}
@@ -242,7 +243,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </span>
 
         {_.isEmpty(channel) ? (
-          <div className="pn-msg__empty">Please select a {entityName}</div>
+          <div className="pn-msg__empty" style={theme.fontConfig.regular}>
+            Please select a {entityName}
+          </div>
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
