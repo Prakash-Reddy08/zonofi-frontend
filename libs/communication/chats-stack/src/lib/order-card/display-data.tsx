@@ -4,11 +4,13 @@ import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import { isEmpty } from 'lodash';
+import { loggedInUserType } from '@zonofi/seller-utilities';
 
 export const displayData = (
   theme: Theme,
-  data: OrderMessage | PaymentMesssage,
-  onActionButton: (type: ChatActionType) => void
+  data: OrderMessage,
+  onActionButton: (type: ChatActionType) => void,
+  loggedInUserType: loggedInUserType
 ): {
   [key: string]: {
     title?: string;
@@ -143,7 +145,12 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
+    buttons: getButtons(
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
+      onActionButton
+    ),
   },
   waitingForCNF: {
     title: 'Order Waiting for Confirmation',
@@ -174,7 +181,12 @@ export const displayData = (
         value: getFormattedAmount(data?.orderValue || 0),
       },
     ],
-    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
+    buttons: getButtons(
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
+      onActionButton
+    ),
   },
   confirmed: {
     title: '✅ Final Order Estimate',
@@ -210,7 +222,12 @@ export const displayData = (
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    buttons: getButtons(['createInvoice', 'viewOrder'], onActionButton),
+    buttons: getButtons(
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
+      onActionButton
+    ),
   },
   billed: {
     title: '💵 Invoice Details',
@@ -342,7 +359,10 @@ const actionsButtons = (
     text: 'View Order',
     onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
-  downloadInvoice: { text: 'Download Invoice', onClick: () => {} },
+  downloadInvoice: {
+    text: 'Download Invoice',
+    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+  },
   createInvoice: {
     text: 'Create Invoice',
     onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),

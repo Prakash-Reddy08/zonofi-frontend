@@ -4,6 +4,7 @@ import { displayData } from './display-data';
 import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderCardProps {
   data: OrderMessage | PaymentMesssage;
@@ -19,8 +20,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     () => getOrderCardVariant(data?.status || ''),
     [data?.status]
   );
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const cardData = displayData(theme, data, onActionButton)[
+  const cardData = displayData(theme, data, onActionButton, loggedInUserType)[
     (data as PaymentMesssage)?.type || variant
   ];
 
