@@ -1,5 +1,5 @@
-//@ts-nocheck
-import React, { useEffect, useState, useRef, useContext } from 'react';
+// @ts-nocheck
+import React, { useState, useRef, useContext } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -20,13 +20,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import Popup from 'reactjs-popup';
 import {
   dispatch,
-  getAppliedFilters,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getWorkspace,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  updateCreateProduct,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -35,12 +31,16 @@ import {
   getSearchActive,
   updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  ThemeContext,
+} from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
   const ref = useRef();
   const theme1 = useTheme();
-  const { fonts, fontSize } = theme1;
-  const route = useRoute();
+  const { fonts, fontSize } = theme1 as any;
+  const route = useRoute() as any;
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;

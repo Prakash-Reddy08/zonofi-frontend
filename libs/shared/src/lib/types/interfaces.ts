@@ -1,11 +1,4 @@
-import {
-  ArithmeticOperatorInputOptions,
-  ChatActionType,
-  InputKeyboardType,
-  ListInputItemOptions,
-  Operator,
-  StringInputItemOptions,
-} from './enum';
+import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
 
@@ -107,6 +100,15 @@ export type ChatActionSendPricesColumnKey =
   | 'margin'
   | 'mrp'
   | 'price';
+
+export type ChatActionSendLedgerColumnKey =
+  | 'documentNo'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'debit'
+  | 'balance'
+  | 'referenceNo';
 
 export type ChatActionSendPricesEditColumnKey =
   | 'skuCode'
@@ -924,6 +926,10 @@ export type TableKey =
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
   | 'chatActionSendPricesEdit'
+  | 'chatActionViewOrder'
+  | 'chatActionViewOrderEdit'
+  | 'chatActionSendInvoices'
+  | 'chatActionSendLedger'
   | 'principalInvoice'
   | 'cfaInvoice'
   | 'customerInvoice'
@@ -1526,50 +1532,6 @@ export interface ZonoTheme {
     thin: Font;
     ultraThin: Font;
   };
-}
-
-export type ListInputItem = {
-  [key in ListInputItemOptions]: InputItem[];
-};
-export interface ListSearchInputItem {
-  listInputItem: ListInputItem | object;
-  searchTerm: string;
-}
-
-export type StringInputItem = {
-  [key in StringInputItemOptions]: string;
-};
-export type ArithmeticOperatorInputItem = {
-  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
-};
-
-export type BooleanInputItem = {
-  [key: string]: boolean;
-};
-
-export type CalendarInputItem = {
-  [key: string]: string;
-};
-
-export interface InputItem {
-  id: string | number;
-  value: string;
-  selected: boolean;
-  icon?: string;
-  parentId?: string | number;
-  eitherOr?: boolean;
-}
-export interface ArithmeticOperator {
-  operator: Operator;
-  value: number;
-}
-export interface FilterInputs {
-  arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
-  booleanInputItem: BooleanInputItem | object;
-  listInputItem?: ListInputItem | object;
-  searchInputItem?: ListSearchInputItem;
-  stringInputItem?: StringInputItem | object;
-  calendarInputItem?: StringInputItem | object;
 }
 
 export interface ChannelMetadata {

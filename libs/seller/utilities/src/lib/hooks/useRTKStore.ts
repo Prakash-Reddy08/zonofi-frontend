@@ -1,6 +1,5 @@
 import {
   dispatch,
-  FilterInputs,
   store,
   updateSearchKey,
   updateCreateProduct,

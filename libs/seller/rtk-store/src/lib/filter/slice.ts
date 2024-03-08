@@ -1,19 +1,23 @@
-import {
-  FilterInputs,
-  InputItem,
-  ListInputItemOptions,
-  Operator,
-} from './model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { filtersApi } from './api';
 import _ from 'lodash';
+import {
+  FilterInputs,
+  ArithmeticOperatorInputOptions,
+  BooleanInputItemOptions,
+  InputItem,
+  ListInputItemOptions,
+  Operator,
+  StringInputItemOptions,
+  StringInputItem,
+} from '@zonofi/shared';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
 export interface FiltersState {
   filters: FilterInputs;
-  appliedFilters: FilterInputs | object;
+  appliedFilters: FilterInputs;
   error: string | null;
   searchKey?: string;
   searchKeyList?: string[];
@@ -23,17 +27,7 @@ export interface FiltersState {
 }
 
 const initialState: FiltersState = {
-  filters: {
-    arithmeticOperatorInputItem: {},
-    listInputItem: {},
-    stringInputItem: {},
-    searchInputItem: {
-      searchTerm: '',
-      listInputItem: {},
-    },
-    booleanInputItem: {},
-    calendarInputItem: {},
-  },
+  filters: {},
   appliedFilters: {},
   error: null,
   searchKey: '',
@@ -54,27 +48,33 @@ export const filtersSlice = createSlice({
         parentIdRequired?: boolean;
       }>
     ) {
-      console.log(state, action.payload.key)
-      // @ts-ignore
-      state.filters.listInputItem[action.payload.key] =
-        action.payload.inputItems?.map((x) => {
-          if (action.payload.parentIdRequired) {
-            return {
-              id: x.id,
-              value: x.value,
-              selected: x?.selected ?? false,
-              parentId: x?.parentId,
-              eitherOr: x?.eitherOr ?? false,
-            };
-          } else {
-            return {
-              id: x.id,
-              value: x.value,
-              selected: x?.selected ?? false,
-              eitherOr: x?.eitherOr ?? false,
-            };
-          }
-        });
+      const key = action.payload.key as ListInputItemOptions;
+      const data = action.payload.inputItems?.map((x) => {
+        if (action.payload.parentIdRequired) {
+          return {
+            id: x.id,
+            value: x.value,
+            selected: x?.selected ?? false,
+            parentId: x?.parentId,
+            eitherOr: x?.eitherOr ?? false,
+          };
+        } else {
+          return {
+            id: x.id,
+            value: x.value,
+            selected: x?.selected ?? false,
+            eitherOr: x?.eitherOr ?? false,
+          };
+        }
+      });
+      if (state.filters) {
+        if (state.filters.listInputItem) {
+          state.filters.listInputItem[key] = data;
+        } else {
+          // @ts-ignore
+          state.filters.listInputItem = { [key]: data };
+        }
+      }
     },
     addStringInputItems(
       state,
@@ -83,29 +83,37 @@ export const filtersSlice = createSlice({
         key: string;
       }>
     ) {
-      // @ts-ignore
-      state.filters.stringInputItem[action.payload.key] = action.payload.value;
+      const key = action.payload.key as StringInputItemOptions;
+      const data = action.payload.value;
+      if (state.filters) {
+        if (state.filters.stringInputItem) {
+          state.filters.stringInputItem[key] = data;
+        } else {
+          // @ts-ignore
+          state.filters.stringInputItem = { [key]: data };
+        }
+      }
     },
     updateListInputItem(
       state,
       action: PayloadAction<{ value: InputItem[]; key: string }>
     ) {
-      state.filters = {
-        ...state.filters,
-        listInputItem: {
-          ...state.filters.listInputItem,
-          [action.payload.key]: action.payload.value,
-        },
-      };
+      if (state.filters.listInputItem) {
+        state.filters.listInputItem[
+          action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
+      }
     },
     deleteListInputItem(state, action: PayloadAction<{ key: string }>) {
-      const newState = _.omit(state.filters.listInputItem, action.payload.key);
-      state.filters = {
-        ...state.filters,
-        listInputItem: {
-          ...newState,
-        },
-      };
+      const newState: any = _.omit(
+        state.filters.listInputItem,
+        action.payload.key
+      );
+      if (state.filters.listInputItem) {
+        state.filters.listInputItem[
+          action.payload.key as ListInputItemOptions
+        ] = newState;
+      }
     },
     updateListSearchInputItem(
       state,
@@ -115,16 +123,16 @@ export const filtersSlice = createSlice({
         key: string;
       }>
     ) {
-      state.filters = {
-        ...state.filters,
-        searchInputItem: {
+      if (state.filters.searchInputItem) {
+        const newState = {
           searchTerm: action?.payload?.searchTerm,
           listInputItem: {
             ...state.filters.searchInputItem?.listInputItem,
-            [action.payload.key]: action.payload.value,
+            [action.payload.key as ListInputItemOptions]: action.payload.value,
           },
-        },
-      };
+        };
+        state.filters.searchInputItem = newState;
+      }
     },
     updateStringInputItems(
       state,
@@ -133,13 +141,11 @@ export const filtersSlice = createSlice({
         key: string;
       }>
     ) {
-      state.filters = {
-        ...state.filters,
-        stringInputItem: {
-          ...state.filters.stringInputItem,
-          [action.payload.key]: action.payload.value,
-        },
-      };
+      if (state.filters.stringInputItem) {
+        state.filters.stringInputItem[
+          action.payload.key as StringInputItemOptions
+        ] = action.payload.value.toString();
+      }
     },
     updateCalendarInputItem(
       state,
@@ -148,6 +154,10 @@ export const filtersSlice = createSlice({
         key: string;
       }>
     ) {
+      if (state.filters.calendarInputItem) {
+        state.filters.calendarInputItem[action.payload.key] =
+          action.payload.value;
+      }
       state.filters = {
         ...state.filters,
         calendarInputItem: {
@@ -160,60 +170,26 @@ export const filtersSlice = createSlice({
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
-      if (state?.filters?.searchInputItem) {
-        state.filters.searchInputItem.searchTerm = '';
-        state.filters.searchInputItem.listInputItem = {};
-      }
-      if (state.filters.listInputItem) {
-        state.filters.listInputItem = Object.fromEntries(
-          Object.entries(state.filters.listInputItem).map(([key, value]) => [
-            key,
-            value?.map((x: any) => {
-              return { ...x, selected: false };
-            }),
-          ])
-        );
-      }
-      if (state.filters.calendarInputItem) {
-        state.filters.calendarInputItem = {};
-      }
-      if (state.filters.stringInputItem) {
-        state.filters.stringInputItem = Object.fromEntries(
-          Object.keys(state.filters.stringInputItem).map((key) => [key, ''])
-        );
-      }
-      if (state.filters.booleanInputItem) {
-        state.filters.booleanInputItem = Object.fromEntries(
-          Object.keys(state.filters.booleanInputItem).map((key) => [key, false])
-        );
-      }
-      if (state.filters.arithmeticOperatorInputItem) {
-        state.filters.arithmeticOperatorInputItem = Object.fromEntries(
-          Object.keys(state.filters.arithmeticOperatorInputItem).map((key) => [
-            key,
-            { operator: 'lt', value: 0 },
-          ])
-        );
-      }
+      state.filters = {};
     },
     addBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
     ) {
       // @ts-ignore
-      state.filters.booleanInputItem[action.payload.key] = action.payload.value;
+      state.filters.booleanInputItem[
+        action.payload.key as BooleanInputItemOptions
+      ] = action.payload.value;
     },
     updateBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
     ) {
-      state.filters = {
-        ...state.filters,
-        booleanInputItem: {
-          ...state.filters.booleanInputItem,
-          [action.payload.key]: action.payload.value,
-        },
-      };
+      if (state.filters.booleanInputItem) {
+        state.filters.booleanInputItem[
+          action.payload.key as BooleanInputItemOptions
+        ] = action.payload.value;
+      }
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
@@ -253,16 +229,12 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{ key: string; operator: Operator; value: number }>
     ) {
-      state.filters = {
-        ...state.filters,
-        arithmeticOperatorInputItem: {
-          ...state.filters.arithmeticOperatorInputItem,
-          [action.payload.key]: {
-            operator: action.payload.operator,
-            value: action.payload.value,
-          },
-        },
-      };
+      const { key, operator, value } = action.payload;
+      if (state.filters.arithmeticOperatorInputItem) {
+        state.filters.arithmeticOperatorInputItem[
+          key as ArithmeticOperatorInputOptions
+        ] = { operator, value };
+      }
     },
   },
   extraReducers: (builder) => {
@@ -403,8 +375,8 @@ export const filtersSlice = createSlice({
         const inputItems: InputItem[] = action.payload?.collections?.map(
           (x) => {
             return {
-              id: x[0]?.parentId,
-              value: x[0]?.slug,
+              id: x?.parentId,
+              value: x?.slug,
               selected: false,
             };
           }

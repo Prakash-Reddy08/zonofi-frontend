@@ -10,7 +10,6 @@ import {
   getConfigByTableKey,
   updateHeaderVisible,
   getAppliedFilters,
-  ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
   getCartModalState,
@@ -27,10 +26,8 @@ import {
   OrderFilterRequest,
 } from '@zonofi/seller-rtk-store';
 import {
-  getFormattedAmount,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   useComponentDidUpdate,
   getSelectedFilterIds,
@@ -40,6 +37,7 @@ import {
   TableSkeleton,
   getConfigValue,
   Environment,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -222,7 +220,7 @@ export const OrderScreen: React.FC = () => {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-        status:  getSelectedIds(ListInputItemOptions.orderStatus),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
         importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
       },

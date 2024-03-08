@@ -4,9 +4,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AddChannelMemberRequest,
-  ChannelMembers,
   CustomerData,
-  ListInputItemOptions,
   TeamMember,
   upsertChannel,
   clearAppliedFilter,
@@ -31,6 +29,7 @@ import {
   Button,
   ColumnConfig,
   CustomFooter,
+  ListInputItemOptions,
   RadioButton,
   TableSkeleton,
   ThemeContext,

@@ -1,0 +1,73 @@
+export enum ListInputItemOptions {
+  customers = 'Customers',
+  status = 'status',
+  routes = 'Routes',
+  products = 'products',
+  teamMembers = 'teamMembers',
+  schemeActiveStatus = 'status ',
+  schemeType = 'Scheme Type',
+  divisions = 'Divisions',
+  headDivision = 'Head Divisions',
+  activeStatus = 'Status ',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  cities = 'Cities',
+  groups = 'Groups',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
+  collections = 'Collections',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level',
+  cfa = 'CFAs',
+  distributors = 'Distributors',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  invoiceStatus = 'Invoice Status',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers ',
+  importSources = 'Import Sources',
+  returnStatus = 'Order Status ',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnType = 'Return Type',
+  returnLineStatus = 'Return Line Status',
+  ledgerTransactionType = 'Transaction Type',
+  multiMapping = 'Multi Mapping',
+  modifiedQty = 'Modified Quantity',
+  teamMemberType = 'Type',
+  importSource = 'Order Import Source',
+  poImportSource = 'Order Imported From',
+  view = 'View',
+  alphabets = 'By Alphabets',
+  poOrderStatus = 'Order Status  ',
+  orderNumber = 'Order Number',
+  cfaPrincipalCustomers = 'Customers  ',
+  //  Bulk Import
+  bulkImportTaskStatus = 'Task Status',
+  bulkImportEntityType = 'Task Type',
+}
+
+export enum StringInputItemOptions {
+  paymentId = 'paymentId',
+  skuCode = 'SKU Code',
+  customerCode = 'Customer Code',
+  mobileNumber = 'Mobile Number',
+  composition = 'Composition',
+}
+
+export enum BooleanInputItemOptions {
+  PendingPayment = 'Include Pending Payment',
+}
+
+export enum ArithmeticOperatorInputOptions {
+  outstandingPayment = 'outstandingPayment',
+  pendingPayment = 'pendingPayment',
+  paidAmount = 'paidAmount',
+  receivedAmount = 'receivedAmount',
+}
+
+export enum Operator {
+  less_than = 'lt',
+  equal_to = 'eq',
+  greater_than = 'gt',
+}
