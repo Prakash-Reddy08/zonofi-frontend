@@ -58,8 +58,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
-  const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
+  const [fetchOrder] = useGetOrderDetailsMutation();
+  const [fetchPoFile] = useGetTrackPODetailsMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   const [editOrderByCfa, cfaEditOrderResponse] = useUpdateOrderByCfaMutation();
@@ -88,16 +88,21 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     setData(undefined);
   };
 
-  const getOrder = () => {
+  const getOrder = async () => {
     if (_.isNaN(Number(orderId))) {
-      fetchPoFile({
+      await fetchPoFile({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
           includeInvoice: true,
           includeTax: true,
           pofileId: String(orderId),
         },
-      });
+      })
+        .unwrap()
+        .then((response) => {
+          const data = extractDataFromPO(response);
+          setData(data);
+        });
     } else {
       fetchOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -110,7 +115,12 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includePromotions: true,
           customerId,
         },
-      });
+      })
+        .unwrap()
+        .then((response) => {
+          const data = extractDataFromOrder(response);
+          setData(data);
+        });
     }
   };
 
@@ -254,17 +264,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     if (open) getOrder();
+    else setData(undefined);
   }, [orderId, open]);
-
-  useEffect(() => {
-    if (orderResponse?.isSuccess && orderResponse?.data) {
-      const orderData = extractDataFromOrder(orderResponse?.data);
-      setData(orderData);
-    } else if (poFileResponse?.isSuccess && poFileResponse?.data) {
-      const poData = extractDataFromPO(poFileResponse?.data);
-      setData(poData);
-    }
-  }, [orderResponse, poFileResponse]);
 
   useEffect(() => {
     if (
