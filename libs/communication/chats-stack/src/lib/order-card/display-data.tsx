@@ -3,7 +3,6 @@ import React from 'react';
 import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import { isEmpty } from 'lodash';
 import { loggedInUserType } from '@zonofi/seller-utilities';
 
 export const displayData = (
@@ -33,7 +32,7 @@ export const displayData = (
     infoSection1: [
       {
         key: '🛍️Order Id: ',
-        value: data?.refOrderNumber || '',
+        value: data?.orderId?.toString() || '',
       },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
@@ -76,7 +75,7 @@ export const displayData = (
     infoSection1: [
       {
         key: '🛍️ Order Id: ',
-        value: data?.refOrderNumber || '',
+        value: data?.orderId?.toString() || '',
       },
 
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
@@ -113,7 +112,7 @@ export const displayData = (
       <div className="text" style={theme.fontConfig.regular}>
         You have approved the{' '}
         <span style={theme.fontConfig.semiBold}>
-          Order 🛍️ {data?.refOrderNumber}
+          Order 🛍️ {data?.orderId?.toString()}
         </span>
         , and now you can invoice the order.
       </div>
@@ -194,7 +193,7 @@ export const displayData = (
     infoSection1: [
       {
         key: '🛍️ Order Id: ',
-        value: data?.refOrderNumber || '',
+        value: data?.orderId?.toString() || '',
       },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
