@@ -53,10 +53,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
 
   const [isEdit, setIsEdit] = useState(false);
-  const [sort, setSort] = useState<{ by: string; dir: string }>({
-    by: '',
-    dir: 'ASC',
-  });
   const [data, setData] = useState<OrderData>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -357,9 +353,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       </section>
       <ViewOrderTable
         columnConfig={columnConfig}
-        setSortBy={(val) => setSort((prev) => ({ ...prev, by: val }))}
-        setSortDirection={(val) => setSort((prev) => ({ ...prev, dir: val }))}
-        sortDirection={sort.dir}
         data={data?.lines || []}
         setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
         isEdit={isEdit}
