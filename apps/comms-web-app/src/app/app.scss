@@ -21,6 +21,12 @@
   .comms-threads-list-container {
     width: 340px;
   }
+  .comms-message-bubble-icon {
+    width: 10px;
+  }
+  .comms-message-bubble-action-icon {
+    width: 12px;
+  }
 }
 
 @media screen and (min-width: 1441px) {
@@ -45,5 +51,11 @@
 
   .comms-threads-list-container {
     width: 400px;
+  }
+  .comms-message-bubble-icon {
+    width: 12px;
+  }
+  .comms-message-bubble-action-icon {
+    width: 14px;
   }
 }

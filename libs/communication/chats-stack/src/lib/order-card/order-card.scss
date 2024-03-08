@@ -67,13 +67,11 @@
     border-bottom: 1px solid var(--chat--light__border--3);
 
     .text {
-      font-size: 14px;
       line-height: 19px;
       letter-spacing: -0.14px;
     }
 
     .item {
-      font-size: 14px;
       line-height: 24px;
       letter-spacing: -0.14px;
       display: flex;
@@ -87,12 +85,22 @@
     flex-direction: column;
 
     button {
-      padding: 16px;
       border: none;
       border-bottom: 1px solid var(--chat--light__border--1);
-      font-size: 14px;
       background: none;
       cursor: pointer;
+    }
+
+    @media screen and (max-width: 1440px) {
+      button {
+        padding: 12px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      button {
+        padding: 16px;
+      }
     }
   }
 }
