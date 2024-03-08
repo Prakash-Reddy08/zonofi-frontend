@@ -71,3 +71,47 @@ export enum Operator {
   equal_to = 'eq',
   greater_than = 'gt',
 }
+export interface FilterInputs {
+  arithmeticOperatorInputItem?: ArithmeticOperatorInputItem;
+  booleanInputItem?: BooleanInputItem;
+  listInputItem?: ListInputItem;
+  searchInputItem?: ListSearchInputItem;
+  stringInputItem?: StringInputItem;
+  calendarInputItem?: CalendarInputItem;
+}
+
+export type ListInputItem = {
+  [key in ListInputItemOptions]: InputItem[];
+};
+export interface ListSearchInputItem {
+  listInputItem: ListInputItem;
+  searchTerm: string;
+}
+
+export type StringInputItem = {
+  [key in StringInputItemOptions]: string;
+};
+export type ArithmeticOperatorInputItem = {
+  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
+};
+
+export type BooleanInputItem = {
+  [key: string]: boolean;
+};
+
+export type CalendarInputItem = {
+  [key: string]: string;
+};
+
+export interface InputItem {
+  id: string | number;
+  value: string;
+  selected: boolean;
+  icon?: string;
+  parentId?: string | number;
+  eitherOr?: boolean;
+}
+export interface ArithmeticOperator {
+  operator: Operator;
+  value: number;
+}
