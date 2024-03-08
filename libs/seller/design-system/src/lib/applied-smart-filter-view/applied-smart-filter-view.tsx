@@ -1,20 +1,23 @@
 import {
-  ArithmeticOperatorInputItem,
-  BooleanInputItem,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
-  ListInputItem,
-  StringInputItem,
-  CalendarInputItem,
   updateAppliedFilters,
   updateListInputItem,
   updateCalendarInputItem,
   updateStringInputItems,
   useAppSelector,
-  InputItem,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  ArithmeticOperatorInputItem,
+  BooleanInputItem,
+  ListInputItem,
+  StringInputItem,
+  CalendarInputItem,
+  InputItem,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -342,7 +345,7 @@ export const AppliedSmartFilterView: React.FC = () => {
 
   const getSelectedStringInputFilters = () => {
     const selectedValues = Object.keys(
-      filterInputs.stringInputItem as StringInputItem
+      (filterInputs.stringInputItem as StringInputItem) || {}
     )
       ?.map((y) => {
         const inputs = filterInputs.stringInputItem
@@ -356,7 +359,7 @@ export const AppliedSmartFilterView: React.FC = () => {
 
   const getSelectedCalendarInputFilters = () => {
     const selectedValues = Object.keys(
-      filterInputs.calendarInputItem as CalendarInputItem
+      (filterInputs.calendarInputItem as CalendarInputItem) || {}
     )
       ?.map((y) => {
         const inputs = filterInputs.calendarInputItem

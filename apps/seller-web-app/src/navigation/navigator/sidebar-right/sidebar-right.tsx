@@ -219,7 +219,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                         marginTop: -17,
                         color: colors.white.color,
                         ...theme.fontConfig.regular,
-                        fontSize: 13
+                        fontSize: 13,
                       }}
                     >
                       Distributors

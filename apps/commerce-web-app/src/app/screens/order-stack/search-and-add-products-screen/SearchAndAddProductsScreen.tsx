@@ -1,8 +1,6 @@
 /* eslint-disable prefer-const */
 import {
-  ListInputItemOptions,
   ProductVariants,
-  StringInputItemOptions,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
@@ -24,7 +22,9 @@ import {
 import {
   Button,
   LinearGradientCard,
+  ListInputItemOptions,
   LoadingSpinner,
+  StringInputItemOptions,
   ThemeContext,
   colors,
   highlight,

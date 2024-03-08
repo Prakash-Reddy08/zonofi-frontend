@@ -40,17 +40,17 @@ import {
   Invoice,
   useUploadCSVFileMutation,
   UploadTypes,
-  FilterInputs,
-  StringInputItemOptions,
-  ListInputItemOptions,
   getAppliedFilters,
-  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
   downloadText,
   getCSVDocumentAsync,
   LinearGradientCard,
+  FilterInputs,
+  StringInputItemOptions,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
@@ -140,7 +140,7 @@ const InvoiceScreen: React.FC = () => {
     );
   };
   const [data, setData] = useState([]);
-  const [customerCode, setCustomerCode] = useState();
+  const [customerCode, setCustomerCode] = useState('');
   const [customerIds, setCustomerIds] = useState([]);
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [pendingAmount, setPendingAmount] = useState('');
