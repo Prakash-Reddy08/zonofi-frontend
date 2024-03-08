@@ -205,6 +205,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                           fontSize: 12,
                           ...theme.fontConfig.semiBold,
                         }}
+                        nativeID="seller-sidebar-text"
                       >
                         {displayText}
                       </Text>
