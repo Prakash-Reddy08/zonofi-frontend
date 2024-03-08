@@ -78,6 +78,7 @@ import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
 import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 import SortIcon from './svgs/sort.svg';
+import CrossIconGrey from './svgs/cross-icon-grey.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -155,4 +156,5 @@ export const SHARED_SVGS = {
   FormGreyIcon,
   FacebookGreyIcon,
   SortIcon,
+  CrossIconGrey,
 };
