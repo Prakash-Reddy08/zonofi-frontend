@@ -56,6 +56,8 @@ import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
 import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
 import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
 import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
+import { ReactComponent as ThreadOrangeBg } from './thread.svg';
+import { ReactComponent as DateSkyBg } from './date.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -116,4 +118,6 @@ export const COMMS_SVGS = {
   SendPaymentLinkIcon,
   SendCampaignIcon,
   ZoeyIcon,
+  ThreadOrangeBg,
+  DateSkyBg,
 };
