@@ -235,6 +235,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         scrollToBottom={scrollToBottom}
         className={className}
         isEdit={false}
+        allowActions={allowActions}
       />
     ),
     text: (
