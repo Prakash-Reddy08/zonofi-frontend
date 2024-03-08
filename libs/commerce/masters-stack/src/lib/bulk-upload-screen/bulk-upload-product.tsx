@@ -294,7 +294,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
     searchText,
     skuCode,
     appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
-    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.cfa],
   ]);
 
   useEffect(() => {
@@ -737,7 +737,9 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter']}
           heading={{
-            text: `Imported ${convertedData?.length} Product(s)`,
+            text: `Imported ${convertedData?.length} ${
+              convertedData?.length > 1 ? 'Products' : 'Product'
+            }`,
           }}
           headingStyle={{
             fontSize: 16,
@@ -768,9 +770,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           subHeader={''}
         />
       ) : (
-        <View
-          style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
-        >
+        <View style={{ height: '100%', maxHeight: '80vh' }}>
           <AllInclusiveTable
             columns={columns}
             data={
@@ -780,10 +780,18 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
             }
             wrapperClassName="fixActionColumn"
           />
-          <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
+          <View
+            style={{ marginRight: 5, alignSelf: 'flex-end', marginBottom: 10 }}
+          >
             <Button
               variant={'gradient'}
-              text={`Upload ${editableData?.length} Products`}
+              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
+                editableData?.length
+              } ${
+                editableData?.length > 1 || editableData?.length === 0
+                  ? 'Products'
+                  : 'Product'
+              }`}
               onPress={uploadProducts}
               disabled={editableData?.length === 0}
               outerStyle={{ width: 180 }}

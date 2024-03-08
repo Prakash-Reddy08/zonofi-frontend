@@ -1,11 +1,15 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
   CustomerFormDetails,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  addListInputItems,
   dispatch,
+  getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -28,6 +32,7 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -83,9 +88,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const searchText = useAppSelector(getSearchKey);
 
   const [editableData, setEditableData] = useState<customerUpload[]>([]);
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
   const [sortDirection, setSortDirection] = useState('ASC');
+
+  const [searchedData, setSearchedData] = useState<customerUpload[]>([]);
 
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
@@ -103,6 +108,15 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
   const workspaceDetails = useAppSelector(getWorkspace);
 
   const companyCode = workspaceDetails?.code;
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [customerCode, setCustomercode] = useState('');
+
+  const [filterEmpty, setFilterEmpty] = useState<boolean>(false);
+
+  const getSelectedIds = (key: any) =>
+    getSelectedFilterIds(appliedFilters, key);
 
   const navigate = useNavigate();
 
@@ -151,19 +165,11 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     parseData(newData);
   };
 
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-  };
-
   const handleDelete = (ind: number) => {
     const newData = editableData?.filter(
       (i: customerUpload, index: number) => index !== ind
     );
     setEditableData(newData);
-  };
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return <></>;
   };
 
   const [currentEdit, setCurrentEdit] = useState<CustomerFormDetails>({
@@ -377,6 +383,101 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       setShippingStateOptions(list);
     }
   }, [getStatesAPIResponse]);
+
+  useEffect(() => {
+    const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
+      data?.map((x: any) => ({
+        id: x[idKey],
+        value: x[valueKey],
+        selected: false,
+      }));
+
+    const divisionInputItems = mapDataToInputItems(
+      divisionsAPIResponse?.data?.divisions,
+      'id',
+      'name'
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: divisionInputItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+  }, [divisionsAPIResponse?.data?.divisions]);
+
+  useEffect(() => {
+    const mobile = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.mobileNumber]
+      : '';
+    setMobileNumber(mobile);
+    const customerCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem?.[StringInputItemOptions?.customerCode]
+      : '';
+    setCustomercode(customerCode);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  useEffect(() => {
+    let filteredData = [...editableData];
+
+    if (mobileNumber) {
+      filteredData = filteredData?.filter((data) =>
+        data?.mobileNumber?.toLowerCase()?.includes(mobileNumber?.toLowerCase())
+      );
+    }
+
+    if (customerCode) {
+      filteredData = filteredData?.filter((data) =>
+        data?.customerCode?.toLowerCase()?.includes(customerCode?.toLowerCase())
+      );
+    }
+
+    const divisionsFilter = getSelectedIds(ListInputItemOptions.divisions);
+
+    if (divisionsFilter?.length > 0) {
+      const filteredDivs = divisionsAPIResponse?.data?.divisions
+        ?.filter((i) => {
+          return divisionsFilter?.includes(i?.id);
+        })
+        ?.map((i) => {
+          return i?.code?.toLowerCase();
+        });
+
+      if (filteredDivs) {
+        filteredData = filteredData?.filter((i: any) =>
+          filteredDivs?.includes(i?.division[0]?.value?.toLowerCase())
+        );
+      }
+    }
+
+    if (searchText) {
+      filteredData = filteredData.filter(
+        (data) =>
+          data?.mobileNumber
+            ?.toLowerCase()
+            ?.includes(searchText?.toLowerCase()) ||
+          data?.customerCode
+            ?.toLowerCase()
+            .includes(searchText?.toLowerCase()) ||
+          data?.customerName?.toLowerCase()?.includes(searchText?.toLowerCase())
+      );
+    }
+
+    if (
+      (searchText?.length || divisionsFilter?.length) &&
+      filteredData?.length === 0
+    ) {
+      setFilterEmpty(true);
+    } else {
+      setFilterEmpty(false);
+      setSearchedData(filteredData);
+    }
+  }, [
+    editableData,
+    searchText,
+    mobileNumber,
+    customerCode,
+    appliedFilters?.listInputItem?.[ListInputItemOptions?.divisions],
+  ]);
 
   const postCustomers = () => {
     const customers = editableData?.map((item: any) => {
@@ -622,53 +723,82 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter']}
           heading={{
-            text: `Imported ${editableData?.length} ${screen}`,
+            text: `Imported ${convertedData?.length} ${
+              convertedData?.length > 1 ? 'Customers' : 'Customer'
+            }`,
           }}
           headingStyle={{
             fontSize: 16,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
           filter={{
-            listInputItemOptions: [],
+            listInputItemOptions: [ListInputItemOptions.divisions],
+            stringInputItemOptions: [
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ],
           }}
           search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchData ?? [],
-            showSearchCard: showSearchCard,
+            handleKeyEnter: () => {},
+            renderSearchCard: () => <></>,
+            searchData: searchedData,
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
+            showSearchCard: false,
           }}
         />
         <AppliedSmartFilterView />
       </View>
-      <View style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(editableData ?? []) ?? []}
-          wrapperClassName="fixActionColumn"
+      {filterEmpty ? (
+        <EmptyView
+          minHeight={'85.5vh'}
+          image={SVGS.NoProducts}
+          header={'No Customers available.'}
+          subHeader={''}
         />
-        <View style={{ marginRight: 5, alignSelf: 'flex-end' }}>
-          <Button
-            variant={'gradient'}
-            text={`Upload ${editableData?.length} ${screen}`}
-            onPress={() => postCustomers()}
-            disabled={editableData?.length === 0}
-            outerStyle={{ width: 180 }}
-            gradientColors={
-              editableData?.length === 0
-                ? [colors.grey.color, colors.grey.color]
-                : Object?.values(theme.gradientButton)
+      ) : (
+        <View style={{ height: '100%', maxHeight: '80vh' }}>
+          <AllInclusiveTable
+            columns={columns}
+            data={
+              getRowCellDataMap(
+                searchedData?.length > 0 ? searchedData : editableData ?? []
+              ) ?? []
             }
-            plainColor={theme.disabledButton.background}
-            textStyle={[
-              theme.fontConfig.bold,
-              {
-                textAlign: 'center',
-                color: colors.white.color,
-              },
-            ]}
+            wrapperClassName="fixActionColumn"
           />
+          <View
+            style={{ marginRight: 5, alignSelf: 'flex-end', marginBottom: 10 }}
+          >
+            <Button
+              variant={'gradient'}
+              text={`${editableData?.length > 0 ? 'Upload' : ''} ${
+                editableData?.length
+              } ${
+                editableData?.length > 1 || editableData?.length === 0
+                  ? 'Customers'
+                  : 'Customer'
+              }`}
+              onPress={() => postCustomers()}
+              disabled={editableData?.length === 0}
+              outerStyle={{ width: 180 }}
+              gradientColors={
+                editableData?.length === 0
+                  ? [colors.grey.color, colors.grey.color]
+                  : Object?.values(theme.gradientButton)
+              }
+              plainColor={theme.disabledButton.background}
+              textStyle={[
+                theme.fontConfig.bold,
+                {
+                  textAlign: 'center',
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </View>
         </View>
-      </View>
+      )}
       <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}

@@ -306,7 +306,10 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitBulkEdit = () => {
-    const validation = divisiondrawer?.inputValidator();
+    const validation =
+      selectedTab === 1
+        ? divisiondrawer?.inputValidator()
+        : headDivisiondrawer?.inputValidator();
     if (!validation?.isValid) {
       setErrorModal({
         show: true,
