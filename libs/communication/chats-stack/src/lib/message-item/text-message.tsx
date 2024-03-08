@@ -52,7 +52,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
     />
   ) : text.length ? (
     <div
-      className={className + ' comms-font-size-regular'}
+      className={className + ' comms-message-bubble-text'}
       style={{ ...theme.fontConfig.regular }}
     >
       {Parser(formattedText)}
@@ -83,7 +83,7 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
   return (
     <div className="edit">
       <TextInput
-        className="edit__textarea comms-font-size-regular"
+        className="edit__textarea comms-message-bubble-text"
         onInputChange={setText}
         onEnterPress={handleConfirm}
         initialText={text}

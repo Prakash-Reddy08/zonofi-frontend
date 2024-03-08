@@ -1,14 +1,14 @@
 import { FormControl, Input, InputAdornment } from '@mui/material';
-import { ThemeContext, globalStyles } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import './styles.css';
-import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getThreadListSearchQuery,
   updateThreadListSearchQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface IThreadsSidePanelSearchProps {
   test?: any;
@@ -30,13 +30,14 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
     <FormControl
       style={{
         borderBottom: '1px solid #BFC0C2',
+        height: 60,
       }}
     >
       <Input
         style={{
           display: 'flex',
           justifyContent: 'center',
-          height: 48,
+          flex: 1,
           marginLeft: 16,
           width: 'auto',
           background: '#ECF0F4',
@@ -57,14 +58,9 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
               dispatch(updateThreadListSearchQuery(''));
             }}
             position="end"
-            style={{ marginRight: 16, cursor: 'pointer' }}
+            style={{ marginRight: 10, cursor: 'pointer' }}
           >
-            <Icon
-              type="antdesign"
-              size={20}
-              name={threadListSearchQuery === '' ? 'search1' : 'close'}
-              color="#808285"
-            />
+            <COMMS_SVGS.Search />
           </InputAdornment>
         }
       />
