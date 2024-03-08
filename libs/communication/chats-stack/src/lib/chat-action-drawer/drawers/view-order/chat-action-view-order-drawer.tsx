@@ -316,12 +316,18 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 color: theme.text.primary,
               }}
             >
-              <COMMS_SVGS.DateSkyBg />
-              {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
-              <COMMS_SVGS.ThreadOrangeBg />
-              {data?.orderNumber && (
-                <div style={theme.fontConfig.semiBold}>{data.orderNumber}</div>
-              )}
+              <div className="sub-title-item">
+                <COMMS_SVGS.DateSkyBg />
+                {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+              </div>
+              <div className="sub-title-item">
+                <COMMS_SVGS.ThreadOrangeBg />
+                {data?.orderNumber && (
+                  <div style={theme.fontConfig.semiBold}>
+                    {data.orderNumber}
+                  </div>
+                )}
+              </div>
               {data?.status && (
                 <div className="tag" style={theme.fontConfig.bold}>
                   {data.status}

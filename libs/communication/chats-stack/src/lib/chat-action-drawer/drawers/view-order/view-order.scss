@@ -7,6 +7,7 @@ section {
   margin-inline: 16px;
 
   &.header-section {
+    margin-top: 4px;
     margin-inline: 16px;
     margin-bottom: 14px;
   }
@@ -27,7 +28,13 @@ section {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
+      
+      .sub-title-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
       .tag {
         background: #64e6ba1a;
