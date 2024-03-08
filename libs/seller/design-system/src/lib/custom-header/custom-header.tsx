@@ -29,6 +29,7 @@ import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
+import './custom-header.css';
 
 export type HeaderFeatures =
   | 'heading'
@@ -160,10 +161,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               {
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: theme.text.primary,
-                fontSize: heading.fontSize ?? 20,
+              },
+              heading?.fontSize && {
+                fontSize: heading?.fontSize,
               },
               ...headingStyle,
             ]}
+            nativeID="custom-header-heading"
           >
             {heading.text}
           </Text>
@@ -441,7 +445,6 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
   },
   heading: {
-    fontSize: 24,
     marginRight: 10,
   },
   subHeading: {

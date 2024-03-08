@@ -205,6 +205,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                           fontSize: 12,
                           ...theme.fontConfig.semiBold,
                         }}
+                        nativeID="seller-sidebar-text"
                       >
                         {displayText}
                       </Text>
@@ -261,6 +262,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                       fontSize: 12,
                       ...theme.fontConfig.semiBold,
                     }}
+                    nativeID="seller-sidebar-text"
                   >
                     {displayText}
                   </Text>
@@ -317,6 +319,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           backgroundColor: theme.sideBar.background2,
         },
       ]}
+      nativeID="seller-sidebar-right"
     >
       <ScrollView style={{}} showsVerticalScrollIndicator={false}>
         {renderAppSideBar()}

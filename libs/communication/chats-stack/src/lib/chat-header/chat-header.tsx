@@ -97,7 +97,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div>
           <div
             style={theme.fontConfig.semiBold}
-            className="pn-header__left__text"
+            className="pn-header__left__text comms-font-size-sub-heading"
           >
             {title}
           </div>
