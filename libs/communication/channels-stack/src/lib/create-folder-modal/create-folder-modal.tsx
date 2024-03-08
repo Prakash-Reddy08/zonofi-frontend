@@ -347,6 +347,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           setChannelName={setFolderName}
           validationError={validationError}
           isNameAlreadyExists={isNameAlreadyExists}
+          isSubFolder={props?.isSubFolder}
         />
         {colorSelection()}
 

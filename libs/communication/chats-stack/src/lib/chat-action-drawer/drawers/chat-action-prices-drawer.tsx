@@ -561,11 +561,10 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
           onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />

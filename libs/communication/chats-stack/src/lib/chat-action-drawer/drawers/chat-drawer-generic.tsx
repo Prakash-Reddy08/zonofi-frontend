@@ -3,10 +3,9 @@ import { Drawer } from '@mui/material';
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  LoadingSpinner,
-  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import { Avatar } from '../../avatar';
@@ -278,11 +277,10 @@ export const GenericChatDrawer = <T,>({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseActionDrawer()}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />
@@ -303,4 +301,4 @@ export const GenericChatDrawer = <T,>({
       </div>
     </Drawer>
   );
-};;;;;;;;;
+};

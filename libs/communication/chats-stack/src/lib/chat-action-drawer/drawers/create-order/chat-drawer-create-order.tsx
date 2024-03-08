@@ -5,6 +5,7 @@ import {
   MessageType,
   SHARED_SVGS,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
@@ -17,6 +18,7 @@ import {
 import '../chat-drawer.scss';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -137,11 +139,10 @@ export const ChatDrawerForCreateOrder: React.FC<
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
           onClick={onCloseDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />
