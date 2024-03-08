@@ -13,13 +13,13 @@ import {
 import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-utilities';
 import {
   DropDownOptions,
   ThemeContext,
   colors,
   fontConfig,
   hash,
+  isWeb,
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -31,118 +31,117 @@ const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
 const TEXT_FONT_SIZE = 15;
 
-
 const getBackgrounds = (enableEdit: boolean) => {
-    return enableEdit
-      ? [
-          colors.colorVarient.varientA,
-          colors.colorVarient.varientB,
-          colors.colorVarient.varientC,
-          colors.colorVarient.varientD,
-          colors.colorVarient.varientE,
-          colors.colorVarient.varientF,
-          colors.colorVarient.varientG,
-          colors.colorVarient.varientH,
-          colors.colorVarient.varientI,
-          colors.colorVarient.varientJ,
-          colors.colorVarient.varientK,
-        ]
-      : [
-          { background: '#DBD1F5', color: '#24118A' },
-          { background: '#EFFBDA', color: '#7AA049' },
-          { background: '#F6DDD4', color: '#A38E4E' },
-          { background: '#DEF0FC', color: '#862E29' },
-          { background: '#FDF6D6', color: '#5E9A75' },
-          { background: '#F9E9D4', color: '#8D532F' },
-          { background: '#F1D5D6', color: '#862E29' },
-          { background: '#F1EFE6', color: '#A38E4E' },
-          { background: '#DFFBEF', color: '#5E9A75' },
-        ];
-  };
-  
-  export const getTag = (
-    mainText: string,
-    truncate: number,
-    enableEdit: boolean,
-    isEdit?: boolean | string,
-    onDelete?: () => void,
-    theme?: any
-  ) => {
-    const backGrounds = getBackgrounds(enableEdit);
-    const bgColor = backGrounds[hash(mainText, backGrounds.length)];
-    return (
-      <View
-        style={[
+  return enableEdit
+    ? [
+        colors.colorVarient.varientA,
+        colors.colorVarient.varientB,
+        colors.colorVarient.varientC,
+        colors.colorVarient.varientD,
+        colors.colorVarient.varientE,
+        colors.colorVarient.varientF,
+        colors.colorVarient.varientG,
+        colors.colorVarient.varientH,
+        colors.colorVarient.varientI,
+        colors.colorVarient.varientJ,
+        colors.colorVarient.varientK,
+      ]
+    : [
+        { background: '#DBD1F5', color: '#24118A' },
+        { background: '#EFFBDA', color: '#7AA049' },
+        { background: '#F6DDD4', color: '#A38E4E' },
+        { background: '#DEF0FC', color: '#862E29' },
+        { background: '#FDF6D6', color: '#5E9A75' },
+        { background: '#F9E9D4', color: '#8D532F' },
+        { background: '#F1D5D6', color: '#862E29' },
+        { background: '#F1EFE6', color: '#A38E4E' },
+        { background: '#DFFBEF', color: '#5E9A75' },
+      ];
+};
+
+export const getTag = (
+  mainText: string,
+  truncate: number,
+  enableEdit: boolean,
+  isEdit?: boolean | string,
+  onDelete?: () => void,
+  theme?: any
+) => {
+  const backGrounds = getBackgrounds(enableEdit);
+  const bgColor = backGrounds[hash(mainText, backGrounds.length)];
+  return (
+    <View
+      style={[
+        //@ts-ignore
+        {
           //@ts-ignore
-          {
+          backgroundColor: enableEdit ? bgColor : bgColor.background,
+          borderColor: enableEdit ? bgColor : 'transparent',
+        },
+        styles['tagContainer'],
+        { width: 'auto', height: 18 },
+      ]}
+    >
+      {mainText?.length < 17 ? (
+        <Text
+          style={[
+            styles['tagText'],
             //@ts-ignore
-            backgroundColor: enableEdit ? bgColor : bgColor.background,
-            borderColor: enableEdit ? bgColor : 'transparent',
-          },
-          styles['tagContainer'],
-          { width: 'auto', height: 18 },
-        ]}
-      >
-        {mainText?.length < 17 ? (
-          <Text
-            style={[
-              styles['tagText'],
-              //@ts-ignore
-              { color: enableEdit ? colors.white.color : bgColor?.color },
-            ]}
-          >
-            {titleTruncate(mainText, truncate)}
-          </Text>
-        ) : (
-          <Popup
-            trigger={
-              <Text
-                style={[
-                  styles['tagText'],
-                  //@ts-ignore
-                  { color: enableEdit ? colors.white.color : bgColor?.color },
-                ]}
-              >
-                {titleTruncate(mainText ?? '-', 17)}
-              </Text>
-            }
-            arrowStyle={{ color: 'transparent' }}
-            on={['hover', 'focus']}
-          >
+            { color: enableEdit ? colors.white.color : bgColor?.color },
+          ]}
+        >
+          {titleTruncate(mainText, truncate)}
+        </Text>
+      ) : (
+        <Popup
+          trigger={
             <Text
               style={[
                 styles['tagText'],
-  
-                {
-                  //@ts-ignore
-                  color: enableEdit ? colors.white.color : bgColor?.color,
-                  //@ts-ignore
-                  backgroundColor: enableEdit ? bgColor : bgColor.background,
-                },
+                //@ts-ignore
+                { color: enableEdit ? colors.white.color : bgColor?.color },
               ]}
             >
-              {mainText}
+              {titleTruncate(mainText ?? '-', 17)}
             </Text>
-          </Popup>
-        )}
-        {isEdit && (
-          <TouchableOpacity
-            style={styles['circle']}
-            onPress={() => {
-                onDelete &&  onDelete();
-            }}
+          }
+          arrowStyle={{ color: 'transparent' }}
+          on={['hover', 'focus']}
+        >
+          <Text
+            style={[
+              styles['tagText'],
+
+              {
+                //@ts-ignore
+                color: enableEdit ? colors.white.color : bgColor?.color,
+                //@ts-ignore
+                backgroundColor: enableEdit ? bgColor : bgColor.background,
+              },
+            ]}
           >
-            <Icon
-              type="entypo"
-              name="cross"
-              size={12}
-              color={colors.white.color}
-            />
-          </TouchableOpacity>
-        )}
-      </View>
-    );
-  };
+            {mainText}
+          </Text>
+        </Popup>
+      )}
+      {isEdit && (
+        <TouchableOpacity
+          style={styles['circle']}
+          onPress={() => {
+            onDelete && onDelete();
+          }}
+        >
+          <Icon
+            type="entypo"
+            name="cross"
+            size={12}
+            color={colors.white.color}
+          />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};
 
 interface selectDynamicDropDownProps {
   value?: string;
