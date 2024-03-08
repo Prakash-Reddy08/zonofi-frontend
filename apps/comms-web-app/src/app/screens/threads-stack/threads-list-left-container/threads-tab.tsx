@@ -69,7 +69,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     // borderRadius: 4,
     cursor: 'pointer',
-    paddingInline: 4,
+    paddingInline: 8,
     paddingBlock: 12,
     // borderBottom: '1px #BFC0C2 solid',
   },
@@ -144,6 +144,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           ...globalStyles.flexColumn,
           ...globalStyles.flex1,
           marginRight: 11,
+          justifyContent: 'center',
+          // alignItems: 'flex-start',
         }}
       >
         <div

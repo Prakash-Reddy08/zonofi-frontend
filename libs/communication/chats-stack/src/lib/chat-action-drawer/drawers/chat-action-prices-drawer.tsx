@@ -18,8 +18,10 @@ import {
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
+  getPaginationKey,
   getWorkspaceId,
   updateChatActionDrawer,
+  updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -29,7 +31,8 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ViewVariant } from './chat-drawer';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { isNaN } from 'lodash';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -61,15 +64,22 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 }) => {
   const theme = useContext(ThemeContext).theme;
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId } = currentChannel || {};
+  const { id, channelName, emojiId, customerId } = currentChannel || {};
+  const pagination = useAppSelector(getPaginationKey);
+
   const [addNoteToggle, setAddNoteToggle] = useState(false);
   const [selectedNote, setSelectedNote] = useState('');
   const [view, updateView] = useState<ViewVariant>('search');
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(pagination);
 
   const [searchKey, setSearchKey] = useState<string>('');
   const [listOptions, setListOptions] = useState<ProductsList[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<ProductsList[]>([]);
   const [note, setNote] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [productsListAPI, productsListAPIResponse] =
@@ -130,7 +140,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   };
 
   const onCheckUnCheck = (item: ProductsList) => {
-    console.log(item);
     if (selectedOptions?.find((i) => i?.id === item?.id)) {
       setSelectedOptions((prevState) => {
         return [...(prevState?.filter((i) => i?.id !== item?.id) || [])];
@@ -170,6 +179,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         timetoken: '',
       })
     );
+  };
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const renderTopSection = () => {
@@ -213,7 +228,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
               onClick={() => updateView('search')}
             >
               <COMMS_SVGS.RightArrow className="arrow" />
-              Review and send
+              Back
             </div>
             <div className="divider" />
           </div>
@@ -226,16 +241,41 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const renderTable = () => {
     switch (view) {
       case 'search':
-        return productsListAPIResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} />
-        ) : productsListAPIResponse?.isError ||
+        return productsListAPIResponse?.isError ||
           productsListAPIResponse?.data?.products?.length === 0 ? (
-          <span style={{ ...theme.fontConfig.regular }}>No Products Found</span>
+          <span style={{ ...theme.fontConfig.regular, padding: 14 }}>
+            No Products Found
+          </span>
         ) : (
-          <AllInclusiveTable
-            columns={columns}
-            data={getRowCellDataMap(listOptions ?? [])}
-          />
+          <>
+            <div className="divider" />
+            <div style={{ paddingRight: 10 }}>
+              <CustomHeader
+                left={[]}
+                right={['pagination']}
+                pagination={{
+                  startRecord: productsListAPIResponse?.data?.startRecord ?? 0,
+                  endRecord: productsListAPIResponse?.data?.endRecord ?? 0,
+                  totalRecords: productsListAPIResponse?.data?.total ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    productsListAPIResponse?.data?.total / pageSize
+                  ),
+                  setPageSize: onSelectPage,
+                  pageSize: pageSize,
+                }}
+              />
+            </div>
+            {productsListAPIResponse?.isLoading ? (
+              <TableSkeleton columnCount={5} />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getRowCellDataMap(listOptions ?? [])}
+              />
+            )}
+          </>
         );
       case 'review':
         return (
@@ -327,7 +367,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                   onCloseActionDrawer();
                 }}
               >
-                {actionDrawer?.type}
+                Send Price List
               </button>
             </div>
           </div>
@@ -342,14 +382,18 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       productsListAPI({
         workspaceId: workspaceId,
         params: {
-          pageSize: 40,
+          pageNo: searchKey?.length ? 1 : pageNo,
+          pageSize: pageSize,
         },
         body: {
           searchKey: searchKey,
+          customerId: customerId,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
         },
       });
     }
-  }, [actionDrawer?.open, searchKey]);
+  }, [actionDrawer?.open, searchKey, pageNo, pageSize, sortBy, sortDirection]);
 
   useEffect(() => {
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
@@ -489,16 +533,13 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon,
     () => {},
     checkboxData
   );
-
-  console.log('selectedOptions: ', selectedOptions);
-  console.log('listOptions: ', listOptions);
 
   return (
     <Drawer
@@ -520,11 +561,10 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
           onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />
@@ -610,10 +650,17 @@ const InputField = ({ initialVal, onChange }) => {
               border: 'none',
               textAlign: 'right',
               width: '100%',
+              background: 'inherit',
             }}
-            onChange={(e) => setVal(e?.target.value)}
+            onChange={(e) => {
+              if (!isNaN(Number(e?.target.value))) {
+                setVal(e?.target.value);
+              }
+            }}
             onBlur={() => {
-              onChange(val);
+              if (!isNaN(Number(val))) {
+                onChange(val);
+              }
             }}
             value={val}
           />

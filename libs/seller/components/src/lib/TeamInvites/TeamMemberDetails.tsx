@@ -92,7 +92,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     roles:
       teamMember?.teamMemberRole?.length > 0
         ? teamMember?.teamMemberRole
-            ?.map((x) => x?.title)
+            ?.map((x) => x?.title === 'CFA' ? 'Admin' : x?.title)
             ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
@@ -101,10 +101,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userId = useAppSelector(getUserData)?.id;
 
-  // const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  const userTypeOptions = ['CFA', 'Member'];
+  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  // const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member'];
-  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+  const userRoleOptions = ['Member', 'Admin'];
   const pickImage = async () => {
     const media = await pickImagesWeb();
   };

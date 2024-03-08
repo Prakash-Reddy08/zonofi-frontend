@@ -1,4 +1,8 @@
-import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import {
+  MessageEnvelope,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import React, { useContext, useRef, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
@@ -10,7 +14,7 @@ import {
 import { Avatar } from '../avatar';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { DisplayMessage } from './display-message';
-import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
+import { MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import { MessageActions } from './message-actions';
 import { ForwardMessage } from '../forward-message';
@@ -117,7 +121,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
   const { message, uuid, publisher, timetoken, channel, actions } =
     envelope || {};
 
-  const { user, type, sType } = message || {};
+  const { user, type, sType, source } = message || {};
   const { id, fName, avatar } = user || {};
 
   const msgUuid = uuid || publisher || '';
@@ -140,6 +144,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
+  const channelName = useAppSelector(getCurrentChannel)?.channelName;
 
   React.useEffect(() => {
     // Function to get the width of the element
@@ -168,6 +173,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     };
   }, []);
 
+
   return (
     <>
       {isSubMessage && (
@@ -180,16 +186,23 @@ const MessageContent: React.FC<MessageContentProps> = ({
           isSubMessage ? 'forwarded-marker' : ''
         }`}
       >
-        {!isSubMessage && user && !isOwn && (
+        {!isSubMessage && !isOwn && (
           <div className={getElementClass('user-sign', isOwn)}>
             <Avatar
-              id={id}
+              id={id || channel}
               size="mini"
-              title={fName}
+              title={fName || channelName}
               imgUrl={avatar?.contentUrl}
+              source={
+                source === 'whatsapp'
+                  ? 'whatsapp'
+                  : fName === 'bot'
+                  ? 'bot'
+                  : ''
+              }
             />
             <div style={theme.fontConfig.regular} className="username">
-              {user?.fName}
+              {fName === 'bot' ? 'Zoey AI' : fName || channelName}
             </div>
           </div>
         )}
@@ -201,7 +214,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
         >
           <DisplayMessage
             messageType={messageType}
-            className={getElementClass('bubble', isOwn)}
+            className={getElementClass('bubble', isOwn, fName === 'bot')}
             message={message}
             channel={channel}
             actions={actions}
@@ -235,7 +248,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
             />
           )}
           {!isSubMessage && (
-            <div className={getElementClass('footer', isOwn)}>
+            <div
+              style={theme.fontConfig.regular}
+              className={getElementClass('footer', isOwn)}
+            >
               {displayDateTime(String(timetoken), 'time')}
               {isEdited && (
                 <>
@@ -280,7 +296,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
   );
 };
 
-const getElementClass = (className: string, isOwn: boolean) => {
+const getElementClass = (className: string, isOwn: boolean, isBot = false) => {
+  if (isBot) {
+    return `${className} ${className}__bot`;
+  }
   if (isOwn) {
     return `${className} ${className}__own`;
   } else return className;

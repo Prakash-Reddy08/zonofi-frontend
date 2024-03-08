@@ -27,6 +27,7 @@ export const chatActionSendPricesConfig: Record<
   },
   price: {
     name: 'Price',
+    // sortField: 'PTR',
     alignment: 'flex-end',
   },
 };

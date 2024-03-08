@@ -45,6 +45,7 @@ import {
   UpdatePoFileRequest,
   UpdatePoFileResponse,
   Audit,
+  UpdatePOStatusRequest,
 } from './model';
 import { addListInputItems } from '../filter';
 import { updatePOFile, updatePOFileLine } from './slice';
@@ -908,6 +909,16 @@ export const ordersApi = Api.injectEndpoints({
         return groupedAudits;
       },
     }),
+    updatePOStatus: builder.mutation<any, UpdatePOStatusRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `commerce-v2/poFile/order/${sellerWorkspaceId}`,
+          method: 'PUT',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -947,4 +958,5 @@ export const {
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
+  useUpdatePOStatusMutation,
 } = ordersApi;

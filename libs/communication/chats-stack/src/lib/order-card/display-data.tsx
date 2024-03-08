@@ -1,320 +1,384 @@
+/* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
-import {
-  OrderMessage,
-  dispatch,
-  updateViewOrderDrawerState,
-} from '@zonofi/seller-rtk-store';
+import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
-import _ from 'lodash';
+import { orderCardImg } from './png';
+import { isEmpty } from 'lodash';
+import { loggedInUserType } from '@zonofi/seller-utilities';
 
 export const displayData = (
   theme: Theme,
   data: OrderMessage,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
+  onActionButton: (type: ChatActionType) => void,
+  loggedInUserType: loggedInUserType
 ): {
   [key: string]: {
-    header: JSX.Element;
-    title: string;
-    subHeading?: string;
+    title?: string;
+    subTitle?: string;
+    subHeading?: JSX.Element;
+    image?: string;
     infoSection1: { key: string; value: string }[];
-    infoSection2: { key: string; value: string }[];
-    buttons: { text: string; onClick: () => void }[];
+    buttons?: { text: string; onClick: () => void; color?: string }[];
   };
 } => ({
   addingItems: {
-    header: (
+    title: '🛒 New Order Created 🎉',
+    image: orderCardImg.orderCreated,
+    subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        New "<span style={theme.fontConfig.semiBold}>Order</span>" has been
-        created by{' '}
-        <span style={theme.fontConfig.semiBold}>
-          {data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'}
-        </span>
-        .
+        Namaste, We have received your order. Please review and edit or confirm
+        the order.
       </div>
     ),
-    title: '📦New Order:',
-    subHeading: `Hooray! A new order has been created by ${
-      data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'
-    }`,
     infoSection1: [
-      { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value:',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
+        key: '🛍️Order Id: ',
+        value: data?.refOrderNumber || '',
       },
+      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Discount:',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+        key: '💰 Total Order Value: ',
+        value: getFormattedAmount(Number(data?.orderValue)),
       },
+      ...(Number(data?.orderSaving)
+        ? [
+            {
+              key: '💸 Discount: ',
+              value: getFormattedAmount(Number(data?.orderSaving) || 0),
+            },
+          ]
+        : []),
+      ...(Number(data?.tax)
+        ? [
+            {
+              key: '🧾 Tax: ',
+              value: getFormattedAmount(Number(data?.tax) || 0),
+            },
+          ]
+        : []),
       {
-        key: 'Tax:',
-        value: getFormattedAmount(Number(data?.tax) || 0),
-      },
-      {
-        key: 'Net Order Value:',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(
           Number(data?.totalWithTax || data?.orderValue) || 0
         ),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
-    ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
-    header: (
+    title: '📋 Order Estimate',
+    image: orderCardImg.orderSubmitted,
+    subHeading: (
       <div className="text" style={theme.fontConfig.regular}>
-        Final Estimate
+        Thanks for your confirmation! Your order estimate is
       </div>
     ),
-    title: '📋This is your final estimate',
     infoSection1: [
-      { key: 'Order Number:', value: data?.refOrderNumber },
-      { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
+        key: '🛍️ Order Id: ',
+        value: data?.refOrderNumber || '',
       },
+
+      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Discount:',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
+        key: '💰 Total Order Value: ',
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
+      ...(Number(data?.orderSaving)
+        ? [
+            {
+              key: '💸 Discount: ',
+              value: getFormattedAmount(Number(data?.orderSaving) || 0),
+            },
+          ]
+        : []),
+      ...(Number(data?.tax)
+        ? [
+            {
+              key: '🧾 Tax: ',
+              value: getFormattedAmount(Number(data?.tax) || 0),
+            },
+          ]
+        : []),
       {
-        key: 'Tax:',
-        value: getFormattedAmount(Number(data?.tax) || 0),
-      },
-      {
-        key: 'Net Order Value:',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
     ],
-    infoSection2: [
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
-    ],
-    buttons: getButtons(data?.orderId, data?.inviteId, ['viewOrder']),
+    buttons: getButtons(['viewOrder'], onActionButton),
   },
   approved: {
-    header: (
-      <div className="text" style={theme.fontConfig.semiBold}>
-        You have Approved the Order
+    title: '✅ Order Approved',
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        You have approved the{' '}
+        <span style={theme.fontConfig.semiBold}>
+          Order 🛍️ {data?.refOrderNumber}
+        </span>
+        , and now you can invoice the order.
       </div>
     ),
-    title: '✅Your Order has been Approved by CFA',
     infoSection1: [
-      { key: 'Order Number:', value: data?.refOrderNumber },
-      { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
+      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value:',
+        key: '💰 Total Order Value: ',
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
+      },
+      ...(Number(data?.orderSaving)
+        ? [
+            {
+              key: '💸 Discount: ',
+              value: getFormattedAmount(Number(data?.orderSaving) || 0),
+            },
+          ]
+        : []),
+      ...(Number(data?.tax)
+        ? [
+            {
+              key: '🧾 Tax: ',
+              value: getFormattedAmount(Number(data?.tax) || 0),
+            },
+          ]
+        : []),
+      {
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
-      {
-        key: 'Discount:',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: 'Tax:',
-        value: getFormattedAmount(Number(data?.tax) || 0),
-      },
-      {
-        key: 'Net Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-    ],
-    infoSection2: [
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
     ],
     buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
       onActionButton
     ),
   },
   waitingForCNF: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        Order Waiting for Confirmation
-      </div>
-    ),
-    title: 'Your order is approved',
+    title: 'Order Waiting for Confirmation',
     infoSection1: [
-      { key: 'Order Number:', value: data?.refOrderNumber },
-      { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
+      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value:',
+        key: '💰 Total Order Value: ',
+        value: getFormattedAmount(Number(data?.orderValue) || 0),
+      },
+      ...(Number(data?.orderSaving)
+        ? [
+            {
+              key: '💸 Discount: ',
+              value: getFormattedAmount(Number(data?.orderSaving) || 0),
+            },
+          ]
+        : []),
+      ...(Number(data?.tax)
+        ? [
+            {
+              key: '🧾 Tax: ',
+              value: getFormattedAmount(Number(data?.tax) || 0),
+            },
+          ]
+        : []),
+      {
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(data?.orderValue || 0),
       },
-      {
-        key: 'Discount:',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: 'Tax:',
-        value: getFormattedAmount(Number(data?.tax) || 0),
-      },
-      {
-        key: 'Net Order Value:',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-    ],
-    infoSection2: [
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
     ],
     buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
       onActionButton
     ),
   },
   confirmed: {
-    header: (
-      <div className="text" style={theme.fontConfig.regular}>
-        "<span style={theme.fontConfig.semiBold}>Order</span>" for{' '}
-        <span style={theme.fontConfig.semiBold}>
-          {data?.userDetails?.firstName || data?.ownerDetails?.firstName || '-'}
-        </span>{' '}
-        has been confirmed.
-      </div>
-    ),
-    title: '📦Order Confirmed:',
+    title: '✅ Final Order Estimate',
+    image: orderCardImg.orderConfirmed,
     infoSection1: [
-      { key: 'Order Number:', value: data?.refOrderNumber },
-      { key: 'Total SKU’s:', value: data?.itemCount?.toString() || '-' },
       {
-        key: 'Total Order Value:',
+        key: '🛍️ Order Id: ',
+        value: data?.refOrderNumber || '',
+      },
+      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
+      {
+        key: '💰 Total Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
+      ...(Number(data?.orderSaving)
+        ? [
+            {
+              key: '💸 Discount: ',
+              value: getFormattedAmount(Number(data?.orderSaving) || 0),
+            },
+          ]
+        : []),
+      ...(Number(data?.tax)
+        ? [
+            {
+              key: '🧾 Tax: ',
+              value: getFormattedAmount(Number(data?.tax) || 0),
+            },
+          ]
+        : []),
       {
-        key: 'Discount:',
-        value: getFormattedAmount(Number(data?.orderSaving) || 0),
-      },
-      {
-        key: 'Tax:',
-        value: getFormattedAmount(Number(data?.tax) || 0),
-      },
-      {
-        key: 'Net Order Value:',
+        key: '💳 Net Order Value: ',
         value: getFormattedAmount(Number(data?.orderValue) || 0),
       },
-    ],
-    infoSection2: [
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
     ],
     buttons: getButtons(
-      data?.orderId,
-      data?.inviteId,
-      ['viewOrder', 'createInvoice'],
+      loggedInUserType === 'cfa'
+        ? ['createInvoice', 'viewOrder']
+        : ['viewOrder'],
       onActionButton
     ),
   },
   billed: {
-    header: (
-      <div className="text" style={theme.fontConfig.semiBold}>
-        You have Invoiced the Order
+    title: '💵 Invoice Details',
+    image: orderCardImg.invoiceCreated,
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        A new invoice has been raised for you!
       </div>
     ),
-    title: '🧾Your Order has been Invoiced',
     infoSection1: [
-      { key: 'Invoice Number:', value: '-' },
+      { key: '📄 Invoice No. : ', value: '-' },
       {
-        key: 'Total Invoiced SKU’s:',
-        value: data?.itemCount?.toString() || '-',
-      },
-      {
-        key: 'Total Invoiced Value:',
+        key: '💸 Total Invoiced Value: ',
         value: getFormattedAmount(Number(data?.totalWithTax) || 0),
       },
+      {
+        key: '🗓️ Invoice Date: ',
+        value: '-',
+      },
+      { key: '⏰ Due Date: ', value: '-' },
+      // {
+      //   key: 'Total Invoiced SKU’s: ',
+      //   value: data?.itemCount?.toString() || '-',
+      // },
     ],
-    infoSection2: [
-      { key: 'Order Number:', value: data?.refOrderNumber },
-      { key: 'Order Status:', value: data?.status },
-      { key: 'Order Type:', value: `${_.startCase(data?.orderType)} Order` },
-    ],
-    buttons: getButtons(data?.orderId, data?.inviteId, [
-      'viewOrder',
-      'downloadInvoice',
-    ]),
+    buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
   },
-  // payment: {
-  //   headerText:
-  //     '“<span className="bold">Payment Due</span>” in “<span className="bold">5 days</span>” for the invoice AGRI-2369.',
-  //   information: [
-  //     { key: 'Order Number:', value: 'AGRI-2369' },
-  //     { key: 'SKU Count:', value: '40' },
-  //     { key: 'Order Type:', value: 'WhatsApp Order' },
-  //     { key: 'Invoice Amount:', value: '₹ 18,000.00' },
-  //   ],
-  //   buttons: [
-  //     { text: 'View Order', onClick: () => {} },
-  //     { text: 'Pay Invoice', onClick: () => {} },
-  //     { text: 'View Ledger', onClick: () => {} },
-  //   ],
-  //
-  // },
-  // query: {
-  //   headerText:
-  //     '<span className="bold">Aditya Pvt. Ltd.</span> customer has raised a query on ledger.',
-  //   information: [
-  //     { key: 'Transition ID:', value: 'AGRI002647384' },
-  //     { key: 'Debit On:', value: '28 January 2024, 04:55 PM' },
-  //     { key: 'Overdue:', value: '₹8,700.00' },
-  //     { key: 'Due Since:', value: '23 days' },
-  //   ],
-  //   buttons: [{ text: 'View Ledger', onClick: () => {} }],
-  //
-  // },
+  paymentConfirmation: {
+    subTitle: 'Payment Details Confirmed',
+    image: orderCardImg.paymentConfirmation,
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        Your payment is confirmed! We will update your ledger accordingly.
+      </div>
+    ),
+    infoSection1: [
+      ...((data as PaymentMesssage)?.date
+        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
+        : []),
+      {
+        key: '💲Amount Received: ',
+        value: getFormattedAmount(
+          (data as PaymentMesssage)?.amountReceived || 0
+        ),
+      },
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🏛️ Bank Transaction Id ',
+              value: (data as PaymentMesssage)?.bankTransactionId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🆔 UPI ID: ',
+              value: (data as PaymentMesssage)?.upiId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🔁 UPI Transaction Id:',
+              value: (data as PaymentMesssage)?.upiTransactionId,
+            },
+          ]
+        : []),
+    ],
+  },
+  paymentRecieved: {
+    subTitle: 'Your Payment Details',
+    image: orderCardImg.paymentReceived,
+    subHeading: (
+      <div className="text" style={theme.fontConfig.regular}>
+        Thanks for doing the payment! We will confirm the receipt in a short
+        while!
+      </div>
+    ),
+    infoSection1: [
+      ...((data as PaymentMesssage)?.date
+        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
+        : []),
+      {
+        key: '💲Amount Received: ',
+        value: getFormattedAmount(
+          (data as PaymentMesssage)?.amountReceived || 0
+        ),
+      },
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🏛️ Bank Transaction Id ',
+              value: (data as PaymentMesssage)?.bankTransactionId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🆔 UPI ID: ',
+              value: (data as PaymentMesssage)?.upiId,
+            },
+          ]
+        : []),
+      ...((data as PaymentMesssage)?.date
+        ? [
+            {
+              key: '🔁 UPI Transaction Id:',
+              value: (data as PaymentMesssage)?.upiTransactionId,
+            },
+          ]
+        : []),
+    ],
+    buttons: getButtons(
+      ['confirmPaymentReceived', 'paymentNotReceived'],
+      onActionButton
+    ),
+  },
 });
 
 const actionsButtons = (
-  id: number,
-  customerId: string,
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
-): { [key: string]: { text: string; onClick: () => void } } => ({
+  onActionButton?: (type: ChatActionType) => void
+): {
+  [key: string]: { text: string; onClick: () => void; color?: string };
+} => ({
   viewOrder: {
     text: 'View Order',
-    onClick: () => {
-      dispatch(
-        updateViewOrderDrawerState({
-          state: true,
-          orderId: id,
-          customerId: customerId,
-        })
-      );
-    },
+    onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
-  downloadInvoice: { text: 'Download Invoice', onClick: () => {} },
+  downloadInvoice: {
+    text: 'Download Invoice',
+    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+  },
   createInvoice: {
     text: 'Create Invoice',
-    onClick: () =>
-      onActionButton(ChatActionType.CREATE_INVOICE, id, customerId),
+    onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
+  },
+  confirmPaymentReceived: {
+    text: 'Confirm Payment Received',
+    onClick: () => {},
+  },
+  paymentNotReceived: {
+    text: 'Payment Not Received',
+    onClick: () => {},
+    color: '#EA0500',
   },
 });
 
 const getButtons = (
-  id: number,
-  customerId: string,
   buttons: string[],
-  onActionButton?: (
-    type: ChatActionType,
-    orderId: number,
-    customerId: string
-  ) => void
-) =>
-  Object.entries(actionsButtons(id, customerId, onActionButton))
-    .filter(([key, _v]) => buttons.includes(key))
-    .map(([_k, value]) => value);
+  onActionButton: (type: ChatActionType) => void
+) => buttons.map((buttonKey) => actionsButtons(onActionButton)[buttonKey]);

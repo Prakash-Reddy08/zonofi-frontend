@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { ChatActionType, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { ChatActionType, ThemeContext, colors } from '@zonofi/shared';
 import {
   ItemList,
   LineData,
@@ -17,13 +17,13 @@ import { Avatar } from '../../../avatar';
 import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
-export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
+export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
   const [listOptions, setListOptions] = useState<LineData[]>([]);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [invoiceDetails, setInvoiceDetails] = useState({
     invoiceNumber: '',
     invoiceAmount: '',
@@ -89,7 +89,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
   const validateForm = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
-      let key = Object.keys(invoiceDetails)[i];
+      const key = Object.keys(invoiceDetails)[i];
       if (invoiceDetails[key]?.length === 0) {
         isValid = false;
         setErrorInput(key);
@@ -105,7 +105,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
       return;
     }
     if (invoiceDetails?.disableAmount) {
-      let itemList: ItemList[] = [];
+      const itemList: ItemList[] = [];
       listOptions?.forEach((line) => {
         if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
           itemList?.push({
@@ -141,7 +141,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
   useEffect(() => {
     if (actionDrawer?.orderId && actionDrawer?.customerId) {
       fetchOrderDetails({
-        orderId: actionDrawer?.orderId,
+        orderId: Number(actionDrawer?.orderId),
         workspaceId: workspaceId,
         dispatchFilters: false,
         body: {
@@ -208,112 +208,107 @@ export const ChatActionCreateInvoiceDrawer: React.FC<any> = ({}) => {
     }
   }, [createInvoiceResponse]);
 
-  console.log('listOptions: ', listOptions);
-
   return (
-    <>
-      <Drawer
-        open={actionDrawer?.open}
-        onClose={onClosePriceDrawer}
-        anchor="right"
-        PaperProps={{
-          sx: {
-            width: view === 'default' ? '25%' : '65%',
-            overflowX: 'hidden',
-            zIndex: 999999,
-          },
-        }}
-        id="chat-drawer-root"
-      >
-        <div className="header">
-          <div className="title">
-            {fetchOrderDetailsResponse?.isLoading ? (
-              <Skeleton
-                animation="wave"
-                variant="text"
-                sx={{ fontSize: '1rem' }}
-                width={100}
-              />
-            ) : (
-              <>
-                <span className="heading" style={theme.fontConfig.regular}>
-                  {actionDrawer?.type + ` for order`}
-                </span>
-                <span className="sub-heading" style={theme.fontConfig.semiBold}>
-                  {fetchOrderDetailsResponse?.data?.refOrderNumber}
-                  {` of `}
-                  <Avatar
-                    size="x_mini"
-                    title={currentChannel?.channelName}
-                    id={currentChannel?.id}
-                    emoji={currentChannel?.emojiId}
-                  />
-                  {` ${currentChannel?.channelName}`}
-                </span>
-              </>
-            )}
-          </div>
-          <img
-            src={SHARED_SVGS.HoverActive}
-            onClick={() => onClosePriceDrawer()}
-            style={{ cursor: 'pointer' }}
-            alt=""
-          />
+    <Drawer
+      open={actionDrawer?.open}
+      onClose={onClosePriceDrawer}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          width: view === 'default' ? '25%' : '65%',
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
+      }}
+      id="chat-drawer-root"
+    >
+      <div className="header">
+        <div className="title">
+          {fetchOrderDetailsResponse?.isLoading ? (
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: '1rem' }}
+              width={100}
+            />
+          ) : (
+            <>
+              <span className="heading" style={theme.fontConfig.regular}>
+                {actionDrawer?.type + ` for order`}
+              </span>
+              <span className="sub-heading" style={theme.fontConfig.semiBold}>
+                {fetchOrderDetailsResponse?.data?.refOrderNumber}
+                {` of `}
+                <Avatar
+                  size="x_mini"
+                  title={currentChannel?.channelName}
+                  id={currentChannel?.id}
+                  emoji={currentChannel?.emojiId}
+                />
+                {` ${currentChannel?.channelName}`}
+              </span>
+            </>
+          )}
         </div>
-        <div className="divider" />
-        {fetchOrderDetailsResponse?.isLoading ? (
-          <div style={{ padding: 24 }}>
-            <ChatActionCardSkeleton />
-          </div>
-        ) : fetchOrderDetailsResponse?.isError ? (
-          <div style={{ padding: 24 }}>
-            <span style={{ ...theme.fontConfig.regular }}>
-              Something went wrong!
-            </span>
-          </div>
-        ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
-          <div style={{ padding: 24, flex: 1 }}>
-            <span style={{ ...theme.fontConfig.regular }}>
-              Invoice already created
-            </span>
-          </div>
-        ) : (
-          <div className="contents">
-            {view === 'default' ? (
-              <ChatActionCreateInvoiceForm
-                errorInput={errorInput}
-                invoiceDetails={invoiceDetails}
-                onChange={onChange}
-              />
-            ) : (
-              <ChatActionCreateInvoiceEdit
-                lines={listOptions}
-                updateView={() => setView('default')}
-                onChangeInvoiceQty={onChangeInvoiceQty}
-              />
-            )}
-            <div className="action-footer">
-              <div className="action-bar">
-                {view === 'default' && (
-                  <span
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => setView('editLines')}
-                    className="action-button-custom"
-                  >
-                    Edit Lines & Create
-                  </span>
-                )}
-                <button
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onClosePriceDrawer}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
+      <div className="divider" />
+      {fetchOrderDetailsResponse?.isLoading ? (
+        <div style={{ padding: 24 }}>
+          <ChatActionCardSkeleton />
+        </div>
+      ) : fetchOrderDetailsResponse?.isError ? (
+        <div style={{ padding: 24 }}>
+          <span style={{ ...theme.fontConfig.regular }}>
+            Something went wrong!
+          </span>
+        </div>
+      ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
+        <div style={{ padding: 24, flex: 1 }}>
+          <span style={{ ...theme.fontConfig.regular }}>
+            Invoice already created
+          </span>
+        </div>
+      ) : (
+        <div className="contents">
+          {view === 'default' ? (
+            <ChatActionCreateInvoiceForm
+              errorInput={errorInput}
+              invoiceDetails={invoiceDetails}
+              onChange={onChange}
+            />
+          ) : (
+            <ChatActionCreateInvoiceEdit
+              lines={listOptions}
+              updateView={() => setView('default')}
+              onChangeInvoiceQty={onChangeInvoiceQty}
+            />
+          )}
+          <div className="action-footer">
+            <div className="action-bar">
+              {view === 'default' && (
+                <span
                   style={theme.fontConfig.semiBold}
-                  onClick={onCreateInvoiceBtnClick}
+                  onClick={() => setView('editLines')}
+                  className="action-button-custom"
                 >
-                  Create Invoice
-                </button>
-              </div>
+                  Edit Lines & Create
+                </span>
+              )}
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={onCreateInvoiceBtnClick}
+              >
+                Create Invoice
+              </button>
             </div>
           </div>
-        )}
-      </Drawer>
-    </>
+        </div>
+      )}
+    </Drawer>
   );
 };

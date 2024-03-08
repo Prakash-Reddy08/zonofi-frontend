@@ -1,21 +1,25 @@
 import React, { useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
+  AllInclusiveTable,
   ChatActionNoteOption,
-  LoadingSpinner,
-  SHARED_SVGS,
+  TableSkeleton,
   ThemeContext,
+  colors,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import { Avatar } from '../../avatar';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  PartyAccountBook,
+  getConfigByTableKey,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import './chat-drawer-generic.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { TextInput } from '../../text-input';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import moment from 'moment';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { CalendarComponent } from 'libs/seller/design-system/src/lib/date-range-calender-view/date-range-calender-view';
+import { CalendarComponent, CustomHeader } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export type ViewVariant = 'search' | 'review' | 'ledger';
 
@@ -30,7 +34,7 @@ interface ChatDrawerProps<T> {
   };
   isLoading: boolean;
   emptyStateMessage: string;
-  list: T[];
+  list: PartyAccountBook[];
   selectedOptions: T[];
   renderItem: (item: T, isSelected: boolean, isReview: boolean) => JSX.Element;
   headingText: string;
@@ -77,7 +81,11 @@ export const GenericChatDrawer = <T,>({
   const renderTopSection = () => {
     return (
       <div
-        style={{ display: 'flex', flexDirection: 'row' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+        }}
         className="search_generic"
       >
         <div
@@ -90,7 +98,7 @@ export const GenericChatDrawer = <T,>({
             flexDirection: 'row',
             justifyContent: 'space-between',
             cursor: 'pointer',
-            width: '90%',
+            width: 250,
           }}
         >
           <div>
@@ -115,7 +123,6 @@ export const GenericChatDrawer = <T,>({
             fontSize: 14,
             color: '#1D1D22',
             cursor: 'pointer',
-            width: '10%',
             marginLeft: 8,
             display: 'flex',
             justifyContent: 'center',
@@ -154,27 +161,27 @@ export const GenericChatDrawer = <T,>({
     );
   };
 
-  const renderList = () => {
-    return isLoading ? (
-      <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
-    ) : list.length > 0 ? (
-      list.map((item, index) => {
-        const isSelected = selectedOptions?.some(
-          (i) => i?.['id'] === item?.['id']
-        );
-        return <div key={index}>{renderItem(item, isSelected, false)}</div>;
-      })
-    ) : (
-      <span
-        style={{
-          flex: 1,
-          ...theme.fontConfig.regular,
-        }}
-      >
-        {emptyStateMessage}
-      </span>
-    );
-  };
+  // const renderList = () => {
+  //   return isLoading ? (
+  //     <LoadingSpinner customStyle={{ flex: 1 }} size="large" />
+  //   ) : list.length > 0 ? (
+  //     list.map((item, index) => {
+  //       const isSelected = selectedOptions?.some(
+  //         (i) => i?.['id'] === item?.['id']
+  //       );
+  //       return <div key={index}>{renderItem(item, isSelected, false)}</div>;
+  //     })
+  //   ) : (
+  //     <span
+  //       style={{
+  //         flex: 1,
+  //         ...theme.fontConfig.regular,
+  //       }}
+  //     >
+  //       {emptyStateMessage}
+  //     </span>
+  //   );
+  // };
 
   const renderFooter = () => {
     return (
@@ -206,13 +213,57 @@ export const GenericChatDrawer = <T,>({
     onCloseDrawer();
   };
 
+  const columnConfigSearch = useAppSelector(
+    getConfigByTableKey('chatActionSendLedger')
+  );
+
+  const columnConfig = columnConfigSearch;
+
+  const columns = useReactTableCell(columnConfig);
+
+  const getRowCellDataMap = (data: PartyAccountBook[]) => {
+    return data.map((ledger, index) => {
+      return {
+        documentNo: ledger?.docNumber ?? '-',
+
+        division: ledger?.divisionName ?? '-',
+        documentType:
+          ledger.transactionType === 'INV'
+            ? 'Purchase Invoice'
+            : 'Payment Transaction',
+        credited: (
+          <span style={{ color: '#EA0500' }}>
+            {' '}
+            {getFormattedAmount(ledger?.creditAmount)}{' '}
+          </span>
+        ),
+        debit: (
+          <span style={{ color: '#6BBE4E' }}>
+            {' '}
+            {getFormattedAmount(ledger?.debitAmount)}{' '}
+          </span>
+        ),
+        balance: getFormattedAmount(ledger?.balance),
+        referenceNo: ledger?.paymentId ?? '-',
+      };
+    });
+  };
+
+  const renderTable = () => {
+    return isLoading ? (
+      <TableSkeleton columnCount={5} />
+    ) : (
+      <AllInclusiveTable columns={columns} data={getRowCellDataMap(list)} />
+    );
+  };
+
   return (
     <Drawer
       open={isOpen}
       onClose={onCloseActionDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '30%', overflowX: 'hidden', zIndex: 4200 },
+        sx: { width: '70%', overflowX: 'hidden', zIndex: 4200 },
       }}
       id="chat-drawer-generic-root"
     >
@@ -226,17 +277,26 @@ export const GenericChatDrawer = <T,>({
             {` ${channelName}`}
           </span>
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
-          onClick={() => onCloseActionDrawer()}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onCloseActionDrawer}
           style={{ cursor: 'pointer' }}
-          alt=""
         />
       </div>
       <div className="divider" />
       <div className="contents">
         {renderTopSection()}
-        <div className="list">{renderList()}</div>
+        <div
+          className="list"
+          style={{
+            paddingLeft: 0,
+            paddingRight: 0,
+            paddingTop: 14,
+            paddingBottom: 14,
+          }}
+        >
+          {renderTable()}
+        </div>
         {(selectedOptions.length > 0 || isLedgerDrawer) && renderFooter()}
       </div>
     </Drawer>

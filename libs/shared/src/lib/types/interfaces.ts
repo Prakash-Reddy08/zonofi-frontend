@@ -120,6 +120,33 @@ export type ChatActionSendPricesEditColumnKey =
   | 'newPrice'
   | 'action';
 
+export type ChatActionViewOrderColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'price'
+  | 'quantity'
+  | 'total';
+
+export type ChatActionViewOrderEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'price'
+  | 'quantity'
+  | 'total'
+  | 'action';
+
+export type ChatActionSendInvoicesColumnKey =
+  | 'invoiceNumber'
+  | 'coNumber'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountPaid'
+  | 'paymentId'
+  | 'action';
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'

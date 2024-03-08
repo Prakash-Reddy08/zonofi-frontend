@@ -66,12 +66,21 @@ export const BulkUploadScreen: React.FC<any> = () => {
       />
       <View style={{ marginHorizontal: 10 }}>
         {convertedData?.length === 0 ? (
-          <BulkUploadView
-            convertedData={convertedData}
-            setParsedData={setConvertedData}
-            screen={screen}
-            setFileName={setFileName}
-          />
+          <View
+            style={{
+              height: '100%',
+              marginTop: 10,
+              maxHeight: '85vh',
+              overflow: 'scroll',
+            }}
+          >
+            <BulkUploadView
+              convertedData={convertedData}
+              setParsedData={setConvertedData}
+              screen={screen}
+              setFileName={setFileName}
+            />
+          </View>
         ) : screen === 'Cfas' ? (
           <BulkUploadCfa convertedData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' ? (

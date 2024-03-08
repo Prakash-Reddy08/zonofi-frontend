@@ -136,11 +136,17 @@ export const InputField: React.FC<InputFieldProps> = ({
         }
         value={text}
         onChangeText={(text) => {
+          const phone = text.match(/\d+/g) || [];
+          let number = phone[0] || '';
+          if (number.length >= 10) {
+            number = number.substring(0, 10);
+          }
+          const text_ = label === 'Mobile Number*' ? number : text;
           if (!_.isUndefined(onChangeText)) {
-            onChangeText(text, name);
+            onChangeText(text_, name);
           }
           checkValue(
-            text,
+            text_,
             mask,
             maskType,
             setText,

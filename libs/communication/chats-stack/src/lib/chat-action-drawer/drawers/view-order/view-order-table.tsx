@@ -1,0 +1,311 @@
+import { Tooltip } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  debounce,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+
+export interface OrderDataLine {
+  orderId: number;
+  orderLineId: number;
+  poFileLineId: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+}
+
+interface ViewOrderTableProps {
+  columnConfig: Record<string, ColumnConfig>;
+  data: OrderDataLine[];
+  setData: (val: OrderDataLine[]) => void;
+  isEdit: boolean;
+  setIsEdit: (val: boolean) => void;
+  onSaveChanges: () => void;
+  allowEdit: boolean;
+}
+
+export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
+  columnConfig,
+  data,
+  setData,
+  isEdit,
+  setIsEdit,
+  onSaveChanges,
+  allowEdit,
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+  const [searchKey, setSearchKey] = useState<string>('');
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+
+  useEffect(() => {
+    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+    setData(sorted);
+  }, [data, sortBy, sortDirection]);
+
+  const onSearchHandler = debounce(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (!isEdit) {
+        setSearchKey(e.target.value);
+      }
+    },
+    isEdit ? 500 : 0
+  );
+
+  const deleteItem = (lineId: number) => {
+    setData(
+      data?.map((line, index) => {
+        if (index === lineId) {
+          return {
+            ...line,
+            deleted: true,
+            newQty: 0,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
+  };
+
+  const updateQuantity = (lineId: number, updatedQuantity: number) => {
+    if (!_.isNaN(updatedQuantity)) {
+      setData(
+        data?.map((line, index) => {
+          if (index === lineId) {
+            return {
+              ...line,
+              newQty:
+                Math.ceil(Number(updatedQuantity) / (line.moq || 1)) * line.moq,
+            };
+          } else {
+            return line;
+          }
+        })
+      );
+    }
+  };
+
+  const getRowCellDataMap = (data: OrderDataLine[]) => {
+    return data
+      ?.filter((x) => !x.deleted)
+      ?.filter(
+        (line) =>
+          isEdit ||
+          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
+      )
+      ?.map((item, index) => ({
+        ...item,
+        title: (
+          <div
+            style={{
+              marginBlock: 22,
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+            }}
+          >
+            {_.startCase(_.camelCase(item?.title))}
+          </div>
+        ),
+        quantity:
+          isEdit && item?.orderId ? (
+            <InputField
+              theme={theme}
+              initialVal={item?.newQty}
+              onChange={(newVal) => {
+                updateQuantity(index, newVal);
+              }}
+              key={index}
+            />
+          ) : (
+            item?.quantity
+          ),
+        price: getFormattedAmount(item?.price || 0),
+        total: getFormattedAmount(
+          (isEdit ? item?.price * item?.quantity : item?.total) || 0
+        ),
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <COMMS_SVGS.DeleteIcon
+              color="#EA0500"
+              onClick={() => {
+                updateQuantity(index, 0);
+                deleteItem(index);
+              }}
+            />
+          </div>
+        ),
+      }));
+  };
+
+  const viewActions = () => (
+    <div className="action-section">
+      <Tooltip title={'Edit Order'}>
+        <div className="button" onClick={() => setIsEdit(true)}>
+          <COMMS_SVGS.EditIcon />
+        </div>
+      </Tooltip>
+      {/* <Tooltip title ={'View Parsed Image'}>
+        
+      <Icon
+        name="image"
+        type="feather"
+        color={theme.text.tertiary}
+        size={24}
+        onPress={() => {}}
+      />
+      </Tooltip>
+      <Tooltip title={'View Order Details in Orders'}>
+      <Icon
+        name="external-link"
+        type="feather"
+        color={theme.text.tertiary}
+        size={24}
+        onPress={() => {}}
+      />
+      </Tooltip> */}
+    </div>
+  );
+
+  const editActions = () => (
+    <div className="action-section">
+      <button
+        style={{
+          ...theme.fontConfig.regular,
+          border: `1px solid ${theme.secondary}`,
+          backgroundColor: theme.primary,
+          color: theme.secondary,
+        }}
+        onClick={() => {
+          setIsEdit(false);
+        }}
+      >
+        Cancel
+      </button>
+      <button
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#F2F2F2',
+          background: theme.secondary,
+          border: 'none',
+        }}
+        onClick={() => {
+          onSaveChanges();
+        }}
+      >
+        Save Changes{' '}
+      </button>
+    </div>
+  );
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon
+  );
+
+  return (
+    <>
+      <section>
+        {!isEdit ? (
+          <div className="search_bar">
+            <COMMS_SVGS.Search className="icon" />
+            <input
+              // value={searchKey}
+              onChange={onSearchHandler}
+              placeholder={'Search SKU, Product Name'}
+              style={theme.fontConfig.regular}
+            />
+          </div>
+        ) : (
+          <div />
+        )}
+        {allowEdit && (isEdit ? editActions() : viewActions())}
+      </section>
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(data || [])}
+      />
+    </>
+  );
+};
+
+const InputField = ({
+  initialVal,
+  onChange,
+  theme,
+}: {
+  initialVal: number;
+  onChange: (val: number) => void;
+  theme: Theme;
+}) => {
+  const [val, setVal] = useState(initialVal?.toString());
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: `${theme.secondary}80`,
+          borderStyle: 'solid',
+          width: 110,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            padding: 8,
+          }}
+        >
+          <input
+            style={{
+              border: 'none',
+              textAlign: 'right',
+              width: '100%',
+            }}
+            onChange={(e) => setVal(e?.target.value)}
+            onBlur={() => {
+              const qty = Number(val);
+              onChange(!_.isNaN(qty) ? qty : initialVal);
+            }}
+            value={val}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const sortData = (
+  data: OrderDataLine[],
+  sort: { by: string; dir: string }
+): OrderDataLine[] => {
+  const { by, dir } = sort;
+
+  if (dir === 'ASC') return data?.sort((a, b) => a?.[by] - b?.[by]);
+  if (dir === 'DESC') return data?.sort((a, b) => b?.[by] - a?.[by]);
+  return data;
+};

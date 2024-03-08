@@ -5,7 +5,7 @@ export const bulkCustomerUploadConfig: Record<
   ColumnConfig
 > = {
   firmName: {
-    name: 'firmName',
+    name: 'Firm Name',
   },
   customerName: {
     name: 'Customer Name',
@@ -53,11 +53,11 @@ export const bulkCustomerUploadConfig: Record<
   pinCode: {
     name: 'Pin Code',
   },
-  state: {
-    name: 'State',
-  },
   city: {
     name: 'City',
+  },
+  state: {
+    name: 'State',
   },
   shippingAddressIsSameAsPhysicalAddress: {
     name: 'Shipping Address Same as Physical',

@@ -231,6 +231,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   const onBulkEditSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     const editedCfa: any = {
       cfaName: bulkEditRow?.name,
       cfaCode: bulkEditRow?.code,
