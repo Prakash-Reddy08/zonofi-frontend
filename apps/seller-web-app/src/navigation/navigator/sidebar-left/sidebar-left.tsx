@@ -252,11 +252,11 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                   style={{
                     color: theme.primary,
                     textAlign: 'center',
-                    fontSize: 12,
                     writingMode: 'vertical-lr',
                     transform: 'rotate(180deg)',
                     ...theme.fontConfig.semiBold,
                   }}
+                  id="seller-sidebar-text"
                 >
                   {!isPharmConnect && isHome ? 'Home' : displayText}
                 </div>

@@ -219,7 +219,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                         marginTop: -17,
                         color: colors.white.color,
                         ...theme.fontConfig.regular,
-                        fontSize: 13
+                        fontSize: 13,
                       }}
                     >
                       Distributors
@@ -261,6 +261,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                       fontSize: 12,
                       ...theme.fontConfig.semiBold,
                     }}
+                    nativeID="seller-sidebar-text"
                   >
                     {displayText}
                   </Text>
@@ -317,6 +318,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           backgroundColor: theme.sideBar.background2,
         },
       ]}
+      nativeID="seller-sidebar-right"
     >
       <ScrollView style={{}} showsVerticalScrollIndicator={false}>
         {renderAppSideBar()}

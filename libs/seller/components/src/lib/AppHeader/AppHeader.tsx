@@ -24,6 +24,7 @@ import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
 import Icon from 'react-native-easy-icon';
+import './AppHeader.css'
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -107,12 +108,13 @@ export const AppHeader = ({
           style={[
             {
               color: '#1D1D22',
-              fontSize: location?.state?.headerText ? 16 : 24,
+              fontSize: location?.state?.headerText && 16,
             },
             location?.state?.headerText
               ? theme.fontConfig.regular
               : theme.fontConfig.bold,
           ]}
+          nativeID={!location?.state?.headerText && 'seller-app-header'}
         >
           {displayText}
         </Text>
