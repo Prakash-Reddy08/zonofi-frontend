@@ -192,7 +192,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       case 'search':
         return (
           <div className="search">
-            <div className="search_bar">
+            <div className="search-bar">
               <COMMS_SVGS.Search className="icon" />
               <input
                 value={searchKey}
@@ -221,16 +221,13 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         );
       case 'review':
         return (
-          <div>
-            <div
-              className="review"
-              style={theme.fontConfig.semiBold}
-              onClick={() => updateView('search')}
-            >
-              <COMMS_SVGS.RightArrow className="arrow" />
-              Back
-            </div>
-            <div className="divider" />
+          <div
+            className="review-back"
+            style={theme.fontConfig.semiBold}
+            onClick={() => updateView('search')}
+          >
+            <COMMS_SVGS.RightArrow className="arrow" />
+            Back
           </div>
         );
       default:
@@ -243,12 +240,11 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       case 'search':
         return productsListAPIResponse?.isError ||
           productsListAPIResponse?.data?.products?.length === 0 ? (
-          <span style={{ ...theme.fontConfig.regular, padding: 14 }}>
+          <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
             No Products Found
           </span>
         ) : (
           <>
-            <div className="divider" />
             <div style={{ paddingRight: 10 }}>
               <CustomHeader
                 left={[]}
@@ -470,20 +466,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
               updatePrice(product?.id, newVal);
             }}
             key={index}
-            // extraComponent={
-            //   index === 0 && (
-            //     <Popup
-            //       arrow={true}
-            //       open={showTooltip}
-            //       trigger={<></>}
-            //       contentStyle={{ display: 'flex', flexDirection: 'column' }}
-            //     >
-            //       <span>Selling Price</span>
-            //       <span>Input your selling price and select the indicator</span>
-            //       <button onClick={() => setShowTooltip(false)}>Done</button>
-            //     </Popup>
-            //   )
-            // }
           />
         ),
         margin: product?.margin
@@ -551,70 +533,31 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       }}
       id="chat-drawer-root"
     >
-      <div className="header">
-        <div className="title">
-          <span className="heading" style={theme.fontConfig.regular}>
-            {actionDrawer?.type + ` to`}
-          </span>
-          <span className="sub-heading" style={theme.fontConfig.semiBold}>
-            <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-            {` ${channelName}`}
-          </span>
+      <div className="chat-drawer-main">
+        <div className="header">
+          <div className="title">
+            <span className="heading" style={theme.fontConfig.regular}>
+              {actionDrawer?.type + ` to`}
+            </span>
+            <span className="sub-heading" style={theme.fontConfig.semiBold}>
+              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
+              {` ${channelName}`}
+            </span>
+          </div>
+          <COMMS_SVGS.CloseCross
+            color={colors.gray.primary}
+            onClick={onCloseActionDrawer}
+            style={{ cursor: 'pointer' }}
+          />
         </div>
-        <COMMS_SVGS.CloseCross
-          color={colors.gray.primary}
-          onClick={onCloseActionDrawer}
-          style={{ cursor: 'pointer' }}
-        />
-      </div>
-      <div className="divider" />
-      <div className="contents">
-        {renderTopSection()}
-        <div
-          className="list"
-          style={{
-            paddingLeft: 0,
-            paddingRight: 0,
-            paddingTop: 14,
-            paddingBottom: 14,
-          }}
-        >
-          {renderTable()}
+        <div className="divider" />
+        <div className="contents">
+          {renderTopSection()}
+          <div className="list-container">{renderTable()}</div>
+          {selectedOptions.length > 0 && renderFooter()}
         </div>
-        {selectedOptions.length > 0 && renderFooter()}
       </div>
     </Drawer>
-
-    // <ChatDrawer
-    //   isOpen={actionDrawer?.open}
-    //   onCloseDrawer={onClosePriceDrawer}
-    //   search={{
-    //     searchKey,
-    //     onSearch: (text) => setSearchKey(text),
-    //     placeholder: 'Search SKU, Product Name',
-    //     suggestions: suggestions,
-    //   }}
-    //   headingText={actionDrawer?.type}
-    //   list={listOptions}
-    //   selectedOptions={selectedOptions}
-    //   renderItem={(item, isSelected, isReview) => (
-    //     <ChatActionProductCard
-    //       product={item}
-    //       isSelected={isSelected}
-    //       onCheckUnCheck={onCheckUnCheck}
-    //       isReview={isReview}
-    //       updatePrice={updatePrice}
-    //     />
-    //   )}
-    //   noteOptions={NOTE_OPTIONS}
-    //   actionNote={note}
-    //   setActionNote={setNote}
-    //   publishMessage={() =>
-    //     publishMessage(MessageType.PRICE_LIST, messageData, note)
-    //   }
-    //   isLoading={productsListAPIResponse?.isLoading}
-    //   emptyStateMessage={'No products to list'}
-    // />
   );
 };
 

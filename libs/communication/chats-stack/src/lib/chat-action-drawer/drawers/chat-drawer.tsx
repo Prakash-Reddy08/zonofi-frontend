@@ -91,7 +91,7 @@ export const ChatDrawer = <T,>({
       case 'search':
         return (
           <div className="search">
-            <div className="search_bar">
+            <div className="search-bar">
               <COMMS_SVGS.Search className="icon" />
               <input
                 value={searchKey}
@@ -324,7 +324,7 @@ export const ChatDrawer = <T,>({
       <div className="divider" />
       <div className="contents">
         {renderTopSection()}
-        <div className="list">{renderList()}</div>
+        <div className="list-container">{renderList()}</div>
         {(selectedOptions.length > 0 || isLedgerDrawer) && renderFooter()}
       </div>
     </Drawer>

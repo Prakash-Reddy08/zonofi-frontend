@@ -17,6 +17,7 @@ interface CustomEllipsisProps {
   maxLength?: number;
   disableHoverText?: boolean;
   customTextStyle?: React.CSSProperties;
+  customClass?: string;
 }
 
 export const CustomEllipsis: FC<CustomEllipsisProps> = ({
@@ -26,6 +27,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
   maxLength,
   disableHoverText,
   customTextStyle,
+  customClass,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,6 +50,7 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
                   color: underline ? theme.table.underline : theme.text.primary,
                 }
           }
+          className={customClass}
         >
           {titleTruncate(content ?? '-', mL)}
         </span>

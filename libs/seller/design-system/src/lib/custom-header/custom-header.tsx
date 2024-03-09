@@ -443,6 +443,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     maxWidth: '110vw',
+    paddingVertical: 5,
   },
   heading: {
     marginRight: 10,
