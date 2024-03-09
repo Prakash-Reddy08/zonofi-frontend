@@ -8,6 +8,8 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -17,8 +19,6 @@ import {
   dispatch,
   getSearchActive,
   getSearchActiveScreen,
-  ListInputItemOptions,
-  StringInputItemOptions,
   updateSearchActive,
   updateSearchActiveScreen,
   useAppSelector,

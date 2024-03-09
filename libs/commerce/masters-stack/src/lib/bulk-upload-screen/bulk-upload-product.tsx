@@ -5,9 +5,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CreateProductRequest,
-  ListInputItemOptions,
   ProductUpload,
-  StringInputItemOptions,
   addListInputItems,
   dispatch,
   getAppliedFilters,
@@ -37,6 +35,8 @@ import {
   uomOptions,
   qtyMultiplierOptions,
   getSelectedFilterIds,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';

@@ -11,7 +11,7 @@
   --text-grey: var(--chat--light__color--2);
   --text-white: var(--chat--light__background--1);
   --issue-marker: 2px solid var(--chat--light__border--1);
-  --msg-own__background: var(--chat--light__hover--1);
+  --msg-own__background: #edf3fd;
   --msg_bot_background: #f4f0ff;
   --msg_bot_border: #baa0ff;
   --msg__background: var(--chat--light__background--4);
@@ -124,7 +124,7 @@
 
           &__own {
             background: var(--msg-own__background);
-            color: var(--text-white);
+            color: var(--text-black);
           }
 
           &__bot {

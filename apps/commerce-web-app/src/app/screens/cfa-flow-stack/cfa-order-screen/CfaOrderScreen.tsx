@@ -8,19 +8,18 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
-  LoadingSpinner,
   CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
   useComponentDidUpdate,
   getSelectedFilterIds,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
   getConfigValue,
   Environment,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -29,7 +28,6 @@ import {
   useListOrdersMutation,
   dispatch,
   updateColumnToggleState,
-  ListInputItemOptions,
   getSearchKey,
   updateSearchKey,
   updateSearchActive,
@@ -42,7 +40,6 @@ import {
   useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
-  updateSelectedTab,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -130,7 +127,6 @@ export const CfaOrderScreen: React.FC = () => {
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
 
-  
   const handleNavigate = (
     id: number,
     customerId?: string,

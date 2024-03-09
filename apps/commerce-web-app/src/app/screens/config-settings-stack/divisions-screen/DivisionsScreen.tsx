@@ -5,6 +5,7 @@ import {
   ThemeContext,
   LinearGradientCard,
   highlight,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -14,7 +15,6 @@ import {
   Hierarchy,
   getWorkspaceId,
   ConfigSummary,
-  ListInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
   dispatch,

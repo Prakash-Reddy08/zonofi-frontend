@@ -11,6 +11,8 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -22,8 +24,6 @@ import {
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
-  ListInputItemOptions,
-  StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
   useUpdateActiveOrderItemMutation,
