@@ -22,7 +22,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   return (
     <div
       style={{
-        padding: 24,
+        marginTop: 24,
+        marginBottom: 24,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
