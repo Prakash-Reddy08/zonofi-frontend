@@ -34,7 +34,7 @@ export const displayData = (
     ),
     infoSection1: [
       {
-        key: '🛍️Order Id: ',
+        key: '🛍️ Order Id: ',
         value: data?.orderId?.toString() || '',
       },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },

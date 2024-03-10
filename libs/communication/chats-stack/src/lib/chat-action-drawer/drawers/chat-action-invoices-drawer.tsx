@@ -413,7 +413,9 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               }}
             >
               {isSelected ? (
-                <COMMS_SVGS.CheckboxChecked />
+                <COMMS_SVGS.CheckboxChecked
+                  style={{ color: theme.secondary }}
+                />
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked />
               )}
