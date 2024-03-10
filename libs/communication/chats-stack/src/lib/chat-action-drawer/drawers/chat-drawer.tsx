@@ -310,10 +310,10 @@ export const ChatDrawer = <T,>({
           <span className="heading" style={theme.fontConfig.regular}>
             {headingText + ` to`}
           </span>
-          <span className="sub-heading" style={theme.fontConfig.semiBold}>
+          <div className="sub-heading" style={theme.fontConfig.semiBold}>
             <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
-            {` ${channelName}`}
-          </span>
+            <span className="comms-font-size-sub-heading">{` ${channelName}`}</span>
+          </div>
         </div>
         <COMMS_SVGS.CloseCross
           color={colors.gray.primary}

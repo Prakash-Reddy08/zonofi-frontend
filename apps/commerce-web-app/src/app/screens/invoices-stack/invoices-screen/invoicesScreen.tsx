@@ -17,6 +17,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ListInputItemOptions,
   TableSkeleton,
   getSelectedFilterIds,
   getSelectedFilterValues,
@@ -28,10 +29,8 @@ import {
 import {
   dispatch,
   getAppliedFilters,
-  getConfigByTableKey,
   getSearchKey,
   Invoice,
-  ListInputItemOptions,
   PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
@@ -138,7 +137,9 @@ export const InvoicesScreen: React.FC = () => {
     );
   };
   const invoiceStatus = getSelectedIds(ListInputItemOptions.invoiceStatus)[0];
-  const inviteId = getSelectedIds(ListInputItemOptions.cfaPrincipalCustomers)[0];
+  const inviteId = getSelectedIds(
+    ListInputItemOptions.cfaPrincipalCustomers
+  )[0];
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
@@ -156,8 +157,8 @@ export const InvoicesScreen: React.FC = () => {
       pageSize,
       sortBy: sortBy,
       sortDirection: sortDirection,
-      ...(invoiceStatus ? {invoiceStatus} : []),
-      ...(inviteId ? {inviteId} : []),
+      ...(invoiceStatus ? { invoiceStatus } : []),
+      ...(inviteId ? { inviteId } : []),
       workspaceId: selectedPrincipal.sellerId,
     };
 
@@ -200,7 +201,7 @@ export const InvoicesScreen: React.FC = () => {
         startDate: `${moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 00:00:00`,
-        ...(inviteId ? {inviteId} : []),
+        ...(inviteId ? { inviteId } : []),
       },
       workspaceId: selectedPrincipal.sellerId,
     });

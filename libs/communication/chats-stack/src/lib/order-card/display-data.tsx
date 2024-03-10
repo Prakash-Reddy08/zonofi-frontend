@@ -24,7 +24,10 @@ export const displayData = (
     title: '🛒 New Order Created 🎉',
     image: orderCardImg.orderCreated,
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         Namaste, We have received your order. Please review and edit or confirm
         the order.
       </div>
@@ -68,7 +71,10 @@ export const displayData = (
     title: '📋 Order Estimate',
     image: orderCardImg.orderSubmitted,
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         Thanks for your confirmation! Your order estimate is
       </div>
     ),
@@ -109,7 +115,10 @@ export const displayData = (
   approved: {
     title: '✅ Order Approved',
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         You have approved the{' '}
         <span style={theme.fontConfig.semiBold}>
           Order 🛍️ {data?.orderId?.toString()}
@@ -232,7 +241,10 @@ export const displayData = (
     title: '💵 Invoice Details',
     image: orderCardImg.invoiceCreated,
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         A new invoice has been raised for you!
       </div>
     ),
@@ -258,7 +270,10 @@ export const displayData = (
     subTitle: 'Payment Details Confirmed',
     image: orderCardImg.paymentConfirmation,
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         Your payment is confirmed! We will update your ledger accordingly.
       </div>
     ),
@@ -302,7 +317,10 @@ export const displayData = (
     subTitle: 'Your Payment Details',
     image: orderCardImg.paymentReceived,
     subHeading: (
-      <div className="text" style={theme.fontConfig.regular}>
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
         Thanks for doing the payment! We will confirm the receipt in a short
         while!
       </div>

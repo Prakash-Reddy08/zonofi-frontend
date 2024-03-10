@@ -69,15 +69,14 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
         flex: 1,
       }}
     >
-      <div>
-        <div
-          className="review"
+      <div className="review" onClick={() => updateView()}>
+        <COMMS_SVGS.RightArrow className="arrow" />
+        <span
           style={theme.fontConfig.semiBold}
-          onClick={() => updateView()}
+          className="comms-font-size-medium"
         >
-          <COMMS_SVGS.RightArrow className="arrow" />
           Back
-        </div>
+        </span>
       </div>
       <div>
         <AllInclusiveTable

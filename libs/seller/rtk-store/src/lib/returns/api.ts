@@ -15,14 +15,11 @@ import {
   UploadReturnFileResponse,
   DownloadReturnOrderBody,
 } from './model';
-import {
-  ListInputItemOptions,
-  addListInputItems,
-  deleteListInputItem,
-} from '../filter';
+import { addListInputItems, deleteListInputItem } from '../filter';
 import {
   AllReturnTypes,
   CategoryEnum,
+  ListInputItemOptions,
   ReturnOrderLineStatusEnum,
 } from '@zonofi/shared';
 

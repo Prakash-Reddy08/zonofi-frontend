@@ -13,6 +13,7 @@ import {
   colors,
   getConfigValue,
 } from '@zonofi/shared';
+import './primary-sidebar.css';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;

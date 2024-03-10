@@ -6,12 +6,11 @@ import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFi
 import { PaymentsDateFilterOption } from '../../Payments/types/enums';
 import { DateRangePicker } from '../../Invoices';
 import { SmartFilter } from '@zonofi/seller-design-system';
-
 import {
+  ThemeContext,
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
-} from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+} from '@zonofi/shared';
 import { FilterIcon } from '../../Icons';
 
 interface ReceivingPaymentsHeaderProps {

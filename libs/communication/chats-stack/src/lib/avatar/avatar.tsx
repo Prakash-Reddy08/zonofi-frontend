@@ -48,7 +48,10 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : emoji ? (
         <Emoji unified={emoji} size={fontSize[size]} />
       ) : (
-        <div style={{ fontSize: fontSize[size], ...theme.fontConfig.regular }}>
+        <div
+          style={{ fontSize: fontSize[size], ...theme.fontConfig.regular }}
+          className="comms-avatar-font-size"
+        >
           {getNameInitials(title || id)}
         </div>
       )}

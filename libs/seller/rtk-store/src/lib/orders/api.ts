@@ -47,10 +47,11 @@ import {
   Audit,
   UpdatePOStatusRequest,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { addListInputItems } from '../filter';
 import { updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
+import { ListInputItemOptions } from '@zonofi/shared';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -197,7 +198,7 @@ export const ordersApi = Api.injectEndpoints({
             dispatch(
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.workspaceId,
-                customerId: request.body.customerId,
+                customerId: request.body.customerId || '',
               })
             );
           })

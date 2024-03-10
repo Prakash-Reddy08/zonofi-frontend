@@ -1,5 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { ChatActionType, ThemeContext, colors } from '@zonofi/shared';
+import {
+  ChatActionType,
+  ThemeContext,
+  colors,
+  titleTruncate,
+} from '@zonofi/shared';
 import {
   ItemList,
   LineData,
@@ -215,7 +220,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       anchor="right"
       PaperProps={{
         sx: {
-          width: view === 'default' ? '25%' : '65%',
+          width: view === 'default' ? '30%' : '65%',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -236,17 +241,32 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               <span className="heading" style={theme.fontConfig.regular}>
                 {actionDrawer?.type + ` for order`}
               </span>
-              <span className="sub-heading" style={theme.fontConfig.semiBold}>
-                {fetchOrderDetailsResponse?.data?.refOrderNumber}
-                {` of `}
+              <div className="sub-heading">
+                <span
+                  className="comms-font-size-medium sub-heading-order-number"
+                  style={theme.fontConfig.semiBold}
+                >
+                  {fetchOrderDetailsResponse?.data?.refOrderNumber}
+                </span>
+                <span
+                  className="sub-heading-of"
+                  style={theme.fontConfig.regular}
+                >
+                  &nbsp;of&nbsp;&nbsp;
+                </span>
                 <Avatar
                   size="x_mini"
                   title={currentChannel?.channelName}
                   id={currentChannel?.id}
                   emoji={currentChannel?.emojiId}
                 />
-                {` ${currentChannel?.channelName}`}
-              </span>
+                <span
+                  className="comms-font-size-medium sub-heading-truncate"
+                  style={theme.fontConfig.semiBold}
+                >
+                  {currentChannel?.channelName}
+                </span>
+              </div>
             </>
           )}
         </div>
@@ -294,7 +314,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 <span
                   style={theme.fontConfig.semiBold}
                   onClick={() => setView('editLines')}
-                  className="action-button-custom"
+                  className="action-button-custom comms-font-size-regular"
                 >
                   Edit Lines & Create
                 </span>
@@ -302,6 +322,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={onCreateInvoiceBtnClick}
+                className="comms-font-size-regular"
               >
                 Create Invoice
               </button>

@@ -36,20 +36,19 @@ const ThreadsTabNavigator: React.FC = () => {
       <Tab
         style={{
           ...theme.fontConfig.semiBold,
-          fontSize: 14,
           color:
             selectedTabValue === value ? theme.secondary : theme.text.tertiary,
           textTransform: 'none',
           flex: 1,
-          minWidth: 130,
           borderBottomWidth: '1px',
           borderStyle: 'solid',
           borderColor: selectedTabValue === value ? 'transparent' : '#BFC0C2',
         }}
+        className="comms-threads-list-tab"
         value={value}
         disabled={!value}
         label={
-          <span
+          <div
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -62,11 +61,10 @@ const ThreadsTabNavigator: React.FC = () => {
                   ? theme.secondary
                   : theme.text.tertiary
               }
-              height={24}
-              width={24}
+              className="comms-threads-list-tab-icon"
             />
-            <span> {label} </span>
-          </span>
+            <span className="comms-font-size-small"> {label} </span>
+          </div>
         }
       />
     );

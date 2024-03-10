@@ -47,10 +47,15 @@ export const ListMessageWrapper = <T,>({
   return (
     <div className="list-message">
       <div className="header">
-        <div style={theme.fontConfig.bold}>{headerText}</div>
+        <div style={theme.fontConfig.bold} className="comms-font-size-regular">
+          {headerText}
+        </div>
       </div>
       <div className="content">
-        <div className="title" style={theme.fontConfig.bold}>
+        <div
+          className="title comms-font-size-regular"
+          style={theme.fontConfig.bold}
+        >
           {title}
         </div>
         <ol>
@@ -60,14 +65,14 @@ export const ListMessageWrapper = <T,>({
                 <>
                   {isTitle ? (
                     <span
-                      className="title"
+                      className="title comms-font-size-regular"
                       style={theme.fontConfig.semiBold}
                       onClick={() => onItemClick(id)}
                     >
                       {value}
                     </span>
                   ) : (
-                    value
+                    <span className="comms-font-size-regular">{value}</span>
                   )}
                   {index !== item.length - 1 && '  |  '}
                 </>
@@ -76,7 +81,10 @@ export const ListMessageWrapper = <T,>({
           ))}
         </ol>
         {note && (
-          <div className="title" style={theme.fontConfig.bold}>
+          <div
+            className="title comms-font-size-regular"
+            style={theme.fontConfig.bold}
+          >
             {note}
           </div>
         )}

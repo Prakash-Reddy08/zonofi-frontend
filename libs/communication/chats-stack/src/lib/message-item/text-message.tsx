@@ -52,8 +52,8 @@ const TextMessage: React.FC<TextMessageProps> = ({
     />
   ) : text.length ? (
     <div
-      className={className}
-      style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+      className={className + ' comms-message-bubble-text'}
+      style={{ ...theme.fontConfig.regular }}
     >
       {Parser(formattedText)}
       {action && (
@@ -83,7 +83,7 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
   return (
     <div className="edit">
       <TextInput
-        className="edit__textarea"
+        className="edit__textarea comms-message-bubble-text"
         onInputChange={setText}
         onEnterPress={handleConfirm}
         initialText={text}
@@ -94,8 +94,14 @@ const RenderEditMessage: React.FC<RenderEditMessageProps> = ({
         )}
       />
       <div className="edit__options">
-        <COMMS_SVGS.CloseCross className="icon" onClick={onCancel} />
-        <COMMS_SVGS.DoneTick className="icon" onClick={handleConfirm} />
+        <COMMS_SVGS.CloseCross
+          className="icon comms-message-bubble-icon"
+          onClick={onCancel}
+        />
+        <COMMS_SVGS.DoneTick
+          className="icon comms-message-bubble-icon"
+          onClick={handleConfirm}
+        />
       </div>
     </div>
   );

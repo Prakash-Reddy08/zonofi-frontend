@@ -15,7 +15,6 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import './chat-drawer-generic.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import moment from 'moment';
 import { CalendarComponent, CustomHeader } from '@zonofi/seller-design-system';

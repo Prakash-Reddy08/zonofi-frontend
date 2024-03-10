@@ -25,10 +25,6 @@ import {
   useUploadCSVFileMutation,
   UploadTypes,
   getAppliedFilters,
-  StringInputItemOptions,
-  InputItem,
-  ListInputItemOptions,
-  ArithmeticOperatorInputOptions,
   getOutStandingCustomers,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -47,6 +43,10 @@ import {
   getCSVDocumentAsync,
   LinearGradientCard,
   ThemeContext,
+  StringInputItemOptions,
+  InputItem,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -434,11 +434,11 @@ const Customers = () => {
 
   useEffect(() => {
     if (appliedFilters) {
-      const customerIds: InputItem[] =
+      const customerIds: string[] =
         appliedFilters?.listInputItem &&
         appliedFilters?.listInputItem[ListInputItemOptions.customers]
           ?.filter((x) => x.selected)
-          ?.map((x) => x.id);
+          ?.map((x) => x.id?.toString());
       const outstandingAmount =
         appliedFilters?.arithmeticOperatorInputItem &&
         appliedFilters?.arithmeticOperatorInputItem[

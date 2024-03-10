@@ -557,7 +557,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
             {actionDrawer?.type + ` to`}
           </span>
           <span className="sub-heading" style={theme.fontConfig.semiBold}>
-            <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
+            <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
             {` ${channelName}`}
           </span>
         </div>
