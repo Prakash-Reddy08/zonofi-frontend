@@ -175,7 +175,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                     <View
                       style={[
                         {
-                          width: 70,
                           backgroundColor: hovered
                             ? '#ffffff33'
                             : 'transparent',
@@ -234,7 +233,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <View
                   style={[
                     {
-                      width: 70,
                       backgroundColor: hovered ? '#ffffff33' : 'transparent',
                       justifyContent: 'center',
                       alignItems: 'center',

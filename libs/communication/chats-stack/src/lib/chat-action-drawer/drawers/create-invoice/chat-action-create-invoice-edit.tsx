@@ -64,12 +64,8 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
   };
 
   return (
-    <div
-      style={{
-        flex: 1,
-      }}
-    >
-      <div className="review" onClick={() => updateView()}>
+    <>
+      <div className="review-back" onClick={() => updateView()}>
         <COMMS_SVGS.RightArrow className="arrow" />
         <span
           style={theme.fontConfig.semiBold}
@@ -78,13 +74,11 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
           Back
         </span>
       </div>
-      <div>
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(lines ?? [])}
-        />
-      </div>
-    </div>
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(lines ?? [])}
+      />
+    </>
   );
 };
 

@@ -62,6 +62,9 @@ import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
 import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
 import { Environment, getConfigValue } from '@zonofi/shared';
+import Expired from './expired.svg';
+import Active from './active.svg';
+import ComingSoon from './comming-soon.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -131,4 +134,7 @@ export const COMMS_SVGS = {
   ZoeyIcon,
   ThreadOrangeBg,
   DateSkyBg,
+  Expired,
+  Active,
+  ComingSoon,
 };
