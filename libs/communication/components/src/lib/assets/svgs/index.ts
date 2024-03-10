@@ -27,7 +27,7 @@ import { ReactComponent as CloseCross } from './close.svg';
 import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
 import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
 import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
-import CheckboxCheckedSVG from './checkbox-checked.svg';
+import CheckboxCheckedSVG from './checkbox-checked-pharma-blue.svg';
 import CheckboxCheckedZonoBlueSVG from './checkbox-checked-zono-blue.svg';
 import CheckboxNeutralSVG from './checkbox-neutral.svg';
 import CheckboxNeutralZonoBlueSVG from './checkbox-neutral-zono-blue.svg';
