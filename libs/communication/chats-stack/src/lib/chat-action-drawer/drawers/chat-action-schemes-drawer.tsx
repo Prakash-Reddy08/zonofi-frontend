@@ -9,6 +9,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   SchemeListMessageItem,
@@ -30,6 +31,7 @@ import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (
@@ -65,7 +67,7 @@ export const ChatActionSchemesDrawer: React.FC<
   const [schemesListAPI, schemesListAPIResponse] = useGetAllSchemesMutation();
 
   const messageData = useMemo(() => {
-    return selectedOptions.map((product) => {
+    return selectedOptions.map((scheme) => {
       const {
         id,
         pts,
@@ -75,7 +77,7 @@ export const ChatActionSchemesDrawer: React.FC<
         maximumQty,
         discountPercentage,
         promotionType,
-      } = product;
+      } = scheme;
       return {
         id,
         pts,
@@ -145,7 +147,7 @@ export const ChatActionSchemesDrawer: React.FC<
         return schemesListAPIResponse?.isError ||
           schemesListAPIResponse?.data?.promotions?.length === 0 ? (
           <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
-            No Products Found
+            No Schemes Found
           </span>
         ) : (
           <>
@@ -196,7 +198,7 @@ export const ChatActionSchemesDrawer: React.FC<
           <div className="action-footer">
             <div className="action-bar">
               <span className="selected-text" style={theme.fontConfig.semiBold}>
-                {`${selectedOptions.length} Products Selected`}
+                {`${selectedOptions.length} Schemes Selected`}
               </span>
               <button
                 style={theme.fontConfig.semiBold}
@@ -218,11 +220,11 @@ export const ChatActionSchemesDrawer: React.FC<
               <button
                 style={theme.fontConfig.semiBold}
                 onClick={() => {
-                  publishMessage(MessageType.PRICE_LIST, messageData);
-                  onClosePriceDrawer();
+                  publishMessage(MessageType.SCHEME_LIST, messageData);
+                  onCloseSchemeDrawer();
                 }}
               >
-                Send Price List
+                Send Scheme List
               </button>
             </div>
           </div>
@@ -237,11 +239,20 @@ export const ChatActionSchemesDrawer: React.FC<
       schemesListAPI({
         principalWorkspaceId: workspaceId,
         params: {
+          pageNo: searchKey?.length ? 1 : pageNo,
+          pageSize: pageSize,
           searchKey: searchKey,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          includeCFA: true,
+          startDate: moment(
+            moment().subtract(30, 'days').toDate()?.toString()
+          ).format('YYYY-MM-DD'),
+          endDate: moment(moment().toDate()?.toString()).format('YYYY-MM-DD'),
         },
       });
     }
-  }, [actionDrawer?.open, searchKey]);
+  }, [actionDrawer?.open, searchKey, pageNo, pageSize, sortBy, sortDirection]);
 
   useEffect(() => {
     if (schemesListAPIResponse?.isSuccess && schemesListAPIResponse?.data) {
@@ -249,7 +260,7 @@ export const ChatActionSchemesDrawer: React.FC<
     }
   }, [schemesListAPIResponse]);
 
-  const onClosePriceDrawer = () => {
+  const onCloseSchemeDrawer = () => {
     setSelectedOptions([]);
     dispatch(
       updateChatActionDrawer({
@@ -262,6 +273,7 @@ export const ChatActionSchemesDrawer: React.FC<
       })
     );
   };
+
   const getRowCellDataMap = (data: Scheme[]) => {
     return data.map((scheme, index) => {
       let isSelected = false;
@@ -271,7 +283,38 @@ export const ChatActionSchemesDrawer: React.FC<
         }
       });
 
-      return {};
+      return {
+        code: scheme?.id,
+        codeSelection: {
+          title: scheme?.id,
+          image: (
+            <span
+              onClick={() => onCheckUnCheck(scheme)}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor: 'pointer',
+              }}
+            >
+              {isSelected ? (
+                <COMMS_SVGS.CheckboxChecked />
+              ) : (
+                <COMMS_SVGS.CheckboxUnchecked />
+              )}
+            </span>
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            // onOpenDrawer(Number(scheme?.id));
+          },
+          textOverflowLimit: 50,
+        },
+        status: getToolTipMap(scheme),
+        skuCode: scheme?.sku,
+        title: scheme?.title,
+        moq: scheme?.minimumQty,
+        price: getFormattedAmount(scheme?.pts / 100),
+      };
     });
   };
 
@@ -292,8 +335,24 @@ export const ChatActionSchemesDrawer: React.FC<
     },
   };
 
-  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+  const columnConfigDefault = useAppSelector(
+    getConfigByTableKey('chatActionSendSchemes')
+  );
+
+  const getColumnConfig = useMemo(() => {
+    if (view === 'search') {
+      const { code, ...rest } = columnConfigDefault;
+      return rest;
+    } else {
+      const { codeSelection, ...rest } = columnConfigDefault;
+      return rest;
+    }
+  }, [view]);
+
+  const columnConfig = getColumnConfig;
+
   const columns = useReactTableCell(
+    //@ts-ignore
     columnConfig,
     setSortBy,
     sortDirection,
@@ -306,7 +365,7 @@ export const ChatActionSchemesDrawer: React.FC<
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={onClosePriceDrawer}
+      onClose={onCloseSchemeDrawer}
       anchor="right"
       PaperProps={{
         sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
@@ -326,7 +385,7 @@ export const ChatActionSchemesDrawer: React.FC<
           </div>
           <COMMS_SVGS.CloseCross
             color={colors.gray.primary}
-            onClick={onClosePriceDrawer}
+            onClick={onCloseSchemeDrawer}
             style={{ cursor: 'pointer' }}
           />
         </div>
@@ -340,7 +399,7 @@ export const ChatActionSchemesDrawer: React.FC<
     </Drawer>
     // <ChatDrawer
     //   isOpen={actionDrawer?.open}
-    //   onCloseDrawer={onClosePriceDrawer}
+    //   onCloseDrawer={onCloseSchemeDrawer}
     //   search={{
     //     searchKey,
     //     onSearch: (text) => setSearchKey(text),
@@ -364,10 +423,41 @@ export const ChatActionSchemesDrawer: React.FC<
     //   setActionNote={setNote}
     //   publishMessage={() => {
     //     publishMessage(MessageType.SCHEME_LIST, messageData, note);
-    //     onClosePriceDrawer();
+    //     onCloseSchemeDrawer();
     //   }}
     //   isLoading={schemesListAPIResponse?.isLoading}
     //   emptyStateMessage={'No schemes to list'}
     // />
   );
+};
+
+export const getToolTipMap = (scheme: Scheme) => {
+  const startMoment = moment.utc(scheme?.startsAt);
+  const endMoment = moment.utc(scheme?.endsAt);
+  const isComingSoon = startMoment.isAfter(moment());
+  const isExpired = endMoment.isBefore(moment());
+
+  const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
+  const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
+  const image = isComingSoon
+    ? COMMS_SVGS.ComingSoon
+    : isExpired
+    ? COMMS_SVGS.Expired
+    : COMMS_SVGS.Active;
+  const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
+  const title = isComingSoon
+    ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
+    : isExpired
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+        'Do MMMM YYYY'
+      )}`;
+
+  return {
+    text,
+    color,
+    image,
+    bgColor,
+    title,
+  };
 };
