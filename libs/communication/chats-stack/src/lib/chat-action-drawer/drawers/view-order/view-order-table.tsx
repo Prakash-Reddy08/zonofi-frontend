@@ -117,7 +117,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.table.underline,
-              textDecoration: 'underline',
+              textDecoration: item?.skuCode !== '-' && 'underline',
             }}
           >
             {item?.skuCode}
@@ -126,7 +126,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         title: (
           <div
             style={{
-              marginBlock: 22,
+              // marginBlock: 22,
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.text.primary,
