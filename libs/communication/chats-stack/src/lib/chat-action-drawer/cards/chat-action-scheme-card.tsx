@@ -146,6 +146,7 @@ export const ChatActionSchemeCard: React.FC<ChatActionSchemeCardProps> = ({
                 style={{
                   marginRight: 10,
                   cursor: 'pointer',
+                  color: theme.secondary,
                 }}
                 onClick={() => onCheckUnCheck(scheme)}
               />

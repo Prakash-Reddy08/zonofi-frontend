@@ -218,7 +218,9 @@ export const ChatDrawer = <T,>({
                         style={theme.fontConfig.regular}
                       >
                         {selectedNote === item.id ? (
-                          <COMMS_SVGS.CheckboxChecked />
+                          <COMMS_SVGS.CheckboxChecked
+                            style={{ color: theme.secondary }}
+                          />
                         ) : (
                           <COMMS_SVGS.CheckboxUnchecked />
                         )}
