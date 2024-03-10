@@ -297,7 +297,9 @@ export const ChatActionSchemesDrawer: React.FC<
               }}
             >
               {isSelected ? (
-                <COMMS_SVGS.CheckboxChecked />
+                <COMMS_SVGS.CheckboxChecked
+                  style={{ color: theme.secondary }}
+                />
               ) : (
                 <COMMS_SVGS.CheckboxUnchecked />
               )}

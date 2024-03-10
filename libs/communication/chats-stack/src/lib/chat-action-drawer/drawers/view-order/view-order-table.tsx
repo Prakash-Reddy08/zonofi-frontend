@@ -257,9 +257,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         data={getRowCellDataMap(data || [])}
         tableContainerStyles={{
           borderInline: '1px solid #DFE0E0',
+          borderBottom: '1px solid #DFE0E0',
           borderRadius: 8,
           backgroundColor: '#ffffff',
           marginInline: 16,
+          marginBottom: 16,
           width: 'auto',
           height: '100%',
         }}
