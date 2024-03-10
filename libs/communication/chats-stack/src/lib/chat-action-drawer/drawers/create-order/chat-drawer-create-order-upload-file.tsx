@@ -91,7 +91,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
       <div
         style={{
           ...{
-            width: '80%',
             minHeight: 144,
             border: '2px dashed #D5DBE8',
             borderRadius: 4,
@@ -102,8 +101,9 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             display: 'flex',
             flexDirection: 'column',
             marginTop: 12,
+            alignItems: 'center',
+            backgroundColor: colors.white.color,
           },
-          ...{ backgroundColor: theme.dropDown.primary },
         }}
       >
         <Icon
@@ -192,19 +192,19 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
       <div
         style={{
           ...{
-            width: '80%',
             border: '2px dashed #D5DBE8',
             borderRadius: 4,
             padding: '5%',
             textAlign: 'center',
             justifyContent: 'center',
+            alignItems: 'center',
             cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             marginTop: 12,
             minHeight: 144,
+            backgroundColor: colors.white.color,
           },
-          ...{ backgroundColor: theme.dropDown.primary },
         }}
         onClick={() => {
           openFileSelector();
@@ -256,7 +256,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           ...theme.fontConfig.regular,
           marginTop: 32,
           fontSize: 14,
-          width: '90%',
         }}
       >
         {' '}
@@ -286,7 +285,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}
-        outerStyle={{ width: '90%', marginTop: 32 }}
+        outerStyle={{ marginTop: 32 }}
         style={{
           marginBottom: 10,
           minHeight: 42,
@@ -294,7 +293,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           justifyContent: 'center',
           flexDirection: 'column',
           borderRadius: 4,
-          width: '100%',
         }}
         textStyle={[
           theme.fontConfig.bold,

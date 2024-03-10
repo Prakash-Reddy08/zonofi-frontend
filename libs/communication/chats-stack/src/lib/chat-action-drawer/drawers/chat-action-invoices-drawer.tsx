@@ -205,7 +205,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       case 'search':
         return (
           <div className="search">
-            <div className="search_bar">
+            <div className="search-bar">
               <COMMS_SVGS.Search className="icon" />
               <input
                 value={searchKey}
@@ -220,7 +220,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         return (
           <div>
             <div
-              className="review"
+              className="review-back"
               style={theme.fontConfig.semiBold}
               onClick={() => updateView('search')}
             >
@@ -245,7 +245,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           </span>
         ) : (
           <>
-            <div className="divider" />
             <div style={{ paddingRight: 10 }}>
               <CustomHeader
                 left={[]}
@@ -499,65 +498,35 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       }}
       id="chat-drawer-root"
     >
-      <div className="header">
-        <div className="title">
-          <span className="heading" style={theme.fontConfig.regular}>
-            {actionDrawer?.type + ` to`}
-          </span>
-          <span className="sub-heading" style={theme.fontConfig.semiBold}>
-            <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
-            {` ${channelName}`}
-          </span>
+      <div className="chat-drawer-main">
+        <div className="header">
+          <div className="title">
+            <span className="heading" style={theme.fontConfig.regular}>
+              {actionDrawer?.type + ` to`}
+            </span>
+            <span className="sub-heading" style={theme.fontConfig.semiBold}>
+              <Avatar
+                size="x_mini"
+                title={channelName}
+                id={id}
+                emoji={emojiId}
+              />
+              {` ${channelName}`}
+            </span>
+          </div>
+          <COMMS_SVGS.CloseCross
+            color={colors.gray.primary}
+            onClick={onCloseActionDrawer}
+            style={{ cursor: 'pointer' }}
+          />
         </div>
-        <COMMS_SVGS.CloseCross
-          color={colors.gray.primary}
-          onClick={onCloseActionDrawer}
-          style={{ cursor: 'pointer' }}
-        />
-      </div>
-      <div className="divider" />
-      <div className="contents">
-        {renderTopSection()}
-        <div
-          className="list"
-          style={{
-            paddingLeft: 0,
-            paddingRight: 0,
-            paddingTop: 14,
-            paddingBottom: 14,
-          }}
-        >
-          {renderTable()}
+        <div className="divider" />
+        <div className="contents">
+          {renderTopSection()}
+          <div className="list-container">{renderTable()}</div>
+          {selectedOptions.length > 0 && renderFooter()}
         </div>
-        {selectedOptions.length > 0 && renderFooter()}
       </div>
     </Drawer>
-    // <ChatDrawer
-    //   isOpen={actionDrawer?.open}
-    //   onCloseDrawer={onCloseInvoiceDrawer}
-    //   search={{
-    //     searchKey,
-    //     onSearch: (text) => setSearchKey(text),
-    //     placeholder: 'Search by invoice number',
-    //     suggestions: [],
-    //   }}
-    //   headingText={actionDrawer?.type}
-    //   list={listOptions}
-    //   selectedOptions={selectedOptions}
-    //   renderItem={(item, isSelected, isReview) => (
-    //     <ChatActionInvoiceCard
-    //       invoice={item}
-    //       isSelected={isSelected}
-    //       onCheckUnCheck={onCheckUnCheck}
-    //       isReview={isReview}
-    //     />
-    //   )}
-    //   publishMessage={() => {
-    //     publishMessage(MessageType.INVOICE_LIST, messageData);
-    //     onCloseInvoiceDrawer();
-    //   }}
-    //   isLoading={invoiceListAPIResponse?.isLoading}
-    //   emptyStateMessage={'No invoices to list'}
-    // />
   );
 };

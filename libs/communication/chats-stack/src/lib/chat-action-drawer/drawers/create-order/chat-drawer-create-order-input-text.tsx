@@ -49,7 +49,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}
-        outerStyle={{ width: '90%', marginTop: 32 }}
+        outerStyle={{ marginTop: 32 }}
         style={{
           marginBottom: 10,
           minHeight: 42,
@@ -57,7 +57,6 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           justifyContent: 'center',
           flexDirection: 'column',
           borderRadius: 4,
-          width: '100%',
         }}
         textStyle={[
           theme.fontConfig.bold,
@@ -81,7 +80,6 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
           ...theme.fontConfig.regular,
           marginTop: 32,
           fontSize: 14,
-          width: '90%',
         }}
       >
         {' '}
@@ -101,8 +99,6 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
         onChange={(e) => setOrderInput(e.target.value)}
         style={{
           ...{
-            maxWidth: '90%',
-            minWidth: '90%',
             minHeight: 194,
             height: 194,
             border: '2px solid #D5DBE8',

@@ -58,6 +58,9 @@ import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
 import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
 import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
+import Expired from './expired.svg';
+import Active from './active.svg';
+import ComingSoon from './comming-soon.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -120,4 +123,7 @@ export const COMMS_SVGS = {
   ZoeyIcon,
   ThreadOrangeBg,
   DateSkyBg,
+  Expired,
+  Active,
+  ComingSoon,
 };
