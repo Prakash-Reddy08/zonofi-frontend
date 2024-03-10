@@ -324,7 +324,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 <COMMS_SVGS.ThreadOrangeBg />
                 {data?.orderNumber && (
                   <div style={theme.fontConfig.semiBold}>
-                    {data.orderNumber}
+                    {`Order No: ${data?.orderNumber ?? '-'}`}
                   </div>
                 )}
               </div>
@@ -349,6 +349,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                   style={{
                     ...theme.fontConfig.regular,
                     color: colors.gray.primary,
+                    fontSize: 12,
+                    lineHeight: '20px',
                   }}
                 >
                   {header}
@@ -357,6 +359,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                   style={{
                     ...theme.fontConfig.regular,
                     fontWeight: 600,
+                    lineHeight: '20px',
                     color: color || theme.text.primary,
                   }}
                 >
@@ -476,7 +479,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
-    orderNumber: refOrderNumber,
+    orderNumber: orderId?.toString(),
   };
 };
 
@@ -539,7 +542,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
         ? 'Submitted'
         : orderState,
-    orderNumber: refOrderNumber,
+    orderNumber: polines?.[0]?.orderId?.toString(),
   };
 };
 

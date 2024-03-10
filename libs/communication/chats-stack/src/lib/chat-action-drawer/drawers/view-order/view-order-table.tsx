@@ -117,6 +117,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.table.underline,
+              textDecoration: 'underline',
             }}
           >
             {item?.skuCode}
