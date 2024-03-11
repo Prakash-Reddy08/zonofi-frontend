@@ -1,11 +1,10 @@
 import {
   EditedPOLine,
-  Line,
   POLine,
   PoOrderDetailsResponse,
+  UpdatedLine,
   getCustomerInvite,
-  useAddItemToActiveOrderMutation,
-  useDeletePoFileMutation,
+  useUpdateOrderByCfaMutation,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
@@ -46,12 +45,12 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
 
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
+
   const [addProduct, setAddProduct] = React.useState(false);
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const [editOrder, editOrderResponse] = useAddItemToActiveOrderMutation();
-  const [deleteLines, deleteLinesResponse] = useDeletePoFileMutation();
+  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
 
   const onSearchHandler = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,6 +85,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.productVariantId === productVariantId
     );
+
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
@@ -132,53 +132,37 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
 
   const onSaveChanges = () => {
     const newLines = [...editableData];
-
-    const updatedLines: Line[] = [];
-    const deletedLines: string[] = [];
-
+    const updatedLines: UpdatedLine[] = [];
     newLines
       ?.filter((item) => item?.isEdited)
       ?.forEach((line) => {
-        if (line.deleted) {
-          deletedLines.push(line?.poFileLineId || '');
-        } else {
-          const lineData: Line = {
-            productVariantId: line?.productVariantId || 0,
-            quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
-            operator: line?.newQty > (line.quantity || 0) ? 'plus' : 'minus',
-          };
-          if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-          updatedLines?.push(lineData);
-        }
+        const lineData: UpdatedLine = {
+          productVariantId: line?.productVariantId || 0,
+          quantity: line?.deleted
+            ? '0'
+            : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
+        };
+        if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
+        updatedLines?.push(lineData);
       });
 
-    if (deletedLines?.length) {
-      deleteLines({
-        customerId: inviteId,
-        workspaceId: seller?.workspaceId,
-        poFileLineIds: deletedLines,
-        poFileId: orderData?.pofileId,
-        poFileImportSource: orderData?.importSource,
-      });
-    }
     if (updatedLines?.length) {
       editOrder({
         customerId: inviteId,
-        sellerWorkspaceId: seller?.workspaceId,
+        workspaceId: seller?.workspaceId,
         lines: updatedLines,
-        poFileId: orderData?.pofileId,
-        source: orderData?.importSource,
+        orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
       });
     }
-    if (!deletedLines.length && !updatedLines.length) setIsEdit(false);
+    if (!updatedLines.length) setIsEdit(false);
   };
 
   React.useEffect(() => {
-    if (editOrderResponse.isSuccess || deleteLinesResponse?.isSuccess) {
+    if (editOrderResponse.isSuccess) {
       getOrder();
       setIsEdit(false);
     }
-  }, [editOrderResponse, deleteLinesResponse]);
+  }, [editOrderResponse]);
 
   return (
     <main className="product-details-container">
@@ -217,11 +201,11 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
                 icon={{ name: 'edit-2', type: 'feather' }}
                 onClick={() => setIsEdit(true)}
               />
-              {/* <ActionButton
+              <ActionButton
                 theme={theme}
                 icon={{ name: 'plus', type: 'antdesign' }}
                 onClick={() => setAddProduct(true)}
-              /> */}
+              />
             </>
           ))}
       </section>

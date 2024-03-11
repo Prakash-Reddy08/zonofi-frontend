@@ -3,7 +3,6 @@ section {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  // border-bottom: 1px solid #dfe0e0;
   margin-inline: 16px;
 
   &.header-section {
@@ -97,6 +96,7 @@ section {
   .action-section {
     display: flex;
     gap: 12px;
+    margin-block: 8px;
 
     .button {
       padding: 4px;
