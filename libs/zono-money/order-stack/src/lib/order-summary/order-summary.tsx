@@ -50,8 +50,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         </span>
       </div>
       <div className="item-container">
-        {data.map(({ header, value, color }) => (
-          <div className="item">
+        {data.map(({ header, value, color }, index) => (
+          <div className="item" key={index}>
             <div
               style={{
                 ...theme.fontConfig.regular,
@@ -72,7 +72,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         ))}
       </div>
       <div className="tab-navigator">
-        {tabs.map((tab) => (
+        {tabs.map((tab, index) => (
           <div
             className="tab"
             onClick={() => setSelectedTab(tab)}
@@ -81,6 +81,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
                 ? { borderBottom: `2px solid ${theme.secondary}` }
                 : {}
             }
+            key={index}
           >
             <div
               className={`tab__text`}

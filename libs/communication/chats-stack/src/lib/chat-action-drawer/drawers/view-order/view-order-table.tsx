@@ -113,7 +113,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         skuCode: (
           <div
             style={{
-              // marginBlock: 22,
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.table.underline,
@@ -126,7 +125,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         title: (
           <div
             style={{
-              // marginBlock: 22,
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.text.primary,
@@ -156,10 +154,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
               color="#EA0500"
-              onClick={() => {
-                updateQuantity(index, 0);
-                deleteItem(index);
-              }}
+              onClick={() => deleteItem(index)}
             />
           </div>
         ),
@@ -217,9 +212,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           background: theme.secondary,
           border: 'none',
         }}
-        onClick={() => {
-          onSaveChanges();
-        }}
+        onClick={() => onSaveChanges()}
       >
         Save Changes{' '}
       </button>
@@ -241,7 +234,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           <div className="search_bar">
             <COMMS_SVGS.Search className="icon" />
             <input
-              // value={searchKey}
               onChange={onSearchHandler}
               placeholder={'Search SKU, Product Name'}
               style={theme.fontConfig.regular}
@@ -305,6 +297,7 @@ const InputField = ({
           }}
         >
           <input
+            type="number"
             style={{
               border: 'none',
               textAlign: 'right',
