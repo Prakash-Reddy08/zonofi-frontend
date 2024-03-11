@@ -29,7 +29,7 @@ export const ViewInvoiceScreen: React.FC = () => {
         <UserDetails variant="invoice" />
         <InvoiceSummaryCard />
       </div>
-      <Button
+      {/* <Button
         variant={'plain'}
         text={'Pay ₹18,000'}
         plainColor={theme.secondary}
@@ -41,8 +41,8 @@ export const ViewInvoiceScreen: React.FC = () => {
             color: colors.white.color,
           },
         ]}
-        // onPress={onConfirm}
-      />
+        onPress={onConfirm}
+      /> */}
     </div>
   );
 };

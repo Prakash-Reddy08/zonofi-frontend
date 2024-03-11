@@ -1,3 +1,4 @@
+import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -6,11 +7,11 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
+  debounce,
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
-import Icon from 'react-native-easy-icon';
+import React, { useEffect, useState } from 'react';
 
 export interface OrderDataLine {
   orderId: number;
@@ -22,39 +23,64 @@ export interface OrderDataLine {
   quantity: number;
   price: number;
   total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
 }
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
-  setSortBy: (val: string) => void;
-  sortDirection: string;
-  setSortDirection: (val: string) => void;
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
+  onSaveChanges: () => void;
+  allowEdit: boolean;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   columnConfig,
-  setSortBy,
-  setSortDirection,
-  sortDirection,
   data,
   setData,
   isEdit,
   setIsEdit,
+  onSaveChanges,
+  allowEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [searchKey, setSearchKey] = useState<string>('');
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon
+  useEffect(() => {
+    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+    setData(sorted);
+  }, [data, sortBy, sortDirection]);
+
+  const onSearchHandler = debounce(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (!isEdit) {
+        setSearchKey(e.target.value);
+      }
+    },
+    isEdit ? 500 : 0
   );
+
+  const deleteItem = (lineId: number) => {
+    setData(
+      data?.map((line, index) => {
+        if (index === lineId) {
+          return {
+            ...line,
+            deleted: true,
+            newQty: 0,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
+  };
 
   const updateQuantity = (lineId: number, updatedQuantity: number) => {
     if (!_.isNaN(updatedQuantity)) {
@@ -63,7 +89,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           if (index === lineId) {
             return {
               ...line,
-              quantity: Math.ceil(Number(updatedQuantity) / (line.moq || 1)),
+              newQty:
+                Math.ceil(Number(updatedQuantity) / (line.moq || 1)) * line.moq,
             };
           } else {
             return line;
@@ -74,39 +101,80 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   };
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
-    return data?.map((item, index) => ({
-      ...item,
-      quantity: isEdit ? (
-        <InputField
-          theme={theme}
-          initialVal={item?.quantity}
-          onChange={(newVal) => {
-            updateQuantity(index, newVal);
-          }}
-          key={index}
-        />
-      ) : (
-        item?.quantity
-      ),
-      price: getFormattedAmount(item?.price || 0),
-      total: getFormattedAmount(item?.total || 0),
-    }));
+    return data
+      ?.filter((x) => !x.deleted)
+      ?.filter(
+        (line) =>
+          isEdit ||
+          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
+      )
+      ?.map((item, index) => ({
+        ...item,
+        skuCode: (
+          <div
+            style={{
+              // marginBlock: 22,
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.table.underline,
+              textDecoration: item?.skuCode !== '-' && 'underline',
+            }}
+          >
+            {item?.skuCode}
+          </div>
+        ),
+        title: (
+          <div
+            style={{
+              // marginBlock: 22,
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+            }}
+          >
+            {_.startCase(_.camelCase(item?.title))}
+          </div>
+        ),
+        quantity:
+          isEdit && item?.orderId ? (
+            <InputField
+              theme={theme}
+              initialVal={item?.newQty}
+              onChange={(newVal) => {
+                updateQuantity(index, newVal);
+              }}
+              key={index}
+            />
+          ) : (
+            item?.quantity
+          ),
+        price: getFormattedAmount(item?.price || 0),
+        total: getFormattedAmount(
+          (isEdit ? item?.price * item?.quantity : item?.total) || 0
+        ),
+        action: (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <COMMS_SVGS.DeleteIcon
+              color="#EA0500"
+              onClick={() => {
+                updateQuantity(index, 0);
+                deleteItem(index);
+              }}
+            />
+          </div>
+        ),
+      }));
   };
 
   const viewActions = () => (
     <div className="action-section">
-      {/* <Tooltip title={'Edit Order'}> */}
-      <Icon
-        name="edit-2"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {
-          setIsEdit(true);
-        }}
-      />
-      {/* </Tooltip> */}
-      {/* <Tooltip title ={'View Parsed Image'}> */}
+      <Tooltip title={'Edit Order'}>
+        <div className="button" onClick={() => setIsEdit(true)}>
+          <COMMS_SVGS.EditIcon />
+        </div>
+      </Tooltip>
+      {/* <Tooltip title ={'View Parsed Image'}>
+        
       <Icon
         name="image"
         type="feather"
@@ -114,8 +182,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         size={24}
         onPress={() => {}}
       />
-      {/* </Tooltip> */}
-      {/* <Tooltip title={'View Order Details in Orders'}> */}
+      </Tooltip>
+      <Tooltip title={'View Order Details in Orders'}>
       <Icon
         name="external-link"
         type="feather"
@@ -123,7 +191,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         size={24}
         onPress={() => {}}
       />
-      {/* </Tooltip> */}
+      </Tooltip> */}
     </div>
   );
 
@@ -150,7 +218,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           border: 'none',
         }}
         onClick={() => {
-          setIsEdit(false);
+          onSaveChanges();
         }}
       >
         Save Changes{' '}
@@ -158,23 +226,45 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     </div>
   );
 
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon
+  );
+
   return (
     <>
-      {/* <section>
-        <div className="search_bar">
-          <COMMS_SVGS.Search className="icon" />
-          <input
-            value={searchKey}
-            onChange={(e) => setSearchKey(e?.target?.value)}
-            placeholder={'Search SKU, Product Name'}
-            style={theme.fontConfig.regular}
-          />
-        </div>
-        {isEdit ? editActions() : viewActions()}
-      </section> */}
+      <section>
+        {!isEdit ? (
+          <div className="search_bar">
+            <COMMS_SVGS.Search className="icon" />
+            <input
+              // value={searchKey}
+              onChange={onSearchHandler}
+              placeholder={'Search SKU, Product Name'}
+              style={theme.fontConfig.regular}
+            />
+          </div>
+        ) : (
+          <div />
+        )}
+        {allowEdit && (isEdit ? editActions() : viewActions())}
+      </section>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data || [])}
+        tableContainerStyles={{
+          borderInline: '1px solid #DFE0E0',
+          borderBottom: '1px solid #DFE0E0',
+          borderRadius: 8,
+          backgroundColor: '#ffffff',
+          marginInline: 16,
+          marginBottom: 16,
+          width: 'auto',
+          height: '100%',
+        }}
       />
     </>
   );
@@ -231,4 +321,15 @@ const InputField = ({
       </div>
     </div>
   );
+};
+
+const sortData = (
+  data: OrderDataLine[],
+  sort: { by: string; dir: string }
+): OrderDataLine[] => {
+  const { by, dir } = sort;
+
+  if (dir === 'ASC') return data?.sort((a, b) => a?.[by] - b?.[by]);
+  if (dir === 'DESC') return data?.sort((a, b) => b?.[by] - a?.[by]);
+  return data;
 };

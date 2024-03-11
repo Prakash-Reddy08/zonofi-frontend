@@ -83,6 +83,7 @@ export const ThreadsListLeftContainer: React.FC = () => {
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
       }}
+      className="comms-threads-list-container"
     >
       {/* <ThreadsSidePanelHeader /> */}
       <ThreadsSidePanelSearch />

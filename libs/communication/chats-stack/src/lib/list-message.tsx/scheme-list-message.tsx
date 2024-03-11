@@ -32,7 +32,10 @@ export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
       data={data}
       dataKeys={dataKeys}
       extra={
-        <div className="sub-message" style={theme.fontConfig.semiBold}>
+        <div
+          className="sub-message comms-font-size-regular"
+          style={theme.fontConfig.semiBold}
+        >
           Note: Copy this message and paste in the chat box and add text “Qty:
           ex:10” for each product to create order.
         </div>

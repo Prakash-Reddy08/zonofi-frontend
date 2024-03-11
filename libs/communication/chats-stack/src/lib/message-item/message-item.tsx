@@ -173,6 +173,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
     };
   }, []);
 
+
   return (
     <>
       {isSubMessage && (
@@ -247,7 +248,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
             />
           )}
           {!isSubMessage && (
-            <div className={getElementClass('footer', isOwn)}>
+            <div
+              style={theme.fontConfig.regular}
+              className={getElementClass('footer', isOwn)}
+            >
               {displayDateTime(String(timetoken), 'time')}
               {isEdited && (
                 <>

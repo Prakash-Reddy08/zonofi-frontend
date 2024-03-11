@@ -158,6 +158,14 @@ export interface OrderMessage {
   totalWithTax?: number;
   tax?: number;
 }
+export interface PaymentMesssage extends OrderMessage {
+  type: string;
+  date: string;
+  amountReceived: number;
+  bankTransactionId: string;
+  upiId: string;
+  upiTransactionId: string;
+}
 
 interface ErDetails {
   city: null | string;

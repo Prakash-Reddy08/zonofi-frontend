@@ -104,6 +104,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
                     ...theme.fontConfig.regular,
                   },
                 ]}
+                nativeID="custom-header-pagination"
               >
                 {item.mainText}
               </Text>
@@ -162,10 +163,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
-                fontSize: 16,
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
+              nativeID="custom-header-pagination"
             >
               {!_.isUndefined(value[0]) ? value[0].mainText : ''}
             </Text>
@@ -174,8 +175,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
-                fontSize: 16,
               }}
+              nativeID="custom-header-pagination"
             >
               {'0 / page'}
             </Text>
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     minWidth: 100,
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   list: {
     position: 'absolute',

@@ -9,13 +9,13 @@ import DateFilterPickerModal from '../../DateFilterPickerModal';
 import { DateFilterOption } from '../../enum';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
+import { SmartFilter } from '@zonofi/seller-design-system';
 import {
+  ThemeContext,
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   StringInputItemOptions,
-} from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+} from '@zonofi/shared';
 
 const Header = ({
   title,

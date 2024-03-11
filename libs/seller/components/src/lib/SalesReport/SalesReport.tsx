@@ -1,14 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, ListInputItemOptions } from '@zonofi/shared';
 import {
-  ListInputItemOptions,
   addListInputItems,
   dispatch,
   getCompanyCodeMap,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
@@ -21,11 +19,11 @@ import {
 import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
-
 import { SalesReportHeader } from './SalesReportHeader';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
+
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

@@ -3,6 +3,7 @@ import React, {
   ReactElement,
   UIEvent,
   useCallback,
+  useContext,
   useEffect,
   useRef,
 } from 'react';
@@ -241,9 +242,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
-
         {_.isEmpty(channel) ? (
-          <div className="pn-msg__empty" style={theme.fontConfig.regular}>
+          <div
+            className="pn-msg__empty comms-font-size-medium"
+            style={theme.fontConfig.regular}
+          >
             Please select a {entityName}
           </div>
         ) : (

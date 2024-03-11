@@ -1,3 +1,12 @@
+:root {
+  --tag-green__background: #64e6ba1a;
+  --tag-green__text: #00c17f;
+  --tag-blue__background: #4481b41a;
+  --tag-blue__text: #4481b4;
+  --tag-orange__background: #f089431a;
+  --tag-orange__text: #f08943;
+}
+
 .summary-card {
   border-radius: 4px 4px 0px 0px;
   padding: 16px 16px 0 16px;
@@ -20,12 +29,27 @@
       border-radius: 4px;
       padding: 2px 8px;
       margin: 0 8px;
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
 
-      &__text {
-        font-size: 12px;
-        line-height: 16px;
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
+      &__addingItems,
+      &__submitted,
+      &__approved,
+      &__confirmed {
+        background: var(--tag-green__background);
+        color: var(--tag-green__text);
+      }
+
+      &__waitingForCNF {
+        background: var(--tag-orange__background);
+        color: var(--tag-orange__text);
+      }
+
+      &__billed {
+        background: var(--tag-blue__background);
+        color: var(--tag-blue__text);
       }
     }
   }

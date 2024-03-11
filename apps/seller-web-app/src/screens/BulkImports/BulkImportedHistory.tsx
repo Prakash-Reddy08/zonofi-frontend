@@ -8,6 +8,7 @@ import {
   CustomPopUp,
   CustomSvg,
   LinearGradientCard,
+  ListInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -25,7 +26,6 @@ import {
   BulkImportEntityType,
   BulkImportResponse,
   BulkImportStatus,
-  ListInputItemOptions,
   addListInputItems,
   dispatch,
   getAppliedFilters,
@@ -607,7 +607,9 @@ export const BulkImports: React.FC = () => {
                 ),
         },
         timeOfUpload: item?.createdAt
-          ? moment(item?.createdAt).format('DD/MM/YYYY hh:mm a')
+          ? moment(item?.createdAt)
+              .tz('Asia/Kolkata')
+              .format('DD/MM/YYYY hh:mm a')
           : '',
         taskType: item?.entity
           ? item?.entity

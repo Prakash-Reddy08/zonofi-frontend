@@ -493,7 +493,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     },
     {
       name: 'Create Sub-folder',
-      icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+      icon: <COMMS_SVGS.SubFolder />,
       onClick: () => {
         setRightClickPopoverOpen(false);
         setCreateSubFolderModalOpen(true);
@@ -520,7 +520,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const popupItemContentForSubFolder: PopupItem[] = [
     {
       name: 'Create Channel',
-      icon: <Icon name="globe" size={12} color="#808285" type="feather" />,
+      icon: <COMMS_SVGS.Channel />,
       onClick: () => {
         props.setCreateChannelModalOpen(true);
         setRightClickPopoverOpen(false);

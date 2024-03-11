@@ -9,7 +9,7 @@ import {
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import './order-products-list.scss';
-import { Theme, ThemeContext, debounce } from '@zonofi/shared';
+import { OrderStatusEnum, Theme, ThemeContext, debounce } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { ProductCard } from './product-card';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -196,7 +196,7 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
             backgroundColor: theme.primary,
           }}
         />
-        {orderData?.lines?.some((line) => line.status === 'ORDER_CREATED') &&
+        {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS &&
           (isEdit ? (
             <>
               <ActionButton

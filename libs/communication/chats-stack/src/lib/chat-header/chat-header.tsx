@@ -97,7 +97,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div>
           <div
             style={theme.fontConfig.semiBold}
-            className="pn-header__left__text"
+            className="pn-header__left__text comms-font-size-regular"
           >
             {title}
           </div>
@@ -112,11 +112,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   maxLength={160}
                   disableHoverText={true}
                   customTextStyle={{
-                    fontSize: 12,
                     color: 'var(--chat--light__color--2)',
                     fontWeight: 400,
                     marginTop: 4,
                   }}
+                  customClass={'comms-font-size-small'}
                 />
               )}
             </div>
@@ -138,7 +138,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             className="pn-header__right__button"
           >
             <Tooltip title="Info">
-              <COMMS_SVGS.InfoIcon />
+              <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
             </Tooltip>
           </span>
         </div>

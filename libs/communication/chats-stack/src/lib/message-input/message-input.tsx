@@ -142,7 +142,7 @@ export const MessageInput: FC<MessageInputProps> = (
     <div
       className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}
       style={{
-        alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
+        alignItems: 'center',
       }}
     >
       <MessageOptionsMenu handleFileChange={handleFileChange} />

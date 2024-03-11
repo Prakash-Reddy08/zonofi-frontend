@@ -102,6 +102,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         value={initialText}
         style={{
           ...theme.fontConfig.regular,
+          fontSize: 14,
           alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
         }}
       />
@@ -120,9 +121,16 @@ export const TextInput: React.FC<TextInputProps> = ({
               ref={pickerRef}
               style={{ left: 'unset' }}
             >
-              {React.cloneElement(<Picker data={emojiData} />, {
-                onEmojiSelect: handleEmojiInsertion,
-              })}
+              {React.cloneElement(
+                <Picker
+                  data={emojiData}
+                  theme={'light'}
+                  previewPosition={'none'}
+                />,
+                {
+                  onEmojiSelect: handleEmojiInsertion,
+                }
+              )}
             </div>
           )}
         </div>

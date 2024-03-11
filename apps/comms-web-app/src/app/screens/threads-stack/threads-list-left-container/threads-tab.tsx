@@ -56,8 +56,6 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   textBlack: {
     ...theme.fontConfig.regular,
-    fontSize: 14,
-    lineHeight: '20px',
     color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
@@ -69,14 +67,13 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     // borderRadius: 4,
     cursor: 'pointer',
-    paddingInline: 4,
+    paddingInline: 8,
     paddingBlock: 12,
     // borderBottom: '1px #BFC0C2 solid',
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
     color: '#FFFFFF',
-    fontSize: 10,
     backgroundColor: '#808285',
     borderRadius: 2,
     paddingInline: 4,
@@ -92,7 +89,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...theme.fontConfig.semiBold,
     fontSize: 10,
     letterSpacing: -0.1,
-    lineHeight: '15px',
+    lineHeight: '12px',
     textTransform: 'uppercase',
     borderRadius: 2,
     background: '#E4D9FF',
@@ -144,6 +141,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           ...globalStyles.flexColumn,
           ...globalStyles.flex1,
           marginRight: 11,
+          justifyContent: 'center',
+          // alignItems: 'flex-start',
         }}
       >
         <div
@@ -152,11 +151,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
           }}
         >
-          <div style={styles.textBlack}>
+          <div style={styles.textBlack} className="comms-font-size-regular">
             {titleTruncate(tab.channelName || tab.description, 30)}
           </div>
           {tab.unreadCount > 0 && (
-            <div style={styles.unreadCount}>{tab.unreadCount}</div>
+            <div style={styles.unreadCount} className="comms-font-size-small">
+              {tab.unreadCount}
+            </div>
           )}
         </div>
         <div
@@ -165,10 +166,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.displayFlex,
           }}
         >
-          <div style={{ ...styles.text, maxWidth: 200 }}>
+          <div
+            style={{ ...styles.text, maxWidth: 200 }}
+            className="comms-font-size-small"
+          >
             {titleTruncate(tab.latestMessage || '', 40)}
           </div>
-          <div style={styles.dateTimeText}>
+          <div style={styles.dateTimeText} className="comms-font-size-small">
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
