@@ -22,7 +22,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   return (
     <div
       style={{
-        padding: 24,
+        marginTop: 24,
+        marginBottom: 24,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
@@ -33,6 +34,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           marginBottom: 16,
           ...theme.fontConfig.semiBold,
         }}
+        className="comms-font-size-medium"
       >
         Invoice Details
       </span>
@@ -163,6 +165,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           marginBottom: 16,
           ...theme.fontConfig.semiBold,
         }}
+        className="comms-font-size-medium"
       >
         Upload Invoice
       </span>

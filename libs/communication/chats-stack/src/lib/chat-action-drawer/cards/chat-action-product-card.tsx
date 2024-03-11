@@ -170,6 +170,7 @@ export const ChatActionProductCard: React.FC<ChatActionProductCardProps> = ({
                 style={{
                   marginRight: 10,
                   cursor: 'pointer',
+                  color: theme.secondary,
                 }}
                 onClick={() => onCheckUnCheck(product)}
               />

@@ -19,10 +19,6 @@ import {
   useTriggerShareEventMutation,
   useFilterInvoicesMutation,
   useLazyGetCommunicationTemplateQuery,
-  FilterInputs,
-  StringInputItemOptions,
-  ListInputItemOptions,
-  ArithmeticOperatorInputOptions,
   getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
@@ -32,7 +28,15 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
-import { ThemeContext, downloadText, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  downloadText,
+  LinearGradientCard,
+  FilterInputs,
+  StringInputItemOptions,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
+} from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface SelectState {
@@ -410,12 +414,12 @@ const ViewAllTableData = () => {
         filters?.listInputItem &&
         filters?.listInputItem[ListInputItemOptions.customers]
           ?.filter((x) => x.selected)
-          .map((x) => x.id),
+          .map((x) => x.id?.toString()),
       customerGroupId:
         filters?.listInputItem &&
         filters?.listInputItem[ListInputItemOptions.routes]
           ?.filter((x) => x.selected)
-          .map((x) => x.id),
+          .map((x) => x.id?.toString()),
       pendingAmount:
         filters?.arithmeticOperatorInputItem &&
         filters?.arithmeticOperatorInputItem[

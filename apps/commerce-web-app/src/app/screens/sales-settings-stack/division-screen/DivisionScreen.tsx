@@ -1,11 +1,8 @@
 import {
-  AllInclusiveDrawer,
-  AvatarNameStatus,
   CustomPopUp,
   CustomSvg,
   Environment,
   LinearGradientCard,
-  LoadingSpinner,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -18,7 +15,6 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
-  DivisionFormDetails,
   getAppliedFilters,
   getConfigByDrawerKey,
   getConfigByTableKey,
@@ -27,7 +23,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   HeadDivision,
-  ListInputItemOptions,
   updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -43,11 +38,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
-import { SelectChangeEvent } from '@mui/material';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 

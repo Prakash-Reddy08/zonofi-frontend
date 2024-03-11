@@ -27,8 +27,11 @@ import { ReactComponent as CloseCross } from './close.svg';
 import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
 import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
 import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
-import CheckboxCheckedSVG from './checkbox-checked.svg';
+import CheckboxCheckedSVG from './checkbox-checked-pharma-blue.svg';
+import CheckboxCheckedZonoBlueSVG from './checkbox-checked-zono-blue.svg';
 import CheckboxNeutralSVG from './checkbox-neutral.svg';
+import CheckboxNeutralZonoBlueSVG from './checkbox-neutral-zono-blue.svg';
+
 import CheckboxUncheckedSVG from './checkbox-unchecked.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
@@ -56,6 +59,14 @@ import { ReactComponent as CreateOrdersIcon } from './createOrdersIcon.svg';
 import { ReactComponent as SendPaymentLinkIcon } from './sendPaymentLinkIcon.svg';
 import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
 import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
+import { ReactComponent as ThreadOrangeBg } from './thread.svg';
+import { ReactComponent as DateSkyBg } from './date.svg';
+import { Environment, getConfigValue } from '@zonofi/shared';
+import Expired from './expired.svg';
+import Active from './active.svg';
+import ComingSoon from './comming-soon.svg';
+
+const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
   Airplane,
@@ -87,8 +98,13 @@ export const COMMS_SVGS = {
   CheckboxChecked,
   CheckboxNeutral,
   CheckboxUnchecked,
-  CheckboxCheckedSVG,
-  CheckboxNeutralSVG,
+  CheckboxCheckedSVG: isPharmConnect
+    ? CheckboxCheckedSVG
+    : CheckboxCheckedZonoBlueSVG,
+  CheckboxCheckedZonoBlueSVG,
+  CheckboxNeutralSVG: isPharmConnect
+    ? CheckboxNeutralSVG
+    : CheckboxNeutralZonoBlueSVG,
   CheckboxUncheckedSVG,
   ReplyArrow,
   RightArrow,
@@ -116,4 +132,9 @@ export const COMMS_SVGS = {
   SendPaymentLinkIcon,
   SendCampaignIcon,
   ZoeyIcon,
+  ThreadOrangeBg,
+  DateSkyBg,
+  Expired,
+  Active,
+  ComingSoon,
 };

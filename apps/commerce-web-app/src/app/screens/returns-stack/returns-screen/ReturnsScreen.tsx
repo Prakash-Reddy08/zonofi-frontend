@@ -19,6 +19,7 @@ import {
   ComingSoon,
   getConfigValue,
   Environment,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -26,7 +27,6 @@ import {
   dispatch,
   updateHeaderVisible,
   getAppliedFilters,
-  ListInputItemOptions,
   getSearchKey,
   updateSearchKey,
   updateSearchActive,

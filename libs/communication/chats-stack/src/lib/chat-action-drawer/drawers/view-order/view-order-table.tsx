@@ -11,7 +11,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface OrderDataLine {
   orderId: number;
@@ -30,9 +30,6 @@ export interface OrderDataLine {
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
-  setSortBy: (val: string) => void;
-  sortDirection: string;
-  setSortDirection: (val: string) => void;
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   isEdit: boolean;
@@ -43,9 +40,6 @@ interface ViewOrderTableProps {
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   columnConfig,
-  setSortBy,
-  setSortDirection,
-  sortDirection,
   data,
   setData,
   isEdit,
@@ -55,14 +49,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [searchKey, setSearchKey] = useState<string>('');
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SHARED_SVGS.SortIcon
-  );
+  useEffect(() => {
+    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+    setData(sorted);
+  }, [data, sortBy, sortDirection]);
 
   const onSearchHandler = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,6 +110,31 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       )
       ?.map((item, index) => ({
         ...item,
+        skuCode: (
+          <div
+            style={{
+              // marginBlock: 22,
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.table.underline,
+              textDecoration: item?.skuCode !== '-' && 'underline',
+            }}
+          >
+            {item?.skuCode}
+          </div>
+        ),
+        title: (
+          <div
+            style={{
+              // marginBlock: 22,
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+            }}
+          >
+            {_.startCase(_.camelCase(item?.title))}
+          </div>
+        ),
         quantity:
           isEdit && item?.orderId ? (
             <InputField
@@ -208,6 +226,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     </div>
   );
 
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon
+  );
+
   return (
     <>
       <section>
@@ -229,6 +255,16 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data || [])}
+        tableContainerStyles={{
+          borderInline: '1px solid #DFE0E0',
+          borderBottom: '1px solid #DFE0E0',
+          borderRadius: 8,
+          backgroundColor: '#ffffff',
+          marginInline: 16,
+          marginBottom: 16,
+          width: 'auto',
+          height: '100%',
+        }}
       />
     </>
   );
@@ -285,4 +321,15 @@ const InputField = ({
       </div>
     </div>
   );
+};
+
+const sortData = (
+  data: OrderDataLine[],
+  sort: { by: string; dir: string }
+): OrderDataLine[] => {
+  const { by, dir } = sort;
+
+  if (dir === 'ASC') return data?.sort((a, b) => a?.[by] - b?.[by]);
+  if (dir === 'DESC') return data?.sort((a, b) => b?.[by] - a?.[by]);
+  return data;
 };

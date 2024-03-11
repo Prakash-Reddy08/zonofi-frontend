@@ -281,6 +281,7 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
                 style={{
                   marginRight: 10,
                   cursor: 'pointer',
+                  color: theme.secondary,
                 }}
                 onClick={() => onCheckUnCheck(invoice)}
               />

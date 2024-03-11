@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChannelDetailsTabs, colors } from '@zonofi/shared';
+import { ChannelDetailsTabs, ThemeContext, colors } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
@@ -34,6 +34,7 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
 
 export const ThreadsListScreen: React.FC = () => {
   const styles = getStyles();
+  const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -49,6 +50,14 @@ export const ThreadsListScreen: React.FC = () => {
   const orderDrawerState = useAppSelector(getViewOrderDrawerState);
 
   const orderDrawerOpen = orderDrawerState?.state;
+
+  React.useEffect(() => {
+    //  updating root css variables value  as per env
+    document.documentElement.style.setProperty(
+      '--chat--light__hover--1',
+      theme.secondary
+    );
+  }, []);
 
   return (
     <div style={styles.root}>

@@ -4,6 +4,7 @@ import { displayData } from './display-data';
 import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderCardProps {
   data: OrderMessage | PaymentMesssage;
@@ -19,8 +20,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     () => getOrderCardVariant(data?.status || ''),
     [data?.status]
   );
+  const loggedInUserType = useGetLoggedInUserType();
 
-  const cardData = displayData(theme, data, onActionButton)[
+  const cardData = displayData(theme, data, onActionButton, loggedInUserType)[
     (data as PaymentMesssage)?.type || variant
   ];
 
@@ -39,19 +41,25 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       </div> */}
       <div className="content">
         {cardData?.title && (
-          <div className="text" style={theme.fontConfig.semiBoldRegFW}>
+          <div
+            className="text comms-font-size-medium"
+            style={theme.fontConfig.semiBoldRegFW}
+          >
             {cardData?.title}
           </div>
         )}
         {cardData?.subHeading}
         {cardData?.subTitle && (
-          <div className="text" style={theme.fontConfig.semiBoldRegFW}>
+          <div
+            className="text comms-font-size-regular"
+            style={theme.fontConfig.semiBoldRegFW}
+          >
             {cardData?.subTitle}
           </div>
         )}
         <div>
           {cardData.infoSection1?.map(({ key, value }, index) => (
-            <div className="item" key={index}>
+            <div className="item comms-font-size-regular" key={index}>
               <span style={theme.fontConfig.regular}>{key}</span>
               <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
             </div>
@@ -69,6 +77,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   index === cardData?.buttons?.length - 1 ? 0 : 1,
               }}
               onClick={onClick}
+              className="comms-font-size-regular"
             >
               {text}
             </button>

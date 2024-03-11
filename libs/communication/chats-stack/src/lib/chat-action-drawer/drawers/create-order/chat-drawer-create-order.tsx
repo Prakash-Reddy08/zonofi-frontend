@@ -5,6 +5,7 @@ import {
   MessageType,
   SHARED_SVGS,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
@@ -14,9 +15,10 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import '../chat-drawer.scss';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import '../chat-drawer.scss';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -123,50 +125,40 @@ export const ChatDrawerForCreateOrder: React.FC<
       PaperProps={{
         sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
       }}
+      id="chat-drawer-root"
     >
-      <div className="header">
-        <div className="title">
-          <span className="heading" style={theme.fontConfig.regular}>
-            Create Order for
-          </span>
-          <span
-            className="sub-heading"
-            style={{ ...theme.fontConfig.bold, marginLeft: -8 }}
-          >
-            <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
-            {` ${channelName}`}
-          </span>
+      <div className="chat-drawer-main">
+        <div className="header">
+          <div className="title">
+            <span className="heading" style={theme.fontConfig.regular}>
+              Create Order for
+            </span>
+            <span className="sub-heading">
+              <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
+              {` ${channelName}`}
+            </span>
+          </div>
+          <COMMS_SVGS.CloseCross
+            color={colors.gray.primary}
+            onClick={onCloseDrawer}
+            style={{ cursor: 'pointer' }}
+          />
         </div>
-        <img
-          src={SHARED_SVGS.HoverActive}
-          onClick={onCloseDrawer}
-          style={{ cursor: 'pointer' }}
-          alt=""
-        />
-      </div>
-      <div className="divider" />
-      <div
-        className="contents"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-start',
-          alignItems: 'center',
-          width: '100%',
-        }}
-      >
-        {renderTabs()}
-        {currentTab === 'UploadFile' ? (
-          <ChatDrawerCreateOrderUploadFileTab
-            onCloseDrawer={onCloseDrawer}
-            publishMessage={publishMessage}
-          />
-        ) : (
-          <ChatDrawerForCreateOrderInputText
-            onCloseDrawer={onCloseDrawer}
-            publishMessage={publishMessage}
-          />
-        )}
+        <div className="divider" />
+        <div className="contents">
+          {renderTabs()}
+          {currentTab === 'UploadFile' ? (
+            <ChatDrawerCreateOrderUploadFileTab
+              onCloseDrawer={onCloseDrawer}
+              publishMessage={publishMessage}
+            />
+          ) : (
+            <ChatDrawerForCreateOrderInputText
+              onCloseDrawer={onCloseDrawer}
+              publishMessage={publishMessage}
+            />
+          )}
+        </div>
       </div>
     </Drawer>
   );

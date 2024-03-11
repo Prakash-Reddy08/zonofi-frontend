@@ -433,17 +433,6 @@ export const uomOptions = [
   },
 ];
 
-export const qtyMultiplierOptions = () => {
-  const newArray = [];
-  for (let i = 1; i <= 20; i++) {
-    newArray.push({
-      label: i.toString(),
-      value: i.toString(),
-    });
-  }
-  return newArray;
-};
-
 export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
@@ -583,60 +572,6 @@ export enum AllReturnTypes {
   NearExpiry = 'NE',
 }
 
-export enum ListInputItemOptions {
-  customers = 'customers',
-  status = 'status',
-  routes = 'Routes',
-  products = 'products',
-  teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
-  schemeType = 'Scheme Type',
-  divisions = 'Divisions',
-  distributors = 'Distributors',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers',
-  cfaPrincipalCustomers = 'Customers  ',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status',
-}
-
-export enum StringInputItemOptions {
-  paymentId = 'paymentId',
-  skuCode = 'SKU Code',
-  customerCode = 'Customer Code',
-  mobileNumber = 'Mobile Number',
-  composition = 'Composition',
-}
-
-export enum BooleanInputItemOptions {
-  PendingPayment = 'Include Pending Payment',
-}
-
-export enum ArithmeticOperatorInputOptions {
-  outstandingPayment = 'outstandingPayment',
-  pendingPayment = 'pendingPayment',
-  paidAmount = 'paidAmount',
-  receivedAmount = 'receivedAmount',
-}
-
-export enum Operator {
-  less_than = 'lt',
-  equal_to = 'eq',
-  greater_than = 'gt',
-}
-
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
@@ -702,4 +637,5 @@ export enum ChatActionType {
   SEND_LEDGER = 'Send Ledger',
   CREATE_INVOICE = 'Create Invoice',
   VIEW_ORDER = 'View Order',
+  DOWNLOAD_INVOICE = 'Download Invoice',
 }
