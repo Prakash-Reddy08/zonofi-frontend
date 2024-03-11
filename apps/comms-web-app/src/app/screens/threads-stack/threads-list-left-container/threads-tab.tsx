@@ -152,10 +152,16 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           style={{
             display: 'flex',
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            textTransform: 'capitalize',
           }}
         >
-          <div style={styles.textBlack}>
-            {titleTruncate(tab.channelName || tab.description, 30)}
+
+          <div style={styles.textBlack} className="comms-font-size-regular">
+            {titleTruncate(
+              tab.channelName.toLowerCase() || tab.description,
+              30
+            )}
+
           </div>
           {tab.unreadCount > 0 && (
             <div style={styles.unreadCount}>{tab.unreadCount}</div>
