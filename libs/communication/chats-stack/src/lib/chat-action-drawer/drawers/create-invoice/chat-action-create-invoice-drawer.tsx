@@ -1,9 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   ChatActionType,
+  ErrorVariants,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import {
   ItemList,
@@ -12,6 +12,7 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
+  showToast,
   updateChatActionDrawer,
   useAppSelector,
   useCreateInvoiceMutation,
@@ -210,6 +211,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           timetoken: '',
         })
       );
+    } else if (createInvoiceResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to create an invoice',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createInvoiceResponse]);
 
@@ -304,6 +314,17 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               paddingRight: 24,
             }}
           >
+            {createInvoiceResponse?.isError && (
+              <span
+                className="action-bar-error comms-font-size-regular"
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.persianRed.color,
+                }}
+              >
+                Failed to create invoice
+              </span>
+            )}
             {view === 'default' ? (
               <ChatActionCreateInvoiceForm
                 errorInput={errorInput}
@@ -337,8 +358,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   style={theme.fontConfig.semiBold}
                   onClick={onCreateInvoiceBtnClick}
                   className="comms-font-size-regular"
+                  disabled={createInvoiceResponse?.isLoading}
                 >
-                  Create Invoice
+                  {createInvoiceResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Create Invoice'}
                 </button>
               </div>
             </div>

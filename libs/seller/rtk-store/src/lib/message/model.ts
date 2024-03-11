@@ -157,6 +157,10 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
+  invoiceAmount?: number;
+  invoiceDate?: string;
+  dueDate?: string;
+  docNumber?: string;
 }
 export interface PaymentMesssage extends OrderMessage {
   type: string;
