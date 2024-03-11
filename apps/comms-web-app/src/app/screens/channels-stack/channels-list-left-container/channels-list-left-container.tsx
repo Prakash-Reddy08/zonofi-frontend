@@ -181,13 +181,11 @@ export const ChannelsListLeftContainer = (
   return (
     <div
       style={{
-        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcFlexStart,
-        ...globalStyles.flex1,
-        ...globalStyles.height100,
-        background: 'white',
+        ...globalStyles.flexColumn,
+        ...globalStyles.posRelative,
       }}
+      className="comms-channels-list-container"
     >
       <ChannelsSidePanelHeader />
       <ChannelsSidePanelSearch />

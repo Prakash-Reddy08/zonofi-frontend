@@ -1,24 +1,28 @@
 @media screen and (max-width: 1366px) {
   .comms-font-size-mini {
-    font-size: 6px !important;
+    font-size: 7px !important;
   }
   .comms-font-size-small {
-    font-size: 8px !important;
+    font-size: 9px !important;
   }
   .comms-font-size-regular {
-    font-size: 10px !important;
+    font-size: 11px !important;
   }
   .comms-font-size-medium {
-    font-size: 12px !important;
+    font-size: 13px !important;
   }
-  .comms-font-size-sub {
-    font-size: 14px !important;
+  .comms-font-size-sub-heading {
+    font-size: 15px !important;
   }
   .comms-font-size-heading {
-    font-size: 16px !important;
+    font-size: 17px !important;
   }
 
   .comms-threads-list-container {
+    width: 25%;
+    min-width: 210px;
+  }
+  .comms-channels-list-container {
     width: 25%;
     min-width: 210px;
   }
@@ -64,6 +68,10 @@
     width: 25%;
     min-width: 280px;
   }
+  .comms-channels-list-container {
+    width: 25%;
+    min-width: 280px;
+  }
   .comms-threads-list-tab {
     padding: 0 !important;
   }
@@ -103,6 +111,9 @@
   }
 
   .comms-threads-list-container {
+    width: 400px;
+  }
+  .comms-channels-list-container {
     width: 400px;
   }
   .comms-threads-list-tab-icon {
