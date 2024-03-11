@@ -4,6 +4,7 @@ import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import { loggedInUserType } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 export const displayData = (
   theme: Theme,
@@ -249,16 +250,21 @@ export const displayData = (
       </div>
     ),
     infoSection1: [
-      { key: '📄 Invoice No. : ', value: '-' },
+      { key: '📄 Invoice No. : ', value: data?.docNumber || '-' },
       {
         key: '💸 Total Invoiced Value: ',
-        value: getFormattedAmount(Number(data?.totalWithTax) || 0),
+        value: getFormattedAmount(Number(data?.invoiceAmount) || 0),
       },
       {
         key: '🗓️ Invoice Date: ',
-        value: '-',
+        value: data?.invoiceDate
+          ? moment(data?.invoiceDate).format('DD/MM/YYYY')
+          : '-',
       },
-      { key: '⏰ Due Date: ', value: '-' },
+      {
+        key: '⏰ Due Date: ',
+        value: data?.dueDate ? moment(data?.dueDate).format('DD/MM/YYYY') : '-',
+      },
       // {
       //   key: 'Total Invoiced SKU’s: ',
       //   value: data?.itemCount?.toString() || '-',
