@@ -101,7 +101,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             display: 'flex',
             flexDirection: 'column',
             marginTop: 12,
-            alignItems: 'center',
             backgroundColor: colors.white.color,
           },
         }}
