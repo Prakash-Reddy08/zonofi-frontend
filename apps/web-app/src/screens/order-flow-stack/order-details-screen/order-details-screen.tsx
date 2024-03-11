@@ -105,7 +105,7 @@ export const OrderDetailsScreen: React.FC = () => {
         />
         {tabs[selectedTab]}
       </div>
-      {orderData?.lines?.some((line) => line.status === 'ORDER_CREATED') && (
+      {orderData?.status === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
           text={'Confirm'}
