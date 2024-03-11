@@ -106,7 +106,7 @@ export const AppSection: React.FC = () => {
             type="antdesign"
           />
         </ListItemIcon>
-        <div style={appHeaderTextStyle}> Apps </div>
+        <div style={appHeaderTextStyle}> APP CHANNELS</div>
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
