@@ -138,7 +138,6 @@ export const TextInput: React.FC<TextInputProps> = ({
         value={initialText}
         style={{
           ...theme.fontConfig.regular,
-          fontSize: 14,
           alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
         }}
       />

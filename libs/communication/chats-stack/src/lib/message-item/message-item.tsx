@@ -173,7 +173,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
     };
   }, []);
 
-
   return (
     <>
       {isSubMessage && (
@@ -201,7 +200,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
                   : ''
               }
             />
-            <div style={theme.fontConfig.regular} className="username">
+            <div
+              style={theme.fontConfig.regular}
+              className="username comms-font-size-small"
+            >
               {fName === 'bot' ? 'Zoey AI' : fName || channelName}
             </div>
           </div>
