@@ -82,12 +82,11 @@ export const ChannelsSidePanelHeader = (
       <div
         style={{
           color: 'black',
-          fontSize: 16,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           marginLeft: 16,
         }}
+        className="comms-font-size-sub-heading"
       >
-        {' '}
         All Channels
       </div>
       <div
@@ -100,9 +99,9 @@ export const ChannelsSidePanelHeader = (
         <div
           style={{
             color: colors.grey.color,
-            fontSize: 14,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
+          className="comms-font-size-medium"
         >
           Unread
         </div>

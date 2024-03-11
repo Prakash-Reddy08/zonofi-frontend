@@ -1,7 +1,25 @@
 /* ************************
 ** Variables
 ** ********************* */
-@media screen and (max-width: 1440px) {
+@media screen and (max-width: 1366px) {
+  :root {
+    --avatar__display: flex;
+    --avatar__margin: 1px 4px;
+    --avatar__text__color: #00000099;
+    --avatar__borderRadius: 90px;
+    --avatar__fontFamily: var(--chat__font-regular);
+    --avatar__x_mini__size: 16px;
+    --avatar__mini__size: 20px;
+    --avatar__small__size: 36px;
+    --avatar__medium__size: 43px;
+    --avatar__large__size: 68px;
+  }
+  .comms-avatar-font-size {
+    font-size: 8px !important;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
   :root {
     --avatar__display: flex;
     --avatar__margin: 2px 8px;
