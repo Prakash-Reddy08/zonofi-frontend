@@ -194,7 +194,10 @@ const MessageContent: React.FC<MessageContentProps> = ({
               imgUrl={avatar?.contentUrl}
               source={source}
             />
-            <div style={theme.fontConfig.regular} className="username">
+            <div
+              style={theme.fontConfig.regular}
+              className="username comms-font-size-small"
+            >
               {fName === 'bot' ? 'Zoey AI' : fName || '-'}
             </div>
           </div>

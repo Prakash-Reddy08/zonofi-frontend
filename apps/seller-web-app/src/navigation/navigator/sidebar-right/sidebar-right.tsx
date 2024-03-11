@@ -169,7 +169,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   }}
                 />
               )}
-              {displayText === 'Customers' ? (
+              {displayText === 'Customers' && isPharmConnect ? (
                 <CustomPopUp
                   icon={
                     <View
@@ -182,6 +182,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                           alignItems: 'center',
                           paddingVertical: 10,
                           borderRadius: 4,
+                          flex: 1,
                         },
                       ]}
                     >
@@ -238,6 +239,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                       alignItems: 'center',
                       paddingVertical: 10,
                       borderRadius: 4,
+                      flex: 1,
                     },
                   ]}
                 >

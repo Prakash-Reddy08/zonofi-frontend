@@ -591,7 +591,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
         <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
           <Text style={styles.linkText}> View Ledger</Text>
         </TouchableOpacity>
-        {showCreditLimit && (
+        {/* {showCreditLimit && (
           <View style={[styles.flexRow, { marginLeft: 10 }]}>
             <Text
               style={{
@@ -613,7 +613,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
               {getFormattedAmount(creditLimit)}
             </Text>
           </View>
-        )}
+        )} */}
       </View>
       <View
         style={[

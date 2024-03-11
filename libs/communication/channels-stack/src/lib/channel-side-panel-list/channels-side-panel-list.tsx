@@ -154,7 +154,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 type="antdesign"
               />
             </ListItemIcon>
-            <div style={styles.channelHeaderText}> Channels </div>
+            <div style={styles.channelHeaderText}> ALL CHANNELS </div>
           </ListItemButton>
         )}
         <Collapse
