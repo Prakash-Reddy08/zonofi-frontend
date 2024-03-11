@@ -131,9 +131,9 @@ export const Pagination: React.FC<PaginationProps> = ({
               {
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
               },
             ]}
+            nativeID="custom-header-pagination"
           >
             {totalRecords !== 0
               ? `${startRecord} - ${endRecord} of ${totalRecords}`
@@ -145,7 +145,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         <View
           style={{
             justifyContent: 'center',
-            marginLeft: 'auto'
+            marginLeft: 'auto',
           }}
         >
           <PaginationDropDown

@@ -15,17 +15,16 @@ import {
   updateSearchKeyList,
   useAppSelector,
   useGetReturnDetailsMutation,
-  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   getGroupedReturnsData,
   useGetLoggedInUserType,
-  useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ListInputItemOptions,
   getSelectedFilterIds,
   useComponentDidUpdate,
 } from '@zonofi/shared';

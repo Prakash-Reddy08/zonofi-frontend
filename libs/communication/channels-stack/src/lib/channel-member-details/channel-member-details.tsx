@@ -4,6 +4,7 @@ import {
   ThemeContext,
   globalStyles,
   ChannelTypeEnum,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -13,7 +14,6 @@ import {
 import {
   ChannelCustomer,
   ChannelTeamMember,
-  ListInputItemOptions,
   dispatch,
   getConfigByTableKey,
   getCurrentChannel,

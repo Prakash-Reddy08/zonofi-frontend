@@ -8,6 +8,8 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -17,8 +19,6 @@ import {
   dispatch,
   getSearchActive,
   getSearchActiveScreen,
-  ListInputItemOptions,
-  StringInputItemOptions,
   updateSearchActive,
   updateSearchActiveScreen,
   useAppSelector,
@@ -29,6 +29,7 @@ import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
+import './custom-header.css';
 
 export type HeaderFeatures =
   | 'heading'
@@ -160,10 +161,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               {
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: theme.text.primary,
-                fontSize: heading.fontSize ?? 20,
+              },
+              heading?.fontSize && {
+                fontSize: heading?.fontSize,
               },
               ...headingStyle,
             ]}
+            nativeID="custom-header-heading"
           >
             {heading.text}
           </Text>
@@ -439,9 +443,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     maxWidth: '110vw',
+    paddingVertical: 5,
   },
   heading: {
-    fontSize: 24,
     marginRight: 10,
   },
   subHeading: {

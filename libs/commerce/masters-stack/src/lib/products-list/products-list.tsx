@@ -230,7 +230,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
         style={{
-          fontSize: 16,
           color:
             loggedInUserType === 'cfa'
               ? isActiveForOrder
@@ -243,6 +242,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           marginBottom: 3,
           marginRight: 5,
         }}
+        id="generic-table-cell-text"
       >
         {name}
       </p>
@@ -377,7 +377,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           navigate: () => {
             onOpenDrawer(Number(product?.id));
           },
-          textOverflowLimit: 50
+          textOverflowLimit: 50,
         },
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
@@ -389,7 +389,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   icon={
                     <p
                       style={{
-                        fontSize: 16,
                         color:
                           loggedInUserType === 'cfa'
                             ? isActiveForOrder
@@ -402,6 +401,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         marginBottom: 3,
                         marginRight: 5,
                       }}
+                      id="generic-table-cell-text"
                     >
                       {titleTruncate(product.name ?? '-', 20)}
                     </p>
@@ -416,6 +416,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         fontSize: 16,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
+                      nativeID="generic-table-cell-text"
                     >
                       {product?.name}
                     </Text>
@@ -607,7 +608,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           productInOrder: productInOrder,
           setOrderData: setOrderData,
           editable: true,
-          fromAddProduct: true, 
+          fromAddProduct: true,
         },
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
@@ -648,6 +649,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
                         Edit
                       </Text>
@@ -676,6 +678,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
                         {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>

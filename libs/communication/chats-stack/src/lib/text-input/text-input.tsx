@@ -13,10 +13,7 @@ import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
 import { ThemeContext } from '@zonofi/shared';
-import _ from 'lodash';
-// @ts-ignore
-import i18n from '@emoji-mart/data/i18n/en.json';
-i18n.pick = '';
+import { isEmpty } from 'lodash';
 
 interface TextInputProps {
   className: string;
@@ -39,7 +36,11 @@ export const TextInput: React.FC<TextInputProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const currentRows = inputRef?.current?.getAttribute('rows');
+
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
+  const [textAreaHeight, setTextAreaHeight] = useState(0);
+
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
     setEmojiPickerShown(false);
@@ -48,10 +49,6 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
-      const newRows = newText.split('\n').length;
-      if (newRows < 5) {
-        inputRef.current?.setAttribute('rows', String(newRows));
-      }
       onInputChange(newText);
     } catch (e) {
       console.error(e);
@@ -88,9 +85,45 @@ export const TextInput: React.FC<TextInputProps> = ({
     const input = inputRef?.current;
     if (input) {
       const { value } = input;
-      if (_.isEmpty(value)) input?.setAttribute('rows', String(rows));
+      if (isEmpty(value)) input?.setAttribute('rows', String(rows));
     }
   });
+
+  useEffect(() => {
+    if (inputRef) {
+      const currentInputRef = inputRef?.current;
+      const currentValue = inputRef?.current?.value;
+      const currentScrollHeight = inputRef?.current?.scrollHeight;
+
+      if (currentInputRef && currentValue?.length !== 0) {
+        if (currentScrollHeight > textAreaHeight && Number(currentRows) < 5) {
+          setTextAreaHeight(currentScrollHeight);
+          currentInputRef?.setAttribute(
+            'rows',
+            (Number(currentRows) + 1)?.toString()
+          );
+        } else if (
+          currentScrollHeight < textAreaHeight &&
+          Number(currentRows) < 5
+        ) {
+          setTextAreaHeight(currentScrollHeight);
+          currentInputRef?.setAttribute(
+            'rows',
+            (Number(currentRows) - 1)?.toString()
+          );
+        }
+      }
+      if (inputRef?.current && inputRef?.current?.value?.length === 0) {
+        setTextAreaHeight(20);
+        currentInputRef?.setAttribute('rows', '1');
+      }
+    }
+  }, [
+    inputRef,
+    inputRef?.current,
+    inputRef?.current?.value,
+    inputRef?.current?.scrollHeight,
+  ]);
 
   return (
     <div className="pn-input">
@@ -125,7 +158,11 @@ export const TextInput: React.FC<TextInputProps> = ({
               style={{ left: 'unset' }}
             >
               {React.cloneElement(
-                <Picker data={emojiData} i18n={i18n} theme={'light'} />,
+                <Picker
+                  data={emojiData}
+                  theme={'light'}
+                  previewPosition={'none'}
+                />,
                 {
                   onEmojiSelect: handleEmojiInsertion,
                 }

@@ -11,7 +11,7 @@
   --text-grey: var(--chat--light__color--2);
   --text-white: var(--chat--light__background--1);
   --issue-marker: 2px solid var(--chat--light__border--1);
-  --msg-own__background: var(--chat--light__hover--1);
+  --msg-own__background: #edf3fd;
   --msg_bot_background: #f4f0ff;
   --msg_bot_border: #baa0ff;
   --msg__background: var(--chat--light__background--4);
@@ -111,7 +111,7 @@
 
         .bubble {
           background: var(--msg__background);
-          font: var(--font-regular-16);
+          // font: var(--font-regular-16);
           color: var(--text-black);
           border-radius: 8px;
           padding: 8px 16px;
@@ -124,7 +124,7 @@
 
           &__own {
             background: var(--msg-own__background);
-            color: var(--text-white);
+            color: var(--text-black);
           }
 
           &__bot {
@@ -136,7 +136,6 @@
             display: flex;
             flex-direction: row;
             align-items: center;
-            font: var(--font-regular-14);
             color: #4500ff;
             border: 1px solid #4500ff;
             background: #f4f0ff;
@@ -267,7 +266,6 @@
             box-shadow: none;
             box-sizing: border-box;
             color: var(--text-black);
-            font: var(--font-regular-14);
             margin: 0;
             outline: none;
             resize: none;

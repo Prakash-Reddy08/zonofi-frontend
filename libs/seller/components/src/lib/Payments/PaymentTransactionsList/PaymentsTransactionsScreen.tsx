@@ -28,18 +28,13 @@ import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 import { BlurView } from '../../BlurView';
 import {
-  ArithmeticOperatorInputOptions,
-  BooleanInputItemOptions,
   dispatch,
-  FilterInputs,
   getAppliedFilters,
   getDateFilters,
   getWorkspaceId,
-  ListInputItemOptions,
   PaymentDetailsResponse,
   PaymentsTransactionsEntity,
   SelectedDateFilterType,
-  StringInputItemOptions,
   updateDateFilter,
   UploadTypes,
   useAppSelector,
@@ -56,6 +51,11 @@ import {
   downloadText,
   getCSVDocumentAsync,
   getZonoMoneyRoute,
+  ArithmeticOperatorInputOptions,
+  BooleanInputItemOptions,
+  ListInputItemOptions,
+  FilterInputs,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
@@ -122,8 +122,8 @@ const PaymentsTransactionsScreen: React.FC = () => {
 
   const [showUploadPaymentsModal, setShowUploadPaymentsModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
-  const [customerCode, setCustomerCode] = useState([]);
-  const [paymentId, setPaymentId] = useState([]);
+  const [customerCode, setCustomerCode] = useState('');
+  const [paymentId, setPaymentId] = useState('');
   const [customerIds, setCustomerIds] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(['P', 'F', 'N']);
   const [pendingAmount, setPendingAmount] = useState('');
@@ -679,7 +679,7 @@ const PaymentsTransactionsScreen: React.FC = () => {
       filters?.listInputItem &&
       filters?.listInputItem[ListInputItemOptions.status]
         ?.filter((x) => x.selected)
-        .map((x) => x.id);
+        .map((x) => x.id?.toString());
     // filters?.booleanInputItem &&
     //   filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
     //   paymentStatus.push('C');

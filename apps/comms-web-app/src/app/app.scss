@@ -1,0 +1,85 @@
+@media screen and (max-width: 1440px) {
+  .comms-font-size-mini {
+    font-size: 8px !important;
+  }
+  .comms-font-size-small {
+    font-size: 10px !important;
+  }
+  .comms-font-size-regular {
+    font-size: 12px !important;
+  }
+  .comms-font-size-medium {
+    font-size: 14px !important;
+  }
+  .comms-font-size-sub-heading {
+    font-size: 16px !important;
+  }
+  .comms-font-size-heading {
+    font-size: 18px !important;
+  }
+
+  .comms-threads-list-container {
+    width: 25%;
+    min-width: 280px;
+  }
+  .comms-threads-list-tab {
+    padding: 0 !important;
+  }
+  .comms-threads-list-tab-icon {
+    height: 20px !important;
+    width: 20px !important;
+  }
+  .comms-message-bubble-icon {
+    width: 10px !important;
+  }
+  .comms-message-bubble-action-icon {
+    width: 12px;
+  }
+  .comms-message-bubble-text {
+    font-size: 12px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .comms-font-size-mini {
+    font-size: 10px !important;
+  }
+  .comms-font-size-small {
+    font-size: 12px !important;
+  }
+  .comms-font-size-regular {
+    font-size: 14px !important;
+  }
+  .comms-font-size-medium {
+    font-size: 16px !important;
+  }
+  .comms-font-size-sub-heading {
+    font-size: 18px !important;
+  }
+  .comms-font-size-heading {
+    font-size: 20px !important;
+  }
+
+  .comms-threads-list-container {
+    width: 400px;
+  }
+  .comms-threads-list-tab-icon {
+    height: 24px !important;
+    width: 24px !important;
+  }
+  .comms-message-bubble-icon {
+    width: 12px !important;
+  }
+  .comms-message-bubble-action-icon {
+    width: 14px;
+  }
+  .comms-message-bubble-text {
+    font-size: 14px !important;
+  }
+}
+
+@media screen and (min-width: 1921px) {
+  .comms-message-bubble-text {
+    font-size: 16px !important;
+  }
+}

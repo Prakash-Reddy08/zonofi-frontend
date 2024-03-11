@@ -214,23 +214,25 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const summaryData = [
-    { header: 'SKU Count', value: data?.skuCount || '' },
+    { header: 'SKU Count', value: data?.skuCount || '0' },
     {
       header: 'Total Order Value',
       value: getFormattedAmount(data?.totalWithTax + data?.discount),
     },
     {
-      header: 'Scheme Savings',
-      value: `- ${getFormattedAmount(data?.discount)}`,
+      header: '(-) Scheme Savings',
+      value: getFormattedAmount(data?.discount),
       color: '#6BBE4E',
     },
     {
-      header: 'Net Order Value',
-      value: getFormattedAmount(data?.totalWithTax),
+      header: '(+) Tax',
+      value: getFormattedAmount(data?.totalWithTax || 0),
+      color: '#EA0500',
     },
     {
-      header: 'Invoice Number',
-      value: data?.invoiceNumber,
+      header: '(=) Net Order Value',
+      value: getFormattedAmount(data?.totalWithTax),
+      color: '#E6A000',
     },
     {
       header: 'Invoice Value',
@@ -302,87 +304,127 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       }}
       id="chat-drawer-root"
     >
-      <section>
-        <div className="header-content">
-          <div className="title" style={theme.fontConfig.regular}>
-            Order Details
-          </div>
-          <div
-            className="sub-title"
-            style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
-          >
-            {`Created on ${moment(data?.createdDate).format(
-              'D MMM YYYY, hh:mm A'
-            )} ${data?.orderNumber ? `with Order No:` : ''}`}
-            {data?.orderNumber && (
-              <div style={theme.fontConfig.semiBold}>{data.orderNumber}</div>
-            )}
-            {data?.status && (
-              <div className="tag" style={theme.fontConfig.bold}>
-                {data.status}
+      <main>
+        <section className="header-section">
+          <div className="header-content">
+            <div className="title" style={theme.fontConfig.regular}>
+              Order Details
+            </div>
+            <div
+              className="sub-title"
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: theme.text.primary,
+              }}
+            >
+              <div className="sub-title-item">
+                <COMMS_SVGS.DateSkyBg />
+                {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
               </div>
-            )}
+              <div className="sub-title-item">
+                <COMMS_SVGS.ThreadOrangeBg />
+                {data?.orderNumber && (
+                  <div style={theme.fontConfig.semiBold}>
+                    {`Order No: ${data?.orderNumber ?? '-'}`}
+                  </div>
+                )}
+              </div>
+              {data?.status && (
+                <div className="tag" style={theme.fontConfig.bold}>
+                  {data.status}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-        <COMMS_SVGS.CloseCross
-          color={colors.gray.primary}
-          onClick={onCloseActionDrawer}
-          style={{ cursor: 'pointer' }}
+          <COMMS_SVGS.CloseCross
+            color={colors.gray.primary}
+            onClick={onCloseActionDrawer}
+            style={{ cursor: 'pointer' }}
+          />
+        </section>
+        <section className="summary-section">
+          {summaryData.map(({ header, value, color }, index) => (
+            <div style={{ display: 'flex', flex: 1 }}>
+              <div className="item">
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: colors.gray.primary,
+                    fontSize: 12,
+                    lineHeight: '20px',
+                  }}
+                >
+                  {header}
+                </div>
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontWeight: 600,
+                    lineHeight: '20px',
+                    color: color || theme.text.primary,
+                  }}
+                >
+                  {value}
+                </div>
+              </div>
+              {index !== summaryData.length - 1 && (
+                <div
+                  style={{
+                    width: '2px',
+                    backgroundColor: colors.gray.opacity20,
+                  }}
+                />
+              )}
+            </div>
+          ))}
+        </section>
+        <ViewOrderTable
+          columnConfig={columnConfig}
+          data={data?.lines || []}
+          setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
+          isEdit={isEdit}
+          setIsEdit={setIsEdit}
+          onSaveChanges={onSaveChanges}
+          allowEdit={allowEdit}
         />
-      </section>
-      <section>
-        {summaryData.map(({ header, value, color }) => (
-          <div className="item">
-            <div
-              style={{
-                ...theme.fontConfig.regular,
-                color: colors.gray.primary,
-              }}
-            >
-              {header}
+        {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
+          <footer>
+            <div>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: theme.text.primary,
+                  ...grandientText,
+                }}
+              >
+                {data?.skuCount || 0}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+                }}
+              >
+                {'  '}
+                {`Product${Number(data?.skuCount || 0) > 1 ? 's' : ''}`}
+              </span>
             </div>
-            <div
-              style={{
-                ...theme.fontConfig.regular,
-                color: color || theme.text.primary,
-              }}
-            >
-              {value}
+            <div className="button-container">
+              <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+                <COMMS_SVGS.CloseCross />
+                Reject
+              </button>
+              <button
+                style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
+                onClick={handleApprove}
+              >
+                <COMMS_SVGS.DoneTick />
+                Approve
+              </button>
             </div>
-          </div>
-        ))}
-      </section>
-      <ViewOrderTable
-        columnConfig={columnConfig}
-        data={data?.lines || []}
-        setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
-        isEdit={isEdit}
-        setIsEdit={setIsEdit}
-        onSaveChanges={onSaveChanges}
-        allowEdit={allowEdit}
-      />
-      {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
-        <footer>
-          <div
-            style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
-          >
-            {`${data?.skuCount} Products`}
-          </div>
-          <div className="button-container">
-            <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
-              <COMMS_SVGS.CloseCross />
-              Reject
-            </button>
-            <button
-              style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-              onClick={handleApprove}
-            >
-              <COMMS_SVGS.DoneTick />
-              Approve
-            </button>
-          </div>
-        </footer>
-      )}
+          </footer>
+        )}
+      </main>
     </Drawer>
   );
 };
@@ -438,7 +480,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
-    orderNumber: refOrderNumber,
+    orderNumber: orderId?.toString(),
   };
 };
 
@@ -501,6 +543,20 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
         ? 'Submitted'
         : orderState,
-    orderNumber: refOrderNumber,
+    orderNumber: polines?.[0]?.orderId?.toString(),
   };
+};
+
+const grandientText: React.CSSProperties = {
+  fontSize: 28,
+  backgroundClip: 'text',
+  WebkitBackgroundClip: 'text',
+  WebkitTextFillColor: 'transparent',
+  MozBackgroundClip: 'text',
+  lineHeight: '0.8',
+  background: 'linear-gradient(76deg, #cc3334, #8546db, #2b9ad9)',
+  // display: 'inline-block',
+  // @ts-ignore
+  '-webkit-background-clip': 'text',
+  '-webkit-text-fill-color': 'transparent',
 };

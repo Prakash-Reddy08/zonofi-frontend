@@ -41,19 +41,25 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       </div> */}
       <div className="content">
         {cardData?.title && (
-          <div className="text" style={theme.fontConfig.semiBoldRegFW}>
+          <div
+            className="text comms-font-size-medium"
+            style={theme.fontConfig.semiBoldRegFW}
+          >
             {cardData?.title}
           </div>
         )}
         {cardData?.subHeading}
         {cardData?.subTitle && (
-          <div className="text" style={theme.fontConfig.semiBoldRegFW}>
+          <div
+            className="text comms-font-size-regular"
+            style={theme.fontConfig.semiBoldRegFW}
+          >
             {cardData?.subTitle}
           </div>
         )}
         <div>
           {cardData.infoSection1?.map(({ key, value }, index) => (
-            <div className="item" key={index}>
+            <div className="item comms-font-size-regular" key={index}>
               <span style={theme.fontConfig.regular}>{key}</span>
               <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
             </div>
@@ -71,6 +77,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   index === cardData?.buttons?.length - 1 ? 0 : 1,
               }}
               onClick={onClick}
+              className="comms-font-size-regular"
             >
               {text}
             </button>

@@ -91,7 +91,7 @@ export const ChatDrawer = <T,>({
       case 'search':
         return (
           <div className="search">
-            <div className="search_bar">
+            <div className="search-bar">
               <COMMS_SVGS.Search className="icon" />
               <input
                 value={searchKey}
@@ -218,7 +218,9 @@ export const ChatDrawer = <T,>({
                         style={theme.fontConfig.regular}
                       >
                         {selectedNote === item.id ? (
-                          <COMMS_SVGS.CheckboxChecked />
+                          <COMMS_SVGS.CheckboxChecked
+                            style={{ color: theme.secondary }}
+                          />
                         ) : (
                           <COMMS_SVGS.CheckboxUnchecked />
                         )}
@@ -310,10 +312,10 @@ export const ChatDrawer = <T,>({
           <span className="heading" style={theme.fontConfig.regular}>
             {headingText + ` to`}
           </span>
-          <span className="sub-heading" style={theme.fontConfig.semiBold}>
+          <div className="sub-heading" style={theme.fontConfig.semiBold}>
             <Avatar size="x_mini" title={channelName} id={id} emoji={emojiId} />
-            {` ${channelName}`}
-          </span>
+            <span className="comms-font-size-sub-heading">{` ${channelName}`}</span>
+          </div>
         </div>
         <COMMS_SVGS.CloseCross
           color={colors.gray.primary}
@@ -324,7 +326,7 @@ export const ChatDrawer = <T,>({
       <div className="divider" />
       <div className="contents">
         {renderTopSection()}
-        <div className="list">{renderList()}</div>
+        <div className="list-container">{renderList()}</div>
         {(selectedOptions.length > 0 || isLedgerDrawer) && renderFooter()}
       </div>
     </Drawer>

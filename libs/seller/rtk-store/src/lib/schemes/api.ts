@@ -1,5 +1,6 @@
+import { ListInputItemOptions } from '@zonofi/shared';
 import { Api } from '../api';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { addListInputItems } from '../filter';
 import {
   CreateBuyXGetYRequest,
   Scheme,

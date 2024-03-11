@@ -229,7 +229,10 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
                 }}
               />
             ) : selectedIds.length === OPTIONS[selectedOption].list.length ? (
-              <COMMS_SVGS.CheckboxChecked onClick={() => setSelectedIds([])} />
+              <COMMS_SVGS.CheckboxChecked
+                style={{ color: theme.secondary }}
+                onClick={() => setSelectedIds([])}
+              />
             ) : (
               <COMMS_SVGS.CheckboxNeutral onClick={() => setSelectedIds([])} />
             )}
@@ -271,6 +274,7 @@ interface ChannelListProps {
 
 const ChannelList: React.FC<ChannelListProps> = (props) => {
   const { list, selectedChannels, onChannelPress, type } = props;
+  const { theme } = React.useContext(ThemeContext);
   const channnelIds = selectedChannels.map((x) => x.id);
   const folders: string[] = [];
 
@@ -315,6 +319,7 @@ const ChannelList: React.FC<ChannelListProps> = (props) => {
             <span style={{ height: 16, width: 16 }} />
           ) : channnelIds.includes(id) ? (
             <COMMS_SVGS.CheckboxChecked
+              style={{ color: theme.secondary }}
               onClick={() => onChannelPress(id, type)}
             />
           ) : (
