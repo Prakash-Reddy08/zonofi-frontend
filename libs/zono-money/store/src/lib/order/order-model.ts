@@ -594,3 +594,24 @@ interface Zone {
   name: string;
   id: number;
 }
+
+export interface UpdateOrderByCfaResponse {
+  message: string;
+  orderLines: OrderLine[];
+  errors: string[];
+  order: OrderDetailsResponse;
+}
+
+export interface UpdateOrderByCfaRequest {
+  workspaceId: string;
+  orderId: string;
+  customerId: string;
+  lines: UpdatedLine[];
+}
+
+export interface UpdatedLine {
+  productVariantId: number;
+  poFileLineId?: string;
+  quantity: string;
+  orderLineId?: number;
+}

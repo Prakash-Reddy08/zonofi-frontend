@@ -147,14 +147,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       return (
         <Hoverable>
           {({ hovered }) => (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'row',
-                flex: 1,
-              }}
-            >
+            <>
               {unreadMarker && (
                 <View
                   style={{
@@ -169,7 +162,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   }}
                 />
               )}
-              {displayText === 'Customers' ? (
+              {displayText === 'Customers' && isPharmConnect ? (
                 <CustomPopUp
                   icon={
                     <View
@@ -182,6 +175,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                           alignItems: 'center',
                           paddingVertical: 10,
                           borderRadius: 4,
+                          flex: 1,
                         },
                       ]}
                     >
@@ -238,6 +232,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                       alignItems: 'center',
                       paddingVertical: 10,
                       borderRadius: 4,
+                      flex: 1,
                     },
                   ]}
                 >
@@ -278,7 +273,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   }}
                 />
               )} */}
-            </View>
+            </>
           )}
         </Hoverable>
       );

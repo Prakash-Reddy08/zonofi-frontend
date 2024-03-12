@@ -370,6 +370,7 @@ const Customers: React.FC = () => {
       includeWorkspaceMembers: 1,
       ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
       searchKey: searchText,
+      includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
       fetchCustomerSearchList(payloadObj);

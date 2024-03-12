@@ -167,6 +167,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | null;
+  userId?: string;
 }
 
 export interface MoveChannelRequest {

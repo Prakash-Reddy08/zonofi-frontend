@@ -98,8 +98,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
             ...styles.blackText,
           }}
         >
-          <div>{orderline.productVariant?.translations?.[0]?.name ?? ''}</div>
-          <div>{orderline.quantity ?? '0'}</div>
+          <div>
+            {orderline.productVariant?.translations?.[0]?.name ||
+              orderline?.distributorProductName ||
+              '-'}
+          </div>
+          <div>{orderline.quantity}</div>
         </section>
       </section>
       <section style={styles.greyText}>{`Price: ${getFormattedAmount(
@@ -122,10 +126,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
           <div style={styles.blackText12}>{`Total: ${getFormattedAmount(
             Number(orderline.linePriceWithTax ?? 0)
           )}`}</div>
-          {getTaxInfoPopup(
-            orderline?.taxLines?.[0]?.taxCategory ?? '',
-            orderline?.taxLines?.[0]?.taxAmount ?? '0'
-          )}
+          {orderline?.quantity &&
+            getTaxInfoPopup(
+              orderline?.taxLines?.[0]?.taxCategory ?? '',
+              orderline?.taxLines?.[0]?.taxAmount ?? '0'
+            )}
         </div>
       </footer>
     </main>

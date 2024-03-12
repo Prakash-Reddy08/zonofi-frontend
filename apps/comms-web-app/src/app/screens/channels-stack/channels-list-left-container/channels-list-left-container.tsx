@@ -84,7 +84,6 @@ export const ChannelsListLeftContainer = (
       width: 97,
       height: 36,
       ...theme.fontConfig.semiBold,
-      fontSize: 14,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -141,10 +140,10 @@ export const ChannelsListLeftContainer = (
               <div
                 style={{
                   ...theme.fontConfig.regular,
-                  fontSize: 14,
                   color: theme.secondary,
                   marginBottom: 1,
                 }}
+                className="comms-font-size-regular"
               >
                 Create
               </div>
@@ -186,13 +185,11 @@ export const ChannelsListLeftContainer = (
   return (
     <div
       style={{
-        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcFlexStart,
-        ...globalStyles.flex1,
-        ...globalStyles.height100,
-        background: 'white',
+        ...globalStyles.flexColumn,
+        ...globalStyles.posRelative,
       }}
+      className="comms-channels-list-container"
     >
       <ChannelsSidePanelHeader />
       <ChannelsSidePanelSearch />

@@ -1,7 +1,6 @@
 import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
-  Line,
   PoOrderDetailsResponse,
   UpdatedLine,
   dispatch,
@@ -11,10 +10,8 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useDeletePoFileMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
-  useUpdateActiveOrderItemMutation,
   useUpdateOrderByCfaMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -65,11 +62,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const [fetchPoFile] = useGetTrackPODetailsMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
-  const [editOrderByCfa, cfaEditOrderResponse] = useUpdateOrderByCfaMutation();
-  const [editOrderByCustomer, customerEditOrderResponse] =
-    useUpdateActiveOrderItemMutation();
-  const [deleteLinesByCustomer, customerDeleteLinesResponse] =
-    useDeletePoFileMutation();
+  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
   const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
   const editConfig = useAppSelector(
     getConfigByTableKey('chatActionViewOrderEdit')
@@ -128,69 +121,23 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const onEditOrder = (orderId: string, lines: OrderDataLine[]) => {
-    if (loggedInUser === 'cfa') {
-      const updatedLines: UpdatedLine[] = lines?.map((line) => {
-        const { productVariantId, newQty, poFileLineId } = line;
-        const lineData: UpdatedLine = {
-          productVariantId,
-          quantity: newQty?.toString(),
-        };
-        if (poFileLineId) lineData.poFileLineId = poFileLineId;
-        return lineData;
-      });
-      editOrderByCfa({
-        workspaceId: workspaceId,
-        body: {
-          orderId: orderId,
-          customerId: customerId,
-          lines: updatedLines,
-        },
-      });
-    } else if (loggedInUser === 'distributor') {
-      const newLines = [...(data?.lines || [])];
-      const updatedLines: Line[] = [];
-      const deletedLines: string[] = [];
-
-      newLines
-        ?.filter((item) => item?.newQty !== item?.quantity)
-        ?.forEach((line) => {
-          if (line.deleted) {
-            deletedLines.push(line?.poFileLineId || '');
-          } else {
-            const lineData: Line = {
-              productVariantId: line?.productVariantId || 0,
-              quantity: line?.deleted ? 0 : line?.newQty ?? line?.quantity ?? 0,
-              operator: line?.newQty > (line.quantity || 0) ? 'plus' : 'minus',
-            };
-            if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-            updatedLines?.push(lineData);
-          }
-        });
-
-      if (deletedLines?.length) {
-        deleteLinesByCustomer({
-          customerId: customerId,
-          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          poFileLineIds: deletedLines,
-          poFileId: data[0]?.poFileId,
-          poFileImportSource: data?.importSource,
-        });
-      }
-      if (updatedLines?.length) {
-        editOrderByCustomer({
-          sellerWorkspaceId:
-            selectedPrincipal?.principalWorkspaceId || workspaceId,
-          body: {
-            customerId,
-            lines: updatedLines,
-            sellerWorkspaceId:
-              selectedPrincipal?.principalWorkspaceId || workspaceId,
-            poFileId: data[0]?.poFileId,
-            source: data?.importSource,
-          },
-        });
-      }
-    }
+    const updatedLines: UpdatedLine[] = lines?.map((line) => {
+      const { productVariantId, newQty, poFileLineId } = line;
+      const lineData: UpdatedLine = {
+        productVariantId,
+        quantity: newQty?.toString(),
+      };
+      if (poFileLineId) lineData.poFileLineId = poFileLineId;
+      return lineData;
+    });
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        orderId: orderId,
+        customerId: customerId,
+        lines: updatedLines,
+      },
+    });
   };
 
   const onSaveChanges = async () => {
@@ -274,21 +221,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     if (
-      cfaEditOrderResponse?.isSuccess ||
-      customerEditOrderResponse?.isSuccess ||
-      customerDeleteLinesResponse?.isSuccess ||
+      editOrderResponse?.isSuccess ||
       approvePoResponse?.isSuccess ||
       approveOrderResponse?.isSuccess
     ) {
       getOrder();
     }
-  }, [
-    approveOrderResponse,
-    approvePoResponse,
-    cfaEditOrderResponse,
-    customerDeleteLinesResponse,
-    customerEditOrderResponse,
-  ]);
+  }, [approveOrderResponse, approvePoResponse, editOrderResponse]);
 
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -579,7 +518,6 @@ const grandientText: React.CSSProperties = {
   MozBackgroundClip: 'text',
   lineHeight: '0.8',
   background: 'linear-gradient(76deg, #cc3334, #8546db, #2b9ad9)',
-  // display: 'inline-block',
   // @ts-ignore
   '-webkit-background-clip': 'text',
   '-webkit-text-fill-color': 'transparent',

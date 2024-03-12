@@ -78,7 +78,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   unreadCount: {
     ...theme.fontConfig.semiBold,
     color: '#FFFFFF',
-    backgroundColor: '#808285',
+    backgroundColor: theme.secondary,
     borderRadius: 2,
     paddingInline: 4,
     paddingBlock: 1,
@@ -148,13 +148,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
       }}
     >
       <ListItem disablePadding>
-        <ListItemButton
-          disableGutters
-          disableRipple
-          style={{
-            ...styles.container,
-          }}
-        >
+        <ListItemButton disableGutters disableRipple style={styles.container}>
           <Avatar
             title={tab.channelName || tab.description || tab.id}
             id={tab.id}

@@ -75,7 +75,7 @@ interface ChannelItemProps {
   setRightClickPopoverOpen: (val: boolean) => void;
   setSelectedFolderData: (val: SelectedFolderType) => void;
   setSelectedChannelData: (val: SelectedChannelType) => void;
-  setSelectedFolderIdForCreateChannel: (id: string) => void;
+  setSelectedFolderIdForCreateChannel: (id: string | undefined) => void;
   addChannelMembersModalOpen: (val: boolean) => void;
   setCreateChannelModalOpen: (val: boolean) => void;
   setCreateSubFolderModalOpen: (val: boolean) => void;
@@ -719,6 +719,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                 }
               : { ...listItemTextStyle, ...theme.fontConfig.regular }
           }
+          className="comms-font-size-regular"
           primary={
             <>
               {listItem?.name}
@@ -805,7 +806,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                         folderId: listItem.parentId,
                       });
                     }
-                    setSelectedFolderIdForCreateChannel(listItem.id);
+                    setSelectedFolderIdForCreateChannel(listItem.parentId);
                     e.preventDefault();
                   }}
                   name="options-vertical"
@@ -851,7 +852,6 @@ const listItemTextStyle: React.CSSProperties = {
   alignItems: 'center',
 
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemTextStyleForChildFolder: React.CSSProperties = {
@@ -859,7 +859,6 @@ const listItemTextStyleForChildFolder: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemTextStyleForParentFolder: React.CSSProperties = {
@@ -867,7 +866,6 @@ const listItemTextStyleForParentFolder: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemIconStyle: React.CSSProperties = {
