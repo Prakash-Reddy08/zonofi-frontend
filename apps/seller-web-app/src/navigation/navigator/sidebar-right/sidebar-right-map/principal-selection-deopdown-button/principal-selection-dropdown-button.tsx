@@ -182,12 +182,11 @@ const PrincipalSelectionDropDownButton = ({
             {({ hovered }) => ( */}
           <div
             style={{
-              width: 65,
               justifyContent: 'center',
               alignItems: 'center',
               paddingTop: 8,
               paddingBottom: 8,
-              paddingLeft: 9,
+              paddingLeft: 8,
               display: 'flex',
               flexDirection: 'row',
               cursor: 'pointer',
