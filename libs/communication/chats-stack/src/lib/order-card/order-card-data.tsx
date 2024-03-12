@@ -29,54 +29,24 @@ export const OrderCardData = (
         className="text comms-font-size-regular"
         style={theme.fontConfig.regular}
       >
-        Namaste, We have received your order. Please review and edit or confirm
-        the order.
+        Your order is ready for submission. Please review and submit
       </div>
     ),
     infoSection1: [
-      {
-        key: '🛍️ Order Id: ',
-        value: data?.orderId?.toString() || '',
-      },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue)),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(
-          Number(data?.totalWithTax || data?.orderValue) || 0
-        ),
-      },
     ],
     buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
-    title: '📋 Order Estimate',
+    title: '🛒 Order Received 🎉',
     image: orderCardImg.orderSubmitted,
     subHeading: (
       <div
         className="text comms-font-size-regular"
         style={theme.fontConfig.regular}
       >
-        Thanks for your confirmation! Your order estimate is
+        We have received your order, we will send send you the final estimate as
+        soon as possible.
       </div>
     ),
     infoSection1: [
@@ -86,30 +56,6 @@ export const OrderCardData = (
       },
 
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
     ],
     buttons: getButtons(['viewOrder'], onActionButton),
   },
@@ -200,6 +146,14 @@ export const OrderCardData = (
   confirmed: {
     title: '✅ Final Order Estimate',
     image: orderCardImg.orderConfirmed,
+    subHeading: (
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
+        Your order is confirmed!
+      </div>
+    ),
     infoSection1: [
       {
         key: '🛍️ Order Id: ',
