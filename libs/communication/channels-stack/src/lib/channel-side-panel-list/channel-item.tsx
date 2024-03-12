@@ -719,6 +719,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                 }
               : { ...listItemTextStyle, ...theme.fontConfig.regular }
           }
+          className="comms-font-size-regular"
           primary={
             <>
               {listItem?.name}
@@ -851,7 +852,6 @@ const listItemTextStyle: React.CSSProperties = {
   alignItems: 'center',
 
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemTextStyleForChildFolder: React.CSSProperties = {
@@ -859,7 +859,6 @@ const listItemTextStyleForChildFolder: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemTextStyleForParentFolder: React.CSSProperties = {
@@ -867,7 +866,6 @@ const listItemTextStyleForParentFolder: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   color: '#1D1D22',
-  fontSize: 14,
 };
 
 const listItemIconStyle: React.CSSProperties = {

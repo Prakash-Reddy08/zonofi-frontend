@@ -154,7 +154,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 type="antdesign"
               />
             </ListItemIcon>
-            <div style={styles.channelHeaderText}> ALL CHANNELS </div>
+            <div
+              style={styles.channelHeaderText}
+              className="comms-font-size-regular"
+            >
+              ALL CHANNELS
+            </div>
           </ListItemButton>
         )}
         <Collapse
@@ -224,7 +229,6 @@ type skey = 'channelHeaderText' | 'listItemIcon';
 const getStyles = (theme: Theme): Record<skey, React.CSSProperties> => ({
   channelHeaderText: {
     ...theme.fontConfig.bold,
-    fontSize: 14,
     color: colors.raisinBlack.secondary,
   },
   listItemIcon: {

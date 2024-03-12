@@ -83,7 +83,6 @@ export const ChannelsListLeftContainer = (
       width: 97,
       height: 36,
       ...theme.fontConfig.semiBold,
-      fontSize: 14,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -139,10 +138,10 @@ export const ChannelsListLeftContainer = (
               <div
                 style={{
                   ...theme.fontConfig.regular,
-                  fontSize: 14,
                   color: theme.secondary,
                   marginBottom: 1,
                 }}
+                className="comms-font-size-regular"
               >
                 Create
               </div>
