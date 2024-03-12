@@ -1,9 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { ChatDrawer, ViewVariant } from './chat-drawer';
 import {
   AllInclusiveTable,
-  ChatActionNoteOption,
   ChatActionType,
+  ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
   TableSkeleton,
@@ -25,7 +24,6 @@ import {
   updatePaginationKey,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionSchemeCard } from '../cards';
 import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -57,7 +55,7 @@ export const ChatActionSchemesDrawer: React.FC<
   const [searchKey, setSearchKey] = useState<string>('');
   const [addNoteToggle, setAddNoteToggle] = useState(false);
   const [selectedNote, setSelectedNote] = useState('');
-  const [view, updateView] = useState<ViewVariant>('search');
+  const [view, updateView] = useState<ChatActionViewVariant>('search');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
 
@@ -399,37 +397,6 @@ export const ChatActionSchemesDrawer: React.FC<
         </div>
       </div>
     </Drawer>
-    // <ChatDrawer
-    //   isOpen={actionDrawer?.open}
-    //   onCloseDrawer={onCloseSchemeDrawer}
-    //   search={{
-    //     searchKey,
-    //     onSearch: (text) => setSearchKey(text),
-    //     placeholder: 'Search SKU, Product Name',
-    //     suggestions: [],
-    //   }}
-    //   headingText={actionDrawer?.type}
-    //   list={listOptions}
-    //   selectedOptions={selectedOptions}
-    //   renderItem={(item, isSelected, isReview) => (
-    //     <ChatActionSchemeCard
-    //       scheme={item}
-    //       isSelected={isSelected}
-    //       onCheckUnCheck={onCheckUnCheck}
-    //       isReview={isReview}
-    //       updatePrice={updatePrice}
-    //     />
-    //   )}
-    //   noteOptions={NOTE_OPTIONS}
-    //   actionNote={note}
-    //   setActionNote={setNote}
-    //   publishMessage={() => {
-    //     publishMessage(MessageType.SCHEME_LIST, messageData, note);
-    //     onCloseSchemeDrawer();
-    //   }}
-    //   isLoading={schemesListAPIResponse?.isLoading}
-    //   emptyStateMessage={'No schemes to list'}
-    // />
   );
 };
 
