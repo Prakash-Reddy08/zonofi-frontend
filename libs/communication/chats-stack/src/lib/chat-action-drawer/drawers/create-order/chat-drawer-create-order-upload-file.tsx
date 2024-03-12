@@ -9,12 +9,12 @@ import {
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
-import '../chat-drawer.scss';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -49,6 +49,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -95,13 +96,12 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             border: '2px dashed #D5DBE8',
             borderRadius: 4,
             padding: '25',
-            textAlign: 'left',
+            alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             marginTop: 12,
-            alignItems: 'center',
             backgroundColor: colors.white.color,
           },
         }}
@@ -252,7 +252,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'flex-start',
+          justifyContent: 'center',
           ...theme.fontConfig.regular,
           marginTop: 32,
           fontSize: 14,
@@ -276,10 +276,16 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           formData.append('file', uploadedFileDetails);
           formData.append(
             'activity',
-            JSON.stringify({ type: 'order', channelId: currentChannel?.id })
+            JSON.stringify({
+              type: 'order',
+              conversation: { id: currentChannel?.customerId },
+              channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
+            })
           );
           postBotMessage({
-            body: formData,
+            body: { formData, sellerWorkspaceId },
           });
           onCloseDrawer();
         }}

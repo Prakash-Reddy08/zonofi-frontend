@@ -15,6 +15,8 @@ import {
   OrderLogsTypes,
   PoOrderDetailsResponse,
   TrackPODetailsRequest,
+  UpdateOrderByCfaRequest,
+  UpdateOrderByCfaResponse,
 } from './order-model';
 
 export const OrderApi = zonoApi.injectEndpoints({
@@ -143,6 +145,19 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateOrderByCfa: builder.mutation<
+      UpdateOrderByCfaResponse,
+      UpdateOrderByCfaRequest
+    >({
+      query: (args) => {
+        const { workspaceId, ...body } = args;
+        return {
+          url: `commerce-v2/orders/updatedByCfa/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -153,4 +168,5 @@ export const {
   useAddItemToActiveOrderMutation,
   useDeletePoFileMutation,
   useCheckoutOrdersMutation,
+  useUpdateOrderByCfaMutation,
 } = OrderApi;

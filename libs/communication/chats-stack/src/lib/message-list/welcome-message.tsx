@@ -71,14 +71,14 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         id={channel?.id}
         emoji={channel?.emojiId}
       />
-      <div className="pn-msg-welcome__header">
+      <div className="pn-msg-welcome__header comms-font-size-heading-large">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">
           &nbsp;{channel?.channelName}&nbsp;
         </span>
         channel!
       </div>
-      <div className="pn-msg-welcome__subText">
+      <div className="pn-msg-welcome__subText comms-font-size-medium">
         This is the very beginning of the &nbsp;
         <Emoji unified={channel?.emojiId} size={16} />
         &nbsp;

@@ -148,7 +148,7 @@ export const MessageInput: FC<MessageInputProps> = (
       <MessageOptionsMenu handleFileChange={handleFileChange} />
       <div className="wrapper">
         <TextInput
-          className="msg-input__textarea"
+          className="msg-input__textarea comms-font-size-regular"
           placeholder="Type message..."
           onInputChange={handleInputChange}
           onEnterPress={sendMessage}

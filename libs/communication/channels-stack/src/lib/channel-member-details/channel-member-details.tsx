@@ -141,7 +141,7 @@ export default function ChannelMemberDetails(
       } else {
         const filteredData = teamMembers?.filter((x) => searchTeamMember(x));
         setFilteredCustomers(customers || []);
-        setFilteredTeamMembers(filteredData as ChannelCustomer[]);
+        setFilteredTeamMembers(filteredData as ChannelTeamMember[]);
       }
     }
     setFilteredCustomers(customers || []);

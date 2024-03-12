@@ -3,6 +3,8 @@ import {
   MessagePayload,
   MessageEnvelope,
   MessageAction,
+  getUserData,
+  ChannelDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
@@ -17,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 import _ from 'lodash';
-import { MessageType } from '@zonofi/shared';
+import { ChannelTypeEnum, MessageType } from '@zonofi/shared';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
@@ -339,8 +341,13 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
   return null;
 }
 
-export const isOwnMessage = (pubnub: Pubnub, uuid: string) => {
-  return pubnub.getUUID() === uuid;
+export const isOwnMessage = (uuid: string, channel?: ChannelDetails) => {
+  const userId = getUserData(store.getState()).id;
+  const memberIds: string[] = [];
+  if (channel && channel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+    channel.teamMembers?.forEach((x) => memberIds.push(x.userId));
+  }
+  return userId === uuid || memberIds.includes(uuid);
 };
 
 export const updateMessageForThread = (

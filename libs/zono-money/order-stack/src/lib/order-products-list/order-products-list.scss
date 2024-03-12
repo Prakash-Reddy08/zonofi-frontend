@@ -4,7 +4,6 @@
   flex-direction: column;
   gap: 8px;
   flex: 1;
-  overflow: hidden;
   padding: 8px 12px;
 }
 
@@ -49,8 +48,6 @@
   flex-direction: column;
   flex: 1;
   gap: 8px;
-  overflow-y: scroll;
-  overflow-x: hidden;
 
   .product-card {
     display: flex;
@@ -69,7 +66,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 20px;
-  overflow: hidden;
+  overflow-y: scroll;
+  overflow-x: hidden;
   height: 95%;
 
   .header {

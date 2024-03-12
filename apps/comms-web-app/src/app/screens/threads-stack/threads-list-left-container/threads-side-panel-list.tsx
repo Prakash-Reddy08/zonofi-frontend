@@ -14,6 +14,7 @@ import {
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { List } from '@mui/material';
 
 export const ThreadsSidePanelList: React.FC = () => {
   const pubnub = usePubNub();
@@ -56,7 +57,7 @@ export const ThreadsSidePanelList: React.FC = () => {
   }, [switchState]);
 
   return (
-    <div
+    <List
       style={{
         flex: 1,
         height: '100%',
@@ -66,6 +67,6 @@ export const ThreadsSidePanelList: React.FC = () => {
       {threadData.map((tab) => (
         <ThreadsTab key={tab.id} tab={tab} />
       ))}
-    </div>
+    </List>
   );
 };

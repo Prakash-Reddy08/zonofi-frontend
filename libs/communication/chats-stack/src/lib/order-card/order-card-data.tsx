@@ -4,8 +4,9 @@ import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import { loggedInUserType } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
-export const displayData = (
+export const OrderCardData = (
   theme: Theme,
   data: OrderMessage,
   onActionButton: (type: ChatActionType) => void,
@@ -28,54 +29,24 @@ export const displayData = (
         className="text comms-font-size-regular"
         style={theme.fontConfig.regular}
       >
-        Namaste, We have received your order. Please review and edit or confirm
-        the order.
+        Your order is ready for submission. Please review and submit
       </div>
     ),
     infoSection1: [
-      {
-        key: '🛍️ Order Id: ',
-        value: data?.orderId?.toString() || '',
-      },
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue)),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(
-          Number(data?.totalWithTax || data?.orderValue) || 0
-        ),
-      },
     ],
     buttons: getButtons(['viewOrder'], onActionButton),
   },
   submitted: {
-    title: '📋 Order Estimate',
+    title: '🛒 Order Received 🎉',
     image: orderCardImg.orderSubmitted,
     subHeading: (
       <div
         className="text comms-font-size-regular"
         style={theme.fontConfig.regular}
       >
-        Thanks for your confirmation! Your order estimate is
+        We have received your order, we will send send you the final estimate as
+        soon as possible.
       </div>
     ),
     infoSection1: [
@@ -85,30 +56,6 @@ export const displayData = (
       },
 
       { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
     ],
     buttons: getButtons(['viewOrder'], onActionButton),
   },
@@ -199,6 +146,14 @@ export const displayData = (
   confirmed: {
     title: '✅ Final Order Estimate',
     image: orderCardImg.orderConfirmed,
+    subHeading: (
+      <div
+        className="text comms-font-size-regular"
+        style={theme.fontConfig.regular}
+      >
+        Your order is confirmed!
+      </div>
+    ),
     infoSection1: [
       {
         key: '🛍️ Order Id: ',
@@ -249,16 +204,21 @@ export const displayData = (
       </div>
     ),
     infoSection1: [
-      { key: '📄 Invoice No. : ', value: '-' },
+      { key: '📄 Invoice No. : ', value: data?.docNumber || '-' },
       {
         key: '💸 Total Invoiced Value: ',
-        value: getFormattedAmount(Number(data?.totalWithTax) || 0),
+        value: getFormattedAmount(Number(data?.invoiceAmount) || 0),
       },
       {
         key: '🗓️ Invoice Date: ',
-        value: '-',
+        value: data?.invoiceDate
+          ? moment(data?.invoiceDate).format('DD/MM/YYYY')
+          : '-',
       },
-      { key: '⏰ Due Date: ', value: '-' },
+      {
+        key: '⏰ Due Date: ',
+        value: data?.dueDate ? moment(data?.dueDate).format('DD/MM/YYYY') : '-',
+      },
       // {
       //   key: 'Total Invoiced SKU’s: ',
       //   value: data?.itemCount?.toString() || '-',

@@ -67,7 +67,6 @@ export const AppSection: React.FC = () => {
     alignItems: 'center',
     ...theme.fontConfig.regular,
     color: '#808285',
-    fontSize: 14,
   };
 
   const listItemIconStyle: React.CSSProperties = {
@@ -82,7 +81,6 @@ export const AppSection: React.FC = () => {
 
   const appHeaderTextStyle: React.CSSProperties = {
     ...theme.fontConfig.bold,
-    fontSize: 14,
     color: colors.raisinBlack.secondary,
   };
 
@@ -106,7 +104,9 @@ export const AppSection: React.FC = () => {
             type="antdesign"
           />
         </ListItemIcon>
-        <div style={appHeaderTextStyle}> Apps </div>
+        <div style={appHeaderTextStyle} className="comms-font-size-regular">
+          APP CHANNELS
+        </div>
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
@@ -130,6 +130,7 @@ export const AppSection: React.FC = () => {
                 disableTypography={true}
                 style={listItemTextStyle}
                 primary={channel?.name}
+                className="comms-font-size-regular"
               />
             </ListItemButton>
           ))}

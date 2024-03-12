@@ -351,9 +351,9 @@ export const communicationApi = Api.injectEndpoints({
     publishToBot: builder.mutation<void, { body: any }>({
       query(arg) {
         return {
-          url: 'bot/api/v1/messages',
+          url: `hub/bot/api/v1/messages?sellerWorkspaceId=${arg.body.sellerWorkspaceId}`,
           method: 'POST',
-          body: arg.body,
+          body: arg.body.formData,
         };
       },
     }),

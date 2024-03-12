@@ -41,8 +41,10 @@ export const MessageItem: React.FC<MessageItemProps> = ({
     useState(false);
   const [isEdit, setIsEdit] = useState(false);
 
-  const { message, uuid, publisher, timetoken, actions } = envelope || {};
-  const { type } = message || {};
+  const { message, timetoken, actions } = envelope || {};
+  const { type, sId } = message || {};
+
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
@@ -51,9 +53,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
   if (!isValidMessageType) return null;
 
-  const msgUuid = uuid || publisher || '';
   const isIssueThread = type === MessageType.ISSUE;
-  const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
+  const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
 
   const allowMessageActions =
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
@@ -118,15 +119,15 @@ const MessageContent: React.FC<MessageContentProps> = ({
   onCloseEdit,
   messageActionsProps,
 }) => {
-  const { message, uuid, publisher, timetoken, channel, actions } =
-    envelope || {};
+  const currentChannel = useAppSelector(getCurrentChannel);
 
-  const { user, type, sType, source } = message || {};
-  const { id, fName, avatar } = user || {};
+  const { message, timetoken, channel, actions } = envelope || {};
 
-  const msgUuid = uuid || publisher || '';
+  const { user, type, sType, source, sId } = message || {};
+  const { id, fName, avatar, email } = user || {};
+
   const isIssueThread = type === MessageType.ISSUE;
-  const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
+  const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
   const messageType = isIssueThread ? sType : type;
   const isForwarded = messageType === MessageType.FORWARD;
   const isEdited = actions?.['updated'];
@@ -144,7 +145,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
-  const channelName = useAppSelector(getCurrentChannel)?.channelName;
 
   React.useEffect(() => {
     // Function to get the width of the element
@@ -173,7 +173,6 @@ const MessageContent: React.FC<MessageContentProps> = ({
     };
   }, []);
 
-
   return (
     <>
       {isSubMessage && (
@@ -191,18 +190,15 @@ const MessageContent: React.FC<MessageContentProps> = ({
             <Avatar
               id={id || channel}
               size="mini"
-              title={fName || channelName}
+              title={fName || email}
               imgUrl={avatar?.contentUrl}
-              source={
-                source === 'whatsapp'
-                  ? 'whatsapp'
-                  : fName === 'bot'
-                  ? 'bot'
-                  : ''
-              }
+              source={source}
             />
-            <div style={theme.fontConfig.regular} className="username">
-              {fName === 'bot' ? 'Zoey AI' : fName || channelName}
+            <div
+              style={theme.fontConfig.regular}
+              className="username comms-font-size-small"
+            >
+              {fName === 'bot' ? 'Zoey AI' : fName || email || '-'}
             </div>
           </div>
         )}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
   ChatActionType,
+  ChatActionViewVariant,
   LoadingSpinner,
   MessageType,
   SHARED_SVGS,
@@ -27,7 +28,6 @@ import {
 import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ViewVariant } from './chat-drawer';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
@@ -52,7 +52,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [listOptions, setListOptions] = useState<Invoice[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<Invoice[]>([]);
   const [downloadingInvoice, setDownloadingInvoice] = useState<Invoice>();
-  const [view, updateView] = useState<ViewVariant>('search');
+  const [view, updateView] = useState<ChatActionViewVariant>('search');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [sortDirection, setSortDirection] = useState('ASC');
