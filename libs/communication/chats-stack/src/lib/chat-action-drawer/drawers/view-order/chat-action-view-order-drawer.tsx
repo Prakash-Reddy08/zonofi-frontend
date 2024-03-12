@@ -311,12 +311,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   }, [loggedInUser, data]);
 
   const shouldApproveBeRendered = useMemo(() => {
-    if (
-      loggedInUser === 'distributor' &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    ) {
-      return isCustomerPermittedToCreateOrder;
-    }
     if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
