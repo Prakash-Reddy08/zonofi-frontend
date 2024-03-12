@@ -68,14 +68,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id } = message;
+  const { text, type, _id, sId } = message;
   const isPrinicpalTeamMember = ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const isOwn = isOwnMessage(pubnub, uuid || publisher || '');
+  const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
   const ownThread = msgThreads
     .flatMap((x) => x)
-    .find((val) => isOwnMessage(pubnub, val.uuid));
+    .find((val) => isOwnMessage(val.uuid));
 
   const onDeleteMessage = () => {
     try {

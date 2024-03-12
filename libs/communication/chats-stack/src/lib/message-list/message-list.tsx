@@ -3,13 +3,13 @@ import React, {
   ReactElement,
   UIEvent,
   useCallback,
-  useContext,
   useEffect,
   useRef,
 } from 'react';
 import {
   COMMS_SVGS,
   CommonMessageListProps,
+  isOwnMessage,
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
@@ -167,8 +167,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     if (!_.isEmpty(channel)) {
       if (isBottomVisible) {
         setUnreadMessages(0);
-        messages.length > 0 && updateMetaData();
       }
+      messages.length > 0 && updateMetaData();
       setScrolledBottom(isBottomVisible);
     }
   }, [isBottomVisible, messages, pubnub, channel]);
@@ -182,7 +182,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   }, [resizeEntry, scrollToBottom, scrolledBottom]);
 
   useEffect(() => {
-    if (!scrolledBottom) return;
+    const lastMessage = messages?.[messages?.length - 1];
+    if (!scrolledBottom)
+      if (
+        prevMessages?.length !== messages.length &&
+        isOwnMessage(lastMessage?.message?.sId)
+      )
+        scrollToBottom();
+      else return;
     if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
     if (
@@ -193,7 +200,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   }, [
     channel,
     lastMessageUniqueReactions.length,
-    messages.length,
+    messages,
     prevChannel,
     prevLastMessageUniqueReactions?.length,
     prevMessages?.length,

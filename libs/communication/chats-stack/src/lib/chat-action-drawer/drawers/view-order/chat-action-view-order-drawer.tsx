@@ -226,12 +226,12 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   }, [approveOrderResponse, approvePoResponse, editOrderResponse]);
 
-  const allowEdit = useMemo(() => {
-    if (loggedInUser === 'distributor')
-      return data?.status === OrderStatusEnum.ADDING_ITEMS;
-    if (loggedInUser === 'cfa') return data?.status === 'Submitted';
-    return false;
-  }, [loggedInUser, data]);
+  const allowEdit = useMemo(
+    () =>
+      data?.status === OrderStatusEnum.ADDING_ITEMS ||
+      (loggedInUser !== 'distributor' && data?.status === 'Submitted'),
+    [loggedInUser, data]
+  );
 
   return (
     <Drawer
@@ -326,7 +326,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           onSaveChanges={onSaveChanges}
           allowEdit={allowEdit}
         />
-        {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
+        {loggedInUser !== 'distributor' && data?.status === 'Submitted' && (
           <footer>
             <div>
               <span
