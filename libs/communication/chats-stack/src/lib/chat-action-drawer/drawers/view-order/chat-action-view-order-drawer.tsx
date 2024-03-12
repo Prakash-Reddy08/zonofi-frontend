@@ -32,7 +32,10 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import moment from 'moment';
 import { OrderDataLine, ViewOrderTable } from './view-order-table';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 interface OrderData {
   skuCount: string;
@@ -287,12 +290,39 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     customerEditOrderResponse,
   ]);
 
+  const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
+    'order_write',
+  ]);
+  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
+    'sales_order_write',
+  ]);
+
   const allowEdit = useMemo(() => {
-    if (loggedInUser === 'distributor')
-      return data?.status === OrderStatusEnum.ADDING_ITEMS;
-    if (loggedInUser === 'cfa') return data?.status === 'Submitted';
+    if (
+      loggedInUser === 'distributor' &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS
+    ) {
+      return isCustomerPermittedToCreateOrder;
+    }
+    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+      return isCFAPermittedToCreateOrder;
+    }
     return false;
   }, [loggedInUser, data]);
+
+  const shouldApproveBeRendered = useMemo(() => {
+    if (
+      loggedInUser === 'distributor' &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS
+    ) {
+      return isCustomerPermittedToCreateOrder;
+    }
+    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+      return isCFAPermittedToCreateOrder;
+    }
+    return false;
+  }, [loggedInUser, data]);
+
 
   return (
     <Drawer
@@ -387,7 +417,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           onSaveChanges={onSaveChanges}
           allowEdit={allowEdit}
         />
-        {loggedInUser === 'cfa' && data?.status === 'Submitted' && (
+        {shouldApproveBeRendered && (
           <footer>
             <div>
               <span
