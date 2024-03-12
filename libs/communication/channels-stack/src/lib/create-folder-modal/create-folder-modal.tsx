@@ -261,6 +261,16 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     ) {
       validate = false;
     }
+
+    if (
+      folderName &&
+      !folderColor &&
+      !props.isSubFolder &&
+      !props.isRenameFolder
+    ) {
+      validate = false;
+    }
+
     return (
       <div
         style={{
@@ -273,6 +283,11 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         onClick={(event) => {
           if (!validate) {
             (!folderName || (props.isSubFolder && !selectedFolder)) &&
+              setCreateClicked(true);
+            !props.isSubFolder &&
+              !props.isRenameFolder &&
+              folderName &&
+              !folderColor &&
               setCreateClicked(true);
           } else {
             !folderName && setCreateClicked(true);
