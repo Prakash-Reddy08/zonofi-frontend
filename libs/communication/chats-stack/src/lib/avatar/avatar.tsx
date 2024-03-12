@@ -30,9 +30,16 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       className={`pn-avatar pn-avatar__${size}`}
-      style={{
-        backgroundColor: getPredefinedColor(id),
-      }}
+      style={
+        title === 'bot'
+          ? {
+              backgroundColor: '#F4F0FF',
+              border: '1px solid #4500FF',
+            }
+          : {
+              backgroundColor: getPredefinedColor(id),
+            }
+      }
     >
       {source === 'whatsapp' ? (
         <img src={SHARED_SVGS.WhatsAppIcon} alt="User avatar" />
