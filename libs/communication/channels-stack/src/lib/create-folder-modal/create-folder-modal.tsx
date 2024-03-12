@@ -53,6 +53,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
 
   const validationError = (!folderName && createClicked) || isNameAlreadyExists;
 
+  const moveToFolderValidation =
+    props.isSubFolder && !selectedFolder && createClicked;
+
   React.useEffect(() => {
     if (createFolderResponse.isSuccess) {
       props.setCreateModalOpen(false);
@@ -268,8 +271,13 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           cursor: 'pointer',
         }}
         onClick={(event) => {
-          !folderName && setCreateClicked(true);
-          folderName && handleCreateChannel();
+          if (!validate) {
+            (!folderName || (props.isSubFolder && !selectedFolder)) &&
+              setCreateClicked(true);
+          } else {
+            !folderName && setCreateClicked(true);
+            folderName && handleCreateChannel();
+          }
         }}
       >
         {validate ? (
@@ -350,7 +358,6 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           isSubFolder={props?.isSubFolder}
         />
         {colorSelection()}
-
         {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder
             folderListData={[
@@ -358,9 +365,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             ]}
             selectedFolder={selectedFolder}
             setSelectedFolder={setSelectedFolder}
-            validationError={
-              props.isSubFolder && !selectedFolder && createClicked
-            }
+            validationError={moveToFolderValidation}
           />
         )}
         {createButton()}
