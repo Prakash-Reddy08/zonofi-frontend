@@ -5,8 +5,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CustomerFormDetails,
-  ListInputItemOptions,
-  StringInputItemOptions,
   addListInputItems,
   dispatch,
   getAppliedFilters,
@@ -32,6 +30,8 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
+  ListInputItemOptions,
+  StringInputItemOptions,
   getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';

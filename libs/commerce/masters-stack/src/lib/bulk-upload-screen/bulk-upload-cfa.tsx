@@ -13,8 +13,6 @@ import {
   useLazyGetAllStatesQuery,
   CfaFormDetails,
   addListInputItems,
-  ListInputItemOptions,
-  StringInputItemOptions,
   getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -32,6 +30,8 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
+  ListInputItemOptions,
+  StringInputItemOptions,
   getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
