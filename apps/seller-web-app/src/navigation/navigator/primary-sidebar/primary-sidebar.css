@@ -1,6 +1,5 @@
 @media screen and (max-width: 1366px) {
   #seller-sidebar-right {
-    min-width: 55px !important;
     max-width: 55px !important;
   }
   #seller-sidebar-text {
@@ -10,7 +9,6 @@
 
 @media screen and (min-width: 1367px) and (max-width: 1440px) {
   #seller-sidebar-right {
-    min-width: 60px !important;
     max-width: 60px !important;
   }
   #seller-sidebar-text {
@@ -20,7 +18,6 @@
 
 @media screen and (min-width: 1441px) {
   #seller-sidebar-right {
-    min-width: 70px !important;
     max-width: 70px !important;
   }
   #seller-sidebar-text {
