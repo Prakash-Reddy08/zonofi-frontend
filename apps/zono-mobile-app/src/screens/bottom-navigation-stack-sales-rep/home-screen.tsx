@@ -396,9 +396,15 @@ export const SalesRepHomeScreen: React.FC<
             setHeaderHeight(event.nativeEvent.layout.height);
           }
         }}
-        style={[globalStyles.posAbsolute, globalStyles.width100]}
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.width100,
+          {
+            backgroundColor: colors['lightTheme'].grey97Opacity,
+          },
+        ]}
       >
-        <AnimatedBlurView
+        {/* <AnimatedBlurView
           style={[
             StyleSheet.absoluteFill,
             {
@@ -410,7 +416,7 @@ export const SalesRepHomeScreen: React.FC<
           ]}
           blurType="light"
           reducedTransparencyFallbackColor="black"
-        />
+        /> */}
         <HomeScreenHeaderSalesRep
           navigateToFeeds={() => {
             handlePresentModalPress();
