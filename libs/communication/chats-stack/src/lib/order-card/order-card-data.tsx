@@ -6,7 +6,7 @@ import { orderCardImg } from './png';
 import { loggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
-export const displayData = (
+export const OrderCardData = (
   theme: Theme,
   data: OrderMessage,
   onActionButton: (type: ChatActionType) => void,

@@ -3,6 +3,7 @@ import {
   AllInclusiveTable,
   ChatActionNoteOption,
   ChatActionType,
+  ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -28,7 +29,6 @@ import {
 import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ViewVariant } from './chat-drawer';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -69,7 +69,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const [addNoteToggle, setAddNoteToggle] = useState(false);
   const [selectedNote, setSelectedNote] = useState('');
-  const [view, updateView] = useState<ViewVariant>('search');
+  const [view, updateView] = useState<ChatActionViewVariant>('search');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
 

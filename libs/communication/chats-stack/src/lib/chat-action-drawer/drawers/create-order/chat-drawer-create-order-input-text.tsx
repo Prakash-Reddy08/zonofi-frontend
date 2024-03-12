@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Button, MessageType, ThemeContext, colors } from '@zonofi/shared';
-import '../chat-drawer.scss';
 import {
   getCurrentChannel,
   getWorkspaceId,

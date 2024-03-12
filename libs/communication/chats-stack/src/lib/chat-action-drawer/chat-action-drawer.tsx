@@ -20,6 +20,7 @@ import {
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateOrder,
 } from './drawers';
+import './chat-action-drawer.scss';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
