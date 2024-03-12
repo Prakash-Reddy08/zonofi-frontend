@@ -192,19 +192,13 @@ const MessageContent: React.FC<MessageContentProps> = ({
               size="mini"
               title={fName || channelName}
               imgUrl={avatar?.contentUrl}
-              source={
-                source === 'whatsapp'
-                  ? 'whatsapp'
-                  : fName === 'bot'
-                  ? 'bot'
-                  : ''
-              }
+              source={source}
             />
             <div
               style={theme.fontConfig.regular}
               className="username comms-font-size-small"
             >
-              {fName === 'bot' ? 'Zoey AI' : fName || channelName}
+              {fName === 'bot' ? 'Zoey AI' : fName || '-'}
             </div>
           </div>
         )}

@@ -60,7 +60,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
             ...styles.greyText,
           }}
         >
-          <div>{`SKU: ${orderline?.productVariant?.sku}`}</div>
+          <div>{`SKU: ${orderline?.productVariant?.sku || '-'}`}</div>
           {!isEmpty(orderline.promotionIds) && (
             <Tag
               label="OFFER APPLIED"
@@ -71,7 +71,9 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           )}
         </div>
         <div style={styles.blackText}>
-          {orderline?.productVariant?.translations?.[0]?.name || ''}
+          {orderline?.productVariant?.translations?.[0]?.name ||
+            orderline?.distributorProductName ||
+            '-'}
         </div>
       </section>
       <section
@@ -99,12 +101,14 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           }}
         >
           <div style={styles.greyText}>Quantity</div>
-          <AddToOrder
-            productInOrder={orderline}
-            setOrderData={updateEditableData}
-            showDelete={false}
-            editable={true}
-          />
+          {orderline?.quantity && (
+            <AddToOrder
+              productInOrder={orderline}
+              setOrderData={updateEditableData}
+              showDelete={false}
+              editable={true}
+            />
+          )}
         </section>
       </section>
       <div style={styles.divider} />
@@ -125,19 +129,21 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           <span style={styles.blackText}>
             {getFormattedAmount(
               Number(orderline?.unitPriceWithTax || 0) *
-                (orderline?.newQty || orderline?.quantity)
+                (orderline?.newQty || orderline?.quantity || 0)
             )}
           </span>
         </div>
-        <div
-          style={{
-            color: 'red',
-            cursor: 'pointer',
-          }}
-          onClick={handleDeleteLine}
-        >
-          <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
-        </div>
+        {orderline?.productVariantId && (
+          <div
+            style={{
+              color: 'red',
+              cursor: 'pointer',
+            }}
+            onClick={handleDeleteLine}
+          >
+            <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
+          </div>
+        )}
       </footer>
     </main>
   );

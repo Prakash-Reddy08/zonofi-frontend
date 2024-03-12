@@ -77,6 +77,12 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
         },
+        {
+          icon: SVGS.DTERPLarge,
+          title: 'DT-ERP / WhatsApp',
+          total: dterpOrders,
+          type: OrderImportSourceEnum.DTERP,
+        },
       ]
     : [
         {

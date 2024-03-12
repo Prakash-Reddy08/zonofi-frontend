@@ -5,7 +5,7 @@ import {
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   OrderDetails,
@@ -15,6 +15,7 @@ import {
   UserDetails,
 } from '@zonofi/zono-money-order-stack';
 import {
+  PoOrderDetailsResponse,
   getCustomerInvite,
   useCheckoutOrdersMutation,
   useGetTrackPODetailsMutation,
@@ -36,10 +37,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
-  const orderData = useMemo(
-    () => (response?.isSuccess ? response?.data : undefined),
-    [response]
-  );
+  const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
 
   const getOrder = () => {
     fetch({
@@ -84,6 +82,12 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [checkoutResponse]);
 
+  useEffect(() => {
+    if (response?.isSuccess) {
+      setOrderData(response?.data);
+    }
+  }, [response]);
+
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
       <div
@@ -105,7 +109,7 @@ export const OrderDetailsScreen: React.FC = () => {
         />
         {tabs[selectedTab]}
       </div>
-      {orderData?.status === OrderStatusEnum.ADDING_ITEMS && (
+      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
           text={'Confirm'}

@@ -75,7 +75,7 @@ interface ChannelItemProps {
   setRightClickPopoverOpen: (val: boolean) => void;
   setSelectedFolderData: (val: SelectedFolderType) => void;
   setSelectedChannelData: (val: SelectedChannelType) => void;
-  setSelectedFolderIdForCreateChannel: (id: string) => void;
+  setSelectedFolderIdForCreateChannel: (id: string | undefined) => void;
   addChannelMembersModalOpen: (val: boolean) => void;
   setCreateChannelModalOpen: (val: boolean) => void;
   setCreateSubFolderModalOpen: (val: boolean) => void;
@@ -806,7 +806,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                         folderId: listItem.parentId,
                       });
                     }
-                    setSelectedFolderIdForCreateChannel(listItem.id);
+                    setSelectedFolderIdForCreateChannel(listItem.parentId);
                     e.preventDefault();
                   }}
                   name="options-vertical"

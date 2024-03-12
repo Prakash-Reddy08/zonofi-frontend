@@ -3,6 +3,7 @@ import { Button, MessageType, ThemeContext, colors } from '@zonofi/shared';
 import '../chat-drawer.scss';
 import {
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -25,6 +26,7 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const renderCreateOrderButton = () => {
     return (
@@ -38,12 +40,15 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
             'activity',
             JSON.stringify({
               type: 'order',
+              conversation: { id: currentChannel?.customerId },
               channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
               text: orderInput,
             })
           );
           postBotMessage({
-            body: formData,
+            body: { formData, sellerWorkspaceId },
           });
           onCloseDrawer();
         }}
