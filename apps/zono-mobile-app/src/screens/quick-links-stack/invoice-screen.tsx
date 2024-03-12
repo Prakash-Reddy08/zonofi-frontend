@@ -31,7 +31,7 @@ export const InvoiceScreen: React.FC<
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().toString(),
+    endDate: moment().endOf('day').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
 
