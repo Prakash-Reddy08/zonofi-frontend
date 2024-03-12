@@ -4,6 +4,7 @@ import {
   OrderInvoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
   useListOrdersMutation,
@@ -68,6 +69,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortField;
   const pageSize = 20;
@@ -149,7 +151,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     fetchOrders({
       params: {
         customerWorkspaceId: selectedPrincipal.workspaceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId,
+        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       },
       body: {
         workspaceId: selectedPrincipal.principalWorkspaceId,

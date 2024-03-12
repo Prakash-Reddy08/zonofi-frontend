@@ -18,6 +18,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
   dispatch,
+  getSelectedPrincipalAccount,
   getUserData,
   updateSelectedPrincipal,
   useAppSelector,
@@ -34,7 +35,7 @@ export const CustomersScreen: React.FC<
 > = ({ navigation }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
-
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const [DATA, setDATA] = React.useState<
     {
@@ -75,28 +76,56 @@ export const CustomersScreen: React.FC<
   //   console.log(JSON.stringify(response), 'resposnse');
   // }, [response]);
 
+  // customers for all 59
   const data = [
     {
-      name: 'Apple Pharmaceuticals',
-      dueAmount: 15500,
-      dueDate: '23/07/2024',
+      id: 'c109f87a-6a6e-44f9-b7b7-0d4ab1d80287',
+      name: 'AKSHAYA ENTERPRISES',
+      profile: null,
+      DueAmount: 0,
     },
     {
-      name: 'Bhavani Medicals',
-      dueAmount: 15500,
-      dueDate: '23/08/2024',
+      id: '14fc03c9-9ced-45c5-aeea-6aa997fdbbbe',
+      name: 'ABHAY PHARMA',
+      profile: null,
+      DueAmount: 0,
     },
     {
-      name: 'Daxia Healthcare Pvt Ltd',
-      dueAmount: 10500,
-      dueDate: '25/07/2024',
+      id: 'ef69d940-ff9a-48fb-b306-9c150c1cb838',
+      name: 'a57',
+      DueAmount: 0,
     },
     {
-      name: 'Ganraj Medico',
-      dueAmount: 12500,
-      dueDate: '13/07/2024',
+      id: '93812a46-d1ba-4c99-874e-2cbb0dbfd2ac',
+      name: 'AA',
+      DueAmount: 0,
+    },
+    {
+      id: '555b806f-1667-43c3-a37e-91ee09517f9a',
+      name: 'AKSHAYA ENTERPRISES',
+      profile: null,
+      DueAmount: 15000,
+    },
+    {
+      id: '5b633925-d5c7-4d08-886b-ae20ef0a61f7',
+      name: 'ABHAY PHARMA',
+      profile: null,
+      DueAmount: 0,
+    },
+    {
+      id: '66070d11-c001-49e3-9582-cdc2ad3070fb',
+      name: 'AAA Agencies',
+      profile: null,
+      DueAmount: 0,
+    },
+    {
+      id: '10c12f3c-3b9f-4421-83ec-593ac64c9692',
+      name: 'ABCD agencies',
+      profile: null,
+      DueAmount: 0,
     },
   ];
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
 
   return (
@@ -155,11 +184,11 @@ export const CustomersScreen: React.FC<
               onPress={() => {
                 dispatch(
                   updateSelectedPrincipal({
+                    ...selectedPrincipal,
                     customerName: _.startCase(_.camelCase(item.name)),
-                    id: item.id,
-                    inviteId: item.inviteId,
+                    inviteId: item.id,
                     principalWorkspaceId: workspaceId,
-                    spaceName: _.startCase(_.camelCase(item.name)),
+                    // spaceName: _.startCase(_.camelCase(item.name)),
                     workspaceId: workspaceId,
                     referenceNumber: 0,
                     profilePic: '',
@@ -185,7 +214,7 @@ export const CustomersScreen: React.FC<
                       { color: colors['lightTheme'].textPrimary },
                     ]}
                   >
-                    {item.name}
+                    {_.startCase(_.camelCase(item.name))}
                   </Text>
                   <Text
                     style={[globalStyles.poppinMedium12]}
