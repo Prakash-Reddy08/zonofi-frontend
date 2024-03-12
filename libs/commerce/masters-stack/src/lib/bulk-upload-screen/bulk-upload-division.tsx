@@ -228,7 +228,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       const nameKey =
         screen === 'Divisions' ? 'divisionName' : 'headDivisionName';
       const codeKey =
-        screen === 'Divisions' ? 'divisionName' : 'headDivisionCode';
+        screen === 'Divisions' ? 'divisionCode' : 'headDivisionCode';
 
       filteredData = filteredData.filter(
         (data) =>
