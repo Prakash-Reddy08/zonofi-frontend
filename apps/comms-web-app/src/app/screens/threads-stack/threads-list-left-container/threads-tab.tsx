@@ -21,6 +21,8 @@ import {
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.css';
+import { List, ListItem, ListItemButton } from '@mui/material';
+import { useSpring, animated } from 'react-spring';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -28,6 +30,8 @@ interface ThreadTab extends ChannelMetadata {
 
 interface IThreadsTab {
   tab: ThreadTab;
+  key?: string;
+  index?: number;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -99,13 +103,15 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const [selectedRow, setSelectedRow] = React.useState(-1);
 
   const onPress = () => {
     const threadId = tab.id;
@@ -119,71 +125,92 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     });
   };
 
+  const springProps = useSpring({
+    backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
+    borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
+    borderWidth: '0px 4px 0px 0px',
+    borderStyle: 'solid',
+    // config: { tension: 280, friction: 60 },
+    // from: { opacity: 0 },
+    // to: { opacity: 1 },
+  });
+
   return (
-    <div
+    <animated.div
+      key={index}
       style={{
-        ...styles.container,
-        backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
-        borderWidth: '0px 4px 0px 0px',
-        borderStyle: 'solid',
-        borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
+        ...springProps,
+        overflow: 'hidden',
       }}
-      onClick={onPress}
+      onClick={() => {
+        setSelectedRow(index);
+        onPress();
+      }}
     >
-      <Avatar
-        title={tab.channelName || tab.description || tab.id}
-        id={tab.id}
-        size={'small'}
-      />
-      <div
-        style={{
-          display: 'flex',
-          ...globalStyles.flexColumn,
-          ...globalStyles.flex1,
-          marginRight: 11,
-          justifyContent: 'center',
-          // alignItems: 'flex-start',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            textTransform: 'capitalize',
-          }}
-        >
-          <div style={styles.textBlack} className="comms-font-size-regular">
-            {titleTruncate(
-              tab.channelName?.toLowerCase() || tab?.description,
-              30
+      <ListItem disablePadding>
+        <ListItemButton disableGutters disableRipple style={styles.container}>
+          <Avatar
+            title={tab.channelName || tab.description || tab.id}
+            id={tab.id}
+            size={'small'}
+          />
+          <div
+            style={{
+              display: 'flex',
+              ...globalStyles.flexColumn,
+              ...globalStyles.flex1,
+              marginRight: 11,
+              justifyContent: 'center',
+              // alignItems: 'flex-start',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                textTransform: 'capitalize',
+              }}
+            >
+              <div style={styles.textBlack} className="comms-font-size-regular">
+                {titleTruncate(
+                  tab.channelName.toLowerCase() || tab.description,
+                  30
+                )}
+              </div>
+              {tab.unreadCount > 0 && (
+                <div
+                  style={styles.unreadCount}
+                  className="comms-font-size-small"
+                >
+                  {tab.unreadCount}
+                </div>
+              )}
+            </div>
+            <div
+              style={{
+                ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                ...globalStyles.displayFlex,
+              }}
+            >
+              <div
+                style={{ ...styles.text, maxWidth: 200 }}
+                className="comms-font-size-small"
+              >
+                {titleTruncate(tab.latestMessage || '', 40)}
+              </div>
+              <div
+                style={styles.dateTimeText}
+                className="comms-font-size-small"
+              >
+                {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
+              </div>
+            </div>
+            {tab.unreadCount > 0 && (
+              <div style={styles.tag}>{tab.latestTransactionMessage}</div>
             )}
           </div>
-          {tab.unreadCount > 0 && (
-            <div style={styles.unreadCount} className="comms-font-size-small">
-              {tab.unreadCount}
-            </div>
-          )}
-        </div>
-        <div
-          style={{
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            ...globalStyles.displayFlex,
-          }}
-        >
-          <div
-            style={{ ...styles.text, maxWidth: 200 }}
-            className="comms-font-size-small"
-          >
-            {titleTruncate(tab.latestMessage || '', 40)}
-          </div>
-          <div style={styles.dateTimeText} className="comms-font-size-small">
-            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-          </div>
-        </div>
-        {tab.unreadCount > 0 && (
-          <div style={styles.tag}>{tab.latestTransactionMessage}</div>
-        )}
-      </div>
-    </div>
+        </ListItemButton>
+      </ListItem>
+    </animated.div>
   );
 };

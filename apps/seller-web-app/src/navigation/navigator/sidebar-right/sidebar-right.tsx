@@ -147,14 +147,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       return (
         <Hoverable>
           {({ hovered }) => (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'row',
-                flex: 1,
-              }}
-            >
+            <>
               {unreadMarker && (
                 <View
                   style={{
@@ -280,7 +273,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   }}
                 />
               )} */}
-            </View>
+            </>
           )}
         </Hoverable>
       );
