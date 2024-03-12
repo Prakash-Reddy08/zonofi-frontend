@@ -35,7 +35,7 @@ import {
   getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
-import { PnGcmMessageType } from '@zonofi/shared';
+import { ChannelTypeEnum, PnGcmMessageType } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface ChatProps {
@@ -202,11 +202,13 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
                     latestMessage: channelName,
                     latestMessageTimeToken: Date.now() + '0000',
                     type:
-                      chnType !== 'TH'
+                      chnType === 'C'
+                        ? ChannelTypeEnum.CUSTOMERTHREAD
+                        : chnType !== 'TH'
                         ? loggedInUserType === 'distributor'
-                          ? 'principal'
-                          : 'customer'
-                        : 'TH',
+                          ? ChannelTypeEnum.PRINCIPAL
+                          : ChannelTypeEnum.CUSTOMER
+                        : ChannelTypeEnum.ISSUETHREAD,
                   },
                 })
               );

@@ -1,18 +1,12 @@
-import {
-  Button,
-  OrderStatusEnum,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Button, OrderStatusEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   OrderDetails,
+  OrderDetailsView,
+  OrderEditView,
   OrderHistory,
   OrderProductsList,
-  OrderSummary,
-  UserDetails,
 } from '@zonofi/zono-money-order-stack';
 import {
   PoOrderDetailsResponse,
@@ -31,7 +25,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const [selectedTab, setSelectedTab] = useState('details');
   const [isEdit, setIsEdit] = useState(false);
 
   const [fetch, response] = useGetTrackPODetailsMutation();
@@ -90,29 +83,15 @@ export const OrderDetailsScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      <div
-        className="container"
-        style={{
-          height:
-            orderData?.status === OrderStatusEnum.ADDING_ITEMS ? '94%' : '100%',
-        }}
-      >
-        <UserDetails variant="order" />
-        <OrderSummary
-          skuCount={orderData?.skuCount || ''}
-          schemeSavings={getFormattedAmount(Number(orderData?.discount))}
-          netOrderValue={getFormattedAmount(Number(orderData?.totalWithTax))}
-          tabs={Object.keys(tabs)}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-          status={orderData?.orderState || ''}
-        />
-        {tabs[selectedTab]}
-      </div>
+      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
+        <OrderEditView orderData={orderData} getOrder={getOrder} />
+      ) : (
+        <OrderDetailsView orderData={orderData} getOrder={getOrder} />
+      )}
       {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
-          text={'Confirm'}
+          text={'Send Order'}
           disabled={isEdit}
           plainColor={
             isEdit ? theme.disabledButton.background : theme.secondary
