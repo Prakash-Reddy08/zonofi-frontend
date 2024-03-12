@@ -15,6 +15,7 @@ import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -49,6 +50,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -275,10 +277,16 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           formData.append('file', uploadedFileDetails);
           formData.append(
             'activity',
-            JSON.stringify({ type: 'order', channelId: currentChannel?.id })
+            JSON.stringify({
+              type: 'order',
+              conversation: { id: currentChannel?.customerId },
+              channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
+            })
           );
           postBotMessage({
-            body: formData,
+            body: { formData, sellerWorkspaceId },
           });
           onCloseDrawer();
         }}

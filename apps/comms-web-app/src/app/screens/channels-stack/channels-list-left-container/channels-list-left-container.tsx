@@ -15,6 +15,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Button } from '@mui/material';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -73,7 +74,7 @@ export const ChannelsListLeftContainer = (
 
   const CreateButton = () => {
     const buttonProperties = {
-      background: '#E0F1FF',
+      // background: '#E0F1FF',
       borderWidth: 1,
       borderStyle: 'solid',
       borderColor: theme.secondary,
@@ -128,7 +129,8 @@ export const ChannelsListLeftContainer = (
       >
         <Popup
           trigger={(open) => (
-            <div style={buttonProperties}>
+            <Button style={buttonProperties} variant="outlined">
+              {' '}
               <Icon
                 type="antdesign"
                 style={{ marginRight: 8 }}
@@ -146,7 +148,10 @@ export const ChannelsListLeftContainer = (
               >
                 Create
               </div>
-            </div>
+            </Button>
+            // <div style={buttonProperties}>
+
+            // </div>
           )}
           position="top right"
           closeOnDocumentClick
