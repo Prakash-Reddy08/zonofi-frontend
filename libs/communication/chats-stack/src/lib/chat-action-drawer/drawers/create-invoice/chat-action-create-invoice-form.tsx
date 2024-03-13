@@ -35,8 +35,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile,
 }) => {
   const theme = useContext(ThemeContext).theme;
-
-  console.log('uploadedFiles: ', uploadedFiles);
   return (
     <div
       style={{

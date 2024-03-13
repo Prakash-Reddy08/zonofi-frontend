@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   InvoiceListMessageItem,
@@ -148,21 +148,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const onOrderActionButton = (type: ChatActionType) => {
     if (type === ChatActionType.DOWNLOAD_INVOICE) {
       console.log('orderData: ', data);
-
-      // Need to get invoice id from message data
-
-      // downloadInvoiceAPI({
-      //   workspaceId: workspaceId,
-      //   body: {
-      //     invoiceIds: [data?.invoiceId],
-      //     downloadFormat: 'text/csv',
-      //     includePayment: true,
-      //     includeHeaders: true,
-      //     startDate: '',
-      //     endDate: '',
-      //     downloadType: 'AIOCD',
-      //   },
-      // });
+      downloadInvoiceAPI({
+        workspaceId: workspaceId,
+        body: {
+          invoiceIds: [data?.invoiceId],
+          downloadFormat: 'text/csv',
+          includePayment: true,
+          includeHeaders: true,
+          startDate: '',
+          endDate: '',
+          downloadType: 'AIOCD',
+        },
+      });
       return;
     }
     const orderData = data as OrderMessage;
@@ -175,6 +172,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         : String(orderId);
     openActionDrawer(type, [], '', reqId, inviteId);
   };
+
+  const buttonIsLoading = useMemo(() => {
+    return {
+      downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
+    };
+  }, [downloadInvoiceAPIResponse]);
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
@@ -209,6 +212,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         data={data as OrderMessage}
         onActionButton={onOrderActionButton}
         isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     paymentReceived: (
@@ -217,6 +221,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
         type={MessageType.PAYMENT}
         isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     invoice: (
@@ -225,6 +230,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
         type={MessageType.INVOICE}
         isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     media: (
@@ -261,6 +267,24 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     invoiceList: <InvoiceListMessage data={data as InvoiceListMessageItem[]} />,
   };
+
+  useEffect(() => {
+    if (
+      downloadInvoiceAPIResponse?.isSuccess &&
+      downloadInvoiceAPIResponse?.data
+    ) {
+      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${data?.invoiceNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceAPIResponse]);
 
   switch (channelType) {
     case ChannelTypeEnum.APP:
