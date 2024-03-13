@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
-import MuiModal from '@mui/material/Modal';
+import { Modal as MuiModal } from '@mui/material';
 import { colors } from '../colors/colors';
 import { ModalType } from '../types';
 export interface ModalProps {

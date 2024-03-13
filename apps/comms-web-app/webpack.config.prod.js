@@ -32,6 +32,28 @@ module.exports = new Promise((resolve) => {
 
       config.experiments = { outputModule: true };
       config.externalsType = 'import';
+
+      config.externals = {
+        '@mui/material': '@mui-material',
+        '@mui/x-date-pickers': '@mui/x-date-pickers',
+        '@mui/x-date-pickers/LocalizationProvider': '@mui',
+        '@mui/x-date-pickers/DatePicker': '@mui',
+        '@mui/x-date-pickers/AdapterDayjs': '@mui',
+        '@mui/x-date-pickers/models': '@mui',
+        'react-native': 'react-native-web',
+        'react-native-web': 'react-native-web',
+        'react-native-easy-icon': 'react-native-vector-icons',
+        'react-native-vector-icons': 'react-native-vector-icons',
+        'react-native-vector-icons/(.*)': 'react-native-vector-icons',
+        'react-native-reanimated': 'react-native-reanimated/lib',
+        'react-native-paper': 'react-native-paper',
+        'react-bootstrap': 'react-bootstrap/esm',
+        lodash: 'lodash',
+        moment: 'moment',
+        'moment-timezone': 'moment',
+        '@zonofi/seller-design-system': 'design-system/src',
+      };
+
       config.output.environment = { module: true, dynamicImport: true };
 
       // config.plugins.push(

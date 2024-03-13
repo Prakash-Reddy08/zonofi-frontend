@@ -1,7 +1,5 @@
 // ThreadsTabNavigator.tsx
-import Tabs from '@mui/material/Tabs';
-import TabList from '@mui/lab/TabList';
-import Tab from '@mui/material/Tab';
+import { Tab, Tabs } from '@mui/material';
 import React, { useContext } from 'react';
 import { SHARED_SVGS, ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
 import {

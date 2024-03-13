@@ -10,7 +10,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ActionCardWrapper } from './action-card-wrapper';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { color } from 'react-native-reanimated';
 import moment from 'moment';
 
 interface ChatActionLedgerCardProps {

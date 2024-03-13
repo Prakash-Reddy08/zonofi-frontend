@@ -21,6 +21,7 @@
           "apps/comms-web-app/src/favicon.ico",
           "apps/comms-web-app/src/assets"
         ],
+        "progress": true,
         "styles": [],
         "scripts": []
       },
