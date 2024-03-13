@@ -76,7 +76,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       props.channelData?.emojiId &&
         setSelectedEmojiId(props.channelData?.emojiId);
     }
-  }, []);
+  }, [props]);
 
   const modalContainerStyle: React.CSSProperties = {
     background: 'white',
