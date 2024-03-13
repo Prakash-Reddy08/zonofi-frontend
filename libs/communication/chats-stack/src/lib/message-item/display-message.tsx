@@ -146,7 +146,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onOrderActionButton = (type: ChatActionType) => {
-    if (type === ChatActionType.DOWNLOAD_INVOICE) {
+    if (type === ChatActionType.VIEW_INVOICE) {
       console.log('orderData: ', data);
       downloadInvoiceAPI({
         workspaceId: workspaceId,

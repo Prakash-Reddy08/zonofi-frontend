@@ -9,18 +9,13 @@ import Icon from 'react-native-easy-icon';
 interface ProductCardProps {
   orderline: EditedPOLine;
   isEdit: boolean;
-  updateEditableData: (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData: EditedPOLine,
-    poFileLineId?: string
-  ) => void;
+  updateLine: (line: EditedPOLine) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   orderline,
   isEdit,
-  updateEditableData,
+  updateLine,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -32,13 +27,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const handleDeleteLine = () => {
-    updateEditableData(
-      'deleteLine',
-      orderline?.productVariantId || 0,
-      orderline,
-      orderline?.poFileLineId
-    );
+    orderline.newQty = 0;
+    orderline.deleted = true;
+    updateLine(orderline);
+    console.log(orderline);
   };
+
+  if (orderline.deleted) return null;
 
   return (
     <main className="product-card" style={{ background: theme.primary }}>
@@ -86,16 +81,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               '-'}
           </div>
           <div>
-            {isEdit ? (
-              <AddToOrder
-                productInOrder={orderline}
-                setOrderData={updateEditableData}
-                showDelete={false}
-                editable={true}
-              />
-            ) : (
-              orderline.quantity
-            )}
+            {isEdit ? <AddToOrder orderline={orderline} /> : orderline.quantity}
           </div>
         </section>
       </section>
@@ -119,14 +105,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             * Price available on order confirmation
           </div>
           {isEdit && (
-            <div
-              style={{
-                color: 'red',
-                cursor: 'pointer',
-              }}
-              onClick={handleDeleteLine}
-            >
-              <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {/* <SVGS.Replace /> */}
+              <div
+                style={{
+                  color: 'red',
+                  cursor: 'pointer',
+                }}
+                onClick={handleDeleteLine}
+              >
+                <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
+              </div>
             </div>
           )}
         </div>

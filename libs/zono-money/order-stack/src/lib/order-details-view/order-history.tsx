@@ -10,7 +10,6 @@ import {
   useGetOrdersLogsMutation,
 } from '@zonofi/zono-money-store';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import './order-history.scss';
 
 /* eslint-disable-next-line */
 export interface OrderHistoryProps {

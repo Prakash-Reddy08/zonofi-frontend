@@ -1,12 +1,13 @@
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { InvoiceSummaryCard } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { UserDetails } from '@zonofi/zono-money-order-stack';
 import {
+  Invoice,
   getCustomerInvite,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../order-flow.scss';
 import { StyleSheet } from 'react-native';
@@ -18,16 +19,23 @@ export const ViewInvoiceScreen: React.FC = () => {
   const [fetch, response] = useLazyGetInvoiceDetailsQuery();
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller } = inviteDetails;
+  const [invoiceData, setInvoiceData] = useState<Invoice>();
 
   useEffect(() => {
     fetch({ invoiceId, workspaceId: seller?.workspaceId });
   }, [invoiceId]);
 
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setInvoiceData(response?.data);
+    }
+  }, [response]);
+
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
       <div className="container" style={{ height: '94%' }}>
         <UserDetails variant="invoice" />
-        <InvoiceSummaryCard />
+        <InvoiceSummaryCard invoiceData={invoiceData} />
       </div>
       {/* <Button
         variant={'plain'}

@@ -3,6 +3,7 @@ import { BottomSheetWeb } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   EditedPOLine,
+  ProductVariant,
   getCustomerInvite,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
@@ -13,26 +14,23 @@ import { AddProductCard } from './add-product-card';
 interface AddProductsModalProps {
   isVisible: boolean;
   onClose: () => void;
-  updateEditableData: (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData: EditedPOLine,
-    poFileLineId?: string
-  ) => void;
   editableData: EditedPOLine[];
+  orderId?: number;
+  handleDeleteLine: (product: ProductVariant) => void;
 }
 
 export const AddProductsModal: React.FC<AddProductsModalProps> = ({
   isVisible,
   onClose,
-  updateEditableData,
   editableData,
+  orderId,
+  handleDeleteLine,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
-  const [searchKey, setSearchKey] = useState('');
+  const [searchKey, setSearchKey] = useState('mutton');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -89,8 +87,9 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
           {productResponse?.data?.products?.map((x) => (
             <AddProductCard
               product={x?.productVariants[0]}
-              updateEditableData={updateEditableData}
               editableData={editableData}
+              orderId={orderId}
+              handleDeleteLine={handleDeleteLine}
             />
           ))}
         </div>
