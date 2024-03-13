@@ -1,11 +1,17 @@
 import React, { useContext } from 'react';
 import './invoice-summary-card.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { Invoice } from '@zonofi/zono-money-store';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
-export interface InvoiceSummaryCardProps {}
+export interface InvoiceSummaryCardProps {
+  invoiceData: Invoice;
+}
 
-export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = () => {
+export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
+  invoiceData,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   return (
@@ -15,14 +21,26 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = () => {
     >
       <div className="row">
         <div className="column">
-          <Item heading="Order Number" value="" />
-          <Item heading="Invoice Number" value="" />
-          <Item heading="Due In" value="" color="#EA0500" />
+          <Item heading="Order Number" value="-" />
+          <Item heading="Invoice Number" value={invoiceData?.docNumber} />
+          <Item
+            heading="Due On"
+            value={moment(invoiceData?.dueDate).format('D MMM YYYY, hh:mm A')}
+            color="#EA0500"
+          />
         </div>
         <div className="column">
-          <Item heading="Total SKU’s Invoiced" value="" />
-          <Item heading="Invoiced On" value="" />
-          <Item heading="Amount Payable" value="" />
+          <Item heading="Total SKU’s Invoiced" value="-" />
+          <Item
+            heading="Invoiced On"
+            value={moment(invoiceData?.invoiceDate).format(
+              'D MMM YYYY, hh:mm A'
+            )}
+          />
+          <Item
+            heading="Amount Payable"
+            value={getFormattedAmount(invoiceData?.invoiceAmount)}
+          />
         </div>
       </div>
     </div>

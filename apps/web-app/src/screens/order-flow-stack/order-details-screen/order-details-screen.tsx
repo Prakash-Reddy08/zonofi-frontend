@@ -2,11 +2,8 @@ import { Button, OrderStatusEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  OrderDetails,
   OrderDetailsView,
   OrderEditView,
-  OrderHistory,
-  OrderProductsList,
 } from '@zonofi/zono-money-order-stack';
 import {
   PoOrderDetailsResponse,
@@ -24,7 +21,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-
   const [isEdit, setIsEdit] = useState(false);
 
   const [fetch, response] = useGetTrackPODetailsMutation();
@@ -46,19 +42,6 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     getOrder();
   }, [orderId]);
-
-  const tabs = {
-    details: <OrderDetails orderData={orderData} />,
-    products: (
-      <OrderProductsList
-        getOrder={getOrder}
-        orderData={orderData}
-        isEdit={isEdit}
-        setIsEdit={setIsEdit}
-      />
-    ),
-    history: <OrderHistory orderId={Number(orderId)} />,
-  };
 
   const onConfirm = () => {
     if (orderData?.pofileId)
@@ -84,7 +67,12 @@ export const OrderDetailsScreen: React.FC = () => {
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
       {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
-        <OrderEditView orderData={orderData} getOrder={getOrder} />
+        <OrderEditView
+          orderData={orderData}
+          getOrder={getOrder}
+          isEdit={isEdit}
+          setIsEdit={setIsEdit}
+        />
       ) : (
         <OrderDetailsView orderData={orderData} getOrder={getOrder} />
       )}

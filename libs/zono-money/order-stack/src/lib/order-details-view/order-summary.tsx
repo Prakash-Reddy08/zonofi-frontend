@@ -1,6 +1,5 @@
 import _ from 'lodash';
 import React, { useContext, useMemo } from 'react';
-import './order-summary.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/zono-money-helpers';
 

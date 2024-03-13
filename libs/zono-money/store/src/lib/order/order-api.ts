@@ -14,6 +14,8 @@ import {
   OrderLogsResponse,
   OrderLogsTypes,
   PoOrderDetailsResponse,
+  SuggestMappingRequest,
+  SuggestedProducts,
   TrackPODetailsRequest,
   UpdateOrderByCfaRequest,
   UpdateOrderByCfaResponse,
@@ -157,20 +159,18 @@ export const OrderApi = zonoApi.injectEndpoints({
           body: body,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then((response) => {
-            const { data } = response || {};
-            const { poFile } = data.order;
-            const { workspaceId } = request;
-            dispatch(
-              OrderApi.endpoints.getTrackPODetails.initiate({
-                workspaceId,
-                body: { pofileId: poFile.id },
-              })
-            );
-          })
-          .catch((error) => console.error('updateOrderByCfa', error));
+    }),
+    suggestedMapping: builder.mutation<
+      SuggestedProducts[],
+      SuggestMappingRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `commerce-v2/poFile/line/available-mapping/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
       },
     }),
   }),
@@ -184,4 +184,5 @@ export const {
   useDeletePoFileMutation,
   useCheckoutOrdersMutation,
   useUpdateOrderByCfaMutation,
+  useSuggestedMappingMutation,
 } = OrderApi;
