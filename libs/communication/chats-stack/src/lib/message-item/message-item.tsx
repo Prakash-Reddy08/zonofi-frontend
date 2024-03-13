@@ -142,7 +142,7 @@ const MessageContent: React.FC<MessageContentProps> = ({
   const myElementRef = useRef<any>();
 
   const allowMessageActions =
-    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
+    allowActions && [MessageType.TEXT, MessageType.MEDIA].includes(type);
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
 
