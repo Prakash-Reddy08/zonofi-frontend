@@ -1,6 +1,10 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
 import React from 'react';
-import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
+import {
+  InvoiceMessage,
+  OrderMessage,
+  PaymentMesssage,
+} from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import { loggedInUserType } from '@zonofi/seller-utilities';
@@ -8,7 +12,7 @@ import moment from 'moment';
 
 export const OrderCardData = (
   theme: Theme,
-  data: OrderMessage,
+  data: OrderMessage | InvoiceMessage | PaymentMesssage,
   onActionButton: (type: ChatActionType) => void,
   loggedInUserType: loggedInUserType
 ): {
@@ -20,315 +24,314 @@ export const OrderCardData = (
     infoSection1: { key: string; value: string }[];
     buttons?: { text: string; onClick: () => void; color?: string }[];
   };
-} => ({
-  addingItems: {
-    title: '🛒 New Order Created 🎉',
-    image: orderCardImg.orderCreated,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        Your order is ready for submission. Please review and submit
-      </div>
-    ),
-    infoSection1: [
-      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-    ],
-    buttons: getButtons(['viewOrder'], onActionButton),
-  },
-  submitted: {
-    title: '🛒 Order Received 🎉',
-    image: orderCardImg.orderSubmitted,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        We have received your order, we will send you the final estimate as soon
-        as possible.
-      </div>
-    ),
-    infoSection1: [
-      {
-        key: '🛍️ Order Id: ',
-        value: data?.orderId?.toString() || '',
-      },
+} => {
+  const order = data as OrderMessage;
+  const payment = data as PaymentMesssage;
+  const invoice = data as InvoiceMessage;
+  return {
+    addingItems: {
+      title: '🛒 New Order Created 🎉',
+      image: orderCardImg.orderCreated,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your order is ready for submission. Please review and submit
+        </div>
+      ),
+      infoSection1: [
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+      ],
+      buttons: getButtons(['viewOrder'], onActionButton),
+    },
+    submitted: {
+      title: '🛒 Order Received 🎉',
+      image: orderCardImg.orderSubmitted,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          We have received your order, we will send send you the final estimate
+          as soon as possible.
+        </div>
+      ),
+      infoSection1: [
+        {
+          key: '🛍️ Order Id: ',
+          value: order?.orderId?.toString() || '',
+        },
 
-      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-    ],
-    buttons: getButtons(['viewOrder'], onActionButton),
-  },
-  approved: {
-    title: '✅ Order Approved',
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        You have approved the{' '}
-        <span style={theme.fontConfig.semiBold}>
-          Order 🛍️ {data?.orderId?.toString()}
-        </span>
-        , and now you can invoice the order.
-      </div>
-    ),
-    infoSection1: [
-      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-    ],
-    buttons: getButtons(
-      loggedInUserType === 'cfa'
-        ? ['createInvoice', 'viewOrder']
-        : ['viewOrder'],
-      onActionButton
-    ),
-  },
-  waitingForCNF: {
-    title: 'Order Waiting for Confirmation',
-    infoSection1: [
-      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(data?.orderValue || 0),
-      },
-    ],
-    buttons: getButtons(
-      loggedInUserType === 'cfa'
-        ? ['createInvoice', 'viewOrder']
-        : ['viewOrder'],
-      onActionButton
-    ),
-  },
-  confirmed: {
-    title: '✅ Final Order Estimate',
-    image: orderCardImg.orderConfirmed,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        Your order is confirmed!
-      </div>
-    ),
-    infoSection1: [
-      {
-        key: '🛍️ Order Id: ',
-        value: data?.orderId?.toString() || '',
-      },
-      { key: '📦 Total SKU’s: ', value: data?.itemCount?.toString() || '-' },
-      {
-        key: '💰 Total Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-      ...(Number(data?.orderSaving)
-        ? [
-            {
-              key: '💸 Discount: ',
-              value: getFormattedAmount(Number(data?.orderSaving) || 0),
-            },
-          ]
-        : []),
-      ...(Number(data?.tax)
-        ? [
-            {
-              key: '🧾 Tax: ',
-              value: getFormattedAmount(Number(data?.tax) || 0),
-            },
-          ]
-        : []),
-      {
-        key: '💳 Net Order Value: ',
-        value: getFormattedAmount(Number(data?.orderValue) || 0),
-      },
-    ],
-    buttons: getButtons(
-      loggedInUserType === 'cfa'
-        ? ['createInvoice', 'viewOrder']
-        : ['viewOrder'],
-      onActionButton
-    ),
-  },
-  billed: {
-    title: '💵 Invoice Details',
-    image: orderCardImg.invoiceCreated,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        A new invoice has been raised for you!
-      </div>
-    ),
-    infoSection1: [
-      { key: '📄 Invoice No. : ', value: data?.docNumber || '-' },
-      {
-        key: '💸 Total Invoiced Value: ',
-        value: getFormattedAmount(Number(data?.invoiceAmount) || 0),
-      },
-      {
-        key: '🗓️ Invoice Date: ',
-        value: data?.invoiceDate
-          ? moment(data?.invoiceDate).format('DD/MM/YYYY')
-          : '-',
-      },
-      {
-        key: '⏰ Due Date: ',
-        value: data?.dueDate ? moment(data?.dueDate).format('DD/MM/YYYY') : '-',
-      },
-      // {
-      //   key: 'Total Invoiced SKU’s: ',
-      //   value: data?.itemCount?.toString() || '-',
-      // },
-    ],
-    buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
-  },
-  paymentConfirmation: {
-    subTitle: 'Payment Details Confirmed',
-    image: orderCardImg.paymentConfirmation,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        Your payment is confirmed! We will update your ledger accordingly.
-      </div>
-    ),
-    infoSection1: [
-      ...((data as PaymentMesssage)?.date
-        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
-        : []),
-      {
-        key: '💲Amount Received: ',
-        value: getFormattedAmount(
-          (data as PaymentMesssage)?.amountReceived || 0
-        ),
-      },
-      ...((data as PaymentMesssage)?.date
-        ? [
-            {
-              key: '🏛️ Bank Transaction Id ',
-              value: (data as PaymentMesssage)?.bankTransactionId,
-            },
-          ]
-        : []),
-      ...((data as PaymentMesssage)?.date
-        ? [
-            {
-              key: '🆔 UPI ID: ',
-              value: (data as PaymentMesssage)?.upiId,
-            },
-          ]
-        : []),
-      ...((data as PaymentMesssage)?.date
-        ? [
-            {
-              key: '🔁 UPI Transaction Id:',
-              value: (data as PaymentMesssage)?.upiTransactionId,
-            },
-          ]
-        : []),
-    ],
-  },
-  paymentReceived: {
-    subTitle: 'Your Payment Details',
-    image: orderCardImg.paymentReceived,
-    subHeading: (
-      <div
-        className="text comms-font-size-regular"
-        style={theme.fontConfig.regular}
-      >
-        Thanks for doing the payment! We will confirm the receipt in a short
-        while!
-      </div>
-    ),
-    infoSection1: [
-      ...((data as PaymentMesssage)?.transactionDate
-        ? [
-            {
-              key: '🗓️ Date: ',
-              value: (data as PaymentMesssage)?.transactionDate,
-            },
-          ]
-        : []),
-      {
-        key: '💲Amount Received: ',
-        value: getFormattedAmount((data as PaymentMesssage)?.totalAmount || 0),
-      },
-      ...((data as PaymentMesssage)?.bankTransactionId
-        ? [
-            {
-              key: '🏛️ Bank Transaction Id ',
-              value: (data as PaymentMesssage)?.bankTransactionId,
-            },
-          ]
-        : []),
-      ...((data as PaymentMesssage)?.upiId
-        ? [
-            {
-              key: '🆔 UPI ID: ',
-              value: (data as PaymentMesssage)?.upiId,
-            },
-          ]
-        : []),
-      ...((data as PaymentMesssage)?.upiTransactionId
-        ? [
-            {
-              key: '🔁 UPI Transaction Id:',
-              value: (data as PaymentMesssage)?.upiTransactionId,
-            },
-          ]
-        : []),
-    ],
-    buttons: getButtons(
-      ['confirmPaymentReceived', 'paymentNotReceived'],
-      onActionButton
-    ),
-  },
-});
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+      ],
+      buttons: getButtons(['viewOrder'], onActionButton),
+    },
+    approved: {
+      title: '✅ Order Approved',
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          You have approved the{' '}
+          <span style={theme.fontConfig.semiBold}>
+            Order 🛍️ {order?.orderId?.toString()}
+          </span>
+          , and now you can invoice the order.
+        </div>
+      ),
+      infoSection1: [
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: getFormattedAmount(Number(order?.orderValue) || 0),
+        },
+        ...(Number(order?.orderSaving)
+          ? [
+              {
+                key: '💸 Discount: ',
+                value: getFormattedAmount(Number(order?.orderSaving) || 0),
+              },
+            ]
+          : []),
+        ...(Number(order?.tax)
+          ? [
+              {
+                key: '🧾 Tax: ',
+                value: getFormattedAmount(Number(order?.tax) || 0),
+              },
+            ]
+          : []),
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(order?.orderValue || 0),
+        },
+      ],
+      buttons: getButtons(
+        loggedInUserType === 'cfa'
+          ? ['createInvoice', 'viewOrder']
+          : ['viewOrder'],
+        onActionButton
+      ),
+    },
+    waitingForCNF: {
+      title: 'Order Waiting for Confirmation',
+      infoSection1: [
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: getFormattedAmount(Number(order?.orderValue) || 0),
+        },
+        ...(Number(order?.orderSaving)
+          ? [
+              {
+                key: '💸 Discount: ',
+                value: getFormattedAmount(Number(order?.orderSaving) || 0),
+              },
+            ]
+          : []),
+        ...(Number(order?.tax)
+          ? [
+              {
+                key: '🧾 Tax: ',
+                value: getFormattedAmount(Number(order?.tax) || 0),
+              },
+            ]
+          : []),
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(order?.orderValue || 0),
+        },
+      ],
+      buttons: getButtons(
+        loggedInUserType === 'cfa'
+          ? ['createInvoice', 'viewOrder']
+          : ['viewOrder'],
+        onActionButton
+      ),
+    },
+    confirmed: {
+      title: '✅ Final Order Estimate',
+      image: orderCardImg.orderConfirmed,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your order is confirmed!
+        </div>
+      ),
+      infoSection1: [
+        {
+          key: '🛍️ Order Id: ',
+          value: order?.orderId?.toString() || '',
+        },
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: getFormattedAmount(Number(order?.orderValue) || 0),
+        },
+        ...(Number(order?.orderSaving)
+          ? [
+              {
+                key: '💸 Discount: ',
+                value: getFormattedAmount(Number(order?.orderSaving) || 0),
+              },
+            ]
+          : []),
+        ...(Number(order?.tax)
+          ? [
+              {
+                key: '🧾 Tax: ',
+                value: getFormattedAmount(Number(order?.tax) || 0),
+              },
+            ]
+          : []),
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(Number(order?.orderValue) || 0),
+        },
+      ],
+      buttons: getButtons(
+        loggedInUserType === 'cfa'
+          ? ['createInvoice', 'viewOrder']
+          : ['viewOrder'],
+        onActionButton
+      ),
+    },
+    invoice: {
+      title: '💵 Invoice Details',
+      image: orderCardImg.invoiceCreated,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          A new invoice has been raised for you!
+        </div>
+      ),
+      infoSection1: [
+        { key: '📄 Invoice No. : ', value: invoice?.invoiceNumber || '-' },
+        {
+          key: '💸 Total Invoiced Value: ',
+          value: getFormattedAmount(Number(invoice?.invoiceAmount) || 0),
+        },
+        {
+          key: '🗓️ Invoice Date: ',
+          value: invoice?.invoiceDate
+            ? moment(invoice?.invoiceDate).format('DD/MM/YYYY')
+            : '-',
+        },
+        {
+          key: '⏰ Due Date: ',
+          value: invoice?.dueDate
+            ? moment(invoice?.dueDate).format('DD/MM/YYYY')
+            : '-',
+        },
+      ],
+      buttons: getButtons(['viewOrder', 'viewInvoice'], onActionButton),
+    },
+    paymentConfirmation: {
+      subTitle: 'Payment Details Confirmed',
+      image: orderCardImg.paymentConfirmation,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your payment is confirmed! We will update your ledger accordingly.
+        </div>
+      ),
+      infoSection1: [
+        ...(payment?.date ? [{ key: '🗓️ Date: ', value: payment?.date }] : []),
+        {
+          key: '💲Amount Received: ',
+          value: getFormattedAmount(payment?.amountReceived || 0),
+        },
+        ...(payment?.date
+          ? [
+              {
+                key: '🏛️ Bank Transaction Id ',
+                value: payment?.bankTransactionId,
+              },
+            ]
+          : []),
+        ...(payment?.date
+          ? [
+              {
+                key: '🆔 UPI ID: ',
+                value: payment?.upiId,
+              },
+            ]
+          : []),
+        ...(payment?.date
+          ? [
+              {
+                key: '🔁 UPI Transaction Id:',
+                value: payment?.upiTransactionId,
+              },
+            ]
+          : []),
+      ],
+    },
+    paymentReceived: {
+      subTitle: 'Your Payment Details',
+      image: orderCardImg.paymentReceived,
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Thanks for doing the payment! We will confirm the receipt in a short
+          while!
+        </div>
+      ),
+      infoSection1: [
+        ...(payment?.transactionDate
+          ? [
+              {
+                key: '🗓️ Date: ',
+                value: payment?.transactionDate,
+              },
+            ]
+          : []),
+        {
+          key: '💲Amount Received: ',
+          value: getFormattedAmount(payment?.totalAmount || 0),
+        },
+        ...(payment?.bankTransactionId
+          ? [
+              {
+                key: '🏛️ Bank Transaction Id ',
+                value: payment?.bankTransactionId,
+              },
+            ]
+          : []),
+        ...(payment?.upiId
+          ? [
+              {
+                key: '🆔 UPI ID: ',
+                value: payment?.upiId,
+              },
+            ]
+          : []),
+        ...(payment?.upiTransactionId
+          ? [
+              {
+                key: '🔁 UPI Transaction Id:',
+                value: payment?.upiTransactionId,
+              },
+            ]
+          : []),
+      ],
+      buttons: getButtons(
+        ['confirmPaymentReceived', 'paymentNotReceived'],
+        onActionButton
+      ),
+    },
+  };
+};
 
 const actionsButtons = (
   onActionButton?: (type: ChatActionType) => void
@@ -339,9 +342,9 @@ const actionsButtons = (
     text: 'View Order',
     onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
-  downloadInvoice: {
-    text: 'Download Invoice',
-    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+  viewInvoice: {
+    text: 'View Invoice',
+    onClick: () => onActionButton(ChatActionType.VIEW_INVOICE),
   },
   createInvoice: {
     text: 'Create Invoice',

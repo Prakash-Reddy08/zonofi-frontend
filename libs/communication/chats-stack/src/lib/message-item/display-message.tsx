@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   InvoiceListMessageItem,
+  InvoiceMessage,
   MessageAction,
   MessagePayload,
   OrderMessage,
@@ -145,7 +146,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onOrderActionButton = (type: ChatActionType) => {
-    if (type === ChatActionType.DOWNLOAD_INVOICE) {
+    if (type === ChatActionType.VIEW_INVOICE) {
       console.log('orderData: ', data);
 
       // Need to get invoice id from message data
@@ -207,12 +208,23 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       <OrderCard
         data={data as OrderMessage}
         onActionButton={onOrderActionButton}
+        isOwn={isOwn}
       />
     ),
     paymentReceived: (
       <OrderCard
-        data={{ ...data, status: 'paymentReceived' } as PaymentMesssage}
+        data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
+        type={MessageType.PAYMENT}
+        isOwn={isOwn}
+      />
+    ),
+    invoice: (
+      <OrderCard
+        data={data as InvoiceMessage}
+        onActionButton={onOrderActionButton}
+        type={MessageType.INVOICE}
+        isOwn={isOwn}
       />
     ),
     media: (

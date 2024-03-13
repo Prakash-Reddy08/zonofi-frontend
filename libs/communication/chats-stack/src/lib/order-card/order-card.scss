@@ -9,6 +9,7 @@
   --tag-blue__text: #4481b4;
   --tag-orange__background: #f089431a;
   --tag-orange__text: #f08943;
+  --msg-own__background: #edf3fd;
 }
 
 .msg-card {
@@ -19,6 +20,10 @@
   min-width: 250px;
   background: var(--chat--light__background--1);
   color: var(--chat--light__color--1);
+
+  &__isOwn {
+    background: var(--msg-own__background);
+  }
 
   img {
     width: 100%;

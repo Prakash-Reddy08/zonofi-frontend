@@ -2,6 +2,7 @@ import {
   EditedPOLine,
   POLine,
   PoOrderDetailsResponse,
+  ProductVariant,
   UpdatedLine,
   getCustomerInvite,
   useUpdateOrderByCfaMutation,
@@ -12,11 +13,13 @@ import { ActionButton, SearchBar } from '../common';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import './order-edit.scss';
 import { ProductCard } from './product-card';
-import { AddProductsModal } from '../order-products-list/add-products-modal';
+import { AddProductsModal } from './add-products-modal';
 
 interface OrderEditViewProps {
   orderData: PoOrderDetailsResponse;
   getOrder: () => void;
+  isEdit: boolean;
+  setIsEdit: (val: boolean) => void;
 }
 
 const mapDataForEdit = (orderlines: POLine[]): EditedPOLine[] => {
@@ -31,9 +34,10 @@ const mapDataForEdit = (orderlines: POLine[]): EditedPOLine[] => {
 export const OrderEditView: React.FC<OrderEditViewProps> = ({
   orderData,
   getOrder,
+  isEdit,
+  setIsEdit,
 }) => {
   const [searchKey, setSearchKey] = React.useState('');
-  const [isEdit, setIsEdit] = React.useState(false);
   const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
 
@@ -43,7 +47,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
 
   React.useEffect(() => {
     setEditableData(mapDataForEdit(orderData?.lines ?? []));
-  }, [orderData?.lines]);
+  }, [orderData?.lines, isEdit]);
 
   const filteredOrderLines = React.useMemo(
     () =>
@@ -61,65 +65,11 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     [searchKey, editableData]
   );
 
-  const updateEditableData = (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData: EditedPOLine
-  ) => {
-    const selectedLineIndex = editableData?.findIndex(
-      (line) => line?.productVariantId === productVariantId
-    );
-
-    switch (actionType) {
-      case 'addLine':
-        setEditableData((prevState) => {
-          return [updatedLineData, ...prevState];
-        });
-        break;
-      case 'updateLine':
-        if (selectedLineIndex !== -1) {
-          const newEditableData = [...editableData];
-          newEditableData[selectedLineIndex] = {
-            ...updatedLineData,
-          };
-          setEditableData(newEditableData);
-        }
-        break;
-      case 'deleteLine':
-        setEditableData((prevState) => {
-          return prevState?.map((data) =>
-            data?.productVariantId === productVariantId
-              ? {
-                  ...data,
-                  isEdited: true,
-                  deleted: true,
-                }
-              : data
-          );
-        });
-        break;
-      case 'errorLine':
-        setEditableData(
-          editableData?.map((data) => {
-            if (data?.productVariantId === productVariantId) {
-              return { ...data, moqError: updatedLineData.moqError };
-            } else {
-              return data;
-            }
-          })
-        );
-        break;
-      default:
-        return;
-    }
-  };
-
   const onSaveChanges = () => {
     const newLines = [...editableData];
-    const updatedLines: UpdatedLine[] = [];
-    newLines
-      ?.filter((item) => item?.isEdited)
-      ?.forEach((line) => {
+    const updatedLines: UpdatedLine[] = newLines
+      ?.filter((item) => item?.newQty !== item?.quantity)
+      ?.map((line) => {
         const lineData: UpdatedLine = {
           productVariantId: line?.productVariantId || 0,
           quantity: line?.deleted
@@ -127,7 +77,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
             : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
         };
         if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-        updatedLines?.push(lineData);
+        return lineData;
       });
 
     if (updatedLines?.length) {
@@ -138,15 +88,48 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
       });
     }
-    if (!updatedLines.length) setIsEdit && setIsEdit(false);
+    if (!updatedLines.length) setIsEdit(false);
   };
 
   React.useEffect(() => {
     if (editOrderResponse.isSuccess) {
       getOrder();
-      setIsEdit && setIsEdit(false);
+      setIsEdit(false);
     }
   }, [editOrderResponse]);
+
+  const handleDeleteLine = (product: ProductVariant) => {
+    const orderline = editableData?.find(
+      (line) => line.productVariantId === product.id
+    );
+    if (orderline) {
+      editOrder({
+        customerId: inviteId,
+        workspaceId: seller?.workspaceId,
+        lines: [
+          {
+            productVariantId: product.id,
+            quantity: '0',
+            poFileLineId: orderline.poFileLineId,
+          },
+        ],
+        orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
+      });
+    }
+  };
+
+  const updateLine = (line: EditedPOLine) => {
+    const index = editableData.findIndex(
+      (x) =>
+        x.poFileLineId === line.poFileLineId ||
+        x.productVariantId === line.productVariantId
+    );
+
+    const allLines = [...editableData];
+
+    allLines[index] = line;
+    setEditableData(allLines);
+  };
 
   return (
     <div className="container" style={{ height: '94%' }}>
@@ -181,31 +164,6 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
               />
             </>
           )}
-
-          {/* {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS &&
-          (isEdit ? (
-            <>
-              <ActionButton
-                icon={{ name: 'check', type: 'antdesign' }}
-                onClick={onSaveChanges}
-              />
-              <ActionButton
-                icon={{ name: 'close', type: 'antdesign' }}
-                onClick={() => setIsEdit(false)}
-              />
-            </>
-          ) : (
-            <>
-              <ActionButton
-                icon={{ name: 'edit-2', type: 'feather' }}
-                onClick={() => setIsEdit(true)}
-              />
-              <ActionButton
-                icon={{ name: 'plus', type: 'antdesign' }}
-                onClick={() => setAddProduct(true)}
-              />
-            </>
-          ))} */}
         </section>
         <div className="product-card-container">
           {filteredOrderLines
@@ -215,7 +173,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
                 key={index}
                 orderline={orderline}
                 isEdit={isEdit}
-                updateEditableData={updateEditableData}
+                updateLine={updateLine}
               />
             ))}
         </div>
@@ -223,11 +181,12 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
       <AddProductsModal
         isVisible={addProduct}
         onClose={() => {
-          onSaveChanges();
+          getOrder();
           setAddProduct(false);
         }}
-        updateEditableData={updateEditableData}
         editableData={editableData}
+        orderId={orderData?.lines?.[0]?.orderId}
+        handleDeleteLine={handleDeleteLine}
       />
     </div>
   );

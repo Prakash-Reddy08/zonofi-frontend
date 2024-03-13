@@ -1,11 +1,12 @@
 import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import React, { useState } from 'react';
 import UserDetails from '../user-details/user-details';
-import OrderSummary from '../order-summary/order-summary';
+import OrderSummary from './order-summary';
 import { getFormattedAmount } from '@zonofi/shared';
-import OrderDetails from '../order-details/order-details';
-import { OrderProductsList } from '../order-products-list/order-products-list';
-import OrderHistory from '../order-history/order-history';
+import OrderDetails from './order-details';
+import { OrderProductsList } from './order-products-list';
+import OrderHistory from './order-history';
+import './order-details.scss';
 
 interface OrderDetailsViewProps {
   orderData: PoOrderDetailsResponse;
@@ -20,7 +21,7 @@ export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
 
   const tabs: Record<string, JSX.Element> = {
     details: <OrderDetails orderData={orderData} />,
-    products: <OrderProductsList getOrder={getOrder} orderData={orderData} />,
+    products: <OrderProductsList poLines={orderData?.lines || []} />,
     history: <OrderHistory orderId={orderData?.lines[0]?.orderId || 0} />,
   };
 
