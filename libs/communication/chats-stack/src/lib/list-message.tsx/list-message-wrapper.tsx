@@ -58,9 +58,15 @@ export const ListMessageWrapper = <T,>({
         >
           {title}
         </div>
-        <ol>
+        <ol
+          style={{
+            border: 'solid 1px #BFC0C2',
+            borderRadius: 4,
+            padding: '12px 20px 12px 20px',
+          }}
+        >
           {Object.entries(displayData).map(([id, item]) => (
-            <li style={theme.fontConfig.regular} key={id}>
+            <li style={{ ...theme.fontConfig.regular }} key={id}>
               {item.map(({ value, isTitle }, index) => (
                 <>
                   {isTitle ? (
