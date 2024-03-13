@@ -26,6 +26,7 @@ import {
   getChannelActions,
   getChannelPath,
 } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -55,6 +56,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
@@ -198,26 +201,38 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   };
 
   const contentMap: Record<
-    ChannelDetailsTabs,
+    ChannelDetailsTabs | any,
     { title: string; component: JSX.Element }
-  > = {
-    [ChannelDetailsTabs.ABOUT]: {
-      title: 'About',
-      component: <ChannelNameAndDetails disableInput={true} />,
-    },
-    [ChannelDetailsTabs.MEDIA]: {
-      title: 'Media, Links & Docs',
-      component: <ChannelMediaView />,
-    },
-    [ChannelDetailsTabs.MEMBERS]: {
-      title: 'Members',
-      component: (
-        <ChannelMemberDetails
-          onOpenAddChannelMembers={props.onOpenAddChannelMembers}
-        />
-      ),
-    },
-  };
+  > =
+    loggedInUserType === 'distributor'
+      ? {
+          [ChannelDetailsTabs.ABOUT]: {
+            title: 'About',
+            component: <ChannelNameAndDetails disableInput={true} />,
+          },
+          [ChannelDetailsTabs.MEDIA]: {
+            title: 'Media, Links & Docs',
+            component: <ChannelMediaView />,
+          },
+        }
+      : {
+          [ChannelDetailsTabs.ABOUT]: {
+            title: 'About',
+            component: <ChannelNameAndDetails disableInput={true} />,
+          },
+          [ChannelDetailsTabs.MEDIA]: {
+            title: 'Media, Links & Docs',
+            component: <ChannelMediaView />,
+          },
+          [ChannelDetailsTabs.MEMBERS]: {
+            title: 'Members',
+            component: (
+              <ChannelMemberDetails
+                onOpenAddChannelMembers={props.onOpenAddChannelMembers}
+              />
+            ),
+          },
+        };
 
   return (
     <Drawer anchor={'right'} open={open} onClose={() => onClose()}>

@@ -37,6 +37,7 @@ import {
 interface OrderData {
   skuCount: string;
   discount: number;
+  tax: number;
   totalWithTax: number;
   invoiceNumber: string;
   invoiceValue: number;
@@ -176,7 +177,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     },
     {
       header: '(+) Tax',
-      value: getFormattedAmount(data?.totalWithTax || 0),
+      value: getFormattedAmount(data?.tax || 0),
       color: '#EA0500',
     },
     {
@@ -255,7 +256,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
     return false;
   }, [loggedInUser, data]);
-
 
   return (
     <Drawer
@@ -404,6 +404,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFile,
     status,
     refOrderNumber,
+    taxAmount,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -444,6 +445,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
     orderNumber: orderId?.toString(),
+    tax: Number(taxAmount),
   };
 };
 
@@ -459,6 +461,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     pofileId,
     orderState,
     refOrderNumber,
+    tax,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -507,6 +510,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         ? 'Submitted'
         : orderState,
     orderNumber: polines?.[0]?.orderId?.toString(),
+    tax: Number(tax),
   };
 };
 

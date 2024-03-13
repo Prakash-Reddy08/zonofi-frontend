@@ -9,7 +9,6 @@ import {
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
-import '../chat-drawer.scss';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';

@@ -73,6 +73,11 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
       svg: SHARED_SVGS.DTERP,
       theme: theme.orderTypeTags.dterp,
     },
+    [OrderImportSourceEnum.WHATSAPP]: {
+      label: 'Whatsapp Order',
+      svg: SHARED_SVGS.DTERP,
+      theme: theme.orderTypeTags.dterp,
+    },
   };
 
   const orderMessageHeaderText: OrderMessageHeaderTextType = {

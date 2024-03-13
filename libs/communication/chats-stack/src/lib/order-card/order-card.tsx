@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import './order-card.scss';
-import { displayData } from './display-data';
+import { OrderCardData } from './order-card-data';
 import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
@@ -22,7 +22,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   );
   const loggedInUserType = useGetLoggedInUserType();
 
-  const cardData = displayData(theme, data, onActionButton, loggedInUserType)[
+  const cardData = OrderCardData(theme, data, onActionButton, loggedInUserType)[
     (data as PaymentMesssage)?.type || variant
   ];
 
