@@ -15,6 +15,9 @@ interface OrderCardProps {
   onActionButton?: (type: ChatActionType) => void;
   type?: MessageType;
   isOwn: boolean;
+  buttonIsLoading: {
+    [key: string]: boolean;
+  };
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -22,6 +25,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   onActionButton,
   type,
   isOwn,
+  buttonIsLoading,
 }) => {
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(
@@ -30,9 +34,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   );
   const loggedInUserType = useGetLoggedInUserType();
 
-  const cardData = OrderCardData(theme, data, onActionButton, loggedInUserType)[
-    variant
-  ];
+  const cardData = OrderCardData(
+    theme,
+    data,
+    onActionButton,
+    loggedInUserType,
+    buttonIsLoading
+  )[variant];
 
   return cardData ? (
     <div className={`msg-card ${isOwn ? 'msg-card__isOwn' : ''}`}>
@@ -76,7 +84,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       </div>
       <div className="button-container">
         {cardData?.buttons?.map(
-          ({ text, onClick, color = theme.secondary }, index) => (
+          ({ text, onClick, color = theme.secondary, isLoading }, index) => (
             <button
               style={{
                 ...theme.fontConfig.semiBold,
@@ -86,8 +94,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               }}
               onClick={onClick}
               className="comms-font-size-regular"
+              disabled={isLoading}
             >
-              {text}
+              {isLoading ? 'Please Wait...' : text}
             </button>
           )
         )}
