@@ -615,3 +615,17 @@ export interface UpdatedLine {
   quantity: string;
   orderLineId?: number;
 }
+
+export interface SuggestedProducts {
+  companyProductCode: string;
+  productName: string;
+  mdmProductCode: string;
+  productVariantId: number;
+  pts: number;
+}
+
+export interface SuggestMappingRequest {
+  workspaceId: string;
+  poFileLineId: string;
+  customerId: string;
+}
