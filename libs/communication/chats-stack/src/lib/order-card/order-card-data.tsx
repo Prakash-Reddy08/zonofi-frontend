@@ -229,12 +229,8 @@ export const OrderCardData = (
             ? moment(invoice?.dueDate).format('DD/MM/YYYY')
             : '-',
         },
-        // {
-        //   key: 'Total Invoiced SKU’s: ',
-        //   value: data?.itemCount?.toString() || '-',
-        // },
       ],
-      buttons: getButtons(['viewOrder', 'downloadInvoice'], onActionButton),
+      buttons: getButtons(['viewOrder', 'viewInvoice'], onActionButton),
     },
     paymentConfirmation: {
       subTitle: 'Payment Details Confirmed',
@@ -346,9 +342,9 @@ const actionsButtons = (
     text: 'View Order',
     onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
   },
-  downloadInvoice: {
-    text: 'Download Invoice',
-    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+  viewInvoice: {
+    text: 'View Invoice',
+    onClick: () => onActionButton(ChatActionType.VIEW_INVOICE),
   },
   createInvoice: {
     text: 'Create Invoice',
