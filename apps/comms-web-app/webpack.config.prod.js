@@ -51,7 +51,7 @@ module.exports = new Promise((resolve) => {
         lodash: 'lodash',
         moment: 'moment',
         'moment-timezone': 'moment',
-        '@zonofi/seller-design-system': 'design-system/src',
+        '@zonofi/seller-design-system': '@zonofi/seller-design-system',
       };
 
       config.output.environment = { module: true, dynamicImport: true };
