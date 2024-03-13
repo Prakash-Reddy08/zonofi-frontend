@@ -58,7 +58,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </div>
         )}
         <div>
-          {cardData.infoSection1?.map(({ key, value }, index) => (
+          {cardData?.infoSection1?.map(({ key, value }, index) => (
             <div className="item comms-font-size-regular" key={index}>
               <span style={theme.fontConfig.regular}>{key}</span>
               <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
@@ -67,7 +67,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         </div>
       </div>
       <div className="button-container">
-        {cardData.buttons?.map(
+        {cardData?.buttons?.map(
           ({ text, onClick, color = theme.secondary }, index) => (
             <button
               style={{

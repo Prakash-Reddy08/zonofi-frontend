@@ -209,9 +209,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
       />
     ),
-    payment: (
+    paymentReceived: (
       <OrderCard
-        data={data as PaymentMesssage}
+        data={{ ...data, status: 'paymentReceived' } as PaymentMesssage}
         onActionButton={onOrderActionButton}
       />
     ),

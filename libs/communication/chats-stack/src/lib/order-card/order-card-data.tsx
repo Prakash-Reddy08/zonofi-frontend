@@ -273,7 +273,7 @@ export const OrderCardData = (
         : []),
     ],
   },
-  paymentRecieved: {
+  paymentReceived: {
     subTitle: 'Your Payment Details',
     image: orderCardImg.paymentReceived,
     subHeading: (
@@ -286,16 +286,19 @@ export const OrderCardData = (
       </div>
     ),
     infoSection1: [
-      ...((data as PaymentMesssage)?.date
-        ? [{ key: '🗓️ Date: ', value: (data as PaymentMesssage)?.date }]
+      ...((data as PaymentMesssage)?.transactionDate
+        ? [
+            {
+              key: '🗓️ Date: ',
+              value: (data as PaymentMesssage)?.transactionDate,
+            },
+          ]
         : []),
       {
         key: '💲Amount Received: ',
-        value: getFormattedAmount(
-          (data as PaymentMesssage)?.amountReceived || 0
-        ),
+        value: getFormattedAmount((data as PaymentMesssage)?.totalAmount || 0),
       },
-      ...((data as PaymentMesssage)?.date
+      ...((data as PaymentMesssage)?.bankTransactionId
         ? [
             {
               key: '🏛️ Bank Transaction Id ',
@@ -303,7 +306,7 @@ export const OrderCardData = (
             },
           ]
         : []),
-      ...((data as PaymentMesssage)?.date
+      ...((data as PaymentMesssage)?.upiId
         ? [
             {
               key: '🆔 UPI ID: ',
@@ -311,7 +314,7 @@ export const OrderCardData = (
             },
           ]
         : []),
-      ...((data as PaymentMesssage)?.date
+      ...((data as PaymentMesssage)?.upiTransactionId
         ? [
             {
               key: '🔁 UPI Transaction Id:',
