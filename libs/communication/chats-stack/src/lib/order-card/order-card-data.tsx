@@ -45,8 +45,8 @@ export const OrderCardData = (
         className="text comms-font-size-regular"
         style={theme.fontConfig.regular}
       >
-        We have received your order, we will send send you the final estimate as
-        soon as possible.
+        We have received your order, we will send you the final estimate as soon
+        as possible.
       </div>
     ),
     infoSection1: [
