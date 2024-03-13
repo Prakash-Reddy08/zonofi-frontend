@@ -220,6 +220,9 @@ export const OrderCardData = (
           style={theme.fontConfig.regular}
         >
           A new invoice has been raised for you!
+          <br />
+          Order No:{' '}
+          <span className="link">{invoice?.refOrderNumber ?? '-'}</span>
         </div>
       ),
       infoSection1: [

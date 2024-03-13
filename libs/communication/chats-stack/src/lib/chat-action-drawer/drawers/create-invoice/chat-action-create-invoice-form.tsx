@@ -8,6 +8,7 @@ import {
   RadioButton,
   SHARED_SVGS,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import { InputAdornment, TextField } from '@mui/material';
 import { MediaPreview } from '../../../media-preview';
@@ -240,6 +241,18 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           handleRemoveFile={handleRemoveFile}
         />
       </div>
+      {errorInput === 'uploadInvoice' && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-small"
+        >
+          Please upload an invoice
+        </span>
+      )}
     </div>
   );
 };
