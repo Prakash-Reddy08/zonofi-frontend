@@ -65,11 +65,12 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
 
   return (
     <>
-      <div className="review-back" onClick={() => updateView()}>
-        <COMMS_SVGS.RightArrow className="arrow" />
+      <div className="review-back">
+        <COMMS_SVGS.RightArrow className="arrow" onClick={() => updateView()} />
         <span
           style={theme.fontConfig.semiBold}
           className="comms-font-size-medium"
+          onClick={() => updateView()}
         >
           Back
         </span>

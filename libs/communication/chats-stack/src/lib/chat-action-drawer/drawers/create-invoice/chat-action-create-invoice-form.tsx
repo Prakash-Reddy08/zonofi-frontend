@@ -3,8 +3,14 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import { RadioButton, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  MessageType,
+  RadioButton,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { InputAdornment, TextField } from '@mui/material';
+import { MediaPreview } from '../../../media-preview';
 
 export const ChatActionCreateInvoiceForm: React.FC<{
   invoiceDetails: {
@@ -13,12 +19,24 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     invoiceDate: string;
     dueDate: string;
     disableAmount: boolean;
-    uploadType: string;
+    uploadType: 'image' | 'file';
   };
   onChange: (val: string, name: string) => any;
   errorInput: string;
-}> = ({ invoiceDetails, onChange, errorInput }) => {
+  onUpload: () => any;
+  uploadedFiles: any[];
+  handleRemoveFile: (index: number) => any;
+}> = ({
+  invoiceDetails,
+  onChange,
+  errorInput,
+  onUpload,
+  uploadedFiles,
+  handleRemoveFile,
+}) => {
   const theme = useContext(ThemeContext).theme;
+
+  console.log('uploadedFiles: ', uploadedFiles);
   return (
     <div
       style={{
@@ -205,7 +223,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             background: '#f7f9fd',
             width: 60,
             height: 60,
+            marginTop: 10,
+            marginRight: 10,
+            cursor: 'pointer',
           }}
+          onClick={onUpload}
         >
           <img
             src={SHARED_SVGS.UploadIcon}
@@ -214,6 +236,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             height={30}
           />
         </div>
+        <MediaPreview
+          type={MessageType.MEDIA}
+          files={uploadedFiles}
+          handleRemoveFile={handleRemoveFile}
+        />
       </div>
     </div>
   );

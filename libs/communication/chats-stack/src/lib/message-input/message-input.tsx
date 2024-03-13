@@ -20,7 +20,7 @@ import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from './message-options-menu';
 import { FileUploadOutput, MessageType, ThemeContext } from '@zonofi/shared';
-import { MessagePreview } from './message-preview';
+import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -157,7 +157,7 @@ export const MessageInput: FC<MessageInputProps> = (
           rows={1}
         />
         {file?.length ? (
-          <MessagePreview
+          <MediaPreview
             type={messageType}
             files={file}
             handleRemoveFile={handleRemoveFile}
