@@ -157,10 +157,6 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  invoiceAmount?: number;
-  invoiceDate?: string;
-  dueDate?: string;
-  docNumber?: string;
 }
 export interface PaymentMesssage extends OrderMessage {
   type: string;
@@ -169,6 +165,26 @@ export interface PaymentMesssage extends OrderMessage {
   bankTransactionId: string;
   upiId: string;
   upiTransactionId: string;
+  transactionDate?: string;
+  totalAmount?: number;
+}
+
+export interface InvoiceMessage {
+  status: string;
+  invoiceId: string;
+  refOrderNumber: string;
+  invoiceDate: string;
+  ownerDetails: ErDetails;
+  whatsappPhoneNumberId: string;
+  invoiceAmount: number;
+  appId: string;
+  dueDate: string;
+  invoiceQuantity: number;
+  userDetails: ErDetails;
+  invoiceNumber: string;
+  whatsappToken: string;
+  orderDate: string;
+  poFileId: string;
 }
 
 interface ErDetails {

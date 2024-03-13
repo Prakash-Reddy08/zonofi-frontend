@@ -157,6 +157,21 @@ export const OrderApi = zonoApi.injectEndpoints({
           body: body,
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response || {};
+            const { poFile } = data.order;
+            const { workspaceId } = request;
+            dispatch(
+              OrderApi.endpoints.getTrackPODetails.initiate({
+                workspaceId,
+                body: { pofileId: poFile.id },
+              })
+            );
+          })
+          .catch((error) => console.error('updateOrderByCfa', error));
+      },
     }),
   }),
 });

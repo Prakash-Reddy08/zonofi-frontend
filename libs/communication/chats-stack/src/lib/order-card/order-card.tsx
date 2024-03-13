@@ -1,36 +1,44 @@
 import React, { useContext, useMemo } from 'react';
 import './order-card.scss';
 import { OrderCardData } from './order-card-data';
-import { OrderMessage, PaymentMesssage } from '@zonofi/seller-rtk-store';
-import { ChatActionType, ThemeContext } from '@zonofi/shared';
+import {
+  InvoiceMessage,
+  OrderMessage,
+  PaymentMesssage,
+} from '@zonofi/seller-rtk-store';
+import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderCardProps {
-  data: OrderMessage | PaymentMesssage;
+  data: OrderMessage | PaymentMesssage | InvoiceMessage;
   onActionButton?: (type: ChatActionType) => void;
+  type?: MessageType;
+  isOwn: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
   data,
   onActionButton,
+  type,
+  isOwn,
 }) => {
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(
-    () => getOrderCardVariant(data?.status || ''),
-    [data?.status]
+    () => type || getOrderCardVariant(data?.status || ''),
+    [data?.status, type]
   );
   const loggedInUserType = useGetLoggedInUserType();
 
   const cardData = OrderCardData(theme, data, onActionButton, loggedInUserType)[
-    (data as PaymentMesssage)?.type || variant
+    variant
   ];
 
-  return (
-    <div className="msg-card">
+  return cardData ? (
+    <div className={`msg-card ${isOwn ? 'msg-card__isOwn' : ''}`}>
       {cardData?.image && (
         <div>
-          <img src={cardData.image} />
+          <img src={cardData.image} alt={variant} />
         </div>
       )}
       {/* <div
@@ -58,7 +66,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </div>
         )}
         <div>
-          {cardData.infoSection1?.map(({ key, value }, index) => (
+          {cardData?.infoSection1?.map(({ key, value }, index) => (
             <div className="item comms-font-size-regular" key={index}>
               <span style={theme.fontConfig.regular}>{key}</span>
               <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
@@ -67,7 +75,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         </div>
       </div>
       <div className="button-container">
-        {cardData.buttons?.map(
+        {cardData?.buttons?.map(
           ({ text, onClick, color = theme.secondary }, index) => (
             <button
               style={{
@@ -85,5 +93,5 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         )}
       </div>
     </div>
-  );
+  ) : null;
 };
