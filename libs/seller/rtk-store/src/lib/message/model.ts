@@ -169,8 +169,8 @@ export interface PaymentMesssage extends OrderMessage {
   bankTransactionId: string;
   upiId: string;
   upiTransactionId: string;
-  trasactionDate?: string;
-  totalAmount?: string;
+  transactionDate?: string;
+  totalAmount?: number;
 }
 
 interface ErDetails {
