@@ -592,6 +592,7 @@ export enum MessageType {
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
   PAYMENT = 'paymentReceived',
+  INVOICE = 'invoice',
 }
 
 export enum AppId {
