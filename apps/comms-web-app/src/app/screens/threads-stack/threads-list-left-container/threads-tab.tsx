@@ -139,8 +139,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
     <animated.div
       key={index}
       style={{
-        ...springProps,
+        // ...springProps,
         overflow: 'hidden',
+        backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
+        borderColor: currentThread === tab.id ? theme.secondary : 'transparent',
+        borderWidth: '0px 4px 0px 0px',
+        borderStyle: 'solid',
       }}
       onClick={() => {
         setSelectedRow(index);
