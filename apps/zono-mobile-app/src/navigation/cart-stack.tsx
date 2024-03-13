@@ -5,6 +5,8 @@ import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 import { CartScreen, PoDetailsScreen } from '../screens';
 import {
   getBottomTabBarHeight,
+  getWorkspace,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import UltimateConfig from 'react-native-ultimate-config';
@@ -18,9 +20,12 @@ export const CartStack: React.FC<CartStackProps> = () => {
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
+
+  const workspace = getWorkspace(store.getState());
+  
   return (
     <Stack.Navigator>
-      {UltimateConfig.APP === AppName.SALES_REP && (
+      {workspace.isSeller && (
         <Stack.Screen
           name={ZONOAPPROUTES.CART_SCREEN}
           component={CartScreen}

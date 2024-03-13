@@ -9,7 +9,12 @@ import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
-import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsAuthenticated,
+  getWorkspace,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
@@ -99,9 +104,8 @@ export const SalesAppNavigator = () => {
 };
 
 export const AppNavigator = () => {
-  return Config.APP === AppName.SALES_REP
-    ? SalesAppNavigator()
-    : MainAppNavigator();
+  const workspace = getWorkspace(store.getState());
+  return workspace.isSeller ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

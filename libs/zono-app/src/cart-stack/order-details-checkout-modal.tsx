@@ -7,6 +7,8 @@ import { OrderDetailsAccordion } from './order-details-accordion';
 import {
   getBottomTabBarHeight,
   getCartSummary,
+  getWorkspace,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
@@ -21,7 +23,7 @@ interface OrderDetailsCheckoutModalProps {
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const { onPress } = props;
-
+    const workspace = getWorkspace(store.getState());
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -45,9 +47,7 @@ export const OrderDetailsCheckoutModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         style={styles.shadowEffect}
-        bottomInset={
-          UltimateConfig.APP === AppName.SALES_REP ? 0 : bottomInsets
-        }
+        bottomInset={workspace.isSeller ? 0 : bottomInsets}
       >
         <OrderDetailsCheckoutModalView
           handleContentLayout={handleContentLayout}

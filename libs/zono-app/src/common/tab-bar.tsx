@@ -17,7 +17,12 @@ import React, { Ref, forwardRef } from 'react';
 import { getSliderSelectedWidth } from '../common';
 import _ from 'lodash';
 import { TabSlider } from './tab-slider';
-import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWorkspace,
+  store,
+  updateTabsCurrentIndex,
+} from '@zonofi/seller-rtk-store';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 
@@ -59,6 +64,8 @@ export const TabBar = forwardRef(
       currScreenName,
     } = props;
     const sharedValue = useSharedValue(0);
+
+    const workspace = getWorkspace(store.getState());
 
     React.useImperativeHandle(ref, () => ({
       getXCoordinates,
@@ -120,19 +127,15 @@ export const TabBar = forwardRef(
     return (
       <View
         style={[
-          UltimateConfig.APP === AppName.SALES_REP
-            ? globalStyles.borderRd6
-            : globalStyles.borderR42,
+          workspace.isSeller ? globalStyles.borderRd6 : globalStyles.borderR42,
           globalStyles.flexRowAlCenterJcSpaceEve,
           globalStyles.mT10,
           {
             backgroundColor: slideBackgroundColor,
-            height:
-              UltimateConfig.APP === AppName.SALES_REP ? height + 7 : height,
-            width:
-              UltimateConfig.APP === AppName.SALES_REP
-                ? measurements.width + 5
-                : measurements.width,
+            height: workspace.isSeller ? height + 7 : height,
+            width: workspace.isSeller
+              ? measurements.width + 5
+              : measurements.width,
           },
           containerStyle,
         ]}
@@ -150,7 +153,7 @@ export const TabBar = forwardRef(
             style={[
               globalStyles.alignItemsCenter,
               globalStyles.justifyContentCenter,
-              { flex: UltimateConfig.APP === AppName.SALES_REP ? 0.48 : 1 },
+              { flex: workspace.isSeller ? 0.48 : 1 },
             ]}
           >
             <Text style={[{ color: slideTextColor }, textStyle]}>{val}</Text>

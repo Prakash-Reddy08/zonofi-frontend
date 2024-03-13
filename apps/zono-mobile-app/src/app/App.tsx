@@ -5,7 +5,7 @@ import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { store } from '@zonofi/seller-rtk-store';
-import { useFreeRasp } from 'freerasp-react-native';
+// import { useFreeRasp } from 'freerasp-react-native';
 import RNExitApp from 'react-native-exit-app';
 import {
   AppName,
@@ -88,7 +88,7 @@ const App = () => {
     },
   };
 
-  useFreeRasp(config, actions);
+  // useFreeRasp(config, actions);
 
   useEffect(() => {
     if (!__DEV__) {
@@ -148,23 +148,22 @@ const App = () => {
     <Provider store={store}>
       <GestureHandlerRootView style={[globalStyles.flex1]}>
         <SafeAreaProvider>
-          {UltimateConfig.APP === AppName.SALES_REP ? (
+          {/* {UltimateConfig.APP === AppName.SALES_REP ? (
             <ThemeProvider theme={theme}>
               <RootNavigator />
             </ThemeProvider>
-          ) : (
-            <CopilotProvider
-              svgMaskPath={getSvgMaskPath}
-              tooltipComponent={TooltipComponent}
-              stepNumberComponent={StepNumberComponent}
-              tooltipStyle={globalStyles.tooltip}
-              androidStatusBarVisible={Platform.OS === 'android'}
-            >
-              <ThemeProvider theme={theme}>
-                <RootNavigator />
-              </ThemeProvider>
-            </CopilotProvider>
-          )}
+          ) : ( */}
+          <CopilotProvider
+            svgMaskPath={getSvgMaskPath}
+            tooltipComponent={TooltipComponent}
+            stepNumberComponent={StepNumberComponent}
+            tooltipStyle={globalStyles.tooltip}
+            androidStatusBarVisible={Platform.OS === 'android'}
+          >
+            <ThemeProvider theme={theme}>
+              <RootNavigator />
+            </ThemeProvider>
+          </CopilotProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>
     </Provider>

@@ -1,6 +1,8 @@
 import {
   authenticate,
   getIsAuthenticated,
+  getWorkspace,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -32,6 +34,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
 
+  const workspace = getWorkspace(store.getState());
+
   React.useEffect(() => {
     getData();
   }, []);
@@ -60,7 +64,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        if (UltimateConfig.APP === AppName.SALES_REP) {
+        if (workspace.isSeller) {
           navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
             screen: ZONOAPPROUTES.SALES_REP_HOME_SCREEN,
           });

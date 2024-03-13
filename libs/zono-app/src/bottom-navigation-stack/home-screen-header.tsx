@@ -6,6 +6,7 @@ import { Avatar } from '../common';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
+  getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
@@ -28,7 +29,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-
+  const workspace = useAppSelector(getWorkspace);
   return (
     <SafeAreaView
       style={[
@@ -40,7 +41,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         },
       ]}
     >
-      {UltimateConfig.APP === AppName.SALES_REP ? (
+      {workspace.isSeller ? (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
           <Avatar
             profileUrl={selectedPrincipalAccount?.profilePic}
@@ -125,23 +126,22 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         </CopilotStep>
       )}
 
-      {UltimateConfig.APP === AppName.SALES_REP ? (
+      {/* {UltimateConfig.APP === AppName.SALES_REP ? (
         <NofiticationBell
           onPress={navigateToFeeds}
           selectedPrincipalAccount={selectedPrincipalAccount}
         />
-      ) : (
-        <CopilotStep
-          text={TourGuideConfig.three.text}
-          order={TourGuideConfig.three.order}
-          name={TourGuideConfig.three.name}
-        >
-          <NofiticationBell
-            onPress={navigateToFeeds}
-            selectedPrincipalAccount={selectedPrincipalAccount}
-          />
-        </CopilotStep>
-      )}
+      ) : ( */}
+      <CopilotStep
+        text={TourGuideConfig.three.text}
+        order={TourGuideConfig.three.order}
+        name={TourGuideConfig.three.name}
+      >
+        <NofiticationBell
+          onPress={navigateToFeeds}
+          selectedPrincipalAccount={selectedPrincipalAccount}
+        />
+      </CopilotStep>
     </SafeAreaView>
   );
 };

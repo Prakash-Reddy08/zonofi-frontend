@@ -16,11 +16,13 @@ import {
 } from '../screens';
 import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
+import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
 
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
+  const workspace = getWorkspace(store.getState());
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -104,21 +106,21 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           ),
         }}
       />
-      {UltimateConfig.APP === AppName.SALES_REP && (
+      {workspace.isSeller && (
         <Stack.Screen
           name={ZONOAPPROUTES.PRODUCTS_SCREEN}
           component={ProductsScreen}
           options={{ headerShown: false }}
         />
       )}
-      {UltimateConfig.APP === AppName.SALES_REP && (
+      {workspace.isSeller && (
         <Stack.Screen
           name={ZONOAPPROUTES.RETURNS_SCREEN}
           component={ReturnsScreen}
           options={{ headerShown: false }}
         />
       )}
-      {UltimateConfig.APP === AppName.SALES_REP && (
+      {workspace.isSeller && (
         <Stack.Screen
           name={ZONOAPPROUTES.ORDERS_SCREEN}
           component={OrdersScreen}
