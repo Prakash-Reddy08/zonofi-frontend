@@ -72,6 +72,7 @@
   .item {
     display: flex;
     flex-direction: row;
+    align-items: center;
     padding: 8px 12px;
 
     &:hover {
@@ -80,13 +81,10 @@
     }
 
     .image {
-      height: var(--options-item__image__size);
-      width: var(--options-item__image__size);
       margin-right: 8px;
     }
 
     .text {
-      font: var(--font-regular-14);
       color: var(--chat--light__color--1);
     }
   }
