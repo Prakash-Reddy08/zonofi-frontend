@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { ChannelDetailsTabs, ThemeContext, colors } from '@zonofi/shared';
+import {
+  ChannelDetailsTabs,
+  MultiToast,
+  MultiToastType,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
@@ -10,6 +16,8 @@ import {
   updateViewOrderDrawerState,
   dispatch,
   getCurrentChannel,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import { OrderDrawer } from '../order-drawer/order-drawer';
@@ -59,6 +67,8 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, []);
 
+  const actionToastData = useAppSelector(getActionToastData);
+
   return (
     <div style={styles.root}>
       <ThreadsListLeftContainer />
@@ -81,6 +91,20 @@ export const ThreadsListScreen: React.FC = () => {
           // setOpenModal(true);
         }}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: MultiToastType.SUCCESS,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
       {orderDrawerOpen && (
         <div style={{ width: '30%' }}>
           <OrderDrawer />

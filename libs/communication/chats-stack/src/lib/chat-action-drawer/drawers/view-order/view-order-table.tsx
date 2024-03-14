@@ -76,7 +76,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             newQty: 0,
           };
         } else {
-          return line;
+          return { ...line };
         }
       })
     );
@@ -102,7 +102,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.filter((x) => !x.deleted)
       ?.filter(
         (line) =>
           isEdit ||
@@ -158,7 +157,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             />
           </div>
         ),
-      }));
+        deleted: item.deleted,
+      }))
+      ?.filter((x) => !x.deleted);
+    
   };
 
   const viewActions = () => (
