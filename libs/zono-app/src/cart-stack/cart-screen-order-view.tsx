@@ -1,4 +1,9 @@
-import { RefreshControl, TouchableOpacity, View } from 'react-native';
+import {
+  RefreshControl,
+  TouchableOpacity,
+  View,
+  Animated as RNAnimated,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { EmptyStateView } from '../common';
 import React from 'react';
@@ -16,12 +21,16 @@ interface CartScreenOrderViewProps {
   onPressNavigation: (id: string) => void;
   getCartList: () => void;
   importSource: ImportSourceEnum;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
+
+const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 
 export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   onPressNavigation,
   getCartList,
   importSource,
+  headerTransparentOnScroll,
 }) => {
   const cartData = getActivePoOrderFiles(store.getState());
   const [currPage, setCurrPage] = React.useState(1);
@@ -76,7 +85,11 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   );
 
   return (
-    <FlashList
+    <AnimatedFlashList
+      onScroll={RNAnimated.event(
+        [{ nativeEvent: { contentOffset: { y: headerTransparentOnScroll } } }],
+        { useNativeDriver: true }
+      )}
       data={data}
       contentContainerStyle={{
         paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 40,

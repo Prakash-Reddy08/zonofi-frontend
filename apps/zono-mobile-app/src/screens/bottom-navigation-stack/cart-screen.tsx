@@ -108,13 +108,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     cartScreenModalGroupRef?.current?.onDeletePress(data);
   };
 
-  const FirstRoute = () => <ManualOrderView onDeletePress={onDeletePress} />;
+  const FirstRoute = () => (
+    <ManualOrderView
+      onDeletePress={onDeletePress}
+      headerTransparentOnScroll={headerTransparentOnScroll}
+    />
+  );
 
   const SecondRoute = () => (
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
       importSource={ImportSourceEnum.UPLOAD}
+      headerTransparentOnScroll={headerTransparentOnScroll}
     />
   );
 
@@ -127,6 +133,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           ? ImportSourceEnum.EMAIL
           : ImportSourceEnum.WHATSAPP
       }
+      headerTransparentOnScroll={headerTransparentOnScroll}
     />
   );
 
@@ -174,6 +181,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             : {}),
         }}
         bottomInsets={route?.params?.bottomInsets}
+        headerTransparentOnScroll={headerTransparentOnScroll}
       />
 
       <CartScreenModalGroup
