@@ -18,6 +18,7 @@ import {
   getChannelsAndFolders,
 } from './helpers';
 import _ from 'lodash';
+import { MessagePayload } from '../message';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -63,6 +64,7 @@ export interface CommsState {
   isThreadOpenSwitch: boolean;
   viewOrderDrawer: OrderDrawerState;
   threadTabNavigationValue: ChannelTypeEnum;
+  replyingToMessage: MessagePayload | undefined;
 }
 
 export const initialCommsState: CommsState = {
@@ -96,6 +98,7 @@ export const initialCommsState: CommsState = {
     customerId: '',
   },
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
+  replyingToMessage: undefined,
 };
 
 export const commsSlice = createSlice({
@@ -109,6 +112,7 @@ export const commsSlice = createSlice({
         orderId: 0,
         customerId: '',
       };
+      state.replyingToMessage = undefined;
     },
     updateChannelListForUnread(
       state,
@@ -306,6 +310,12 @@ export const commsSlice = createSlice({
         customerId: '',
       };
     },
+    updateReplyingToMessage(
+      state,
+      action: PayloadAction<MessagePayload | undefined>
+    ) {
+      state.replyingToMessage = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -368,6 +378,7 @@ export const {
   toggleViewOpenThreads,
   updateViewOrderDrawerState,
   updateThreadTabNavigationValue,
+  updateReplyingToMessage,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -459,4 +470,9 @@ export const getViewOrderDrawerState = createSelector(
 export const getThreadTabNavigationValue = createSelector(
   getCommsSliceState,
   (state) => state.threadTabNavigationValue
+);
+
+export const getReplyingToMessage = createSelector(
+  getCommsSliceState,
+  (state) => state.replyingToMessage
 );

@@ -36,10 +36,8 @@ export const TextInput: React.FC<TextInputProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const currentRows = inputRef?.current?.getAttribute('rows');
 
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
-  const [textAreaHeight, setTextAreaHeight] = useState(0);
 
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
@@ -50,6 +48,8 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       const { value: newText } = event.target;
       onInputChange(newText);
+      event.target.style.height = 'auto';
+      event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
       console.error(e);
     }
@@ -88,42 +88,6 @@ export const TextInput: React.FC<TextInputProps> = ({
       if (isEmpty(value)) input?.setAttribute('rows', String(rows));
     }
   });
-
-  useEffect(() => {
-    if (inputRef) {
-      const currentInputRef = inputRef?.current;
-      const currentValue = inputRef?.current?.value;
-      const currentScrollHeight = inputRef?.current?.scrollHeight;
-
-      if (currentInputRef && currentValue?.length !== 0) {
-        if (currentScrollHeight > textAreaHeight && Number(currentRows) < 5) {
-          setTextAreaHeight(currentScrollHeight);
-          currentInputRef?.setAttribute(
-            'rows',
-            (Number(currentRows) + 1)?.toString()
-          );
-        } else if (
-          currentScrollHeight < textAreaHeight &&
-          Number(currentRows) < 5
-        ) {
-          setTextAreaHeight(currentScrollHeight);
-          currentInputRef?.setAttribute(
-            'rows',
-            (Number(currentRows) - 1)?.toString()
-          );
-        }
-      }
-      if (inputRef?.current && inputRef?.current?.value?.length === 0) {
-        setTextAreaHeight(20);
-        currentInputRef?.setAttribute('rows', '1');
-      }
-    }
-  }, [
-    inputRef,
-    inputRef?.current,
-    inputRef?.current?.value,
-    inputRef?.current?.scrollHeight,
-  ]);
 
   return (
     <div className="pn-input">
