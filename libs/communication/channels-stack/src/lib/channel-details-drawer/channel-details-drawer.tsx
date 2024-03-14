@@ -201,38 +201,26 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   };
 
   const contentMap: Record<
-    ChannelDetailsTabs | any,
+    ChannelDetailsTabs,
     { title: string; component: JSX.Element }
-  > =
-    loggedInUserType === 'distributor'
-      ? {
-          [ChannelDetailsTabs.ABOUT]: {
-            title: 'About',
-            component: <ChannelNameAndDetails disableInput={true} />,
-          },
-          [ChannelDetailsTabs.MEDIA]: {
-            title: 'Media, Links & Docs',
-            component: <ChannelMediaView />,
-          },
-        }
-      : {
-          [ChannelDetailsTabs.ABOUT]: {
-            title: 'About',
-            component: <ChannelNameAndDetails disableInput={true} />,
-          },
-          [ChannelDetailsTabs.MEDIA]: {
-            title: 'Media, Links & Docs',
-            component: <ChannelMediaView />,
-          },
-          [ChannelDetailsTabs.MEMBERS]: {
-            title: 'Members',
-            component: (
-              <ChannelMemberDetails
-                onOpenAddChannelMembers={props.onOpenAddChannelMembers}
-              />
-            ),
-          },
-        };
+  > = {
+    [ChannelDetailsTabs.ABOUT]: {
+      title: 'About',
+      component: <ChannelNameAndDetails disableInput={true} />,
+    },
+    [ChannelDetailsTabs.MEDIA]: {
+      title: 'Media, Links & Docs',
+      component: <ChannelMediaView />,
+    },
+    [ChannelDetailsTabs.MEMBERS]: {
+      title: 'Members',
+      component: (
+        <ChannelMemberDetails
+          onOpenAddChannelMembers={props.onOpenAddChannelMembers}
+        />
+      ),
+    },
+  };
 
   return (
     <Drawer anchor={'right'} open={open} onClose={() => onClose()}>

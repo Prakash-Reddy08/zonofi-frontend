@@ -256,7 +256,10 @@ export const AddChannelMembersModalContent = (
 
   useEffect(() => {
     if (teamMemberResponse?.data && teamMemberResponse?.isSuccess) {
-      setFilteredTeamMembers(teamMemberResponse?.data);
+      const data = teamMemberResponse?.data?.filter(
+        (i) => i?.userId !== userId
+      );
+      setFilteredTeamMembers(data);
     }
   }, [teamMemberResponse]);
 
@@ -365,8 +368,11 @@ export const AddChannelMembersModalContent = (
       fetchCustomersList();
     } else {
       if (searchTerm && searchTerm?.length > 1) {
+        const data = teamMemberResponse?.data?.filter(
+          (i) => i?.userId !== userId
+        );
         const filteredList = searchTerm
-          ? teamMemberResponse?.data?.filter(
+          ? data?.filter(
               (x) =>
                 x.name
                   .toLowerCase()
@@ -375,10 +381,13 @@ export const AddChannelMembersModalContent = (
                   .toLowerCase()
                   .includes(searchTerm.toLowerCase().replace(' ', ''))
             )
-          : teamMemberResponse?.data;
+          : data;
         setFilteredTeamMembers(filteredList ?? []);
       } else {
-        setFilteredTeamMembers(teamMemberResponse?.data ?? []);
+        const data = teamMemberResponse?.data?.filter(
+          (i) => i?.userId !== userId
+        );
+        setFilteredTeamMembers(data ?? []);
       }
     }
   }, [searchTerm]);
