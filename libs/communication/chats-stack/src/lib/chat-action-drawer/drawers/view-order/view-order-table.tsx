@@ -48,7 +48,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   allowEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  // const [searchKey, setSearchKey] = useState<string>('');
+  const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
