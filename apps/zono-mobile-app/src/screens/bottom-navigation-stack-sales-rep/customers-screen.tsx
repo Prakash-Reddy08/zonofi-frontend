@@ -221,7 +221,7 @@ export const CustomersScreen: React.FC<
                   >{`${Strings.RUPEE_X.replace(
                     'X',
                     item.dueAmount.toLocaleString()
-                  )} by ${moment(item.dueDate).format('DD MMM')}`}</Text>
+                  )}`}</Text>
                 </View>
               </View>
               <Icon type="antdesign" name="right" color="#8896A8" size={20} />
