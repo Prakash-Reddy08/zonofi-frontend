@@ -204,13 +204,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
 
   let alignmentIcon;
   if (alignment === 'left') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignLeft }} />;
+    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignLeft }} style={styles.iconImage} />;
   } else if (alignment === 'center') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignCenter }} />;
+    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignCenter }} style={styles.iconImage} />;
   } else if (alignment === 'right') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} />;
+    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} style={styles.iconImage} />;
   } else {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} />;
+    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} style={styles.iconImage} />;
   }
 
   let fontsizeData = 18;
@@ -329,7 +329,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       >
         <Image source={{ uri: SHARED_SVGS.ItalicText }}   style={styles.iconImage} />
       </TouchableOpacity>
-      {/* <TouchableOpacity
+      <TouchableOpacity
         onPress={() =>
           setUnderline(
             arrayObjectsLayer[index] &&
@@ -347,8 +347,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         ]}
       >
         <Image source={{ uri: SHARED_SVGS.UnderLineText }} style={styles.iconImage} />
-      </TouchableOpacity> */}
-      <TouchableOpacity
+      </TouchableOpacity>
+      {/* <TouchableOpacity
         onPress={() =>
           setUnderline(
             arrayObjectsLayer[index] &&
@@ -366,7 +366,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         ]}
       >
         <Image source={{ uri: SHARED_SVGS.UnderLineText }} style={styles.iconImage} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       <TouchableOpacity
         style={styles.alignmentButton}
@@ -397,6 +397,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     height: 47,
+    zIndex: 32,
     padding: 8,
     alignItems: 'center',
   },
@@ -444,6 +445,8 @@ const styles = StyleSheet.create({
   },
   styleButton: {
     marginRight: 8,
+    width: 32,
+    height: 28
   },
   activeStyleButton: {
     backgroundColor: 'grey',
