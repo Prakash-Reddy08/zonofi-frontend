@@ -15,6 +15,7 @@ import {
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
+import { Campaigns } from '@zonofi/communication-chats-stack';
 import {
   dispatch,
   getActionToastData,
@@ -57,7 +58,8 @@ export const ChannelsListScreen: React.FC = () => {
 
   return (
     <div style={styles.container}>
-      <div
+      <Campaigns />
+      {/* <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRow,
@@ -161,7 +163,7 @@ export const ChannelsListScreen: React.FC = () => {
           }}
           modalOpen={inviteChannelData.modalOpen}
         />
-      )}
+      )} */}
     </div>
   );
 };
