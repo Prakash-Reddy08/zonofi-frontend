@@ -313,4 +313,5 @@ export interface ActionDrawer {
   timetoken?: string;
   orderId?: string;
   customerId?: string;
+  invoiceId?: string;
 }
