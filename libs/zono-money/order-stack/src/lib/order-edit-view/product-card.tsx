@@ -10,12 +10,14 @@ interface ProductCardProps {
   orderline: EditedPOLine;
   isEdit: boolean;
   updateLine: (line: EditedPOLine) => void;
+  setPoFileLineId: (vl: string) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   orderline,
   isEdit,
   updateLine,
+  setPoFileLineId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -30,7 +32,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     orderline.newQty = 0;
     orderline.deleted = true;
     updateLine(orderline);
-    console.log(orderline);
   };
 
   if (orderline.deleted) return null;
@@ -106,7 +107,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           {isEdit && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              {/* <SVGS.Replace /> */}
+              <SVGS.Replace
+                onClick={() => setPoFileLineId(orderline.poFileLineId || '')}
+              />
               <div
                 style={{
                   color: 'red',
