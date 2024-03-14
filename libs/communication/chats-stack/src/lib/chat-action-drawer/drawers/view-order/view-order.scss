@@ -19,6 +19,15 @@ section {
       line-height: 20px;
       letter-spacing: -0.12px;
       color: #676769;
+      display: flex;
+
+      .customer {
+        display: flex;
+        align-items: center;
+        margin-left: 4px;
+        font-size: 12px;
+        line-height: 20px;
+      }
     }
 
     .sub-title {
