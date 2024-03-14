@@ -3,7 +3,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { Image, Text, View } from 'react-native';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { AppliedFilters, GradientButton } from '../common';
+import { GradientButton } from '../common';
 import { PNGS, SVGS } from '../assets';
 import {
   ListInputItemOptions,
