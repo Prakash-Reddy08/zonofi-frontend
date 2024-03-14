@@ -119,7 +119,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           color: theme.text.primary,
           fontSize: 16,
-
         }}>
          Post for customers missing orders cycle
         </Text>
@@ -129,7 +128,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               type="material-community"
               name="arrow-u-left-top"
               color="#1D1D22"
-              size={16}
+              size={20}
+              style={{marginRight: 10}}
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={handleRedo}>
@@ -137,7 +137,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               type="material-community"
               name="arrow-u-right-top"
               color="#1D1D22"
-              size={16}
+              size={20}
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -248,6 +248,7 @@ const styles = StyleSheet.create({
     height: 53,
     maxHeight: 53,
     backgroundColor: '#fff',
+    width: '80%',
   },
   headerIcons: {
     flexDirection: 'row',
