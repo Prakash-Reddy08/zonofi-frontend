@@ -452,7 +452,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'grey',
   },
   alignmentButton: {
-    marginLeft: 'auto',
   },
   iconImage: {
     width: 24,
