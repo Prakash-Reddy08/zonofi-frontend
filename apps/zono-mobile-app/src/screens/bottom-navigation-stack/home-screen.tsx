@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { StatusBar, StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -30,6 +30,7 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
+import { useFocusEffect } from '@react-navigation/native';
 // import Animated, { useSharedValue } from 'react-native-reanimated';
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
@@ -39,6 +40,7 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const [scrollPosition, setScrollPosition] = useState(0);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
@@ -47,7 +49,7 @@ export const HomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const forceRender = new Animated.Value(0);
+  const forceRender = new Animated.Value(scrollPosition);
 
   const { goToNth } = useCopilot();
 
@@ -117,6 +119,11 @@ export const HomeScreen: React.FC<
     } catch (e) {}
   };
 
+  const handleScroll = (event) => {
+    const position = event.nativeEvent.contentOffset.y;
+    setScrollPosition(position);
+  };
+
   return (
     <View
       style={[
@@ -130,20 +137,23 @@ export const HomeScreen: React.FC<
 
       <Animated.ScrollView
         scrollEventThrottle={30}
-        onScroll={Animated.event(
-          [
-            {
-              nativeEvent: {
-                contentOffset: {
-                  y: forceRender,
+        onScroll={(event) => {
+          Animated.event(
+            [
+              {
+                nativeEvent: {
+                  contentOffset: {
+                    y: forceRender,
+                  },
                 },
               },
-            },
-          ],
-          {
-            useNativeDriver: true,
-          }
-        )}
+            ],
+            {
+              useNativeDriver: true,
+            }
+          );
+          handleScroll(event);
+        }}
         contentContainerStyle={{
           marginTop: ACTUAL_HEIGHT * 0.15,
         }}
