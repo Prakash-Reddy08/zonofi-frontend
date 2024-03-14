@@ -14,6 +14,8 @@ import {
   OrderLogsResponse,
   OrderLogsTypes,
   PoOrderDetailsResponse,
+  ProductMappingRequest,
+  ProductMappingResponse,
   SuggestMappingRequest,
   SuggestedProducts,
   TrackPODetailsRequest,
@@ -173,6 +175,18 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    mapProduct: builder.mutation<ProductMappingResponse, ProductMappingRequest>(
+      {
+        query(arg) {
+          const { inviteId, ...body } = arg;
+          return {
+            url: `/commerce-v2/poFile/map/${inviteId}`,
+            method: 'POST',
+            body: body,
+          };
+        },
+      }
+    ),
   }),
 });
 
@@ -185,4 +199,5 @@ export const {
   useCheckoutOrdersMutation,
   useUpdateOrderByCfaMutation,
   useSuggestedMappingMutation,
+  useMapProductMutation,
 } = OrderApi;

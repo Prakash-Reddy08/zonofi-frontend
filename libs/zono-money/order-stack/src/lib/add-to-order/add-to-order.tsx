@@ -15,6 +15,7 @@ export interface AddToOrderProps {
   orderline: EditedPOLine;
   orderId?: number;
   allowUpdate?: boolean;
+  updateLine?: (line: EditedPOLine) => void;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -22,6 +23,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   orderline,
   orderId,
   allowUpdate = false,
+  updateLine,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -49,7 +51,20 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           },
         ],
         orderId: orderId?.toString() || '',
-      });
+      })
+        .unwrap()
+        .then((res) => {
+          if (res.orderLines) {
+            const line = res.orderLines?.find(
+              (x) => x.productVariantId === orderline.productVariantId
+            );
+            const qty = line?.quantity || orderline.quantity || 0;
+            orderline.newQty = qty;
+            updateLine && updateLine(orderline);
+            setValue(qty?.toString());
+          }
+        })
+        .catch((e) => console.error('add-to-order', e));
     }
   };
 
@@ -63,16 +78,24 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     } else {
       const qty = Math.ceil(Number(newValue) / productMOQ) * productMOQ;
       orderline.newQty = qty;
-      setValue(qty.toString());
-      allowUpdate && onSaveChanges();
+      if (allowUpdate) {
+        onSaveChanges();
+      } else {
+        orderline.isEdited = true;
+        setValue(qty.toString());
+      }
     }
   };
 
   const onIncrement = () => {
     const qty = orderline?.newQty + productMOQ;
     orderline.newQty = qty;
-    setValue(qty.toString());
-    allowUpdate && onSaveChanges();
+    if (allowUpdate) {
+      onSaveChanges();
+    } else {
+      orderline.isEdited = true;
+      setValue(qty.toString());
+    }
   };
 
   const onDecrement = () => {
@@ -84,15 +107,23 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       }, 2500);
     } else {
       orderline.newQty = qty;
-      setValue(qty.toString());
-      allowUpdate && onSaveChanges();
+      if (allowUpdate) {
+        onSaveChanges();
+      } else {
+        orderline.isEdited = true;
+        setValue(qty.toString());
+      }
     }
   };
 
   const onAdd = () => {
     orderline.newQty = productMOQ;
-    setValue(productMOQ?.toString());
-    allowUpdate && onSaveChanges();
+    if (allowUpdate) {
+      onSaveChanges();
+    } else {
+      orderline.isEdited = true;
+      setValue(productMOQ?.toString());
+    }
   };
 
   useEffect(() => {
@@ -101,7 +132,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   return (
     <div className="add-to-order">
-      {orderline?.newQty !== 0 ? (
+      {Number(value) !== 0 ? (
         <div className="update">
           <div className="icon" onClick={onDecrement}>
             <Icon type="antdesign" name="minus" color="#34a7e8" size={16} />

@@ -1,9 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  dispatch,
-  updateChatActionDrawer,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ChatActionType,
@@ -141,11 +137,13 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
         ) : (
           <div
             className="item"
-            onClick={() => closePopUpAndContinue(OPTIONS[-1].onPress)}
-            key={-1}
+            onClick={() =>
+              closePopUpAndContinue(OPTIONS[OPTIONS.length - 1].onPress)
+            }
+            key={OPTIONS.length - 1}
           >
-            <span className="image">{OPTIONS[-1]?.image}</span>
-            <span className="text">{OPTIONS[-1]?.text}</span>
+            <span className="image">{OPTIONS[OPTIONS.length - 1]?.image}</span>
+            <span className="text">{OPTIONS[OPTIONS.length - 1]?.text}</span>
           </div>
         )}
       </div>

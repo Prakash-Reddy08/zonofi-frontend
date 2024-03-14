@@ -40,6 +40,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
+  const [poFileLineId, setPoFileLineId] = React.useState('');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -68,7 +69,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   const onSaveChanges = () => {
     const newLines = [...editableData];
     const updatedLines: UpdatedLine[] = newLines
-      ?.filter((item) => item?.newQty !== item?.quantity)
+      ?.filter((item) => item?.isEdited)
       ?.map((line) => {
         const lineData: UpdatedLine = {
           productVariantId: line?.productVariantId || 0,
@@ -77,6 +78,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
             : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
         };
         if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
+        if (line?.orderLineId) lineData.orderLineId = line.orderLineId;
         return lineData;
       });
 
@@ -94,7 +96,6 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   React.useEffect(() => {
     if (editOrderResponse.isSuccess) {
       getOrder();
-      setIsEdit(false);
     }
   }, [editOrderResponse]);
 
@@ -118,18 +119,32 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     }
   };
 
-  const updateLine = (line: EditedPOLine) => {
-    const index = editableData.findIndex(
-      (x) =>
-        x.poFileLineId === line.poFileLineId ||
-        x.productVariantId === line.productVariantId
+  const updateLine = (line: EditedPOLine, isReplace?: boolean) => {
+    line.isEdited = true;
+    const index = editableData.findIndex((x) =>
+      isReplace
+        ? x.poFileLineId === line.poFileLineId
+        : x.productVariantId === line.productVariantId
     );
 
     const allLines = [...editableData];
 
-    allLines[index] = line;
+    if (index !== -1) allLines[index] = line;
+    else allLines.push(line);
     setEditableData(allLines);
+    if (isReplace) {
+      setAddProduct(false);
+      setPoFileLineId('');
+      onSaveChanges();
+    }
   };
+
+  const onReplaceProduct = (poFileLineId: string) => {
+    setAddProduct(true);
+    setPoFileLineId(poFileLineId);
+  };
+
+  console.log(editableData, 'editableData');
 
   return (
     <div className="container" style={{ height: '94%' }}>
@@ -139,13 +154,15 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
           <SearchBar
             setSearchKey={setSearchKey}
             placeholder="Search SKU, product name"
-            delay={500}
           />
           {isEdit ? (
             <>
               <ActionButton
                 icon={{ name: 'check', type: 'antdesign' }}
-                onClick={onSaveChanges}
+                onClick={() => {
+                  onSaveChanges();
+                  setIsEdit(false);
+                }}
               />
               <ActionButton
                 icon={{ name: 'close', type: 'antdesign' }}
@@ -174,6 +191,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
                 orderline={orderline}
                 isEdit={isEdit}
                 updateLine={updateLine}
+                setPoFileLineId={onReplaceProduct}
               />
             ))}
         </div>
@@ -183,10 +201,14 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         onClose={() => {
           getOrder();
           setAddProduct(false);
+          setPoFileLineId('');
         }}
         editableData={editableData}
         orderId={orderData?.lines?.[0]?.orderId}
         handleDeleteLine={handleDeleteLine}
+        updateLine={updateLine}
+        poFileLineId={poFileLineId}
+        poFileId={orderData?.pofileId}
       />
     </div>
   );
