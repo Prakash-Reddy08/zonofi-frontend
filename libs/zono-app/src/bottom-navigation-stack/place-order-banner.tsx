@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { Image, Text, View } from 'react-native';
@@ -47,7 +47,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     ListInputItemOptions.orderStatus
   );
 
-  const [dateRange, setDateRange] = useState<{
+  const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
   }>({
@@ -105,10 +105,6 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
       },
     });
   }, [selectedPrincipal]);
-
-  React.useEffect(() => {
-    console.log(fetchProductsResponse, 'PROCUTS');
-  }, [fetchProductsResponse, ordersResponse]);
 
   return (
     <ShimmerPlaceholder

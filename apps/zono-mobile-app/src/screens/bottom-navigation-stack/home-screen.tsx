@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { StatusBar, StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -30,7 +30,6 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
-import { useFocusEffect } from '@react-navigation/native';
 // import Animated, { useSharedValue } from 'react-native-reanimated';
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
@@ -40,7 +39,7 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-  const [scrollPosition, setScrollPosition] = useState(0);
+  const [scrollPosition, setScrollPosition] = React.useState(0);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
