@@ -22,6 +22,7 @@ import MessageOptionsMenu from './message-options-menu';
 import { FileUploadOutput, MessageType, ThemeContext } from '@zonofi/shared';
 import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
+import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -139,41 +140,44 @@ export const MessageInput: FC<MessageInputProps> = (
   );
 
   return (
-    <div
-      className={`msg-input ${hidden ? 'msg-input__hidden' : ''}`}
-      style={{
-        alignItems: 'center',
-      }}
-    >
-      <MessageOptionsMenu handleFileChange={handleFileChange} />
-      <div className="wrapper">
-        <TextInput
-          className="msg-input__textarea comms-font-size-regular"
-          placeholder="Type message..."
-          onInputChange={handleInputChange}
-          onEnterPress={sendMessage}
-          initialText={text}
-          emojiEnabled={true}
-          rows={1}
-        />
-        {file?.length ? (
-          <MediaPreview
-            type={messageType}
-            files={file}
-            handleRemoveFile={handleRemoveFile}
-          />
-        ) : null}
-      </div>
-      <button
-        aria-label="Send"
-        className={`${isValidInputText() ? 'send__active' : 'send'}`}
-        disabled={inputDisabled}
-        onClick={handleSendClick}
-        title="Send"
-        style={{ color: inputDisabled ? '#BFC0C2' : theme.secondary }}
+    <div className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}>
+      <ReplyingToMessage />
+      <div
+        className="msg-input"
+        style={{
+          alignItems: 'center',
+        }}
       >
-        {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
-      </button>
+        <MessageOptionsMenu handleFileChange={handleFileChange} />
+        <div className="wrapper">
+          <TextInput
+            className="msg-input__textarea comms-font-size-regular"
+            placeholder="Type message..."
+            onInputChange={handleInputChange}
+            onEnterPress={sendMessage}
+            initialText={text}
+            emojiEnabled={true}
+            rows={1}
+          />
+          {file?.length ? (
+            <MediaPreview
+              type={messageType}
+              files={file}
+              handleRemoveFile={handleRemoveFile}
+            />
+          ) : null}
+        </div>
+        <button
+          aria-label="Send"
+          className={`${isValidInputText() ? 'send__active' : 'send'}`}
+          disabled={inputDisabled}
+          onClick={handleSendClick}
+          title="Send"
+          style={{ color: inputDisabled ? '#BFC0C2' : theme.secondary }}
+        >
+          {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+        </button>
+      </div>
     </div>
   );
 };
