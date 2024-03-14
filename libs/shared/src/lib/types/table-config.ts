@@ -96,6 +96,16 @@ export type ChatActionSendInvoicesColumnKey =
   | 'paymentId'
   | 'action';
 
+export type ChatActionViewInvoiceColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'batchAndExpiryDate'
+  | 'pts'
+  | 'orderedQuantity'
+  | 'invoicedQuantity'
+  | 'taxAmount'
+  | 'invoicedAmount';
+
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -911,7 +921,8 @@ export type TableKey =
   | 'cfaInvoice'
   | 'customerInvoice'
   | 'ledgerOutstanding'
-  | 'workspace';
+  | 'workspace'
+  | 'chatActionViewInvoice';
 
 export type BankAccountColumnKey =
   | 'bankName'

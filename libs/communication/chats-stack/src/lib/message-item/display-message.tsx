@@ -131,7 +131,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     suggestions?: string[],
     timetoken?: string,
     orderId?: string,
-    customerId?: string
+    customerId?: string,
+    invoiceId?: string
   ) => {
     dispatch(
       updateChatActionDrawer({
@@ -141,6 +142,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         timetoken,
         orderId,
         customerId,
+        invoiceId,
       })
     );
   };
@@ -162,15 +164,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       });
       return;
     }
-    const orderData = data as OrderMessage;
-    const { poFileId, poNumber, inviteId, orderId, orderType } =
-      orderData || {};
+    const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
+      data || {};
+
     const reqId =
       type === ChatActionType?.VIEW_ORDER &&
       orderType !== OrderImportSourceEnum.MANUAL
         ? poFileId || poNumber
         : String(orderId);
-    openActionDrawer(type, [], '', reqId, inviteId);
+    openActionDrawer(type, [], '', reqId, inviteId, invoiceId);
   };
 
   const buttonIsLoading = useMemo(() => {
