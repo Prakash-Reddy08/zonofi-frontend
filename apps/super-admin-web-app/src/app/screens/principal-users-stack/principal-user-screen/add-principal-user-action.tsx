@@ -418,7 +418,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         trigger={
           <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
             <text style={{ color: '#fff', letterSpacing: 0 }}>
-              + Add New User
+              + Add New Principal
             </text>
           </button>
         }

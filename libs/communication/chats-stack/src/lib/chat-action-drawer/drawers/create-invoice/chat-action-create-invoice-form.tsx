@@ -62,6 +62,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         }}
       >
         <TextField
+          className="chat-action-invoice-number-input"
           label={'Invoice Number'}
           variant="outlined"
           placeholder="Enter number"

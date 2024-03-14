@@ -8,6 +8,7 @@ import {
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateActionToastData,
   updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -22,6 +23,8 @@ import {
   getFormattedAmount,
   colors,
   OrderStatusEnum,
+  actionToastContent,
+  MultiToastType,
 } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
@@ -193,6 +196,24 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   const columnConfig = isEdit ? editConfig : viewConfig;
 
+  React.useEffect(() => {
+    if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'approved',
+        entity: 'order',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseActionDrawer();
+    }
+  }, [approveOrderResponse, approvePoResponse]);
+
   const handleApprove = () => {
     if (_.isNaN(Number(orderId))) {
       approvePo({
@@ -244,14 +265,14 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     ) {
       return isCustomerPermittedToCreateOrder;
     }
-    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
     return false;
   }, [loggedInUser, data]);
 
   const shouldApproveBeRendered = useMemo(() => {
-    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
     return false;
@@ -373,10 +394,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
               </span>
             </div>
             <div className="button-container">
-              <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+              {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
                 <COMMS_SVGS.CloseCross />
                 Reject
-              </button>
+              </button> */}
               <button
                 style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
                 onClick={handleApprove}
