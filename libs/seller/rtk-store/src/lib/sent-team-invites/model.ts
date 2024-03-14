@@ -265,6 +265,7 @@ export interface CustomerWorkspace {
   user: Customer;
   principalCount?: number;
   teamMemberCount: number;
+  gstIn: string;
   isSeller: boolean;
   isBuyer: boolean;
   customerCount?: number;
@@ -274,4 +275,5 @@ interface Customer {
   id: string;
   firstName?: string;
   mobile?: string;
+  email?: string;
 }
