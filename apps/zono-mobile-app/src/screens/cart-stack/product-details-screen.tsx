@@ -119,19 +119,19 @@ export const ProductDetailsScreen: React.FC<
           height: 32,
           safeMargins: 24,
           tabsTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors.tabsTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabSliderTextColor,
           tabViewBackgroundColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabViewBackgroundColor,
           tabSliderBackgroundColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV10],
           tabViewTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors.tabViewTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: false,
           aboveTabBarComponent: AboveTabBarComponent,
         }}

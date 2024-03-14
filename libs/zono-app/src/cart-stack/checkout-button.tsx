@@ -45,7 +45,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
         {
           backgroundColor: disableCheckout
             ? colors['lightTheme'].grey25Opacity
-            : colors['lightTheme'].crayolaBlue,
+            : colors['lightTheme'].primary,
         },
       ]}
       disabled={disableCheckout}

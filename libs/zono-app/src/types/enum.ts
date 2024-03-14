@@ -131,6 +131,7 @@ export enum InputErrorType {
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',
+  WHATSAPP = 'whatsapp',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
 }

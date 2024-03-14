@@ -121,7 +121,13 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   ) : (
     <ScrollView
       nestedScrollEnabled={true}
-      style={[globalStyles.mH12, globalStyles.mT10, globalStyles.mB100]}
+      style={[
+        globalStyles.mH12,
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? globalStyles.mT10
+          : globalStyles.mT60,
+        globalStyles.mB100,
+      ]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }

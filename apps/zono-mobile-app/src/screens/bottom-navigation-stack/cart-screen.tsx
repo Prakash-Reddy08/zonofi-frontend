@@ -122,7 +122,11 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      importSource={ImportSourceEnum.EMAIL}
+      importSource={
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? ImportSourceEnum.EMAIL
+          : ImportSourceEnum.WHATSAPP
+      }
     />
   );
 
@@ -135,108 +139,43 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const sceneList: Route[] = [
     { key: 'first', title: Strings.MANUAL_ORDER },
     { key: 'second', title: Strings.UPLOAD_ORDER },
-    { key: 'third', title: Strings.EMAIL_ORDER },
+    {
+      key: 'third',
+      title:
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? Strings.EMAIL_ORDER
+          : Strings.WHATSAPP_ORDER,
+    },
   ];
 
   return (
     <React.Fragment>
-      {Config.APP === AppName.PHARMCONNECT ? (
-        <TabView
-          currScreenName={ZONOAPPROUTES.CART_SCREEN}
-          SceneList={sceneList}
-          renderScene={renderScene}
-          tabBarConfig={{
-            height: 32,
-            safeMargins: SAFE_MARGINS,
-            tabsTextColor: colors['lightTheme'].grey,
-            tabSliderTextColor: colors['lightTheme'].textTertiary,
-            tabViewBackgroundColor: colors['lightTheme'].secondary,
-            tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
-            textStyle: globalStyles.poppinSemiBold14,
-            showBack: true,
-            belowTabBarComponent,
-            tabContainerStyle: [globalStyles.mV12],
-          }}
-          bottomInsets={route?.params?.bottomInsets}
-        />
-      ) : (
-        <SafeAreaView
-          style={[
-            globalStyles.flex1,
-            {
-              marginBottom: route?.params?.bottomInsets,
-              backgroundColor: colors['lightTheme'].background,
-            },
-          ]}
-        >
-          <ManualOrderView
-            paddingTop={headerHeight - insets.top}
-            onDeletePress={onDeletePress}
-            headerTransparentOnScroll={headerTransparentOnScroll}
-          />
-          {/* <StatusBar
-            backgroundColor={colors['lightTheme'].header}
-            barStyle="dark-content"
-          /> */}
-          <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
-            <AnimatedBlurView
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  opacity: headerTransparentOnScroll.interpolate({
-                    inputRange: [0, 20],
-                    outputRange: [0, 1],
-                  }),
-                },
-              ]}
-              blurType="light"
-              reducedTransparencyFallbackColor="black"
-            />
-            <View
-              style={[
-                {
-                  backgroundColor:
-                    UltimateConfig.APP === AppName.PHARMCONNECT
-                      ? colors['lightTheme'].header
-                      : colors['lightTheme'].transparent,
-                  height: headerHeight,
-                },
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pH20,
-                // globalStyles.pV20,
-                globalStyles.bottomBorderR12,
-              ]}
-            >
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold18,
-                    globalStyles.mL12,
-                    {
-                      color: colors['lightTheme'].textFive,
-                    },
-                  ]}
-                >
-                  {Strings.CART_PO_DETAILS}
-                </Text>
-              </View>
+      <TabView
+        currScreenName={ZONOAPPROUTES.CART_SCREEN}
+        SceneList={sceneList}
+        renderScene={renderScene}
+        tabBarConfig={{
+          height: 32,
+          safeMargins: 70,
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
+          tabContainerStyle: [globalStyles.mV12],
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
+          showBack: true,
+          ...(UltimateConfig.APP === AppName.PHARMCONNECT
+            ? { belowTabBarComponent }
+            : {}),
+        }}
+        bottomInsets={route?.params?.bottomInsets}
+      />
 
-              <TouchableOpacity
-                onPress={() => {
-                  cartScreenModalGroupRef?.current?.showSearchModal();
-                }}
-              >
-                <Icon
-                  name="search1"
-                  type="antdesign"
-                  size={25}
-                  color={colors['lightTheme'].textFive}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </SafeAreaView>
-      )}
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
         navigation={navigation}

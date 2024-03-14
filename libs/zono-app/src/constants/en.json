@@ -196,6 +196,7 @@
   "EMAIL": "Email",
   "DTERP": "Dt-Erp",
   "EMAIL_ORDER": "Email Order",
+  "WHATSAPP_ORDER": "Whatsapp Order",
   "NO_RETURNS": "You are yet to submit any returns",
   "RETURN_AMOUNT": "Return Amount",
   "RETURN_DETAILS": "Return Details",

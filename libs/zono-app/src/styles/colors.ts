@@ -170,7 +170,7 @@ const zonoDigitalColors = {
     },
     header: '#F8F8F8',
   },
-  productsScreenTabHeaderColors: {
+  screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
     tabSliderTextColor: common.white,
     tabViewBackgroundColor: common.brightGrayOpacity70,
@@ -260,7 +260,7 @@ const pharmConnectColors = {
     },
     header: common.deepSeaBlue,
   },
-  productsScreenTabHeaderColors: {
+  screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
     tabSliderTextColor: common.crayolaBlue,
     tabViewBackgroundColor: common.brightGrayOpacity70,

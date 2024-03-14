@@ -204,19 +204,19 @@ export const ProductsScreen: React.FC<
           height: 32,
           safeMargins: 70,
           tabsTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors.tabsTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabSliderTextColor,
           tabViewBackgroundColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabViewBackgroundColor,
           tabSliderBackgroundColor:
-            colors['lightTheme'].productsScreenTabHeaderColors
+            colors['lightTheme'].screenTabHeaderColors
               .tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
-            colors['lightTheme'].productsScreenTabHeaderColors.tabViewTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           belowTabBarComponent: BelowTabBarComponent,
           appliedFilterComponent: appliedFilterComponent,
           showBack: true,

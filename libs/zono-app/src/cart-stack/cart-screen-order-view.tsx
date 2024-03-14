@@ -6,10 +6,11 @@ import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import { PoFile, getActivePoOrderFiles, store } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
+import { AppName, ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface CartScreenOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -77,6 +78,9 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   return (
     <FlashList
       data={data}
+      contentContainerStyle={{
+        paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 40,
+      }}
       keyExtractor={(item) => item.id}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       ListEmptyComponent={() => (
@@ -148,7 +152,7 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         <Icon
           name="chevron-thin-right"
           type="entypo"
-          color={colors['lightTheme'].crayolaBlue}
+          color={colors['lightTheme'].primary}
           size={30}
           style={[globalStyles.alignSelfCenter]}
         />
