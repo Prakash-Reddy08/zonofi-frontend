@@ -80,6 +80,15 @@ import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 import SortIcon from './svgs/sort.svg';
 import CrossIconGrey from './svgs/cross-icon-grey.svg';
+import TextColor from './svgs/textColor.svg';
+import AlignCenter from './svgs/alignCenter.svg';
+import AlignLeft from './svgs/alignLeft.svg';
+import AlignRight from './svgs/alignRight.svg';
+import BoldText from './svgs/boldText.svg';
+import ItalicText from './svgs/italicText.svg';
+import UnderLineText from './svgs/underlineText.svg';
+import ListItemsIcon from './svgs/listItems.svg';
+import IndentaionIcon from './svgs/indentation.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -158,5 +167,13 @@ export const SHARED_SVGS = {
   FacebookGreyIcon,
   SortIcon,
   CrossIconGrey,
-  CloseIconOutline,
+  TextColor,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  BoldText,
+  ItalicText,
+  UnderLineText,
+  ListItemsIcon,
+  IndentaionIcon
 };

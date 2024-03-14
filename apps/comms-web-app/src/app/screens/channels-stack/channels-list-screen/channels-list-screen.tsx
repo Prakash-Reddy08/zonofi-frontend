@@ -15,6 +15,7 @@ import {
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
+import { Campaigns } from '@zonofi/communication-chats-stack';
 import {
   dispatch,
   getActionToastData,
@@ -62,18 +63,64 @@ export const ChannelsListScreen: React.FC = () => {
 
   return (
     <div style={styles.container}>
-      <ChannelsListLeftContainer
-        addChannelMembersModalOpen={(isNewChannel) => {
-          setOpenModal(true);
-          isNewChannel && setIsNewChannel(true);
+      <Campaigns />
+      {/* <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRow,
+          height: '100%',
+          width: '100%',
         }}
-        openDetailsDrawer={() => setDetailsDrawerState(true)}
-      />
-      <div style={styles.content}>
-        <Conversation
-          openDetailsDrawer={openChannelDetails}
-          addCustomerModal={() => setOpenModal(true)}
-        />
+      >
+        <div
+          style={{
+            ...globalStyles.flex22Percent,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRow,
+            ...globalStyles.flex1,
+            ...globalStyles.mB8,
+            ...globalStyles.height100,
+            minHeight: '86.5vh',
+            overflow: 'auto',
+            maxWidth: '110vw',
+          }}
+        >
+          <div
+            style={{
+              width: 360,
+              ...globalStyles.height100,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+              ...globalStyles.flexColJcSpaceBetn,
+              borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
+              minHeight: '86.5vh',
+            }}
+          >
+            <ChannelsListLeftContainer
+              addChannelMembersModalOpen={(isNewChannel) => {
+                setOpenModal(true);
+                isNewChannel && setIsNewChannel(true);
+              }}
+              openDetailsDrawer={() => setDetailsDrawerState(true)}
+            />
+          </div>
+          <div
+            style={{
+              width: '88%',
+              overflow: 'hidden',
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignSelfStretch,
+              ...globalStyles.flex1,
+              ...globalStyles.flexColumn,
+              boxShadow: '0px 3px 10px 4px #00000014',
+            }}
+          >
+            <Conversation
+              openDetailsDrawer={openChannelDetails}
+              addCustomerModal={() => setOpenModal(true)}
+            />
+          </div>
+        </div>
       </div>
       <AddChannelMembers
         open={openModal}
@@ -121,7 +168,7 @@ export const ChannelsListScreen: React.FC = () => {
           }}
           modalOpen={inviteChannelData.modalOpen}
         />
-      )}
+      )} */}
     </div>
   );
 };

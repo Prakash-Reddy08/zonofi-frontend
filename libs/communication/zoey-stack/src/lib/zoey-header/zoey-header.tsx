@@ -23,13 +23,13 @@ export const ZoeyHeader: React.FC<any> = () => {
         </span>
       </div>
       <Button className="zoey-header-close">
-        <img
+        {/* <img
           src={SHARED_SVGS.CloseIconOutline}
           onClick={() => {
             dispatch(updateZoeyScreen('chat'));
             dispatch(closeZoeyDrawer());
           }}
-        />
+        /> */}
       </Button>
     </div>
   );
