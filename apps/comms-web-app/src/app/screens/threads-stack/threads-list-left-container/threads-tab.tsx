@@ -177,7 +177,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
             >
               <div style={styles.textBlack} className="comms-font-size-regular">
                 {titleTruncate(
-                  tab.channelName.toLowerCase() || tab.description,
+                  tab?.channelName?.toLowerCase() || tab.description,
                   30
                 )}
               </div>
