@@ -176,6 +176,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           key={2}
           selectedPrincipalAccount={selectedPrincipalAccount}
           visitedDateTime={response?.data?.visitedDateTime}
+          close={close}
         />
         <ErrorCheckInView
           key={3}
@@ -225,7 +226,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
         {Strings.YOU_SURE_CHECK_IN_X.replace(
           'X',
-          selectedPrincipalAccount.spaceName
+          selectedPrincipalAccount.customerName
         )}
       </Text>
 
@@ -255,12 +256,19 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
 interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
   selectedPrincipalAccount: SelectedPrincipal;
+  close?: () => void;
 }
 
 const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
   visitedDateTime,
   selectedPrincipalAccount,
+  close,
 }) => {
+
+  const onHandleClose = () => {
+    close?.();
+  };
+
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <SVGS.SuccessCheckIn />
@@ -294,7 +302,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
             <SVGS.ShopLocation />
             <Text style={[globalStyles.poppinMedium14, globalStyles.pL8]}>
-              {selectedPrincipalAccount?.spaceName}
+              {selectedPrincipalAccount?.customerName}
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
@@ -317,6 +325,18 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           </View>
         </View>
       </View>
+      <GradientButton
+        onPress={onHandleClose}
+        containerStyle={[
+          globalStyles.alignItemsCenter,
+          globalStyles.borderRd6,
+          globalStyles.pV16,
+          globalStyles.mH16,
+          globalStyles.mT30,
+        ]}
+        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        text="Done"
+      />
     </View>
   );
 };
