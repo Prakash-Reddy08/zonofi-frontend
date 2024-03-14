@@ -68,7 +68,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
             setCreateClicked(false);
           }
         }}
-        autoFocus={true}
+        // autoFocus={true}
         error={props?.isNameAlreadyExists || props?.validationError || false}
         helperText={
           props?.isNameAlreadyExists ? 'Folder Name already exists' : null

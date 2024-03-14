@@ -62,7 +62,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
             setCreateClicked(false);
           }
         }}
-        autoFocus={true}
+        // autoFocus={true}
       />
     );
   };
