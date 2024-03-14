@@ -39,6 +39,7 @@ export const HomeScreen: React.FC<
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const [scrollPosition, setScrollPosition] = React.useState(0);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
@@ -47,7 +48,7 @@ export const HomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const forceRender = new Animated.Value(0);
+  const forceRender = new Animated.Value(scrollPosition);
 
   const { goToNth } = useCopilot();
 
@@ -117,6 +118,11 @@ export const HomeScreen: React.FC<
     } catch (e) {}
   };
 
+  const handleScroll = (event) => {
+    const position = event.nativeEvent.contentOffset.y;
+    setScrollPosition(position);
+  };
+
   return (
     <View
       style={[
@@ -130,20 +136,23 @@ export const HomeScreen: React.FC<
 
       <Animated.ScrollView
         scrollEventThrottle={30}
-        onScroll={Animated.event(
-          [
-            {
-              nativeEvent: {
-                contentOffset: {
-                  y: forceRender,
+        onScroll={(event) => {
+          Animated.event(
+            [
+              {
+                nativeEvent: {
+                  contentOffset: {
+                    y: forceRender,
+                  },
                 },
               },
-            },
-          ],
-          {
-            useNativeDriver: true,
-          }
-        )}
+            ],
+            {
+              useNativeDriver: true,
+            }
+          );
+          handleScroll(event);
+        }}
         contentContainerStyle={{
           marginTop: ACTUAL_HEIGHT * 0.15,
         }}
