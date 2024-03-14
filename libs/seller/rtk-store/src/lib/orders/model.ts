@@ -1320,7 +1320,7 @@ export interface PoOrderDetailsResponse {
   userType: string;
   userName: string;
   companyName: string;
-  orderedBy: OrderBy;
+  orderedBy: string;
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;

@@ -36,6 +36,7 @@ import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
+import { Avatar } from '../../../avatar';
 
 interface OrderData {
   skuCount: string;
@@ -50,6 +51,8 @@ interface OrderData {
   poFileId: string;
   status: string;
   orderNumber?: string;
+  customerId: string;
+  customerName: string;
 }
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
@@ -292,7 +295,25 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         <section className="header-section">
           <div className="header-content">
             <div className="title" style={theme.fontConfig.regular}>
-              Order Details
+              Order Details of{' '}
+              {data?.customerName && (
+                <span className="customer">
+                  <Avatar
+                    id={data?.customerId}
+                    size={'x_mini'}
+                    title={data?.customerName}
+                  />
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      color: theme.text.primary,
+                      marginLeft: -4,
+                    }}
+                  >
+                    {data?.customerName}
+                  </span>
+                </span>
+              )}
             </div>
             <div
               className="sub-title"
@@ -426,6 +447,8 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     status,
     refOrderNumber,
     taxAmount,
+    customerName,
+    customerId,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -467,6 +490,8 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
     orderNumber: orderId?.toString(),
     tax: Number(taxAmount),
+    customerId,
+    customerName,
   };
 };
 
@@ -483,6 +508,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     orderState,
     refOrderNumber,
     tax,
+    customerId,
+    orderedBy,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -532,6 +559,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         : orderState,
     orderNumber: polines?.[0]?.orderId?.toString(),
     tax: Number(tax),
+    customerId,
+    customerName: orderedBy,
   };
 };
 

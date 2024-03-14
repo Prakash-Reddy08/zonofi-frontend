@@ -82,7 +82,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               '-'}
           </div>
           <div>
-            {isEdit ? <AddToOrder orderline={orderline} /> : orderline.quantity}
+            {isEdit && orderline?.productVariantId !== 0 ? (
+              <AddToOrder orderline={orderline} />
+            ) : (
+              orderline.quantity
+            )}
           </div>
         </section>
       </section>

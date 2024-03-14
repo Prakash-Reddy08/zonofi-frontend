@@ -12,6 +12,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { AddProductCard } from './add-product-card';
 import { SearchBar } from '../common';
+import _ from 'lodash';
 
 interface AddProductsModalProps {
   isVisible: boolean;
@@ -121,7 +122,9 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
         <div className="product-card-container">
           {products
             ?.filter(
-              (p) => !editableData.map((x) => x.productVariantId).includes(p.id)
+              (p) =>
+                _.isEmpty(poFileLineId) ||
+                !editableData.map((x) => x.productVariantId).includes(p.id)
             )
             ?.map((x) => (
               <AddProductCard
