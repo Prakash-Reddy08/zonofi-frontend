@@ -232,6 +232,18 @@ export const userApi = Api.injectEndpoints({
         return { url: 'logout', method: 'PUT' };
       },
     }),
+    getWorkspaceAuthDetails: build.query<
+    any,
+    UserSubscriptionRequest
+  >({
+    query(arg) {
+      return {
+        url: `workspaceAuthDetails/${arg?.workspaceId}`,
+        method: 'GET',
+      };
+    },
+  }),
+  
   }),
   overrideExisting: true,
 });
@@ -254,4 +266,5 @@ export const {
   useLazyGetUserPermissionsQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetWorkspaceAuthDetailsQuery
 } = userApi;

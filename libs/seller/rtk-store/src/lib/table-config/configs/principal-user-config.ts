@@ -16,7 +16,7 @@ export const principalUserConfig: Record<PrincipalUserColumnKey, ColumnConfig> =
       name: 'GST',
     },
     action: {
-      name: '',
+      name: 'Workspace Auth Token',
       alignment: 'flex-end',
       flexDirection: 'row',
       field: 'component',
