@@ -167,14 +167,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
       data || {};
 
-    let reqId = '';
-    if (type === ChatActionType?.VIEW_ORDER) {
-      if (orderType !== OrderImportSourceEnum.MANUAL) {
-        reqId = poFileId || poNumber;
-      } else {
-        reqId = String(orderId);
-      }
-    }
+    const reqId =
+      type === ChatActionType?.VIEW_ORDER &&
+      orderType !== OrderImportSourceEnum.MANUAL
+        ? poFileId || poNumber
+        : String(orderId);
     openActionDrawer(type, [], '', reqId, inviteId, invoiceId);
   };
 
