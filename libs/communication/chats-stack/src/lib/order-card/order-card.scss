@@ -83,6 +83,12 @@
       flex-direction: row;
       gap: 4px;
     }
+
+    .link {
+      line-height: 19px;
+      letter-spacing: -0.14px;
+      color: var(--tag-blue__text);
+    }
   }
 
   .button-container {

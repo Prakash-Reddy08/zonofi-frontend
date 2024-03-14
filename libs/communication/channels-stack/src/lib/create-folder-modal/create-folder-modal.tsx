@@ -17,6 +17,7 @@ import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
+import { View } from 'react-native';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -216,31 +217,51 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             marginTop: 10,
           }}
         >
-          {colors?.map((clor, index) => (
-            <span
-              onClick={() => {
-                if (props.isSubFolder) {
-                  setSubfolderColorVariationIndex(index);
-                } else {
-                  setFolderColor(clor);
-                }
-              }}
-              style={{
-                width: 32,
-                height: 32,
-                marginRight: 12,
-                backgroundColor: clor,
-                borderRadius: '50%',
-                cursor: 'pointer',
+          {colors?.map((clor, index) => {
+            return (
+              <>
+                {clor === folderColor ||
+                index === subfolderColorVariationIndex ? (
+                  <View style={{ position: 'relative' }}>
+                    <Icon
+                      type="octicon"
+                      name="check"
+                      color={'#FFFFFF'}
+                      size={18}
+                      style={{
+                        position: 'absolute',
+                        left: '8px',
+                        top: '7px',
+                      }}
+                    />
+                  </View>
+                ) : null}
+                <span
+                  onClick={() => {
+                    if (props.isSubFolder) {
+                      setSubfolderColorVariationIndex(index);
+                    } else {
+                      setFolderColor(clor);
+                    }
+                  }}
+                  style={{
+                    width: 32,
+                    height: 29,
+                    marginRight: 12,
+                    backgroundColor: clor,
+                    borderRadius: '50%',
+                    cursor: 'pointer',
 
-                display: 'inline-block',
-                ...(clor === folderColor ||
-                index === subfolderColorVariationIndex
-                  ? selectedColorBorderStyle
-                  : {}),
-              }}
-            ></span>
-          ))}
+                    display: 'inline-block',
+                    ...(clor === folderColor ||
+                    index === subfolderColorVariationIndex
+                      ? selectedColorBorderStyle
+                      : {}),
+                  }}
+                ></span>
+              </>
+            );
+          })}
         </div>
       </div>
     );

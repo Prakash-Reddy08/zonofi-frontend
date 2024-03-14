@@ -54,43 +54,43 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const OPTIONS = [
     {
       text: 'Create Order',
-      image: <COMMS_SVGS.CreateOrdersIcon />,
+      image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
       onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
     },
     {
       text: 'Send Prices',
-      image: <COMMS_SVGS.MsgCatalog />,
+      image: <COMMS_SVGS.MsgCatalog className="image" />,
       onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
     },
     {
       text: 'Send Schemes',
-      image: <COMMS_SVGS.MsgScheme />,
+      image: <COMMS_SVGS.MsgScheme className="image" />,
       onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
     },
 
     {
       text: 'Send Invoices',
-      image: <COMMS_SVGS.Invoices />,
+      image: <COMMS_SVGS.Invoices className="image" />,
       onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
     },
     {
       text: 'Send Ledger',
-      image: <COMMS_SVGS.Ledgers />,
+      image: <COMMS_SVGS.Ledgers className="image" />,
       onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
     },
     // {
     //   text: 'Send Payment Link',
-    //   image: <COMMS_SVGS.SendPaymentLinkIcon />,
+    //   image: <COMMS_SVGS.SendPaymentLinkIcon className='image' />,
     //   onPress: () => {},
     // },
     // {
     //   text: 'Send Campaign',
-    //   image: <COMMS_SVGS.SendCampaignIcon />,
+    //   image: <COMMS_SVGS.SendCampaignIcon className='image' />,
     //   onPress: () => {},
     // },
     {
       text: 'Upload Media',
-      image: <COMMS_SVGS.UploadArrow />,
+      image: <COMMS_SVGS.UploadArrow className="image" />,
       onPress: handleUpload,
     },
   ];
@@ -129,8 +129,11 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
               onClick={() => closePopUpAndContinue(onPress)}
               key={index}
             >
-              <span className="image">{image}</span>
-              <span className="text" style={theme.fontConfig.regular}>
+              {image}
+              <span
+                className="text comms-font-size-regular"
+                style={theme.fontConfig.regular}
+              >
                 {text}
               </span>
             </div>

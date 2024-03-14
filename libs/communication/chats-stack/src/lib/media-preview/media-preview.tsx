@@ -1,19 +1,20 @@
 import React from 'react';
 import { FileUploadOutput, MessageType } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import './media-preview.scss';
 
-interface MessagePreviewProps {
+interface MediaPreviewProps {
   type: MessageType;
   files?: FileUploadOutput[];
   handleRemoveFile?: (i: number) => void;
 }
 
-export const MessagePreview: React.FC<MessagePreviewProps> = ({
+export const MediaPreview: React.FC<MediaPreviewProps> = ({
   files = [],
   handleRemoveFile,
 }) => {
   return (
-    <div className="msg-preview">
+    <div className="media-preview">
       {files?.map((file, index) => {
         const {
           name,
@@ -34,7 +35,9 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
               <img src={uri as string} alt={name} />
             ) : (
               <div>
-                <div className="name">{name}</div>
+                <div className="name">
+                  {name?.length > 10 ? name?.substring(0, 8) + '...' : name}
+                </div>
                 <div className="type">
                   {name.slice(name.lastIndexOf('.') + 1)?.toUpperCase()}
                 </div>

@@ -14,7 +14,10 @@ export const OrderCardData = (
   theme: Theme,
   data: OrderMessage | InvoiceMessage | PaymentMesssage,
   onActionButton: (type: ChatActionType) => void,
-  loggedInUserType: loggedInUserType
+  loggedInUserType: loggedInUserType,
+  buttonIsLoading: {
+    [key: string]: boolean;
+  }
 ): {
   [key: string]: {
     title?: string;
@@ -22,7 +25,12 @@ export const OrderCardData = (
     subHeading?: JSX.Element;
     image?: string;
     infoSection1: { key: string; value: string }[];
-    buttons?: { text: string; onClick: () => void; color?: string }[];
+    buttons?: {
+      text: string;
+      onClick: () => void;
+      color?: string;
+      isLoading?: boolean;
+    }[];
   };
 } => {
   const order = data as OrderMessage;
@@ -43,7 +51,7 @@ export const OrderCardData = (
       infoSection1: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
-      buttons: getButtons(['viewOrder'], onActionButton),
+      buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
     },
     submitted: {
       title: '🛒 Order Received 🎉',
@@ -65,7 +73,7 @@ export const OrderCardData = (
 
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
-      buttons: getButtons(['viewOrder'], onActionButton),
+      buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
     },
     approved: {
       title: '✅ Order Approved',
@@ -112,7 +120,8 @@ export const OrderCardData = (
         loggedInUserType === 'cfa'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
-        onActionButton
+        onActionButton,
+        buttonIsLoading
       ),
     },
     waitingForCNF: {
@@ -148,7 +157,8 @@ export const OrderCardData = (
         loggedInUserType === 'cfa'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
-        onActionButton
+        onActionButton,
+        buttonIsLoading
       ),
     },
     confirmed: {
@@ -197,7 +207,8 @@ export const OrderCardData = (
         loggedInUserType === 'cfa'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
-        onActionButton
+        onActionButton,
+        buttonIsLoading
       ),
     },
     invoice: {
@@ -209,6 +220,9 @@ export const OrderCardData = (
           style={theme.fontConfig.regular}
         >
           A new invoice has been raised for you!
+          <br />
+          Order No:{' '}
+          <span className="link">{invoice?.refOrderNumber ?? '-'}</span>
         </div>
       ),
       infoSection1: [
@@ -230,7 +244,12 @@ export const OrderCardData = (
             : '-',
         },
       ],
-      buttons: getButtons(['viewOrder', 'viewInvoice'], onActionButton),
+      buttons: getButtons(
+        ['viewOrder', 'downloadInvoice'],
+        // ['viewOrder', 'viewInvoice', 'downloadInvoice'],
+        onActionButton,
+        buttonIsLoading
+      ),
     },
     paymentConfirmation: {
       subTitle: 'Payment Details Confirmed',
@@ -327,20 +346,34 @@ export const OrderCardData = (
       ],
       buttons: getButtons(
         ['confirmPaymentReceived', 'paymentNotReceived'],
-        onActionButton
+        onActionButton,
+        buttonIsLoading
       ),
     },
   };
 };
 
 const actionsButtons = (
+  buttonIsLoading: {
+    [key: string]: boolean;
+  },
   onActionButton?: (type: ChatActionType) => void
 ): {
-  [key: string]: { text: string; onClick: () => void; color?: string };
+  [key: string]: {
+    text: string;
+    onClick: () => void;
+    color?: string;
+    isLoading?: boolean;
+  };
 } => ({
   viewOrder: {
     text: 'View Order',
     onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
+  },
+  downloadInvoice: {
+    text: 'Download Invoice',
+    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+    isLoading: buttonIsLoading['downloadInvoice'],
   },
   viewInvoice: {
     text: 'View Invoice',
@@ -363,5 +396,11 @@ const actionsButtons = (
 
 const getButtons = (
   buttons: string[],
-  onActionButton: (type: ChatActionType) => void
-) => buttons.map((buttonKey) => actionsButtons(onActionButton)[buttonKey]);
+  onActionButton: (type: ChatActionType) => void,
+  buttonIsLoading: {
+    [key: string]: boolean;
+  }
+) =>
+  buttons.map(
+    (buttonKey) => actionsButtons(buttonIsLoading, onActionButton)[buttonKey]
+  );
