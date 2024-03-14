@@ -32,6 +32,7 @@ export const initialMsgState: MsgState = {
     suggestions: [],
     orderId: undefined,
     customerId: '',
+    invoiceId: undefined,
   },
 };
 

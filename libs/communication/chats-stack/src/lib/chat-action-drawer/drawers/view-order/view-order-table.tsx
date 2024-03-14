@@ -48,9 +48,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   allowEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [searchKey, setSearchKey] = useState<string>('');
+  // const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
 
   useEffect(() => {
     const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
@@ -59,8 +60,23 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const onSearchHandler = debounce(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!isEdit) {
-        setSearchKey(e.target.value);
+      if (!isEdit && e.target.value !== '') {
+        // setSearchKey(e.target.value);
+        let newData = data?.filter((item) => {
+          console.log('title: ', item?.title?.toLowerCase());
+          return (
+            item?.title
+              ?.toLowerCase()
+              ?.replace('  ', ' ')
+              ?.includes(e.target.value?.toLowerCase()) ||
+            item?.skuCode
+              ?.toLowerCase()
+              ?.includes(e.target.value?.toLowerCase())
+          );
+        });
+        setFilteredData(newData);
+      } else {
+        setFilteredData(data);
       }
     },
     isEdit ? 500 : 0
@@ -129,7 +145,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               color: theme.text.primary,
             }}
           >
-            {_.startCase(_.camelCase(item?.title))}
+            {item?.title}
           </div>
         ),
         quantity:
@@ -229,6 +245,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     SHARED_SVGS.SortIcon
   );
 
+  useEffect(() => {
+    if (data?.length !== 0) {
+      setFilteredData(data);
+    }
+  }, [data]);
+
   return (
     <>
       <section>
@@ -248,7 +270,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       </section>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(data || [])}
+        data={getRowCellDataMap(filteredData || [])}
         tableContainerStyles={{
           borderInline: '1px solid #DFE0E0',
           borderBottom: '1px solid #DFE0E0',
@@ -299,7 +321,6 @@ const InputField = ({
           }}
         >
           <input
-            type="number"
             style={{
               border: 'none',
               textAlign: 'right',

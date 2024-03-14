@@ -117,7 +117,7 @@ export const OrderCardData = (
         },
       ],
       buttons: getButtons(
-        loggedInUserType === 'cfa'
+        loggedInUserType !== 'distributor'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
         onActionButton,
@@ -154,7 +154,7 @@ export const OrderCardData = (
         },
       ],
       buttons: getButtons(
-        loggedInUserType === 'cfa'
+        loggedInUserType !== 'distributor'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
         onActionButton,
@@ -204,7 +204,7 @@ export const OrderCardData = (
         },
       ],
       buttons: getButtons(
-        loggedInUserType === 'cfa'
+        loggedInUserType !== 'distributor'
           ? ['createInvoice', 'viewOrder']
           : ['viewOrder'],
         onActionButton,
@@ -245,8 +245,7 @@ export const OrderCardData = (
         },
       ],
       buttons: getButtons(
-        ['viewOrder', 'downloadInvoice'],
-        // ['viewOrder', 'viewInvoice', 'downloadInvoice'],
+        ['viewOrder', 'viewInvoice', 'downloadInvoice'],
         onActionButton,
         buttonIsLoading
       ),
