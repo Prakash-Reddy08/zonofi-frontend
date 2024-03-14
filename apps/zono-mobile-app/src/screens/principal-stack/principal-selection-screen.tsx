@@ -124,19 +124,21 @@ export const PrincipalSelectionScreen: React.FC<
   }, [navigation]);
 
   React.useEffect(() => {
-    dispatch(
-      updateSelectedPrincipal({
-        customerName: linkedWorkSpaces?.[0]?.spaceName,
-        id: linkedWorkSpaces?.[0]?.id,
-        inviteId: linkedWorkSpaces?.[0]?.inviteId,
-        principalWorkspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
-        spaceName: linkedWorkSpaces?.[0]?.spaceName,
-        workspaceId: linkedWorkSpaces?.[0]?.clientWorkspaceId,
-        referenceNumber: 0,
-        profilePic: linkedWorkSpaces?.[0]?.profilePic,
-        customerCode: linkedWorkSpaces?.[0]?.customerCode,
-      })
-    );
+    if (linkedWorkSpaces?.[0]) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces?.[0]?.spaceName,
+          id: linkedWorkSpaces?.[0]?.id,
+          inviteId: linkedWorkSpaces?.[0]?.inviteId,
+          principalWorkspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
+          spaceName: linkedWorkSpaces?.[0]?.spaceName,
+          workspaceId: linkedWorkSpaces?.[0]?.clientWorkspaceId,
+          referenceNumber: 0,
+          profilePic: linkedWorkSpaces?.[0]?.profilePic,
+          customerCode: linkedWorkSpaces?.[0]?.customerCode,
+        })
+      );
+    }
   }, []);
 
   return (
