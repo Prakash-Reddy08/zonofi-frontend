@@ -106,7 +106,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       ?.filter(
         (line) =>
           isEdit ||
-          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
+          line?.title?.toLowerCase()?.includes(searchKey?.trim()?.toLowerCase())
       )
       ?.map((item, index) => ({
         ...item,
@@ -297,7 +297,6 @@ const InputField = ({
           }}
         >
           <input
-            type="number"
             style={{
               border: 'none',
               textAlign: 'right',
