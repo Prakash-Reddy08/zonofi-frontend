@@ -11,10 +11,12 @@ import {
   SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
+  getCurrentChannel,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
@@ -92,6 +94,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     });
   };
 
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
   const onEditMessage = async (text: string) => {
     try {
       if (text !== initialText) {
@@ -164,6 +170,25 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       });
       return;
     }
+    if (type === ChatActionType.PAYMENT_RECEIVED) {
+      const formData = new FormData();
+      formData.append(
+        'activity',
+        JSON.stringify({
+          type: 'confirmPaymentReceived',
+          conversation: { id: currentChannel?.customerId },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: sellerWorkspaceId,
+          text: 'Confirm Payment',
+        })
+      );
+      postBotMessage({
+        body: { formData, sellerWorkspaceId },
+      });
+
+      return;
+    }
     const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
       data || {};
 
@@ -222,6 +247,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
         type={MessageType.PAYMENT}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    confirmPaymentReceived: (
+      <OrderCard
+        data={data as PaymentMesssage}
+        onActionButton={onOrderActionButton}
+        type={MessageType.CONFIRM_PAYMENT_RECEIVED}
         isOwn={isOwn}
         buttonIsLoading={buttonIsLoading}
       />

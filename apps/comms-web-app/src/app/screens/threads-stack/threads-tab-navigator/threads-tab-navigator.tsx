@@ -11,15 +11,18 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const ThreadsTabNavigator: React.FC = () => {
   const [tabValue, setTabValue] = React.useState(0);
   const { theme } = useContext(ThemeContext);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const selectedTabValue = useAppSelector(getThreadTabNavigationValue);
+  const loggedInUserType = useGetLoggedInUserType();
+
   const tabContent = [
     {
-      label: 'Customers',
+      label: loggedInUserType === 'distributor' ? 'Seller' : 'Customers',
       Icon: COMMS_SVGS.CustomersTabIcon,
       value: ChannelTypeEnum.CUSTOMERTHREAD,
     },
