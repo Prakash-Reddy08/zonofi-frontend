@@ -1,4 +1,5 @@
 import {
+  EntityType,
   SelectedPrincipal,
   getHomePageLastRefreshedDateTime,
   useAppSelector,
@@ -12,6 +13,7 @@ import { SVGS } from '../assets';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
+import { useEventsPagination } from '../helpers';
 
 interface NofiticationBell {
   onPress: () => void;
@@ -72,7 +74,12 @@ const NotificationIcon: React.FC<NotificationIconProps> = () => {
   const lastRefreshedDateTime = useAppSelector(
     getHomePageLastRefreshedDateTime
   );
-  const isRead = moment(lastRefreshedDateTime).diff(moment()) > 0;
+  const { notifications } = useEventsPagination([
+    EntityType.Order,
+    EntityType.Claim,
+  ]);
+
+  const isRead = notifications?.some((i) => i?.isRead?.toString() === 'false');
   return (
     isRead && (
       <Icon

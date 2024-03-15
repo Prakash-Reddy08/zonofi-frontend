@@ -31,8 +31,8 @@ export const OrderSummarySection: React.FC = () => {
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
-        startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
-        endDate: moment().format('YYYY-MM-DD'),
+        startDate: moment().subtract(30, 'days').format().toString(),
+        endDate: moment().format().toString(),
       },
     });
   }, [selectedPrincipal]);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedCheckbox } from './animated-checkbox';
@@ -15,6 +15,7 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
   isSelected,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
+  const [lastPressTime, setLastPressTime] = useState(0);
 
   const handleCheckboxPress = () => {
     setChecked((prev) => {
@@ -30,10 +31,20 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
     setChecked(isSelected);
   }, [isSelected]);
 
+  const handlePress = () => {
+    const currentTime = new Date().getTime();
+    const timeSinceLastPress = currentTime - lastPressTime;
+    if (timeSinceLastPress > 500) {
+      // Adjust the timeframe as needed
+      setLastPressTime(currentTime);
+      handleCheckboxPress();
+    }
+  };
+
   return (
     <Pressable
       style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
-      onPress={handleCheckboxPress}
+      onPress={handlePress}
     >
       <AnimatedCheckbox checked={checked} />
 
