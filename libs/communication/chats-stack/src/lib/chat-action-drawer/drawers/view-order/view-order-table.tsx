@@ -62,8 +62,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       if (!isEdit && e.target.value !== '') {
         // setSearchKey(e.target.value);
-        let newData = data?.filter((item) => {
-          console.log('title: ', item?.title?.toLowerCase());
+        const newData = data?.filter((item) => {
           return (
             item?.title
               ?.toLowerCase()
@@ -175,8 +174,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         ),
         deleted: item.deleted,
       }))
-      ?.filter((x) => !x.deleted);
-    
+      ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
 
   const viewActions = () => (

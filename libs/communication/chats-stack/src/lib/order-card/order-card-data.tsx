@@ -71,8 +71,8 @@ export const OrderCardData = (
       ),
       infoSection1: [
         {
-          key: '🛍️ Order Id: ',
-          value: order?.orderId?.toString() || '',
+          key: '🛍️ Order No: ',
+          value: order?.refOrderNumber || '',
         },
 
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
