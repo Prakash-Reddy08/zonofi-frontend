@@ -269,73 +269,90 @@
     cursor: pointer;
   }
 
-  .chat-drawer-invoice {
-    position: fixed;
-    bottom: 0;
-    right: 20px;
-    width: 28%;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    background: white;
+  .invoice-heading {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+
+    .invoice-heading-text {
+      margin-right: 10px;
+    }
   }
 
-  .invoice-drawer-header {
+  .invoice-sub-heading {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 20px;
 
-    .invoice-drawer-title {
+    .invoice-sub-heading-item {
+      display: flex;
+      margin-right: 10px;
+    }
+
+    .invoice-sub-heading-item-icon {
+      margin-right: 5px;
+    }
+  }
+
+  .invoice-list-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background-color: #fff;
+    border-radius: 6px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+
+    .invoice-summary {
+      display: flex;
+      align-items: stretch;
+      margin: 15px;
+
+      .invoice-summary-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin-right: 10px;
+        min-width: 130px;
+      }
+
+      .invoice-summary-item-title {
+        margin-bottom: 8px;
+      }
+
+      .invoice-summary-item-value {
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .invoice-upload-preview {
+      padding: 15px;
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: stretch;
 
-      .invoice-drawer-heading {
-        font-size: 18px;
-        color: var(--chat--light__color--1);
-      }
-
-      .sub-heading {
+      .invoice-upload-preview-item {
         display: flex;
-        flex-direction: row;
-        align-items: center;
-        font-size: 12px;
-        color: var(--chat--light__color--1);
+        flex-direction: column;
+        margin-bottom: 10px;
       }
-    }
-  }
 
-  .invoice-drawer-body {
-    display: flex;
-    flex-direction: row;
-    padding-left: 20px;
-    padding-right: 20px;
-  }
+      .invoice-upload-preview-item-title {
+        margin-bottom: 8px;
+      }
 
-  .invoice-drawer-footer {
-    display: flex;
-    flex-direction: row;
-    padding: 20px;
+      .invoice-upload-preview-item-value {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        flex: 1;
+      }
 
-    button {
-      background: var(--chat--light__hover--1);
-      border-radius: 54px;
-      padding: 8px 28px;
-      font-size: 14px;
-      color: var(--chat--light__background--1);
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-      border: none;
-      cursor: pointer;
-      text-align: center;
-      justify-content: center;
-      flex: 1;
-    }
-    button:disabled,
-    button[disabled] {
-      background: grey;
+      .invoice-upload-preview-files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
     }
   }
 
