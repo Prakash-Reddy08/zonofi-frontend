@@ -141,7 +141,7 @@ export const SalesRepHomeScreen: React.FC<
   // Animation function
   const startAnimation = () => {
     yellowAnimatedRadius.value = withTiming(
-      ACTUAL_WIDTH / 2, // Target radius value
+      ACTUAL_WIDTH / 3, // Target radius value
       {
         duration: animationDuration, // Animation duration in milliseconds
         easing: Easing.linear, // Easing function
@@ -253,14 +253,12 @@ export const SalesRepHomeScreen: React.FC<
                     c={centerYellowAnimated}
                     r={yellowAnimatedRadius} // Adjust the radius as needed
                     mode={'clamp'}
-                    // colors={['rgba(254, 255, 216, 1)', 'white']}
-                    colors={['yellow', 'white']}
+                    colors={['#FDFFC6', 'white']}
                   />
                   <RadialGradient
                     c={centerPurpleAnimated}
                     r={purpleAnimatedRadius}
-                    // colors={['rgba(228, 255, 255, 1)', 'white']}
-                    colors={['cyan', 'white']}
+                    colors={['#DAFFFF', 'white']}
                   />
                 </Blend>
               </Rect>
