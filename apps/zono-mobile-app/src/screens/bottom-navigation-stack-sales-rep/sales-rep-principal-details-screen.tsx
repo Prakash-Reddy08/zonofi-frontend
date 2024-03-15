@@ -179,15 +179,15 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
         <Rect x={0} y={0} width={ACTUAL_WIDTH} height={ACTUAL_HEIGHT}>
           <Blend mode={'multiply'}>
             <RadialGradient
-              c={{ x: -ACTUAL_WIDTH / 6, y: ACTUAL_HEIGHT / 3.5 }}
+              c={{ x: ACTUAL_WIDTH / 6, y: ACTUAL_HEIGHT / 3.5 }}
               r={yellowAnimatedRadius} // Adjust the radius as needed
               mode={'clamp'}
-              colors={['rgba(250, 173, 48, 0.1)', 'white']}
+              colors={['#FFF1E2', 'white']}
             />
             <RadialGradient
               c={{ x: ACTUAL_WIDTH, y: ACTUAL_HEIGHT / 1.5 }}
               r={purpleAnimatedRadius}
-              colors={['rgba(140, 26, 240, 0.1)', 'white']}
+              colors={['#C693EE03', 'white']}
             />
           </Blend>
         </Rect>
@@ -216,11 +216,21 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
               profileUrl={selectedPrincipalAccount?.profilePic}
               title={selectedPrincipalAccount?.customerName}
             />
-            <Text style={[globalStyles.poppinSemiBold16]}>
-              {selectedPrincipalAccount?.spaceName}
+            <Text
+              style={[
+                globalStyles.poppinSemiBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {selectedPrincipalAccount?.customerName}
             </Text>
-            <Text style={[globalStyles.poppinMedium12]}>
-              {selectedPrincipalAccount?.spaceName}
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].slategray80Opacity },
+              ]}
+            >
+              {'Nagole, Hyderabad'}
             </Text>
 
             <TouchableOpacity
@@ -230,7 +240,8 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
                     colors['lightTheme'].brandiesBlue10PercentOpacity,
                 },
                 globalStyles.pH12,
-                globalStyles.pV2,
+                globalStyles.pV4,
+                globalStyles.mT2,
                 globalStyles.borderRd32,
               ]}
               onPress={() => {
