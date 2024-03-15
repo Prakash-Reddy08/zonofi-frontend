@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
-import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
+import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper } from '../common';
 import {
@@ -19,6 +19,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -30,7 +31,9 @@ interface CheckoutModalProps {
 const orderType = {
   [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
   [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-  [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+  ...(UltimateConfig.APP === AppName.PHARMCONNECT
+    ? { [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER }
+    : { [ImportSourceEnum.WHATSAPP]: Strings.WHATSAPP_ORDER }),
 };
 
 export const CheckoutModal = forwardRef(
@@ -111,14 +114,15 @@ const CheckoutModalBottomSheetView: React.FC<
   deleteLinesCount,
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
-  const successColors = [
-    colors['lightTheme'].jordyBlue,
-    colors['lightTheme'].cyanAzure,
-  ];
+  const successColors =
+    UltimateConfig.APP === AppName.PHARMCONNECT
+      ? [colors['lightTheme'].jordyBlue, colors['lightTheme'].cyanAzure]
+      : [colors['lightTheme'].lynxBlue, colors['lightTheme'].lynxBlue];
   const warningColors = [
     colors['lightTheme'].mellowApricot,
     colors['lightTheme'].jasperOrange,
   ];
+
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
@@ -284,7 +288,7 @@ const CheckoutModalBottomSheetView: React.FC<
               size={'small'}
               color={
                 variant === 'success'
-                  ? colors['lightTheme'].crayolaBlue
+                  ? colors['lightTheme'].primary
                   : colors['lightTheme'].red
               }
             />
@@ -296,7 +300,7 @@ const CheckoutModalBottomSheetView: React.FC<
                 {
                   color:
                     variant === 'success'
-                      ? colors['lightTheme'].crayolaBlue
+                      ? colors['lightTheme'].primary
                       : colors['lightTheme'].red,
                 },
               ]}

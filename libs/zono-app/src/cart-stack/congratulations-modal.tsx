@@ -97,7 +97,7 @@ export const CongratulationsCartModal = forwardRef(
               <Text
                 style={[
                   globalStyles.poppinBold16,
-                  { color: colors['lightTheme'].crayolaBlue },
+                  { color: colors['lightTheme'].primary },
                 ]}
               >
                 {Strings.DONE}
