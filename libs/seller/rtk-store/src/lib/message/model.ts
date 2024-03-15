@@ -134,6 +134,8 @@ export interface Media {
 
 export interface OrderMessage {
   status: OrderStatusEnum;
+  totalAmount?: string;
+  netAmount: string;
   orderId: number;
   refOrderNumber: string;
   cfaId: string;
@@ -166,7 +168,7 @@ export interface PaymentMesssage extends OrderMessage {
   upiId: string;
   upiTransactionId: string;
   transactionDate?: string;
-  totalAmount?: number;
+  totalAmount?: string;
 }
 
 export interface InvoiceMessage {

@@ -30,7 +30,6 @@ interface ThreadTab extends ChannelMetadata {
 
 interface IThreadsTab {
   tab: ThreadTab;
-  key?: string;
   index?: number;
 }
 
@@ -103,7 +102,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);

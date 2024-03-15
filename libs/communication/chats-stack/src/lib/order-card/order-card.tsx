@@ -86,6 +86,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {cardData?.buttons?.map(
           ({ text, onClick, color = theme.secondary, isLoading }, index) => (
             <button
+              key={index}
               style={{
                 ...theme.fontConfig.semiBold,
                 color,

@@ -64,8 +64,8 @@ export const ThreadsSidePanelList: React.FC = () => {
         overflow: 'auto',
       }}
     >
-      {threadData.map((tab) => (
-        <ThreadsTab key={tab.id} tab={tab} />
+      {threadData.map((tab, index) => (
+        <ThreadsTab key={tab.id} tab={tab} index={index} />
       ))}
     </List>
   );

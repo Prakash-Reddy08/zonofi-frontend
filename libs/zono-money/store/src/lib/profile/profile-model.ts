@@ -73,3 +73,18 @@ export interface User {
   mobile: string;
   email: string;
 }
+
+export interface DocumentResponse {
+  url: string;
+  sequenceNo: string;
+  subType: string;
+}
+
+export interface DocumentRequest {
+  workspaceId: string;
+  documentType: string;
+  entityId: string;
+  mimeType?: string;
+  subType: string;
+  sequenceNo?: string;
+}

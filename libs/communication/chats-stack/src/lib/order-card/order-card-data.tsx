@@ -75,7 +75,7 @@ export const OrderCardData = (
       ],
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
     },
-    approved: {
+    approvedOld: {
       title: '✅ Order Approved',
       subHeading: (
         <div
@@ -161,7 +161,7 @@ export const OrderCardData = (
         buttonIsLoading
       ),
     },
-    confirmed: {
+    approved: {
       title: '✅ Final Order Estimate',
       image: orderCardImg.orderConfirmed,
       subHeading: (
@@ -169,38 +169,32 @@ export const OrderCardData = (
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          Your order is confirmed!
+          Your order has been confirmed!. Now you can invoice the order.
         </div>
       ),
       infoSection1: [
         {
-          key: '🛍️ Order Id: ',
-          value: order?.orderId?.toString() || '',
+          key: '🛍️ Order No: ',
+          value: order?.refOrderNumber?.toString() || '',
         },
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
         {
           key: '💰 Total Order Value: ',
-          value: getFormattedAmount(Number(order?.orderValue) || 0),
+          value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
+            Number(order?.orderSaving)
+              ? `| Discount: ${getFormattedAmount(
+                  Number(order?.orderSaving) || 0
+                )}`
+              : ''
+          } ${
+            Number(order?.tax)
+              ? ` | Tax: ${getFormattedAmount(Number(order?.tax) || 0)}`
+              : ''
+          }`,
         },
-        ...(Number(order?.orderSaving)
-          ? [
-              {
-                key: '💸 Discount: ',
-                value: getFormattedAmount(Number(order?.orderSaving) || 0),
-              },
-            ]
-          : []),
-        ...(Number(order?.tax)
-          ? [
-              {
-                key: '🧾 Tax: ',
-                value: getFormattedAmount(Number(order?.tax) || 0),
-              },
-            ]
-          : []),
         {
           key: '💳 Net Order Value: ',
-          value: getFormattedAmount(Number(order?.orderValue) || 0),
+          value: getFormattedAmount(Number(order?.netAmount) || 0),
         },
       ],
       buttons: getButtons(

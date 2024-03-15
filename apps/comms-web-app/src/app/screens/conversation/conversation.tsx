@@ -49,7 +49,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
-      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
+      <MessageList addCustomerModal={addCustomerModal} />
       <MessageInput hidden={!canType} />
       {isClosedThread && <ThreadFooter />}
       <ChatActionDrawer />

@@ -1,9 +1,8 @@
 // ThreadsTabNavigator.tsx
 import Tabs from '@mui/material/Tabs';
-import TabList from '@mui/lab/TabList';
 import Tab from '@mui/material/Tab';
 import React, { useContext } from 'react';
-import { SHARED_SVGS, ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
+import { ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
 import {
   dispatch,
   getThreadTabNavigationValue,
@@ -13,7 +12,6 @@ import {
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 const ThreadsTabNavigator: React.FC = () => {
-  const [tabValue, setTabValue] = React.useState(0);
   const { theme } = useContext(ThemeContext);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const selectedTabValue = useAppSelector(getThreadTabNavigationValue);
@@ -30,10 +28,11 @@ const ThreadsTabNavigator: React.FC = () => {
     },
     { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
   ];
-  const renderTab = ({ label, Icon, value }) => {
+  const renderTab = ({ label, Icon, value }, index) => {
     console.log('selected tab value => ', selectedTabValue, value);
     return (
       <Tab
+        key={index}
         style={{
           ...theme.fontConfig.semiBold,
           color:
@@ -88,7 +87,7 @@ const ThreadsTabNavigator: React.FC = () => {
         },
       }}
     >
-      {tabContent.map((item) => renderTab(item))}
+      {tabContent.map((item, index) => renderTab(item, index))}
     </Tabs>
   );
 };

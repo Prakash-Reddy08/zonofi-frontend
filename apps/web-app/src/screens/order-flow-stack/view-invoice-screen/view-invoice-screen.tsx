@@ -1,10 +1,14 @@
 import { ThemeContext, colors } from '@zonofi/shared';
-import { InvoiceSummaryCard } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { UserDetails } from '@zonofi/zono-money-order-stack';
+import {
+  InvoiceLinesList,
+  UserDetails,
+  InvoiceSummaryCard,
+} from '@zonofi/zono-money-order-stack';
 import {
   Invoice,
   getCustomerInvite,
+  useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useState } from 'react';
@@ -17,17 +21,38 @@ export const ViewInvoiceScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const [fetch, response] = useLazyGetInvoiceDetailsQuery();
+  const [fetchMedia, mediaResponse] = useLazyGetDocumentsQuery();
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller } = inviteDetails;
   const [invoiceData, setInvoiceData] = useState<Invoice>();
+  const [invoiceMedia, setInvoiceMedia] = useState<
+    { url: string; name: string; type: string }[]
+  >([]);
 
   useEffect(() => {
     fetch({ invoiceId, workspaceId: seller?.workspaceId });
+    fetchMedia({
+      workspaceId: seller?.workspaceId,
+      documentType: 'invoice',
+      entityId: invoiceId,
+      subType: 'invoice_copy',
+    });
   }, [invoiceId]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       setInvoiceData(response?.data);
+    }
+    if (mediaResponse?.isSuccess && mediaResponse?.data) {
+      const data = mediaResponse?.data?.map(({ url }) => {
+        const fileName = url.substring(
+          url.lastIndexOf('/') + 1,
+          url.indexOf('?')
+        );
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+        return { url, name: fileName, type: fileExtension };
+      });
+      setInvoiceMedia(data);
     }
   }, [response]);
 
@@ -35,7 +60,10 @@ export const ViewInvoiceScreen: React.FC = () => {
     <div className="screen" style={{ background: colors.cultured.color }}>
       <div className="container" style={{ height: '94%' }}>
         <UserDetails variant="invoice" />
-        <InvoiceSummaryCard invoiceData={invoiceData} />
+        <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
+        {invoiceData?.lines?.length !== 0 && (
+          <InvoiceLinesList lines={invoiceData?.lines || []} />
+        )}
       </div>
       {/* <Button
         variant={'plain'}

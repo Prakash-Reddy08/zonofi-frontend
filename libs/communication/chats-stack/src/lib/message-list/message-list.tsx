@@ -9,7 +9,6 @@ import React, {
 import {
   COMMS_SVGS,
   CommonMessageListProps,
-  isOwnMessage,
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
@@ -25,7 +24,13 @@ import { WelcomeMessage } from './welcome-message';
 import _, { isEqual } from 'lodash';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { useLocation } from 'react-router-dom';
-import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsScrollToBottom,
+  getWorkspaceTimezone,
+  updateScrollToBottom,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -63,7 +68,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     unreadMessages,
     initMessagesLoaded,
     isThread,
-  } = useMessageListCore(props);
+  } = useMessageListCore();
 
   const location = useLocation();
   const { theme } = React.useContext(ThemeContext);
@@ -85,6 +90,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const resizeEntry = useResizeObserver(listRef);
 
   const timeZone = useAppSelector(getWorkspaceTimezone);
+  const newMessageSent = useAppSelector(getIsScrollToBottom);
 
   /*
   /* Commands
@@ -113,19 +119,13 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchMoreHistory();
 
     async function fetchMoreHistory() {
-      const welcomeMessage = listRef.current?.querySelector(
-        '.pn-msg-welcome'
-      ) as HTMLDivElement;
       const firstMessage = listRef.current?.querySelector(
-        '.pn-msg__dateSeparator' || '.pn-msg'
+        '.dateSeparator' || '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
       if (listRef.current?.scroll)
-        if (welcomeMessage) {
-          listRef.current?.scroll({ top: welcomeMessage.offsetTop });
-        } else if (firstMessage) {
+        if (firstMessage)
           listRef.current?.scroll({ top: firstMessage.offsetTop });
-        }
     }
   }, [
     fetchHistory,
@@ -182,14 +182,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   }, [resizeEntry, scrollToBottom, scrolledBottom]);
 
   useEffect(() => {
-    const lastMessage = messages?.[messages?.length - 1];
-    if (!scrolledBottom)
-      if (
-        prevMessages?.length !== messages.length &&
-        isOwnMessage(lastMessage?.message?.sId)
-      )
-        scrollToBottom();
-      else return;
+    if (newMessageSent) {
+      dispatch(updateScrollToBottom(false));
+      scrollToBottom();
+    }
+    if (!scrolledBottom) return;
     if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
     if (
@@ -201,6 +198,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     channel,
     lastMessageUniqueReactions.length,
     messages,
+    newMessageSent,
     prevChannel,
     prevLastMessageUniqueReactions?.length,
     prevMessages?.length,
@@ -245,9 +243,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
       <div className="pn-msg-list-scroller" onScroll={onScroll} ref={listRef}>
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
-            <COMMS_SVGS.SpinnerIcon />
-          )}
+          {!!fetchMessages &&
+            !_.isEmpty(channel) &&
+            !paginationEnd &&
+            fetchingMessages && <COMMS_SVGS.SpinnerIcon />}
         </span>
         {_.isEmpty(channel) ? (
           <div

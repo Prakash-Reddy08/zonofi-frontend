@@ -330,7 +330,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 <COMMS_SVGS.ThreadOrangeBg />
                 {data?.orderNumber && (
                   <div style={theme.fontConfig.semiBold}>
-                    {`Order No: ${data?.orderNumber ?? '-'}`}
+                    {`Order No: ${data?.orderNumber || '-'}`}
                   </div>
                 )}
               </div>
@@ -488,7 +488,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
-    orderNumber: orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(taxAmount),
     customerId,
     customerName,
@@ -557,7 +557,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
         ? 'Submitted'
         : orderState,
-    orderNumber: polines?.[0]?.orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(tax),
     customerId,
     customerName: orderedBy,

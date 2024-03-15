@@ -172,8 +172,8 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                       height: 35,
                     }}
                   >
-                    {OPTIONS.map(({ value, label }) => (
-                      <div style={{ ...globalStyles.pR16 }}>
+                    {OPTIONS.map(({ value, label }, index) => (
+                      <div style={{ ...globalStyles.pR16 }} key={index}>
                         <RadioButton
                           text={label}
                           isSelected={selectedType === value}

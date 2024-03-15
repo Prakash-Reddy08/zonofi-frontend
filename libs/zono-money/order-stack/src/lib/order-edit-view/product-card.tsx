@@ -1,7 +1,7 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { EditedPOLine } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
+import _ from 'lodash';
 import React from 'react';
 import AddToOrder from '../add-to-order/add-to-order';
 import Icon from 'react-native-easy-icon';
@@ -58,7 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }}
           >
             <div>{`SKU: ${orderline.productVariant?.sku || '-'}`}</div>
-            {!isEmpty(orderline.promotionIds) && (
+            {!_.isEmpty(orderline.promotionIds) && (
               <Tag
                 label="OFFER APPLIED"
                 style={tagStyle}
@@ -82,7 +82,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               '-'}
           </div>
           <div>
-            {isEdit && orderline?.productVariantId !== 0 ? (
+            {isEdit &&
+            !_.isNull(orderline?.productVariantId) &&
+            orderline?.productVariantId !== 0 ? (
               <AddToOrder orderline={orderline} />
             ) : (
               orderline.quantity
