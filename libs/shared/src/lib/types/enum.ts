@@ -591,7 +591,7 @@ export enum MessageType {
   PRICE_LIST = 'priceList',
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
-  PAYMENT = 'paymentReceived',
+  PAYMENT = 'payment',
   CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
@@ -643,4 +643,5 @@ export enum ChatActionType {
   DOWNLOAD_INVOICE = 'Download Invoice',
   VIEW_INVOICE = 'View Invoice',
   PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
 }

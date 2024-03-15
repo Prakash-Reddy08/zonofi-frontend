@@ -4,10 +4,6 @@ import {
   InvoiceMessage,
   OrderMessage,
   PaymentMesssage,
-  getCurrentChannel,
-  getWorkspaceId,
-  useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
@@ -300,7 +296,7 @@ export const OrderCardData = (
           : []),
       ],
     },
-    paymentReceived: {
+    payment: {
       subTitle: 'Your Payment Details',
       image: orderCardImg.paymentReceived,
       subHeading: (
@@ -323,12 +319,12 @@ export const OrderCardData = (
           : []),
         {
           key: '💲Amount Received: ',
-          value: getFormattedAmount(Number(payment?.totalAmount) || 0),
+          value: getFormattedAmount(Number(payment?.amountReceived) || 0),
         },
         ...(payment?.bankTransactionId
           ? [
               {
-                key: '🏛️ Bank Transaction Id ',
+                key: '🏛️ Bank Transaction Id: ',
                 value: payment?.bankTransactionId,
               },
             ]
@@ -415,13 +411,11 @@ const actionsButtons = (
   },
   confirmPaymentReceived: {
     text: 'Confirm Payment Received',
-    onClick: () => {
-      onActionButton(ChatActionType.PAYMENT_RECEIVED);
-    },
+    onClick: () => onActionButton(ChatActionType.PAYMENT_RECEIVED),
   },
   paymentNotReceived: {
     text: 'Payment Not Received',
-    onClick: () => {},
+    onClick: () => onActionButton(ChatActionType.PAYMENT_REJECTED),
     color: '#EA0500',
   },
 });

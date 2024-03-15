@@ -182,11 +182,32 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           inviteId: currentChannel?.customerId,
           workspaceId: sellerWorkspaceId,
           text: 'Confirm Payment',
+          paymentId: data?.paymentTransactionId,
         })
       );
       postBotMessage({
         body: { formData, sellerWorkspaceId },
       });
+
+      return;
+    }
+    if (type === ChatActionType.PAYMENT_REJECTED) {
+      const formData = new FormData();
+      formData.append(
+        'activity',
+        JSON.stringify({
+          type: '',
+          conversation: { id: currentChannel?.customerId },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: sellerWorkspaceId,
+          text: '',
+          paymentId: data?.paymentTransactionId,
+        })
+      );
+      // postBotMessage({
+      //   body: { formData, sellerWorkspaceId },
+      // });
 
       return;
     }
@@ -252,7 +273,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         buttonIsLoading={buttonIsLoading}
       />
     ),
-    paymentReceived: (
+    payment: (
       <OrderCard
         data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
