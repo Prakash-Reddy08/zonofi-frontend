@@ -151,8 +151,6 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     setPoFileLineId(poFileLineId);
   };
 
-  console.log(editableData, 'editableData');
-
   return (
     <div className="container" style={{ height: '94%' }}>
       <UserDetails variant="order" />
