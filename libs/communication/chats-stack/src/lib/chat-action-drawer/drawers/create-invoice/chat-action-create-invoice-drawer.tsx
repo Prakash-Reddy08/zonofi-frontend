@@ -35,18 +35,22 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [errorInput, setErrorInput] = useState('');
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [invoiceDetails, setInvoiceDetails] = useState<{
+    orderNumbers: any[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
     dueDate: string;
     disableAmount: boolean;
+    note: string;
     uploadType: 'image' | 'file';
   }>({
+    orderNumbers: [''],
     invoiceNumber: '',
     invoiceAmount: '',
     invoiceDate: '',
     dueDate: '',
     disableAmount: false,
+    note: 'Note',
     uploadType: 'image',
   });
 
@@ -119,7 +123,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     );
   };
 
-  const onChange = (val: string, name: string) => {
+  const onChange = (val: string | any[], name: string) => {
     setErrorInput('');
     setInvoiceDetails((prevState) => {
       return { ...prevState, [name]: val };
@@ -293,7 +297,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   useEffect(() => {
     if (createInvoiceResponse?.isSuccess) {
       if (uploadedFiles?.length !== 0) {
-        uploadFilesToS3(createInvoiceResponse?.data?.id);
+        uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
       } else {
         dispatch(
           updateChatActionDrawer({

@@ -54,6 +54,7 @@ export interface Invoice {
   outStandingAmount: number;
   refOrderNumber: string[];
   erpOrderNmber?: string;
+  invoicesId?: string;
 }
 
 export interface CustomersEntity {
