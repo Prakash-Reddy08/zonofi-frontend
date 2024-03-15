@@ -1189,6 +1189,9 @@ export interface POLines {
     translations?: {
       name?: string;
     }[];
+    MOQ?: number,
+    packSize?: number;
+    productVariantId?: number;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1564,7 +1567,7 @@ export interface EditLineData {
   multiMapping?: string;
   orderedAmt: number;
   orderNumber?: string;
-  productVariantId: number;
+  productVariantId?: number;
   id: number | string;
   newQty?: number;
   orderedQty?: number;
