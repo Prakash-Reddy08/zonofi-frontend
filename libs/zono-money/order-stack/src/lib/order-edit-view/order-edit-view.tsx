@@ -3,6 +3,7 @@ import {
   POLine,
   PoOrderDetailsResponse,
   ProductVariant,
+  UpdateOrderByCfaRequest,
   UpdatedLine,
   getCustomerInvite,
   useUpdateOrderByCfaMutation,
@@ -14,6 +15,7 @@ import { useAppSelector } from '@zonofi/zono-money-helpers';
 import './order-edit.scss';
 import { ProductCard } from './product-card';
 import { AddProductsModal } from './add-products-modal';
+import _ from 'lodash';
 
 interface OrderEditViewProps {
   orderData: PoOrderDetailsResponse;
@@ -72,11 +74,12 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
       ?.filter((item) => item?.isEdited)
       ?.map((line) => {
         const lineData: UpdatedLine = {
-          productVariantId: line?.productVariantId || 0,
           quantity: line?.deleted
             ? '0'
             : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
         };
+        if (line?.productVariantId)
+          lineData.productVariantId = line.productVariantId;
         if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
         if (isReplace && line?.orderLineId)
           lineData.orderLineId = line.orderLineId;
@@ -84,12 +87,15 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
       });
 
     if (updatedLines?.length) {
-      editOrder({
+      const payload: UpdateOrderByCfaRequest = {
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         lines: updatedLines,
         orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
-      });
+      };
+      if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
+        payload.poFileId = orderData.pofileId;
+      editOrder(payload);
     }
     if (!updatedLines.length) setIsEdit(false);
   };

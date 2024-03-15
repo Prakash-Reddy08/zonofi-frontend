@@ -608,10 +608,11 @@ export interface UpdateOrderByCfaRequest {
   orderId: string;
   customerId: string;
   lines: UpdatedLine[];
+  poFileId?: string;
 }
 
 export interface UpdatedLine {
-  productVariantId: number;
+  productVariantId?: number;
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
