@@ -37,6 +37,8 @@ interface CampaignHeaderProps {
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
 }
 
+const alignments = ['left', 'right', 'center'];
+
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setArrayObjectsLayer,
   arrayObjectsLayer,
@@ -84,16 +86,19 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     }
   };
 
-  const ChangeFontSize = (fontText) => {
+  const ChangeFontSize = (fontText: string, fontSize?: number) => {
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       const prev = updateObject.fontSize;
       if (prev > 6 && fontText === 'Decrement') {
         updateObject.fontSize = prev - 2;
-      } else if (prev < 100 && fontText === 'Increment') {
+        setFotSize(prev - 2);
+      } else if (prev < 99 && fontText === 'Increment') {
         updateObject.fontSize = prev + 2;
-      } else if (prev > 2 && fontText === 'Manual') {
+        setFotSize(prev + 2);
+      } else if (prev < 99 && fontText === 'Manual') {
         updateObject.fontSize = fontSize;
+        setFotSize(fontSize ?? 3);
       }
 
       setSelectedObject(updateObject);
@@ -145,18 +150,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     }
   };
 
-  const alignTextIcon = () => {
+  const alignText = (alignment) => {
     let newAlignment;
     if (alignment === 'left') {
-      newAlignment = 'center';
+        newAlignment = 'center';
     } else if (alignment === 'center') {
-      newAlignment = 'right';
+        newAlignment = 'right';
     } else if (alignment === 'right') {
-      newAlignment = 'justify';
-    } else {
-      newAlignment = 'left';
+        newAlignment = 'left';
     }
-    setAlignment(newAlignment);
 
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
@@ -168,19 +170,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
       setindexHistory((prevIndex) => prevIndex + 1);
     }
-  };
 
-  const alignText = (alignment) => {
-    let newAlignment;
-    if (alignment === 'left') {
-      newAlignment = 'center';
-    } else if (alignment === 'center') {
-      newAlignment = 'right';
-    } else if (alignment === 'right') {
-      newAlignment = 'justify';
-    } else {
-      newAlignment = 'left';
-    }
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       const stageWidth = 980;
@@ -200,23 +190,42 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
       setindexHistory((prevIndex) => prevIndex + 1);
     }
+    setAlignment(newAlignment);
   };
 
   let alignmentIcon;
   if (alignment === 'left') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignLeft }} style={styles.iconImage} />;
+    alignmentIcon = (
+      <Image source={{ uri: SHARED_SVGS.AlignLeft }} style={styles.iconImage} />
+    );
   } else if (alignment === 'center') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignCenter }} style={styles.iconImage} />;
+    alignmentIcon = (
+      <Image
+        source={{ uri: SHARED_SVGS.AlignCenter }}
+        style={styles.iconImage}
+      />
+    );
   } else if (alignment === 'right') {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} style={styles.iconImage} />;
+    alignmentIcon = (
+      <Image
+        source={{ uri: SHARED_SVGS.AlignRight }}
+        style={styles.iconImage}
+      />
+    );
   } else {
-    alignmentIcon = <Image source={{ uri: SHARED_SVGS.AlignRight }} style={styles.iconImage} />;
+    alignmentIcon = (
+      <Image
+        source={{ uri: SHARED_SVGS.AlignRight }}
+        style={styles.iconImage}
+      />
+    );
   }
 
   let fontsizeData = 18;
   if (selectedObject && selectedObject.type === 'text') {
     fontsizeData = selectedObject.fontSize;
   }
+  console.log('alignment', alignment)
   return (
     <View style={styles.header}>
       <TouchableOpacity style={styles.fontFamilyPicker} onPress={() => {}}>
@@ -241,7 +250,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             { borderRightColor: '#d2d5d8', borderRightWidth: 1 },
           ]}
         >
-          <Text style={{fontSize: 18}}>-</Text>
+          <Text style={{ fontSize: 18 }}>-</Text>
         </TouchableOpacity>
         <TextInput
           style={[
@@ -253,9 +262,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           onChangeText={(text) => {
             const filteredInput = text.replace(/\D/g, '');
             const results =
-              Number(filteredInput) <= 2 ? 3 : Number(filteredInput);
-            setFotSize(results);
-            ChangeFontSize('Manual')
+              Number(filteredInput) < 99 ? Number(filteredInput) : 98;
+            ChangeFontSize('Manual', results);
           }}
         />
         <TouchableOpacity
@@ -265,7 +273,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             { borderLeftColor: '#d2d5d8', borderLeftWidth: 1 },
           ]}
         >
-          <Text style={{fontSize: 18}}>+</Text>
+          <Text style={{ fontSize: 18 }}>+</Text>
         </TouchableOpacity>
       </View>
       <TouchableOpacity
@@ -274,7 +282,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       >
         <Image
           source={{ uri: SHARED_SVGS.TextColor }}
-          style={{width: 24, height: 18}}
+          style={{ width: 24, height: 18 }}
         />
         {color?.length > 0 ? (
           <View style={[styles.colorPreview, { backgroundColor: color }]} />
@@ -323,11 +331,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           styles.styleButton,
           arrayObjectsLayer[index] &&
           arrayObjectsLayer[index].fontStyle === 'italic'
-            ? { backgroundColor: 'grey' }
+            ? styles.activeStyleButton
             : {},
         ]}
       >
-        <Image source={{ uri: SHARED_SVGS.ItalicText }}   style={styles.iconImage} />
+        <Image
+          source={{ uri: SHARED_SVGS.ItalicText }}
+          style={styles.iconImage}
+        />
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() =>
@@ -341,14 +352,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         style={[
           arrayObjectsLayer[index] &&
           arrayObjectsLayer[index].textDecoration === 'underline'
-            ? { backgroundColor: 'grey' }
+            ? styles.activeStyleButton
             : {},
           styles.styleButton,
         ]}
       >
-        <Image source={{ uri: SHARED_SVGS.UnderLineText }} style={styles.iconImage} />
+        <Image
+          source={{ uri: SHARED_SVGS.UnderLineText }}
+          style={styles.iconImage}
+        />
       </TouchableOpacity>
-      {/* <TouchableOpacity
+      <TouchableOpacity
         onPress={() =>
           setUnderline(
             arrayObjectsLayer[index] &&
@@ -361,16 +375,21 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           styles.styleButton,
           arrayObjectsLayer[index] &&
           arrayObjectsLayer[index].textDecoration === 'line-through'
-            ? { backgroundColor: 'grey' }
+            ? styles.activeStyleButton
             : {},
         ]}
       >
-        <Image source={{ uri: SHARED_SVGS.UnderLineText }} style={styles.iconImage} />
-      </TouchableOpacity> */}
+        <Image
+          source={{ uri: SHARED_SVGS.StrikeThrough }}
+          style={styles.iconImage}
+        />
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.alignmentButton}
-        onPress={() => alignText(alignment)}
+        onPress={() => {
+          alignText(alignment);
+        }}
       >
         {alignmentIcon}
       </TouchableOpacity>
@@ -387,7 +406,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     width: 55,
-    marginTop: 3
+    marginTop: 3,
   },
   colorContainer: {
     height: 5,
@@ -431,8 +450,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   fontSizeText: {
-    width: 30,
-    padding: 4
+    width: 36,
+    textAlign: 'center',
   },
   colorIcon: {
     width: 24,
@@ -446,13 +465,17 @@ const styles = StyleSheet.create({
   styleButton: {
     marginRight: 8,
     width: 32,
-    height: 28
+    padding: 3.4,
+    height: 32,
   },
   activeStyleButton: {
-    backgroundColor: 'grey',
+    backgroundColor: '#e2e5e6',
+    borderRadius: 4,
+    height: 32,
+    width: 32,
+    marginRight: 8,
   },
-  alignmentButton: {
-  },
+  alignmentButton: {},
   iconImage: {
     width: 24,
     height: 24,
