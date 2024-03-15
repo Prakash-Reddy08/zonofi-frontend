@@ -66,7 +66,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     [searchKey, editableData]
   );
 
-  const onSaveChanges = () => {
+  const onSaveChanges = (isReplace?: boolean) => {
     const newLines = [...editableData];
     const updatedLines: UpdatedLine[] = newLines
       ?.filter((item) => item?.isEdited)
@@ -78,7 +78,8 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
             : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
         };
         if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-        if (line?.orderLineId) lineData.orderLineId = line.orderLineId;
+        if (isReplace && line?.orderLineId)
+          lineData.orderLineId = line.orderLineId;
         return lineData;
       });
 
@@ -135,7 +136,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     if (isReplace) {
       setAddProduct(false);
       setPoFileLineId('');
-      onSaveChanges();
+      onSaveChanges(isReplace);
     }
   };
 

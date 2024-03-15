@@ -1,28 +1,45 @@
-import React, { useContext } from 'react';
+import React, {
+  ChangeEvent,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
+  LoadingSpinner,
   MessageType,
   RadioButton,
   SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { InputAdornment, TextField } from '@mui/material';
+import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { MediaPreview } from '../../../media-preview';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import {
+  ListOrderResponse,
+  getChatActionDrawer,
+  getWorkspaceId,
+  useAppSelector,
+  useListOrdersMutation,
+} from '@zonofi/seller-rtk-store';
 
 export const ChatActionCreateInvoiceForm: React.FC<{
   invoiceDetails: {
+    orderNumbers: any[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
     dueDate: string;
     disableAmount: boolean;
+    note: string;
     uploadType: 'image' | 'file';
   };
-  onChange: (val: string, name: string) => any;
+  onChange: (val: string | any[], name: string) => any;
   errorInput: string;
   onUpload: () => any;
   uploadedFiles: any[];
@@ -36,6 +53,72 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile,
 }) => {
   const theme = useContext(ThemeContext).theme;
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
+
+  const getOrders = () => {
+    fetchOrders({
+      params: {
+        workspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        customerId: actionDrawer?.customerId,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+      },
+    });
+  };
+
+  const onOpenOrdersDropdown = () => {
+    getOrders();
+  };
+
+  const onSelectOrder = (id) => {
+    const selectedOrders = [...invoiceDetails?.orderNumbers];
+    selectedOrders?.push({});
+    onChange(selectedOrders, 'orderNumbers');
+  };
+
+  const onUnSelectOrder = (id) => {
+    const selectedOrders = [...invoiceDetails?.orderNumbers];
+    onChange(
+      selectedOrders?.filter((item) => item?.id === id),
+      'orderNumbers'
+    );
+  };
+
+  const onSearch = (val: string) => {
+    if (val?.length !== 0) {
+      fetchOrders({
+        params: {
+          workspaceId: workspaceId,
+        },
+        body: {
+          workspaceId: workspaceId,
+          customerId: actionDrawer?.customerId,
+          pageNo: 1,
+          pageSize: 20,
+          searchKeyword: val,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+        },
+      });
+    } else {
+      getOrders();
+    }
+  };
+
+  const isFetching = useMemo(
+    () => fetchOrdersResponse?.isLoading,
+    [fetchOrdersResponse]
+  );
+
   return (
     <div
       style={{
@@ -44,6 +127,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
+        overflow: 'auto',
       }}
     >
       <span
@@ -61,6 +145,67 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           flexDirection: 'column',
         }}
       >
+        <Autocomplete
+          disablePortal
+          id={'orders'}
+          options={isFetching ? [] : fetchOrdersResponse?.data?.order}
+          onOpen={() => onOpenOrdersDropdown()}
+          style={{
+            flex: 1,
+            marginBottom: 15,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Orders Numbers"
+              placeholder="Select Orders"
+              inputProps={{
+                ...params.inputProps,
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{
+                ...params.InputLabelProps,
+                style: {
+                  fontSize: 13,
+                },
+              }}
+              InputProps={{
+                ...params.InputProps,
+                sx: { borderRadius: '10px' },
+              }}
+              onChange={(e) => onSearch(e?.target?.value)}
+            />
+          )}
+          renderOption={(props, option) => {
+            if (isFetching) {
+              return <LoadingSpinner size={'small'} />;
+            }
+            return (
+              <div
+                key={props?.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: 5,
+                  paddingLeft: 10,
+                  paddingRight: 10,
+                }}
+              >
+                <div>
+                  {invoiceDetails?.orderNumbers?.find(
+                    (item) => item?.id === props?.id
+                  ) ? (
+                    <COMMS_SVGS.CheckboxChecked />
+                  ) : (
+                    <COMMS_SVGS.CheckboxUnchecked />
+                  )}
+                </div>
+                <span>{option?.orderMetaData?.refOrderNumber}</span>
+              </div>
+            );
+          }}
+        />
         <TextField
           className="chat-action-invoice-number-input"
           label={'Invoice Number'}

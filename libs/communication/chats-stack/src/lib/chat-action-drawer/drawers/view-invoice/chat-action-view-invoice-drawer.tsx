@@ -1,4 +1,4 @@
-import { Drawer } from '@mui/material';
+import { Drawer, Skeleton } from '@mui/material';
 import {
   InvoiceLine,
   dispatch,
@@ -8,6 +8,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -17,6 +18,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  getFormattedAmount,
   getFormattedDate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
@@ -25,15 +27,21 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isEmpty, isNull, isUndefined } from 'lodash';
+import moment from 'moment';
+import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
+import './chat-action-view-invoice.scss';
 
 export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;
   const currentChannel = useAppSelector(getCurrentChannel);
-  const [fetchInvoiceDetails, fetchInvoiceDetailsResponse] =
-    useLazyGetInvoiceDetailsQuery();
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [getUploadedMedia, getUploadedMediaResponse] =
+    useLazyGetDocumentsQuery();
+  const [fetchInvoiceDetails, fetchInvoiceDetailsResponse] =
+    useLazyGetInvoiceDetailsQuery();
 
   const onCloseActionDrawer = () => {
     dispatch(
@@ -124,17 +132,132 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
     });
   };
 
-  const renderTable = () => {
+  const renderInvoiceDetails = () => {
     return fetchInvoiceDetailsResponse?.isError ? (
       <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
         Something went wrong!
       </span>
     ) : (
       <>
-        <div style={{ paddingRight: 10 }}>
+        <div className="invoice-summary">
+          <div className="invoice-summary-item">
+            <span
+              className="invoice-summary-item-title comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              Due Date
+            </span>
+            <span
+              className="invoice-summary-item-value comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.medium,
+              }}
+            >
+              {fetchInvoiceDetailsResponse?.isFetching ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 12, marginBottom: '5px' }}
+                  width={120}
+                />
+              ) : (
+                getFormattedDate(fetchInvoiceDetailsResponse?.data?.dueDate)
+              )}
+            </span>
+          </div>
+          <div
+            style={{
+              width: '2px',
+              marginRight: 10,
+              backgroundColor: colors.gray.opacity20,
+            }}
+          />
+          <div className="invoice-summary-item">
+            <span
+              className="invoice-summary-item-title comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              Total Invoice Value
+            </span>
+            <span
+              className="invoice-summary-item-value comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.medium,
+              }}
+            >
+              {fetchInvoiceDetailsResponse?.isFetching ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 12, marginBottom: '5px' }}
+                  width={120}
+                />
+              ) : (
+                getFormattedAmount(
+                  fetchInvoiceDetailsResponse?.data?.invoiceAmount
+                )
+              )}
+            </span>
+          </div>
+        </div>
+
+        <div className="divider" />
+        <div className="invoice-upload-preview">
+          <div className="invoice-upload-preview-item">
+            <span
+              className="invoice-upload-preview-item-title comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              Note
+            </span>
+            <span
+              className="invoice-upload-preview-item-value comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {fetchInvoiceDetailsResponse?.isFetching ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 12, marginBottom: '5px' }}
+                  width={120}
+                />
+              ) : (
+                '-'
+              )}
+            </span>
+          </div>
+          <div className="invoice-upload-preview-item">
+            <span
+              className="invoice-upload-preview-item-title comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              Invoice Image / Document
+            </span>
+            <div className="invoice-upload-preview-files">
+              {getUploadedMediaResponse?.data?.map((item) => {
+                return <InvoiceMediaWrapper src={item?.url} />;
+              })}
+            </div>
+          </div>
+        </div>
+        {/* <div style={{ paddingRight: 10 }}>
           <CustomHeader left={[]} right={[]} />
         </div>
-        {fetchInvoiceDetailsResponse?.isLoading ? (
+        {fetchInvoiceDetailsResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
         ) : (
           <AllInclusiveTable
@@ -143,7 +266,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
               fetchInvoiceDetailsResponse?.data?.lines ?? []
             )}
           />
-        )}
+        )} */}
       </>
     );
   };
@@ -154,6 +277,12 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
         workspaceId: workspaceId,
         inviteId: actionDrawer?.invoiceId,
       });
+      getUploadedMedia({
+        workspaceId: workspaceId,
+        documentType: 'invoice',
+        entityId: actionDrawer?.invoiceId,
+        subType: 'invoice_copy',
+      });
     }
   }, []);
 
@@ -162,6 +291,12 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
       console.log('fetchInvoiceDetailsResponse: ', fetchInvoiceDetailsResponse);
     }
   }, [fetchInvoiceDetailsResponse]);
+
+  useEffect(() => {
+    if (getUploadedMediaResponse?.isSuccess) {
+      console.log('getUploadedMediaResponse: ', getUploadedMediaResponse);
+    }
+  }, [getUploadedMediaResponse]);
 
   return (
     <Drawer
@@ -176,13 +311,50 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
-            <span className="heading" style={theme.fontConfig.regular}>
-              Invoice Details
-            </span>
-            <span className="sub-heading" style={theme.fontConfig.semiBold}>
+            <div className="invoice-heading" style={theme.fontConfig.regular}>
+              <span className="invoice-heading-text">Invoice Details of</span>
               <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
               {` ${channelName}`}
-            </span>
+            </div>
+            <div className="invoice-sub-heading">
+              <div className="invoice-sub-heading-item">
+                <COMMS_SVGS.DateSkyBg className="invoice-sub-heading-item-icon" />
+                {fetchInvoiceDetailsResponse?.isFetching ? (
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    sx={{ fontSize: 12, marginBottom: '5px' }}
+                    width={150}
+                  />
+                ) : (
+                  <span style={theme.fontConfig.semiBold}>
+                    {moment(
+                      fetchInvoiceDetailsResponse?.data?.invoiceDate
+                    ).format('D MMM YYYY, hh:mm')}
+                  </span>
+                )}
+              </div>
+              <div className="invoice-sub-heading-item">
+                <COMMS_SVGS.ThreadOrangeBg className="invoice-sub-heading-item-icon" />
+
+                {fetchInvoiceDetailsResponse?.isFetching ? (
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    sx={{ fontSize: 12, marginBottom: '5px' }}
+                    width={150}
+                  />
+                ) : (
+                  fetchInvoiceDetailsResponse?.data?.docNumber && (
+                    <div style={theme.fontConfig.semiBold}>
+                      {`Invoice No: ${
+                        fetchInvoiceDetailsResponse?.data?.docNumber ?? '-'
+                      }`}
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
           </div>
           <COMMS_SVGS.CloseCross
             color={colors.gray.primary}
@@ -192,8 +364,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
         </div>
         <div className="divider" />
         <div className="contents">
-          <div style={{ marginTop: 10 }} />
-          <div className="list-container">{renderTable()}</div>
+          <div className="invoice-list-container">{renderInvoiceDetails()}</div>
         </div>
       </div>
     </Drawer>

@@ -12,6 +12,7 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -66,6 +67,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
@@ -155,9 +157,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const onOrderActionButton = (type: ChatActionType) => {
     if (type === ChatActionType.DOWNLOAD_INVOICE) {
-      console.log('orderData: ', data);
       downloadInvoiceAPI({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
           invoiceIds: [data?.invoiceId],
           downloadFormat: 'text/csv',

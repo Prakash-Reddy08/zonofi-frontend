@@ -727,7 +727,7 @@ export interface FacetValue {
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
-    customerWorkspaceId: string;
+    customerWorkspaceId?: string;
   };
   body: {
     workspaceId: string;
@@ -736,8 +736,8 @@ export interface ListOrderRequest {
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
@@ -1320,7 +1320,7 @@ export interface PoOrderDetailsResponse {
   userType: string;
   userName: string;
   companyName: string;
-  orderedBy: OrderBy;
+  orderedBy: string;
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
