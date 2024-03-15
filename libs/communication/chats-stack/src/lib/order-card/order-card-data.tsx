@@ -4,6 +4,10 @@ import {
   InvoiceMessage,
   OrderMessage,
   PaymentMesssage,
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
@@ -244,7 +248,7 @@ export const OrderCardData = (
         buttonIsLoading
       ),
     },
-    paymentConfirmation: {
+    confirmPaymentReceived: {
       subTitle: 'Payment Details Confirmed',
       image: orderCardImg.paymentConfirmation,
       subHeading: (
@@ -310,7 +314,7 @@ export const OrderCardData = (
           : []),
         {
           key: '💲Amount Received: ',
-          value: getFormattedAmount(payment?.totalAmount || 0),
+          value: getFormattedAmount(Number(payment?.totalAmount) || 0),
         },
         ...(payment?.bankTransactionId
           ? [
@@ -341,6 +345,22 @@ export const OrderCardData = (
         ['confirmPaymentReceived', 'paymentNotReceived'],
         onActionButton,
         buttonIsLoading
+      ),
+    },
+    requirement: {
+      title: '',
+      image: orderCardImg.requiremt,
+
+      infoSection1: [],
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your requirement is
+          <br></br>
+          {order.userDetails}
+        </div>
       ),
     },
   };
@@ -378,7 +398,9 @@ const actionsButtons = (
   },
   confirmPaymentReceived: {
     text: 'Confirm Payment Received',
-    onClick: () => {},
+    onClick: () => {
+      onActionButton(ChatActionType.PAYMENT_RECEIVED);
+    },
   },
   paymentNotReceived: {
     text: 'Payment Not Received',
