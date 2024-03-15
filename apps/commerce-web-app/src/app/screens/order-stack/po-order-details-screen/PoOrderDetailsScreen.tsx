@@ -193,8 +193,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
       });
 
-      console.log('validate', newLines, updatedLines)
-
     updatePOFileLine({
       inviteId: selectedPrincipal.sellerId,
       fetchPoDetails: false,
@@ -613,7 +611,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     const isProductIncludes = editableData?.some(
       (line) => line?.poFileLineId === poFileLineId
     );
-    console.log('actionType', actionType, isProductIncludes)
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
