@@ -28,7 +28,7 @@ export const OrderCardData = (
     subTitle?: string;
     subHeading?: JSX.Element;
     image?: string;
-    infoSection1: { key: string; value: string }[];
+    infoSection1?: { key: string; value: string }[];
     buttons?: {
       text: string;
       onClick: () => void;
@@ -40,6 +40,15 @@ export const OrderCardData = (
   const order = data as OrderMessage;
   const payment = data as PaymentMesssage;
   const invoice = data as InvoiceMessage;
+
+  const str = order.text;
+
+  // Split the string into an array using "/n" as the delimiter
+  const parts = str?.split('/n');
+
+  // Join the array elements using newline character "\n"
+  const parsedString = parts?.join('\n');
+
   return {
     addingItems: {
       title: '🛒 New Order Created 🎉',
@@ -355,11 +364,19 @@ export const OrderCardData = (
       subHeading: (
         <div
           className="text comms-font-size-regular"
-          style={theme.fontConfig.regular}
+          style={theme.fontConfig.semiBold}
         >
-          Your requirement is
+          {`Your requirement is
+          
+          `}
           <br></br>
-          {order.userDetails}
+          <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
+            {parsedString}
+          </div>
+          <div style={{ ...theme.fontConfig.semiBold, marginTop: 16 }}>
+            Note: Copy and send this message to get instant estimate. order
+            would be created after your confirmation.
+          </div>
         </div>
       ),
     },

@@ -18,6 +18,7 @@ interface OrderCardProps {
   buttonIsLoading: {
     [key: string]: boolean;
   };
+  text?: string;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -41,7 +42,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     loggedInUserType,
     buttonIsLoading
   )[variant];
-
 
   if (type === MessageType.PAYMENT) {
     console.log(data);
@@ -79,14 +79,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             {cardData?.subTitle}
           </div>
         )}
-        <div>
-          {cardData?.infoSection1?.map(({ key, value }, index) => (
-            <div className="item comms-font-size-regular" key={index}>
-              <span style={theme.fontConfig.regular}>{key}</span>
-              <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
-            </div>
-          ))}
-        </div>
+        {cardData?.infoSection1 && (
+          <div>
+            {cardData?.infoSection1?.map(({ key, value }, index) => (
+              <div className="item comms-font-size-regular" key={index}>
+                <span style={theme.fontConfig.regular}>{key}</span>
+                <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <div className="button-container">
         {cardData?.buttons?.map(

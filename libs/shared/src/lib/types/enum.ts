@@ -594,6 +594,7 @@ export enum MessageType {
   PAYMENT = 'paymentReceived',
   CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
 }
 
 export enum AppId {
