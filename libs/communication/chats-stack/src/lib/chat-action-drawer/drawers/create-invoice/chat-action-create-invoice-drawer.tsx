@@ -4,6 +4,7 @@ import {
   ErrorVariants,
   ThemeContext,
   UploadToS3,
+  checkIsValidFile,
   colors,
   getDocumentAsync,
 } from '@zonofi/shared';
@@ -33,6 +34,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
+  const [areUploadedFilesValid, setAreUploadedFilesValid] = useState(true);
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: any[];
@@ -75,7 +77,21 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       const success = result.type === 'success';
       if (success && result?.output) {
         const files = result?.output;
-        setUploadedFiles(files?.slice(0, 5));
+        console.log('files: ', files);
+        let areFilesValid = true;
+        files?.forEach((file) => {
+          if (
+            invoiceDetails?.uploadType !== 'image' &&
+            !checkIsValidFile(file.file)
+          ) {
+            areFilesValid = false;
+          }
+        });
+        if (areFilesValid) {
+          setUploadedFiles(files?.slice(0, 5));
+        } else {
+          setAreUploadedFilesValid(areFilesValid);
+        }
       }
     }
   };
@@ -438,6 +454,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 onUpload={onUpload}
                 uploadedFiles={uploadedFiles}
                 handleRemoveFile={handleRemoveFile}
+                areFilesValid={areUploadedFilesValid}
               />
             ) : (
               <ChatActionCreateInvoiceEdit

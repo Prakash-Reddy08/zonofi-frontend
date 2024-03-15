@@ -18,10 +18,11 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  downloadFile,
   getFormattedAmount,
   getFormattedDate,
 } from '@zonofi/shared';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -37,6 +38,8 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [downloadingFileId, setDownloadingFileId] = useState(-1);
 
   const [getUploadedMedia, getUploadedMediaResponse] =
     useLazyGetDocumentsQuery();
@@ -132,6 +135,24 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
     });
   };
 
+  const downloadInvoiceFile = (src: string, fileIndex: number) => {
+    setDownloadingFileId(fileIndex);
+    const fileName = src.substring(src.lastIndexOf('/') + 1, src.indexOf('?'));
+    const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+    if (src.length > 0) {
+      downloadFile(
+        src,
+        `${fetchInvoiceDetailsResponse?.data?.docNumber}.${fileExtension}`
+      )
+        ?.then(() => {
+          setDownloadingFileId(-1);
+        })
+        ?.catch(() => {
+          setDownloadingFileId(-1);
+        });
+    }
+  };
+
   const renderInvoiceDetails = () => {
     return fetchInvoiceDetailsResponse?.isError ? (
       <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
@@ -205,6 +226,41 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
               )}
             </span>
           </div>
+          <div
+            style={{
+              width: '2px',
+              marginRight: 10,
+              backgroundColor: colors.gray.opacity20,
+            }}
+          />
+          <div className="invoice-summary-item">
+            <span
+              className="invoice-summary-item-title comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              Invoiced Orders
+            </span>
+            <span
+              className="invoice-summary-item-value comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.medium,
+              }}
+            >
+              {fetchInvoiceDetailsResponse?.isFetching ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 12, marginBottom: '5px' }}
+                  width={120}
+                />
+              ) : (
+                '-'
+              )}
+            </span>
+          </div>
         </div>
 
         <div className="divider" />
@@ -248,9 +304,41 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
               Invoice Image / Document
             </span>
             <div className="invoice-upload-preview-files">
-              {getUploadedMediaResponse?.data?.map((item) => {
-                return <InvoiceMediaWrapper src={item?.url} />;
-              })}
+              {getUploadedMediaResponse?.isFetching ||
+              getUploadedMediaResponse?.isLoading ? (
+                <>
+                  <Skeleton
+                    sx={{ height: 120, width: 120 }}
+                    animation="wave"
+                    variant="rectangular"
+                  />
+                  <Skeleton
+                    sx={{ height: 120, width: 120 }}
+                    animation="wave"
+                    variant="rectangular"
+                  />
+                </>
+              ) : getUploadedMediaResponse?.data?.length === 0 ? (
+                <span
+                  style={{ ...theme.fontConfig.regular }}
+                  className="comms-font-size-regular"
+                >
+                  No files uploaded
+                </span>
+              ) : (
+                getUploadedMediaResponse?.data?.map((item, index) => {
+                  return (
+                    <InvoiceMediaWrapper
+                      src={item?.url}
+                      downloadInvoiceFile={(src) =>
+                        downloadInvoiceFile(src, index)
+                      }
+                      key={index}
+                      isDownloading={downloadingFileId === index}
+                    />
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
