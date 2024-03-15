@@ -353,6 +353,22 @@ export const OrderCardData = (
         buttonIsLoading
       ),
     },
+    requirement: {
+      title: '',
+      image: orderCardImg.requiremt,
+
+      infoSection1: [],
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your requirement is
+          <br></br>
+          {order.userDetails}
+        </div>
+      ),
+    },
   };
 };
 
