@@ -368,46 +368,43 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     </div>
   );
 
-  const ModalContainer = () => {
-    return (
-      <div
-        style={{
-          background: 'white',
-          width: '30vw',
-          borderRadius: 10,
-          height: props.isSubFolder ? '50vh' : '40vh',
-          padding: 32,
-          overflowY: 'scroll',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        {modalHeader()}
-        <FolderNameInput
-          channelName={folderName}
-          setCreateClicked={setCreateClicked}
-          setChannelName={setFolderName}
-          validationError={validationError}
-          isNameAlreadyExists={isNameAlreadyExists}
-          isSubFolder={props?.isSubFolder}
+  const ModalContainer = (
+    <div
+      style={{
+        background: 'white',
+        width: '30vw',
+        borderRadius: 10,
+        height: props.isSubFolder ? '50vh' : '40vh',
+        padding: 32,
+        overflowY: 'scroll',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      {modalHeader()}
+      <FolderNameInput
+        channelName={folderName}
+        setCreateClicked={setCreateClicked}
+        setChannelName={setFolderName}
+        validationError={validationError}
+        isNameAlreadyExists={isNameAlreadyExists}
+        isSubFolder={props?.isSubFolder}
+      />
+      {colorSelection()}
+      {props.isSubFolder && !props.isRenameFolder && (
+        <MoveToFolder
+          folderListData={[...foldersListData.filter((item) => !item.parentId)]}
+          selectedFolder={selectedFolder}
+          setSelectedFolder={setSelectedFolder}
+          validationError={moveToFolderValidation}
         />
-        {colorSelection()}
-        {props.isSubFolder && !props.isRenameFolder && (
-          <MoveToFolder
-            folderListData={[
-              ...foldersListData.filter((item) => !item.parentId),
-            ]}
-            selectedFolder={selectedFolder}
-            setSelectedFolder={setSelectedFolder}
-            validationError={moveToFolderValidation}
-          />
-        )}
-        {createButton()}
-      </div>
-    );
-  };
+      )}
+      {createButton()}
+    </div>
+  );
+  
   return (
     <Modal
       open={props.createModalOpen}
@@ -419,7 +416,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer></ModalContainer>
+      {ModalContainer}
     </Modal>
   );
 };

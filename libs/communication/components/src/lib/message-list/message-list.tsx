@@ -56,7 +56,7 @@ export interface CommonMessageListProps {
  * user names, avatars, the time when a message was sent, and attachments (links, images) and allows to react to
  * messages with emojis and to show those reactions immediately.
  */
-export const useMessageListCore = (props: CommonMessageListProps) => {
+export const useMessageListCore = () => {
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getCurrentChannel);
   const channel = currentChannel?.id;
@@ -172,12 +172,12 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   );
 
   const fetchHistory = useCallback(async () => {
-    if (!props.fetchMessages || paginationEnd) return;
+    if (paginationEnd) return;
     setFetchingMessages(true);
     try {
       const options = {
         channels: [channel],
-        count: props.fetchMessages,
+        count: 25,
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
         includeMeta: true,
@@ -207,8 +207,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       );
       setMessages(allMessages);
       setPaginationEnd(
-        !response.more &&
-          (!allMessages.length || newMessages.length !== props.fetchMessages)
+        !response.more && (!allMessages.length || newMessages.length !== 25)
       );
     } catch (e) {
       console.error(e);
@@ -219,7 +218,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     channel,
     messages,
     paginationEnd,
-    props.fetchMessages,
+
     pubnub,
     setMessages,
     setPaginationEnd,

@@ -42,6 +42,7 @@ interface OrderData {
   skuCount: string;
   discount: number;
   tax: number;
+  total: number;
   totalWithTax: number;
   invoiceNumber: string;
   invoiceValue: number;
@@ -174,7 +175,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     { header: 'SKU Count', value: data?.skuCount || '0' },
     {
       header: 'Total Order Value',
-      value: getFormattedAmount(data?.totalWithTax + data?.discount),
+      value: getFormattedAmount(data?.total - data?.discount),
     },
     {
       header: '(-) Scheme Savings',
@@ -330,7 +331,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 <COMMS_SVGS.ThreadOrangeBg />
                 {data?.orderNumber && (
                   <div style={theme.fontConfig.semiBold}>
-                    {`Order No: ${data?.orderNumber ?? '-'}`}
+                    {`Order No: ${data?.orderNumber || '-'}`}
                   </div>
                 )}
               </div>
@@ -449,6 +450,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     taxAmount,
     customerName,
     customerId,
+    total,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -488,10 +490,11 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
-    orderNumber: orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(taxAmount),
     customerId,
     customerName,
+    total: Number(total),
   };
 };
 
@@ -510,6 +513,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     tax,
     customerId,
     orderedBy,
+    total,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -557,10 +561,11 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
         ? 'Submitted'
         : orderState,
-    orderNumber: polines?.[0]?.orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(tax),
     customerId,
     customerName: orderedBy,
+    total: Number(total),
   };
 };
 
