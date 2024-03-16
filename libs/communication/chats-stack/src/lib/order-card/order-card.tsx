@@ -29,11 +29,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   buttonIsLoading,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const variant = useMemo(
+  let variant = useMemo(
     () => type || getOrderCardVariant(data?.status || ''),
     [data?.status, type]
   );
   const loggedInUserType = useGetLoggedInUserType();
+
+  if (type === MessageType.PAYMENT && data.status === 'CNF') {
+    variant = 'confirmPaymentReceived';
+  }
 
   const cardData = OrderCardData(
     theme,
