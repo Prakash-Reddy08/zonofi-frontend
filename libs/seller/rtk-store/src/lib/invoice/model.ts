@@ -344,7 +344,7 @@ export interface InvoiceList {
   endRecord: number;
   statusCode: number;
   responseStatus: string;
-  customers: CustomerData[]
+  customers: CustomerData[];
 }
 
 export interface InvPayment {
@@ -605,6 +605,7 @@ export interface CreateInvoiceRequest {
   inviteId: string;
   orderIds: number[];
   itemList?: ItemList[];
+  isVersionTwo?: boolean;
 }
 
 export interface ItemList {
