@@ -413,7 +413,7 @@ const actionsButtons = (
     onClick: () => onActionButton(ChatActionType.VIEW_INVOICE),
   },
   createInvoice: {
-    text: 'Create Invoice',
+    text: 'Upload Invoice',
     onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
   },
   confirmPaymentReceived: {
