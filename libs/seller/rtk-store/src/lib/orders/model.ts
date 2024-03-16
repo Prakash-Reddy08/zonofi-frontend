@@ -756,7 +756,7 @@ export interface ListOrderRequest {
     includeCFA?: boolean;
     includeDivision?: boolean;
     includeStatus?: boolean;
-    skip?: boolean;
+    skip?: number | boolean;
   };
   dispatchFilters?: boolean;
 }
