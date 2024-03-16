@@ -156,7 +156,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
-      if (invoiceDetails[key]?.length === 0) {
+      if (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null) {
         isValid = false;
         setErrorInput(key);
         break;
