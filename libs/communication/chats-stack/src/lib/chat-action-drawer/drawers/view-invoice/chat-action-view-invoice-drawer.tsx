@@ -444,7 +444,12 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
         <div className="header">
           <div className="title">
             <div className="invoice-heading" style={theme.fontConfig.regular}>
-              <span className="invoice-heading-text">Invoice Details of</span>
+              <span
+                className="invoice-heading-text"
+                style={theme.fontConfig.regular}
+              >
+                Invoice Details of
+              </span>
               <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
               {` ${channelName}`}
             </div>

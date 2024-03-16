@@ -31,6 +31,11 @@ import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
 
+interface OrderNumbers {
+  refOrderNumber: string;
+  orderId: number;
+}
+
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
@@ -38,7 +43,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [areUploadedFilesValid, setAreUploadedFilesValid] = useState(true);
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [invoiceDetails, setInvoiceDetails] = useState<{
-    orderNumbers: OrderData[];
+    orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
@@ -151,7 +156,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
-      if (invoiceDetails[key]?.length === 0) {
+      if (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null) {
         isValid = false;
         setErrorInput(key);
         break;
@@ -238,6 +243,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         inviteId: actionDrawer?.customerId,
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
+        isVersionTwo: true,
       });
     } else {
       createInvoice({
@@ -250,7 +256,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         orderIds: [
           fetchOrderDetailsResponse?.data?.id,
           ...invoiceDetails?.orderNumbers?.map((order) => {
-            return order?.id;
+            return order?.orderId;
           }),
         ],
       });
@@ -301,6 +307,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         });
       });
     }
+    setInvoiceDetails({
+      ...invoiceDetails,
+      orderNumbers: [
+        {
+          refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
+          orderId: fetchOrderDetailsResponse?.data?.id,
+        },
+      ],
+    });
   }, [fetchOrderDetailsResponse]);
 
   useEffect(() => {
@@ -347,8 +362,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   useEffect(() => {
     setUploadedFiles([]);
   }, [invoiceDetails?.uploadType]);
-
-  console.log('uploadedFiles: ', uploadedFiles);
 
   return (
     <Drawer
@@ -461,7 +474,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 uploadedFiles={uploadedFiles}
                 handleRemoveFile={handleRemoveFile}
                 areFilesValid={areUploadedFilesValid}
-                currentOrderId={fetchOrderDetailsResponse?.data?.id}
+                currentOrder={fetchOrderDetailsResponse?.data}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
@@ -478,7 +491,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             <div className="action-footer">
               <div className="action-bar">
                 {view === 'default' &&
-                  invoiceDetails?.orderNumbers?.length === 0 && (
+                  invoiceDetails?.orderNumbers?.length === 1 && (
                     <span
                       style={theme.fontConfig.semiBold}
                       onClick={() => setView('editLines')}
@@ -493,7 +506,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   className="comms-font-size-regular"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Please wait...' : 'Create Invoice'}
+                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
                 </button>
               </div>
             </div>
