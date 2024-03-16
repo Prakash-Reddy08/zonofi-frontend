@@ -265,7 +265,14 @@ export const OrderCardData = (
         </div>
       ),
       infoSection1: [
-        ...(payment?.date ? [{ key: '🗓️ Date: ', value: payment?.date }] : []),
+        ...(payment?.paymentDate
+          ? [
+              {
+                key: '🗓️ Date: ',
+                value: moment(payment?.paymentDate).format('DD/MM/YYYY'),
+              },
+            ]
+          : []),
         {
           key: '💲Amount Received: ',
           value: getFormattedAmount(payment?.amountReceived || 0),

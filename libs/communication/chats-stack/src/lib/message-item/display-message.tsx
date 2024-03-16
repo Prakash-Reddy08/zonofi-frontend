@@ -201,13 +201,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           channelId: currentChannel?.id,
           inviteId: currentChannel?.customerId,
           workspaceId: sellerWorkspaceId,
-          text: '',
+          text: 'Reject Payment',
           paymentId: data?.paymentTransactionId,
         })
       );
-      // postBotMessage({
-      //   body: { formData, sellerWorkspaceId },
-      // });
+      postBotMessage({
+        body: { formData, sellerWorkspaceId },
+      });
 
       return;
     }
