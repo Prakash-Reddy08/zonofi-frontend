@@ -2,6 +2,7 @@ import {
   CustomerWorkspace as PrincipalWorkspace,
   PrincipalUser,
   useAppSelector,
+  useLazyGenerateWorkspaceAuthQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -12,11 +13,11 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import { useLazyGetWorkspaceAuthDetailsQuery, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import { useLazyGetWorkspaceAuthDetailsQuery } from '@zonofi/seller-rtk-store';
 
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
@@ -39,8 +40,6 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-
-
 export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   userList,
   columnConfig,
@@ -48,22 +47,29 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
 
-  const [getworkspaceAuth, workspaceAuthRes] = useLazyGetWorkspaceAuthDetailsQuery()
-  
-  const workspaceId = useAppSelector(getWorkspaceId)
-  
+  const [popup, setPopup] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
 
+  const [getworkspaceAuth, workspaceAuthRes] =
+    useLazyGetWorkspaceAuthDetailsQuery();
+  const [getGenerateWorkspace, getGenerateWorkspaceResponse] =
+    useLazyGenerateWorkspaceAuthQuery();
 
-  const getAuthTokenPopup = async () => {
-    const response = await getworkspaceAuth({workspaceId})
-    console.log('respone47', response)
+  const getAuthTokenPopup = (id: string) => {
+    console.log('respone47', workspaceAuthRes?.data);
+    const isWorkspaceAuthExist = false;
+    const authToken =
+      'gcbdshuyg34637t4e3uiebhjdewgfyu3y8r5743y24ry8o32vrdyur37qtr4783y4re73uygedyuewqagr67tberwutr36r37rgeuwbfugt5374283674732547264823402842yh34y82748274j';
     return (
-    <div style={styles.actionMenu}>
-      
-    </div>
-    )
-  }
-  
+      <div style={styles.actionMenu}>
+        {isWorkspaceAuthExist ? (
+          <div style={{ width: '100%', height: '' }}></div>
+        ) : (
+          <div style={{ width: '100%', height: authToken }}></div>
+        )}
+      </div>
+    );
+  };
 
   const actionMenuList = [
     {
@@ -91,30 +97,37 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         >
           <Popup
             trigger={
-              <Icon
-                type="material-community"
-                name="key-variant"
-                color="#8f9093"
-                size={16}
-              />
+              <span
+                style={{
+                  color: '#9295a5',
+                  fontSize: 24,
+                  cursor: 'pointer',
+                }}
+              >
+                <Icon
+                  type="material-community"
+                  name="key-variant"
+                  color="#8f9093"
+                  size={16}
+                />
+              </span>
             }
+            open={popup}
+            onOpen={() => {
+              setPopup(true);
+              setSelectedId(item?.id);
+              getworkspaceAuth({ workspaceId: item?.id });
+            }}
+            onClose={() => {
+              setPopup(false);
+              setSelectedId('');
+            }}
             position={['left top']}
             on={['hover']}
             closeOnDocumentClick
             nested
           >
-            {getAuthTokenPopup()}
-            {/* <div style={styles.actionMenu}>
-              {actionMenuList.map((menuItem) => (
-                <div
-                  className="tooltip-row"
-                  style={styles.actionMenuText}
-                  onClick={menuItem.onClick}
-                >
-                  {menuItem.text}
-                </div>
-              ))}
-            </div> */}
+            {selectedId === item.id && getAuthTokenPopup(item?.id)}
           </Popup>
         </div>
       ),

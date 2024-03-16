@@ -271,6 +271,7 @@ export interface UserSubscriptionResponse {
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
+  purpose?: string; 
 }
 
 export interface SubscriptionRequest {
