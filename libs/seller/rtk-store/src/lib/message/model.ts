@@ -170,6 +170,7 @@ export interface PaymentMesssage extends OrderMessage {
   upiTransactionId: string;
   transactionDate?: string;
   totalAmount?: string;
+  paymentDate?: string;
 }
 
 export interface InvoiceMessage {
