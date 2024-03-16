@@ -243,7 +243,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
-  }, [orderId, open]);
+  }, [orderId, open, isEdit]);
 
   useEffect(() => {
     if (
