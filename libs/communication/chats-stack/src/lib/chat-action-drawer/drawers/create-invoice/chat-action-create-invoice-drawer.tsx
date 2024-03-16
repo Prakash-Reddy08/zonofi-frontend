@@ -11,6 +11,7 @@ import {
 import {
   ItemList,
   LineData,
+  OrderData,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -37,7 +38,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [areUploadedFilesValid, setAreUploadedFilesValid] = useState(true);
   const [listOptions, setListOptions] = useState<LineData[]>([]);
   const [invoiceDetails, setInvoiceDetails] = useState<{
-    orderNumbers: any[];
+    orderNumbers: OrderData[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
@@ -46,7 +47,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     note: string;
     uploadType: 'image' | 'file';
   }>({
-    orderNumbers: [''],
+    orderNumbers: [],
     invoiceNumber: '',
     invoiceAmount: '',
     invoiceDate: '',
@@ -246,7 +247,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
-        orderIds: [fetchOrderDetailsResponse?.data?.id],
+        orderIds: [
+          fetchOrderDetailsResponse?.data?.id,
+          ...invoiceDetails?.orderNumbers?.map((order) => {
+            return order?.id;
+          }),
+        ],
       });
     }
   };
@@ -455,6 +461,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 uploadedFiles={uploadedFiles}
                 handleRemoveFile={handleRemoveFile}
                 areFilesValid={areUploadedFilesValid}
+                currentOrderId={fetchOrderDetailsResponse?.data?.id}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
@@ -470,15 +477,16 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           fetchOrderDetailsResponse?.data?.status !== 'Billed' && (
             <div className="action-footer">
               <div className="action-bar">
-                {view === 'default' && (
-                  <span
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => setView('editLines')}
-                    className="action-button-custom comms-font-size-regular"
-                  >
-                    Edit Lines & Create
-                  </span>
-                )}
+                {view === 'default' &&
+                  invoiceDetails?.orderNumbers?.length === 0 && (
+                    <span
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => setView('editLines')}
+                      className="action-button-custom comms-font-size-regular"
+                    >
+                      Edit Lines & Create
+                    </span>
+                  )}
                 <button
                   style={theme.fontConfig.semiBold}
                   onClick={onCreateInvoiceBtnClick}

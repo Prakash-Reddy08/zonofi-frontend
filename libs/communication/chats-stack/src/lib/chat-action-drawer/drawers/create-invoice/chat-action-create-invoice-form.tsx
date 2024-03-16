@@ -21,16 +21,17 @@ import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { MediaPreview } from '../../../media-preview';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ListOrderResponse,
+  OrderData,
   getChatActionDrawer,
   getWorkspaceId,
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const ChatActionCreateInvoiceForm: React.FC<{
   invoiceDetails: {
-    orderNumbers: any[];
+    orderNumbers: OrderData[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
@@ -45,6 +46,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   uploadedFiles: any[];
   handleRemoveFile: (index: number) => any;
   areFilesValid: boolean;
+  currentOrderId: number;
 }> = ({
   invoiceDetails,
   onChange,
@@ -53,11 +55,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   uploadedFiles,
   handleRemoveFile,
   areFilesValid,
+  currentOrderId,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [listOptions, setListOptions] = useState<OrderData[]>([]);
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
@@ -68,11 +73,32 @@ export const ChatActionCreateInvoiceForm: React.FC<{
       },
       body: {
         workspaceId: workspaceId,
-        customerId: actionDrawer?.customerId,
+        customerId: '',
         pageNo: 1,
         pageSize: 20,
+        searchKeyword: '',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
+        skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
+        startDate: moment()
+          .subtract(1, 'year')
+          .startOf('year')
+          .format()
+          .toString(),
+        endDate: moment().endOf('day').format().toString(),
+        filterModel: {
+          headDivisionIds: [],
+          divisionIds: [],
+          cfaIds: [],
+          status: [],
+          customerIds: [actionDrawer?.customerId],
+        },
       },
     });
   };
@@ -81,16 +107,16 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     getOrders();
   };
 
-  const onSelectOrder = (id) => {
+  const onSelectOrder = (order: OrderData) => {
     const selectedOrders = [...invoiceDetails?.orderNumbers];
-    selectedOrders?.push({});
+    selectedOrders?.push(order);
     onChange(selectedOrders, 'orderNumbers');
   };
 
-  const onUnSelectOrder = (id) => {
+  const onUnSelectOrder = (order: OrderData) => {
     const selectedOrders = [...invoiceDetails?.orderNumbers];
     onChange(
-      selectedOrders?.filter((item) => item?.id === id),
+      [...selectedOrders?.filter((item) => item?.id !== order?.id)],
       'orderNumbers'
     );
   };
@@ -103,12 +129,32 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         },
         body: {
           workspaceId: workspaceId,
-          customerId: actionDrawer?.customerId,
+          customerId: '',
           pageNo: 1,
           pageSize: 20,
           searchKeyword: val,
           sortBy: 'orderPlacedAt',
           sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          includeCustomer: true,
+          includeStatus: true,
+          includeCFA: true,
+          includeDivision: true,
+          skip: 1,
+          startDate: moment()
+            .subtract(1, 'year')
+            .startOf('year')
+            .format()
+            .toString(),
+          endDate: moment().endOf('day').format().toString(),
+          filterModel: {
+            headDivisionIds: [],
+            divisionIds: [],
+            cfaIds: [],
+            status: [],
+            customerIds: [actionDrawer?.customerId],
+          },
         },
       });
     } else {
@@ -120,6 +166,22 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     () => fetchOrdersResponse?.isLoading,
     [fetchOrdersResponse]
   );
+
+  const disableChecks = useMemo(() => {
+    return invoiceDetails?.orderNumbers?.length > 3;
+  }, [invoiceDetails]);
+
+  useEffect(() => {
+    if (fetchOrdersResponse?.isSuccess) {
+      setListOptions(
+        fetchOrdersResponse?.data?.order?.filter(
+          (order) => order?.id !== currentOrderId
+        )
+      );
+    }
+  }, [fetchOrdersResponse]);
+
+  console.log('invoiceDetails: ', invoiceDetails);
 
   return (
     <div
@@ -148,15 +210,20 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         }}
       >
         <Autocomplete
+          multiple
           disablePortal
           id={'orders'}
-          options={isFetching ? [] : fetchOrdersResponse?.data?.order}
+          options={isFetching ? [] : listOptions}
+          value={invoiceDetails?.orderNumbers}
           onOpen={() => onOpenOrdersDropdown()}
           style={{
             flex: 1,
             marginBottom: 15,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
+          getOptionLabel={(option: OrderData) =>
+            option?.orderMetaData?.refOrderNumber
+          }
           renderInput={(params) => (
             <TextField
               {...params}
@@ -179,7 +246,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               onChange={(e) => onSearch(e?.target?.value)}
             />
           )}
-          renderOption={(props, option) => {
+          renderOption={(props, option: OrderData) => {
             if (isFetching) {
               return <LoadingSpinner size={'small'} />;
             }
@@ -188,22 +255,40 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                 key={props?.id}
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
                   padding: 5,
                   paddingLeft: 10,
                   paddingRight: 10,
                 }}
               >
-                <div>
+                <div style={{ marginRight: 5 }}>
                   {invoiceDetails?.orderNumbers?.find(
-                    (item) => item?.id === props?.id
+                    (order) => order?.id === option?.id
                   ) ? (
-                    <COMMS_SVGS.CheckboxChecked />
+                    <COMMS_SVGS.CheckboxChecked
+                      onClick={() => onUnSelectOrder(option)}
+                      style={{
+                        cursor: 'pointer',
+                      }}
+                    />
                   ) : (
-                    <COMMS_SVGS.CheckboxUnchecked />
+                    <COMMS_SVGS.CheckboxUnchecked
+                      onClick={() => !disableChecks && onSelectOrder(option)}
+                      style={{
+                        cursor: 'pointer',
+                        opacity: disableChecks ? 0.3 : 1,
+                        color: disableChecks ? '#000000ab' : 'inherit',
+                      }}
+                    />
                   )}
                 </div>
-                <span>{option?.orderMetaData?.refOrderNumber}</span>
+                <span
+                  className="comms-font-size-regular"
+                  style={{ ...theme.fontConfig.regular }}
+                >
+                  {option?.orderMetaData?.refOrderNumber}
+                </span>
               </div>
             );
           }}
