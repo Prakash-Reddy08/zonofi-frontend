@@ -352,7 +352,7 @@ export const communicationApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `hub/bot/api/v1/messages?sellerWorkspaceId=${
-            arg.body.sellerWorkspaceId || arg.body.activity.workspaceId
+            arg.body.sellerWorkspaceId || arg.body?.activity?.workspaceId
           }`,
           method: 'POST',
           body: arg.body.formData || arg.body,
