@@ -20,6 +20,9 @@ interface CampaignLayoutProps {
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   indexHistory: number;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>
+  setTab: React.Dispatch<React.SetStateAction<string>>
+
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -31,6 +34,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   setHistory,
   indexHistory,
   setindexHistory,
+  setColorsSidebar,
+  setTab
 }) => {
   const stageRef = useRef() as any;
   const currentTheme = useContext(ThemeContext);
@@ -84,7 +89,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     link.click();
     document.body.removeChild(link);
   };
-  console.log('arrayObjectsLayer', arrayObjectsLayer)
 
   const handleTextDblClick = (e, index) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
@@ -156,6 +160,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         setindexHistory={setindexHistory}
         arrayObjectsLayer={arrayObjectsLayer}
         selectedObject={selectedObject}
+        setColorsSidebar={setColorsSidebar}
+        setTab={setTab}
       />
       <View style={styles.separator} />
       <View style={styles.stageContainer}>

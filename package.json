@@ -201,6 +201,7 @@
     "rc-datepicker": "^5.0.16",
     "react": "18.2.0",
     "react-bootstrap": "^2.6.0",
+    "react-color": "^2.19.3",
     "react-date-range": "^1.4.0",
     "react-datepicker": "^4.8.0",
     "react-dom": "18.2.0",
