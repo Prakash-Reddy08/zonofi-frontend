@@ -3,34 +3,30 @@ import StickerImage from './stickerImages';
 import { TextTab } from './textTab';
 
 import { ImportImage } from './importImage';
-import { StylesObj } from './campaigns';
+import { StylesObj, sidebarNav } from './campaigns';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
-const sidebarNav = [
-  { id: 'STICKERS', text: 'Stickers' },
-  { id: 'TEXT', text: 'Font Styles' },
-  { id: 'IMAGE', text: 'Image' },
-];
 
 interface SideBarProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
-  History: StylesObj[][];
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  setTab: React.Dispatch<React.SetStateAction<string>>
+  Tab
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
   setArrayObjectsLayer,
   setSelectedObject,
-  History,
   setHistory,
   setindexHistory,
+  setTab,
+  Tab
 }) => {
-  const [Tab, setTab] = useState(sidebarNav[1].id);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

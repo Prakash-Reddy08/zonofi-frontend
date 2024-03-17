@@ -89,7 +89,9 @@ import ItalicText from './svgs/italicText.svg';
 import UnderLineText from './svgs/underlineText.svg';
 import ListItemsIcon from './svgs/listItems.svg';
 import IndentaionIcon from './svgs/indentation.svg';
-import StrikeThrough from './svgs/strikeThrough.svg'
+import StrikeThrough from './svgs/strikeThrough.svg';
+import DocumentColour from './svgs/documentColours.svg';
+import DefaultColour from './svgs/defaultColors.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -177,5 +179,7 @@ export const SHARED_SVGS = {
   UnderLineText,
   ListItemsIcon,
   IndentaionIcon,
-  StrikeThrough
+  StrikeThrough,
+  DocumentColour,
+  DefaultColour
 };
