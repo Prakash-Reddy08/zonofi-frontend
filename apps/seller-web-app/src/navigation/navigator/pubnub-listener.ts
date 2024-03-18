@@ -11,7 +11,6 @@ import {
   getSelectedPrincipalAccount,
   getTypingIndicators,
   getUnreadMesssageCount,
-  getUserData,
   getWorkspaceId,
   removeChannel,
   updateTypingIndicator,
@@ -24,20 +23,17 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ChannelTypeEnum, PnGcmMessageType } from '@zonofi/shared';
 import Pubnub, {
   BaseObjectsEvent,
-  FileEvent,
   MessageActionEvent,
   PresenceEvent,
   SignalEvent,
   StatusEvent,
 } from 'pubnub';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 import _, { cloneDeep, set as setDeep } from 'lodash';
 import { setMessageDelivered } from '@zonofi/communication-components';
 
 export const usePubnubListener = (pubnub: Pubnub) => {
-  const userData = useAppSelector(getUserData);
-  const userId = userData?.id;
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -246,10 +242,8 @@ export const usePubnubListener = (pubnub: Pubnub) => {
     }
   }, []);
 
-  useEffect(() => {
-    if (!pubnub) return null;
-
-    const listener = {
+  const listener = useMemo(
+    () => ({
       message: (
         m: Required<
           Pick<
@@ -263,27 +257,29 @@ export const usePubnubListener = (pubnub: Pubnub) => {
       objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
       signal: (e: SignalEvent) => handleSignalEvent(e),
       status: (e: StatusEvent) => handleStatusEvent(e),
-    };
+    }),
+    [
+      handleAction,
+      handleMessage,
+      handleObjectsEvent,
+      handlePresenceEvent,
+      handleSignalEvent,
+      handleStatusEvent,
+    ]
+  );
 
-    try {
-      pubnub.addListener(listener);
-    } catch (e) {
-      console.error(e);
-    }
+  useEffect(() => {
+    if (pubnub)
+      try {
+        pubnub.addListener(listener);
+      } catch (e) {
+        console.error(e);
+      }
 
     return () => {
       if (pubnub && pubnub.removeListener) {
         pubnub.removeListener(listener);
       }
     };
-  }, [
-    pubnub,
-    handleMessage,
-    handleAction,
-    handlePresenceEvent,
-    handleObjectsEvent,
-    handleSignalEvent,
-    handleStatusEvent,
-    userId,
-  ]);
+  }, [pubnub, listener]);
 };
