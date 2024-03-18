@@ -5,6 +5,7 @@ import {
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -13,6 +14,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   ChatActionType,
   SHARED_SVGS,
   TableSkeleton,
@@ -21,24 +24,32 @@ import {
   downloadFile,
   getFormattedAmount,
   getFormattedDate,
-  openFileInNewTab,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
 import './chat-action-view-invoice.scss';
+import { useNavigate } from 'react-router-dom';
 
 export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;
+  const navigate = useNavigate();
+
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id, channelName, emojiId, customerId } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [downloadingFileId, setDownloadingFileId] = useState(-1);
 
@@ -46,6 +57,24 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
     useLazyGetDocumentsQuery();
   const [fetchInvoiceDetails, fetchInvoiceDetailsResponse] =
     useLazyGetInvoiceDetailsQuery();
+
+  const openOrderDetails = (index) => {
+    const orderId = fetchInvoiceDetailsResponse?.data?.orderIds[index];
+    if (orderId) {
+      let link = '';
+      if (loggedInUserType === 'distributor') {
+        link = CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          orderId,
+          selectedPrincipal?.spaceName
+        );
+      } else {
+        link = `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          orderId
+        )}?customerId=${customerId}`;
+      }
+      window.open(link, '_blank');
+    }
+  };
 
   const onCloseActionDrawer = () => {
     dispatch(
@@ -313,22 +342,24 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
                   sx={{ fontSize: 12, marginBottom: '5px' }}
                   width={120}
                 />
-              ) : fetchInvoiceDetailsResponse?.data?.refOrderNumber?.map(
-                  (refNum) => {
+              ) : fetchInvoiceDetailsResponse?.data?.refOrderNumbers ? (
+                fetchInvoiceDetailsResponse?.data?.refOrderNumbers?.map(
+                  (refNum, index) => {
                     return (
                       <span
                         style={{
-                          color: theme.secondary,
-                          fontStyle: 'underline',
-                          ...theme.fontConfig.medium,
+                          ...theme.fontConfig.regular,
+                          color: colors.steelBlue.color,
                         }}
-                        className="comms-font-size-regular"
+                        className="invoice-order-link comms-font-size-regular"
+                        onClick={() => openOrderDetails(index)}
                       >
                         {refNum}
                       </span>
                     );
                   }
-                ) ? null : (
+                )
+              ) : (
                 '-'
               )}
             </span>
@@ -439,11 +470,11 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   useEffect(() => {
     if (actionDrawer?.invoiceId) {
       fetchInvoiceDetails({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         inviteId: actionDrawer?.invoiceId,
       });
       getUploadedMedia({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         documentType: 'invoice',
         entityId: actionDrawer?.invoiceId,
         subType: 'invoice_copy',

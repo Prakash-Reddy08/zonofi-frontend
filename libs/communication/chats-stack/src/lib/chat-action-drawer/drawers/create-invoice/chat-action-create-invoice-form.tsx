@@ -485,6 +485,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           value={invoiceDetails?.note}
           inputProps={{
             style: { fontSize: 13 },
+            maxLength: 250,
           }}
           InputLabelProps={{ style: { fontSize: 13 } }}
           InputProps={{

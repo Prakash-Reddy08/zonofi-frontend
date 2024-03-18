@@ -34,6 +34,12 @@
   margin-right: 15px;
 }
 
+.invoice-order-link {
+  text-decoration: underline;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
 @media screen and (max-width: 1366px) {
   .invoice-media-wrapper-img-container {
     width: 110px;
