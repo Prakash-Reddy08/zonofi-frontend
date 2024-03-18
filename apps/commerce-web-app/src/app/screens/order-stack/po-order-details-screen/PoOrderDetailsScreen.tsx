@@ -166,21 +166,30 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ?.filter((item) => item?.isEdited)
       ?.forEach((line) => {
         const lineData = {
-          productVariantId: line?.productVariantId ?? '',
-          distributorProductName: line?.distributorProductName,
-          principleProductName: line?.productTitle?.text,
-          distributorErpSku: line?.distributorErpSku,
-          principalErpSku: line?.skuCode ?? '',
-          quantity: line?.deleted ? '0' : line?.newQty,
+          quantity: line?.newQty,
           poFileLineId: line?.poFileLineId ?? '',
+          ...(line?.orderId && { orderId: line?.orderId}),
         };
-        if (line?.unMapped === false) {
+ 
+        if (line?.remapped) {
           updatedLines?.push({
             ...lineData,
-            orderd: line?.orderId,
+            distributorProductName: line?.distributorProductName,
+            principleProductName: line?.productTitle?.text,
+            distributorErpSku: line?.distributorErpSku,
+            principalErpSku: line?.skuCode ?? '',
+            ...(line?.productVariantId && { productVariantId: line?.productVariantId}),
+          });
+        } else if (line?.deleted ) {
+          updatedLines?.push({
+           ...lineData,
+           quantity: '0',
           });
         } else {
-          updatedLines?.push(lineData);
+          updatedLines?.push({
+            ...lineData,
+            ...(line?.productVariantId && { productVariantId: line?.productVariantId}),
+          });
         }
       });
 
@@ -598,6 +607,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       actionType: actionType,
     });
 
+
     const isProductIncludes = editableData?.some(
       (line) => line?.poFileLineId === poFileLineId
     );
@@ -611,7 +621,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         if (isProductIncludes) {
           setEditableData(
             editableData?.map((item) => {
-              if (item?.productVariantId === productVariantId) {
+              if (item?.poFileLineId === poFileLineId) {
                 return { ...updatedLineData, remapped: true };
               } else {
                 return item;
@@ -631,8 +641,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         if (isProductIncludes) {
           setEditableData(
             editableData?.map((item) => {
-              if (item?.productVariantId === productVariantId) {
-                return { ...updatedLineData, remapped: true, isEdited: true };
+              if (item?.poFileLineId === poFileLineId) {
+                return { ...updatedLineData, isEdited: true };
               } else {
                 return item;
               }
@@ -651,7 +661,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         if (isProductIncludes) {
           setEditableData(
             editableData?.map((item) => {
-              if (item?.productVariantId === productVariantId) {
+              if (item?.poFileLineId === poFileLineId) {
                 return { ...updatedLineData, isEdited: true };
               } else {
                 return item;
@@ -703,7 +713,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const onDownload = () =>
     download({
       workspaceId: workspaceId,
-      poFileId: response?.data?.pofileId,
+      pofileId: response?.data?.pofileId,
+      downloadContentType: 'CSV'
     });
 
   const accessToken = useAppSelector(getToken);

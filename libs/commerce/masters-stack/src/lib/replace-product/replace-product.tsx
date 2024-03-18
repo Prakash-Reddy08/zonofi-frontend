@@ -52,7 +52,7 @@ interface ReplaceProductProps {
   poFileId: string;
   updateEditableData: (
     actionType: string,
-    productVariantId: number,
+    productVariantId: number | undefined,
     updatedLineData?: EditLineData,
     poFileLineId?: string
   ) => void;
@@ -369,7 +369,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         updateEditableData(
           'remapLine',
           currentLineData?.productVariantId,
-          updatedLineData,
+          {...updatedLineData,  remapped: true},
           currentLineData?.poFileLineId ?? ''
         );
 
@@ -399,7 +399,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        updatedLineData,
+        {...updatedLineData },
         currentLineData?.poFileLineId ?? ''
       );
 
