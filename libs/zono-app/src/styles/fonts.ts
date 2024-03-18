@@ -51,4 +51,36 @@ export const fonts = {
     fontFamily: 'HelveticaNeue-Medium',
     fontWeight: '400' as const,
   },
+  ttHovesThin: {
+    fontFamily: 'TTHoves-Thin',
+    fontWeight: '100' as const,
+  },
+  ttHovesLight: {
+    fontFamily: 'TTHoves-Light',
+    fontWeight: '300' as const,
+  },
+  ttHovesRegular: {
+    fontFamily: 'TTHoves-Regular',
+    fontWeight: '400' as const,
+  },
+  ttHovesMedium: {
+    fontFamily: 'TTHoves-Medium',
+    fontWeight: '500' as const,
+  },
+  ttHovesDemiBold: {
+    fontFamily: 'TTHoves-DemiBold',
+    fontWeight: '600' as const,
+  },
+  ttHovesBold: {
+    fontFamily: 'TTHoves-Bold',
+    fontWeight: '700' as const,
+  },
+  ttHovesExtraBold: {
+    fontFamily: 'TTHoves-ExtraBold',
+    fontWeight: '800' as const,
+  },
+  ttHovesBlack: {
+    fontFamily: 'TTHoves-Black',
+    fontWeight: '900' as const,
+  },
 };

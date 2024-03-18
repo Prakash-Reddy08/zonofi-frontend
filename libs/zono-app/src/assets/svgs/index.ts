@@ -118,10 +118,15 @@ import MapPin from './map_pin.svg';
 import ZonoGrey from './zonoGrey.svg';
 import CartGrey from './cartGrey.svg';
 import { AppName } from '../../types';
-import Customers from './customers.svg'
-import Daybook from './daybook.svg'
-import ShopLocation from './shop-location.svg'
-import SuccessCheckIn from './success-checkin.svg'
+import Customers from './customers.svg';
+import Daybook from './daybook.svg';
+import ShopLocation from './shop-location.svg';
+import SuccessCheckIn from './success-checkin.svg';
+import ZoeyAI from './zoey_ai.svg';
+import Threads from './threads.svg';
+import Buy from './buy.svg';
+import Sell from './sell.svg';
+import MenuDrawerIcon from './menu_drawer_icon.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -238,5 +243,10 @@ export const SVGS = {
   Customers: Customers,
   Daybook: Daybook,
   ShopLocation: ShopLocation,
-  SuccessCheckIn: SuccessCheckIn
+  SuccessCheckIn: SuccessCheckIn,
+  ZoeyAI: ZoeyAI,
+  Threads: Threads,
+  Buy: Buy,
+  Sell: Sell,
+  MenuDrawerIcon: MenuDrawerIcon,
 };
