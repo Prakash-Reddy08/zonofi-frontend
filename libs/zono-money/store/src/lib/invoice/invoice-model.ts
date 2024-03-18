@@ -159,6 +159,7 @@ export interface Invoice {
   outStandingAmount: number;
   refOrderNumber: string[];
   erpOrderNmber?: string;
+  description?: string;
 }
 
 export interface InvoiceLine {

@@ -52,8 +52,11 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
         </div>
       </div>
       <div className="column">
-        <Item heading="Invoiced Orders" value={'-'} />
-        <Item heading="Note" value={'-'} />
+        <Item
+          heading="Invoiced Orders"
+          value={invoiceData?.refOrderNumber?.join(', ') || '-'}
+        />
+        <Item heading="Note" value={invoiceData?.description || '-'} />
         {media?.length !== 0 && (
           <div className="item">
             <div
