@@ -56,18 +56,18 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
     useLazyGenerateWorkspaceAuthQuery();
 
   const getAuthTokenPopup = (id: string) => {
-    console.log('respone47', workspaceAuthRes?.data);
     const isWorkspaceAuthExist = false;
     const authToken =
       'gcbdshuyg34637t4e3uiebhjdewgfyu3y8r5743y24ry8o32vrdyur37qtr4783y4re73uygedyuewqagr67tberwutr36r37rgeuwbfugt5374283674732547264823402842yh34y82748274j';
     return (
-      <div style={styles.actionMenu}>
-        {isWorkspaceAuthExist ? (
-          <div style={{ width: '100%', height: '' }}></div>
-        ) : (
-          <div style={{ width: '100%', height: authToken }}></div>
-        )}
-      </div>
+      null
+      // <div style={styles.actionMenu}>
+      //   {isWorkspaceAuthExist ? (
+      //     <div style={{ width: '100%', height: '' }}></div>
+      //   ) : (
+      //     <div style={{ width: '100%', height: authToken }}></div>
+      //   )}
+      // </div>
     );
   };
 
