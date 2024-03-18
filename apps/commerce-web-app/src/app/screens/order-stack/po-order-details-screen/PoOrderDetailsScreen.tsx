@@ -713,7 +713,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const onDownload = () =>
     download({
       workspaceId: workspaceId,
-      poFileId: response?.data?.pofileId,
+      pofileId: response?.data?.pofileId,
+      downloadContentType: 'CSV'
     });
 
   const accessToken = useAppSelector(getToken);
