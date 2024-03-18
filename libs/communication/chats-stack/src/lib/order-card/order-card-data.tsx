@@ -37,7 +37,7 @@ export const OrderCardData = (
   const payment = data as PaymentMesssage;
   const invoice = data as InvoiceMessage;
 
-  const str = order.text;
+  const str = payment.text;
 
   // Split the string into an array using "/n" as the delimiter
   const parts = str?.split('/n');
@@ -374,7 +374,12 @@ export const OrderCardData = (
           `}
           <br></br>
           <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-            {parsedString}
+            {parts?.map((line) => (
+              <>
+                {line}
+                <br />
+              </>
+            ))}
           </div>
           <div style={{ ...theme.fontConfig.semiBold, marginTop: 16 }}>
             Note: Copy and send this message to get instant estimate. order

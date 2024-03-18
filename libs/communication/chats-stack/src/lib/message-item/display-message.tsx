@@ -36,6 +36,7 @@ import {
   PriceListMessage,
   SchemeListMessage,
 } from '../list-message.tsx';
+import { WarningModal } from '@zonofi/comms-channels-stack';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -99,6 +100,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [warningModalOpen, setWarningModalOpen] = React.useState(false);
 
   const onEditMessage = async (text: string) => {
     try {
@@ -172,23 +175,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       return;
     }
     if (type === ChatActionType.PAYMENT_RECEIVED) {
-      const formData = new FormData();
-      formData.append(
-        'activity',
-        JSON.stringify({
-          type: 'confirmPaymentReceived',
-          conversation: { id: currentChannel?.customerId },
-          channelId: currentChannel?.id,
-          inviteId: currentChannel?.customerId,
-          workspaceId: sellerWorkspaceId,
-          text: 'Confirm Payment',
-          paymentId: data?.paymentTransactionId,
-        })
-      );
-      postBotMessage({
-        body: { formData, sellerWorkspaceId },
-      });
-
+      setWarningModalOpen(true);
       return;
     }
     if (type === ChatActionType.PAYMENT_REJECTED) {
@@ -227,6 +214,49 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
     };
   }, [downloadInvoiceAPIResponse]);
+
+  const warningModal = (
+    <WarningModal
+      open={warningModalOpen}
+      onClose={() => {
+        setWarningModalOpen(false);
+      }}
+      heading="Confirm Payment"
+      content={
+        'Are you sure, you want to confirm payment? This action cannot be undone.'
+      }
+      cancelButton={{
+        text: 'Cancel',
+        onPress: () => {
+          setWarningModalOpen(false);
+        },
+      }}
+      primaryButton={{
+        text: 'Confirm Payment',
+        onPress: () => {
+          const formData = new FormData();
+
+          formData.append(
+            'activity',
+            JSON.stringify({
+              type: 'confirmPaymentReceived',
+              conversation: { id: currentChannel?.customerId },
+              channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
+              text: 'Confirm Payment',
+              paymentId: data?.paymentTransactionId,
+            })
+          );
+          postBotMessage({
+            body: { formData, sellerWorkspaceId },
+          });
+          setWarningModalOpen(false);
+        },
+      }}
+      primaryButtonColors={['#C93532', '#C93532']}
+    />
+  );
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
@@ -274,13 +304,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       />
     ),
     payment: (
-      <OrderCard
-        data={data as PaymentMesssage}
-        onActionButton={onOrderActionButton}
-        type={MessageType.PAYMENT}
-        isOwn={isOwn}
-        buttonIsLoading={buttonIsLoading}
-      />
+      <>
+        <OrderCard
+          data={data as PaymentMesssage}
+          onActionButton={onOrderActionButton}
+          type={MessageType.PAYMENT}
+          isOwn={isOwn}
+          buttonIsLoading={buttonIsLoading}
+        />
+        {warningModal}
+      </>
     ),
     confirmPaymentReceived: (
       <OrderCard
