@@ -218,7 +218,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
             </div>
             {tab.unreadCount > 0 && (
               <div style={{ ...styles.tag }}>
-                <PulseDot style={{ fontSize: '0.5em' }} />{' '}
+                <PulseDot color="#4500FF" style={{ fontSize: '0.5em' }} />{' '}
                 {tab.latestTransactionMessage}
               </div>
             )}
