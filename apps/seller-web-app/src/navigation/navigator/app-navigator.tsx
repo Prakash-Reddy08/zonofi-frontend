@@ -17,6 +17,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  UploadedBulkFileView,
 } from '../../screens';
 import {
   dispatch,
@@ -59,7 +60,7 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
-import { UploadedBulkFileView } from '../../screens/BulkImports/uploadedImportView';
+import { usePubnubListener } from './pubnub-listener';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -119,6 +120,8 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  usePubnubListener(pubnub);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({

@@ -91,10 +91,13 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         lines: updatedLines,
-        orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
       };
       if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
         payload.poFileId = orderData.pofileId;
+      if (!updatedLines.every((x) => _.isUndefined(x.productVariantId)))
+        payload.orderId = orderData.lines
+          .find((x) => x.orderId)
+          ?.orderId?.toString();
       editOrder(payload);
     }
     if (!updatedLines.length) setIsEdit(false);

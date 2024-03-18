@@ -534,7 +534,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         productVariant?.translations?.[0]?.name ||
         distributorProductName ||
         '-',
-      moq: MOQ,
+      moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
       quantity,
       total: Number(linePriceWithTax),
