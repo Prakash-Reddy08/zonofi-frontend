@@ -7,17 +7,21 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  Button,
   ColumnConfig,
   ColumnKey,
+  LoadingSpinner,
   Theme,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import { AccesTokenModal } from './access-token-model';
+import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { useLazyGetWorkspaceAuthDetailsQuery } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
@@ -31,12 +35,29 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     border: '1px solid #C9CCD680',
     borderRadius: '4px',
     padding: '10px',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   actionMenuText: {
     fontFamily: theme.fontConfig.regular.fontFamily,
     fontSize: 14,
     color: colors.raisinBlack.secondary,
     paddingRight: '30px',
+  },
+  generateTokenText: {
+    ...theme.fontConfig.bold,
+    color: theme.text.primary,
+    fontSize: 16,
+    marginTop: -10,
+  },
+  generateTokenContainer: {
+    background: theme.primary,
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    padding: 24,
+    marginTop: 20,
+    marginLeft: 18,
   },
 });
 
@@ -50,24 +71,74 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   const [popup, setPopup] = useState(false);
   const [selectedId, setSelectedId] = useState('');
 
-  const [getworkspaceAuth, workspaceAuthRes] =
+  const [getWorkspaceAuth, workspaceAuthRes] =
     useLazyGetWorkspaceAuthDetailsQuery();
-  const [getGenerateWorkspace, getGenerateWorkspaceResponse] =
+  const [generateWorkspace, generateWorkspaceResponse] =
     useLazyGenerateWorkspaceAuthQuery();
 
+
+
+  useEffect(() => {
+    if (generateWorkspaceResponse?.data && generateWorkspaceResponse?.isSuccess) {
+      getWorkspaceAuth({workspaceId: selectedId})
+    }
+
+  },[generateWorkspaceResponse])  
+
   const getAuthTokenPopup = (id: string) => {
-    const isWorkspaceAuthExist = false;
-    const authToken =
-      'gcbdshuyg34637t4e3uiebhjdewgfyu3y8r5743y24ry8o32vrdyur37qtr4783y4re73uygedyuewqagr67tberwutr36r37rgeuwbfugt5374283674732547264823402842yh34y82748274j';
+    const isWorkspaceAuthExist =
+      workspaceAuthRes?.data?.responseStatus === 'SUCCESS' &&
+      !_.isNull(workspaceAuthRes?.data?.workspacesDetails);
+
     return (
-      null
-      // <div style={styles.actionMenu}>
-      //   {isWorkspaceAuthExist ? (
-      //     <div style={{ width: '100%', height: '' }}></div>
-      //   ) : (
-      //     <div style={{ width: '100%', height: authToken }}></div>
-      //   )}
-      // </div>
+      <div style={{ height: 'auto' }}>
+        {workspaceAuthRes?.isLoading ? (
+          <LoadingSpinner size={'small'} color={colors.white.color} />
+        ) : isWorkspaceAuthExist ? (
+          <AccesTokenModal
+            clientId={
+              workspaceAuthRes?.data?.workspacesDetails?.clientId ?? '-'
+            }
+            clientSecret={
+              workspaceAuthRes?.data?.workspacesDetails?.clientSecret ?? '-'
+            }
+          />
+        ) : (
+          <div style={styles.generateTokenContainer}>
+            <p style={styles.generateTokenText}>Generate Token</p>
+            <Button
+              variant={'gradient'}
+              text={'Generate'}
+              onPress={() => {
+                generateWorkspace({ workspaceId: id });
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: '#fff',
+                  fontSize: 15,
+                },
+              ]}
+              style={{
+                paddingVertical: 6,
+                borderRadius: 5,
+                paddingHorizontal: 12,
+              }}
+              icon={
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={'white'}
+                  size={16}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              }
+              isLoading={generateWorkspaceResponse?.isLoading}
+            />
+          </div>
+        )}
+      </div>
     );
   };
 
@@ -116,7 +187,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
             onOpen={() => {
               setPopup(true);
               setSelectedId(item?.id);
-              getworkspaceAuth({ workspaceId: item?.id });
+              getWorkspaceAuth({ workspaceId: item?.id });
             }}
             onClose={() => {
               setPopup(false);
@@ -124,6 +195,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
             }}
             position={['left top']}
             on={['hover']}
+            contentStyle={{ maxHeight: 350 }}
             closeOnDocumentClick
             nested
           >

@@ -22,6 +22,8 @@ import {
   ResendOTPResponse,
   AddMFAChannelRequest,
   AddMFAChannelResponse,
+  WorkspaceAutRequest,
+  WorkspaceAutResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -234,31 +236,27 @@ export const userApi = Api.injectEndpoints({
     }),
 
     getWorkspaceAuthDetails: build.query<
-    any,
-    UserSubscriptionRequest
-  >({
-    query(arg) {
-      return {
-        url: `workspaceAuthDetails`,
-        method: 'GET',
-        params: arg,
-      };
-    },
-  }),
-   
-  generateWorkspaceAuth: build.query<
-  any,
-  UserSubscriptionRequest
->({
-  query(arg) {
-    return {
-      url: `authkey/generate`,
-      method: 'GET',
-      params: arg,
-    };
-  },
-}),
+      WorkspaceAutResponse,
+      WorkspaceAutRequest
+    >({
+      query(arg) {
+        return {
+          url: `admin/workspaceAuthentication/details`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
 
+    generateWorkspaceAuth: build.query<any, WorkspaceAutRequest>({
+      query(arg) {
+        return {
+          url: `admin/authkey/generate`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -282,5 +280,5 @@ export const {
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,
-  useLazyGenerateWorkspaceAuthQuery
+  useLazyGenerateWorkspaceAuthQuery,
 } = userApi;

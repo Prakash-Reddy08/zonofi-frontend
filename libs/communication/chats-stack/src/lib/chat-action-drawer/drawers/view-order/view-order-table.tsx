@@ -59,22 +59,21 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   }, [data, sortBy, sortDirection]);
 
   const onSearchHandler = debounce(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!isEdit && e.target.value !== '') {
-        // setSearchKey(e.target.value);
+    (value: string) => {
+      if (!isEdit && value !== '') {
+        setSearchKey(value);
         const newData = data?.filter((item) => {
           return (
             item?.title
               ?.toLowerCase()
               ?.replace('  ', ' ')
-              ?.includes(e.target.value?.toLowerCase()) ||
-            item?.skuCode
-              ?.toLowerCase()
-              ?.includes(e.target.value?.toLowerCase())
+              ?.includes(value?.toLowerCase()) ||
+            item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
           );
         });
         setFilteredData(newData);
       } else {
+        setSearchKey(value);
         setFilteredData(data);
       }
     },
@@ -249,18 +248,28 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     }
   }, [data]);
 
+  console.log('searchKey: ', searchKey);
+
   return (
     <>
       <section>
         {!isEdit ? (
-          <div className="search_bar">
-            <COMMS_SVGS.Search className="icon" />
-            <input
-              onChange={onSearchHandler}
-              placeholder={'Search SKU, Product Name'}
-              style={theme.fontConfig.regular}
-            />
-          </div>
+          // <div className="search_bar">
+          //   <COMMS_SVGS.Search className="icon" />
+          //   <input
+          //     onChange={onSearchHandler}
+          //     placeholder={'Search SKU, Product Name'}
+          //     style={theme.fontConfig.regular}
+          //     value={searchKey}
+          //   />
+          //   {searchKey?.length !== 0 && (
+          //     <COMMS_SVGS.CloseCross
+          //       className="close-icon"
+          //       onClick={() => setSearchKey('')}
+          //     />
+          //   )}
+          // </div>
+          <SearchInputField onSearchHandler={onSearchHandler} theme={theme} />
         ) : (
           <div />
         )}
@@ -346,4 +355,38 @@ const sortData = (
   if (dir === 'ASC') return data?.sort((a, b) => a?.[by] - b?.[by]);
   if (dir === 'DESC') return data?.sort((a, b) => b?.[by] - a?.[by]);
   return data;
+};
+
+const SearchInputField = ({
+  onSearchHandler,
+  theme,
+}: {
+  onSearchHandler: (value: string) => void;
+  theme: Theme;
+}) => {
+  const [val, setVal] = useState<string>('');
+
+  return (
+    <div className="search_bar">
+      <COMMS_SVGS.Search className="icon" />
+      <input
+        onChange={(e) => {
+          setVal(e.target.value);
+          onSearchHandler(e.target.value);
+        }}
+        placeholder={'Search SKU, Product Name'}
+        style={theme.fontConfig.regular}
+        value={val}
+      />
+      {val?.length !== 0 && (
+        <COMMS_SVGS.CloseCross
+          className="close-icon"
+          onClick={() => {
+            setVal('');
+            onSearchHandler('');
+          }}
+        />
+      )}
+    </div>
+  );
 };

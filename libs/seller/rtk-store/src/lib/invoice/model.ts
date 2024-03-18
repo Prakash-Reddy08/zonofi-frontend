@@ -55,6 +55,9 @@ export interface Invoice {
   refOrderNumber: string[];
   erpOrderNmber?: string;
   invoicesId?: string;
+  description?: string;
+  refOrderNumbers?: string[];
+  orderIds?: number[];
 }
 
 export interface CustomersEntity {
@@ -606,6 +609,7 @@ export interface CreateInvoiceRequest {
   orderIds: number[];
   itemList?: ItemList[];
   isVersionTwo?: boolean;
+  description?: string;
 }
 
 export interface ItemList {

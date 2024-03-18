@@ -73,6 +73,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     // borderRadius: 4,
     cursor: 'pointer',
     paddingInline: 8,
+    paddingLeft: 16,
     paddingBlock: 12,
     // borderBottom: '1px #BFC0C2 solid',
   },
