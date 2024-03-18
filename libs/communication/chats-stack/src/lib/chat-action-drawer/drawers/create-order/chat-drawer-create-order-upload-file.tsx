@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import {
   Button,
   MessageType,
+  MultiToastType,
   Strings,
   ThemeContext,
-  checkIsValidFile,
+  actionToastContent,
   colors,
   getDocumentAsync,
   getFileSize,
@@ -13,8 +14,10 @@ import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
+  dispatch,
   getCurrentChannel,
   getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -50,6 +53,35 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     useState(false);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const ALLOWED_MIME_TYPES = ['text/csv'];
+
+  const checkIsValidFile = (file: File | any) => {
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) return false;
+    const fileNameParts = file.name.split('.');
+    if (fileNameParts.length === 2) return true;
+    const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+    const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+    return valid;
+  };
+
+  React.useEffect(() => {
+    if (postBotMessageAPIResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'uploaded',
+        entity: 'file',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseDrawer();
+    }
+  }, [postBotMessageAPIResponse]);
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -169,7 +201,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
               color: colors.steelBlue.color,
               fontSize: 14,
             }}
-            onPress={() => {}}
+            onPress={() => openFileSelector()}
           >
             Reupload File
           </Text>
@@ -239,7 +271,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             },
           ]}
         >
-          {Strings.UPLOAD_ORDER_FILE_TYPES}
+          csv file of maximum 5 mb size is supported.
         </Text>
       </div>
     );
@@ -259,7 +291,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
         }}
       >
         {' '}
-        Upload image or csv file to create order
+        Upload csv file to create order
       </div>
     );
   };
@@ -287,7 +319,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
           postBotMessage({
             body: { formData, sellerWorkspaceId },
           });
-          onCloseDrawer();
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}

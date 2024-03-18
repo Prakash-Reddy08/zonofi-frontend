@@ -659,7 +659,7 @@ const Customers: React.FC = () => {
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
+                // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
                 ListInputItemOptions.onboardingStatus,
               ],

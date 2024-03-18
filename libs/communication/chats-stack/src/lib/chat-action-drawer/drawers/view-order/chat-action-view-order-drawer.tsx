@@ -8,6 +8,7 @@ import {
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateActionToastData,
   updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -22,6 +23,8 @@ import {
   getFormattedAmount,
   colors,
   OrderStatusEnum,
+  actionToastContent,
+  MultiToastType,
 } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
@@ -33,11 +36,13 @@ import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
+import { Avatar } from '../../../avatar';
 
 interface OrderData {
   skuCount: string;
   discount: number;
   tax: number;
+  total: number;
   totalWithTax: number;
   invoiceNumber: string;
   invoiceValue: number;
@@ -47,6 +52,8 @@ interface OrderData {
   poFileId: string;
   status: string;
   orderNumber?: string;
+  customerId: string;
+  customerName: string;
 }
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
@@ -168,7 +175,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     { header: 'SKU Count', value: data?.skuCount || '0' },
     {
       header: 'Total Order Value',
-      value: getFormattedAmount(data?.totalWithTax + data?.discount),
+      value: getFormattedAmount(data?.total - data?.discount),
     },
     {
       header: '(-) Scheme Savings',
@@ -192,6 +199,24 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   ];
 
   const columnConfig = isEdit ? editConfig : viewConfig;
+
+  React.useEffect(() => {
+    if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'approved',
+        entity: 'order',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseActionDrawer();
+    }
+  }, [approveOrderResponse, approvePoResponse]);
 
   const handleApprove = () => {
     if (_.isNaN(Number(orderId))) {
@@ -218,7 +243,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
-  }, [orderId, open]);
+  }, [orderId, open, isEdit]);
 
   useEffect(() => {
     if (
@@ -244,14 +269,14 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     ) {
       return isCustomerPermittedToCreateOrder;
     }
-    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
     return false;
   }, [loggedInUser, data]);
 
   const shouldApproveBeRendered = useMemo(() => {
-    if (loggedInUser === 'cfa' && data?.status === 'Submitted') {
+    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
     return false;
@@ -271,7 +296,25 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         <section className="header-section">
           <div className="header-content">
             <div className="title" style={theme.fontConfig.regular}>
-              Order Details
+              Order Details of{' '}
+              {data?.customerName && (
+                <span className="customer">
+                  <Avatar
+                    id={data?.customerId}
+                    size={'x_mini'}
+                    title={data?.customerName}
+                  />
+                  <span
+                    style={{
+                      ...theme.fontConfig.regular,
+                      color: theme.text.primary,
+                      marginLeft: -4,
+                    }}
+                  >
+                    {data?.customerName}
+                  </span>
+                </span>
+              )}
             </div>
             <div
               className="sub-title"
@@ -288,7 +331,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 <COMMS_SVGS.ThreadOrangeBg />
                 {data?.orderNumber && (
                   <div style={theme.fontConfig.semiBold}>
-                    {`Order No: ${data?.orderNumber ?? '-'}`}
+                    {`Order No: ${data?.orderNumber || '-'}`}
                   </div>
                 )}
               </div>
@@ -373,10 +416,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
               </span>
             </div>
             <div className="button-container">
-              <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+              {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
                 <COMMS_SVGS.CloseCross />
                 Reject
-              </button>
+              </button> */}
               <button
                 style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
                 onClick={handleApprove}
@@ -405,6 +448,9 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     status,
     refOrderNumber,
     taxAmount,
+    customerName,
+    customerId,
+    total,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -444,8 +490,11 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     poFileId: poFile?.id,
     status:
       status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? 'Submitted' : status,
-    orderNumber: orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(taxAmount),
+    customerId,
+    customerName,
+    total: Number(total),
   };
 };
 
@@ -462,6 +511,9 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     orderState,
     refOrderNumber,
     tax,
+    customerId,
+    orderedBy,
+    total,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -509,8 +561,11 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderState === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
         ? 'Submitted'
         : orderState,
-    orderNumber: polines?.[0]?.orderId?.toString(),
+    orderNumber: refOrderNumber,
     tax: Number(tax),
+    customerId,
+    customerName: orderedBy,
+    total: Number(total),
   };
 };
 

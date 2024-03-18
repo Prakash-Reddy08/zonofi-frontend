@@ -1,8 +1,24 @@
 import { MultiToastType } from '../types';
 
 export type toastDataType = {
-  actionPerformed: 'created' | 'moved' | 'edited' | 'deleted' | 'copied';
-  entity: 'folder' | 'channel' | 'link' | 'message';
+  actionPerformed:
+    | 'created'
+    | 'moved'
+    | 'edited'
+    | 'deleted'
+    | 'copied'
+    | 'submitted'
+    | 'approved'
+    | 'sent'
+    | 'uploaded';
+  entity:
+    | 'folder'
+    | 'channel'
+    | 'link'
+    | 'message'
+    | 'order'
+    | 'file'
+    | `input`;
   status?: MultiToastType;
 };
 

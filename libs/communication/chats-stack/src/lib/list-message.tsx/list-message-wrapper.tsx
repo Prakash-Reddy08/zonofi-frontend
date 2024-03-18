@@ -65,8 +65,8 @@ export const ListMessageWrapper = <T,>({
             padding: '12px 20px 12px 20px',
           }}
         >
-          {Object.entries(displayData).map(([id, item]) => (
-            <li style={{ ...theme.fontConfig.regular }} key={id}>
+          {Object.entries(displayData).map(([id, item], index) => (
+            <li style={{ ...theme.fontConfig.regular }} key={index}>
               {item.map(({ value, isTitle }, index) => (
                 <>
                   {isTitle ? (
@@ -74,11 +74,14 @@ export const ListMessageWrapper = <T,>({
                       className="title comms-font-size-regular"
                       style={theme.fontConfig.semiBold}
                       onClick={() => onItemClick(id)}
+                      key={index}
                     >
                       {value}
                     </span>
                   ) : (
-                    <span className="comms-font-size-regular">{value}</span>
+                    <span className="comms-font-size-regular" key={index}>
+                      {value}
+                    </span>
                   )}
                   {index !== item.length - 1 && '  |  '}
                 </>

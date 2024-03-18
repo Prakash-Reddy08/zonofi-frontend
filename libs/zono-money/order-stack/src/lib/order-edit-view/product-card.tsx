@@ -1,7 +1,7 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { EditedPOLine } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
+import _ from 'lodash';
 import React from 'react';
 import AddToOrder from '../add-to-order/add-to-order';
 import Icon from 'react-native-easy-icon';
@@ -10,12 +10,14 @@ interface ProductCardProps {
   orderline: EditedPOLine;
   isEdit: boolean;
   updateLine: (line: EditedPOLine) => void;
+  setPoFileLineId: (vl: string) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   orderline,
   isEdit,
   updateLine,
+  setPoFileLineId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -30,7 +32,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     orderline.newQty = 0;
     orderline.deleted = true;
     updateLine(orderline);
-    console.log(orderline);
   };
 
   if (orderline.deleted) return null;
@@ -57,7 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }}
           >
             <div>{`SKU: ${orderline.productVariant?.sku || '-'}`}</div>
-            {!isEmpty(orderline.promotionIds) && (
+            {!_.isEmpty(orderline.promotionIds) && (
               <Tag
                 label="OFFER APPLIED"
                 style={tagStyle}
@@ -81,7 +82,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               '-'}
           </div>
           <div>
-            {isEdit ? <AddToOrder orderline={orderline} /> : orderline.quantity}
+            {isEdit &&
+            !_.isNull(orderline?.productVariantId) &&
+            orderline?.productVariantId !== 0 ? (
+              <AddToOrder orderline={orderline} />
+            ) : (
+              orderline.quantity
+            )}
           </div>
         </section>
       </section>
@@ -106,7 +113,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           {isEdit && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              {/* <SVGS.Replace /> */}
+              <SVGS.Replace
+                onClick={() => setPoFileLineId(orderline.poFileLineId || '')}
+              />
               <div
                 style={{
                   color: 'red',

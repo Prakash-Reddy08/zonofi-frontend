@@ -56,6 +56,7 @@ export interface OrderInvoiceSummary {
 }
 
 export interface OrderLine {
+  productVariantId?: number;
   createdAt: string;
   updatedAt: string;
   initialListPrice?: string;
@@ -607,10 +608,11 @@ export interface UpdateOrderByCfaRequest {
   orderId: string;
   customerId: string;
   lines: UpdatedLine[];
+  poFileId?: string;
 }
 
 export interface UpdatedLine {
-  productVariantId: number;
+  productVariantId?: number;
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
@@ -628,4 +630,30 @@ export interface SuggestMappingRequest {
   workspaceId: string;
   poFileLineId: string;
   customerId: string;
+}
+
+export interface ProductMappingRequest {
+  inviteId: string;
+  workspaceId: string;
+  POLines: POLine[];
+}
+
+export interface ProductMappingResponse {
+  records: MappingRecord[];
+  statusCode: number;
+  message: string;
+}
+
+export interface MappingRecord {
+  distributorErpSku: string;
+  principalErpSku: string;
+  distributorProductName: string;
+  productVariantId: number;
+  unitQuantity: number;
+  isMapped: boolean;
+  mappedBy: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  status: string;
+  packing: string;
 }

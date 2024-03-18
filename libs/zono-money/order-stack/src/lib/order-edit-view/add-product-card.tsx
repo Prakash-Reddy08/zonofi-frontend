@@ -1,14 +1,23 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
-import { EditedPOLine, ProductVariant } from '@zonofi/zono-money-store';
+import {
+  EditedPOLine,
+  ProductVariant,
+  getCustomerInvite,
+  useMapProductMutation,
+} from '@zonofi/zono-money-store';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import AddToOrder from '../add-to-order/add-to-order';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface AddProductCardProps {
   product: ProductVariant;
   editableData: EditedPOLine[];
   orderId?: number;
   handleDeleteLine: (product: ProductVariant) => void;
+  updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
+  poFileLineId: string;
+  poFileId: string;
 }
 
 export const AddProductCard: React.FC<AddProductCardProps> = ({
@@ -16,8 +25,15 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
   editableData,
   orderId,
   handleDeleteLine,
+  updateLine,
+  poFileLineId,
+  poFileId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
+  const [mapProduct] = useMapProductMutation();
+
   const styles = getStyles(theme);
   const tagStyle = {
     text: theme.status.success,
@@ -35,6 +51,39 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
     deleted: false,
     quantity: 0,
     newQty: 0,
+  };
+
+  const onMapProduct = () => {
+    mapProduct({
+      inviteId,
+      POLines: [
+        {
+          POFileId: poFileId,
+          POLineId: poFileLineId,
+          isOrderSubmitted: false,
+          principalErpSku: product?.sku,
+          principleProductName: product?.name,
+          productVariantId: product?.id,
+        },
+      ],
+      workspaceId: seller?.workspaceId,
+    })
+      .unwrap()
+      .then((res) => {
+        const data = res.records?.[0];
+        const index = editableData?.findIndex(
+          (x) => x.poFileLineId === poFileLineId
+        );
+        if (index !== -1) {
+          const orderline = editableData[index];
+          orderline.productVariantId = data?.productVariantId;
+          orderline.newQty = data?.unitQuantity;
+          updateLine(orderline, true);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
   };
 
   return (
@@ -62,12 +111,23 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
           </div>
           <div style={styles.blackText}>{product?.name || ''}</div>
         </div>
-        <AddToOrder
-          product={product}
-          orderline={productInOrder}
-          allowUpdate={true}
-          orderId={orderId}
-        />
+        {poFileLineId ? (
+          <span
+            className="map-button"
+            style={theme.fontConfig.semiBold}
+            onClick={onMapProduct}
+          >
+            Map Product
+          </span>
+        ) : (
+          <AddToOrder
+            product={product}
+            orderline={productInOrder}
+            allowUpdate={true}
+            orderId={orderId}
+            updateLine={updateLine}
+          />
+        )}
       </section>
       <div style={styles.divider} />
       <section

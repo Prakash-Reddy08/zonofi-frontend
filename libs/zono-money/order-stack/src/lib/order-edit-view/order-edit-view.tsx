@@ -3,6 +3,7 @@ import {
   POLine,
   PoOrderDetailsResponse,
   ProductVariant,
+  UpdateOrderByCfaRequest,
   UpdatedLine,
   getCustomerInvite,
   useUpdateOrderByCfaMutation,
@@ -14,6 +15,7 @@ import { useAppSelector } from '@zonofi/zono-money-helpers';
 import './order-edit.scss';
 import { ProductCard } from './product-card';
 import { AddProductsModal } from './add-products-modal';
+import _ from 'lodash';
 
 interface OrderEditViewProps {
   orderData: PoOrderDetailsResponse;
@@ -40,6 +42,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   const [searchKey, setSearchKey] = React.useState('');
   const [editableData, setEditableData] = React.useState<EditedPOLine[]>([]);
   const [addProduct, setAddProduct] = React.useState(false);
+  const [poFileLineId, setPoFileLineId] = React.useState('');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -65,28 +68,34 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     [searchKey, editableData]
   );
 
-  const onSaveChanges = () => {
+  const onSaveChanges = (isReplace?: boolean) => {
     const newLines = [...editableData];
     const updatedLines: UpdatedLine[] = newLines
-      ?.filter((item) => item?.newQty !== item?.quantity)
+      ?.filter((item) => item?.isEdited)
       ?.map((line) => {
         const lineData: UpdatedLine = {
-          productVariantId: line?.productVariantId || 0,
           quantity: line?.deleted
             ? '0'
             : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
         };
+        if (line?.productVariantId)
+          lineData.productVariantId = line.productVariantId;
         if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
+        if (isReplace && line?.orderLineId)
+          lineData.orderLineId = line.orderLineId;
         return lineData;
       });
 
     if (updatedLines?.length) {
-      editOrder({
+      const payload: UpdateOrderByCfaRequest = {
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         lines: updatedLines,
         orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
-      });
+      };
+      if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
+        payload.poFileId = orderData.pofileId;
+      editOrder(payload);
     }
     if (!updatedLines.length) setIsEdit(false);
   };
@@ -94,7 +103,6 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
   React.useEffect(() => {
     if (editOrderResponse.isSuccess) {
       getOrder();
-      setIsEdit(false);
     }
   }, [editOrderResponse]);
 
@@ -118,17 +126,29 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
     }
   };
 
-  const updateLine = (line: EditedPOLine) => {
-    const index = editableData.findIndex(
-      (x) =>
-        x.poFileLineId === line.poFileLineId ||
-        x.productVariantId === line.productVariantId
+  const updateLine = (line: EditedPOLine, isReplace?: boolean) => {
+    line.isEdited = true;
+    const index = editableData.findIndex((x) =>
+      isReplace
+        ? x.poFileLineId === line.poFileLineId
+        : x.productVariantId === line.productVariantId
     );
 
     const allLines = [...editableData];
 
-    allLines[index] = line;
+    if (index !== -1) allLines[index] = line;
+    else allLines.push(line);
     setEditableData(allLines);
+    if (isReplace) {
+      setAddProduct(false);
+      setPoFileLineId('');
+      onSaveChanges(isReplace);
+    }
+  };
+
+  const onReplaceProduct = (poFileLineId: string) => {
+    setAddProduct(true);
+    setPoFileLineId(poFileLineId);
   };
 
   return (
@@ -139,13 +159,15 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
           <SearchBar
             setSearchKey={setSearchKey}
             placeholder="Search SKU, product name"
-            delay={500}
           />
           {isEdit ? (
             <>
               <ActionButton
                 icon={{ name: 'check', type: 'antdesign' }}
-                onClick={onSaveChanges}
+                onClick={() => {
+                  onSaveChanges();
+                  setIsEdit(false);
+                }}
               />
               <ActionButton
                 icon={{ name: 'close', type: 'antdesign' }}
@@ -174,6 +196,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
                 orderline={orderline}
                 isEdit={isEdit}
                 updateLine={updateLine}
+                setPoFileLineId={onReplaceProduct}
               />
             ))}
         </div>
@@ -183,10 +206,14 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         onClose={() => {
           getOrder();
           setAddProduct(false);
+          setPoFileLineId('');
         }}
         editableData={editableData}
         orderId={orderData?.lines?.[0]?.orderId}
         handleDeleteLine={handleDeleteLine}
+        updateLine={updateLine}
+        poFileLineId={poFileLineId}
+        poFileId={orderData?.pofileId}
       />
     </div>
   );

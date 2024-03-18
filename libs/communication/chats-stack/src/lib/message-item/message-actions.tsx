@@ -37,6 +37,7 @@ interface MessageActionsProps {
   onEditMessage: () => void;
   onCreateThread: () => void;
   chatBubbleWidth: number;
+  onReplyMessage: () => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -45,6 +46,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   onEditMessage,
   onCreateThread,
   chatBubbleWidth,
+  onReplyMessage,
 }) => {
   const pubnub = usePubNub();
   const navigate = useNavigate();
@@ -185,6 +187,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
         condition: true,
       },
+      reply: {
+        tooltip: 'Reply',
+        icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
+        condition: true,
+      },
       delete: {
         tooltip: 'Delete Message',
         icon: (
@@ -204,8 +211,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         msgActions = ['copy', 'thread', 'forward'];
       else if (channelType === ChannelTypeEnum.CUSTOMER)
         if (isPrinicpalTeamMember)
-          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['edit', 'copy', 'forward', 'delete'];
+          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
       else if (
         (
           [

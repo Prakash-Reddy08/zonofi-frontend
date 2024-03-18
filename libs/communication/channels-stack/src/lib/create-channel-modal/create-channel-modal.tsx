@@ -317,7 +317,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     </div>
   );
 
-  const ModalContainer = () => (
+  const ModalContainer = (
     <div style={modalContainerStyle}>
       {modalHeader()}
 
@@ -351,7 +351,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer />
+      {ModalContainer}
     </Modal>
   );
 };

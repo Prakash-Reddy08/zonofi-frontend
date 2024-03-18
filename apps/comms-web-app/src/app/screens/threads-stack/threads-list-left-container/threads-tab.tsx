@@ -30,7 +30,6 @@ interface ThreadTab extends ChannelMetadata {
 
 interface IThreadsTab {
   tab: ThreadTab;
-  key?: string;
   index?: number;
 }
 
@@ -55,7 +54,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     minWidth: 0,
     whiteSpace: 'nowrap',
     borderRadius: 2,
-    padding: '2px 6px 2px 6px',
+    padding: '0px 6px 0px 6px',
     backgroundColor: '#DBE1EA',
   },
   textBlack: {
@@ -80,13 +79,17 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     color: '#FFFFFF',
     backgroundColor: theme.secondary,
     borderRadius: 2,
-    paddingInline: 4,
-    paddingBlock: 1,
+    paddingInline: 2,
+    paddingBottom: 2,
+    paddingBlock: 2,
     marginLeft: 4,
     marginRight: 4,
     width: 16,
     height: 14,
     textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tag: {
     paddingInline: 6,
@@ -103,7 +106,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -177,13 +180,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
             >
               <div style={styles.textBlack} className="comms-font-size-regular">
                 {titleTruncate(
-                  tab.channelName.toLowerCase() || tab.description,
+                  tab?.channelName?.toLowerCase() || tab.description,
                   30
                 )}
               </div>
               {tab.unreadCount > 0 && (
                 <div
-                  style={styles.unreadCount}
+                  style={{ ...styles.unreadCount, marginRight: 0 }}
                   className="comms-font-size-small"
                 >
                   {tab.unreadCount}
@@ -210,7 +213,9 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, key, index }) => {
               </div>
             </div>
             {tab.unreadCount > 0 && (
-              <div style={styles.tag}>{tab.latestTransactionMessage}</div>
+              <div style={{ ...styles.tag, marginTop: 4 }}>
+                {tab.latestTransactionMessage}
+              </div>
             )}
           </div>
         </ListItemButton>

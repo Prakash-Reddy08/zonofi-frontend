@@ -1,4 +1,4 @@
-import { ThemeContext, debounce } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { BottomSheetWeb } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
@@ -6,10 +6,13 @@ import {
   ProductVariant,
   getCustomerInvite,
   useGetProductsMutation,
+  useSuggestedMappingMutation,
 } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { AddProductCard } from './add-product-card';
+import { SearchBar } from '../common';
+import _ from 'lodash';
 
 interface AddProductsModalProps {
   isVisible: boolean;
@@ -17,6 +20,9 @@ interface AddProductsModalProps {
   editableData: EditedPOLine[];
   orderId?: number;
   handleDeleteLine: (product: ProductVariant) => void;
+  updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
+  poFileLineId: string;
+  poFileId: string;
 }
 
 export const AddProductsModal: React.FC<AddProductsModalProps> = ({
@@ -25,28 +31,66 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
   editableData,
   orderId,
   handleDeleteLine,
+  updateLine,
+  poFileLineId,
+  poFileId,
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const searchInputRef = React.useRef<HTMLInputElement>(null);
-
-  const [searchKey, setSearchKey] = useState('mutton');
+  const [searchKey, setSearchKey] = useState('');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [fetchProducts, productResponse] = useGetProductsMutation();
+  const [suggestMappings, suggestResponse] = useSuggestedMappingMutation();
+  const [products, setProducts] = useState<ProductVariant[]>();
 
-  const onSearchHandler = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchKey(e.target.value);
-  }, 500);
-
-  useEffect(() => {
+  const getProducts = () => {
     fetchProducts({
       workspaceId: seller?.workspaceId,
       params: { customerId: inviteId, pageSize: 40, pageNo: 1 },
       body: { searchKey: searchKey },
     });
-  }, [seller, inviteId, searchKey]);
+  };
+
+  useEffect(() => {
+    if (searchKey.length) getProducts();
+    else if (poFileLineId) {
+      suggestMappings({
+        customerId: inviteId,
+        poFileLineId: poFileLineId,
+        workspaceId: seller?.workspaceId,
+      });
+    } else {
+      getProducts();
+    }
+  }, [seller, inviteId, searchKey, poFileLineId]);
+
+  useEffect(() => {
+    if (searchKey.length) {
+      const data = productResponse?.data?.products?.map(
+        (x) => x?.productVariants?.[0]
+      );
+      setProducts(data);
+    } else if (poFileLineId) {
+      const data: ProductVariant[] =
+        suggestResponse?.data?.map(
+          (x) =>
+            ({
+              id: x.productVariantId,
+              name: x.productName,
+              price: x.pts,
+              sku: x.companyProductCode,
+            } as ProductVariant)
+        ) || [];
+      setProducts(data);
+    } else {
+      const data = productResponse?.data?.products?.map(
+        (x) => x?.productVariants?.[0]
+      );
+      setProducts(data);
+    }
+  }, [poFileLineId, productResponse, searchKey.length, suggestResponse]);
 
   return (
     <BottomSheetWeb isVisible={isVisible} onClose={onClose}>
@@ -69,29 +113,30 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
           </div>
         </div>
         <section className="search-section">
-          <input
-            type="text"
-            name="product search"
-            onChange={onSearchHandler}
+          <SearchBar
+            setSearchKey={setSearchKey}
             placeholder="Search SKU, product name"
-            autoComplete="off"
-            ref={searchInputRef}
-            style={{
-              ...theme.fontConfig.regular,
-              color: theme.text.primary,
-              backgroundColor: theme.primary,
-            }}
+            delay={500}
           />
         </section>
         <div className="product-card-container">
-          {productResponse?.data?.products?.map((x) => (
-            <AddProductCard
-              product={x?.productVariants[0]}
-              editableData={editableData}
-              orderId={orderId}
-              handleDeleteLine={handleDeleteLine}
-            />
-          ))}
+          {products
+            ?.filter(
+              (p) =>
+                _.isEmpty(poFileLineId) ||
+                !editableData.map((x) => x.productVariantId).includes(p.id)
+            )
+            ?.map((x) => (
+              <AddProductCard
+                product={x}
+                editableData={editableData}
+                orderId={orderId}
+                handleDeleteLine={handleDeleteLine}
+                updateLine={updateLine}
+                poFileLineId={poFileLineId}
+                poFileId={poFileId}
+              />
+            ))}
         </div>
       </div>
     </BottomSheetWeb>

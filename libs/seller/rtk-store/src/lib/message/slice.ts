@@ -16,6 +16,7 @@ export interface MsgState {
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
+  scrollToBottom: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -34,6 +35,7 @@ export const initialMsgState: MsgState = {
     customerId: '',
     invoiceId: undefined,
   },
+  scrollToBottom: false,
 };
 
 export const msgSlice = createSlice({
@@ -164,6 +166,9 @@ export const msgSlice = createSlice({
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
       state.chatActionDrawer = { ...action?.payload };
     },
+    updateScrollToBottom(state, action: PayloadAction<boolean>) {
+      state.scrollToBottom = action.payload;
+    },
   },
 });
 
@@ -178,6 +183,7 @@ export const {
   updateUnreadMessageCount,
   clearUnreadData,
   updateChatActionDrawer,
+  updateScrollToBottom,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -234,4 +240,9 @@ export const getUnreadMesssageCount = createSelector(
 export const getChatActionDrawer = createSelector(
   getMsgSliceState,
   (state) => state.chatActionDrawer
+);
+
+export const getIsScrollToBottom = createSelector(
+  getMsgSliceState,
+  (state) => state.scrollToBottom
 );

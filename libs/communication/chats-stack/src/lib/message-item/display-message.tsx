@@ -11,10 +11,13 @@ import {
   SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
@@ -64,6 +67,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
@@ -91,6 +95,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       action: { type: 'deletedMedia', value: mediaId },
     });
   };
+
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const onEditMessage = async (text: string) => {
     try {
@@ -149,9 +157,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const onOrderActionButton = (type: ChatActionType) => {
     if (type === ChatActionType.DOWNLOAD_INVOICE) {
-      console.log('orderData: ', data);
       downloadInvoiceAPI({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
           invoiceIds: [data?.invoiceId],
           downloadFormat: 'text/csv',
@@ -162,6 +169,46 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           downloadType: 'AIOCD',
         },
       });
+      return;
+    }
+    if (type === ChatActionType.PAYMENT_RECEIVED) {
+      const formData = new FormData();
+      formData.append(
+        'activity',
+        JSON.stringify({
+          type: 'confirmPaymentReceived',
+          conversation: { id: currentChannel?.customerId },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: sellerWorkspaceId,
+          text: 'Confirm Payment',
+          paymentId: data?.paymentTransactionId,
+        })
+      );
+      postBotMessage({
+        body: { formData, sellerWorkspaceId },
+      });
+
+      return;
+    }
+    if (type === ChatActionType.PAYMENT_REJECTED) {
+      const formData = new FormData();
+      formData.append(
+        'activity',
+        JSON.stringify({
+          type: '',
+          conversation: { id: currentChannel?.customerId },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: sellerWorkspaceId,
+          text: 'Reject Payment',
+          paymentId: data?.paymentTransactionId,
+        })
+      );
+      postBotMessage({
+        body: { formData, sellerWorkspaceId },
+      });
+
       return;
     }
     const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
@@ -209,6 +256,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         text={msgText}
       />
     ),
+    requirement: (
+      <OrderCard
+        data={{ ...data, text: msgText } as OrderMessage}
+        onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        type={MessageType.REQUIREMENT}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
     order: (
       <OrderCard
         data={data as OrderMessage}
@@ -217,11 +273,20 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         buttonIsLoading={buttonIsLoading}
       />
     ),
-    paymentReceived: (
+    payment: (
       <OrderCard
         data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
         type={MessageType.PAYMENT}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    confirmPaymentReceived: (
+      <OrderCard
+        data={data as PaymentMesssage}
+        onActionButton={onOrderActionButton}
+        type={MessageType.CONFIRM_PAYMENT_RECEIVED}
         isOwn={isOwn}
         buttonIsLoading={buttonIsLoading}
       />

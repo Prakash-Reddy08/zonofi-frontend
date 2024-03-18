@@ -48,7 +48,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   allowEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  // const [searchKey, setSearchKey] = useState<string>('');
+  const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
@@ -62,8 +62,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       if (!isEdit && e.target.value !== '') {
         // setSearchKey(e.target.value);
-        let newData = data?.filter((item) => {
-          console.log('title: ', item?.title?.toLowerCase());
+        const newData = data?.filter((item) => {
           return (
             item?.title
               ?.toLowerCase()
@@ -92,7 +91,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             newQty: 0,
           };
         } else {
-          return line;
+          return { ...line };
         }
       })
     );
@@ -118,7 +117,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.filter((x) => !x.deleted)
+      ?.filter(
+        (line) =>
+          isEdit ||
+          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
+      )
       ?.map((item, index) => ({
         ...item,
         skuCode: (
@@ -169,7 +172,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             />
           </div>
         ),
-      }));
+        deleted: item.deleted,
+      }))
+      ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
 
   const viewActions = () => (

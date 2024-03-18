@@ -591,8 +591,10 @@ export enum MessageType {
   PRICE_LIST = 'priceList',
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
-  PAYMENT = 'paymentReceived',
+  PAYMENT = 'payment',
+  CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
 }
 
 export enum AppId {
@@ -636,8 +638,10 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
-  CREATE_INVOICE = 'Create Invoice',
+  CREATE_INVOICE = 'Upload Invoice',
   VIEW_ORDER = 'View Order',
   DOWNLOAD_INVOICE = 'Download Invoice',
   VIEW_INVOICE = 'View Invoice',
+  PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
 }

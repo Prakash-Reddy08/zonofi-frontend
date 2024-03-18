@@ -18,6 +18,7 @@ interface OrderCardProps {
   buttonIsLoading: {
     [key: string]: boolean;
   };
+  text?: string;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -28,11 +29,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   buttonIsLoading,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const variant = useMemo(
+  let variant = useMemo(
     () => type || getOrderCardVariant(data?.status || ''),
     [data?.status, type]
   );
   const loggedInUserType = useGetLoggedInUserType();
+
+  if (type === MessageType.PAYMENT && data.status === 'CNF') {
+    variant = 'confirmPaymentReceived';
+  }
 
   const cardData = OrderCardData(
     theme,
@@ -41,6 +46,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     loggedInUserType,
     buttonIsLoading
   )[variant];
+
+  if (type === MessageType.PAYMENT) {
+    console.log(data);
+    console.log(data);
+  }
 
   return cardData ? (
     <div className={`msg-card ${isOwn ? 'msg-card__isOwn' : ''}`}>
@@ -73,19 +83,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             {cardData?.subTitle}
           </div>
         )}
-        <div>
-          {cardData?.infoSection1?.map(({ key, value }, index) => (
-            <div className="item comms-font-size-regular" key={index}>
-              <span style={theme.fontConfig.regular}>{key}</span>
-              <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
-            </div>
-          ))}
-        </div>
+        {cardData?.infoSection1 && (
+          <div>
+            {cardData?.infoSection1?.map(({ key, value }, index) => (
+              <div className="item comms-font-size-regular" key={index}>
+                <span style={theme.fontConfig.regular}>{key}</span>
+                <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <div className="button-container">
         {cardData?.buttons?.map(
           ({ text, onClick, color = theme.secondary, isLoading }, index) => (
             <button
+              key={index}
               style={{
                 ...theme.fontConfig.semiBold,
                 color,
