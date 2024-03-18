@@ -22,7 +22,6 @@ interface AddProductsModalProps {
   handleDeleteLine: (product: ProductVariant) => void;
   updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
   poFileLineId: string;
-  poFileId: string;
 }
 
 export const AddProductsModal: React.FC<AddProductsModalProps> = ({
@@ -33,7 +32,6 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
   handleDeleteLine,
   updateLine,
   poFileLineId,
-  poFileId,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -134,7 +132,6 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
                 handleDeleteLine={handleDeleteLine}
                 updateLine={updateLine}
                 poFileLineId={poFileLineId}
-                poFileId={poFileId}
               />
             ))}
         </div>
