@@ -119,12 +119,12 @@ const styles = EStyleSheet.create({
     // }),
   },
   defaultStyles: {
-    minHeight: Platform.select({
-      ios: 50,
-      //@ts-ignore
-      android: '50rem',
-      web: 40,
-    }),
+    //   minHeight: Platform.select({
+    //     ios: 50,
+    //     //@ts-ignore
+    //     android: '50rem',
+    //     web: 40,
+    //   }),
     // ...Platform.select({
     //   web: {
     //     outlineWidth: 0,
