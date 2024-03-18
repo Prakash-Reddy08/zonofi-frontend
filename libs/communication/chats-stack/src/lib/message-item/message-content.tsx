@@ -79,7 +79,6 @@ export const MessageContent: React.FC<MessageContentProps> = ({
       const element = myElementRef.current;
       if (element) {
         const width = element && element?.getBoundingClientRect().width;
-        console.log('Element width:', width);
         setChatBubbleWidth(width);
       }
     };

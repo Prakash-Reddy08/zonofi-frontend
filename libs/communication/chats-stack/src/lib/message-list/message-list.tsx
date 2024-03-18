@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useEffect,
   useRef,
+  useState,
 } from 'react';
 import {
   COMMS_SVGS,
@@ -52,7 +53,7 @@ export type MessageListProps = CommonMessageListProps & {
  * messages with emojis and to show those reactions immediately.
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
-  const { addCustomerModal, onScroll, fetchMessages } = props;
+  const { addCustomerModal } = props;
   const {
     channel,
     fetchHistory,
@@ -83,6 +84,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const spinnerRef = useRef<HTMLDivElement>(null);
 
+  const [lastScrollPosition, setLastScrollPosition] = useState(0);
+
   const isSpinnerVisible = useIntersectionObserver(spinnerRef)?.isIntersecting;
   const wasSpinnerVisible = usePrevious(isSpinnerVisible);
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
@@ -96,9 +99,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   /* Commands
   */
   const scrollToBottom = useCallback(() => {
-    if (!listRef.current || !listRef.current.scroll) return;
+    if (!listRef.current) return;
     setScrolledBottom(true);
-    listRef.current.scroll({ top: listRef.current.scrollHeight });
+    listRef.current.scrollTop = listRef.current.scrollHeight;
+    setLastScrollPosition(0);
   }, [setScrolledBottom]);
 
   /**
@@ -124,11 +128,12 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       ) as HTMLDivElement;
       await fetchHistory();
       if (listRef.current?.scroll)
-        if (firstMessage)
-          listRef.current?.scroll({ top: firstMessage.offsetTop });
+        if (firstMessage) {
+          listRef.current.scrollTop =
+            listRef.current.scrollHeight - lastScrollPosition;
+        }
     }
   }, [
-    fetchHistory,
     isSpinnerVisible,
     wasSpinnerVisible,
     initMessagesLoaded,
@@ -171,15 +176,15 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       messages.length > 0 && updateMetaData();
       setScrolledBottom(isBottomVisible);
     }
-  }, [isBottomVisible, messages, pubnub, channel]);
+  }, [isBottomVisible, messages, channel]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
-  }, [mutationEntry, scrollToBottom, scrolledBottom]);
+  }, [mutationEntry, scrolledBottom]);
 
   useEffect(() => {
     if (scrolledBottom && resizeEntry) scrollToBottom();
-  }, [resizeEntry, scrollToBottom, scrolledBottom]);
+  }, [resizeEntry, scrolledBottom]);
 
   useEffect(() => {
     if (newMessageSent) {
@@ -202,7 +207,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     prevChannel,
     prevLastMessageUniqueReactions?.length,
     prevMessages?.length,
-    scrollToBottom,
     scrolledBottom,
   ]);
 
@@ -223,6 +227,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
+  const handleScroll = () => {
+    if (listRef.current) {
+      setLastScrollPosition(
+        listRef.current.scrollHeight - listRef.current.scrollTop
+      );
+    }
+  };
+
   return (
     <div
       style={{
@@ -241,12 +253,15 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </div>
       )}
 
-      <div className="pn-msg-list-scroller" onScroll={onScroll} ref={listRef}>
+      <div
+        className="pn-msg-list-scroller"
+        onScroll={handleScroll}
+        ref={listRef}
+      >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!fetchMessages &&
-            !_.isEmpty(channel) &&
-            !paginationEnd &&
-            fetchingMessages && <COMMS_SVGS.SpinnerIcon />}
+          {!_.isEmpty(channel) && !paginationEnd && fetchingMessages && (
+            <COMMS_SVGS.SpinnerIcon />
+          )}
         </span>
         {_.isEmpty(channel) ? (
           <div
@@ -258,11 +273,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
-            {!isThread &&
-              (!fetchMessages || !fetchingMessages) &&
-              messages.length === 0 && (
-                <WelcomeMessage addCustomerModal={addCustomerModal} />
-              )}
+            {!isThread && !fetchingMessages && messages.length === 0 && (
+              <WelcomeMessage addCustomerModal={addCustomerModal} />
+            )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
                 {groupedMessages[date].map((message) => (

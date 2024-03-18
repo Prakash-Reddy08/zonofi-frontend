@@ -170,7 +170,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: text?.length !== 0,
+        condition: (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',

@@ -9,7 +9,7 @@ import {
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { RetryOptions, Themes, UserEntity } from '../types';
-import { cloneDeep, set as setDeep } from 'lodash';
+import _, { cloneDeep, set as setDeep } from 'lodash';
 import { setMessageDelivered } from '../helpers';
 import {
   dispatch,
@@ -234,6 +234,8 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             const allFiles = await Promise.all(filePromises);
             msg.media = allFiles;
           }
+
+          if (!_.isString(msg.text)) msg.text = '';
 
           message.message = msg;
 
