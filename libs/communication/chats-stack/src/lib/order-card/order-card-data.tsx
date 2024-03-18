@@ -300,7 +300,7 @@ export const OrderCardData = (
           ? [
               {
                 key: '🔁 UPI Transaction Id:',
-                value: payment?.upiTransactionId,
+                value: payment?.paymentRefCode,
               },
             ]
           : []),
@@ -351,7 +351,7 @@ export const OrderCardData = (
           ? [
               {
                 key: '🔁 UPI Transaction Id:',
-                value: payment?.upiTransactionId,
+                value: payment?.paymentRefCode,
               },
             ]
           : []),

@@ -171,6 +171,7 @@ export interface PaymentMesssage extends OrderMessage {
   transactionDate?: string;
   totalAmount?: string;
   paymentDate?: string;
+  paymentRefCode?: string;
 }
 
 export interface InvoiceMessage {

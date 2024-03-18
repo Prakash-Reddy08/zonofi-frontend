@@ -121,6 +121,9 @@ export interface ChannelMetadata {
   channelName: string;
   type: string;
   isActive: boolean;
+  hasLatestOrder: boolean;
+  hasLatestPayment: boolean;
+  hasPriceListEnquiry: boolean;
 }
 
 export interface UnreadMessageCount {
