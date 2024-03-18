@@ -40,6 +40,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
   useGetUnreadMessageCount,
+  getConfigValue,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
@@ -70,9 +71,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-41d06f24-55d9-4f16-b31b-7bc7b06063dc',
-        subscribeKey: 'sub-c-f5a7b2b8-8db1-49d3-b343-57eb8bcfeefb',
-        secretKey: 'sec-c-NTY3YmY2OTYtM2FmMC00MThlLWEwNzEtYTVjMzZmMzRmNWZk',
+        publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+        subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+        secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
         userId: userId,
       });
       setPubnub(newPubnub);
