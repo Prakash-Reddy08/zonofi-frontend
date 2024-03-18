@@ -45,7 +45,7 @@ export const Conversation: React.FC<ConversationProps> = ({
   );
 
   return (
-    <Chat theme="light" currentChannel={currentChannelId}>
+    <Chat>
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}

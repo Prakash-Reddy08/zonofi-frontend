@@ -17,7 +17,6 @@ interface AddProductCardProps {
   handleDeleteLine: (product: ProductVariant) => void;
   updateLine: (line: EditedPOLine, isReplace?: boolean) => void;
   poFileLineId: string;
-  poFileId: string;
 }
 
 export const AddProductCard: React.FC<AddProductCardProps> = ({
@@ -27,12 +26,8 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
   handleDeleteLine,
   updateLine,
   poFileLineId,
-  poFileId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller, inviteId } = inviteDetails;
-  const [mapProduct] = useMapProductMutation();
 
   const styles = getStyles(theme);
   const tagStyle = {
@@ -54,36 +49,15 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
   };
 
   const onMapProduct = () => {
-    mapProduct({
-      inviteId,
-      POLines: [
-        {
-          POFileId: poFileId,
-          POLineId: poFileLineId,
-          isOrderSubmitted: false,
-          principalErpSku: product?.sku,
-          principleProductName: product?.name,
-          productVariantId: product?.id,
-        },
-      ],
-      workspaceId: seller?.workspaceId,
-    })
-      .unwrap()
-      .then((res) => {
-        const data = res.records?.[0];
-        const index = editableData?.findIndex(
-          (x) => x.poFileLineId === poFileLineId
-        );
-        if (index !== -1) {
-          const orderline = editableData[index];
-          orderline.productVariantId = data?.productVariantId;
-          orderline.newQty = data?.unitQuantity;
-          updateLine(orderline, true);
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-      });
+    const index = editableData?.findIndex(
+      (x) => x.poFileLineId === poFileLineId
+    );
+    if (index !== -1) {
+      const orderline = editableData[index];
+      orderline.productVariantId = product.id;
+      orderline.newQty = product.minOrderQty;
+      updateLine(orderline, true);
+    }
   };
 
   return (

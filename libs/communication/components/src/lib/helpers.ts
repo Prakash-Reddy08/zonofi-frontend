@@ -236,7 +236,7 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
 };
 
 export const getPredefinedColor = (uuid: string): string => {
-  if (!uuid || !uuid.length) return;
+  if (!uuid || !uuid.length) return null;
   const colors = [
     '#80deea',
     '#9fa7df',

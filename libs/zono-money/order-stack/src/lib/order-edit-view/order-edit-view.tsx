@@ -80,9 +80,9 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         };
         if (line?.productVariantId)
           lineData.productVariantId = line.productVariantId;
-        if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
         if (isReplace && line?.orderLineId)
           lineData.orderLineId = line.orderLineId;
+        else if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
         return lineData;
       });
 
@@ -91,10 +91,13 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         lines: updatedLines,
-        orderId: orderData?.lines?.[0]?.orderId?.toString() || '',
       };
       if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
         payload.poFileId = orderData.pofileId;
+      if (!updatedLines.every((x) => _.isUndefined(x.productVariantId)))
+        payload.orderId = orderData.lines
+          .find((x) => x.orderId)
+          ?.orderId?.toString();
       editOrder(payload);
     }
     if (!updatedLines.length) setIsEdit(false);
@@ -213,7 +216,6 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         handleDeleteLine={handleDeleteLine}
         updateLine={updateLine}
         poFileLineId={poFileLineId}
-        poFileId={orderData?.pofileId}
       />
     </div>
   );

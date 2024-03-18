@@ -605,7 +605,7 @@ export interface UpdateOrderByCfaResponse {
 
 export interface UpdateOrderByCfaRequest {
   workspaceId: string;
-  orderId: string;
+  orderId?: string;
   customerId: string;
   lines: UpdatedLine[];
   poFileId?: string;
