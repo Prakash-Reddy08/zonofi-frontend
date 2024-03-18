@@ -17,8 +17,14 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
+  getFormattedAmount,
 } from '@zonofi/shared';
-import { Autocomplete, InputAdornment, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  InputAdornment,
+  TextField,
+  TextareaAutosize,
+} from '@mui/material';
 import { MediaPreview } from '../../../media-preview';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -34,6 +40,8 @@ import moment from 'moment';
 interface OrderNumbers {
   refOrderNumber: string;
   orderId: number;
+  orderValue: string;
+  orderDate: string;
 }
 
 export const ChatActionCreateInvoiceForm: React.FC<{
@@ -122,8 +130,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   const onSelectOrder = (order: OrderNumbers) => {
     const selectedOrders = [...invoiceDetails?.orderNumbers];
     selectedOrders?.push({
-      refOrderNumber: order?.refOrderNumber,
-      orderId: order?.orderId,
+      ...order,
     });
     onChange(selectedOrders, 'orderNumbers');
   };
@@ -200,6 +207,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           return {
             refOrderNumber: item?.orderMetaData?.refOrderNumber,
             orderId: item?.id,
+            orderDate: item?.documentDate,
+            orderValue: item?.totalWithTax,
           };
         })
       );
@@ -238,6 +247,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           options={isFetching ? [] : listOptions}
           value={invoiceDetails?.orderNumbers}
           aria-required
+          clearOnEscape={false}
+          clearIcon={null}
           onOpen={() => onOpenOrdersDropdown()}
           onChange={(e, newVal, reason, details) =>
             details?.option?.orderId !== currentOrder?.id
@@ -274,6 +285,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             />
           )}
           renderOption={(props, option: OrderNumbers) => {
+            const isSelected = invoiceDetails?.orderNumbers?.find(
+              (order) => order?.orderId === option?.orderId
+            );
             if (isFetching) {
               return <LoadingSpinner size={'small'} />;
             }
@@ -287,32 +301,27 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                   padding: 5,
                   paddingLeft: 15,
                   paddingRight: 15,
+                  cursor: 'pointer',
                 }}
+                onClick={() =>
+                  isSelected
+                    ? onUnSelectOrder(option)
+                    : !disableChecks && onSelectOrder(option)
+                }
               >
-                {invoiceDetails?.orderNumbers?.find(
-                  (order) => order?.orderId === option?.orderId
-                ) ? (
-                  <div
-                    onClick={() => onUnSelectOrder(option)}
-                    style={{ cursor: 'pointer' }}
-                  >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {isSelected ? (
                     <COMMS_SVGS.CheckboxChecked
                       style={{
                         marginRight: 10,
                       }}
                     />
-                    <span
-                      className="comms-font-size-regular"
-                      style={{ ...theme.fontConfig.regular }}
-                    >
-                      {option?.refOrderNumber}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    onClick={() => !disableChecks && onSelectOrder(option)}
-                    style={{ cursor: 'pointer' }}
-                  >
+                  ) : (
                     <COMMS_SVGS.CheckboxUnchecked
                       style={{
                         opacity: disableChecks ? 0.3 : 1,
@@ -320,14 +329,27 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                         marginRight: 10,
                       }}
                     />
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span
                       className="comms-font-size-regular"
-                      style={{ ...theme.fontConfig.regular }}
+                      style={{ ...theme.fontConfig.semiBold }}
                     >
                       {option?.refOrderNumber}
                     </span>
+                    <div
+                      style={{ display: 'flex', ...theme.fontConfig.regular }}
+                      className="comms-font-size-small"
+                    >
+                      <span style={{ marginRight: 5 }}>{`Date: ${moment(
+                        option.orderDate
+                      ).format('DD/MM/YYYY')}`}</span>
+                      <span>{`Order Value: ${getFormattedAmount(
+                        Number(option.orderValue)
+                      )}`}</span>
+                    </div>
                   </div>
-                )}
+                </div>
               </li>
             );
           }}
@@ -452,6 +474,29 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
           />
         </LocalizationProvider>
+        <TextField
+          id="outlined-multiline-static"
+          variant="outlined"
+          label="Note"
+          multiline
+          rows={3}
+          placeholder="Enter message"
+          name={'note'}
+          value={invoiceDetails?.note}
+          inputProps={{
+            style: { fontSize: 13 },
+          }}
+          InputLabelProps={{ style: { fontSize: 13 } }}
+          InputProps={{
+            sx: { borderRadius: '10px' },
+          }}
+          onChange={(e) => onChange(e?.target?.value, 'note')}
+          style={{
+            flex: 1,
+            marginBottom: 15,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        />
       </div>
       <span
         style={{
