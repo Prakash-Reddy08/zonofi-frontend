@@ -17,8 +17,6 @@ export const principalUserConfig: Record<PrincipalUserColumnKey, ColumnConfig> =
     },
     action: {
       name: 'Workspace Auth Token',
-      alignment: 'flex-end',
-      flexDirection: 'row',
       field: 'component',
     },
   };

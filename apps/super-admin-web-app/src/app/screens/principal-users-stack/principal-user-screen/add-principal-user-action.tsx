@@ -370,7 +370,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = React.useCallback(() => {
     return (
-      <div style={{...styles.modalContainer, height: 330,}}>
+      <div style={{ ...styles.modalContainer, height: 330 }}>
         <div style={styles.createUserText}>
           You have successfully created user
         </div>
@@ -417,7 +417,13 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         ref={popupRef}
         trigger={
           <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
-            <text style={{ color: '#fff', letterSpacing: 0 }}>
+            <text
+              style={{
+                color: '#fff',
+                letterSpacing: 0,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
               + Add New Principal
             </text>
           </button>
