@@ -300,6 +300,9 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
             <span
               className="invoice-summary-item-value comms-font-size-regular"
               style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                whiteSpace: 'pre-wrap',
                 ...theme.fontConfig.medium,
               }}
             >
@@ -310,7 +313,22 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
                   sx={{ fontSize: 12, marginBottom: '5px' }}
                   width={120}
                 />
-              ) : (
+              ) : fetchInvoiceDetailsResponse?.data?.refOrderNumber?.map(
+                  (refNum) => {
+                    return (
+                      <span
+                        style={{
+                          color: theme.secondary,
+                          fontStyle: 'underline',
+                          ...theme.fontConfig.medium,
+                        }}
+                        className="comms-font-size-regular"
+                      >
+                        {refNum}
+                      </span>
+                    );
+                  }
+                ) ? null : (
                 '-'
               )}
             </span>
@@ -342,6 +360,9 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
                   sx={{ fontSize: 12, marginBottom: '5px' }}
                   width={120}
                 />
+              ) : fetchInvoiceDetailsResponse?.data?.description &&
+                fetchInvoiceDetailsResponse?.data?.description?.length !== 0 ? (
+                fetchInvoiceDetailsResponse?.data?.description
               ) : (
                 '-'
               )}

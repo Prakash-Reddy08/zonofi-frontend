@@ -34,6 +34,8 @@ import './chat-action-create-invoice-drawer.scss';
 interface OrderNumbers {
   refOrderNumber: string;
   orderId: number;
+  orderValue: string;
+  orderDate: string;
 }
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
@@ -58,7 +60,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     invoiceDate: '',
     dueDate: '',
     disableAmount: false,
-    note: 'Note',
+    note: '',
     uploadType: 'image',
   });
 
@@ -156,7 +158,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
-      if (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null) {
+      if (
+        key !== 'note' &&
+        (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
+      ) {
         isValid = false;
         setErrorInput(key);
         break;
@@ -241,6 +246,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
+        description: invoiceDetails?.note,
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
         isVersionTwo: true,
@@ -253,8 +259,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
+        description: invoiceDetails?.note,
         orderIds: [
-          fetchOrderDetailsResponse?.data?.id,
           ...invoiceDetails?.orderNumbers?.map((order) => {
             return order?.orderId;
           }),
@@ -313,6 +319,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         {
           refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
           orderId: fetchOrderDetailsResponse?.data?.id,
+          orderDate: fetchOrderDetailsResponse?.data?.documentDate,
+          orderValue: fetchOrderDetailsResponse?.data?.totalWithTax,
         },
       ],
     });
