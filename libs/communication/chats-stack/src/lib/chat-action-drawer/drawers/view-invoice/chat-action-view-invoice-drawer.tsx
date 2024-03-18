@@ -21,6 +21,7 @@ import {
   downloadFile,
   getFormattedAmount,
   getFormattedDate,
+  openFileInNewTab,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
@@ -135,22 +136,75 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
     });
   };
 
-  const downloadInvoiceFile = (src: string, fileIndex: number) => {
+  const downloadInvoiceFile = (
+    src: string,
+    fileIndex: number,
+    mediaType: 'image' | 'file'
+  ) => {
     setDownloadingFileId(fileIndex);
     const fileName = src.substring(src.lastIndexOf('/') + 1, src.indexOf('?'));
     const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+    console.log(fileName, fileExtension);
     if (src.length > 0) {
-      downloadFile(
-        src,
-        `${fetchInvoiceDetailsResponse?.data?.docNumber}.${fileExtension}`
-      )
-        ?.then(() => {
-          setDownloadingFileId(-1);
-        })
-        ?.catch(() => {
-          setDownloadingFileId(-1);
-        });
+      if (mediaType === 'image') {
+        downloadFile(
+          src,
+          `${fetchInvoiceDetailsResponse?.data?.docNumber}.${fileExtension}`
+        )
+          ?.then(() => {
+            setDownloadingFileId(-1);
+          })
+          ?.catch(() => {
+            setDownloadingFileId(-1);
+          });
+      } else if (mediaType === 'file') {
+        downloadFile(src, fileName);
+      }
     }
+  };
+
+  const renderInvoiceSummary = () => {
+    return (
+      <div className="invoice-sub-heading">
+        <div className="invoice-sub-heading-item">
+          <COMMS_SVGS.DateSkyBg className="invoice-sub-heading-item-icon" />
+          {fetchInvoiceDetailsResponse?.isFetching ? (
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '5px' }}
+              width={150}
+            />
+          ) : (
+            <span style={theme.fontConfig.semiBold}>
+              {moment(fetchInvoiceDetailsResponse?.data?.invoiceDate).format(
+                'D MMM YYYY, hh:mm'
+              )}
+            </span>
+          )}
+        </div>
+        <div className="invoice-sub-heading-item">
+          <COMMS_SVGS.ThreadOrangeBg className="invoice-sub-heading-item-icon" />
+
+          {fetchInvoiceDetailsResponse?.isFetching ? (
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: 12, marginBottom: '5px' }}
+              width={150}
+            />
+          ) : (
+            fetchInvoiceDetailsResponse?.data?.docNumber && (
+              <div style={theme.fontConfig.semiBold}>
+                {`Invoice No: ${
+                  fetchInvoiceDetailsResponse?.data?.docNumber ?? '-'
+                }`}
+              </div>
+            )
+          )}
+        </div>
+      </div>
+    );
   };
 
   const renderInvoiceDetails = () => {
@@ -330,11 +384,13 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
                   return (
                     <InvoiceMediaWrapper
                       src={item?.url}
-                      downloadInvoiceFile={(src) =>
-                        downloadInvoiceFile(src, index)
+                      downloadInvoiceFile={(src, mediaType) =>
+                        downloadInvoiceFile(src, index, mediaType)
                       }
                       key={index}
                       isDownloading={downloadingFileId === index}
+                      index={index + 1}
+                      docNumber={fetchInvoiceDetailsResponse?.data?.docNumber}
                     />
                   );
                 })
@@ -374,18 +430,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (fetchInvoiceDetailsResponse?.isSuccess) {
-      console.log('fetchInvoiceDetailsResponse: ', fetchInvoiceDetailsResponse);
-    }
-  }, [fetchInvoiceDetailsResponse]);
-
-  useEffect(() => {
-    if (getUploadedMediaResponse?.isSuccess) {
-      console.log('getUploadedMediaResponse: ', getUploadedMediaResponse);
-    }
-  }, [getUploadedMediaResponse]);
-
   return (
     <Drawer
       open={actionDrawer?.open}
@@ -400,49 +444,16 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
         <div className="header">
           <div className="title">
             <div className="invoice-heading" style={theme.fontConfig.regular}>
-              <span className="invoice-heading-text">Invoice Details of</span>
+              <span
+                className="invoice-heading-text"
+                style={theme.fontConfig.regular}
+              >
+                Invoice Details of
+              </span>
               <Avatar size="mini" title={channelName} id={id} emoji={emojiId} />
               {` ${channelName}`}
             </div>
-            <div className="invoice-sub-heading">
-              <div className="invoice-sub-heading-item">
-                <COMMS_SVGS.DateSkyBg className="invoice-sub-heading-item-icon" />
-                {fetchInvoiceDetailsResponse?.isFetching ? (
-                  <Skeleton
-                    animation="wave"
-                    variant="text"
-                    sx={{ fontSize: 12, marginBottom: '5px' }}
-                    width={150}
-                  />
-                ) : (
-                  <span style={theme.fontConfig.semiBold}>
-                    {moment(
-                      fetchInvoiceDetailsResponse?.data?.invoiceDate
-                    ).format('D MMM YYYY, hh:mm')}
-                  </span>
-                )}
-              </div>
-              <div className="invoice-sub-heading-item">
-                <COMMS_SVGS.ThreadOrangeBg className="invoice-sub-heading-item-icon" />
-
-                {fetchInvoiceDetailsResponse?.isFetching ? (
-                  <Skeleton
-                    animation="wave"
-                    variant="text"
-                    sx={{ fontSize: 12, marginBottom: '5px' }}
-                    width={150}
-                  />
-                ) : (
-                  fetchInvoiceDetailsResponse?.data?.docNumber && (
-                    <div style={theme.fontConfig.semiBold}>
-                      {`Invoice No: ${
-                        fetchInvoiceDetailsResponse?.data?.docNumber ?? '-'
-                      }`}
-                    </div>
-                  )
-                )}
-              </div>
-            </div>
+            {renderInvoiceSummary()}
           </div>
           <COMMS_SVGS.CloseCross
             color={colors.gray.primary}

@@ -201,13 +201,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           channelId: currentChannel?.id,
           inviteId: currentChannel?.customerId,
           workspaceId: sellerWorkspaceId,
-          text: '',
+          text: 'Reject Payment',
           paymentId: data?.paymentTransactionId,
         })
       );
-      // postBotMessage({
-      //   body: { formData, sellerWorkspaceId },
-      // });
+      postBotMessage({
+        body: { formData, sellerWorkspaceId },
+      });
 
       return;
     }
@@ -254,6 +254,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       <SchemeListMessage
         data={data as SchemeListMessageItem[]}
         text={msgText}
+      />
+    ),
+    requirement: (
+      <OrderCard
+        data={{ ...data, text: msgText } as OrderMessage}
+        onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        type={MessageType.REQUIREMENT}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     order: (

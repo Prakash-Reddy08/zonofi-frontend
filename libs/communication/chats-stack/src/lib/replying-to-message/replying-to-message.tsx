@@ -12,7 +12,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 export const ReplyingToMessage: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;
   const replyingToMessage = useAppSelector(getReplyingToMessage);
-  console.log('replyingToMessage: ', replyingToMessage);
 
   const displayMessage = useMemo(() => {
     return replyingToMessage?.text;

@@ -1328,47 +1328,39 @@ const appTheme: AppTheme = {
       },
       fontConfig: {
         bold: {
-          fontFamily: 'HelveticaNeue-Bold',
+          fontFamily: 'Segoe-UI-Bold',
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue-Medium',
-          fontWeight: 'normal',
+          fontFamily: 'Segoe-UI-SemiBold',
+          fontWeight: '600' as const,
         },
         semiBoldRegFW: {
-          fontFamily: 'HelveticaNeue-Medium',
+          fontFamily: 'Segoe-UI-SemiBold',
+          fontWeight: '500' as const,
+        },
+        regular: {
+          fontFamily: 'Segoe-UI',
           fontWeight: '500' as const,
         },
         medium: {
-          fontFamily: 'HelveticaNeue-Medium',
-          fontWeight: '600' as const,
-        },
-        regular: {
-          fontFamily: 'HelveticaNeue-Regular',
-          fontWeight: '500' as const,
-        },
-        italic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
-          fontWeight: '500' as const,
+          fontFamily: 'Segoe-UI-Bold',
+          fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'HelveticaNeue-Light',
-          fontWeight: '500' as const,
+          fontFamily: 'Segoe-UI',
+          fontWeight: '300' as const,
         },
-        thin: {
-          fontFamily: 'HelveticaNeue-Thin',
-          fontWeight: '500' as const,
-        },
-        ultraThin: {
-          fontFamily: 'HelveticaNeue-Ultralight',
-          fontWeight: '500' as const,
+        italic: {
+          fontFamily: 'Segoe-UI-Italic',
+          fontWeight: '400' as const,
         },
         boldItalic: {
-          fontFamily: 'HelveticaNeue-Regular',
+          fontFamily: 'Segoe-UI-BoldItalic',
           fontWeight: '900' as const,
         },
         semiBoldItalic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
+          fontFamily: '',
           fontWeight: '600' as const,
         },
         condensedRegular: {

@@ -159,6 +159,7 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
+  text?: string;
 }
 export interface PaymentMesssage extends OrderMessage {
   type: string;
@@ -169,6 +170,7 @@ export interface PaymentMesssage extends OrderMessage {
   upiTransactionId: string;
   transactionDate?: string;
   totalAmount?: string;
+  paymentDate?: string;
 }
 
 export interface InvoiceMessage {
