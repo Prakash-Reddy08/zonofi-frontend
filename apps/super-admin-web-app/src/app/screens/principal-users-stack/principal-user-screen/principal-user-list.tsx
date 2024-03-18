@@ -86,8 +86,8 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         textStyle: { color: theme.text.primary },
       },
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
-      email: '-',
-      gst: '-',
+      email: item?.user?.email ?? '-',
+      gst: item?.gstIn ?? '-',
       action: (
         <div
           style={{
