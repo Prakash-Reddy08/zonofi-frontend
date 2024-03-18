@@ -269,7 +269,10 @@ export const OrderCardData = (
           ? [
               {
                 key: '🗓️ Date: ',
-                value: moment(payment?.paymentDate).format('DD/MM/YYYY'),
+                value: moment(payment?.paymentDate)
+                  .add(-5, 'hours')
+                  .add(-30, 'minutes')
+                  .format('DD/MM/YYYY, , h:mm a'),
               },
             ]
           : []),
