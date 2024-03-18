@@ -23,6 +23,8 @@ import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.css';
 import { List, ListItem, ListItemButton } from '@mui/material';
 import { useSpring, animated } from 'react-spring';
+import PulseDot from 'react-pulse-dot';
+import 'react-pulse-dot/dist/index.css';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -92,13 +94,14 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     justifyContent: 'center',
   },
   tag: {
-    paddingInline: 6,
+    paddingInline: 4,
+    paddingRight: 6,
     ...theme.fontConfig.semiBold,
     fontSize: 10,
     letterSpacing: -0.1,
     lineHeight: '12px',
     textTransform: 'uppercase',
-    borderRadius: 2,
+    borderRadius: 3,
     background: '#E4D9FF',
     color: '#4600FF',
     display: 'flex',
@@ -197,6 +200,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
               style={{
                 ...globalStyles.flexRowAlCenterJcSpaceBetn,
                 ...globalStyles.displayFlex,
+                marginBottom: 4,
               }}
             >
               <div
@@ -213,7 +217,8 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
               </div>
             </div>
             {tab.unreadCount > 0 && (
-              <div style={{ ...styles.tag, marginTop: 4 }}>
+              <div style={{ ...styles.tag }}>
+                <PulseDot style={{ fontSize: '0.5em' }} />{' '}
                 {tab.latestTransactionMessage}
               </div>
             )}
