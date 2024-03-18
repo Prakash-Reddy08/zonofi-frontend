@@ -32,7 +32,6 @@ const ThreadsTabNavigator: React.FC = () => {
     { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
   ];
   const renderTab = ({ label, Icon, value }, index) => {
-    console.log('selected tab value => ', selectedTabValue, value);
     return (
       <Tab
         key={index}

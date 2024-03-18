@@ -42,12 +42,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     buttonIsLoading
   )[variant];
 
-
-  if (type === MessageType.PAYMENT) {
-    console.log(data);
-    console.log(data);
-  }
-
   return cardData ? (
     <div className={`msg-card ${isOwn ? 'msg-card__isOwn' : ''}`}>
       {cardData?.image && (

@@ -211,6 +211,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           <div className="pn-forward__container__options">
             {requiredOptions.map(([key, { title }]) => (
               <RadioButton
+                key={key}
                 text={title}
                 isSelected={selectedOption === key}
                 onPress={() => setSelectedOption(key)}

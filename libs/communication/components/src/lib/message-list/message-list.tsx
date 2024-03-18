@@ -18,6 +18,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
+import _ from 'lodash';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -154,6 +155,7 @@ export const useMessageListCore = () => {
     async (m: MessageEnvelope) => {
       if (m?.actions?.['deleted']) return m;
       const { message } = m;
+      if (!_.isString(message.text)) message.text = '';
       if (!message.type) return m;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
