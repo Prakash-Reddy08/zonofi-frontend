@@ -248,48 +248,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     }
   }, [data]);
 
-  console.log('searchKey: ', searchKey);
-
   return (
-    <>
-      <section>
-        {!isEdit ? (
-          // <div className="search_bar">
-          //   <COMMS_SVGS.Search className="icon" />
-          //   <input
-          //     onChange={onSearchHandler}
-          //     placeholder={'Search SKU, Product Name'}
-          //     style={theme.fontConfig.regular}
-          //     value={searchKey}
-          //   />
-          //   {searchKey?.length !== 0 && (
-          //     <COMMS_SVGS.CloseCross
-          //       className="close-icon"
-          //       onClick={() => setSearchKey('')}
-          //     />
-          //   )}
-          // </div>
-          <SearchInputField onSearchHandler={onSearchHandler} theme={theme} />
-        ) : (
-          <div />
-        )}
-        {allowEdit && (isEdit ? editActions() : viewActions())}
-      </section>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData || [])}
-        tableContainerStyles={{
-          borderInline: '1px solid #DFE0E0',
-          borderBottom: '1px solid #DFE0E0',
-          borderRadius: 8,
-          backgroundColor: '#ffffff',
-          marginInline: 16,
-          marginBottom: 16,
-          width: 'auto',
-          height: '100%',
-        }}
-      />
-    </>
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(filteredData || [])}
+    />
   );
 };
 

@@ -1,4 +1,4 @@
-import { Drawer } from '@mui/material';
+import { Drawer, Tooltip } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
@@ -61,7 +61,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
 
   const [isEdit, setIsEdit] = useState(false);
+  const [searchActive, setSearchActive] = useState(false);
+  const [selectedTab, setSelectedTab] = useState('products');
   const [data, setData] = useState<OrderData>();
+  const [hover, setHover] = useState('');
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -273,14 +276,53 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       return isCFAPermittedToCreateOrder;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [
+    loggedInUser,
+    data?.status,
+    isCustomerPermittedToCreateOrder,
+    isCFAPermittedToCreateOrder,
+  ]);
 
   const shouldApproveBeRendered = useMemo(() => {
     if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
-      return isCFAPermittedToCreateOrder;
+      return isCFAPermittedToCreateOrder && !isEdit;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
+
+  const tabs: Record<string, JSX.Element> = {
+    products: (
+      <ViewOrderTable
+        columnConfig={columnConfig}
+        data={data?.lines || []}
+        setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        onSaveChanges={onSaveChanges}
+        allowEdit={allowEdit}
+      />
+    ),
+    orderData: <div>Order Data</div>,
+    statusHistory: <div>Status History</div>,
+  };
+
+  const actionButtons: Record<
+    string,
+    { tooltip: string; icon: JSX.Element; onClick: () => void }
+  > = {
+    search: {
+      tooltip: 'Search',
+      icon: (
+        <COMMS_SVGS.Search width={24} onClick={() => setSearchActive(true)} />
+      ),
+      onClick: () => {},
+    },
+    edit: {
+      tooltip: 'Edit Order',
+      icon: <COMMS_SVGS.EditIcon />,
+      onClick: () => setIsEdit(true),
+    },
+  };
 
   return (
     <Drawer
@@ -292,7 +334,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       }}
       id="chat-drawer-root"
     >
-      <main>
+      <main className="order-container">
         <section className="header-section">
           <div className="header-content">
             <div className="title" style={theme.fontConfig.regular}>
@@ -350,7 +392,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         </section>
         <section className="summary-section">
           {summaryData.map(({ header, value, color }, index) => (
-            <div style={{ display: 'flex', flex: 1 }}>
+            <div style={{ display: 'flex', flex: 1 }} key={index}>
               <div className="item">
                 <div
                   style={{
@@ -384,15 +426,57 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             </div>
           ))}
         </section>
-        <ViewOrderTable
-          columnConfig={columnConfig}
-          data={data?.lines || []}
-          setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-          onSaveChanges={onSaveChanges}
-          allowEdit={allowEdit}
-        />
+        <section className="main-section">
+          <div className="order-header">
+            <div className="tab-navigator">
+              {Object.keys(tabs).map((tab, index) => (
+                <span
+                  key={index}
+                  className={`tab ${selectedTab === tab ? 'selected' : ''}`}
+                  onClick={() => setSelectedTab(tab)}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...(selectedTab === tab
+                      ? { color: theme.secondary, borderColor: theme.secondary }
+                      : { color: '#808285', borderColor: 'transparent' }),
+                  }}
+                >
+                  {_.startCase(_.camelCase(tab))}
+                </span>
+              ))}
+            </div>
+            {selectedTab === 'products' && (
+              <div className="action-section">
+                {Object.entries(actionButtons).map(
+                  ([buttonKey, { icon, onClick, tooltip }]) => (
+                    <Tooltip
+                      title={tooltip}
+                      onMouseEnter={() => setHover(buttonKey)}
+                      onMouseLeave={() => setHover('')}
+                    >
+                      <div
+                        className="button"
+                        onClick={onClick}
+                        style={
+                          buttonKey === hover
+                            ? {
+                                color: theme.secondary,
+                                border: `1px solid ${theme.secondary}`,
+                                background: `${theme.secondary}1A`,
+                              }
+                            : {}
+                        }
+                      >
+                        {icon}
+                      </div>
+                    </Tooltip>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+          {tabs[selectedTab]}
+        </section>
         {shouldApproveBeRendered && (
           <footer>
             <div>
