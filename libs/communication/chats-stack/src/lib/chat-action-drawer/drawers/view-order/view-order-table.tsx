@@ -11,7 +11,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 export interface OrderDataLine {
   orderId: number;
@@ -36,6 +36,12 @@ interface ViewOrderTableProps {
   setIsEdit: (val: boolean) => void;
   onSaveChanges: () => void;
   allowEdit: boolean;
+  activeRowInput: number;
+  keyboardHandler: (
+    actionType: string,
+    itemIndex: number,
+    e?: KeyboardEvent<HTMLInputElement>
+  ) => any;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -46,17 +52,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   setIsEdit,
   onSaveChanges,
   allowEdit,
+  activeRowInput,
+  keyboardHandler,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
-
-  useEffect(() => {
-    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
-    setData(sorted);
-  }, [data, sortBy, sortDirection]);
 
   const onSearchHandler = debounce(
     (value: string) => {
@@ -151,10 +154,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             <InputField
               theme={theme}
               initialVal={item?.newQty}
-              onChange={(newVal) => {
-                updateQuantity(index, newVal);
-              }}
+              onChange={updateQuantity}
               key={index}
+              itemIndex={index}
+              activeRowInput={activeRowInput}
+              keyboardHandler={keyboardHandler}
             />
           ) : (
             item?.quantity
@@ -248,7 +252,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     }
   }, [data]);
 
-  console.log('searchKey: ', searchKey);
+  useEffect(() => {
+    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+    setData(sorted);
+  }, [data, sortBy, sortDirection]);
 
   return (
     <>
@@ -297,12 +304,29 @@ const InputField = ({
   initialVal,
   onChange,
   theme,
+  itemIndex,
+  activeRowInput,
+  keyboardHandler,
 }: {
   initialVal: number;
-  onChange: (val: number) => void;
+  onChange: (index: number, val: number) => void;
   theme: Theme;
+  itemIndex: number;
+  activeRowInput: number;
+  keyboardHandler: (
+    actionType: string,
+    itemIndex: number,
+    e?: KeyboardEvent<HTMLInputElement>
+  ) => any;
 }) => {
   const [val, setVal] = useState(initialVal?.toString());
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (activeRowInput === itemIndex) {
+      ref.current.focus();
+    }
+  }, [activeRowInput]);
 
   return (
     <div
@@ -321,26 +345,26 @@ const InputField = ({
           width: 110,
         }}
       >
-        <div
+        <input
           style={{
-            display: 'flex',
+            border: 'none',
+            textAlign: 'right',
+            width: '100%',
+            background: 'inherit',
             padding: 8,
           }}
-        >
-          <input
-            style={{
-              border: 'none',
-              textAlign: 'right',
-              width: '100%',
-            }}
-            onChange={(e) => setVal(e?.target.value)}
-            onBlur={() => {
-              const qty = Number(val);
-              onChange(!_.isNaN(qty) ? qty : initialVal);
-            }}
-            value={val}
-          />
-        </div>
+          ref={ref}
+          onChange={(e) => setVal(e?.target.value)}
+          onKeyDown={(e) => {
+            keyboardHandler('', itemIndex, e);
+          }}
+          onBlur={() => {
+            const qty = Number(val);
+            onChange(itemIndex, !_.isNaN(qty) ? qty : initialVal);
+          }}
+          value={val}
+          key={itemIndex}
+        />
       </div>
     </div>
   );
