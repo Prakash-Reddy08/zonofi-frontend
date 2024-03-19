@@ -33,6 +33,9 @@ export const FeedsModal = forwardRef(
         snapPoints={snapPoints}
         activeOffsetY={activeOffsetY}
         hasBlur={false}
+        onDismiss={() =>
+          dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()))
+        }
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View
