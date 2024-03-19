@@ -85,6 +85,21 @@
 		<string>MontserratAlternates-Medium.ttf</string>
 		<string>Calibri-BoldItalic.ttf</string>
 		<string>HelveticaNeue-Medium.ttf</string>
+		<string>TTHoves-Black.ttf</string>
+		<string>TTHoves-BlackItalic.ttf</string>
+		<string>TTHoves-Bold.ttf</string>
+		<string>TTHoves-BoldItalic.ttf</string>
+		<string>TTHoves-DemiBold.ttf</string>
+		<string>TTHoves-DemiBoldItalic.ttf</string>
+		<string>TTHoves-ExtraBold.ttf</string>
+		<string>TTHoves-ExtraBoldItalic.ttf</string>
+		<string>TTHoves-Italic.ttf</string>
+		<string>TTHoves-Light.ttf</string>
+		<string>TTHoves-LightItalic.ttf</string>
+		<string>TTHoves-Medium.ttf</string>
+		<string>TTHoves-MediumItalic.ttf</string>
+		<string>TTHoves-Regular.ttf</string>
+		<string>TTHoves-Thin.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

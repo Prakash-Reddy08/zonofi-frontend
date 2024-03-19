@@ -92,6 +92,66 @@
     {
       "path": "src/assets/fonts/Segoe-UI-Bold.ttf",
       "sha1": "b2b26ea5a35f7c2f107d358f584985aa14218c4d"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Black.ttf",
+      "sha1": "13acb954173b352a10d002ce610c7f7e18ae8571"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-BlackItalic.ttf",
+      "sha1": "7379d55500eb3363a6e2d5bb77500baf982cdc18"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Bold.ttf",
+      "sha1": "3d35cc53cb9c99f262af4e34c1b5822c181f9654"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-BoldItalic.ttf",
+      "sha1": "c36195819d9c441d3ad66ea9e8352e2560f94c10"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-DemiBold.ttf",
+      "sha1": "ea136ce0b387e62bbe7d94703391bcb5980f12c3"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-DemiBoldItalic.ttf",
+      "sha1": "9fb0f79c4d32fde973b599f8f9b911f8a55bfed5"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-ExtraBold.ttf",
+      "sha1": "dc9d9f1047414a7877659b50e76dc3b1d035836d"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-ExtraBoldItalic.ttf",
+      "sha1": "8bcf3de888ce9200580f197a63b30c1b6ae8e7cc"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Italic.ttf",
+      "sha1": "88fb82fcef7dcef35a6d0d7cff40551edba76ff3"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Light.ttf",
+      "sha1": "981193cad0a1e7d07b78200f310db15e62a24839"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-LightItalic.ttf",
+      "sha1": "7b87f3e9d6ad2ceceb8ca27b81950af281509a14"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Medium.ttf",
+      "sha1": "37b6eda2726e1bd100c42e57d415e6eec17af788"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-MediumItalic.ttf",
+      "sha1": "60724c1a5a36d52d2dcbe03d268d822d0260aee8"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Regular.ttf",
+      "sha1": "b72fbb0af1496081dc7bd75d62df5d624415eb23"
+    },
+    {
+      "path": "src/assets/fonts/TTHoves-Thin.ttf",
+      "sha1": "2b6535ccb5827d550c93906065df13d3ddbb1dfb"
     }
   ]
 }
