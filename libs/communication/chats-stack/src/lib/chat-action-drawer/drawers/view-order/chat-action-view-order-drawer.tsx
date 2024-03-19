@@ -26,7 +26,7 @@ import {
   actionToastContent,
   MultiToastType,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -65,6 +65,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState('products');
   const [data, setData] = useState<OrderData>();
   const [hover, setHover] = useState('');
+  const [activeRowInput, setActiveRowInput] = useState<number>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -80,6 +81,32 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   );
 
   const { open, orderId, customerId } = actionDrawer;
+
+  const keyboardHandler = (
+    actionType: string,
+    itemIndex: number,
+    event?: KeyboardEvent<HTMLInputElement>
+  ) => {
+    console.log(event, itemIndex);
+
+    if (actionType === 'blur') {
+      setActiveRowInput(-1);
+    } else if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRowInput(nextIndex);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (itemIndex === data?.lines?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRowInput(nextIndex);
+    }
+  };
 
   const onCloseActionDrawer = () => {
     dispatch(
@@ -295,11 +322,16 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       <ViewOrderTable
         columnConfig={columnConfig}
         data={data?.lines || []}
-        setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
+        setData={(val) => {
+          setData((prev) => ({ ...prev, lines: val }));
+          keyboardHandler('blur', activeRowInput);
+        }}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         onSaveChanges={onSaveChanges}
         allowEdit={allowEdit}
+        activeRowInput={activeRowInput}
+        keyboardHandler={keyboardHandler}
       />
     ),
     orderData: <div>Order Data</div>,

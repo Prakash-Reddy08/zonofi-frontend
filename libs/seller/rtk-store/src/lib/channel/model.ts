@@ -147,6 +147,9 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
+  hasLatestOrder?: boolean;
+  hasLatestPayment?: boolean;
+  hasPriceListEnquiry?: boolean;
 }
 
 export interface ChannelCustomer {

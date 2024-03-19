@@ -217,12 +217,37 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                 {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
               </div>
             </div>
-            {tab.unreadCount > 0 && (
-              <div style={{ ...styles.tag }}>
-                <PulseDot color="#4500FF" style={{ fontSize: '0.5em' }} />{' '}
-                {tab.latestTransactionMessage}
-              </div>
-            )}
+            <div style={{ display: 'flex', flexDirection: 'row' }}>
+              {tab?.hasLatestOrder && (
+                <div style={{ ...styles.tag, marginRight: 4 }}>
+                  <PulseDot color="#4500FF" style={{ fontSize: '0.5em' }} />{' '}
+                  {'Order'}
+                </div>
+              )}
+              {tab?.hasLatestPayment && (
+                <div style={{ ...styles.tag, marginRight: 4 }}>
+                  <PulseDot color="#4500FF" style={{ fontSize: '0.5em' }} />{' '}
+                  {'Payment'}
+                </div>
+              )}
+              {tab?.hasPriceListEnquiry && (
+                <div
+                  style={{
+                    ...styles.tag,
+                    background: '#F1EFE6',
+                    color: '#A38E4E',
+                  }}
+                >
+                  <PulseDot
+                    color="#A38E4E"
+                    style={{ fontSize: '0.5em', color: '#A38E4E' }}
+                  />{' '}
+                  {'Price Enquiry'}
+                </div>
+              )}
+            </div>
+
+            {/* )} */}
           </div>
         </ListItemButton>
       </ListItem>

@@ -43,6 +43,9 @@ export const ThreadsSidePanelList: React.FC = () => {
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+          hasLatestOrder: thread.hasLatestOrder,
+          hasLatestPayment: thread.hasLatestPayment,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
         .sort(
           (a, b) =>
