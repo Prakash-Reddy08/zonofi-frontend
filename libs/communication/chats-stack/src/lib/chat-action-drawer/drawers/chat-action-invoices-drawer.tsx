@@ -158,7 +158,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: undefined,
         timetoken: '',
       })

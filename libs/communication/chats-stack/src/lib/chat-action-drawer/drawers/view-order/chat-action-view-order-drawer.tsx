@@ -80,7 +80,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     getConfigByTableKey('chatActionViewOrderEdit')
   );
 
-  const { open, orderId, customerId } = actionDrawer;
+  const { open, entityId: orderId, customerId } = actionDrawer;
 
   const keyboardHandler = (
     actionType: string,
@@ -114,7 +114,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         open: false,
         type: ChatActionType.VIEW_ORDER,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: undefined,
         timetoken: '',
       })

@@ -31,9 +31,8 @@ export const initialMsgState: MsgState = {
     open: false,
     type: ChatActionType.SEND_PRICES,
     suggestions: [],
-    orderId: undefined,
+    entityId: undefined,
     customerId: '',
-    invoiceId: undefined,
   },
   scrollToBottom: false,
 };

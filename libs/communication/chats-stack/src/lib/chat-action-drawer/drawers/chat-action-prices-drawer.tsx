@@ -174,7 +174,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: undefined,
         timetoken: '',
       })

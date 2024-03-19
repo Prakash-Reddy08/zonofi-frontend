@@ -644,4 +644,5 @@ export enum ChatActionType {
   VIEW_INVOICE = 'View Invoice',
   PAYMENT_RECEIVED = 'Payment Received',
   PAYMENT_REJECTED = 'Payment Rejected',
+  PRODUCT_DETAILS = 'Product Details',
 }

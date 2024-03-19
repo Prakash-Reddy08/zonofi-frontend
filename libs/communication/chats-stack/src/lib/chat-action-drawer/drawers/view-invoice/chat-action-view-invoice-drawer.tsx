@@ -13,12 +13,10 @@ import {
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  AllInclusiveTable,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   ChatActionType,
   SHARED_SVGS,
-  TableSkeleton,
   ThemeContext,
   colors,
   downloadFile,
@@ -28,7 +26,6 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -82,7 +79,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: undefined,
         timetoken: '',
       })
@@ -468,15 +465,15 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   };
 
   useEffect(() => {
-    if (actionDrawer?.invoiceId) {
+    if (actionDrawer?.entityId) {
       fetchInvoiceDetails({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        inviteId: actionDrawer?.invoiceId,
+        inviteId: actionDrawer?.entityId,
       });
       getUploadedMedia({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         documentType: 'invoice',
-        entityId: actionDrawer?.invoiceId,
+        entityId: actionDrawer?.entityId,
         subType: 'invoice_copy',
       });
     }

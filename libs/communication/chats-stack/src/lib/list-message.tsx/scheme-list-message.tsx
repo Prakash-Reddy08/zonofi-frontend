@@ -6,11 +6,15 @@ import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
 interface SchemeListMessageProps {
   data: SchemeListMessageItem[];
   text: string;
+  isOwn?: boolean;
+  onProductDetails: (id: string) => void;
 }
 
 export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
   data,
+  isOwn = false,
   text,
+  onProductDetails,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const dataKeys: DataKeys[] = [
@@ -26,11 +30,13 @@ export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
   ];
   return (
     <ListMessageWrapper<SchemeListMessageItem>
+      isOwn={isOwn}
       headerText={`Sent ${data.length} Scheme(s)`}
       title={'💲Schemes:'}
       note={text}
       data={data}
       dataKeys={dataKeys}
+      // onItemClick={onProductDetails}
       extra={
         <div
           className="sub-message comms-font-size-regular"
