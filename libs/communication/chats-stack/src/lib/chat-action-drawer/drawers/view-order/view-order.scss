@@ -121,6 +121,8 @@ section {
       align-items: center;
       justify-content: center;
       color: #808285;
+      border: 1px solid transparent;
+      cursor: pointer;
 
       &:hover {
         background: #4481b41a;
