@@ -731,18 +731,16 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     downloadPODetails: builder.query<
-      {data: string, fileName: string},
-      { poFileId: string; workspaceId: string }
+      string,
+      { pofileId: string; workspaceId: string, downloadContentType: string }
     >({
       query(args) {
+        const {workspaceId, ...otherParams} = args
         return {
-          url: `poFile/download/${args.workspaceId}?pofileId=${args.poFileId}`,
+          url: `poFile/download/${workspaceId}`,
           method: 'GET',
-          responseHandler: async (response) => { 
-            const textData = await response.text();
-            const file = textData?.split('filename:')
-            return {fileName: file[1], data: file[0]}
-          },
+          params: otherParams,
+          responseHandler: (response) => response.text(),
         };
       },
     }),
