@@ -573,8 +573,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      const blob = new Blob([downloadResponse?.data], { type: 'text/csv' });
-      const filename = `${response?.data?.pofileId}.csv`;
+      const blob = new Blob([downloadResponse?.data?.data], { type: 'text/csv' });
+      const filename = downloadResponse?.data?.fileName;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
