@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedRadioButton } from './animated-radio-button';
@@ -14,6 +14,7 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
   isSelected,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
+  const [lastPressTime, setLastPressTime] = useState(0);
 
   const handleCheckboxPress = () => {
     onPress();
@@ -23,10 +24,20 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
     setChecked(isSelected);
   }, [isSelected]);
 
+  const handlePress = () => {
+    const currentTime = new Date().getTime();
+    const timeSinceLastPress = currentTime - lastPressTime;
+    if (timeSinceLastPress > 500) {
+      // Adjust the timeframe as needed
+      handleCheckboxPress();
+      setLastPressTime(currentTime);
+    }
+  };
+
   return (
     <Pressable
       style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
-      onPress={handleCheckboxPress}
+      onPress={handlePress}
     >
       <AnimatedRadioButton
         checked={checked}
