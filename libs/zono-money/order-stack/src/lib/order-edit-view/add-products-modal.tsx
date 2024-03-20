@@ -6,7 +6,6 @@ import {
   ProductVariant,
   getCustomerInvite,
   useGetProductsMutation,
-  useSuggestedMappingMutation,
 } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
@@ -40,7 +39,6 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [fetchProducts, productResponse] = useGetProductsMutation();
-  const [suggestMappings, suggestResponse] = useSuggestedMappingMutation();
   const [products, setProducts] = useState<ProductVariant[]>();
 
   const getProducts = () => {
@@ -52,43 +50,15 @@ export const AddProductsModal: React.FC<AddProductsModalProps> = ({
   };
 
   useEffect(() => {
-    if (searchKey.length) getProducts();
-    else if (poFileLineId) {
-      suggestMappings({
-        customerId: inviteId,
-        poFileLineId: poFileLineId,
-        workspaceId: seller?.workspaceId,
-      });
-    } else {
-      getProducts();
-    }
-  }, [seller, inviteId, searchKey, poFileLineId]);
+    getProducts();
+  }, [seller, inviteId, searchKey]);
 
   useEffect(() => {
-    if (searchKey.length) {
-      const data = productResponse?.data?.products?.map(
-        (x) => x?.productVariants?.[0]
-      );
-      setProducts(data);
-    } else if (poFileLineId) {
-      const data: ProductVariant[] =
-        suggestResponse?.data?.map(
-          (x) =>
-            ({
-              id: x.productVariantId,
-              name: x.productName,
-              price: x.pts,
-              sku: x.companyProductCode,
-            } as ProductVariant)
-        ) || [];
-      setProducts(data);
-    } else {
-      const data = productResponse?.data?.products?.map(
-        (x) => x?.productVariants?.[0]
-      );
-      setProducts(data);
-    }
-  }, [poFileLineId, productResponse, searchKey.length, suggestResponse]);
+    const data = productResponse?.data?.products?.map(
+      (x) => x?.productVariants?.[0]
+    );
+    setProducts(data);
+  }, [productResponse]);
 
   return (
     <BottomSheetWeb isVisible={isVisible} onClose={onClose}>

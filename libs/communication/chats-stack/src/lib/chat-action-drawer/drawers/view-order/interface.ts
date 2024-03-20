@@ -1,0 +1,33 @@
+export interface OrderData {
+  skuCount: string;
+  discount: number;
+  tax: number;
+  total: number;
+  totalWithTax: number;
+  invoiceNumber: string;
+  invoiceValue: number;
+  createdDate: string;
+  lines: OrderDataLine[];
+  importSource: string;
+  poFileId: string;
+  status: string;
+  orderNumber?: string;
+  customerId: string;
+  customerName: string;
+}
+
+export interface OrderDataLine {
+  orderId: number;
+  orderLineId: number;
+  poFileLineId: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+}

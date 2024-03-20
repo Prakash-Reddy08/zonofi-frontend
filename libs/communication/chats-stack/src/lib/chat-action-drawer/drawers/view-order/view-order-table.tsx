@@ -12,22 +12,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
-
-export interface OrderDataLine {
-  orderId: number;
-  orderLineId: number;
-  poFileLineId: string;
-  skuCode: string;
-  title: string;
-  moq: number;
-  quantity: number;
-  price: number;
-  total: number;
-  newQty: number;
-  productVariantId: number;
-  deleted: boolean;
-  isEdited: boolean;
-}
+import { OrderDataLine } from './interface';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;

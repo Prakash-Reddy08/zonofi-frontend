@@ -90,9 +90,9 @@ export const ListMessageWrapper = <T,>({
             </li>
           ))}
         </ol>
-        {note && (
+        {note?.length !== 0 && (
           <div
-            className="title comms-font-size-regular"
+            className="title note comms-font-size-regular"
             style={theme.fontConfig.bold}
           >
             {note}

@@ -30,9 +30,13 @@
       text-indent: 16px;
     }
 
+    .note {
+      margin-bottom: 16px;
+    }
+
     ol {
-      margin: 8px 0;
-      padding: 12px 20px;
+      margin: 0;
+      padding: 12px;
       background: var(--chat--light__background--1);
       border-radius: 6px;
       list-style-type: none;
@@ -57,7 +61,6 @@
     }
 
     .sub-message {
-      margin-top: 16px;
       border-top: 1px dashed var(--chat--light__color--1);
       padding: 16px 0;
       color: var(--chat--light__color--1);

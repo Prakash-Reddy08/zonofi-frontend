@@ -82,36 +82,77 @@ main.order-container {
       }
     }
 
-    .search_bar {
+    .search-container {
       display: flex;
-      background: #ffffff;
-      border: 1px solid #d5dae3;
-      border-radius: 4px;
+      flex-direction: column;
+      flex: 0.8;
       margin: 6px 12px;
-      padding: 6px 12px;
-      align-items: center;
-      flex: 0.5;
+      position: relative;
 
-      .icon {
-        margin-right: 8px;
-      }
+      .search_bar {
+        display: flex;
+        background: #ffffff;
+        border: 1px solid #d5dae3;
+        border-radius: 4px;
+        padding: 6px 12px;
+        align-items: center;
 
-      .close-icon {
-        width: 15px;
-        height: 15px;
-        opacity: 0.5;
-        cursor: pointer;
-      }
+        .icon {
+          margin-right: 8px;
+        }
 
-      input {
-        font-size: 14px;
-        padding-block: 4px;
-        border: none;
-        flex: 1;
+        .close-icon {
+          width: 15px;
+          height: 15px;
+          opacity: 0.5;
+          cursor: pointer;
+        }
 
-        &::placeholder {
-          color: '#BFC0C2';
+        input {
           font-size: 14px;
+          padding-block: 4px;
+          border: none;
+          flex: 1;
+
+          &::placeholder {
+            color: '#BFC0C2';
+            font-size: 14px;
+          }
+        }
+      }
+
+      .product-list {
+        z-index: 999;
+        position: absolute;
+        top: 45px;
+
+        padding: 8px 0;
+        border-radius: 8px;
+        background-color: #ffffff;
+        box-shadow: 0px 1px 6px #1d1d2252;
+        height: 60vh;
+        overflow: scroll;
+
+        .product-search-card {
+          padding: 16px;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+
+          .name {
+            font-size: 16px;
+            line-height: 21px;
+          }
+
+          .sub-text {
+            font-size: 12px;
+            line-height: 21px;
+          }
+
+          &:not(:last-child) {
+            border-bottom: 1px solid #dfe0e0;
+          }
         }
       }
     }
