@@ -22,6 +22,8 @@ import { RootStackParamList } from './stack-param-list';
 import Config from 'react-native-ultimate-config';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { SalesRepPrincipalDetailsScreen } from '../screens';
+import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -36,16 +38,19 @@ export const AuthNavigator = () => {
 };
 
 export const MainAppNavigator = () => {
+  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
         name={ZONOAPPROUTES.PRINCIPAL_STACK}
         component={PrincipalStack}
       />
-      <RootStack.Screen
-        name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
-        component={BottomNavigationStack}
-      />
+      {isPharmConnect && (
+        <RootStack.Screen
+          name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
+          component={BottomNavigationStack}
+        />
+      )}
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
@@ -62,6 +67,10 @@ export const MainAppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK}
+        component={ZonoDistributorBottomNavigationStack}
       />
     </RootStack.Group>
   );

@@ -3,7 +3,9 @@
   "HOME": "Home",
   "CART": "Cart",
   "MORE_OPTIONS": "More Options",
+  "ACTIONS": "Actions",
   "ORDERS": "Orders",
+  "ORDER": "Order",
   "RETURNS": "Returns",
   "LEDGER": "Ledger",
   "QUICK_LINKS": "Quick Links",
@@ -420,6 +422,7 @@
   "ZONO_SUPPORT_MAIL_LINK": "mailto:support@zonoapp.com",
   "ZONO_ABOUT_SECTION_TEXT": "ZONO is a mobile first Smart Collaboration & Fintech platform specifically designed for distribution supply chains. It helps brands digitize its route to the market, reduce friction with distributors & dealer networks and reach the last mile by bringing people processes and data from multiple business functions on a single platform.",
   "SUPPORT_FAQ_LINK": "https://pharmconnecttes.freshdesk.com/support/home",
+  "WHATSAPP_LINK": "whatsapp://app",
   "APP_VERSION": "1.0.0-13",
   "CREDIT_NOTE_GENERATED": "Credit Note Generated",
   "X_DRAFT": "X is in draft",
@@ -495,5 +498,8 @@
   "COMMING_SOON": "Coming Soon",
   "CHECKIN": "Check In",
   "YOU_SURE_CHECK_IN_X": "Are sure you want to check in at X.",
-  "CHECKINS": "Checkins"
+  "CHECKINS": "Checkins",
+  "BUY": "Buy",
+  "SELL": "Sell",
+  "THREADS": "Threads"
 }

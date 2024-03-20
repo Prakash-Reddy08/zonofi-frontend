@@ -33,12 +33,27 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-
+  const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const workspace = getWorkspace(store.getState());
 
   React.useEffect(() => {
     getData();
   }, []);
+
+  const navigateToPrincipalSelectionScreen = () => {
+    navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+      screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+    });
+  };
+
+  const navigateToZonoDistributorHomeScreen = () => {
+    navigation.navigate(
+      ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      {
+        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN,
+      }
+    );
+  };
 
   const checkNotificationPermission = async () => {
     checkNotifications()
@@ -46,9 +61,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
         switch (status) {
           case RESULTS.GRANTED:
             //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-            });
+            isPharmConnect
+              ? navigateToPrincipalSelectionScreen()
+              : navigateToZonoDistributorHomeScreen();
             break;
           default:
             //@ts-ignore

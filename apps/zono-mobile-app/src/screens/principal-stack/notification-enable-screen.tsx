@@ -25,9 +25,25 @@ export const NotificationEnableScreen: React.FC<
   const openSettings = () => {
     Linking.openSettings();
   };
-
-  const navigateToPrincipalScreen = () => {
-    navigation.navigate(ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN);
+  const isPharmConnect = UltimateConfig.APP === AppName.PHARMCONNECT;
+  /*
+   * Env:
+   *      1. Pharmconnect: navigate to principal selection screen,
+   *      2. Zono Digital: navigate to zono distributor home screen
+   */
+  const navigate = () => {
+    if (isPharmConnect) {
+      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK, {
+        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+      });
+    } else {
+      navigation.navigate(
+        ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+        {
+          screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN,
+        }
+      );
+    }
   };
 
   const showAlert = () => {
@@ -46,7 +62,7 @@ export const NotificationEnableScreen: React.FC<
         {
           text: Strings.OK,
           onPress: () => {
-            navigateToPrincipalScreen();
+            navigate();
           },
         },
       ],
@@ -61,7 +77,7 @@ export const NotificationEnableScreen: React.FC<
           showAlert();
           break;
         default:
-          navigateToPrincipalScreen();
+          navigate();
           break;
       }
     });
@@ -141,7 +157,7 @@ export const NotificationEnableScreen: React.FC<
           onPress={requestNotificationPermission}
           text={Strings.ENABLE}
         />
-        <TouchableOpacity onPress={navigateToPrincipalScreen}>
+        <TouchableOpacity onPress={navigate}>
           <Text
             style={[
               globalStyles.p30,

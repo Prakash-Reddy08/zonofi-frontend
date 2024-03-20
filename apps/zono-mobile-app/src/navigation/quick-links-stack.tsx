@@ -5,6 +5,7 @@ import {
   ChannelsScreen,
   FAQScreen,
   HelpScreen,
+  HomeScreen,
   InvoiceScreen,
   LedgerScreen,
   OrdersScreen,
@@ -124,6 +125,13 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.ORDERS_SCREEN}
           component={OrdersScreen}
+          options={{ headerShown: false }}
+        />
+      )}
+      {UltimateConfig.APP === AppName.ZONO_DIGITAL && !workspace.isSeller && (
+        <Stack.Screen
+          name={ZONOAPPROUTES.HOME_SCREEN}
+          component={HomeScreen}
           options={{ headerShown: false }}
         />
       )}

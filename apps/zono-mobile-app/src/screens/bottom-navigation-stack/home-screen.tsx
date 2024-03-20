@@ -49,6 +49,7 @@ export const HomeScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
   const forceRender = new Animated.Value(scrollPosition);
+  const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
 
   const { goToNth } = useCopilot();
 
@@ -113,7 +114,7 @@ export const HomeScreen: React.FC<
       if (value !== null || value1 === 'true') {
         setGuidedTourComplete(true);
       } else {
-        setGuidedTourComplete(false);
+        setGuidedTourComplete(isPharmConnect ? false : true);
       }
     } catch (e) {}
   };
@@ -247,9 +248,13 @@ export const HomeScreen: React.FC<
             handlePresentModalPress();
           }}
           openDrawer={() => {
-            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-            });
+            if (isPharmConnect) {
+              navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+                screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+              });
+            } else {
+              navigation?.canGoBack && navigation?.goBack();
+            }
           }}
         />
       </View>

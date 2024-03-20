@@ -28,5 +28,6 @@ export * from './notification-bell';
 export * from './chart-header';
 export * from './quick-links';
 export * from './quick-links-sales-rep';
-export * from './checkins-view-sales-rep'
-export * from './check-in-modal'
+export * from './checkins-view-sales-rep';
+export * from './check-in-modal';
+export * from './zono-distributor-home-screen-header';

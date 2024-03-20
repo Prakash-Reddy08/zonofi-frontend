@@ -1,0 +1,214 @@
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { colors, fonts, globalStyles } from '../styles';
+import { Colors, Divider } from 'react-native-paper';
+import { getCalculatedAmount, getFormattedAmount } from '../helpers';
+import { Avatar } from '../common';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import { Principal } from '@zonofi/seller-rtk-store';
+
+interface Props {
+  workspaceName?: string;
+  workspaceId?: string;
+  purchaseBalance?: string;
+  outStandingBalance?: string;
+  creditLimt?: string;
+  principalName?: string;
+  profilePicUrl?: string;
+  isFirstItem: boolean;
+  isLastItem: boolean;
+  item: Principal;
+  onSelectPrincipal: (principal: Principal) => void;
+}
+
+export const PrincipalSelectionCard: React.FC<Props> = ({
+  workspaceName = 'Suruchi Spices',
+  workspaceId = 'SSPL338482944',
+  purchaseBalance = '46000',
+  outStandingBalance = '46000',
+  creditLimt = '46000',
+  principalName = 'Jagadeesh',
+  profilePicUrl,
+  isFirstItem,
+  isLastItem,
+  item,
+  onSelectPrincipal,
+}) => {
+  const ledgerInfo = [
+    {
+      text: 'Purchase',
+      value: getCalculatedAmount(purchaseBalance),
+      valueColor: '#172B4D',
+    },
+    {
+      text: 'Outstanding',
+      value: getCalculatedAmount(outStandingBalance),
+      valueColor: '#DE350B',
+    },
+    {
+      text: 'Credit Limit',
+      value: getCalculatedAmount(creditLimt),
+      valueColor: '#2ABB7F',
+    },
+  ];
+
+  return (
+    <View
+      style={[
+        globalStyles.p16,
+        globalStyles.borderRd16,
+        globalStyles.mH16,
+        globalStyles.mB8,
+        globalStyles.mT8,
+        isFirstItem && globalStyles.mT16,
+        isLastItem && globalStyles.mB16,
+        {
+          borderColor: '#F1F2F4',
+          borderWidth: 1,
+          backgroundColor: colors['lightTheme'].white,
+        },
+      ]}
+    >
+      <View
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          //   globalStyles.borderSolidBottomWidth1,
+          //   { borderColor: '#F1F2F4' },
+        ]}
+      >
+        <View>
+          <Text
+            style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
+          >
+            {' '}
+            {item?.spaceName || ''}
+          </Text>
+          <View style={[globalStyles.flexRow]}>
+            <Text
+              style={[fonts.ttHovesMedium, { fontSize: 12, color: '#B3B9C4' }]}
+            >
+              {' '}
+              Id:{' '}
+            </Text>
+            <Text
+              style={[
+                fonts.ttHovesMedium,
+                {
+                  fontSize: 12,
+                  color: '#758195',
+                  lineHeight: 14,
+                  letterSpacing: -0.12,
+                },
+              ]}
+            >
+              {workspaceId}
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.mH20,
+          { backgroundColor: '#F1F2F4' },
+        ]}
+      />
+      <View
+        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+      >
+        {ledgerInfo.map((item, index) => (
+          <View key={index}>
+            <Text
+              style={[
+                fonts.ttHovesDemiBold,
+                { fontSize: 18, color: item.valueColor, lineHeight: 22 },
+              ]}
+            >
+              {item.value}
+            </Text>
+            <Text
+              style={[
+                fonts.ttHovesMedium,
+                { fontSize: 14, lineHeight: 14, letterSpacing: -0.14 },
+              ]}
+            >
+              {item.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.mH20,
+          { backgroundColor: '#F1F2F4' },
+        ]}
+      />
+      <View
+        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+      >
+        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <Avatar
+            title={item.spaceName}
+            profileUrl={profilePicUrl}
+            styles={[{ marginHorizontal: 0 }]}
+          />
+          <View style={[globalStyles.gap2]}>
+            <Text
+              style={[
+                fonts.ttHovesMedium,
+                { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
+              ]}
+            >
+              {principalName}
+            </Text>
+            <Text
+              style={[
+                fonts.ttHovesMedium,
+                {
+                  fontSize: 14,
+                  color: '#33A7E8',
+                  lineHeight: 14,
+                  letterSpacing: -0.12,
+                },
+              ]}
+            >
+              View Details
+            </Text>
+          </View>
+        </View>
+        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(Strings.WHATSAPP_LINK)}
+          >
+            <SVGS.WhatsAppIcon />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              globalStyles.pH16,
+              globalStyles.pV8,
+              globalStyles.borderRd16,
+              { backgroundColor: colors['lightTheme'].black },
+              globalStyles.flexColAlCenterJcCenter,
+            ]}
+            onPress={() => onSelectPrincipal(item)}
+          >
+            <Text
+              style={[
+                fonts.ttHovesDemiBold,
+                {
+                  fontSize: 14,
+                  //   lineHeight: 20,
+                  color: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              {Strings.ORDER}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};

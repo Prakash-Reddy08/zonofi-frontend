@@ -21,6 +21,7 @@ export type RootStackParamList = {
   ReturnsStack: undefined;
   AccountStack: undefined;
   SalesRepPrincipalDetailsScreen: undefined;
+  ZonoDistributorBottomNavigationStack: undefined;
 };
 
 /**
@@ -216,6 +217,71 @@ export type BottomNavigationSalesRepStackNavProps<
     T
   >;
   route: RouteProp<BottomNavigationSalesRepStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for ZonoDistributorBottomNavigationStackParamList.
+ *
+ * Represents the navigation parameter types for the Zono Distributor Bottom Navigation Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = ZonoDistributorBottomNavigationStackParamList;
+ * ```
+ *
+ * @property ZonoDistributorHomeScreen
+ * @property ZonoDistributorPrincipalSelectionScreen
+ * @property MoreOptionsScreen
+ * @property SellerScreen
+ * @property ThreadsSCreen
+ */
+export type ZonoDistributorBottomNavigationStackParamList = {
+  ZonoDistributorHomeScreen: {
+    bottomInsets: number;
+    onPressFeeds?: () => void;
+    onPressPrincipalItem?: () => void;
+  };
+  ZonoDistributorPrincipalSelectionScreen: {
+    bottomInsets: number;
+  };
+  MoreOptionsScreen: undefined;
+  SellerScreen: {
+    bottomInsets: number;
+  };
+  ThreadsScreen: {
+    bottomInsets: number;
+  };
+};
+
+/**
+ * TypeScript type definition for ZonoDistributorBottomNavigationStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Bottom Navigation Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the BottomNavigationStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type HomeScreenProps = BottomNavigationStackNavProps<'HomeScreen'>;
+ * type CartScreenProps = BottomNavigationStackNavProps<'CartScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof ZonoDistributorBottomNavigationStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in ZonoDistributorBottomNavigationStackParamListfor the given screen.
+ */
+export type ZonoDistributorBottomNavigationStackNavProps<
+  T extends keyof ZonoDistributorBottomNavigationStackParamList
+> = {
+  navigation: NativeStackNavigationProp<
+    ZonoDistributorBottomNavigationStackParamList,
+    T
+  >;
+  route: RouteProp<ZonoDistributorBottomNavigationStackParamList, T>;
 };
 
 /**

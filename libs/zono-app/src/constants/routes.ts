@@ -2,6 +2,8 @@ export const ZONOAPPROUTES = {
   AUTH_STACK: 'AuthStack',
   BOTTOM_NAVIGATION_STACK: 'BottomNavigationStack',
   BOTTOM_NAVIGATION_STACK_SALES_REP: 'BottomNavigationSalesRepStack',
+  ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK:
+    'ZonoDistributorBottomNavigationStack',
   PRINCIPAL_SIDEBAR_STACK: 'PrincipalSideBarStack',
   PRINCIPAL_STACK: 'PrincipalStack',
   QUICK_LINKS_STACK: 'QuickLinksStack',
@@ -47,4 +49,9 @@ export const ZONOAPPROUTES = {
   TERMS_AND_POLICIES_SCREEN: 'TermsAndPoliciesScreen',
   NOTIFICATION_ENABLE_SCREEN: 'NotificationEnableScreen',
   FAQ_SCREEN: 'FAQScreen',
+  ZONO_DISTRIBUTOR_HOME_SCREEN: 'ZonoDistributorHomeScreen',
+  ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN:
+    'ZonoDistributorPrincipalSelectionScreen',
+  THREAD_SCREEN: 'ThreadsScreen',
+  SELLER_SCREEN: 'SellerScreen',
 } as const;

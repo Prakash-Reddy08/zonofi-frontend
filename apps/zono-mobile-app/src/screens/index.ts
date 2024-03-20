@@ -7,3 +7,4 @@ export * from './returns-stack';
 export * from './principal-stack';
 export * from './account-stack';
 export * from './bottom-navigation-stack-sales-rep';
+export * from './zono-distributor-bottom-navigation-stack';

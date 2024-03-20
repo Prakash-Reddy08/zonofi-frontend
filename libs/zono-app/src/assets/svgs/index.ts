@@ -122,11 +122,12 @@ import Customers from './customers.svg';
 import Daybook from './daybook.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
-import ZoeyAI from './zoey_ai.svg';
+import PlusIcon from './plus_icon.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
 import MenuDrawerIcon from './menu_drawer_icon.svg';
+import WhatsAppIcon from './whatsapp-icon.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -244,9 +245,10 @@ export const SVGS = {
   Daybook: Daybook,
   ShopLocation: ShopLocation,
   SuccessCheckIn: SuccessCheckIn,
-  ZoeyAI: ZoeyAI,
   Threads: Threads,
   Buy: Buy,
   Sell: Sell,
   MenuDrawerIcon: MenuDrawerIcon,
+  PlusIcon: PlusIcon,
+  WhatsAppIcon: WhatsAppIcon,
 };
