@@ -78,7 +78,12 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
           <Text
             style={[
               globalStyles.poppinSemiBold12,
-              { color: colors['lightTheme'].brandiesBlue },
+              {
+                color:
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].primary,
+              },
               globalStyles.mT2,
             ]}
           >
@@ -87,7 +92,11 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
           <Icon
             name={more ? 'down' : 'up'}
             type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
+            color={
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? colors['lightTheme'].brandiesBlue
+                : colors['lightTheme'].primary
+            }
             size={12}
             style={{ ...globalStyles.pL4, ...globalStyles.mT2 }}
           />
