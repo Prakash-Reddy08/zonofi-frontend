@@ -53,6 +53,8 @@ export const Campaigns: React.FC = () => {
             setSelectedObject={setSelectedObject}
             setHistory={setHistory}
             setindexHistory={setindexHistory}
+            selectedObject={selectedObject} 
+            arrayObjectsLayer={arrayObjectsLayer}          
           />
         ) : (
           <SideBar

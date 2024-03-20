@@ -314,7 +314,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             >
               {selectedObject?.fontFamily ?? 'Arial'}
             </Text>
-            <Icon name="down" type="antdesign" size={16} color="#10171a" />
+            <Icon name="down" type="antdesign" size={10} color="#10171a" />
           </TouchableOpacity>
         )}
       </Hoverable>

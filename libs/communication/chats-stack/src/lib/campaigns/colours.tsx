@@ -1,12 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
-import { StylesObj, sidebarNav } from './campaigns';
+import { StylesObj } from './campaigns';
 import { v4 as uuidv4 } from 'uuid';
+import { defaultColorCodes } from './defaultColors';
 
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   TextInput,
   Image,
@@ -23,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
-import { ChromePicker, PhotoshopPicker } from 'react-color';
+import { ChromePicker } from 'react-color';
 import './styles.css';
 
 interface ColorPalette {
@@ -33,6 +33,8 @@ interface ColorPalette {
 
 interface ColorsProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
+  arrayObjectsLayer: StylesObj[];
+  selectedObject: StylesObj;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
@@ -40,6 +42,8 @@ interface ColorsProps {
 
 export const Colors: React.FC<ColorsProps> = ({
   setArrayObjectsLayer,
+  arrayObjectsLayer,
+  selectedObject,
   setSelectedObject,
   setHistory,
   setindexHistory,
@@ -50,8 +54,33 @@ export const Colors: React.FC<ColorsProps> = ({
   const [isSearchActive, setSearchActive] = useState(false);
   const [colourPopup, setColourPopup] = useState(false);
   const [color, setColor] = useState('#2D2F39B3');
+  const [colorId, setColorId] = useState('')
 
   const [colorPalettes, setColorPalettes] = useState<ColorPalette[]>([]);
+
+  const defaultColors: ColorPalette[] = defaultColorCodes?.map((x, index) => ({
+    colorId: `${index}`,
+    colorCode: x,
+  }));
+
+  const handleColorChange = (colorCode: string) => {
+    let index;
+    if (selectedObject) {
+      index = arrayObjectsLayer.findIndex(
+        (item) => item.id === selectedObject.id
+      );
+    }
+    if (arrayObjectsLayer[index]) {
+      const updateObject = { ...arrayObjectsLayer[index] };
+      updateObject.fill = colorCode;
+
+      setSelectedObject(updateObject);
+      arrayObjectsLayer[index] = updateObject;
+      setArrayObjectsLayer(arrayObjectsLayer);
+      setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
+      setindexHistory((prevIndex) => prevIndex + 1);
+    }
+  };
 
   useEffect(() => {
     setColorPalettes([
@@ -77,8 +106,6 @@ export const Colors: React.FC<ColorsProps> = ({
 
   const inputRef = useRef(null) as any;
 
-  // https://static.canva.com/web/images/788ee7a68293bd0264fc31f22c31e62d.png
-
   const getCustomPopup = (content: JSX.Element, id: string) => (
     <CustomPopUp
       icon={content}
@@ -87,28 +114,30 @@ export const Colors: React.FC<ColorsProps> = ({
       position={['bottom left']}
       event={'click'}
       boxShadow={false}
-      onOpen={() => setColourPopup(true)}
+      onOpen={() => setColorId(id)}
       onClose={() => {
         setPopup({ id: '', active: false });
         setTimeout(() => {
           setColourPopup(false);
-        }, 500);
+        }, 300);
       }}
       content={
-        <View style={{ padding: 2 }}>
-          <ChromePicker
-            color={color}
-            onChange={(val) => {
-              setColor(val.hex);
-              const updatedColorPalettes = colorPalettes?.map((x) =>
-                x?.colorId === id ? { ...x, colorCode: val.hex } : x
-              );
-              setColorPalettes(updatedColorPalettes);
-            }}
-            styles={customColorPickerStyles}
-            className="chrome-picker"
-          />
-        </View>
+        colourPopup && (
+          <View style={{ padding: 2 }}>
+            <ChromePicker
+              color={color}
+              onChange={(val) => {
+                setColor(val.hex);
+                const updatedColorPalettes = colorPalettes?.map((x) =>
+                  x?.colorId === id ? { ...x, colorCode: val.hex } : x
+                );
+                setColorPalettes(updatedColorPalettes);
+              }}
+              styles={customColorPickerStyles}
+              className="chrome-picker"
+            />
+          </View>
+        )
       }
       padding={'0px'}
       arrowStyles={{ marginTop: 4 }}
@@ -126,9 +155,9 @@ export const Colors: React.FC<ColorsProps> = ({
       onOpen={() => {
         setPopup({ id: title, active: true });
       }}
-    //   onClose={() => {
-    //     setPopup({ id: '', active: false });
-    //   }}
+      //   onClose={() => {
+      //     setPopup({ id: '', active: false });
+      //   }}
       content={
         <span
           style={{
@@ -167,6 +196,58 @@ export const Colors: React.FC<ColorsProps> = ({
       height: '10px',
     },
   };
+
+  const getColors = (colorPalettes: ColorPalette[], isDefault: boolean) =>
+    colorPalettes?.map((data) => {
+      const isColorActive = popup.id === data?.colorCode && popup.active;
+      return (
+        <View style={styles.colorContainer}>
+          {getCustomPopup(
+            getToolTip(
+              <div
+                style={{
+                  ...styles.colorPicker,
+                  ...{
+                    borderWidth: isColorActive ? 2 : 0,
+                    borderStyle: isColorActive && 'solid',
+                    width: isColorActive ? 41.5 : 44.5,
+                    height: isColorActive ? 41.5 : 44.5,
+                    borderColor: colourPopup
+                      ? '#b88bfe'
+                      : isColorActive
+                      ? '#969ba0'
+                      : theme.enableEdit
+                      ? 'transparent'
+                      : '#bfc4c8',
+                  },
+                }}
+                onClick={() => {
+          
+                  handleColorChange(data?.colorCode);
+                  !isDefault && setColourPopup(!colourPopup);
+                }}
+              >
+                <div
+                  style={{
+                    ...styles.colorPickerContainer,
+                    ...{
+                      backgroundImage: 'none',
+                      backgroundColor: data?.colorCode,
+                      width: isColorActive ? 36.5 : 44.5,
+                      height: isColorActive ? 36.5 : 44.5,
+                      borderRadius: isColorActive ? 0 : 5,
+                      transition: 'width 0.1s ease, height 0.1s ease',
+                    },
+                  }}
+                ></div>
+              </div>,
+              data?.colorCode
+            ),
+            data?.colorId
+          )}
+        </View>
+      );
+    });
 
   return (
     <View style={styles.container}>
@@ -226,7 +307,7 @@ export const Colors: React.FC<ColorsProps> = ({
         >
           {searchInput?.length > 1 ? null : (
             <>
-              <View style={styles.flexRow}>
+              <View style={[styles.flexRow, { marginBottom: 5 }]}>
                 <Image
                   source={{ uri: SHARED_SVGS.DocumentColour }}
                   style={styles.imageStyles}
@@ -283,62 +364,45 @@ export const Colors: React.FC<ColorsProps> = ({
                       </div>,
                       'Add a new colour'
                     ),
-                    ''
+                    'custom'
                   )}
                 </View>
-                {colorPalettes?.map((data) => {
-                  const isColorActive =
-                    popup.id === data?.colorCode && popup.active;
-                  return (
-                    <View style={styles.colorContainer}>
-                      {getCustomPopup(
-                        getToolTip(
-                          <div
-                            style={{
-                              ...styles.colorPicker,
-                              ...{
-                                borderWidth: isColorActive ? 2 : 0,
-                                borderStyle: isColorActive && 'solid',
-                                width: isColorActive ? 41.5 : 44.5,
-                                height: isColorActive ? 41.5 : 44.5,
-                                borderColor: colourPopup
-                                  ? '#b88bfe'
-                                  : isColorActive
-                                  ? '#969ba0'
-                                  : theme.enableEdit
-                                  ? 'transparent'
-                                  : '#bfc4c8',
-                              },
-                            }}
-                            onClick={() => setColourPopup(!colourPopup)}
-                          >
-                            <div
-                              style={{
-                                ...styles.colorPickerContainer,
-                                ...{
-                                  backgroundImage: 'none',
-                                  backgroundColor: data?.colorCode,
-                                  width: isColorActive ? 36.5 : 44.5,
-                                  height: isColorActive ? 36.5 : 44.5,
-                                  borderRadius: isColorActive ? 0 : 5,
-                                  transition:
-                                    'width 0.1s ease, height 0.1s ease',
-                                },
-                              }}
-                            ></div>
-                          </div>,
-                          data?.colorCode
-                        ),
-                        data?.colorId
-                      )}
-                    </View>
-                  );
-                })}
+
+                {getColors(colorPalettes, false)}
+              </View>
+              <View style={styles.separator} />
+              <View style={[styles.flexRow]}>
+                <Image
+                  source={{ uri: SHARED_SVGS.DefaultColour }}
+                  style={styles.imageStyles}
+                />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  Default Colours
+                </Text>
+              </View>
+              <Text
+                style={{
+                  color: colors.gray.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 12,
+                  marginTop: 8,
+                  marginBottom: -1,
+                }}
+              >
+                Solid Colours
+              </Text>
+              <View style={styles.documentColorsContainer}>
+                {getColors(defaultColors, true)}
               </View>
             </>
           )}
         </ScrollView>
-        {colourPopup && (
+        {colourPopup &&  colorId === 'custom' && (
           <View style={styles.button}>
             <Button
               variant={'gradient'}
@@ -385,6 +449,7 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     backgroundColor: '#ccc',
+    marginVertical: 20,
   },
   colorsContainer: {
     flex: 1,
@@ -429,7 +494,7 @@ const styles = StyleSheet.create({
   },
   colorPickerContainer: {
     backgroundImage:
-      'url("https://static.canva.com/web/images/788ee7a68293bd0264fc31f22c31e62d.png")',
+      `url(${SHARED_SVGS.ColorPicker})`,
     backgroundSize: 'cover',
     height: 44.5,
     width: 44.5,
@@ -454,6 +519,7 @@ const styles = StyleSheet.create({
     height: 44.5,
     marginRight: 15,
     zIndex: 2344,
+    marginBottom: 15,
   },
   documentColorsContainer: {
     flexDirection: 'row',

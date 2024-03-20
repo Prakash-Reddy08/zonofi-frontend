@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import TextStyle from './textStyles';
 import { StylesObj } from './campaigns';
@@ -9,7 +9,14 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  ScrollView,
+  Image,
 } from 'react-native';
+import { FontFamilies, fontFamiliesList } from './fonts';
+
+import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 interface TextTabProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -21,15 +28,24 @@ export const TextTab: React.FC<TextTabProps> = ({
   setSelectedObject,
 }) => {
   const [text, setText] = useState('');
+  const [isSearchActive, setSearchActive] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
+  const [fontFamilies, setFontFamilies] = useState([]);
+  const [category, setCategory] = useState('Noto Sans Display');
+  const inputRef = useRef(null) as any;
 
   const changeEl = (e) => {
     setText(e.target.value);
   };
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const updateText = (eachButton) => {
     setArrayObjectsLayer((prevArray) => [...prevArray, eachButton]);
     setSelectedObject(eachButton);
   };
+
   const addButton = () => {
     const uniqueId = Math.random().toString(36).substr(2, 9);
 
@@ -58,9 +74,11 @@ export const TextTab: React.FC<TextTabProps> = ({
 
     setText('');
   };
+
   return (
     <View style={styles.container}>
-      <View style={styles.inputContainer}>
+      {/* 
+        <View style={styles.inputContainer}>
         <TextInput
           style={styles.textArea}
           placeholder="Type something"
@@ -98,6 +116,78 @@ export const TextTab: React.FC<TextTabProps> = ({
           </TouchableOpacity>
         ))}
       </View>
+ */}
+
+      <Hoverable>
+        {({ hovered }) => (
+          <View
+            style={[
+              styles.textInput,
+              {
+                alignSelf: 'center',
+                margin: 10,
+                backgroundColor: theme?.menu?.background,
+                borderColor: isSearchActive
+                  ? '#b88bfe'
+                  : hovered
+                  ? '#969ba0'
+                  : theme.enableEdit
+                  ? 'transparent'
+                  : '#bfc4c8',
+              },
+            ]}
+          >
+            <Icon
+              type={'evilicon'}
+              name={'search'}
+              size={30}
+              style={{ marginRight: 8, marginLeft: 0, marginTop: -1 }}
+              color={theme.enableEdit ? theme.text.primary : '#0d1317'}
+            />
+            <TextInput
+              style={[
+                {
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  ...theme.fontConfig.semiBold,
+                  marginBottom: 3,
+                },
+              ]}
+              onBlur={() => setSearchActive(false)}
+              onFocus={() => setSearchActive(true)}
+              value={searchInput}
+              onChangeText={(text) => setSearchInput(text)}
+              ref={inputRef}
+              placeholder={'Try "blue" or "#00c4cc"'}
+              placeholderTextColor={
+                theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
+              }
+            />
+          </View>
+        )}
+      </Hoverable>
+      <ScrollView
+        style={{ height: 500 }}
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={true}
+      >
+        <View style={styles.fontScrollContainer}>
+          {fontFamiliesList?.map((item) => (
+            <div style={{ ...styles.imageStyles }} onClick={() => {
+              setSearchInput(item?.id)
+            }}>
+              <img
+                src={item?.icon}
+                alt={item?.id}
+                style={{
+                  ...styles.image,
+                  ...{ overflowClipMargin: 'content-box', overflow: 'clip' },
+                }}
+              />
+            </div>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -140,5 +230,53 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     margin: 5,
     backgroundColor: '#f0f0f0',
+  },
+  textInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 4,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    width: '96%',
+    height: 40,
+    paddingHorizontal: 4,
+  },
+  scrollContainer: {
+    flexDirection: 'column',
+    display: 'flex',
+    width: '100%',
+    height: '100%',
+    paddingHorizontal: 8,
+    marginTop: 10,
+  },
+  fontScrollContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 'auto',
+    overflowY: 'hidden',
+    overflowX: 'scroll',
+    scrollbarWidth: 'thin',
+    scrollbarHeight: 'thin',
+    scrollbarColor: 'transparent',
+  },
+  imageStyles: {
+    height: 40,
+    width: 114,
+    marginRight: 10,
+    borderRadius: 5,
+    borderColor: '#BFC0C2',
+    borderWidth: 1,
+    display: 'flex',
+    borderStyle: 'solid',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    paddingLeft: 10,
+    paddingRight: 10,
+  },
+  image: {
+    height: 24,
+    width: 80,
   },
 });
