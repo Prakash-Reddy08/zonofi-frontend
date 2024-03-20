@@ -12,10 +12,9 @@ main.order-container {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-inline: 16px;
 
     &.header-section {
-      margin-inline: 16px;
+      margin: 4px 16px;
 
       .header-content {
         display: flex;
@@ -85,16 +84,16 @@ main.order-container {
 
     .search_bar {
       display: flex;
-      background: #ffffff 0% 0% no-repeat padding-box;
-      border: 1px solid var(--chat--light__border--3);
-      border-radius: 10px;
-      margin-block: 8px;
-      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid #d5dae3;
+      border-radius: 4px;
+      margin: 6px 12px;
+      padding: 6px 12px;
       align-items: center;
-      flex: 0.4;
+      flex: 0.5;
 
       .icon {
-        margin-right: 10px;
+        margin-right: 8px;
       }
 
       .close-icon {
@@ -133,11 +132,11 @@ main.order-container {
         align-items: center;
         justify-content: space-between;
         padding: 0 16px;
+        border-bottom: 1px solid #dfe0e0;
 
         .tab-navigator {
           display: flex;
           flex-direction: row;
-          border-bottom: 1px solid #dfe0e0;
 
           .tab {
             padding: 16px;
