@@ -128,6 +128,7 @@ import Buy from './buy.svg';
 import Sell from './sell.svg';
 import MenuDrawerIcon from './menu_drawer_icon.svg';
 import WhatsAppIcon from './whatsapp-icon.svg';
+import OfferIcon from './offer-black.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -251,4 +252,5 @@ export const SVGS = {
   MenuDrawerIcon: MenuDrawerIcon,
   PlusIcon: PlusIcon,
   WhatsAppIcon: WhatsAppIcon,
+  OfferIcon: OfferIcon,
 };

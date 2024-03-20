@@ -1,6 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   getBottomTabBarHeight,
+  getUserData,
+  getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -17,11 +19,9 @@ import { StyleSheet } from 'react-native';
 import {
   MoreOptionsScreen,
   ZonoDistributorHomeScreen,
-  ZonoDistributorPrincipalSelectionScreen
+  ZonoDistributorPrincipalSelectionScreen,
 } from '../screens';
-import {
-  ZonoDistributorBottomNavigationStackParamList
-} from './stack-param-list';
+import { ZonoDistributorBottomNavigationStackParamList } from './stack-param-list';
 
 const Tab =
   createBottomTabNavigator<ZonoDistributorBottomNavigationStackParamList>();
@@ -33,6 +33,9 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
+  const userData = useAppSelector(getUserData);
+  const workspace = useAppSelector(getWorkspace);
+
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar bottomTabBarProps={props} />}
@@ -79,18 +82,34 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
           tabBarIcon: ({ focused }) => <SVGS.PlusIcon />,
         }}
       />
-      <Tab.Screen
-        name={ZONOAPPROUTES.SELLER_SCREEN}
-        component={ScreenProgressView}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
-        options={{
-          headerShown: false,
-          tabBarLabel: Strings.SELL,
-          tabBarIcon: ({ focused }) => <SVGS.Sell />,
-        }}
-      />
+      {workspace.isSeller && (
+        <Tab.Screen
+          name={ZONOAPPROUTES.SELLER_SCREEN}
+          component={ScreenProgressView}
+          initialParams={{
+            bottomInsets: bottomInsets,
+          }}
+          options={{
+            headerShown: false,
+            tabBarLabel: Strings.SELL,
+            tabBarIcon: ({ focused }) => <SVGS.Sell />,
+          }}
+        />
+      )}
+      {!workspace.isSeller && (
+        <Tab.Screen
+          name={ZONOAPPROUTES.OFFERS_SCREEN}
+          component={ScreenProgressView}
+          initialParams={{
+            bottomInsets: bottomInsets,
+          }}
+          options={{
+            headerShown: false,
+            tabBarLabel: Strings.OFFERS,
+            tabBarIcon: ({ focused }) => <SVGS.OfferIcon />,
+          }}
+        />
+      )}
       <Tab.Screen
         name={ZONOAPPROUTES.THREAD_SCREEN}
         component={ScreenProgressView}

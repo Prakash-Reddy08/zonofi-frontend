@@ -211,6 +211,10 @@ const zonoDigitalColors = {
     clearAll: common.lynxBlue,
     selected: common.lynxBlue,
   },
+  tabBar: {
+    active: common.black,
+    inActive: common.grey50Opacity
+  },
   ...common,
 };
 
@@ -298,6 +302,10 @@ const pharmConnectColors = {
   filter: {
     clearAll: common.brandiesBlue,
     selected: common.crayolaBlue,
+  },
+  tabBar: {
+    active: common.deepSeaBlue,
+    inActive: common.davysGrey,
   },
   ...common,
 };

@@ -54,4 +54,5 @@ export const ZONOAPPROUTES = {
     'ZonoDistributorPrincipalSelectionScreen',
   THREAD_SCREEN: 'ThreadsScreen',
   SELLER_SCREEN: 'SellerScreen',
+  OFFERS_SCREEN: 'OffersScreen',
 } as const;

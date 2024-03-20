@@ -235,7 +235,8 @@ export type BottomNavigationSalesRepStackNavProps<
  * @property ZonoDistributorPrincipalSelectionScreen
  * @property MoreOptionsScreen
  * @property SellerScreen
- * @property ThreadsSCreen
+ * @property ThreadsScreen
+ * @property OffersScreen
  */
 export type ZonoDistributorBottomNavigationStackParamList = {
   ZonoDistributorHomeScreen: {
@@ -253,6 +254,9 @@ export type ZonoDistributorBottomNavigationStackParamList = {
   ThreadsScreen: {
     bottomInsets: number;
   };
+  OffersScreen: {
+    bottomInsets: number;
+  }
 };
 
 /**

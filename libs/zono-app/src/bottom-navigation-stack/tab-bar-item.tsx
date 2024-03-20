@@ -36,6 +36,7 @@ const getSvg = (routeName, isFocused) => {
     [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: isFocused
       ? SVGS['HomeInActive']
       : SVGS['ZonoGrey'],
+    [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
     [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
     [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
     [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
@@ -62,6 +63,7 @@ const toShow = {
   [ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN]: true,
   [ZONOAPPROUTES.SELLER_SCREEN]: true,
   [ZONOAPPROUTES.THREAD_SCREEN]: true,
+  [ZONOAPPROUTES.OFFERS_SCREEN]: true,
 };
 
 // const toShow = {
@@ -111,7 +113,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
                 ? colors['lightTheme'].persianBlue
                 : colors['lightTheme'].secondary
               : isFocused
-              ? colors['lightTheme'].primary
+              ? colors['lightTheme'].tabBar.active
               : colors['lightTheme'].secondary,
             borderTopWidth: 2,
             borderStyle: 'solid',
@@ -122,12 +124,10 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
           <SVG
             fill={
               !isFocused
-                ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
-                  ? colors['lightTheme'].davysGrey
-                  : colors['lightTheme'].grey50Opacity
+                ? colors['lightTheme'].tabBar.inActive
                 : workspace.isSeller
                 ? colors['lightTheme'].persianBlue
-                : colors['lightTheme'].primary
+                : colors['lightTheme'].tabBar.active
             }
           />
           <Text
