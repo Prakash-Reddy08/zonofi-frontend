@@ -241,6 +241,7 @@ export interface UserData {
   email: string;
   id: string;
 }
+
 export interface UserAvatar {
   mimeType: string;
   contentUrl: string;

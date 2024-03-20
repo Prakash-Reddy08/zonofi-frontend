@@ -116,7 +116,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             <Avatar
               id={id || channel}
               size="mini"
-              title={fName || email}
+              title={fName}
               imgUrl={avatar?.contentUrl}
               source={source}
             />
@@ -124,7 +124,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
               style={theme.fontConfig.regular}
               className="username comms-font-size-small"
             >
-              {fName === 'bot' ? 'Zoey AI' : fName || email || '-'}
+              {fName === 'bot' ? 'Zoey AI' : fName || '-'}
             </div>
           </div>
         )}

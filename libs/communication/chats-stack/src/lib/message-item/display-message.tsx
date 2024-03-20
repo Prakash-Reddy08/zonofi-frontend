@@ -186,14 +186,12 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     if (type === ChatActionType.VIEW_INVOICE) {
       openActionDrawer(type, [], '', invoiceId, inviteId);
     }
-    if (type === ChatActionType.VIEW_ORDER) {
-      const reqId =
-        type === ChatActionType?.VIEW_ORDER &&
-        orderType !== OrderImportSourceEnum.MANUAL
-          ? poFileId || poNumber
-          : String(orderId);
-      openActionDrawer(type, [], '', reqId, inviteId);
-    }
+    const reqId =
+      type === ChatActionType?.VIEW_ORDER &&
+      orderType !== OrderImportSourceEnum.MANUAL
+        ? poFileId || poNumber
+        : String(orderId);
+    openActionDrawer(type, [], '', reqId, inviteId);
   };
 
   const onProductDetails = (id: string) => {
