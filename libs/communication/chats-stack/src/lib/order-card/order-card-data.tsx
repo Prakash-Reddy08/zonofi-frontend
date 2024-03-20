@@ -26,6 +26,7 @@ export const OrderCardData = (
     image?: string;
     infoSection1?: { key: string; value: string }[];
     buttons?: {
+      id: string;
       text: string;
       onClick: () => void;
       color?: string;
@@ -365,7 +366,6 @@ export const OrderCardData = (
     requirement: {
       title: '',
       image: orderCardImg.requiremt,
-
       infoSection1: [],
       subHeading: (
         <div
@@ -383,10 +383,6 @@ export const OrderCardData = (
                 <br />
               </>
             ))}
-          </div>
-          <div style={{ ...theme.fontConfig.semiBold, marginTop: 16 }}>
-            Note: Copy and send this message to get instant estimate. order
-            would be created after your confirmation.
           </div>
         </div>
       ),
@@ -442,6 +438,7 @@ const getButtons = (
     [key: string]: boolean;
   }
 ) =>
-  buttons.map(
-    (buttonKey) => actionsButtons(buttonIsLoading, onActionButton)[buttonKey]
-  );
+  buttons.map((buttonKey) => ({
+    ...actionsButtons(buttonIsLoading, onActionButton)[buttonKey],
+    id: buttonKey,
+  }));

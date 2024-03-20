@@ -438,7 +438,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       records: customers?.length > 0 ? customers : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id ?? '',
+      workspaceId: workspaceDetails?.id ?? '',
     };
     postCustomerBulk(payload);
   };

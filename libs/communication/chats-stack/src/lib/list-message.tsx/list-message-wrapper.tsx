@@ -17,6 +17,7 @@ interface ListMessageWrapperProps<T> {
   title: string;
   extra?: JSX.Element;
   onItemClick?: (id: string) => void;
+  isOwn?: boolean;
 }
 
 export const ListMessageWrapper = <T,>({
@@ -27,6 +28,7 @@ export const ListMessageWrapper = <T,>({
   title,
   extra,
   onItemClick,
+  isOwn = false,
 }: ListMessageWrapperProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -51,39 +53,38 @@ export const ListMessageWrapper = <T,>({
           {headerText}
         </div>
       </div>
-      <div className="content">
+      <div className={`content ${isOwn ? 'content__isOwn' : ''}`}>
         <div
           className="title comms-font-size-regular"
           style={theme.fontConfig.bold}
         >
           {title}
         </div>
-        <ol
-          style={{
-            border: 'solid 1px #BFC0C2',
-            borderRadius: 4,
-            padding: '12px 20px 12px 20px',
-          }}
-        >
+        <ol>
           {Object.entries(displayData).map(([id, item], index) => (
-            <li style={{ ...theme.fontConfig.regular }} key={index}>
-              {item.map(({ value, isTitle }, index) => (
+            <li
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.regular }}
+              key={index}
+            >
+              {`${index + 1}. `}
+              {item.map(({ value, isTitle }, i) => (
                 <>
                   {isTitle ? (
                     <span
                       className="title comms-font-size-regular"
                       style={theme.fontConfig.semiBold}
                       onClick={() => onItemClick(id)}
-                      key={index}
+                      key={i}
                     >
                       {value}
                     </span>
                   ) : (
-                    <span className="comms-font-size-regular" key={index}>
+                    <span className="comms-font-size-regular" key={i}>
                       {value}
                     </span>
                   )}
-                  {index !== item.length - 1 && '  |  '}
+                  {i !== item.length - 1 && '  |  '}
                 </>
               ))}
             </li>

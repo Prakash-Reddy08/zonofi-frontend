@@ -26,6 +26,7 @@ export interface OrderDataLine {
   newQty: number;
   productVariantId: number;
   deleted: boolean;
+  isEdited: boolean;
 }
 
 interface ViewOrderTableProps {
@@ -35,7 +36,7 @@ interface ViewOrderTableProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   onSaveChanges: () => void;
-  allowEdit: boolean;
+  searchKey: string;
   activeRowInput: number;
   keyboardHandler: (
     actionType: string,
@@ -51,37 +52,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   isEdit,
   setIsEdit,
   onSaveChanges,
-  allowEdit,
+  searchKey,
   activeRowInput,
   keyboardHandler,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
-  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
-
-  const onSearchHandler = debounce(
-    (value: string) => {
-      if (!isEdit && value !== '') {
-        setSearchKey(value);
-        const newData = data?.filter((item) => {
-          return (
-            item?.title
-              ?.toLowerCase()
-              ?.replace('  ', ' ')
-              ?.includes(value?.toLowerCase()) ||
-            item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
-          );
-        });
-        setFilteredData(newData);
-      } else {
-        setSearchKey(value);
-        setFilteredData(data);
-      }
-    },
-    isEdit ? 500 : 0
-  );
 
   const deleteItem = (lineId: number) => {
     setData(
@@ -91,6 +68,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ...line,
             deleted: true,
             newQty: 0,
+            isEdited: true,
           };
         } else {
           return { ...line };
@@ -108,6 +86,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               ...line,
               newQty:
                 Math.ceil(Number(updatedQuantity) / (line.moq || 1)) * line.moq,
+              isEdited: true,
             };
           } else {
             return line;
@@ -247,56 +226,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   );
 
   useEffect(() => {
-    if (data?.length !== 0) {
-      setFilteredData(data);
-    }
-  }, [data]);
-
-  useEffect(() => {
     const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
     setData(sorted);
   }, [data, sortBy, sortDirection]);
 
   return (
-    <>
-      <section>
-        {!isEdit ? (
-          // <div className="search_bar">
-          //   <COMMS_SVGS.Search className="icon" />
-          //   <input
-          //     onChange={onSearchHandler}
-          //     placeholder={'Search SKU, Product Name'}
-          //     style={theme.fontConfig.regular}
-          //     value={searchKey}
-          //   />
-          //   {searchKey?.length !== 0 && (
-          //     <COMMS_SVGS.CloseCross
-          //       className="close-icon"
-          //       onClick={() => setSearchKey('')}
-          //     />
-          //   )}
-          // </div>
-          <SearchInputField onSearchHandler={onSearchHandler} theme={theme} />
-        ) : (
-          <div />
-        )}
-        {allowEdit && (isEdit ? editActions() : viewActions())}
-      </section>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(filteredData || [])}
-        tableContainerStyles={{
-          borderInline: '1px solid #DFE0E0',
-          borderBottom: '1px solid #DFE0E0',
-          borderRadius: 8,
-          backgroundColor: '#ffffff',
-          marginInline: 16,
-          marginBottom: 16,
-          width: 'auto',
-          height: '100%',
-        }}
-      />
-    </>
+    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data || [])} />
   );
 };
 
@@ -379,38 +314,4 @@ const sortData = (
   if (dir === 'ASC') return data?.sort((a, b) => a?.[by] - b?.[by]);
   if (dir === 'DESC') return data?.sort((a, b) => b?.[by] - a?.[by]);
   return data;
-};
-
-const SearchInputField = ({
-  onSearchHandler,
-  theme,
-}: {
-  onSearchHandler: (value: string) => void;
-  theme: Theme;
-}) => {
-  const [val, setVal] = useState<string>('');
-
-  return (
-    <div className="search_bar">
-      <COMMS_SVGS.Search className="icon" />
-      <input
-        onChange={(e) => {
-          setVal(e.target.value);
-          onSearchHandler(e.target.value);
-        }}
-        placeholder={'Search SKU, Product Name'}
-        style={theme.fontConfig.regular}
-        value={val}
-      />
-      {val?.length !== 0 && (
-        <COMMS_SVGS.CloseCross
-          className="close-icon"
-          onClick={() => {
-            setVal('');
-            onSearchHandler('');
-          }}
-        />
-      )}
-    </div>
-  );
 };

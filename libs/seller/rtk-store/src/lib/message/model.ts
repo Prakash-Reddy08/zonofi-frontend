@@ -316,7 +316,6 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions?: string[];
   timetoken?: string;
-  orderId?: string;
+  entityId?: string;
   customerId?: string;
-  invoiceId?: string;
 }

@@ -62,7 +62,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
             position="end"
             style={{ marginRight: 10, cursor: 'pointer' }}
           >
-            <COMMS_SVGS.Search />
+            <COMMS_SVGS.Search color="#808285" />
           </InputAdornment>
         }
       />

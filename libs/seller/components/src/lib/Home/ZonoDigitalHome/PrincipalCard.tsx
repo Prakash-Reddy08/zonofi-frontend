@@ -1,4 +1,4 @@
-import { CartButton } from '@zonofi/seller-design-system';
+import { CartButton, CustomEllipsis } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
@@ -391,20 +391,21 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           )}
           <View style={{ marginLeft: 10 }}>
             <div
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', display: 'flex' }}
               onClick={() => navigateToPrincipalScreen('Products')}
               onMouseEnter={() => setIsAvatarTextHover(true)}
               onMouseLeave={() => setIsAvatarTextHover(false)}
             >
-              <Text
-                style={{
+              <CustomEllipsis
+                content={principal?.spaceName || ''}
+                customTextStyle={{
                   ...theme.fontConfig.semiBold,
                   fontSize: 20,
                   textDecorationLine: isAvatarTextHover ? 'underline' : 'none',
+                  width: '60%',
                 }}
-              >
-                {principal?.spaceName}
-              </Text>
+                maxLength={24}
+              />
             </div>
             <Text
               style={[
@@ -449,24 +450,22 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
             }}
           >
             {loggedInUser !== 'distributor' &&
-              (ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay')}
+              (ledgerClosingBalance < 0 ? 'To Receive: ' : 'To Pay: ')}
             {loggedInUser === 'distributor' &&
-              (ledgerClosingBalance < 0 ? 'To Pay' : 'To Receive')}
-            :{' '}
-          </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              color:
-                ledgerClosingBalance === 0
-                  ? colors.eerieBlack.color
-                  : ledgerClosingBalance < 0
-                  ? colors.zonoDigitalGreen.color
-                  : colors.persianRed.color,
-              fontSize: 16,
-            }}
-          >
-            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+              (ledgerClosingBalance < 0 ? 'To Pay: ' : 'To Receive: ')}
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                color:
+                  ledgerClosingBalance === 0
+                    ? colors.eerieBlack.color
+                    : ledgerClosingBalance < 0
+                    ? colors.zonoDigitalGreen.color
+                    : colors.persianRed.color,
+              }}
+            >
+              {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            </Text>
           </Text>
         </div>
         <div

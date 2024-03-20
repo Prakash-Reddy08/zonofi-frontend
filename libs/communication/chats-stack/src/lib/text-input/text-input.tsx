@@ -23,6 +23,7 @@ interface TextInputProps {
   placeholder?: string;
   emojiEnabled?: boolean;
   rows?: number;
+  disabled?: boolean;
 }
 
 export const TextInput: React.FC<TextInputProps> = ({
@@ -33,6 +34,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   placeholder = '',
   emojiEnabled = false,
   rows = 1,
+  disabled = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -104,6 +106,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           ...theme.fontConfig.regular,
           alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
         }}
+        disabled={disabled}
       />
       {emojiEnabled && (
         <div className="pn-input__emoji-toggle">
@@ -111,6 +114,7 @@ export const TextInput: React.FC<TextInputProps> = ({
             aria-label={'Add an emoji'}
             title={'Add an emoji'}
             onClick={() => setEmojiPickerShown(true)}
+            disabled={disabled}
           >
             <COMMS_SVGS.EmojiIcon />
           </button>

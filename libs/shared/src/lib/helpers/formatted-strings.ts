@@ -3,13 +3,12 @@ import moment from 'moment';
 import Strings from './constants/strings';
 import { currencyFormat, roundedCurrencyFormat } from './currency-formatter';
 
-export const getFormattedAmount = (amt?: number | null ) => {
- 
+export const getFormattedAmount = (amt?: number | null) => {
   if (!_.isUndefined(amt) && !_.isNull(amt) && _.isFinite(amt)) {
     if (!Number.isInteger(amt)) {
-      return currencyFormat.format(amt);
+      return currencyFormat.format(amt).replace(/^(\D+)/, '$1 ');
     } else {
-      return roundedCurrencyFormat.format(amt);
+      return roundedCurrencyFormat.format(amt).replace(/^(\D+)/, '$1 ');
     }
   }
   return Strings.AMOUNT_RUPPES.replace('X', '0');
@@ -17,44 +16,40 @@ export const getFormattedAmount = (amt?: number | null ) => {
 
 export const getCalculatedAmount = (val: string) => {
   let amount = parseFloat(val);
-  const units = ['','K','M','B','T'];
+  const units = ['', 'K', 'M', 'B', 'T'];
   let i = 0;
-  
-  while(amount >= 1e3 && i < units.length - 1) {
+
+  while (amount >= 1e3 && i < units.length - 1) {
     amount /= 1e3;
     i++;
   }
 
-  return `₹${amount.toFixed(2) + units[i]}`;
+  return `₹ ${amount.toFixed(2) + units[i]}`;
 };
 
 export const getCalculatedValue = (val: number) => {
-  let amount = parseFloat(val?.toString())
-  const units = ['','K','M','B','T'];
+  let amount = parseFloat(val?.toString());
+  const units = ['', 'K', 'M', 'B', 'T'];
   let i = 0;
-  
-  while(amount >= 1e3 && i < units.length - 1) {
+
+  while (amount >= 1e3 && i < units.length - 1) {
     amount /= 1e3;
     i++;
   }
-  return `${amount.toFixed(0) + units[i]}`
-}
-
+  return `${amount.toFixed(0) + units[i]}`;
+};
 
 export const getAbsoluteValue = (val: number) => {
-  let value = parseFloat(val?.toString())
-  const units = ['','K','M','B','T'];
+  let value = parseFloat(val?.toString());
+  const units = ['', 'K', 'M', 'B', 'T'];
   let i = 0;
-  
-  while(value >= 1e3 && i < units.length - 1) {
+
+  while (value >= 1e3 && i < units.length - 1) {
     value /= 1e3;
     i++;
   }
-  return {value: parseFloat(value.toFixed(2)), sign: units[i]}
-
-}
-
-
+  return { value: parseFloat(value.toFixed(2)), sign: units[i] };
+};
 
 export const getFormattedDate = (
   date?: string | Date,

@@ -77,6 +77,9 @@ export const useGetAllChannelsMetaData = (
                     'latestMessageTimeToken'
                   ] as string,
                   isActive: channelCustom['isActive'] as boolean,
+                  latestWaMessageTimeToken: channelCustom[
+                    'latestWaMessageTimeToken'
+                  ] as string,
                 };
               }
             });

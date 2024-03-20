@@ -388,7 +388,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
       records: cfas?.length > 0 ? cfas : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
-      workspaceId: workspaceDetails?.businessDetails?.id ?? '',
+      workspaceId: workspaceDetails?.id ?? '',
     };
 
     postCfaBulk(payload);
@@ -441,6 +441,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
           backgroundColor: '#FFFFFF',
         }}
       >
+        {workspaceId}
         <CustomHeader
           left={['heading', 'other']}
           right={['search', 'filter']}

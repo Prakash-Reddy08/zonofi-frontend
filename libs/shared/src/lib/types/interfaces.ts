@@ -124,6 +124,7 @@ export interface ChannelMetadata {
   hasLatestOrder: boolean;
   hasLatestPayment: boolean;
   hasPriceListEnquiry: boolean;
+  latestWaMessageTimeToken?: string;
 }
 
 export interface UnreadMessageCount {

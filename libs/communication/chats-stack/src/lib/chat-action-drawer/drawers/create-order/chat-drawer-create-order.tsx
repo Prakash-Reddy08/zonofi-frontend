@@ -46,7 +46,7 @@ export const ChatDrawerForCreateOrder: React.FC<
         open: false,
         type: ChatActionType.SEND_ORDERS,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })
