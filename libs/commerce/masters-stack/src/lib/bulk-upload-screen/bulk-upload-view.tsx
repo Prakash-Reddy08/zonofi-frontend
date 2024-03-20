@@ -491,7 +491,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
                   }}
                 >
                   <Button
-                    // disabled={!(fileUploaded && _.isEmpty(error))}
+                    disabled={!(fileUploaded && _.isEmpty(error))}
                     variant={
                       fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'
                     }
