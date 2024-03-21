@@ -16,12 +16,12 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 
-interface AccesTokenModalProps {
+interface ClientModalProps {
   clientId: string;
   clientSecret: string;
 }
 
-export const AccesTokenModal: React.FC<AccesTokenModalProps> = ({
+export const ClientModal: React.FC<ClientModalProps> = ({
   clientId,
   clientSecret,
 }) => {
@@ -39,25 +39,37 @@ export const AccesTokenModal: React.FC<AccesTokenModalProps> = ({
         marginLeft: 18,
       }}
     >
+         <div
+        style={{
+          ...theme.fontConfig.medium,
+          color: colors.black.opacity80,
+          fontFamily: theme.fontConfig.medium.fontFamily,
+          fontSize: 14,
+          paddingTop: 24,
+        }}
+      >
+        Clent Id:
+      </div>
       <div
         style={{
-          ...theme.fontConfig.bold,
+          ...theme.fontConfig.regular,
           color: theme.text.primary,
           fontSize: 16,
+          whiteSpace: 'nowrap',
         }}
       >
         {clientId}
       </div>
       <div
         style={{
-          ...theme.fontConfig.regular,
+          ...theme.fontConfig.medium,
           color: colors.black.opacity80,
-          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontFamily: theme.fontConfig.medium.fontFamily,
           fontSize: 14,
           paddingTop: 24,
         }}
       >
-        Client Secret Id
+        Client Secret Id:
       </div>
       <div
         style={{
