@@ -11,7 +11,7 @@ import {
 import {
   PrincipalSelectionCard,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader
+  ZonoDistributorHomeScreenHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { ScrollView } from 'react-native';
@@ -55,7 +55,8 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     >
       <ZonoDistributorHomeScreenHeader
         headerText="Purchase"
-        headerSubText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+        subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+        onOpenMenuDrawer={() => {}}
       />
       <FlashList
         data={linkedWorkSpaces}

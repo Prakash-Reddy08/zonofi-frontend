@@ -122,7 +122,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   return (
     <React.Fragment>
-      <View style={[globalStyles.mH10, globalStyles.pB100]}>
+      <View style={[globalStyles.mH10, globalStyles.pB26]}>
         <LatestOrderCard
           orderItem={latestOrder && latestOrder}
           isLatest={true}

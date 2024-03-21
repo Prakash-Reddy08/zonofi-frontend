@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {
@@ -18,6 +20,8 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   subTextColor = colors['lightTheme'].textPrimary,
   isLoading,
 }) => {
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+
   return (
     <View
       style={[
@@ -30,7 +34,11 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB18]}
       >
         <Text
-          style={[styles.header, { color: colors['lightTheme'].textSecondary }]}
+          style={[
+            styles.header,
+            isZonoDigital && fonts.ttHovesMedium,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
           ellipsizeMode="tail"
           numberOfLines={2}
         >
@@ -48,6 +56,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         <Text
           style={[
             styles.subText,
+            isZonoDigital && fonts.ttHovesDemiBold,
             {
               color: subTextColor,
             },

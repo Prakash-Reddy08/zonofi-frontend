@@ -5,13 +5,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { colors, globalStyles, fonts } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { AppName, Copilot } from '../types';
-import { SVGS } from '../assets';
-import UltimateConfig from 'react-native-ultimate-config';
+import {  Copilot } from '../types';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -32,6 +31,10 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   alignment = 'row',
   textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
 }) => {
+  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
+    (role) => role === 'sales'
+  );
+
   return (
     <TouchableOpacity
       {...copilot}
@@ -42,25 +45,43 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         globalStyles.borderRd8,
         globalStyles.mL4,
         {
-          backgroundColor: colors['lightTheme'].secondary,
+          backgroundColor: isSalesRoleEnabled
+            ? colors['lightTheme'].secondary
+            : 'transparent',
         },
-        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-          globalStyles.shadowGrey90Effect,
+        isSalesRoleEnabled && globalStyles.shadowGrey90Effect,
       ]}
     >
       {comingSoon && (
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].cashyGreenOpacity20 },
-            globalStyles.pV2,
+            !isSalesRoleEnabled && {
+              position: 'absolute',
+              zIndex: 9999,
+              alignSelf: 'center',
+            },
+            isSalesRoleEnabled && globalStyles.pV2,
+            {
+              backgroundColor: isSalesRoleEnabled
+                ? colors['lightTheme'].cashyGreenOpacity20
+                : '#b3b9c433',
+            },
             globalStyles.topBorderR8,
           ]}
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold6,
+              !isSalesRoleEnabled && {
+                ...fonts.ttHovesDemiBold,
+                fontSize: 8,
+              },
+              isSalesRoleEnabled && globalStyles.poppinSemiBold6,
               globalStyles.textAlignCenter,
-              { color: colors['lightTheme'].cashyGreen },
+              {
+                color: isSalesRoleEnabled
+                  ? colors['lightTheme'].cashyGreen
+                  : '#172B4D',
+              },
             ]}
           >
             {Strings.COMING_SOON.toUpperCase()}
@@ -75,7 +96,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           globalStyles.pH12,
           globalStyles.pB12,
           globalStyles.gap12,
-          !comingSoon && globalStyles.pT14,
+          !comingSoon && isSalesRoleEnabled && globalStyles.pT14,
         ]}
       >
         {Icon}

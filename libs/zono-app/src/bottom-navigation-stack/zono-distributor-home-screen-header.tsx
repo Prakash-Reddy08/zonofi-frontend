@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from './../assets';
 import { NofiticationBell } from './notification-bell';
 import {
@@ -7,21 +7,46 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles, fonts, colors } from '../styles';
+import { CartCountButton } from '../cart-stack';
 
 interface Props {
   navigateToFeeds?: () => void;
-  isShowNotification?: boolean;
   headerText?: string;
-  headerSubText?: string;
+  subHeaderText?: string | React.JSX.Element;
+  goBack?: () => void;
+  onOpenMenuDrawer?: () => void;
+  onWhatsAppClick?: () => void;
+  onCartHandler?: () => void;
 }
 
 export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
   navigateToFeeds,
-  isShowNotification = false,
   headerText = 'Ankit Kumar',
-  headerSubText = 'Agri Tech Pvt Ltd.',
+  subHeaderText = 'Agri Tech Pvt Ltd.',
+  goBack,
+  onOpenMenuDrawer,
+  onWhatsAppClick,
+  onCartHandler,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
+  const getSubHeaderText = () =>
+    typeof headerText === 'string' ? (
+      <Text
+        style={[
+          {
+            ...fonts.ttHovesRegular,
+            fontSize: 12,
+            color: colors['lightTheme'].grey,
+            letterSpacing: -0.12,
+          },
+        ]}
+      >
+        {subHeaderText}
+      </Text>
+    ) : (
+      subHeaderText
+    );
 
   return (
     <View
@@ -34,8 +59,18 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
         },
       ]}
     >
+      {/* left section */}
       <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
-        <SVGS.MenuDrawerIcon />
+        {onOpenMenuDrawer && (
+          <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
+            <SVGS.MenuDrawerIcon />
+          </TouchableOpacity>
+        )}
+        {goBack && (
+          <TouchableOpacity onPress={() => goBack?.()}>
+            <SVGS.BackIcon />
+          </TouchableOpacity>
+        )}
         <View>
           <Text
             style={[
@@ -48,26 +83,24 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
           >
             {headerText}
           </Text>
-          <Text
-            style={[
-              {
-                ...fonts.ttHovesRegular,
-                fontSize: 12,
-                color: colors['lightTheme'].grey,
-                letterSpacing: -0.12,
-              },
-            ]}
-          >
-            {headerSubText}
-          </Text>
+          {getSubHeaderText()}
         </View>
       </View>
-      {isShowNotification && (
-        <NofiticationBell
-          onPress={() => navigateToFeeds?.()}
-          selectedPrincipalAccount={selectedPrincipalAccount}
-        />
-      )}
+      {/* right section */}
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+        {onWhatsAppClick && (
+          <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
+            <SVGS.WhatsAppIcon />
+          </TouchableOpacity>
+        )}
+        {onCartHandler && <CartCountButton onCartPress={onCartHandler} />}
+        {navigateToFeeds && (
+          <NofiticationBell
+            onPress={() => navigateToFeeds?.()}
+            selectedPrincipalAccount={selectedPrincipalAccount}
+          />
+        )}
+      </View>
     </View>
   );
 };

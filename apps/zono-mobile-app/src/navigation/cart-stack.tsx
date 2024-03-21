@@ -21,11 +21,13 @@ export const CartStack: React.FC<CartStackProps> = () => {
     [bottomTabBarHeight]
   );
 
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+
   const workspace = getWorkspace(store.getState());
-  
+
   return (
     <Stack.Navigator>
-      {workspace.isSeller && (
+      {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.CART_SCREEN}
           component={CartScreen}

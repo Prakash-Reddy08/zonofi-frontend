@@ -16,7 +16,11 @@ import {
   fonts,
   globalStyles,
 } from '@zonofi/zono-app';
-import { getUserData, getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const productoffer1 = require('./assets/png/offer-product1.png');
 const productoffer2 = require('./assets/png/offer-product2.png');
@@ -85,7 +89,7 @@ export const ZonoDistributorHomeScreen: React.FC<
 
     setImageContainerHeight(height);
   };
-  const userName  = useAppSelector(getUserData)?.firstName;
+  const userName = useAppSelector(getUserData)?.firstName;
   const workspaceName = useAppSelector(getWorkspace)
     ?.spaceName.split(' ')
     .map((str) => str[0].toUpperCase() + str.slice(1).toLocaleLowerCase())
@@ -101,8 +105,9 @@ export const ZonoDistributorHomeScreen: React.FC<
       <StatusBar backgroundColor={colors['lightTheme'].white} />
       <ZonoDistributorHomeScreenHeader
         headerText={userName}
-        headerSubText={workspaceName}
+        subHeaderText={workspaceName}
         navigateToFeeds={() => {}}
+        onOpenMenuDrawer={() => {}}
       />
 
       <View style={{ height: imageContainerHeight + 30 }}>

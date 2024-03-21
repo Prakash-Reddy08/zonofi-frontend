@@ -121,7 +121,7 @@ const common = {
   lynxBlue: '#34A7E8',
   deepSeaBlue: '#1231A6',
   lightseaBlue: '#EAF6FD',
-  silverSand: '#BABCC8'
+  silverSand: '#BABCC8',
 };
 
 const zonoDigitalColors = {
@@ -167,10 +167,11 @@ const zonoDigitalColors = {
   },
   homeScreen: {
     backgroundGradient: {
-      first: '#F8F8F8',
-      second: '#FFFFFF',
+      first: '#F1F2F4',
+      second: '#F1F2F4',
     },
-    header: '#F8F8F8',
+    header: '#FFFFFF',
+    backgroundColor: '#F1F2F4',
   },
   screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
@@ -213,7 +214,7 @@ const zonoDigitalColors = {
   },
   tabBar: {
     active: common.black,
-    inActive: common.grey50Opacity
+    inActive: common.grey50Opacity,
   },
   ...common,
 };
@@ -265,6 +266,7 @@ const pharmConnectColors = {
       second: '#FFFFFF',
     },
     header: common.deepSeaBlue,
+    backgroundColor: common.deepSeaBlue,
   },
   screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,

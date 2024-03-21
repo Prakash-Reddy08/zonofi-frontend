@@ -129,6 +129,12 @@ import Sell from './sell.svg';
 import MenuDrawerIcon from './menu_drawer_icon.svg';
 import WhatsAppIcon from './whatsapp-icon.svg';
 import OfferIcon from './offer-black.svg';
+import DarkBlueCartIcon from './dark_blue_cart_icon.svg';
+import BackIcon from './back_icon.svg';
+import PaymentIcon from './payment.svg';
+import CatalogIcon from './catalog.svg';
+import LedgerIcon from './ledger.svg';
+import InvoiceIcon from './invoice.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -253,4 +259,10 @@ export const SVGS = {
   PlusIcon: PlusIcon,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
+  DarkBlueCartIcon: DarkBlueCartIcon,
+  BackIcon: BackIcon,
+  PaymentIcon: PaymentIcon,
+  CatalogIcon: CatalogIcon,
+  LedgerIcon: LedgerIcon,
+  InvoiceIcon: InvoiceIcon,
 };

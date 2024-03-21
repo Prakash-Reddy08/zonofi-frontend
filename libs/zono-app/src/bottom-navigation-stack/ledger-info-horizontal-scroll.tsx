@@ -68,15 +68,17 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      scrollEnabled={false}
-      style={{
-        opacity: 0.3,
-      }}
+      scrollEnabled={true}
+      style={
+        {
+          // opacity: 0.3,
+        }
+      }
     >
       <IconInfoBox
-        Icon={<SVGS.OpeningBalance />}
-        headerText={Strings.OPEN_BALN}
-        subText={getFormattedString(data?.openingBalance)}
+        Icon={<SVGS.SpeedoMeter />}
+        headerText={Strings.CREDIT_LIMIT}
+        subText={getFormattedString(data?.creditLimit)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
       />
@@ -104,9 +106,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         isLoading={false}
       />
       <IconInfoBox
-        Icon={<SVGS.SpeedoMeter />}
-        headerText={Strings.CREDIT_LIMIT}
-        subText={getFormattedString(data?.creditLimit)}
+        Icon={<SVGS.OpeningBalance />}
+        headerText={Strings.OPEN_BALN}
+        subText={getFormattedString(data?.openingBalance)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
       />
