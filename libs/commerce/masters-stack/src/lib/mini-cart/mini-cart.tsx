@@ -64,12 +64,16 @@ export interface MiniCartProps {
     poFileId: string,
     poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  cfaUpdatedPoFileId: string;
+  setCfaUpdatedPoFileId: (val: string) => any;
 }
 
 export const MiniCart: React.FC<MiniCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  cfaUpdatedPoFileId,
+  setCfaUpdatedPoFileId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -165,7 +169,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.DTERP
+      (x) =>
+        x.importSource === OrderImportSourceEnum.DTERP ||
+        x.importSource === OrderImportSourceEnum.WHATSAPP
     );
     return dterpData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);
@@ -223,8 +229,18 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
-  const expandItem = (values: number[]) => {
-    if (
+  const expandItem = (values: number[], poFileId?: string) => {
+    if (poFileId) {
+      fetchPOFileDetails({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          pofileId: poFileId,
+          includeInCartItemsOnly: true,
+          includePromotion: true,
+        },
+      });
+      setCfaUpdatedPoFileId('');
+    } else if (
       selectedTab !== OrderImportSourceEnum.MANUAL &&
       values?.length &&
       cartData?.length
@@ -247,8 +263,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           },
         });
       }
+      setExpandedId(values);
+    } else {
+      setExpandedId(values);
     }
-    setExpandedId(values);
   };
 
   React.useEffect(() => {
@@ -260,6 +278,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       dispatch(updatePOFile({ response: responsePOFileDetails.data }));
     }
   }, [responsePOFileDetails]);
+
+  useEffect(() => {
+    if (cfaUpdatedPoFileId?.length) {
+      expandItem([], cfaUpdatedPoFileId);
+    }
+  }, [cfaUpdatedPoFileId]);
 
   return (
     <Modal
@@ -317,20 +341,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               getSearch={(text) => setSearchKey(text)}
             />
           </View>
-          {isPharmConnect && (
-            <>
-              <Divider style={[styles.divider, styles.zIndexNeg]} />
-              <View style={styles.zIndexNeg}>
-                <CartTabs
-                  variant="continuous"
-                  uploadOrders={uploadOrders.length}
-                  emailOrders={emailOrders.length}
-                  dterpOrders={dterpOrders.length}
-                  onChangeTab={onChangeTab}
-                />
-              </View>
-            </>
-          )}
+          {/* {isPharmConnect && ( */}
+          <>
+            <Divider style={[styles.divider, styles.zIndexNeg]} />
+            <View style={styles.zIndexNeg}>
+              <CartTabs
+                variant="continuous"
+                uploadOrders={uploadOrders.length}
+                emailOrders={emailOrders.length}
+                dterpOrders={dterpOrders.length}
+                onChangeTab={onChangeTab}
+              />
+            </View>
+          </>
+          {/* )} */}
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView

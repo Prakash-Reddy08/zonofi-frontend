@@ -24,7 +24,6 @@ export function AvatarName(props: AvatarNameProps) {
         alignItems: 'center',
         paddingBottom: 5,
         paddingTop: 5,
-        marginLeft: '10px',
       }}
     >
       <span style={{ textDecoration: 'none', marginRight: 12 }}>

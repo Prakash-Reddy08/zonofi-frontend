@@ -8,11 +8,11 @@ import UploadProgressBar from '../UploadProgressBar';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SmartFilter } from '@zonofi/seller-design-system';
 import {
+  ThemeContext,
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   StringInputItemOptions,
-} from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+} from '@zonofi/shared';
 import { FilterIcon } from '../../Icons';
 
 interface InvoiceHeaderProps {

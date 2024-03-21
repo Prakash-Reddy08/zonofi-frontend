@@ -1,10 +1,5 @@
 import { Api } from '../api/root-api';
 import {
-  ListInputItemOptions,
-  addListInputItems,
-} from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import {
   CreateProductRequest,
   CreateProductResponse,
   Product,
@@ -20,7 +15,8 @@ import {
   RecommendedProducts,
   ProductLockRequest,
 } from './model';
-import { getQueryParams } from '@zonofi/shared';
+import { addListInputItems } from '../filter';
+import { ListInputItemOptions } from '@zonofi/shared';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -169,6 +165,15 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    postProductsUpload: builder.mutation<any, any>({
+      query(params: any) {
+        return {
+          url: `mdm-integration/uploadbatch`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
     getTaxCategory: builder.query<TaxCategoryResponse, string>({
       query(arg) {
         return {
@@ -239,6 +244,7 @@ export const {
   useGetProductsListMutation,
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
+  usePostProductsUploadMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,

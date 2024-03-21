@@ -24,6 +24,7 @@ import React, {
   useRef,
   useCallback,
   useMemo,
+  useEffect,
 } from 'react';
 import {
   Environment,
@@ -54,12 +55,16 @@ export interface ExtendedOrdersCartProps {
     poFileId: string,
     poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  cfaUpdatedPoFileId: string;
+  setCfaUpdatedPoFileId: (val: string) => any;
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  cfaUpdatedPoFileId,
+  setCfaUpdatedPoFileId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,7 +119,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.DTERP
+      (x) => x.importSource === OrderImportSourceEnum.DTERP || x.importSource === OrderImportSourceEnum.WHATSAPP
     );
     return dterpData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);
@@ -194,8 +199,18 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
-  const expandItem = (values: number[]) => {
-    if (
+  const expandItem = (values: number[], poFileId?: string) => {
+    if (poFileId) {
+      fetchPOFileDetails({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          pofileId: poFileId,
+          includeInCartItemsOnly: true,
+          includePromotion: true,
+        },
+      });
+      setCfaUpdatedPoFileId('');
+    } else if (
       selectedTab !== OrderImportSourceEnum.MANUAL &&
       values?.length &&
       cartData?.length
@@ -217,8 +232,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           },
         });
       }
+      setExpandedId(values);
+    } else {
+      setExpandedId(values);
     }
-    setExpandedId(values);
   };
 
   React.useEffect(() => {
@@ -230,11 +247,18 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     }
   }, [responsePOFileDetails]);
 
+  useEffect(() => {
+    if (cfaUpdatedPoFileId?.length) {
+      expandItem([], cfaUpdatedPoFileId);
+    }
+  }, [cfaUpdatedPoFileId]);
+
   const onChangeTab = (tab: OrderImportSourceEnum) => {
     dispatch(updateCartTab(tab));
     setSelectedIds([]);
     setExpandedId([]);
   };
+
   return (
     <Modal
       show={showModal}
@@ -279,17 +303,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />
-        {isPharmConnect && (
-          <View style={styles.zIndexNeg}>
-            <CartTabs
-              variant="separated"
-              uploadOrders={uploadOrders.length}
-              emailOrders={emailOrders.length}
-              dterpOrders={dterpOrders.length}
-              onChangeTab={onChangeTab}
-            />
-          </View>
-        )}
+        {/* {isPharmConnect && ( */}
+        <View style={styles.zIndexNeg}>
+          <CartTabs
+            variant="separated"
+            uploadOrders={uploadOrders.length}
+            emailOrders={emailOrders.length}
+            dterpOrders={dterpOrders.length}
+            onChangeTab={onChangeTab}
+          />
+        </View>
+        {/* )} */}
         <View
           style={[
             { backgroundColor: theme.primary },

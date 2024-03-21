@@ -121,9 +121,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
-    if (!_.isEmpty(module))
-      setLoading(true);
-      getConfigSchema({ module: module as ConfigModule, workspaceId });
+    if (!_.isEmpty(module)) setLoading(true);
+    getConfigSchema({ module: module as ConfigModule, workspaceId });
   }, [module]);
 
   const getSelectedDay = (date: string) => {
@@ -135,14 +134,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   };
 
-
   useEffect(() => {
     if (hierarchy === Hierarchy.WORKSPACE) {
       setModule(details?.title);
     }
     return () => {
-      setConfigSettingsList([])
-    }
+      setConfigSettingsList([]);
+    };
   }, []);
 
   const convertToCamelCase = (snakeCase: string) => {
@@ -284,6 +282,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [createConfigSettingsRes]);
 
+  const showCreditLimit =
+    !_.isNull(configDetailsRes?.data) &&
+    !_.isUndefined(
+      configDetailsRes?.data?.config?.displayCreditLimitStrategy
+    ) &&
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy !== 'None';
+
   useEffect(() => {
     if (configSchemaRes?.data) {
       const settingsList: configSettings[] = [];
@@ -296,7 +301,19 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
-      setConfigSettingsList(hierarchySettingsList);
+      if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
+        const filteredList = hierarchySettingsList?.filter(
+          (x) =>
+            ![
+              'Display Credit Limit On Approval',
+              'Display Credit Limit On Checkout',
+            ]?.includes(x?.name)
+        );
+        setConfigSettingsList(filteredList);
+      } else {
+        setConfigSettingsList(hierarchySettingsList);
+      }
+
       setLoading(false);
     } else if (configSchemaRes?.isError || configDetailsRes?.isError) {
       setLoading(false);
@@ -338,7 +355,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     if (open) {
       setConfigSettingsList(newConfigSettings);
     }
-
   }, [createDate]);
 
   useEffect(() => {
@@ -350,7 +366,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     if (open) {
       setConfigSettingsList(newConfigSettings);
     }
-
   }, [validTillDate]);
 
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
@@ -372,7 +387,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <Text
           style={[
             styles.buttonText2,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
+            { fontFamily: theme.fontConfig.semiBold.fontFamily },
           ]}
         >
           {text}
@@ -381,6 +396,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           name="plus"
           type={'antdesign'}
           color={theme.text.primary}
+          style={{ marginRight: 5 }}
           size={20}
         />
       </TouchableOpacity>
@@ -411,8 +427,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       } else {
         if (module === ConfigModule.ORDER) {
           value = camelToKebab(value);
-        } else {
-          value = camelCase(value);
+        } else if (module === ConfigModule.CREDIT_LIMIT) {
+          value = convertCamelCaseToRegularCase(value).slice(2);
         }
       }
       hierarchy = x.hierarchy;
@@ -445,6 +461,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   ]);
   const isSaveActive =
     isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
+
+  console.log('configSettingsList', configSettingsList, configDetailsRes?.data);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -566,32 +584,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   x.name === 'Near Expiry Days'
                     ? true
                     : false;
-                const onOpenSettings = () => {
-                  const newConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id
-                      ? { ...y, isEdit: true }
-                      : { ...y, isEdit: false }
-                  );
-                  setConfigSettingsList(newConfigSettings);
-                };
-                const onSetSettingsName = (id: string, obj: dropDown[]) => {
-                  const val = obj.filter((s) => s.id === id)[0];
-
-                  const newConfigSettings: configSettings[] = configSettingsList
-                    .filter((y) => y.id === x.id)
-                    .map((z) => ({ ...z, settingName: val }));
-                  const stateConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id ? { ...y, settingName: val } : y
-                  );
-
-                  if (!_.isUndefined(updateSettings)) {
-                    setUpdatedSettings([
-                      ...updateSettings,
-                      ...newConfigSettings,
-                    ]);
-                  }
-                  setConfigSettingsList(stateConfigSettings);
-                };
                 const onSetSettingsValue = (
                   id: string,
                   obj: dropDown[],
@@ -627,7 +619,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   setUpdatedSettings([...updateSettings, ...newConfigSettings]);
                   setConfigSettingsList(stateConfigSettings);
                 };
-                return x.isEdit && x.inputType !== 'radio' ? (
+                return x.inputType === 'radio' ? (
+                  <ConfigSettingsToggle
+                    heading={x.settingName.mainText}
+                    description={x.buttonVarient}
+                    toggleSwitch={(id) => {
+                      onSetSettingsValue(id, x.settingsValues, false);
+                    }}
+                    selected={getBoolean(x.settingValue?.mainText)}
+                  />
+                ) : (
                   <View
                     style={[
                       styles.settingsContainer,
@@ -642,7 +643,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       style={[
                         styles.moduleText,
                         {
-                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          fontFamily: theme.fontConfig.semiBold.fontFamily,
                           color: theme.text.primary,
                         },
                       ]}
@@ -650,37 +651,21 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </Text>
                     <View style={styles.container2}>
-                      <View style={{ width: '49%' }}>
-                        <SelectDynamicDropDown
-                          data={x.settingsNames}
-                          title="Settings Name"
-                          containerStyles={[
-                            styles.selectContainerStyle,
-                            { width: 228.5, paddingRight: 10 },
-                          ]}
-                          disabled={true}
-                          dropDownContainerStyles={[
-                            styles.dropDownContainerStyles,
-                            { width: 228.5 },
-                          ]}
-                          selectedValue={x.settingName}
-                          changeSelected={(id) =>
-                            onSetSettingsName(id, x.settingsNames)
-                          }
-                          onOpen={() => {}}
-                        />
-                      </View>
-                      <View style={{ width: '49%' }}>
+                      <View style={{ width: '98%', margin: 'auto' }}>
                         <SelectDynamicDropDown
                           data={x.settingsValues}
-                          title="Settings Value"
+                          title={
+                            x.settingsNames?.length > 0
+                              ? x.settingsNames[0].mainText
+                              : ''
+                          }
                           containerStyles={[
                             styles.selectContainerStyle,
-                            { width: 228.5, paddingRight: 10 },
+                            { width: '100%' },
                           ]}
                           dropDownContainerStyles={[
                             styles.dropDownContainerStyles,
-                            { width: 228.5 },
+                            { minWidth: 419 },
                           ]}
                           isSearchDropdown={isSearchInput}
                           searchText={(v: string) => {
@@ -740,17 +725,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                         )}
                       </View> */}
                   </View>
-                ) : x.inputType === 'radio' ? (
-                  <ConfigSettingsToggle
-                    heading={x.settingName.mainText}
-                    description={x.buttonVarient}
-                    toggleSwitch={(id) => {
-                      onSetSettingsValue(id, x.settingsValues, false);
-                    }}
-                    selected={getBoolean(x.settingValue?.mainText)}
-                  />
-                ) : (
-                  renderButton(x.name, onOpenSettings)
                 );
               })}
             </ScrollView>
@@ -806,6 +780,7 @@ const styles = StyleSheet.create({
   buttonCont: {
     paddingHorizontal: '2%',
     paddingVertical: '1%',
+    marginBottom: 15,
   },
   blur: {
     position: 'absolute',
@@ -836,7 +811,6 @@ const styles = StyleSheet.create({
   },
   moduleText: {
     fontSize: 14,
-    minHeight: 44,
     height: 'auto',
     marginBottom: 5,
   },
@@ -881,7 +855,8 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     borderWidth: 0.6,
     borderColor: '#00000029',
-    height: 115,
+    height: 'auto',
+    paddingBottom: 10,
     marginTop: 10,
     width: '100%',
     borderRadius: 6,

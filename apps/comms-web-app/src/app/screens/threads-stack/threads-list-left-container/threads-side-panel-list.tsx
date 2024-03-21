@@ -6,11 +6,15 @@ import {
   dispatch,
   getAllThreads,
   getSelectedPrincipalAccount,
+  getThreadTabNavigationValue,
   getUnreadMesssageCount,
+  getViewOpenThreadsState,
   getWorkspaceId,
-  upsertThread,
+  updateCurrentChannel,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { List } from '@mui/material';
 
 export const ThreadsSidePanelList: React.FC = () => {
   const pubnub = usePubNub();
@@ -20,44 +24,52 @@ export const ThreadsSidePanelList: React.FC = () => {
   )?.principalWorkspaceId;
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspaceId,
-    'issuethread'
+    sellerWorkspaceId || workspaceId
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
-    dispatch(upsertThread(channelMetadata));
+    dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
-  const allThreads = useAppSelector(getAllThreads);
+  const switchState = useAppSelector(getViewOpenThreadsState);
+
+  const allThreads = Object.values(useAppSelector(getAllThreads));
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const threadData = useMemo(
     () =>
       allThreads
+        ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
+        ?.filter((thread) => thread.type === threadTabNavigationValue)
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+          hasLatestOrder: thread.hasLatestOrder,
+          hasLatestPayment: thread.hasLatestPayment,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
         .sort(
           (a, b) =>
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount]
+    [allThreads, switchState, unReadMessagesCount]
   );
 
+  useEffect(() => {
+    if (switchState) dispatch(updateCurrentChannel(''));
+  }, [switchState]);
+
   return (
-    <div
+    <List
       style={{
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        flexDirection: 'column',
-        justifyContent: 'flex-start',
-        overflowY: 'auto',
+        flex: 1,
+        height: '100%',
+        overflow: 'auto',
       }}
     >
-      {threadData.map((tab) => (
-        <ThreadsTab key={tab.id} tab={tab} />
+      {threadData.map((tab, index) => (
+        <ThreadsTab key={tab.id} tab={tab} index={index} />
       ))}
-    </div>
+    </List>
   );
 };

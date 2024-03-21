@@ -1,5 +1,6 @@
 import {
   ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   getZonoMoneyRoute,
@@ -56,7 +57,10 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
         ALL_ROUTES.CREDENTIALS.path,
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,
+        ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
         ALL_ROUTES.IMPORTS.path,
+        ALL_ROUTES.BULK_IMPORTS.path,
+        ALL_ROUTES.BULK_IMPORT_DETAILS.path,
         ALL_ROUTES.NOTIFICATIONS.path,
         ALL_ROUTES.HIERARCHY_LIST.path,
         ALL_ROUTES.HIERARCHY_CREATE.path,

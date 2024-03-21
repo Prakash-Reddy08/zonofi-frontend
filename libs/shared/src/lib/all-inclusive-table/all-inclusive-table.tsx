@@ -128,8 +128,8 @@ export const AllInclusiveTable = (props: any) => {
   const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
     const styleObj = {
       textAlign: 'left',
-      paddingLeft: 8,
-      paddingRight: 16,
+      paddingLeft: 12,
+      paddingRight: 20,
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
@@ -180,7 +180,7 @@ export const AllInclusiveTable = (props: any) => {
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
         ...tableContainerStyles,
-        ...zoomLevelStyles,
+        // ...zoomLevelStyles,
       }}
       className={wrapperClassName}
       ref={containerRef}
@@ -190,7 +190,6 @@ export const AllInclusiveTable = (props: any) => {
         style={{
           borderSpacing: 0,
           width: '100%',
-          borderCollapse: 'collapse',
           ...TableStyles,
         }}
       >
@@ -237,7 +236,7 @@ export const AllInclusiveTable = (props: any) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
-              isFixed && { position: 'sticky', zIndex: 9999, top: 49 };
+              isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>

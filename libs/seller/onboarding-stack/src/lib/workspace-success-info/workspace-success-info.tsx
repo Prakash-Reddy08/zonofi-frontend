@@ -7,6 +7,7 @@ import {
   useAcceptPrincipalInviteMutation,
   useLazyGetWorkspaceQuery,
   getIsAuthenticated,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -14,8 +15,9 @@ import {
   fontConfig,
   ALL_ROUTES,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -31,12 +33,14 @@ export interface WorkspaceSuccessInfoProps {
 export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
   workspaceId,
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const companyName = inviteDetails?.seller.shortName;
   const inviteId = inviteDetails?.inviteId ?? '';
   const [acceptInvite, acceptInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
   const [submit, setSubmit] = useState(false);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const navigate = useNavigate();
@@ -55,6 +59,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
       submit
     ) {
       fetchWorkspace();
+      getUserPermissions();
     }
   }, [submit, acceptInviteResponse]);
 
@@ -66,7 +71,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ALL_ROUTES.HOME_PAGE.path, { state: { runTour: true } }); 
+      navigate(ALL_ROUTES.HOME_PAGE.path, { state: { runTour: true } });
     }
   }, [isAuthenticated]);
 
@@ -97,7 +102,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
       </View>
       <Button
         variant="gradient"
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={Strings.GO_TO_HOME}
         onPress={onAccept}
         textStyle={styles.buttonText}

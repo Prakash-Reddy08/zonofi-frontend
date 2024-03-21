@@ -3,6 +3,7 @@ import {
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-components';
 import {
+  Workspace,
   clearAllMessageData,
   clearAppliedFilter,
   clearSession,
@@ -14,7 +15,6 @@ import {
   removeEvents,
   selectWorkspace,
   updateCurrentChannel,
-  updateCurrentThread,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -58,7 +58,7 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
-  return workspaces?.map((workspace, key) => {
+  return workspaces?.map((workspace: Workspace, key) => {
     return (
       <TouchableOpacity
         key={key}
@@ -82,10 +82,10 @@ const WorkspaceList = () => {
             justifyContent: 'center',
             alignItems: 'center',
           }}
-          userName={user.firstName}
+          userName={workspace?.spaceName}
           source={workspace?.profilePic ?? ''}
           skipDownload={true}
-          title={imageTitle(user.firstName, 1)}
+          title={imageTitle(workspace?.spaceName, 1)}
           titleStyle={{
             fontSize: 28,
             alignSelf: 'center',
@@ -122,7 +122,6 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
-      dispatch(updateCurrentThread(''));
       dispatch(clearAllMessageData());
     };
 
@@ -253,11 +252,11 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                   style={{
                     color: theme.primary,
                     textAlign: 'center',
-                    fontSize: 12,
                     writingMode: 'vertical-lr',
                     transform: 'rotate(180deg)',
                     ...theme.fontConfig.semiBold,
                   }}
+                  id="seller-sidebar-text"
                 >
                   {!isPharmConnect && isHome ? 'Home' : displayText}
                 </div>
@@ -268,11 +267,17 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       );
     };
 
+    const sideBarContainerStyle = isPharmConnect
+      ? { marginTop: 8 }
+      : {
+          marginVertical: 16,
+        };
+
     return sideBarList.map((prop, key) => {
       return (
         <ProtectedTouchableOpacity
           key={key}
-          style={{ marginHorizontal: 0, marginTop: 8 }}
+          style={sideBarContainerStyle}
           onPress={() => handleSideBarEntityClick(prop)}
           children={renderSideBarButton({
             displayText: prop.displayText,
@@ -404,9 +409,10 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           ? styles.sideBar2
           : styles.sideBar,
         {
-          backgroundColor: ['support', 'super-admin'].includes(loggedInUser)
-            ? theme.sideBar.background2
-            : theme.sideBar.background,
+          backgroundColor:
+            ['support', 'super-admin'].includes(loggedInUser) && isPharmConnect
+              ? theme.sideBar.background2
+              : theme.sideBar.background,
           minWidth:
             loggedInUser === 'support' || loggedInUser === 'super-admin'
               ? 65
@@ -427,7 +433,14 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           : renderAppSideBar()}
       </ScrollView>
       {['super-admin', 'support'].includes(loggedInUser) && (
-        <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+        <img
+          src={
+            isPharmConnect
+              ? SHARED_SVGS.brandLogoWhite
+              : SHARED_SVGS.PoweredByZonoNavLogo
+          }
+          style={{ width: 55 }}
+        />
       )}
 
       {!['super-admin', 'support'].includes(loggedInUser) && (

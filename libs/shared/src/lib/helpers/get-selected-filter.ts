@@ -8,7 +8,7 @@ export const getSelectedFilterIds = (
   const selectedFilters = listInputItem && Object.entries(listInputItem);
   const found = selectedFilters?.find(([k]) => k === key);
   return found
-    ? found[1]?.filter((x: any) => x.selected)?.map((x: any) => x.id)
+    ? found[1]?.filter((x) => x.selected)?.map((x) => x.id?.toString())
     : [];
 };
 
@@ -19,7 +19,5 @@ export const getSelectedFilterValues = (
   const listInputItem = appliedFilters?.listInputItem;
   const selectedFilters = listInputItem && Object.entries(listInputItem);
   const found = selectedFilters?.find(([k]) => k === key);
-  return found
-    ? found[1]?.filter((x: any) => x.selected)?.map((x: any) => x.value)
-    : [];
+  return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.value) : [];
 };

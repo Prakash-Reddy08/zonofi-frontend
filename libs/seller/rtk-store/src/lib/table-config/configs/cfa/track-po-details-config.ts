@@ -10,40 +10,40 @@ export const cfaTrackPODetailsConfig: Record<
   },
   skuCode: {
     name: 'SKU Code',
-    field: 'textWithImage',
-    isHyperlink: true,
+    field: 'checkboxNavigate',
+    isCheckboxField: false,
   },
   status: {
     name: 'Status',
   },
-  orderNo: {
-    name: 'Order No.',
-    field: 'textWithImage',
-    isHyperlink: true,
-  },
   dtProductTitle: {
     name: 'DT Product Title',
-    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true,
+
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
-  tax: {
-    name: 'Tax',
+  orderedQty: {
+    name: 'Ordered Qty',
     alignment: 'flex-end',
-    sortField: 'tax',
+    sortField: 'orderedQuantity',
+    field: 'addToOrder',
   },
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
     sortField: 'uploadedQty',
   },
-  orderedQty: {
-    name: 'Ordered Qty',
+  orderNo: {
+    name: 'Order No.',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  tax: {
+    name: 'Tax',
     alignment: 'flex-end',
-    sortField: 'orderedQuantity',
+    sortField: 'tax',
   },
   roundedAmount: {
     name: 'Rounded Amt',
@@ -90,6 +90,10 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Invoiced Value',
     isAdditional: true,
     isVisible: false,
+    alignment: 'flex-end',
+  },
+  actions: {
+    name: '',
     alignment: 'flex-end',
   },
 };

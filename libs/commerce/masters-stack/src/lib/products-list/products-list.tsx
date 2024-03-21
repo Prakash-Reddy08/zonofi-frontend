@@ -14,8 +14,6 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
-  CustomerProductColumnKey,
-  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -23,8 +21,6 @@ import {
   getActivePOOrderLines,
   POLineData,
   getSearchActive,
-  dispatch,
-  updateSearchActive,
   EditLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -61,6 +57,7 @@ export interface ProductsListProps {
   ) => void;
   editOrder?: boolean;
   onClickEdit?: (id: number) => any;
+  onClickDisableEnable?: (selectedProductId: number) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -78,6 +75,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setOrderData,
   editOrder = false,
   onClickEdit,
+  onClickDisableEnable,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -98,7 +96,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -233,7 +230,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
         style={{
-          fontSize: 16,
           color:
             loggedInUserType === 'cfa'
               ? isActiveForOrder
@@ -246,13 +242,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           marginBottom: 3,
           marginRight: 5,
         }}
+        id="generic-table-cell-text"
       >
         {name}
       </p>
-      {!isActiveForOrder &&
-        loggedInUserType === 'cfa' &&
-        isDev &&
-        renderLock(id)}
+      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>
   );
 
@@ -383,6 +377,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           navigate: () => {
             onOpenDrawer(Number(product?.id));
           },
+          textOverflowLimit: 50,
         },
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
@@ -394,7 +389,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   icon={
                     <p
                       style={{
-                        fontSize: 16,
                         color:
                           loggedInUserType === 'cfa'
                             ? isActiveForOrder
@@ -407,6 +401,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         marginBottom: 3,
                         marginRight: 5,
                       }}
+                      id="generic-table-cell-text"
                     >
                       {titleTruncate(product.name ?? '-', 20)}
                     </p>
@@ -421,6 +416,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         fontSize: 16,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
+                      nativeID="generic-table-cell-text"
                     >
                       {product?.name}
                     </Text>
@@ -432,7 +428,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 />
                 {!isActiveForOrder &&
                   loggedInUserType === 'cfa' &&
-                  isDev &&
                   renderLock(product?.id)}
               </View>
             )
@@ -612,6 +607,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           product: product,
           productInOrder: productInOrder,
           setOrderData: setOrderData,
+          editable: true,
+          fromAddProduct: true,
         },
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
@@ -652,6 +649,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
                         Edit
                       </Text>
@@ -667,7 +665,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() => {}}
+                      onPress={() =>
+                        onClickDisableEnable &&
+                        onClickDisableEnable(product?.id)
+                      }
                     >
                       <Text
                         style={[
@@ -677,8 +678,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
-                        Disable
+                        {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>
                     </TouchableOpacity>
                   )}

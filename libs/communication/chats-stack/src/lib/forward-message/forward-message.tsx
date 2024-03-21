@@ -1,9 +1,10 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './forward-message.scss';
 import {
   Media,
   MessageEnvelope,
   MessagePayload,
+  getAllThreads,
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -17,9 +18,6 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { TextInput } from '../text-input';
-import { Avatar } from '../avatar';
-import { DisplayMessage } from '../display-message';
-import { MessageInfo } from '../message-info';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { Emoji } from 'emoji-picker-react';
 import { usePubNub } from 'pubnub-react';
@@ -29,8 +27,11 @@ import _ from 'lodash';
 import {
   ChannelListItem,
   useGetNestedChannelList,
+  usePublishMessage,
 } from '@zonofi/comms-helpers';
 import Icon from 'react-native-easy-icon';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { MessageItem } from '../message-item';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -45,22 +46,33 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
-  const [text, setText] = useState('');
-  const msgUuid = envelope.uuid || envelope.publisher || '';
-  const message = envelope.message as MessagePayload;
-  const user = message?.user;
-  const userName = envelope.message?.['userName'] || user?.fName;
-  const channelsList = useGetNestedChannelList();
-  const [selectedOption, setSelectedOption] = useState('channel');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const userDetails = useAppSelector(getUserData);
+  const publishFunction = usePublishMessage(pubnub);
 
-  const onItemPress = (id: string) => {
-    if (selectedIds.includes(id)) {
-      const temp = selectedIds.filter((x) => x !== id);
+  const [text, setText] = useState('');
+  const message = envelope.message as MessagePayload;
+  const channelsList = useGetNestedChannelList();
+  const threadList: ChannelListItem[] = Object.values(
+    useAppSelector(getAllThreads)
+  ).map((x) => ({
+    id: x.id,
+    name: x.channelName || x.description,
+    isFolder: false,
+    isRoot: true,
+  }));
+  const [selectedOption, setSelectedOption] = useState('channel');
+  const [selectedIds, setSelectedIds] = useState<
+    { id: string; type: string }[]
+  >([]);
+  const userDetails = useAppSelector(getUserData);
+  const loggedInUser = useGetLoggedInUserType();
+
+  const onItemPress = (id: string, type: string) => {
+    const ids = selectedIds.map((x) => x.id);
+    if (ids.includes(id)) {
+      const temp = selectedIds.filter((x) => x.id !== id);
       setSelectedIds(temp);
     } else {
-      const temp = [...selectedIds, id];
+      const temp = [...selectedIds, { id, type }];
       setSelectedIds(temp);
     }
   };
@@ -71,39 +83,62 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       list: ChannelListItem[];
       renderFunction: JSX.Element;
     };
-  } = {
-    channel: {
-      title: 'Channels',
-      list: channelsList,
-      renderFunction: (
-        <ChannelList
-          list={channelsList}
-          selectedChannels={selectedIds}
-          onChannelPress={onItemPress}
-        />
-      ),
-    },
-    // thread: {
-    //   title: 'Threads',
-    //   list: [],
-    // },
-    // customer: {
-    //   title: 'Customers',
-    //   list: currentChannel?.channelMembers?.customers?.map((cust) => ({
-    //     id: cust.inviteId,
-    //     name: cust.companyName || '',
-    //   })),
-    // },
-    // teamMember: {
-    //   title: 'Team Members',
-    //   list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
-    //     id: cust.inviteId,
-    //     name: cust.employeeName || '',
-    //   })),
-    // },
-  };
+  } = useMemo(
+    () => ({
+      channel: {
+        title: 'Channels',
+        list: loggedInUser === 'distributor' ? [] : channelsList,
+        renderFunction: (
+          <ChannelList
+            list={channelsList}
+            selectedChannels={selectedIds}
+            onChannelPress={onItemPress}
+            type={'channel'}
+          />
+        ),
+      },
+      thread: {
+        title: 'Threads',
+        list: threadList,
+        renderFunction: (
+          <ChannelList
+            list={threadList}
+            selectedChannels={selectedIds}
+            onChannelPress={onItemPress}
+            type={'thread'}
+          />
+        ),
+      },
+      // customer: {
+      //   title: 'Customers',
+      //   list: currentChannel?.channelMembers?.customers?.map((cust) => ({
+      //     id: cust.inviteId,
+      //     name: cust.companyName || '',
+      //   })),
+      // },
+      // teamMember: {
+      //   title: 'Team Members',
+      //   list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
+      //     id: cust.inviteId,
+      //     name: cust.employeeName || '',
+      //   })),
+      // },
+    }),
+    [channelsList, loggedInUser, selectedIds, threadList]
+  );
 
-  const forwardMessage = async (channel: string) => {
+  const requiredOptions = useMemo(() => {
+    const options = Object.entries(OPTIONS).filter(
+      ([_k, v]) => v.list.length !== 0
+    );
+    return options;
+  }, [OPTIONS]);
+
+  useEffect(() => {
+    setSelectedOption(requiredOptions?.[0]?.[0]);
+  }, [requiredOptions]);
+
+  const forwardMessage = async (channel: string, type: string) => {
     const env = { ...envelope };
     if (message.media?.length) {
       const updatedMedia: Media[] = env.message.media.map((x) => ({
@@ -132,7 +167,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       data: env,
     } as MessagePayload;
 
-    await pubnub.publish({ channel, message: msg });
+    publishFunction.publishMessage(channel, msg, userDetails?.id);
   };
 
   return (
@@ -169,31 +204,14 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           <div className="pn-forward__message__divider" />
           <div className="pn-forward__original">
             <div className="pn-forward__original__marker" />
-            <Avatar
-              size="small"
-              id={msgUuid}
-              title={userName}
-              imgUrl={user?.avatar?.contentUrl}
-            />
-            <div className="pn-forward__original__message">
-              <MessageInfo
-                userName={userName}
-                timetoken={envelope.timetoken as string}
-                channel={envelope.channel}
-              />
-              <DisplayMessage
-                messageType={message?.type as MessageType}
-                channel={envelope.channel}
-                envelope={envelope}
-                isEdit={false}
-              />
-            </div>
+            <MessageItem envelope={envelope} />
           </div>
         </div>
         <div className="pn-forward__container">
           <div className="pn-forward__container__options">
-            {Object.entries(OPTIONS).map(([key, { title }]) => (
+            {requiredOptions.map(([key, { title }]) => (
               <RadioButton
+                key={key}
                 text={title}
                 isSelected={selectedOption === key}
                 onPress={() => setSelectedOption(key)}
@@ -207,26 +225,29 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
                 onClick={() => {
                   const ids = OPTIONS[selectedOption].list
                     .filter(({ isFolder }) => !isFolder)
-                    .map(({ id }) => id);
+                    .map(({ id }) => ({ id, type: selectedOption }));
                   setSelectedIds(ids);
                 }}
               />
             ) : selectedIds.length === OPTIONS[selectedOption].list.length ? (
-              <COMMS_SVGS.CheckboxChecked onClick={() => setSelectedIds([])} />
+              <COMMS_SVGS.CheckboxChecked
+                style={{ color: theme.secondary }}
+                onClick={() => setSelectedIds([])}
+              />
             ) : (
               <COMMS_SVGS.CheckboxNeutral onClick={() => setSelectedIds([])} />
             )}
             {`${_.startCase(_.camelCase(selectedOption))} Name`}
           </div>
           <div className="pn-forward__message__divider" />
-          {OPTIONS[selectedOption].renderFunction}
+          {OPTIONS[selectedOption]?.renderFunction}
         </div>
         <div
           className={`pn-forward__button ${
             selectedIds.length === 0 ? 'pn-forward__button__disabled' : ''
           }`}
           onClick={() => {
-            selectedIds.map(forwardMessage);
+            selectedIds.map(({ id, type }) => forwardMessage(id, type));
             onClose();
           }}
         >
@@ -247,15 +268,15 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 
 interface ChannelListProps {
   list: ChannelListItem[];
-  selectedChannels: string[];
-  onChannelPress: (id: string) => void;
+  selectedChannels: { id: string; type: string }[];
+  onChannelPress: (id: string, type: string) => void;
+  type: string;
 }
 
-const ChannelList: React.FC<ChannelListProps> = ({
-  list,
-  selectedChannels,
-  onChannelPress,
-}) => {
+const ChannelList: React.FC<ChannelListProps> = (props) => {
+  const { list, selectedChannels, onChannelPress, type } = props;
+  const { theme } = React.useContext(ThemeContext);
+  const channnelIds = selectedChannels.map((x) => x.id);
   const folders: string[] = [];
 
   const filterNestedList = (list: ChannelListItem[]) => {
@@ -297,10 +318,15 @@ const ChannelList: React.FC<ChannelListProps> = ({
         <div style={{ position: 'absolute', left: 48 }}>
           {isFolder ? (
             <span style={{ height: 16, width: 16 }} />
-          ) : selectedChannels.includes(id) ? (
-            <COMMS_SVGS.CheckboxChecked onClick={() => onChannelPress(id)} />
+          ) : channnelIds.includes(id) ? (
+            <COMMS_SVGS.CheckboxChecked
+              style={{ color: theme.secondary }}
+              onClick={() => onChannelPress(id, type)}
+            />
           ) : (
-            <COMMS_SVGS.CheckboxUnchecked onClick={() => onChannelPress(id)} />
+            <COMMS_SVGS.CheckboxUnchecked
+              onClick={() => onChannelPress(id, type)}
+            />
           )}
         </div>
         <div
@@ -324,11 +350,7 @@ const ChannelList: React.FC<ChannelListProps> = ({
           {name}
         </div>
         {isFolder && isExpanded && (
-          <ChannelList
-            list={child || []}
-            selectedChannels={selectedChannels}
-            onChannelPress={onChannelPress}
-          />
+          <ChannelList {...props} list={child || []} />
         )}
       </div>
     );

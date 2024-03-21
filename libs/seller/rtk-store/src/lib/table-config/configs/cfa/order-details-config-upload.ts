@@ -24,17 +24,17 @@ export const cfaOrderDetailsUploadConfig: Record<
     isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true,
+    field: 'addToOrder',
   },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+  },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
@@ -156,5 +156,9 @@ export const cfaOrderDetailsUploadConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
+  },
+  actions: {
+    name: '',
+    alignment: 'flex-end',
   },
 };

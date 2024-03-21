@@ -19,7 +19,7 @@ export const cfaOrderDetailsDefaultConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true,
+    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -138,5 +138,9 @@ export const cfaOrderDetailsDefaultConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
+  },
+  actions: {
+    name: '',
+    alignment: 'flex-end',
   },
 };

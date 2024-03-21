@@ -9,6 +9,7 @@ import {
   Modal as CustomModal,
   SHARED_SVGS,
   HoverToolTip,
+  OrderStatusEnum,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -41,6 +42,8 @@ import {
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { AddToCart } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 interface ReplaceProductProps {
   currentLineData: EditLineData;
@@ -49,11 +52,13 @@ interface ReplaceProductProps {
   poFileId: string;
   updateEditableData: (
     actionType: string,
-    productVariantId: number,
-    updatedLineData: EditLineData,
+    productVariantId: number | undefined,
+    updatedLineData?: EditLineData,
     poFileLineId?: string
   ) => void;
+  isDraft?: boolean;
   fromPODetails?: boolean;
+  modeOfOrder?: string;
 }
 
 const boxHeight = 350;
@@ -65,6 +70,8 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   updateEditableData,
   isMapped = true,
   fromPODetails = false,
+  isDraft = false,
+  modeOfOrder
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -157,7 +164,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             ? Number(selectedProduct?.promotions[0]?.discount)
             : 0;
         }
-        const qty = currentLineData?.orderedQty ?? 0;
+        const qty = currentLineData?.uploadedQty ?? 0;
 
         const systemModifiedQty = roundUpToNearestMOQ(
           qty,
@@ -362,7 +369,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         updateEditableData(
           'remapLine',
           currentLineData?.productVariantId,
-          updatedLineData,
+          {...updatedLineData,  remapped: true},
           currentLineData?.poFileLineId ?? ''
         );
 
@@ -392,7 +399,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        updatedLineData,
+        {...updatedLineData },
         currentLineData?.poFileLineId ?? ''
       );
 
@@ -414,67 +421,95 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         marginLeft: isMapped ? 12 : 0,
       }}
     >
-      <TouchableOpacity
-        onPress={() => {
-          isMapped ? setShowWarningModal(true) : openSearch();
-        }}
-        ref={ref}
-        style={[
-          open ? { ...styles.highlightButton } : { ...styles.button },
-          {
-            padding: 4,
-            borderStyle: 'solid',
-            borderWidth: 1,
-          },
-        ]}
-      >
-        {isMapped ? (
-          <HoverToolTip
-            icon={
-              <Image
-                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
-              />
-            }
-            color={'#808285'}
-            content={'Replace'}
-          />
-        ) : (
-          <View style={{ flexDirection: 'column' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {isDraft && fromPODetails ? (
+        <AddToCart
+          selectedOrder={{
+            id: currentLineData?.productVariantId,
+            orderLineId: currentLineData?.orderLineId,
+            poFileLineId: currentLineData?.poFileLineId,
+            poFileId,
+            modeOfOrder,
+            minOrderQty: currentLineData?.minOrderQty,
+            packSize: currentLineData.packSize,
+            quantity: currentLineData?.newQty,
+            uploadedQty: currentLineData?.uploadedQty,
+            orderId: currentLineData?.orderId,
+            productVariantId: currentLineData?.productVariantId,
+          }}
+          fromCart={true}
+          minWidth={130}
+          updateEditableData={updateEditableData}
+          defaultMOQ={currentLineData?.minOrderQty}
+          customerId={customerId}
+          isMapped={
+            (currentLineData.status === OrderStatusEnum.MAPPED ||
+              currentLineData.status === OrderStatusEnum.ORDER_CREATED) &&
+            !_.isUndefined(currentLineData?.uploadedQty)
+          }
+        />
+      ) : (
+        <TouchableOpacity
+          onPress={() => {
+            isMapped ? setShowWarningModal(true) : openSearch();
+          }}
+          ref={ref}
+          style={[
+            open ? { ...styles.highlightButton } : { ...styles.button },
+            {
+              padding: 4,
+              borderStyle: 'solid',
+              borderWidth: 1,
+            },
+          ]}
+        >
+          {isMapped ? (
+            <HoverToolTip
+              icon={
+                <Image
+                  source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                />
+              }
+              color={'#808285'}
+              content={'Replace'}
+            />
+          ) : (
+            <View style={{ flexDirection: 'column' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={{
+                    color: colors.steelBlue.color,
+                    ...theme.fontConfig.medium,
+                    textAlign: 'right',
+                  }}
+                  nativeID={'find-product-text'}
+                >
+                  Find Product
+                </Text>
+                <Icon
+                  type="font-awesome5"
+                  name="arrow-circle-right"
+                  size={12}
+                  style={{
+                    marginLeft: 6,
+                  }}
+                  color={colors.steelBlue.color}
+                />
+              </View>
               <Text
                 style={{
-                  color: colors.steelBlue.color,
-                  ...theme.fontConfig.medium,
+                  color: theme.status.danger,
+                  ...theme.fontConfig.bold,
                   textAlign: 'right',
                 }}
-                nativeID={'find-product-text'}
+                numberOfLines={2}
+                nativeID={'find-product-error-text'}
               >
-                Find Product
+                {currentLineData?.errorMsg}
               </Text>
-              <Icon
-                type="font-awesome5"
-                name="arrow-circle-right"
-                size={12}
-                style={{
-                  marginLeft: 6,
-                }}
-                color={colors.steelBlue.color}
-              />
             </View>
-            <Text
-              style={{
-                color: theme.status.danger,
-                ...theme.fontConfig.bold,
-                textAlign: 'right',
-              }}
-              numberOfLines={2}
-              nativeID={'find-product-error-text'}
-            >
-              {currentLineData?.errorMsg}
-            </Text>
-          </View>
-        )}
-      </TouchableOpacity>
+          )}
+        </TouchableOpacity>
+      )}
 
       <Modal
         show={open}

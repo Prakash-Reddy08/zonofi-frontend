@@ -14,7 +14,6 @@ export const principalOrderDetailsDefaultConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
     isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
@@ -23,7 +22,7 @@ export const principalOrderDetailsDefaultConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true,
+    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',

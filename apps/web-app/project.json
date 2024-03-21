@@ -6,15 +6,12 @@
     "build": {
       "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
-      "generatePackageJson": true,
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/web-app",
         "index": "apps/web-app/src/index.html",
         "baseHref": "/",
         "main": "apps/web-app/src/main.tsx",
-        "polyfills": "apps/web-app/src/polyfills.ts",
         "tsConfig": "apps/web-app/tsconfig.app.json",
         "assets": ["apps/web-app/src/favicon.ico", "apps/web-app/src/assets"],
         "styles": [],

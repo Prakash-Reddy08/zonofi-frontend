@@ -4,21 +4,21 @@ import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   getAllFolders,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   useAppSelector,
-  useCreateFolderMutation,
   useMoveFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
-import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
+import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 
 export interface IMoveFolderModalProps {
   modalOpen: boolean;
   setModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
-  selectedFolderData: selectedFolderType;
+  selectedFolderData: SelectedFolderType;
   selectedMoveFolderId: string;
 }
 
@@ -35,6 +35,9 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = !folderName && createClicked;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
   React.useEffect(() => {
     if (moveFolderResponse.isSuccess) {
@@ -50,14 +53,21 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
     const payload = {
       workspaceId: workspaceId,
       inviteId,
-      body: { name: folderName },
+      body: {
+        name: folderName,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+      },
     };
     const payload2 = {
       workspaceId: workspaceId,
       inviteId,
+
       body: {
         childFolderIds: [props.selectedFolderData.id],
         folderId: selectedFolder,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },
     };
     moveFolder(selectedFolder ? payload2 : payload);
@@ -172,7 +182,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer></ModalContainer>
+      <ModalContainer />
     </Modal>
   );
 };

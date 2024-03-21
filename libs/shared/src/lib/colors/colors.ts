@@ -99,6 +99,7 @@ export const colors = {
     primary: '#808285',
     opacity10: '#8082851A',
     opacity20: '#80828533',
+    opacity50: '#BFC0C2',
     opacity80: '#808285CC',
   },
   slateGray: {
@@ -342,7 +343,7 @@ export const colors = {
   hollyHock: { color: '#853071', opacity20: '#85307150' },
   allMadeUp: { color: '#eed3e8' },
   darkSilver: { color: '#707070', opacity20: '#70707033' },
-  zonoDigitalBlue: { color: '#34A7E8' },
+  zonoDigitalBlue: { color: '#34A7E8', opacity10: '#34A7E81A' },
   zonoDigitalRed: { color: '#E83535' },
   zonoDigitalGreen: {
     color: '#3FC227',
@@ -366,7 +367,7 @@ export const colors = {
     color: '#DEE8CA',
   },
   periwinkle: {
-    color: '#DBD1F5'
+    color: '#DBD1F5',
   },
   lightCyan: {
     color: '#DBF5F5',
@@ -388,5 +389,8 @@ export const colors = {
   },
   gunmetalGray: {
     color: '#5D5E60',
-  }
+  },
+  zonoBlurBlue: {
+    color: '#E8F4FA',
+  },
 };

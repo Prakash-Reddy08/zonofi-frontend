@@ -1,19 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  AccordionItem,
-  CustomAccordianList,
-  colors,
-} from '@zonofi/shared';
+import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
 import {
   CartPOFileDisplayData,
+  ConfigModule,
+  OrderSplitBy,
   POLineData,
   PoFile,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  useAppSelector,
+  useGetCustomerDivisionCreditLimitMutation,
+  useGetCustomerLedgerMutation,
+  useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
 export interface ProductVariant {
   sku: string;
   translations: Translation[];
@@ -82,16 +87,55 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       id: string;
       name: string;
       split: string;
+      creditLimit?: number;
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
+    useGetCustomerDivisionCreditLimitMutation();
+  const [divisionIds, setDivisionIds] = useState<string[]>([]);
+
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      module: ConfigModule.ORDER,
+      rollback: false,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (
+      configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfaDivision
+    ) {
+      const divisionIds__ = data
+        ?.map((x) => x?.divisionId)
+        ?.filter((x) => !_.isUndefined(x));
+      const divisionIds_ = divisionIds__?.filter(
+        (value, index) => divisionIds__.indexOf(value) === index
+      );
+      if (!_.isEmpty(divisionIds_)) {
+        getCustomerDivisionCreditLimit({
+          sellerWorkspaceId: workspaceId,
+          inviteId:
+            selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+          divisionIds: divisionIds_,
+        });
+      }
+    }
+  }, [configDetailsRes, data]);
 
   const getSplittedData = (data: POLineData[]) => {
-    const divisionGroup: POLineData[] = [],
-      cfaGroup: POLineData[] = [],
-      discardedGroup: POLineData[] = [];
-
+    const divisionGroup: POLineData[] = [];
+    const cfaGroup: POLineData[] = [];
+    const discardedGroup: POLineData[] = [];
     data.forEach((x) => {
       const isCFAValid =
         (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
@@ -101,29 +145,36 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
         (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
         (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
 
-      if (isCFAValid) {
+      if (
+        configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfa ||
+        configDetailsRes?.data?.config?.orderSplitBy ===
+          OrderSplitBy.cfaHeaderDivision
+      ) {
         cfaGroup.push(x);
-      } else if (isDivisionValid) {
+      } else if (
+        configDetailsRes?.data?.config?.orderSplitBy ===
+        OrderSplitBy.cfaDivision
+      ) {
         divisionGroup.push(x);
       } else {
         discardedGroup.push(x);
       }
     });
-
+    setDivisionIds(divisionGroup?.map((x) => x?.divisionId));
     return {
       divisionGroup,
       cfaGroup,
       discardedGroup,
     };
   };
-
-  useEffect(() => {
+  const setAllGroupedData = () => {
     let splittedData: SplittedData = {
       divisionGroup: [],
       cfaGroup: [],
       discardedGroup: [],
     };
     splittedData = getSplittedData(data ?? []);
+
     const divisionGroupedData = getGroupedLineData(
       splittedData.divisionGroup,
       'DIV',
@@ -131,8 +182,14 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       poFileId,
       poFile
     ).map((x) => {
-      return { ...x, split: 'DIV' };
+      const creditLimit =
+        customerDivisionCreditLimitRes?.data?.creditLimitData.find(
+          (y) => y?.divisionId === x?.id
+        )?.creditLimit ?? undefined;
+
+      return { ...x, split: 'DIV', creditLimit };
     });
+
     const cfaGroupedData = getGroupedLineData(
       splittedData.cfaGroup,
       'CFA',
@@ -158,7 +215,13 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data, id, expandedId]);
+  };
+
+  useEffect(() => {
+    setAllGroupedData();
+  }, [data, id, expandedId, configDetailsRes, customerDivisionCreditLimitRes]);
+
+  useEffect(() => {}, []);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
@@ -174,6 +237,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
             expanded={expandedIds.includes(index)}
             segment={item.split}
             poFileId={poFileId}
+            creditLimit={item?.creditLimit}
             data={item.subRows}
             poFileImportSource={poFile.importSource}
           />

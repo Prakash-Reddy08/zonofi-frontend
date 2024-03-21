@@ -5,6 +5,7 @@ import {
   ThemeContext,
   LinearGradientCard,
   highlight,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -14,7 +15,6 @@ import {
   Hierarchy,
   getWorkspaceId,
   ConfigSummary,
-  ListInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
   dispatch,
@@ -188,7 +188,9 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}>
+            <View
+              style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}
+            >
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'break', 'pagination']}
@@ -212,7 +214,8 @@ export const DivisionsScreen: React.FC = () => {
                   searchData: searchResponse?.data?.divisions,
                   renderSearchCard: renderSearchCard,
                   handleKeyEnter: () => {},
-                  placeholderText: 'Search by Division Name'
+                  showSearchCard: true,
+                  placeholderText: 'Search by Division Name',
                 }}
               />
               <AppliedSmartFilterView />

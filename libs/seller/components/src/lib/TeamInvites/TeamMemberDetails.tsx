@@ -28,9 +28,8 @@ import {
   fontConfig,
   colors,
 } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import {SelectDropDown} from '../MyAccount/selectDropDown' ;
+import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -93,7 +92,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     roles:
       teamMember?.teamMemberRole?.length > 0
         ? teamMember?.teamMemberRole
-            ?.map((x) => x?.title)
+            ?.map((x) => x?.title === 'CFA' ? 'Admin' : x?.title)
             ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
@@ -102,10 +101,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userId = useAppSelector(getUserData)?.id;
 
-  // const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  const userTypeOptions = ['CFA', 'Member'];
+  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  // const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member'];
-  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+  const userRoleOptions = ['Member', 'Admin'];
   const pickImage = async () => {
     const media = await pickImagesWeb();
   };
@@ -114,7 +113,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   ]);
 
   const getGradientColors = () => {
-    return isDisable ? ['#999', '#999'] : ['#4481B4', '#22415A'];
+    return isDisable ? ['#999', '#999'] : Object.values(theme.gradientButton);
   };
   React.useEffect(() => {
     if (!_.isEmpty(emailStatus?.message)) {
@@ -192,15 +191,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const hasTwoAlphabets = (inputString) => {
     let alphabetCount = 0;
     for (let i = 0; i < inputString.length; i++) {
-        if (/[a-zA-Z]/.test(inputString[i])) {
-            alphabetCount++;
-            if (alphabetCount >= 2) {
-                return true;
-            }
+      if (/[a-zA-Z]/.test(inputString[i])) {
+        alphabetCount++;
+        if (alphabetCount >= 2) {
+          return true;
         }
+      }
     }
     return false;
-}
+  };
 
   const handleEmailValidation = () => {
     if (validateEmail(teamDetails.emailAdress)) {
@@ -218,19 +217,19 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         flexDirection: 'column',
         alignItems: 'center',
         marginTop: 8,
-        marginLeft: 20
+        marginLeft: 20,
       }}
     >
       <Icon
         name="checkcircle"
         type="antdesign"
         size={20}
-        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        color={theme?.enableEdit ? colors?.manatee.color : theme.secondary}
         style={{ marginLeft: 0 }}
       />
       <Text
         style={{
-          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          color: theme?.enableEdit ? colors?.manatee.color : theme.secondary,
           fontFamily: theme.fontConfig.regular.fontFamily,
           fontSize: 12,
           marginTop: 1,
@@ -640,14 +639,13 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   marginTop: 20,
                   marginRight: 18,
                   paddingLeft: 13,
-
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
               multiSelectStyle={{ width: '94%' }}
               disabled={!isEdit}
               labelStyles={{
-               marginLeft: -3,
+                marginLeft: -3,
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -725,8 +723,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: '83.5%',
-    width: '100%',
+    // height: '83.5%',
+    flex: 1,
     padding: 20,
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -805,4 +803,3 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
-

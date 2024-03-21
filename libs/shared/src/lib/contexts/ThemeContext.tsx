@@ -2,7 +2,6 @@ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
-import { fontConfig } from '../fonts/fonts';
 
 const appTheme: AppTheme = {
   dark: {
@@ -121,6 +120,7 @@ const appTheme: AppTheme = {
         secondary: colors.eerieBlack.color,
       },
       tab: colors.charlestonGreen.secondary,
+      selectedTab: colors.apple.secondary,
     },
     tag: colors.charlestonGreen.tertiary,
     calendar: {
@@ -402,6 +402,9 @@ const appTheme: AppTheme = {
     selectedTab: {
       color: colors.cyanAzure.color,
     },
+    blurBackground: {
+      color: colors.steelBlue.opacity10,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -449,7 +452,6 @@ const appTheme: AppTheme = {
       },
     },
   },
-
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -567,6 +569,7 @@ const appTheme: AppTheme = {
         secondary: colors.antiFlashWhite.color,
       },
       tab: colors.white.color,
+      selectedTab: colors.apple.secondary,
     },
     tag: colors.white.color,
     calendar: {
@@ -855,6 +858,9 @@ const appTheme: AppTheme = {
     selectedTab: {
       color: colors.cyanAzure.color,
     },
+    blurBackground: {
+      color: colors.steelBlue.opacity10,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -863,6 +869,10 @@ const appTheme: AppTheme = {
       semiBold: {
         fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
+      },
+      semiBoldRegFW: {
+        fontFamily: 'Segoe-UI-SemiBold',
+        fontWeight: '500' as const,
       },
       regular: {
         fontFamily: 'Segoe-UI',
@@ -932,10 +942,10 @@ const appTheme: AppTheme = {
       },
       sideBar: {
         background: colors.blackCrow.color,
-        foreground: colors.blueGray.color,
+        foreground: colors.zonoDigitalBlue.color,
         background2: colors.zonoWhite.color,
         right: {
-          iconColor: '#9BA4B3',
+          iconColor: 'rgb(128, 130, 133)',
           hoverIconColor: colors.zonoDigitalBlue.color,
         },
       },
@@ -1019,6 +1029,7 @@ const appTheme: AppTheme = {
           secondary: colors.antiFlashWhite.color,
         },
         tab: colors.white.color,
+        selectedTab: colors.zonoDigitalBlue.color,
       },
       tag: colors.white.color,
       calendar: {
@@ -1044,8 +1055,8 @@ const appTheme: AppTheme = {
       },
       filterButton: {
         selected: {
-          backgroundColor: colors.azureishWhite.primary,
-          borderColor: colors.cyanAzure.opacity25,
+          backgroundColor: colors.zonoDigitalBlue.opacity10,
+          borderColor: colors.zonoDigitalBlue.color,
         },
         unselected: {
           backgroundColor: 'transparent',
@@ -1312,45 +1323,44 @@ const appTheme: AppTheme = {
       selectedTab: {
         color: colors.zonoDigitalBlue.color,
       },
+      blurBackground: {
+        color: colors.zonoDigitalBlue.opacity10,
+      },
       fontConfig: {
         bold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'Segoe-UI-Bold',
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'Segoe-UI-SemiBold',
           fontWeight: '600' as const,
         },
-        medium: {
-          fontFamily: 'HelveticaNeue-Medium',
-          fontWeight: '600' as const,
+        semiBoldRegFW: {
+          fontFamily: 'Segoe-UI-SemiBold',
+          fontWeight: '500' as const,
         },
         regular: {
-          fontFamily: 'HelveticaNeue-Regular',
+          fontFamily: 'Segoe-UI',
           fontWeight: '500' as const,
         },
-        italic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
-          fontWeight: '500' as const,
+        medium: {
+          fontFamily: 'Segoe-UI-Bold',
+          fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'HelveticaNeue-Light',
-          fontWeight: '500' as const,
+          fontFamily: 'Segoe-UI',
+          fontWeight: '300' as const,
         },
-        thin: {
-          fontFamily: 'HelveticaNeue-Thin',
-          fontWeight: '500' as const,
-        },
-        ultraThin: {
-          fontFamily: 'HelveticaNeue-Ultralight',
-          fontWeight: '500' as const,
+        italic: {
+          fontFamily: 'Segoe-UI-Italic',
+          fontWeight: '400' as const,
         },
         boldItalic: {
-          fontFamily: 'HelveticaNeue-Regular',
+          fontFamily: 'Segoe-UI-BoldItalic',
           fontWeight: '900' as const,
         },
         semiBoldItalic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
+          fontFamily: '',
           fontWeight: '600' as const,
         },
         condensedRegular: {

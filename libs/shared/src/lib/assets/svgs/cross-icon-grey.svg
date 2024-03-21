@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+  <g id="Group_332042" data-name="Group 332042" transform="translate(-803.455)">
+    <circle id="Ellipse_1145" data-name="Ellipse 1145" cx="6" cy="6" r="6" transform="translate(803.455)" fill="#9295a5"/>
+    <g id="Group_53157" data-name="Group 53157" transform="translate(809.455 10.869) rotate(-135)">
+      <path id="Line_4050" data-name="Line 4050" d="M6.483.807H.4A.4.4,0,0,1,.4,0h6.08a.4.4,0,0,1,0,.807Z" transform="translate(0 2.95)" fill="#fff"/>
+      <path id="Line_4051" data-name="Line 4051" d="M.4,6.887a.4.4,0,0,1-.4-.4V.4A.4.4,0,0,1,.807.4v6.08A.4.4,0,0,1,.4,6.887Z" transform="translate(3.13)" fill="#fff"/>
+    </g>
+  </g>
+</svg>

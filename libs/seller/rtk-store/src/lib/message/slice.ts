@@ -1,7 +1,9 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Media, MessageEnvelope, UserData } from './model';
-import { UnreadMessageCount } from '@zonofi/shared';
+import { ActionDrawer, Media, MessageEnvelope, UserData } from './model';
+import { ChatActionType, UnreadMessageCount } from '@zonofi/shared';
+import _ from 'lodash';
+import uuid from 'react-native-uuid';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -13,6 +15,8 @@ export interface MsgState {
   usersMetaData: { [userId: string]: UserData };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
+  chatActionDrawer: ActionDrawer;
+  scrollToBottom: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -23,6 +27,14 @@ export const initialMsgState: MsgState = {
   usersMetaData: {},
   unreadMessageCount: {},
   hasUnreadMessage: { channel: false, thread: false },
+  chatActionDrawer: {
+    open: false,
+    type: ChatActionType.SEND_PRICES,
+    suggestions: [],
+    entityId: undefined,
+    customerId: '',
+  },
+  scrollToBottom: false,
 };
 
 export const msgSlice = createSlice({
@@ -69,34 +81,47 @@ export const msgSlice = createSlice({
       if (typeof message.channel !== 'undefined') {
         const msgChnl = message.channel;
         const existingChannel = state.messages[msgChnl];
-        if (existingChannel && typeof message.message?._id !== 'undefined') {
-          const existingMessages = Object.fromEntries(
-            existingChannel?.map((x) => [x.message._id, x])
-          );
-          const oldMessage = existingMessages[message.message._id];
-          if (oldMessage) {
-            const oldMedia = Object.fromEntries(
-              oldMessage?.message?.media?.map((x, index) => [
-                x?._id || index.toString(),
-                x,
-              ]) || []
+        if (existingChannel) {
+          if (typeof message.message?._id !== 'undefined') {
+            const existingMessages = Object.fromEntries(
+              existingChannel?.map((x) => [x.message._id, x])
             );
-            const media: Media[] =
-              message.message?.media?.map((item, index) => ({
-                ...oldMedia?.[item?._id || index.toString()],
-                ...item,
-              })) || [];
-            if (media.length) {
-              message.message.media = media;
+            const oldMessage = existingMessages[message.message._id];
+            if (oldMessage) {
+              const oldMedia = Object.fromEntries(
+                oldMessage?.message?.media?.map((x, index) => [
+                  x?._id || index.toString(),
+                  x,
+                ]) || []
+              );
+              const media: Media[] =
+                message.message?.media?.map((item, index) => ({
+                  ...oldMedia?.[item?._id || index.toString()],
+                  ...item,
+                })) || [];
+              if (media.length) {
+                message.message.media = media;
+              }
+              existingMessages[message.message._id] = {
+                ...oldMessage,
+                ...message,
+              };
+            } else {
+              existingMessages[message.message._id] =
+                message as MessageEnvelope;
             }
-            existingMessages[message.message._id] = {
-              ...oldMessage,
-              ...message,
-            };
-          } else {
-            existingMessages[message.message._id] = message as MessageEnvelope;
+            state.messages[msgChnl] = Object.values(existingMessages).sort(
+              (a, b) => (a.timetoken as number) - (b.timetoken as number)
+            );
+          } else if (message.message) {
+            message.message._id = uuid.v4() as string;
+            existingChannel.push(message as MessageEnvelope);
+            state.messages[msgChnl] = existingChannel.sort(
+              (a, b) => (a.timetoken as number) - (b.timetoken as number)
+            );
           }
-          state.messages[msgChnl] = Object.values(existingMessages);
+        } else {
+          state.messages[msgChnl] = [message as MessageEnvelope];
         }
       }
     },
@@ -108,17 +133,23 @@ export const msgSlice = createSlice({
       const unreadMessageCount = { ...state.unreadMessageCount };
 
       Object.entries(payload).forEach(([chId, data]) => {
-        const oldData = unreadMessageCount?.[chId];
-        unreadMessageCount[chId] = oldData
-          ? { ...oldData, ...data }
-          : ({ ...data } as UnreadMessageCount);
+        if (!chId.includes('inbound_v1')) {
+          const oldData = unreadMessageCount?.[chId];
+          unreadMessageCount[chId] = oldData
+            ? { ...oldData, ...data }
+            : ({ ...data } as UnreadMessageCount);
+        }
       });
 
+      const threadTypes = ['TH', 'C'];
+
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type === '' && x.count > 0
+        (x) =>
+          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type !== '' && x.count > 0
+        (x) => threadTypes.includes(x.type) && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;
@@ -135,6 +166,12 @@ export const msgSlice = createSlice({
       state.unreadMessageCount = {};
       state.hasUnreadMessage = { channel: false, thread: false };
     },
+    updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
+      state.chatActionDrawer = { ...action?.payload };
+    },
+    updateScrollToBottom(state, action: PayloadAction<boolean>) {
+      state.scrollToBottom = action.payload;
+    },
   },
 });
 
@@ -148,6 +185,8 @@ export const {
   clearAllMessageData,
   updateUnreadMessageCount,
   clearUnreadData,
+  updateChatActionDrawer,
+  updateScrollToBottom,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -199,4 +238,14 @@ export const getHasUnreadMessageData = createSelector(
 export const getUnreadMesssageCount = createSelector(
   getMsgSliceState,
   (state) => state.unreadMessageCount
+);
+
+export const getChatActionDrawer = createSelector(
+  getMsgSliceState,
+  (state) => state.chatActionDrawer
+);
+
+export const getIsScrollToBottom = createSelector(
+  getMsgSliceState,
+  (state) => state.scrollToBottom
 );

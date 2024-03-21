@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageTypeEnum {
+export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -309,6 +309,130 @@ export const PaymentTypes = [
   },
 ];
 
+export const taxOptions = [
+  {
+    label: 'GST-28',
+    value: 'GST-28',
+  },
+  {
+    label: 'GST-12',
+    value: 'GST-12',
+  },
+  {
+    label: 'GST-5',
+    value: 'GST-5',
+  },
+  {
+    label: 'GST-18',
+    value: 'GST-18',
+  },
+  {
+    label: 'GST-0',
+    value: 'GST-0',
+  },
+];
+
+export const expiryBeforeAfterOptions = [
+  {
+    label: 'Before',
+    value: 'Before',
+  },
+  {
+    label: 'After',
+    value: 'After',
+  },
+];
+
+export const periodOptions = [
+  {
+    label: '1 Months',
+    value: '1 Months',
+  },
+  {
+    label: '2 Months',
+    value: '2 Months',
+  },
+  {
+    label: '3 Months',
+    value: '3 Months',
+  },
+  {
+    label: '6 Months',
+    value: '6 Months',
+  },
+  {
+    label: '9 Months',
+    value: '9 Months',
+  },
+  {
+    label: '12 Months',
+    value: '12 Months',
+  },
+  {
+    label: '15 Months',
+    value: '15 Months',
+  },
+  {
+    label: '18 Months',
+    value: '18 Months',
+  },
+];
+
+export const uomOptions = [
+  {
+    label: 'DZ',
+    value: 'DZ',
+  },
+  {
+    label: 'PC',
+    value: 'PC',
+  },
+  {
+    label: 'CSE',
+    value: 'CSE',
+  },
+  {
+    label: 'KG',
+    value: 'KG',
+  },
+  {
+    label: 'GM',
+    value: 'GM',
+  },
+  {
+    label: 'M',
+    value: 'M',
+  },
+  {
+    label: 'CM',
+    value: 'CM',
+  },
+  {
+    label: 'PU',
+    value: 'PU',
+  },
+  {
+    label: 'PCK',
+    value: 'PCK',
+  },
+  {
+    label: 'PH',
+    value: 'PH',
+  },
+  {
+    label: 'STR',
+    value: 'STR',
+  },
+  {
+    label: 'VLS',
+    value: 'VLS',
+  },
+  {
+    label: 'BTL',
+    value: 'BTL',
+  },
+];
+
 export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
@@ -317,7 +441,7 @@ export enum Environment {
 }
 
 export enum OrderStatusEnum {
-  CREATED = 'Created',
+  CREATED = 'OrderCreated',
   ADDING_ITEMS = 'AddingItems',
   ARRANGING_PAYMENT = 'ArrangingPayment',
   PAYMENT_AUTHORIZED = 'PaymentAuthorized',
@@ -353,7 +477,14 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
-  DRAFT = 'DRAFT'
+  DRAFT = 'DRAFT',
+}
+
+export enum ReturnStatusEnum {
+  APPROVED = 'APPROVED',
+  SUBMITTED = 'SUBMITTED',
+  DRAFT = 'DRAFT',
+  INREVIEW = 'IN_REVIEW',
 }
 
 export enum HeadDivisionsEnum {
@@ -372,6 +503,7 @@ export enum OrderImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+  WHATSAPP = 'whatsapp',
 }
 
 export enum ReturnsTooltipTagsEnum {
@@ -440,59 +572,6 @@ export enum AllReturnTypes {
   NearExpiry = 'NE',
 }
 
-export enum ListInputItemOptions {
-  customers = 'customers',
-  status = 'status',
-  routes = 'Routes',
-  products = 'products',
-  teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
-  schemeType = 'Scheme Type',
-  divisions = 'Divisions',
-  distributors = 'Distributors',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status',
-}
-
-export enum StringInputItemOptions {
-  paymentId = 'paymentId',
-  skuCode = 'SKU Code',
-  customerCode = 'Customer Code',
-  mobileNumber = 'Mobile Number',
-  composition = 'Composition',
-}
-
-export enum BooleanInputItemOptions {
-  PendingPayment = 'Include Pending Payment',
-}
-
-export enum ArithmeticOperatorInputOptions {
-  outstandingPayment = 'outstandingPayment',
-  pendingPayment = 'pendingPayment',
-  paidAmount = 'paidAmount',
-  receivedAmount = 'receivedAmount',
-}
-
-export enum Operator {
-  less_than = 'lt',
-  equal_to = 'eq',
-  greater_than = 'gt',
-}
-
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
@@ -505,10 +584,17 @@ export enum ModalType {
 
 export enum MessageType {
   TEXT = 'text',
-  FILE = 'file',
-  IMAGE = 'image',
+  MEDIA = 'media',
   FORWARD = 'forward',
   ISSUE = 'issue',
+  ORDER = 'order',
+  PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
+  PAYMENT = 'payment',
+  CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
+  INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
 }
 
 export enum AppId {
@@ -517,12 +603,6 @@ export enum AppId {
   ledger = 'LERAPP01',
   product = 'PRODUCTAPP',
   scheme = 'SCHEMEAPP',
-}
-
-export enum ChannelType {
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  APP = 'app',
 }
 
 export enum ChannelDetailsTabs {
@@ -534,4 +614,35 @@ export enum ChannelDetailsTabs {
 export enum AssignAction {
   TO_CUSTOMER = 'AssignTeamMemberToCustomer',
   TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
+}
+
+export enum MultiToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'CTH',
+  ISSUETHREAD = 'ITH',
+}
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
+  CREATE_INVOICE = 'Upload Invoice',
+  VIEW_ORDER = 'View Order',
+  DOWNLOAD_INVOICE = 'Download Invoice',
+  VIEW_INVOICE = 'View Invoice',
+  PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
+  PRODUCT_DETAILS = 'Product Details',
 }

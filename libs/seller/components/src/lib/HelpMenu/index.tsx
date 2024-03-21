@@ -62,7 +62,7 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             svg={Z_SVGS.Help}
             height={24}
             width={24}
-            colors={{ fill: highlight ? '#4481B4' : '#808285' }}
+            colors={{ fill: highlight ? theme.secondary : '#808285' }}
           />
         </View>
       )}

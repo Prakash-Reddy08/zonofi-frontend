@@ -8,6 +8,8 @@ import {
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -17,8 +19,6 @@ import {
   dispatch,
   getSearchActive,
   getSearchActiveScreen,
-  ListInputItemOptions,
-  StringInputItemOptions,
   updateSearchActive,
   updateSearchActiveScreen,
   useAppSelector,
@@ -29,6 +29,7 @@ import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
+import './custom-header.css';
 
 export type HeaderFeatures =
   | 'heading'
@@ -42,10 +43,20 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
-  | 'msg';
+  | 'msg'
+  | 'customComponent'
+  | 'allDivisions';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
-
+interface ListItem {
+  id: string;
+  name: string;
+}
+export interface ListItemsDropDown {
+  listItems: ListItem[];
+  selectedId: string;
+  setSelectedId: (id: string) => void;
+}
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
@@ -55,6 +66,8 @@ export interface CustomHeaderProps {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
     selectedTab: number;
+    dropDownTabs?: string[];
+    selectedDropDown?: string;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -100,11 +113,13 @@ export interface CustomHeaderProps {
   };
   share?: JSX.Element;
   extraJSXElements?: React.ReactChild[];
+  customComponents?: React.ReactChild[];
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
   addMembersContent?: AddMembersContent;
   extraMessage?: string;
+  listItemsDropDownData?: ListItemsDropDown;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -120,11 +135,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   share,
   extraJSXElements,
+  customComponents,
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
   addMembersContent,
   extraMessage,
+  listItemsDropDownData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -144,10 +161,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               {
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: theme.text.primary,
-                fontSize: heading.fontSize ?? 20,
+              },
+              heading?.fontSize && {
+                fontSize: heading?.fontSize,
               },
               ...headingStyle,
             ]}
+            nativeID="custom-header-heading"
           >
             {heading.text}
           </Text>
@@ -169,12 +189,26 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ) : null,
     },
     {
+      id: 'allDivisions',
+      content: tabs ? (
+        <SwitchTabs
+          tabs={[tabs.selectedDropDown ?? 'All Divisions']}
+          selectedTab={tabs.selectedTab}
+          setSelectedTab={tabs.setSelectedTab}
+          dropDownTabs={tabs.dropDownTabs ?? []}
+          listItemsData={listItemsDropDownData}
+        />
+      ) : null,
+    },
+    {
       id: 'tabs',
       content: tabs ? (
         <SwitchTabs
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
+          dropDownTabs={tabs.dropDownTabs ?? []}
+          listItemsData={listItemsDropDownData}
         />
       ) : null,
     },
@@ -323,6 +357,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: <AddMembersButton addMembersContent={addMembersContent} />,
     },
     {
+      id: 'customComponent',
+      content: customComponents,
+    },
+    {
       id: 'break',
       content: (
         <View
@@ -405,9 +443,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     maxWidth: '110vw',
+    paddingVertical: 5,
   },
   heading: {
-    fontSize: 24,
     marginRight: 10,
   },
   subHeading: {

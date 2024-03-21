@@ -1,6 +1,9 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
@@ -21,9 +24,29 @@ export interface LedgerListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  setSelectedId: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (value: string) => void;
 }
+
+export const getDocType = (type: string) => {
+  switch (type) {
+    case 'INV':
+      return 'Purchase Invoice';
+    case 'PYMNT':
+      return 'Payment Transaction';
+    case 'CN':
+      return 'Credit Note';
+    case 'DN':
+      return 'Debit Note';
+    case 'COB':
+      return 'Credit Opening Balance';
+    case 'DOB':
+      return 'Debit Opening Balance';
+    default:
+      return '';
+  }
+};
 
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,
@@ -33,27 +56,12 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
+  setSelectedId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const getDocType = (type: string) => {
-    switch (type) {
-      case 'INV':
-        return 'Purchase Invoice';
-      case 'PYMNT':
-        return 'Payment Transaction';
-      case 'CN':
-        return 'Credit Note';
-      case 'DN':
-        return 'Debit Note';
-      case 'COB':
-        return 'Credit Opening Balance';
-      case 'DOB':
-        return 'Debit Opening Balance';
-      default:
-        return '';
-    }
-  };
+  const loggedInUserType = useGetLoggedInUserType();
+
   const textStyle = {
     fontSize: 16,
     fontFamily: theme.fontConfig.regular.fontFamily,
@@ -66,9 +74,18 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         date: ledger?.transactionDate
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
+        division: ledger?.divisionName ?? '-',
         documentType: getDocType(ledger?.transactionType),
         credited: (
-          <Text style={{ color: theme.orderStatusTags.cancelled.text, ...textStyle }}>
+          <Text
+            style={{
+              color:
+                loggedInUserType === 'distributor'
+                  ? theme.orderStatusTags.cancelled.text
+                  : colors.middleGreen.color,
+              ...textStyle,
+            }}
+          >
             {' '}
             {getFormattedAmount(ledger?.creditAmount)}
           </Text>
@@ -76,13 +93,20 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         debited: (
           <Text
             style={{
-              color: colors.middleGreen.color ,
+              color:
+                loggedInUserType === 'distributor'
+                  ? colors.middleGreen.color
+                  : theme.orderStatusTags.cancelled.text,
               ...textStyle,
             }}
           >
             {getFormattedAmount(ledger?.debitAmount)}
           </Text>
         ),
+        referenceNumber: ledger?.chequeNumber ?? '-',
+        clearingDate: ledger?.clearingDate
+          ? moment(ledger?.clearingDate).format('DD/MM/YYYY')
+          : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
             {getFormattedAmount(ledger.balance)}
@@ -91,7 +115,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         action:
           ledger.paymentId && ledger?.transactionType !== 'CN' ? (
             <TouchableOpacity
-              onPress={() => handleNavigate(ledger.paymentId ?? '')}
+              onPress={() => {
+                setSelectedId(ledger?.id);
+                handleNavigate(ledger.paymentId ?? '');
+              }}
             >
               <Image
                 resizeMode="contain"
@@ -122,7 +149,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
       <AllInclusiveTable
         data={getRowCellDataMap(ledgers) ?? []}
         columns={newColumns}
-        className
+        wrapperClassName="fixActionColumn"
       />
     </View>
   );

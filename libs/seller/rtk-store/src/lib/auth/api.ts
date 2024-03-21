@@ -22,6 +22,8 @@ import {
   ResendOTPResponse,
   AddMFAChannelRequest,
   AddMFAChannelResponse,
+  WorkspaceAutRequest,
+  WorkspaceAutResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -140,11 +142,8 @@ export const userApi = Api.injectEndpoints({
         });
       },
     }),
-    getUserPermissions: build.mutation<
-      UserPermissionsResponse[],
-      UserPermissionsRequest
-    >({
-      query: (UserPermissionsRequest) => {
+    getUserPermissions: build.query<UserPermissionsResponse[], void>({
+      query: () => {
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -235,6 +234,29 @@ export const userApi = Api.injectEndpoints({
         return { url: 'logout', method: 'PUT' };
       },
     }),
+
+    getWorkspaceAuthDetails: build.query<
+      WorkspaceAutResponse,
+      WorkspaceAutRequest
+    >({
+      query(arg) {
+        return {
+          url: `admin/workspaceAuthentication/details`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    generateWorkspaceAuth: build.query<any, WorkspaceAutRequest>({
+      query(arg) {
+        return {
+          url: `admin/authkey/generate`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -254,7 +276,9 @@ export const {
   useRegenerateTokenMutation,
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetWorkspaceAuthDetailsQuery,
+  useLazyGenerateWorkspaceAuthQuery,
 } = userApi;

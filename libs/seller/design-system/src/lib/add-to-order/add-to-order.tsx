@@ -1,5 +1,5 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';
@@ -11,12 +11,14 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Image
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 
 interface AddToOrderProps {
   product: ProductVariants;
@@ -25,11 +27,15 @@ interface AddToOrderProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    poFileLineId?: string
+    poFileLineId?: string,
+    fromAddProduct?: boolean
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;
   fromPoDetails?: boolean;
+  editable?: boolean;
+  showInfo?: boolean;
+  fromAddProduct?: boolean
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -39,11 +45,16 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   showDelete = true,
   alignment,
   fromPoDetails = false,
+  editable = false,
+  showInfo = false,
+  fromAddProduct = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [value, setValue] = useState(productInOrder?.newQty?.toString());
+  const [moqError, setMoqError] = useState(false);
+  const [justMounted, setJustMounted] = useState(true);
 
   const productMOQ = useMemo(
     () => product?.minOrderQty || product?.promotions?.[0]?.minQtyASC || 1,
@@ -69,6 +80,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             : 0,
       },
       pts: product?.price / 100 - disc,
+      unitPrice: product?.price / 100 - disc,
+      unitPriceWithTax: (product?.PTR ?? 0) / 100,
       uploadedQty: 0,
       orderedAmt: 0,
       id: '',
@@ -101,7 +114,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         'updateLine',
         productInOrder?.productVariantId,
         newLineData,
-        productInOrder?.poFileLineId
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -109,18 +123,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     const newLineData: EditLineData = { ...productInOrder, isEdited: true };
 
     if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
-      setOrderData &&
-        setOrderData('errorLine', productInOrder?.productVariantId, {
-          ...newLineData,
-          moqError: true,
-        });
-
+      setMoqError(true);
       setTimeout(() => {
-        setOrderData &&
-          setOrderData('errorLine', productInOrder?.productVariantId, {
-            ...newLineData,
-            moqError: false,
-          });
+        setMoqError(false);
       }, 2500);
     } else {
       if (
@@ -137,7 +142,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'deleteLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       } else {
         setOrderData &&
@@ -145,22 +151,35 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             'updateLine',
             productInOrder?.productVariantId,
             newLineData,
-            productInOrder?.poFileLineId
+            productInOrder?.poFileLineId,
+            fromAddProduct
           );
       }
     }
   };
+
+  const handleBlur = () => {
+    if (!justMounted) {
+      onEditQty();
+    } else {
+      setJustMounted(false);
+    }
+  };
+
+  useEffect(() => {
+   setTimeout(() => {
+    setJustMounted(false);
+   },1000)
+  },[])
 
   const onDelete = () => {
     setOrderData &&
       setOrderData(
         'deleteLine',
         productInOrder?.productVariantId,
-        {
-          ...productInOrder,
-          isEdited: true,
-        },
-        productInOrder?.poFileLineId
+        productInOrder,
+        productInOrder?.poFileLineId,
+        fromAddProduct
       );
   };
 
@@ -180,13 +199,24 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           productInOrder?.poFileLineId
         );
     } else {
-      setOrderData &&
-        setOrderData(
-          'updateLine',
-          productInOrder?.productVariantId,
-          newLineData,
-          productInOrder?.poFileLineId
+      if (Number(value) < productMOQ) {
+        setMoqError(true);
+        setTimeout(() => {
+          setMoqError(false);
+        }, 2500);
+        setValue(
+          (Math.ceil(Number(value) / productMOQ) * productMOQ)?.toString()
         );
+      } else {
+        setOrderData &&
+          setOrderData(
+            'updateLine',
+            productInOrder?.productVariantId,
+            newLineData,
+            productInOrder?.poFileLineId,
+            fromAddProduct
+          );
+      }
     }
   };
 
@@ -195,105 +225,136 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   }, [productInOrder?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment }}>
+    <View style={{ alignItems: alignment}}>
       {productInOrder?.newQty ? (
-        <View style={styles.cartContainer}>
-          <Text style={[theme.fontConfig.regular, styles.uomText]}>
-            {product?.baseUom}
-          </Text>
-          <View style={{ flexDirection: 'column' }}>
-            <View
-              style={[
-                styles.counterContainer,
-                {
-                  borderColor: '#DFE0E0',
-                },
-              ]}
-            >
-              <TouchableOpacity
-                style={{
-                  flex: 1,
-                }}
-                onPress={() => onDecrement()}
-              >
-                <Icon
-                  type="antdesign"
-                  name="minus"
-                  color={theme?.table.underline}
-                  size={20}
-                  style={[styles.incrementButtons]}
-                />
-              </TouchableOpacity>
-
-              <TextInput
-                value={value}
-                onChangeText={(val) => {
-                  if (isFinite(Number(val)) && Number(val) >= 0) {
-                    setValue(val);
-                  }
-                }}
-                onBlur={onEditQty}
+        editable ? (
+          <View style={styles.cartContainer}>
+            {product?.baseUom && (
+              <Text style={[theme.fontConfig.regular, styles.uomText]}>
+                {product?.baseUom}
+              </Text>
+            )}
+            <View style={{ flexDirection: 'column' }}>
+              <View
                 style={[
-                  styles.inputBox,
+                  styles.counterContainer,
                   {
-                    backgroundColor: theme?.addToCart?.input,
-                    fontSize: 14,
+                    borderColor: '#DFE0E0',
                   },
                 ]}
-              />
-              <TouchableOpacity
-                style={{ flex: 1 }}
-                onPress={() => onIncrement()}
               >
-                <Icon
-                  type="antdesign"
-                  name="plus"
-                  size={20}
-                  color={theme?.table.underline}
-                  style={[styles.incrementButtons]}
-                />
-              </TouchableOpacity>
-            </View>
-
-            {productInOrder?.moqError && (
-              <View
-                style={{
-                  backgroundColor: theme.status.danger,
-                  borderRadius: 4,
-                  paddingHorizontal: '0.5vw',
-                  paddingVertical: '0.2vh',
-                  alignItems: 'center',
-                  position: 'absolute',
-                  top: '80%',
-                }}
-              >
-                <Text
+                <TouchableOpacity
                   style={{
-                    ...theme.fontConfig.semiBold,
-                    fontSize: 10,
-                    color: colors.white.color,
-                    textAlign: 'center',
+                    flex: 1,
+                  }}
+                  onPress={() => onDecrement()}
+                >
+                  <Icon
+                    type="antdesign"
+                    name="minus"
+                    color={theme?.table.underline}
+                    size={20}
+                    style={[styles.incrementButtons]}
+                  />
+                </TouchableOpacity>
+
+                <TextInput
+                  value={value}
+                  onChangeText={(val) => {
+                    if (isFinite(Number(val)) && Number(val) >= 0) {
+                      setValue(val);
+                    }
+                  }}
+                  onBlur={handleBlur}
+                  style={[
+                    styles.inputBox,
+                    {
+                      backgroundColor: theme?.addToCart?.input,
+                      fontSize: 14,
+                    },
+                  ]}
+                />
+                <TouchableOpacity
+                  style={{ flex: 1 }}
+                  onPress={() => onIncrement()}
+                >
+                  <Icon
+                    type="antdesign"
+                    name="plus"
+                    size={20}
+                    color={theme?.table.underline}
+                    style={[styles.incrementButtons]}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {moqError && (
+                <View
+                  style={{
+                    backgroundColor: theme.status.danger,
+                    borderRadius: 4,
+                    paddingHorizontal: '0.5vw',
+                    paddingVertical: '0.2vh',
+                    alignItems: 'center',
+                    position: 'absolute',
+                    top: '80%',
                   }}
                 >
-                  Qty can’t be below product MOQ
-                </Text>
+                  <Text
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 10,
+                      color: colors.white.color,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Qty can’t be below product MOQ
+                  </Text>
+                </View>
+              )}
+            </View>
+            {showInfo && (
+              <View style={{ marginLeft: 4, marginBottom: 2 }}>
+                <ProductQuantityInfo
+                  orderedQty={Number(productInOrder.newQty) ?? 0}
+                  uploadedQty={productInOrder.uploadedQty ?? 0}
+                  minOrderQty={productInOrder.minOrderQty ?? 0}
+                />
               </View>
             )}
+
+            {showDelete ? (
+              <TouchableOpacity
+                onPress={() => onDelete()}
+                style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
+              >
+                <Image
+                    source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                  />
+              </TouchableOpacity>
+            ) : null}
           </View>
-          {showDelete ? (
-            <TouchableOpacity
-              onPress={() => onDelete()}
-              style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                marginRight: 2,
+              }}
             >
-              <Icon
-                type="feather"
-                name="trash-2"
-                color={colors.cadetGrey.color}
-                size={22}
+              {productInOrder.newQty}
+            </Text>
+            {showInfo && (
+              <ProductQuantityInfo
+                orderedQty={Number(productInOrder.newQty) ?? 0}
+                uploadedQty={productInOrder.uploadedQty ?? 0}
+                minOrderQty={productInOrder.minOrderQty ?? 0}
               />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+            )}
+          </View>
+        )
       ) : fromPoDetails ? null : (
         <Pressable
           onPress={onAdd}

@@ -1,0 +1,80 @@
+.invoice-media-preview {
+  border: 1px solid #bfc0c2;
+}
+
+.invoice-media-preview:hover {
+  border: 1px solid #4481b4;
+}
+
+.invoice-media-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: white;
+  border-radius: 3px;
+  padding: 3px;
+  color: var(--chat--light__hover--1);
+  display: none;
+  cursor: pointer;
+}
+
+.invoice-media-preview:hover .invoice-media-remove {
+  display: block;
+}
+
+@media screen and (max-width: 1366px) {
+  //   .chat-action-invoice-number-input {
+  //     input {
+  //       font-size: 12px !important;
+  //     }
+  //     label {
+  //       font-size: 12px !important;
+  //     }
+  //   }
+  .invoice-media-preview {
+    width: 130px;
+    height: 130px;
+  }
+  .invoice-media-preview-file {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  //   .chat-action-invoice-number-input {
+  //     input {
+  //       font-size: 12px !important;
+  //     }
+  //     label {
+  //       font-size: 12px !important;
+  //     }
+  //   }
+  .invoice-media-preview {
+    width: 140px;
+    height: 140px;
+  }
+  .invoice-media-preview-file {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  //   .chat-action-invoice-number-input {
+  //     input {
+  //       font-size: 13px !important;
+  //     }
+  //     label {
+  //       font-size: 13px !important;
+  //     }
+  //   }
+  .invoice-media-preview {
+    width: 150px;
+    height: 150px;
+  }
+  .invoice-media-preview-file {
+    width: 25px;
+    height: 25px;
+  }
+}

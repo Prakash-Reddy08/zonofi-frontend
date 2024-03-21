@@ -34,7 +34,7 @@ jobs:
         run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main'
+        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main' && github.event.inputs.pod == 'pharmConnect'
         run: exit 1
 
       - name: Check out code
@@ -121,4 +121,4 @@ jobs:
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-comms-web-app--${{ github.event.inputs.pod  }}:prod
+          yarn publish-comms-web-app-${{ github.event.inputs.pod  }}:prod

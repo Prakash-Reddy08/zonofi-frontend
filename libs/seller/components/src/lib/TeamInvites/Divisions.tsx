@@ -9,9 +9,9 @@ import {
   TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
-import {SelectDropDown} from '../MyAccount/selectDropDown';
+import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
-import { ToastObj, getTag } from './TeamInviteList';
+import { ToastObj } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -116,8 +116,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
         {isUserAllowedToUpdateTeamMember &&
-         userId !== teamMember.userId &&
-         teamMember.inviteType !== 'teamowner' && (
+          userId !== teamMember.userId &&
+          teamMember.inviteType !== 'teamowner' && (
             <Text
               style={{
                 fontSize: 16,
@@ -222,8 +222,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: '83.5%',
-    width: '100%',
+    flex: 1,
     padding: 20,
     flexDirection: 'column',
     justifyContent: 'space-between',

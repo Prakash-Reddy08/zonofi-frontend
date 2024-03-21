@@ -8,7 +8,7 @@ import {
   InvoiceSummaryCardGroupType,
 } from '../Invoices/types/enum';
 import moment from 'moment-timezone';
-import { useNavigate,  } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SVGS } from '../Assets';
 import UploadInvoicesFloatingNav from '../Invoices/UploadInvoicesFloatingNav';
@@ -25,17 +25,19 @@ import {
 } from '../Invoices/ProvideContactModal';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
-import { ALL_ROUTES } from '@zonofi/shared';
 import {
+  ALL_ROUTES,
   ArithmeticOperatorInputOptions,
   FilterInputs,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/shared';
+import {
   getAppliedFilters,
   getDateFilters,
   getWorkspaceId,
   Invoice,
-  ListInputItemOptions,
   SelectedDateFilterType,
-  StringInputItemOptions,
   UploadTypes,
   useAppSelector,
   useLazyGetBatchesListQuery,
@@ -93,7 +95,7 @@ const SalesInvoiceScreen: React.FC = () => {
   const [latestInvoice, setLatestInvoice] = useState<any>(null);
   const [templateBody, setTemplatebody] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [customerCode, setCustomerCode] = useState();
+  const [customerCode, setCustomerCode] = useState('');
   const [customerIds, setCustomerIds] = useState([]);
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [pendingAmount, setPendingAmount] = useState('');
@@ -198,7 +200,7 @@ const SalesInvoiceScreen: React.FC = () => {
   };
 
   const navigateToInvoiceImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`)
+    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`);
     // navigation.navigate('imports', {
     //   taskType: 'InvoiceMaster',
     // });
@@ -450,7 +452,7 @@ const SalesInvoiceScreen: React.FC = () => {
   };
 
   const navigateToInvoiceHelpSection = () => {
-    navigate(ALL_ROUTES.INVOICE_HELP.path)
+    navigate(ALL_ROUTES.INVOICE_HELP.path);
   };
 
   const moreOptionsEventHandler = (eventName: string, customerData) => {

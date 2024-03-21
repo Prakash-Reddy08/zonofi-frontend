@@ -43,7 +43,7 @@ import {
   updateUserRoles,
   updateLoginTime,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -103,7 +103,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
-  const [getUserPermissions] = useGetUserPermissionsMutation();
+  const [getUserPermissions, getUserPermissionsResponse] =
+    useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -186,9 +187,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions({
-              roleSlugs: verifyUserResponse?.data?.workspaceRoles || [],
-            });
+            getUserPermissions();
           }
           fetchWorkspaces();
         }
@@ -368,8 +367,22 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [otpFromStore, emailOtpFromStore]);
 
   const isBtnDisabled = useMemo(() => {
-    return isOTPInputEmpty || locked || verifyUserResponse?.isLoading;
-  }, [isOTPInputEmpty, locked, verifyUserResponse]);
+    return (
+      isOTPInputEmpty ||
+      locked ||
+      verifyUserResponse?.isLoading ||
+      workspaces?.isLoading ||
+      workspaces?.isFetching ||
+      getUserPermissionsResponse?.isLoading ||
+      getUserPermissionsResponse?.isFetching
+    );
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyUserResponse,
+    workspaces,
+    getUserPermissionsResponse,
+  ]);
 
   const allowEmailLogin =
     invite &&
@@ -413,7 +426,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               <Button
                 variant="gradient"
                 text="EDIT"
-                gradientColors={Object.values(colors.darkBlueLinearGradient)}
+                gradientColors={Object.values(theme.gradientButton)}
                 onPress={() =>
                   navigateToAddMobile &&
                   navigateToAddMobile(invite?.buyer.email ?? '')
@@ -536,7 +549,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(theme.gradientButton)}
-        text={verifyUserResponse?.isLoading ? 'Verifying...' : 'Verify OTP'}
+        text={isBtnDisabled ? 'Verifying...' : 'Verify OTP'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[

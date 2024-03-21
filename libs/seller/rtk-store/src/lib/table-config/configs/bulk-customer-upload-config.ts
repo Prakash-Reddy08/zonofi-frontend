@@ -1,97 +1,83 @@
-import {
-  BulkCustomersColumnKey,
-  ColumnConfig,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
+import { BulkCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
 
 export const bulkCustomerUploadConfig: Record<
   BulkCustomersColumnKey,
   ColumnConfig
 > = {
+  firmName: {
+    name: 'Firm Name',
+  },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
-    isHyperlink: false,
   },
-  customerCode: { name: 'Customer Code', field: 'component' },
-  customerPhone: { name: 'Customer Phone', field: 'component' },
-  emailId: {
+  customerCode: {
+    name: 'Customer Code',
+  },
+  mobileNumber: {
+    name: 'Mobile Number',
+  },
+  email: {
     name: 'Email ID',
-    field: 'component',
   },
   gstNumber: {
     name: 'GST Number',
-    field: 'component',
     isVisible: true,
   },
   cstNumber: {
     name: 'CST Number',
-    field: 'component',
   },
-  dlNumber: {
-    name: 'DL Number',
-    field: 'component',
+  licenseNumber: {
+    name: 'License Number',
   },
-  dlExpiry: {
-    name: 'DL Expiry',
-    field: 'component',
+  licenseExpiryDate: {
+    name: 'License Expiry Date',
   },
-  distributorChannel: {
-    name: 'Distributor Channel',
-    field: 'component',
+  grossCreditLimit: {
+    name: 'Gross Credit Limit',
+  },
+  creditLimitPeriod: {
+    name: 'Credit Limit Period',
   },
   cfa: {
     name: 'CFA',
-    field: 'component',
   },
-  shippingAddress1: {
-    name: 'Shipping Address 1',
-    field: 'component',
+  division: {
+    name: 'Divisions',
   },
-  shippingAddress2: {
-    name: 'Shipping Address 2',
-    field: 'component',
-  },
-  companyName: {
-    name: 'Company Name',
-    field: 'component',
-  },
-  physicalAddress1: {
+  addressLine1: {
     name: 'Physical Address 1',
-    field: 'component',
   },
-  physicalAddress2: {
+  addressLine2: {
     name: 'Physical Address 2',
-    field: 'component',
   },
-  postalCode: {
-    name: 'Postal Code',
-    field: 'component',
+  pinCode: {
+    name: 'Pin Code',
   },
-  stateCode: {
-    name: 'State Code',
-    field: 'component',
+  city: {
+    name: 'City',
   },
-  countryCode: {
-    name: 'Country Code',
-    field: 'component',
+  state: {
+    name: 'State',
   },
-  cityName: {
-    name: 'City Name',
-    field: 'component',
+  shippingAddressIsSameAsPhysicalAddress: {
+    name: 'Shipping Address Same as Physical',
   },
-  mobileNumber: {
-    name: 'Mobile Number',
-    field: 'component',
+  shippingAddressLine1: {
+    name: 'Shipping Address 1',
   },
-  companyCode: { name: 'Company Code', field: 'component' },
-  alternativeMobile: { name: 'Alternative Mobile', field: 'component' },
-  actionLocking: {
+  shippingAddressLine2: {
+    name: 'Shipping Address 2',
+  },
+  shippingPinCode: {
+    name: 'Shipping Pin Code',
+  },
+  shippingCity: {
+    name: 'Shipping City',
+  },
+  shippingState: {
+    name: 'Shipping State',
+  },
+  actions: {
     name: '',
-    field: 'component',
-  },
-  actionEdit: {
-    name: '',
-    field: 'component',
   },
 };

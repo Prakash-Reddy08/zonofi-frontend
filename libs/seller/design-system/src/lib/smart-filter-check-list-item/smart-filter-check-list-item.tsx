@@ -7,14 +7,10 @@ import {
   StyleProp,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, InputItem } from '@zonofi/shared';
 
 interface CheckListItemProps {
-  listItem: {
-    selected: boolean;
-    id: string;
-    value: string;
-  };
+  listItem: InputItem;
   containerStyle: StyleProp<ViewStyle>;
   setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
   eitherOr: boolean;
@@ -26,7 +22,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   containerStyle,
   eitherOr = false,
 }) => {
-  const [select, setSelect] = React.useState(listItem.selected);
+  const [select, setSelect] = React.useState(listItem?.selected);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
@@ -36,12 +32,12 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           justifyContent: 'flex-start',
           flexDirection: 'row',
           padding: 5,
-          paddingLeft : eitherOr ? 9 : 7
+          paddingLeft: eitherOr ? 9 : 7,
         },
         containerStyle,
       ]}
       onPress={() => {
-        setSelectedValue(listItem.id, listItem.value, !select);
+        setSelectedValue(listItem?.id?.toString(), listItem?.value, !select);
         setSelect(!select);
       }}
     >

@@ -1,45 +1,58 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Chat,
+  ChatActionDrawer,
   ChatHeader,
   MessageInput,
   MessageList,
+  ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import { ChannelDetailsTabs } from '@zonofi/shared';
+import {
+  ChannelDetailsTabs,
+  ChannelTypeEnum,
+  ChatActionType,
+} from '@zonofi/shared';
 import _ from 'lodash';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal?: () => void;
-  isThread?: boolean;
-  currentChannelId: string;
-  canType: boolean;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
-  canType,
-  currentChannelId,
   openDetailsDrawer,
   addCustomerModal,
-  isThread,
 }) => {
+  const channel = useAppSelector(getCurrentChannel);
+  const { id: currentChannelId, type, isActive } = channel || {};
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const isClosedThread = threadTypes.includes(type) && !isActive;
+
+  const canType = useMemo(
+    () =>
+      !_.isEmpty(currentChannelId) &&
+      !isClosedThread &&
+      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [currentChannelId, isClosedThread, type]
+  );
+
   return (
-    <Chat theme="light" currentChannel={currentChannelId}>
+    <Chat>
       {!_.isEmpty(currentChannelId) && (
-        <ChatHeader openDetailsDrawer={openDetailsDrawer} isThread={isThread} />
+        <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
-      <MessageList
-        fetchMessages={25}
-        addCustomerModal={addCustomerModal}
-        isThread={isThread}
-        channel={currentChannelId}
-      />
-      {currentChannelId && (
-        <MessageInput
-          hidden={currentChannelId && !canType}
-          isThread={isThread}
-        />
-      )}
+      <MessageList addCustomerModal={addCustomerModal} />
+      <MessageInput hidden={!canType} />
+      {isClosedThread && <ThreadFooter />}
+      <ChatActionDrawer />
     </Chat>
   );
 };

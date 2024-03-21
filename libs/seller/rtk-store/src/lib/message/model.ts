@@ -1,4 +1,10 @@
-import { MessageType, OrderStatusEnum } from '@zonofi/shared';
+import {
+  ChatActionType,
+  MessageType,
+  OrderImportSourceEnum,
+  OrderStatusEnum,
+  PnGcmMessageType,
+} from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -10,13 +16,15 @@ export interface MessageEnvelope {
   meta?: {
     [key: string]: unknown;
   };
-  actions?: {
-    [type: string]: {
-      [value: string]: Array<{
-        uuid: string;
-        actionTimetoken: string | number;
-      }>;
-    };
+  actions?: MessageAction;
+}
+
+export interface MessageAction {
+  [type: string]: {
+    [value: string]: Array<{
+      uuid: string;
+      actionTimetoken: string | number;
+    }>;
   };
 }
 
@@ -41,7 +49,15 @@ export interface MessagePayload {
   rFor?: string;
   _id: string;
   media?: Media[];
-  data?: OrderMessage | ClaimMessage | DownloadMessage | MessageEnvelope;
+  data?:
+    | OrderMessage
+    | ClaimMessage
+    | DownloadMessage
+    | MessageEnvelope
+    | PriceListMessageItem[]
+    | SchemeListMessageItem[]
+    | File
+    | any;
   /**
    *  Created At.
    */
@@ -73,6 +89,8 @@ export interface MessagePayload {
    */
   sSts?: string;
   system?: boolean;
+  pn_gcm?: PnGcm;
+  source?: string;
 }
 
 export interface Media {
@@ -116,23 +134,76 @@ export interface Media {
 
 export interface OrderMessage {
   status: OrderStatusEnum;
-  totalWithTax: number;
-  refOrderNumber: string;
-  suggestedOrderNumber: string;
-  principalWorkspaceId: string;
+  totalAmount?: string;
+  netAmount: string;
   orderId: number;
-  profilePic: any;
-  generationType: string;
-  eventStatus: string;
-  eventTimestamp: string;
-  itemCount: number;
-  erpOrderNumber: string;
-  orderDate: string;
-  billingRefNumber: string;
-  orderSaving: number;
-  orderType: string;
+  refOrderNumber: string;
+  cfaId: string;
+  orderType: OrderImportSourceEnum;
   inviteId: string;
+  poFileId: string;
+  ownerDetails: ErDetails;
+  eventTimestamp?: string;
+  userDetails: ErDetails;
+  itemCount: number;
+  whatsappToken: string;
   poNumber: string;
+  whatsappPhoneNumberId: string;
+  appId: string;
+  erpOrderNumber?: string;
+  orderValue: number;
+  suggestedOrderNumber: null;
+  principalWorkspaceId: string;
+  orderSaving: number;
+  generationType?: string;
+  orderDate: string;
+  totalWithTax?: number;
+  tax?: number;
+  text?: string;
+}
+export interface PaymentMesssage extends OrderMessage {
+  type: string;
+  date: string;
+  amountReceived: number;
+  bankTransactionId: string;
+  upiId: string;
+  upiTransactionId: string;
+  transactionDate?: string;
+  totalAmount?: string;
+  paymentDate?: string;
+  paymentRefCode?: string;
+}
+
+export interface InvoiceMessage {
+  status: string;
+  invoiceId: string;
+  refOrderNumber: string;
+  invoiceDate: string;
+  ownerDetails: ErDetails;
+  whatsappPhoneNumberId: string;
+  invoiceAmount: number;
+  appId: string;
+  dueDate: string;
+  invoiceQuantity: number;
+  userDetails: ErDetails;
+  invoiceNumber: string;
+  whatsappToken: string;
+  orderDate: string;
+  poFileId: string;
+}
+
+interface ErDetails {
+  city: null | string;
+  contentType: null | string;
+  firstName: string;
+  mobile: string;
+  lastName: null | string;
+  id: string;
+  userType: null | string;
+  address: null | string;
+  subtitle: null | string;
+  profilePic: null | string;
+  email: string;
 }
 
 export interface ClaimMessage {
@@ -170,6 +241,7 @@ export interface UserData {
   email: string;
   id: string;
 }
+
 export interface UserAvatar {
   mimeType: string;
   contentUrl: string;
@@ -178,4 +250,73 @@ export interface UserAvatar {
   isLoading: boolean;
   contentType: string;
   storageStatus: string;
+}
+
+export interface PnGcm {
+  data: Data;
+  android: Android;
+}
+
+interface Android {
+  priority: string;
+  importance: string;
+}
+
+interface Data {
+  notification: Notification;
+  eventDate: string;
+  eventId: string;
+  messageType: PnGcmMessageType;
+  inviteId: string;
+  customerName: string;
+  addInfo: AddInfoChannelInfo | any;
+}
+
+export interface AddInfoChannelInfo {
+  channelName: string;
+  channelId: string;
+  emojiId: string;
+}
+
+interface Notification {
+  title: string;
+  body: string;
+}
+
+export interface PriceListMessageItem {
+  id: number;
+  price: number;
+  minOrderQty: number;
+  taxCategory: string;
+  sku: string;
+  name: string;
+  promotion: string;
+  isActive: boolean;
+}
+
+export interface InvoiceListMessageItem {
+  id: string;
+  docNumber: string;
+  dueDate: string;
+  invoiceAmount: number;
+}
+
+export interface SchemeListMessageItem {
+  id: number;
+  pts: number;
+  title: string;
+  sku: string;
+  minimumQty: number;
+  maximumQty: number;
+  discountPercentage: string | number;
+  promotionType: string;
+}
+
+export interface ActionDrawer {
+  open: boolean;
+  type: ChatActionType;
+  suggestions?: string[];
+  timetoken?: string;
+  entityId?: string;
+  customerId?: string;
 }

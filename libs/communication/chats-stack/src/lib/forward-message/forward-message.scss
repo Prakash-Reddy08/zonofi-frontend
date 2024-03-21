@@ -6,10 +6,11 @@
   --forward__padding: 32px;
   --forward__overflow: scroll;
 
-  --forward__heading__font: normal normal bold 20px/25px var(--chat__fontFamily);
+  --forward__heading__font: normal normal bold 20px/25px
+    var(--chat__font-regular);
   --forward__heading__color: var(--chat--light__color--1);
   --forward__sub-heading__font: normal normal 400 14px/20px
-    var(--chat__fontFamily);
+    var(--chat__font-regular);
   --forward__sub-heading__color: var(--chat--light__color--2);
   --forward__message__border: 1px solid var(--chat--light__border--1);
   --forward__message__borderRadius: 4px;
@@ -21,7 +22,7 @@
   --forward__message__borderRadius: 4px;
   --forward__message__boxShadow: none;
   --forward__message__color: var(--chat--light__color--1);
-  --forward__message__fontFamily: var(--chat__fontFamily);
+  --forward__message__fontFamily: var(--chat__font-regular);
   --forward__message__fontSize: 14px;
   --forward__message__lineHeight: 28px;
   --forward__message__outline: none;
@@ -38,7 +39,8 @@
   --forward__button-disabled__background: var(--chat--light__color--3);
   --forward__button__color: var(--chat--light__background--1);
   --forward__button-disabled__color: var(--chat--light__color--2);
-  --forward__button__font: normal normal 600 14px/21px var(--chat__fontFamily);
+  --forward__button__font: normal normal 600 14px/21px
+    var(--chat__font-semibold);
 
   --forward__container__margin: 12px 0 18px 0;
   --forward__container__options__padding: 10px 16px;
@@ -46,9 +48,9 @@
 
   --forward__list__padding: 0 16px;
   --forward__list__item__font: normal normal normal 14px/20px
-    var(--chat__fontFamily);
+    var(--chat__font-regular);
   --forward__list__item__fontBold: normal normal bold 14px/20px
-    var(--chat__fontFamily);
+    var(--chat__font-regular);
   --forward__list__item__color: var(--chat--light__color--1);
 }
 

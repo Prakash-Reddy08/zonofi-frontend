@@ -141,7 +141,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         distributorErpSku: mappingData?.distributorErpSku,
         principalErpSku: currentSelectedProduct?.sku,
       };
-      const qty = mappingData?.quantity ?? 0;
+      const qty = mappingData?.uploadedQty ?? 0;
       const systemModifiedQty = roundUpToNearestMOQ(
         qty,
         currentSelectedProduct?.minOrderQty

@@ -8,16 +8,11 @@ import {
   CustomerAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import {
-  useDrawer,
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -26,9 +21,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
@@ -40,18 +32,18 @@ import {
   updateSearchKey,
   updateSearchActive,
   CustomerData,
-  getConfigByDrawerKey,
   useLazySearchCustomerQuery,
-  CustomerFormDetails,
   AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  AllInclusiveDrawer,
   Avatar,
   CustomPopUp,
   CustomSvg,
   Environment,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -62,7 +54,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
-import { SelectChangeEvent } from '@mui/material';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 
@@ -103,6 +94,7 @@ const Customers: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = useGetLoggedInUserType() === 'cfa';
+  const loggedInUser = useGetLoggedInUserType();
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -378,6 +370,7 @@ const Customers: React.FC = () => {
       includeWorkspaceMembers: 1,
       ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
       searchKey: searchText,
+      includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
       fetchCustomerSearchList(payloadObj);
@@ -564,7 +557,7 @@ const Customers: React.FC = () => {
                         },
                       ]}
                     >
-                      Bulk Upload Customer
+                      Bulk Upload
                     </Text>
                   </View>
                 </Pressable>
@@ -592,8 +585,8 @@ const Customers: React.FC = () => {
   const AddActionSubHeader = () => {
     const firstText =
       assignedTeamMembers.actionType === 'Assign'
-        ? 'to team member'
-        : 'from team member';
+        ? 'to customer'
+        : 'from customer';
     const textStyle = {
       ...theme.fontConfig.regular,
       fontSize: 14,
@@ -666,7 +659,7 @@ const Customers: React.FC = () => {
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
+                // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
                 ListInputItemOptions.onboardingStatus,
               ],
@@ -686,7 +679,9 @@ const Customers: React.FC = () => {
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
             extraJSXElements={
-              isZonoDigital && !isLedgerFlow ? [<CreateCustomerDropdown />] : []
+              isZonoDigital && loggedInUser === 'principal' && !isLedgerFlow
+                ? [<CreateCustomerDropdown />]
+                : []
             }
           />
           <AppliedSmartFilterView />
@@ -788,9 +783,8 @@ const Customers: React.FC = () => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsResponseIsLoading={
-          getCustomerDetailsResponse?.isLoading
-        }
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
     </>
   );

@@ -16,10 +16,10 @@ export interface Products {
   input?: Input;
 }
 
-interface DropdownInputProps{
+interface DropdownInputProps {
   value: string;
   label: string;
-};
+}
 
 export interface ProductFormDetails {
   id?: number;
@@ -30,14 +30,14 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  headDivision: DropdownInputProps
-  division: DropdownInputProps
+  headDivision: DropdownInputProps;
+  division: DropdownInputProps;
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: DropdownInputProps
-  uom: string;
+  tax: DropdownInputProps;
+  uom: DropdownInputProps;
   packSize: string;
   boxQty: string;
   currentStock: string;
@@ -47,7 +47,7 @@ export interface ProductFormDetails {
   sortOrder: string;
   minOrderQty: string;
   maxOrderQty: string;
-  qtyMultiplier: string;
+  qtyMultiplier: DropdownInputProps;
   conditions: string;
   zins: boolean;
   shelfLife: string;
@@ -65,6 +65,56 @@ export interface ProductFormDetails {
   erpUOM?: string;
   erpEAN?: string;
   erpPriceUOM?: string;
+  enableErp: boolean;
+  quantity: string;
+}
+
+export interface ProductUpload {
+  productName: string;
+  description: string;
+  skuCode: string;
+  upcCode: string;
+  hsnCode: string;
+  headDivisionCode: string;
+  divisionCode: divisionCodes;
+  manufacturingDate: string;
+  expiryDate: string;
+  expiryBeforeAfter: string;
+  expiryPeriod: string;
+  buyerPrice: string;
+  sellerPrice: string;
+  mrp: string;
+  taxCategory: string;
+  minOrderQuantity: string;
+  maxOrderQuantity: string;
+  baseUnitOfMeasurement: string;
+  quantity: string;
+  packSize: string;
+  quantityMultiplier: string;
+
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  shelfLife: string;
+  conditions: string;
+  warrantyInformation: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
+  cfa: string;
+}
+
+export interface divisionCodes {
+  divisionCode?: string;
+  name?: string;
+  headDivision?: headDivision;
+}
+
+export interface headDivision {
+  headDivisionName?: string;
+  headDivisionCode?: string;
 }
 
 export interface CfaSummary {
@@ -140,6 +190,8 @@ export interface ProductVariants {
   productVariantId: number;
   ean: string;
   erpId: any;
+  erpPriceUOM: string;
+  erpUOM: string;
   saleUOM: string;
   hsnCode: null | string;
   baseUom: null | string;
@@ -167,7 +219,7 @@ export interface ProductVariants {
   upcCode?: null | string;
   productInCart: number;
   productInOrder: boolean;
-  margin: any;
+  margin: string;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
 
@@ -175,6 +227,8 @@ export interface ProductVariants {
   expiryDate: string;
   bestBeforeOrAfter: string;
   bestAfter: string;
+  listPrice: any;
+  quantity: string;
 }
 
 export interface Promotion {
@@ -194,12 +248,12 @@ export interface Promotion {
 }
 
 export interface ProductsTaxCategory {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   name: string;
   code?: string;
-  isDefault: boolean;
-  id: number;
+  isDefault?: boolean;
+  id?: number;
 }
 
 export interface ProductsRequestBody {
@@ -290,11 +344,13 @@ export interface ProductVariantList {
   expiryDate: string;
   bestBeforeOrAfter: string;
   bestAfter: string;
-  
+
   ean: string;
   erpId: string;
   erpUOM: string;
   erpPriceUOM: string;
+
+  quantity: number;
 }
 
 export interface FacetListObj {
@@ -506,6 +562,11 @@ export interface Divisions {
   headDivisionId?: any;
   divisionId?: any;
   divisionCode?: string;
+  headDivision?: {
+    id: string;
+    code: string;
+    name: string;
+  };
 }
 
 export interface AddDivisionsToProductResponse {

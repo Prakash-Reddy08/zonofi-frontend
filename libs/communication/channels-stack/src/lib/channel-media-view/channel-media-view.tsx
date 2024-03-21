@@ -4,22 +4,15 @@ import {
   ChannelMedia,
   useLazyGetAllMediaQuery,
 } from '@zonofi/seller-rtk-store';
-import { MessageType, ThemeContext, openFileInNewTab } from '@zonofi/shared';
+import { ThemeContext, openFileInNewTab } from '@zonofi/shared';
 import React, { useEffect, useCallback, useState, useMemo } from 'react';
 
 const ImageFiles = ['svg', 'gif', 'jpeg', 'jpg', 'png', 'webp', 'bmp'];
 
-interface ChannelMediaViewProps {
-  channelId: string;
-}
-
-export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
-  channelId,
-}) => {
+export const ChannelMediaView: React.FC = () => {
+  const channelId = useAppSelector(getCurrentChannelId);
   const { theme } = React.useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState<MessageType>(
-    MessageType.IMAGE
-  );
+  const [selectedTab, setSelectedTab] = useState<string>('image');
   const [fetch, response] = useLazyGetAllMediaQuery();
 
   useEffect(() => {
@@ -28,9 +21,9 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
 
   const files = useMemo(() => {
     switch (selectedTab) {
-      case MessageType.IMAGE:
+      case 'image':
         return response?.data?.filter((x) => ImageFiles.includes(x.type)) || [];
-      case MessageType.FILE:
+      case 'file':
         return (
           response?.data?.filter((x) => !ImageFiles.includes(x.type)) || []
         );
@@ -43,7 +36,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
     (media: ChannelMedia, index?: number) => {
       const { file, filename, type } = media;
       switch (selectedTab) {
-        case MessageType.IMAGE:
+        case 'image':
           return (
             <img
               key={index}
@@ -53,7 +46,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
               style={{ height: 100, width: 100, borderRadius: 4 }}
             />
           );
-        case MessageType.FILE:
+        case 'file':
           return (
             <div
               key={index}
@@ -93,11 +86,11 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
   );
 
   const tabMap: { [tab: string]: { title: string; emptyState: string } } = {
-    [MessageType.IMAGE]: {
+    image: {
       title: 'Media',
       emptyState: 'No media',
     },
-    [MessageType.FILE]: {
+    file: {
       title: 'Docs',
       emptyState: 'No documents',
     },
@@ -146,7 +139,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
               }),
               cursor: 'pointer',
             }}
-            onClick={() => setSelectedTab(key as MessageType)}
+            onClick={() => setSelectedTab(key)}
           >
             {title}
           </div>

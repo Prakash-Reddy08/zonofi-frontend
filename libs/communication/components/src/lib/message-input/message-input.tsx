@@ -1,18 +1,13 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import {
-  dispatch,
-  getCurrentChannel,
-  getCurrentChannelId,
   getTypingIndicatorTimeout,
   getUserData,
   useAppSelector,
   Media,
   MessagePayload,
-  upsertMessage,
-  getCurrentThreadId,
-  upsertThread,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
@@ -21,7 +16,7 @@ import {
   UploadToS3,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { getPresignedUrl } from '@zonofi/comms-helpers';
+import { getPresignedUrl, usePublishMessage } from '@zonofi/comms-helpers';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -49,7 +44,6 @@ export interface CommonMessageInputProps {
   extraActionsRenderer?: () => JSX.Element;
   /** Callback to render custom file preview JSX Element */
   filePreviewRenderer?: (file: File) => JSX.Element | null;
-  isThread?: boolean;
 }
 
 /**
@@ -59,18 +53,17 @@ export interface CommonMessageInputProps {
 export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const pubnub = usePubNub();
   const userDetails = useAppSelector(getUserData);
-  const { draftMessage, typingIndicator, isThread } = props;
+  const { draftMessage, typingIndicator } = props;
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
-  const channel = useAppSelector(getCurrentChannelId);
-  const thread = useAppSelector(getCurrentThreadId);
-  const currentChannel = useMemo(()=>isThread ? thread : channel,[channel, isThread, thread]);
-  const selectedChannel = useAppSelector(getCurrentChannel);
+  const channel = useAppSelector(getCurrentChannel);
+  const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
+  const publishFunction = usePublishMessage(pubnub);
 
   /*
   /* Helper functions
@@ -103,7 +96,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           email: userDetails?.email,
           id: userDetails?.id,
         },
-        chnType: 'M',
+        chnType: channel.channelType,
         _v: 2,
       } as MessagePayload;
       setLoader(true);
@@ -148,21 +141,12 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           console.error(error);
         }
       }
-      dispatch(
-        upsertMessage({
-          currentChannel,
-          message: { ...message, media: localFiles },
-          timetoken: Date.now() + '0000',
-          publisher: userDetails.id,
-        })
-      );
-      await pubnub.publish({ channel: currentChannel, message });
-
-      await updateLatestMessageInChannelMetaData(
+      publishFunction.publishMessage(
         currentChannel,
-        text || messageType
+        message,
+        userDetails?.id,
+        localFiles
       );
-
       if (typingIndicator) stopTypingIndicator();
       clearInput();
     } catch (e) {
@@ -170,58 +154,17 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     } finally {
       setLoader(false);
     }
-  };
-
-  const updateLatestMessageInChannelMetaData = async (
-    channelId: string,
-    message: string
-  ) => {
-    try {
-      const response = await pubnub.objects.getChannelMetadata({
-        channel: channelId,
-      });
-
-      const currentMetadata = response.data;
-
-      currentMetadata.custom = currentMetadata.custom || {};
-      currentMetadata.custom['latestMessage'] = message;
-      currentMetadata.custom['latestMessageTimeToken'] = Date.now() + '0000';
-
-      await pubnub.objects.setChannelMetadata({
-        channel: channelId,
-        data: currentMetadata,
-      });
-
-      if (isThread) {
-        dispatch(
-          upsertThread({
-            [channelId]: {
-              latestMessage: message,
-              latestMessageTimeToken: Date.now() + '0000',
-            },
-          })
-        );
-      }
-    } catch (error) {
-      pubnub.objects.setChannelMetadata({
-        channel: selectedChannel?.id,
-        data: {
-          name: selectedChannel?.channelName,
-          description: selectedChannel.description,
-          custom: {
-            latestMessage: message,
-            latestMessageTimeToken: Date.now() + '0000',
-          },
-        },
-      });
-    }
+    setText('');
   };
 
   const startTypingIndicator = async () => {
     if (typingIndicatorSent) return;
     try {
       setTypingIndicatorSent(true);
-      const message = { message: { type: 'typing_on' }, channel };
+      const message = {
+        message: { type: 'typing_on' },
+        channel: currentChannel,
+      };
       pubnub.signal(message);
     } catch (e) {
       console.error(e);
@@ -232,7 +175,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     if (!typingIndicatorSent) return;
     try {
       setTypingIndicatorSent(false);
-      const message = { message: { type: 'typing_off' }, channel };
+      const message = {
+        message: { type: 'typing_off' },
+        channel: currentChannel,
+      };
       pubnub.signal(message);
     } catch (e) {
       console.error(e);

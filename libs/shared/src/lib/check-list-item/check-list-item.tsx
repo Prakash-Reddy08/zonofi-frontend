@@ -11,6 +11,7 @@ interface CheckListItemProps {
     icon?: React.ReactChild;
     subHeader?: string;
     fontSize?: number;
+    width?: string;
   };
   onPress: (id: string) => void;
   selectedIds: string[];
@@ -34,7 +35,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       style={styles.container}
     >
       <View
-        style={[{ width: '90%', flexDirection: 'row', alignItems: 'center' }]}
+        style={[{ width: listItem?.width, flexDirection: 'row', alignItems: 'center' }]}
       >
         {listItem.icon}
         <Text

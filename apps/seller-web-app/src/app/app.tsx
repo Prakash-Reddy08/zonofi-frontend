@@ -14,6 +14,7 @@ import {
   SharedDataProvider,
   isWeb,
   ThemeContextProvider,
+  loadFacebookSDK,
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
@@ -40,6 +41,10 @@ globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 
 export default () => {
+  React.useEffect(() => {
+    loadFacebookSDK();
+  }, []);
+
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>

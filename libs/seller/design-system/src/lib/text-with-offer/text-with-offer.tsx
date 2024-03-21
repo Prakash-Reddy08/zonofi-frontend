@@ -29,18 +29,18 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
         flexDirection: 'column',
       }}
     >
-         {text?.length > 20 ? (
+      {text?.length > textOverflowLimit ? (
         <CustomPopUp
           icon={
             <Text
               style={{
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
                 padding: 0,
                 margin: 0,
                 marginBottom: 3,
               }}
+              nativeID="generic-table-cell-text"
             >
               {titleTruncate(text ?? '-', 20)}
             </Text>
@@ -54,6 +54,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
                 color: colors.white.color,
                 ...theme.fontConfig.regular,
               }}
+              id="generic-table-cell-text"
             >
               {text}
             </span>
@@ -73,6 +74,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
             margin: 0,
             marginBottom: 3,
           }}
+          nativeID="generic-table-cell-text"
         >
           {text}
         </Text>

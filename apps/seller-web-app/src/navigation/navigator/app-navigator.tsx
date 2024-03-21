@@ -17,6 +17,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  UploadedBulkFileView,
 } from '../../screens';
 import {
   dispatch,
@@ -28,7 +29,6 @@ import {
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
@@ -40,6 +40,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
   useGetUnreadMessageCount,
+  getConfigValue,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
@@ -60,6 +61,7 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
+import { usePubnubListener } from './pubnub-listener';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -69,8 +71,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
-        subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
+        publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+        subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+        secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
         userId: userId,
       });
       setPubnub(newPubnub);
@@ -118,6 +121,8 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  usePubnubListener(pubnub);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -195,17 +200,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
               referenceNumber: 0,
             })
           );
-          dispatch(
-            updatePrincipalWorkspaceDetails({
-              sellerId: foundPrincipal.principalWorkspaceId,
-              customerId: foundPrincipal.clientWorkspaceId,
-              type: '',
-              inviteId: foundPrincipal.inviteId,
-              id: foundPrincipal.id,
-              isCfa: false,
-              spaceName: foundPrincipal.spaceName,
-            })
-          );
         }
       }
     }
@@ -236,17 +230,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                 spaceName: foundPrincipal.spaceName,
                 workspaceId: foundPrincipal.clientWorkspaceId,
                 referenceNumber: 0,
-              })
-            );
-            dispatch(
-              updatePrincipalWorkspaceDetails({
-                sellerId: foundPrincipal.principalWorkspaceId,
-                customerId: foundPrincipal.clientWorkspaceId,
-                type: '',
-                inviteId: foundPrincipal.inviteId,
-                id: foundPrincipal.id,
-                isCfa: false,
-                spaceName: foundPrincipal.spaceName,
               })
             );
           }
@@ -305,39 +288,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     }
   }, [pubnub, unreadMessages, userId]);
 
-  // const handleMessage = useCallback(
-  //   (message: MessageEnvelope) => {
-  //     dispatch(
-  //       updateUnreadMessageCount({
-  //         [message.channel]: {
-  //           ...unreadMessages[message.channel],
-  //           count: unreadMessages[message.channel].count + 1,
-  //         },
-  //       })
-  //     );
-  //   },
-  //   [unreadMessages]
-  // );
-
-  // React.useEffect(() => {
-  //   const listener = {
-  //     message: (m: MessageEnvelope) => handleMessage(m),
-  //   };
-
-  //   if (pubnub) {
-  //     try {
-  //       pubnub.addListener(listener);
-  //     } catch (e) {
-  //       console.error(e);
-  //     }
-  //   }
-  //   return () => {
-  //     if (pubnub && pubnub.removeListener) {
-  //       pubnub.removeListener(listener);
-  //     }
-  //   };
-  // }, [handleMessage, pubnub]);
-
   if (
     !isAuthenticated &&
     !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
@@ -380,16 +330,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={
-            loggedInUserType === 'principal'
-              ? [
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-                ].includes(location.pathname)
-              : false
-          }
+          configSettingsHeader={false}
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
@@ -427,6 +368,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     route.element
                     // route.isSellerPath
                   )}
+                  header={route.value.includes('report')}
                 />
               }
             />
@@ -504,6 +446,18 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     component={permissions(
                       [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
                       HierarchySegmentationLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
+                      UploadedBulkFileView
                     )}
                   />
                 }

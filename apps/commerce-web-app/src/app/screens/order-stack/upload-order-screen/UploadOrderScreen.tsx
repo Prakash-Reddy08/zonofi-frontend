@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
@@ -9,12 +9,19 @@ import {
   Modal,
   checkIsValidFile,
   SHARED_SVGS,
+  ExcelPreview,
 } from '@zonofi/shared';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import IframeComm from 'react-iframe-comm';
+interface fileData {
+  uri: string;
+  type: string;
+  data: any;
+}
 
 export interface UploadOrderScreenProps {
   fileUploaded: boolean;
@@ -22,6 +29,7 @@ export interface UploadOrderScreenProps {
   openFileSelector: () => void;
   uploadFile: () => void;
   cancelUpload: () => void;
+  fileData: fileData;
 }
 
 export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
@@ -30,6 +38,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   openFileSelector,
   uploadFile,
   cancelUpload,
+  fileData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -40,6 +49,27 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  const animations = () => {
+    if (fileUploaded && _.isEmpty(error)) {
+      Animated.timing(slideAnim, {
+        toValue: -200,
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: 0, // center
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  useEffect(() => {
+    animations();
+  }, [fileUploaded]);
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -149,7 +179,18 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
           },
         ]}
       >
-        <View style={styles.contentMain}>
+        <Animated.View
+          style={[
+            styles.contentMain,
+            {
+              transform: [
+                {
+                  translateX: slideAnim,
+                },
+              ],
+            },
+          ]}
+        >
           <View style={styles.contentSectionOne}>
             <Text
               style={[
@@ -310,7 +351,10 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
               },
             ]}
           />
-        </View>
+        </Animated.View>
+        {fileUploaded && _.isEmpty(error) && (
+          <ExcelPreview fileData={fileData} />
+        )}
       </View>
       <Modal
         open={cancelUploadWarningModal}
@@ -338,13 +382,17 @@ const styles = StyleSheet.create({
     paddingVertical: '2%',
     borderRadius: 6,
     flex: 1,
-    textAlign: 'center',
     minHeight: '89vh',
+    maxHeight: '89vh',
+    flexDirection: 'row',
+    textAlign: 'center',
+    justifyContent: 'center',
   },
   contentMain: {
     width: '40%',
     height: '100%',
     alignSelf: 'center',
+
     flexDirection: 'column',
     justifyContent: 'space-between',
     minHeight: '80vh',
@@ -377,7 +425,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
-    borderRadius: 8
+    borderRadius: 8,
   },
   nextStep: {
     color: '#9295A5',

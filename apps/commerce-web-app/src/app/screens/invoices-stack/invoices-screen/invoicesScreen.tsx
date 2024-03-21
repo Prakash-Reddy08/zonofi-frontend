@@ -17,16 +17,20 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ListInputItemOptions,
   TableSkeleton,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
 } from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
-  getConfigByTableKey,
   getSearchKey,
   Invoice,
-  ListInputItemOptions,
   PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
@@ -67,6 +71,12 @@ export const InvoicesScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -76,7 +86,7 @@ export const InvoicesScreen: React.FC = () => {
     }
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
-  const [sortBy, setSortBy] = useState('invoiceDate');
+  const [sortBy, setSortBy] = useState('createdDate');
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
@@ -90,6 +100,9 @@ export const InvoicesScreen: React.FC = () => {
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
     { id: ''; docNumber: '' }[]
   >([]);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedValues = (key) =>
+    getSelectedFilterValues(appliedFilters, key);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -105,7 +118,11 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
+  const columnConfig = UseTableConfigSelector('Invoice');
+  const columnKey =
+    loggedInUserType === 'distributor'
+      ? 'customerInvoice'
+      : `${loggedInUserType}Invoice`;
 
   const renderSearchCard = (item: Invoice, searchKey: string) => {
     return (
@@ -119,6 +136,10 @@ export const InvoicesScreen: React.FC = () => {
       />
     );
   };
+  const invoiceStatus = getSelectedIds(ListInputItemOptions.invoiceStatus)[0];
+  const inviteId = getSelectedIds(
+    ListInputItemOptions.cfaPrincipalCustomers
+  )[0];
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
@@ -136,13 +157,10 @@ export const InvoicesScreen: React.FC = () => {
       pageSize,
       sortBy: sortBy,
       sortDirection: sortDirection,
+      ...(invoiceStatus ? { invoiceStatus } : []),
+      ...(inviteId ? { inviteId } : []),
       workspaceId: selectedPrincipal.sellerId,
     };
-    const invoiceStatus =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]?.filter(
-        (x) => x.selected
-      )[0]?.id;
 
     if (loggedInUserType === 'distributor') {
       requestObject.inviteId = selectedPrincipal.inviteId;
@@ -151,6 +169,7 @@ export const InvoicesScreen: React.FC = () => {
     if (invoiceStatus?.length > 0) {
       requestObject = {
         invoiceStatus,
+        inviteId,
         ...requestObject,
       };
     }
@@ -182,6 +201,7 @@ export const InvoicesScreen: React.FC = () => {
         startDate: `${moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 00:00:00`,
+        ...(inviteId ? { inviteId } : []),
       },
       workspaceId: selectedPrincipal.sellerId,
     });
@@ -339,7 +359,13 @@ export const InvoicesScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [ListInputItemOptions.invoiceStatus],
+              listInputItemOptions:
+                loggedInUserType === 'distributor'
+                  ? [ListInputItemOptions.invoiceStatus]
+                  : [
+                      ListInputItemOptions.invoiceStatus,
+                      ListInputItemOptions.cfaPrincipalCustomers,
+                    ],
               stringInputItemOptions: [],
             }}
             calendar={{
@@ -372,7 +398,7 @@ export const InvoicesScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'invoices',
+                    key: `${loginType}Invoice`,
                     toggleColumn: val.key,
                   })
                 );
@@ -389,8 +415,8 @@ export const InvoicesScreen: React.FC = () => {
             height: '79%',
           }}
         >
-          {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-            <View style={{height: '72vh'}}>
+          {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
+            <View style={{ height: '72vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

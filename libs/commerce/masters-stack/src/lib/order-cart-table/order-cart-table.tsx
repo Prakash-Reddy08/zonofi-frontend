@@ -12,6 +12,8 @@ import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   CartPOFileDisplayData,
+  ConfigModule,
+  OrderSplitBy,
   POLineData,
   PoFile,
   dispatch,
@@ -20,6 +22,8 @@ import {
   showToast,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
+  useGetCustomerDivisionCreditLimitMutation,
+  useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
@@ -47,7 +51,7 @@ export interface OrderCartTableProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string,
-    poFile: PoFile,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -66,11 +70,51 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
+    useGetCustomerDivisionCreditLimitMutation();
+
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
+  useEffect(() => {
+    if (
+      configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfaDivision
+    ) {
+      const divisionIds__ = orderData
+        ?.map((x) => x?.divisionId)
+        ?.filter((x) => !_.isUndefined(x));
+      const divisionIds_ = divisionIds__?.filter(
+        (value, index) => divisionIds__.indexOf(value) === index
+      );
+      if (!_.isEmpty(divisionIds_)) {
+        getCustomerDivisionCreditLimit({
+          sellerWorkspaceId: workspaceId,
+          inviteId:
+            selectedCustomerDetails.id || principalWorkspaceDetails?.inviteId,
+          divisionIds: divisionIds_,
+        });
+      }
+    }
+  }, [configDetailsRes, orderData]);
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      module: ConfigModule.ORDER,
+      rollback: false,
+    });
+  }, []);
+
   const [groupedData, setGroupedData] = useState<
     {
       id: string;
       name: string;
       split: string;
+      creditLimit?: number;
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
@@ -87,9 +131,15 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
       (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
 
-    if (isCFAValid) {
+    if (
+      configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfa ||
+      configDetailsRes?.data?.config?.orderSplitBy ===
+        OrderSplitBy.cfaHeaderDivision
+    ) {
       cfaGroup.push(x);
-    } else if (isDivisionValid) {
+    } else if (
+      configDetailsRes?.data?.config?.orderSplitBy === OrderSplitBy.cfaDivision
+    ) {
       divisionGroup.push(x);
     } else {
       discardedGroup.push(x);
@@ -103,7 +153,11 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       poFileId,
       item
     ).map((x) => {
-      return { ...x, split: 'DIV' };
+      const creditLimit =
+        customerDivisionCreditLimitRes?.data?.creditLimitData.find(
+          (y) => y?.divisionId === x?.id
+        )?.creditLimit ?? undefined;
+      return { ...x, split: 'DIV', creditLimit };
     });
     const cfaGroupedData = getGroupedLineData(
       cfaGroup,
@@ -130,11 +184,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [orderData]);
+  }, [orderData, configDetailsRes, customerDivisionCreditLimitRes]);
 
   const product = useMemo(() => {
     const selectedOrderIds =
-      orderData.flatMap((x) => x.id) || orderData.flatMap((x) => x.product.sku);
+      orderData.flatMap((x) => x.id) ||
+      orderData.flatMap((x) => x?.product?.sku);
     const orderLineIds = orderData.flatMap((x) => x.orderLineId);
     const filteredProduct = orderData?.find(
       (x: POLineData) =>
@@ -249,6 +304,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         data={groupedData}
         ExpandableComponent={CfaView}
         isExpandable={true}
+        TableStyles={{
+          borderCollapse: 'collapse',
+        }}
       />
       <DeleteWarningModal
         open={openWarningModal}

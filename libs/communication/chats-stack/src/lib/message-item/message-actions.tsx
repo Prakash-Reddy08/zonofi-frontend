@@ -1,0 +1,284 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Tooltip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { usePubNub } from 'pubnub-react';
+import _ from 'lodash';
+import {
+  MessageEnvelope,
+  dispatch,
+  getAllChannelsAndThreads,
+  getSelectedPrincipalAccount,
+  getUnreadMesssageCount,
+  getUserData,
+  getWorkspaceId,
+  updateActionToastData,
+  updateUnreadMessageCount,
+  useAppSelector,
+  useCreateIssueThreadMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  ALL_ROUTES,
+  ChannelTypeEnum,
+  MessageType,
+  MultiToastType,
+  WarningModal,
+  actionToastContent,
+} from '@zonofi/shared';
+import {
+  COMMS_SVGS,
+  isOwnMessage,
+  updateMessageForThread,
+} from '@zonofi/communication-components';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+
+interface MessageActionsProps {
+  envelope: MessageEnvelope;
+  onForwardMessage: () => void;
+  onEditMessage: () => void;
+  onCreateThread: () => void;
+  chatBubbleWidth: number;
+  onReplyMessage: () => void;
+}
+
+export const MessageActions: React.FC<MessageActionsProps> = ({
+  envelope,
+  onForwardMessage,
+  onEditMessage,
+  onCreateThread,
+  chatBubbleWidth,
+  onReplyMessage,
+}) => {
+  const pubnub = usePubNub();
+  const navigate = useNavigate();
+
+  const { message, actions, channel, timetoken, uuid, publisher } = envelope;
+  const publishFunction = usePublishMessage(pubnub);
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const unReadMessagesCount =
+    useAppSelector(getUnreadMesssageCount)?.[channel]?.count || 0;
+  const userData = useAppSelector(getUserData);
+  const [createIssue, response] = useCreateIssueThreadMutation();
+  const selectedPrincipalId = useAppSelector(
+    getSelectedPrincipalAccount
+  ).principalWorkspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const { type: channelType } = currentChannel || {};
+  const { inviteUserType } = userData || {};
+  const { text, type, _id, sId } = message;
+  const isPrinicpalTeamMember = ['Member', 'CFA'].includes(inviteUserType);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const isOwn = isOwnMessage(sId);
+  const msgThreads = Object.values(actions?.['thread'] || {});
+  const ownThread = msgThreads
+    .flatMap((x) => x)
+    .find((val) => isOwnMessage(val.uuid));
+
+  const onDeleteMessage = () => {
+    try {
+      pubnub.addMessageAction({
+        channel: channel,
+        messageTimetoken: timetoken as string,
+        action: { type: 'deleted', value: '.' },
+      });
+      pubnub.deleteMessages(
+        {
+          channel: channel,
+          start: Number(timetoken) - 1,
+          end: Number(timetoken),
+        },
+        () => {
+          const actionsContent = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'message',
+            status: MultiToastType.SUCCESS,
+          });
+          if (unReadMessagesCount !== 0) {
+            dispatch(
+              updateUnreadMessageCount({
+                [channel]: {
+                  count: unReadMessagesCount - 1,
+                },
+              })
+            );
+          }
+          setOpenWarningModal(false);
+          dispatch(
+            updateActionToastData({ ...actionsContent, visibility: true })
+          );
+        }
+      );
+    } catch (error) {
+      const actionsContent = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'message',
+        status: MultiToastType.ERROR,
+      });
+      setOpenWarningModal(false);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
+    }
+  };
+
+  const createIssueThread = () => {
+    if (isPrinicpalTeamMember) onCreateThread();
+    else
+      createIssue({
+        sellerWorkspaceId: selectedPrincipalId || workspaceId,
+        message: text || type,
+        messageId: _id,
+        channelId: channel,
+      });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      try {
+        if (!_.isArray(response.data)) {
+          const threadId = response.data.id;
+          const updatedMessage = updateMessageForThread(envelope);
+          publishFunction.publishMessage(threadId, updatedMessage, uuid);
+          pubnub.addMessageAction({
+            channel: channel,
+            messageTimetoken: timetoken as string,
+            action: { type: 'thread', value: threadId },
+          });
+        }
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, [response]);
+
+  const requiredActions = useMemo(() => {
+    const allActions: {
+      [key: string]: {
+        tooltip: string;
+        icon: JSX.Element;
+        condition: boolean;
+      };
+    } = {
+      copy: {
+        tooltip: 'Copy Message',
+        icon: (
+          <COMMS_SVGS.CopyIcon
+            onClick={() => handleCopy(editedText || text || '')}
+          />
+        ),
+        condition: (editedText || text)?.length !== 0,
+      },
+      edit: {
+        tooltip: 'Edit Message',
+        icon: <COMMS_SVGS.EditIcon onClick={onEditMessage} />,
+        condition: isOwn && msgThreads.length === 0,
+      },
+      thread: {
+        tooltip: 'Create Thread',
+        icon: <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />,
+        condition: !ownThread,
+      },
+      forward: {
+        tooltip: 'Forward Message',
+        icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
+        condition: true,
+      },
+      reply: {
+        tooltip: 'Reply',
+        icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
+        condition: true,
+      },
+      delete: {
+        tooltip: 'Delete Message',
+        icon: (
+          <COMMS_SVGS.DeleteIcon
+            onClick={() => {
+              setOpenWarningModal(true);
+            }}
+          />
+        ),
+        condition: isOwn && msgThreads.length === 0,
+      },
+    };
+
+    let msgActions: string[] = [];
+    if (![MessageType.ISSUE, MessageType.ORDER].includes(type)) {
+      if (channelType === ChannelTypeEnum.PRINCIPAL)
+        msgActions = ['copy', 'thread', 'forward'];
+      else if (channelType === ChannelTypeEnum.CUSTOMER)
+        if (isPrinicpalTeamMember)
+          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
+      else if (
+        (
+          [
+            ChannelTypeEnum.CUSTOMERTHREAD,
+            ChannelTypeEnum.ISSUETHREAD,
+          ] as string[]
+        ).includes(channelType)
+      )
+        msgActions = ['edit', 'copy', 'delete'];
+    }
+    return msgActions.map((action) => allActions[action]);
+  }, [
+    text,
+    isOwn,
+    msgThreads.length,
+    ownThread,
+    type,
+    editedText,
+    channelType,
+    isPrinicpalTeamMember,
+  ]);
+
+  let chatActionPostionStyle = {};
+
+  if (!isOwn) {
+    chatActionPostionStyle = { left: `${50 + chatBubbleWidth - 48 - 70}px` };
+  } else {
+    chatActionPostionStyle = {
+      right: '50px',
+      transform: 'translateY(-30px)',
+    };
+  }
+
+  return (
+    requiredActions.length !== 0 && (
+      <>
+        <div
+          className={`actions actions__${isOwn ? 'left' : 'right'}`}
+          style={{
+            position: 'absolute',
+            ...chatActionPostionStyle,
+          }}
+        >
+          {requiredActions.map(({ condition, icon, tooltip }, index) =>
+            condition ? (
+              <Tooltip key={index} title={tooltip}>
+                {icon}
+              </Tooltip>
+            ) : null
+          )}
+        </div>
+        <WarningModal
+          show={openWarningModal}
+          title={'Warning'}
+          description={'Do you want to delete this message?'}
+          btnLeftText="Cancel"
+          btnLeftOnClick={() => setOpenWarningModal(false)}
+          btnRightText="Yes"
+          btnRightOnClick={onDeleteMessage}
+          onClickClose={() => setOpenWarningModal(false)}
+        />
+      </>
+    )
+  );
+};
+
+const handleCopy = async (text: string) => {
+  navigator.clipboard.writeText(text);
+};

@@ -1,5 +1,4 @@
-import { TouchableOpacity, View, Text } from 'react-native';
-import React, { useContext } from 'react';
+ import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { colors } from '../colors/colors';
@@ -8,60 +7,69 @@ import { titleTruncate } from '../helpers';
 interface TexWithTruncateProps {
   title: string;
   promotionId?: number;
+  truncateValue?: number;
+  fontFamily?: string;
 }
 
-export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({ title }) => {
+export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
+  title,
+  truncateValue = 17,
+  fontFamily,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  return (
-      title?.length > 20 ? (
-        <CustomPopUp
-          icon={
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                padding: 0,
-                margin: 0,
-                marginBottom: 3,
-              }}
-            >
-              {titleTruncate(title ?? '-', 20)}
-            </Text>
-          }
-          arrow={true}
-          color={'#9399B0'}
-          event={'hover'}
-          content={
-            <span
-              style={{
-                color: colors.white.color,
-                ...theme.fontConfig.regular,
-              }}
-            >
-              {title}
-            </span>
-          }
-          padding={'10px'}
-          border={{
-            borderRadius: 3,
-          }}
-        />
-      ) : (
-        <Text
+  return title?.length > truncateValue ? (
+    <CustomPopUp
+      icon={
+        <p
           style={{
             color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontFamily: fontFamily
+              ? fontFamily
+              : theme.fontConfig.regular.fontFamily,
             fontSize: 16,
             padding: 0,
             margin: 0,
             marginBottom: 3,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {titleTruncate(title ?? '-', truncateValue)}
+        </p>
+      }
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <span
+          style={{
+            color: colors.white.color,
+            ...theme.fontConfig.regular,
           }}
         >
           {title}
-        </Text>
-      )
+        </span>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  ) : (
+    <p
+      style={{
+        color: theme.text.primary,
+        fontFamily: fontFamily
+        ? fontFamily
+        : theme.fontConfig.regular.fontFamily,
+        fontSize: 16,
+        padding: 0,
+        margin: 0,
+        marginBottom: 3,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {title} 
+    </p>
   );
 };

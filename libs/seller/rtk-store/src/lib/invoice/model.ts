@@ -54,6 +54,10 @@ export interface Invoice {
   outStandingAmount: number;
   refOrderNumber: string[];
   erpOrderNmber?: string;
+  invoicesId?: string;
+  description?: string;
+  refOrderNumbers?: string[];
+  orderIds?: number[];
 }
 
 export interface CustomersEntity {
@@ -253,6 +257,7 @@ export interface CustomerInvoicesRequest {
   outstandingAmount?: string;
   includeOpeningBalance?: boolean;
   includeCredit?: boolean;
+  divisionId?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -330,6 +335,10 @@ export interface InvoiceRequest {
   invoiceStatus?: string;
   searchKey?: string;
 }
+interface CustomerData {
+  customerId: string;
+  name: string;
+}
 
 export interface InvoiceList {
   invoices: Invoice[];
@@ -338,6 +347,7 @@ export interface InvoiceList {
   endRecord: number;
   statusCode: number;
   responseStatus: string;
+  customers: CustomerData[];
 }
 
 export interface InvPayment {
@@ -586,4 +596,48 @@ export type InvoiceReportsGraphDataResponse = Array<InvoiceReportsGraphData>;
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   inviteId: string;
+}
+
+export interface CreateInvoiceRequest {
+  workspaceId: string;
+
+  invoiceAmount: number;
+  invoiceDate: string;
+  dueDate: string;
+  docNumber: string;
+  inviteId: string;
+  orderIds: number[];
+  itemList?: ItemList[];
+  isVersionTwo?: boolean;
+  description?: string;
+}
+
+export interface ItemList {
+  sku: string;
+  erpOrderNumber?: string;
+  Qty?: number;
+  Unit?: string;
+  UnitPrice?: number;
+  lineTotal?: number;
+  lineTotalWithTax?: number;
+  Discount?: number;
+  AssAmt?: number;
+  GstRt?: number;
+  CgstAmt?: number;
+  IgstAmt?: number;
+  SgstAmt?: number;
+  batchNo?: string;
+  expiryDate?: string;
+  packSize?: number;
+  divisionCode?: string;
+  TDSRate?: number;
+  TCSRate?: number;
+  TDSAmount?: number;
+  TCSAmount?: number;
+  UTGSTRate?: number;
+  UTGSTAmount?: number;
+  discountPercent?: number;
+  MRP?: number;
+  PTR?: number;
+  productTitle?: string;
 }

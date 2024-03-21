@@ -7,6 +7,8 @@ import React, {
   useRef,
   DetailedHTMLProps,
   TextareaHTMLAttributes,
+  useMemo,
+  useContext,
 } from 'react';
 import {
   COMMS_SVGS,
@@ -16,10 +18,19 @@ import {
 import { EmojiPickerElementProps } from '../types';
 import { useResizeObserver } from '../helpers';
 import './message-input.scss';
-import MessageOptionsMenu from '../message-options-menu/message-options-menu';
-import { FileUploadOutput, MessageType } from '@zonofi/shared';
-import { MessagePreview } from '../message-preview';
+import MessageOptionsMenu from './message-options-menu';
+import {
+  ChannelTypeEnum,
+  FileUploadOutput,
+  MessageType,
+  ThemeContext,
+} from '@zonofi/shared';
+import { MediaPreview } from '../media-preview';
 import { TextInput } from '../text-input';
+import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { timeDiffIs24Hrs } from '@zonofi/comms-helpers';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -54,30 +65,11 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const {
-    actionsAfterInput,
-    disabled,
-    draftMessage,
-    emojiPicker,
-    extraActionsRenderer,
-    fileUpload,
-    hideSendButton,
-    onBeforeSend,
-    onChange,
-    onKeyPress,
-    onSend,
-    placeholder,
-    sendButton,
-    senderInfo,
-    typingIndicator,
-    filePreviewRenderer,
-    isThread,
-    hidden,
-    ...otherTextAreaProps
-  } = props;
+  const { draftMessage, typingIndicator, hidden } = props;
+  const { theme } = useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const {
-    clearInput,
     file,
     setFile,
     isValidInputText,
@@ -91,11 +83,7 @@ export const MessageInput: FC<MessageInputProps> = (
     setMessageType,
   } = useMessageInputCore({
     draftMessage,
-    senderInfo,
-    onSend,
-    onBeforeSend,
     typingIndicator,
-    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -127,9 +115,9 @@ export const MessageInput: FC<MessageInputProps> = (
     setText(newText);
   };
 
-  const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
+  const handleFileChange = (file: FileUploadOutput[]) => {
     try {
-      setMessageType(msgType);
+      setMessageType(MessageType.MEDIA);
       setFile(file);
     } catch (e) {
       console.error(e);
@@ -155,49 +143,61 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  return !hidden ? (
-    <div
-      className={`pn-msg-input pn-msg-input--light ${
-        disabled ? 'pn-msg-input--disabled' : ''
-      }`}
-    >
-      <div className="pn-msg-input__wrapper">
-        <TextInput
-          className="pn-msg-input__textarea"
-          placeholder="Type message..."
-          onInputChange={handleInputChange}
-          onEnterPress={sendMessage}
-          initialText={text}
-          emojiEnabled={true}
-          rows={1}
-          actions={(clearInput) => (
-            <>
-              <MessageOptionsMenu handleFileChange={handleFileChange} />
-              <button
-                aria-label="Send"
-                className={`pn-msg-input__send ${
-                  isValidInputText() ? 'pn-msg-input__send--active' : ''
-                }`}
-                disabled={loader || disabled}
-                onClick={() => {
-                  handleSendClick();
-                  clearInput();
-                }}
-                title="Send"
-              >
-                {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
-              </button>
-            </>
-          )}
-        />
+  const disabled = useMemo(() => {
+    const { latestWaMessageTimeToken, type } = currentChannel || {};
+    if (
+      type === ChannelTypeEnum.CUSTOMERTHREAD &&
+      !_.isUndefined(latestWaMessageTimeToken)
+    )
+      return timeDiffIs24Hrs(latestWaMessageTimeToken as string);
+    return false;
+  }, [currentChannel]);
+
+  const inputDisabled = useMemo(
+    () => loader || disabled || !isValidInputText(),
+    [disabled, isValidInputText, loader]
+  );
+
+  return (
+    <div className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}>
+      <ReplyingToMessage />
+      <div
+        className="msg-input"
+        style={{
+          alignItems: 'center',
+        }}
+      >
+        <MessageOptionsMenu handleFileChange={handleFileChange} />
+        <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
+          <TextInput
+            className="msg-input__textarea comms-font-size-regular"
+            placeholder="Type message..."
+            onInputChange={handleInputChange}
+            onEnterPress={sendMessage}
+            initialText={text}
+            emojiEnabled={true}
+            rows={1}
+            disabled={disabled}
+          />
+          {file?.length ? (
+            <MediaPreview
+              type={messageType}
+              files={file}
+              handleRemoveFile={handleRemoveFile}
+            />
+          ) : null}
+        </div>
+        <button
+          aria-label="Send"
+          className={`${isValidInputText() ? 'send__active' : 'send'}`}
+          disabled={inputDisabled}
+          onClick={handleSendClick}
+          title="Send"
+          style={{ color: inputDisabled ? '#BFC0C2' : theme.secondary }}
+        >
+          {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+        </button>
       </div>
-      {file?.length ? (
-        <MessagePreview
-          type={messageType}
-          files={file}
-          handleRemoveFile={handleRemoveFile}
-        />
-      ) : null}
     </div>
-  ) : null;
+  );
 };

@@ -1,4 +1,7 @@
-export const displayDateTime = (timestamp: string, short?: boolean) => {
+export const displayDateTime = (
+  timestamp: string,
+  type?: 'short' | 'date' | 'time'
+) => {
   const dateTime = new Date(parseInt(timestamp) / 10000);
   const dt = dateTime.toISOString();
   const date = new Date(dt);
@@ -28,23 +31,35 @@ export const displayDateTime = (timestamp: string, short?: boolean) => {
     year: '2-digit',
   };
 
-  if (short) {
-    if (isToday) {
+  switch (type) {
+    case 'time':
       return date.toLocaleString('en-US', timeOptions);
-    }
-    if (isYesterday) {
-      return 'Yesterday';
-    }
-    return date.toLocaleString('en-US', dateOptions);
+    case 'short':
+      if (isToday) return date.toLocaleString('en-US', timeOptions);
+      if (isYesterday) return 'Yesterday';
+      return date.toLocaleString('en-US', { ...dateOptions, year: undefined });
+    case 'date':
+      if (isToday) return 'Today';
+      if (isYesterday) return 'Yesterday';
+      return date.toLocaleString('en-US', dateOptions);
+    default:
+      if (isToday || isYesterday)
+        return (
+          (isToday ? 'Today at ' : 'Yesterday at ') +
+          date.toLocaleString('en-US', timeOptions)
+        );
+      return `${date.toLocaleString(
+        'en-US',
+        dateOptions
+      )} at ${date.toLocaleString('en-US', timeOptions)}`;
   }
-  if (isToday || isYesterday) {
-    return (
-      (isToday ? 'Today at ' : 'Yesterday at ') +
-      date.toLocaleString('en-US', timeOptions)
-    );
-  }
-  return `${date.toLocaleString('en-US', dateOptions)} at ${date.toLocaleString(
-    'en-US',
-    timeOptions
-  )}`;
+};
+
+export const timeDiffIs24Hrs = (timestamp: string) => {
+  const dateTime = new Date(parseInt(timestamp) / 10000).getTime();
+  const currentDate = new Date().getTime();
+  const timeDifference = Math.abs(currentDate - dateTime);
+  const millisecondsIn24Hours = 24 * 60 * 60 * 1000;
+  const is24HoursDifference = timeDifference === millisecondsIn24Hours;
+  return is24HoursDifference;
 };

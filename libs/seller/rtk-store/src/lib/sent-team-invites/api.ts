@@ -16,6 +16,7 @@ import {
   UpdateTeamMobileNumberResponse,
   UpdateTeamMobileNumberRequest,
   GetCustomersResponse,
+  GetCustomersRequest,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -135,7 +136,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomers: builder.query<GetCustomersResponse, any>({
+    getCustomers: builder.query<GetCustomersResponse, GetCustomersRequest>({
       query(args) {
         return {
           url: 'admin/workspaces',

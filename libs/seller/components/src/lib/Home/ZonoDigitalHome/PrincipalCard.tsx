@@ -1,12 +1,9 @@
-import { CartButton } from '@zonofi/seller-design-system';
+import { CartButton, CustomEllipsis } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
-  getWorkspace,
   updateHeaderVisible,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
-  useAppSelector,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
@@ -16,115 +13,33 @@ import {
   Avatar,
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  CustomSvg,
   Environment,
-  Theme,
   ThemeContext,
   colors,
   getConfigValue,
   getFormattedAmount,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
+import { Hoverable } from 'react-native-web-hover';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
-import { SVGS } from '../../Assets';
+import { MiniCard } from './MiniCard';
 import './style.css';
-import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   principal: Principal;
 }
-interface MiniCard {
-  name: string;
-  key: number;
-  count: number | string;
-  navigate: () => void;
-  theme: Theme;
-}
+
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
   endDate: new Date(moment().format('YYYY-MM-DD')),
-};
-
-const MiniCard: React.FC<MiniCard> = ({
-  name,
-  key,
-  count,
-  navigate,
-  theme,
-}) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-  };
-
-  const miniCardStyle = {
-    height: 55,
-    width: '25%',
-    padding: 10,
-    borderColor: isHovered ? '#35A7E8' : '#DFE0E080',
-    background: '#FFFFFF 0% 0% no-repeat padding-box',
-    boxShadow: '0px 0px 20px #0000000A',
-    border: '1px solid #DFE0E080',
-    borderRadius: '4px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-  };
-  const getSVG = (name) => {
-    switch (name) {
-      case 'Order Placed':
-        return SVGS.OrderPlaced;
-      case 'Credit Notes Issued':
-        return SVGS.CreditNote;
-      case 'Active Schemes':
-        return SVGS.Discount;
-      default:
-        return '';
-    }
-  };
-
-  return (
-    <div
-      key={key}
-      style={miniCardStyle}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onClick={navigate}
-    >
-      <View style={{ width: '80%' }}>
-        <Text style={{ ...theme.fontConfig.semiBold, fontSize: 14 }}>
-          {count}
-        </Text>
-        <Text
-          numberOfLines={2}
-          style={{
-            fontSize: 12,
-            paddingTop: 5,
-            color: isHovered ? colors.steelBlue.color : colors.gray.primary,
-            // textDecorationLine: isHovered ? 'underline' : 'none',
-          }}
-        >
-          {name}
-        </Text>
-      </View>
-      <CustomSvg
-        svg={getSVG(name)}
-        colors={{
-          fill: isHovered ? '#F39C26' : colors.grey.color,
-        }}
-      />
-    </div>
-  );
 };
 
 export const PrincipalCard: React.FC<Props> = ({ principal }) => {
@@ -141,7 +56,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     [ledgerDetailsResponse]
   );
   const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
-  const [isPrincipalCardHover, setIsPrincipalCardHover] = useState(false);
 
   const [getPrincipalProfile, principalProfileResponse] =
     useLazyGetDocumentsQuery();
@@ -152,6 +66,35 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       : ledgerClosingBalance < 0
       ? ['#E9FFED1A', '#43ff6433']
       : ['#FFCCD000', '#FFCCD0'];
+
+  const miniCardList = React.useMemo(
+    () => [
+      {
+        name: 'Order Placed',
+        navigate: () => {
+          navigateToPrincipalScreen('Orders');
+        },
+        count: orderSchemeSummaryResponse?.data?.totalOrders ?? 0,
+      },
+
+      {
+        name: 'Active Schemes',
+        navigate: () => {
+          navigateToPrincipalScreen('Schemes');
+        },
+        count: orderSchemeSummaryResponse?.data?.schemeCount ?? 0,
+      },
+      {
+        name: 'Credit Notes Issued',
+        navigate: () => {
+          navigateToPrincipalScreen('Ledgers');
+        },
+        count:
+          ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
+      },
+    ],
+    [orderSchemeSummaryResponse, ledgerDetailsResponse]
+  );
 
   const fetchProfile = () => {
     getPrincipalProfile({
@@ -198,17 +141,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      })
-    );
-
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        spaceName: principal?.spaceName,
-        id: principal?.id,
-        inviteId: principal?.inviteId,
-        sellerId: principal?.principalWorkspaceId,
-        customerId: principal?.clientWorkspaceId,
-        isCfa: false,
       })
     );
   };
@@ -330,9 +262,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
 
   const createOrderDropDownList = isPharmConnect
     ? allcreateOrderDropDownList
-    : [allcreateOrderDropDownList[0]];
+    : allcreateOrderDropDownList.slice(0, 2);
 
-  const popupContent = (
+  const loggedInUser = useGetLoggedInUserType();
+
+  const placeOrderPopupContent = (
     <View
       style={{
         backgroundColor: theme.dropDown.background,
@@ -376,58 +310,61 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
 
   const createOrderButton = () => {
     return (
-      <Popup
-        trigger={
-          <View style={{ width: '40%' }}>
-            <LinearGradient
-              colors={
-                isPrincipalCardHover
-                  ? [colors.zonoDigitalBlue.color, colors.zonoDigitalBlue.color]
-                  : [colors.lightSlateGrey.color, colors.lightSlateGrey.color]
-              }
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: 4,
-                justifyContent: 'center',
-                // @ts-ignore
-                cursor: 'pointer',
-              }}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 16,
-                    textAlign: 'center',
-                  },
-                  {
-                    ...theme.fontConfig.bold,
-                    color: isPrincipalCardHover
-                      ? colors.zonoWhite.color
-                      : colors.slateGray.color,
-                  },
-                ]}
+      <Hoverable style={{ width: '40%', height: '100%' }}>
+        {({ hovered }) => (
+          <Popup
+            trigger={
+              <LinearGradient
+                colors={
+                  hovered
+                    ? [
+                        colors.zonoDigitalBlue.color,
+                        colors.zonoDigitalBlue.color,
+                      ]
+                    : [colors.lightSlateGrey.color, colors.lightSlateGrey.color]
+                }
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 4,
+                  justifyContent: 'center',
+                  // @ts-ignore
+                  cursor: 'pointer',
+                }}
               >
-                Place Order
-              </Text>
-            </LinearGradient>
-          </View>
-        }
-        on="click"
-      >
-        {popupContent}
-      </Popup>
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      textAlign: 'center',
+                    },
+                    {
+                      ...theme.fontConfig.bold,
+                      color: hovered
+                        ? colors.zonoWhite.color
+                        : colors.slateGray.color,
+                    },
+                  ]}
+                >
+                  Place Order
+                </Text>
+              </LinearGradient>
+            }
+            on="click"
+          >
+            {placeOrderPopupContent}
+          </Popup>
+        )}
+      </Hoverable>
     );
   };
   return (
     <div
-      style={styles.container}
+      style={styles.container as React.CSSProperties}
       className="principal-card"
       id="dt-tour-principal-card"
-      onMouseEnter={() => setIsPrincipalCardHover(true)}
-      onMouseLeave={() => setIsPrincipalCardHover(false)}
     >
       <View
         style={[
@@ -454,20 +391,21 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           )}
           <View style={{ marginLeft: 10 }}>
             <div
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', display: 'flex' }}
               onClick={() => navigateToPrincipalScreen('Products')}
               onMouseEnter={() => setIsAvatarTextHover(true)}
               onMouseLeave={() => setIsAvatarTextHover(false)}
             >
-              <Text
-                style={{
+              <CustomEllipsis
+                content={principal?.spaceName || ''}
+                customTextStyle={{
                   ...theme.fontConfig.semiBold,
                   fontSize: 20,
                   textDecorationLine: isAvatarTextHover ? 'underline' : 'none',
+                  width: '60%',
                 }}
-              >
-                {principal?.spaceName}
-              </Text>
+                maxLength={24}
+              />
             </div>
             <Text
               style={[
@@ -511,21 +449,23 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               fontSize: 16,
             }}
           >
-            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
-          </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              color:
-                ledgerClosingBalance === 0
-                  ? colors.eerieBlack.color
-                  : ledgerClosingBalance < 0
-                  ? colors.zonoDigitalGreen.color
-                  : colors.persianRed.color,
-              fontSize: 16,
-            }}
-          >
-            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            {loggedInUser !== 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Receive: ' : 'To Pay: ')}
+            {loggedInUser === 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Pay: ' : 'To Receive: ')}
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                color:
+                  ledgerClosingBalance === 0
+                    ? colors.eerieBlack.color
+                    : ledgerClosingBalance < 0
+                    ? colors.zonoDigitalGreen.color
+                    : colors.persianRed.color,
+              }}
+            >
+              {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            </Text>
           </Text>
         </div>
         <div
@@ -562,32 +502,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         ]}
       >
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
-          {[
-            {
-              name: 'Order Placed',
-              navigate: () => {
-                navigateToPrincipalScreen('Orders');
-              },
-              count: orderSchemeSummaryResponse?.data?.totalOrders ?? 0,
-            },
-
-            {
-              name: 'Active Schemes',
-              navigate: () => {
-                navigateToPrincipalScreen('Schemes');
-              },
-              count: orderSchemeSummaryResponse?.data?.schemeCount ?? 0,
-            },
-            {
-              name: 'Credit Notes Issued',
-              navigate: () => {
-                navigateToPrincipalScreen('Ledgers');
-              },
-              count:
-                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ??
-                0,
-            },
-          ].map((item, index) => (
+          {miniCardList?.map((item, index) => (
             <MiniCard
               name={item.name}
               key={index}
@@ -601,36 +516,38 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         <View
           style={[styles.flexRow, styles.justifyContentBetween, { height: 40 }]}
         >
-          <Button
-            onPress={() => navigateToPrincipalScreen('Invoices')}
-            variant={'plain'}
-            text={'View Invoices'}
-            gradientColors={Object.values(theme.gradientFilter)}
-            plainColor={colors.zonoWhite.color}
-            outerStyle={{ width: '40%' }}
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 4,
-              justifyContent: 'center',
-              borderColor: isPrincipalCardHover
-                ? colors.zonoDigitalBlueLinearGradient.firstColor
-                : colors.lightSlateGrey.color,
-              borderWidth: 1,
-            }}
-            textStyle={[
-              {
-                fontSize: 16,
-                textAlign: 'center',
-              },
-              {
-                ...theme.fontConfig.bold,
-                color: isPrincipalCardHover
-                  ? colors.zonoDigitalBlueLinearGradient.firstColor
-                  : colors.slateGray.color,
-              },
-            ]}
-          />
+          <Hoverable style={{ width: '40%', height: '100%' }}>
+            {({ hovered }) => (
+              <Button
+                onPress={() => navigateToPrincipalScreen('Invoices')}
+                variant={'plain'}
+                text={'View Invoices'}
+                gradientColors={Object.values(theme.gradientFilter)}
+                plainColor={colors.zonoWhite.color}
+                outerStyle={{ height: '100%' }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 4,
+                  justifyContent: 'center',
+                  borderColor: hovered
+                    ? colors.zonoDigitalBlueLinearGradient.firstColor
+                    : colors.lightSlateGrey.color,
+                  borderWidth: 1,
+                }}
+                textStyle={[
+                  {
+                    fontSize: 16,
+                    textAlign: 'center',
+                    ...theme.fontConfig.bold,
+                    color: hovered
+                      ? colors.zonoDigitalBlueLinearGradient.firstColor
+                      : colors.slateGray.color,
+                  },
+                ]}
+              />
+            )}
+          </Hoverable>
           {createOrderButton()}
         </View>
       </View>
@@ -660,6 +577,7 @@ const styles = StyleSheet.create({
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
+    boxSizing: 'border-box',
   },
   ledgerStrip: {
     display: 'flex',

@@ -109,36 +109,36 @@ const styles = EStyleSheet.create({
     marginLeft: 5,
     // lineHeight: 16,
     paddingLeft: 10,
-    marginTop: Platform.select({
-      ios: 6,
-      android: 2,
-    }),
-    marginBottom: Platform.select({
-      ios: 5,
-      android: 2,
-    }),
+    // marginTop: Platform.select({
+    //   ios: 6,
+    //   android: 2,
+    // }),
+    // marginBottom: Platform.select({
+    //   ios: 5,
+    //   android: 2,
+    // }),
   },
   defaultStyles: {
-    minHeight: Platform.select({
-      ios: 50,
-      //@ts-ignore
-      android: '50rem',
-      web: 40,
-    }),
-    ...Platform.select({
-      web: {
-        outlineWidth: 0,
-        outlineColor: 'transparent',
-        outlineOffset: 0,
-        paddingTop: 10,
-      },
-    }),
-    maxHeight: Platform.select({
-      ios: 50,
-      //@ts-ignore
-      android: '120rem',
-      web: 120,
-    }),
+    //   minHeight: Platform.select({
+    //     ios: 50,
+    //     //@ts-ignore
+    //     android: '50rem',
+    //     web: 40,
+    //   }),
+    // ...Platform.select({
+    //   web: {
+    //     outlineWidth: 0,
+    //     outlineColor: 'transparent',
+    //     outlineOffset: 0,
+    //     paddingTop: 10,
+    //   },
+    // }),
+    // maxHeight: Platform.select({
+    //   ios: 50,
+    //   //@ts-ignore
+    //   android: '120rem',
+    //   web: 120,
+    // }),
     // width: 50,
     // - fontSize: 18,
     //marginTop: 30,

@@ -44,11 +44,14 @@ import {
   OrderLogsTypes,
   UpdatePoFileRequest,
   UpdatePoFileResponse,
+  Audit,
+  UpdatePOStatusRequest,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
-import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
+import { addListInputItems } from '../filter';
+import { updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
+import { ListInputItemOptions } from '@zonofi/shared';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -151,6 +154,9 @@ export const ordersApi = Api.injectEndpoints({
                     return 'Waiting For CNF';
                   case 'AddingItems':
                     return 'In-Cart';
+                  case 'Mapped':
+                  case 'Mapping':
+                    return 'Draft';
                   default:
                     return status;
                 }
@@ -164,7 +170,6 @@ export const ordersApi = Api.injectEndpoints({
                     value: getStatus(status),
                     selected: false,
                   })) || [];
-              console.log('statusInputItems', statusInputItems);
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -193,7 +198,7 @@ export const ordersApi = Api.injectEndpoints({
             dispatch(
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.workspaceId,
-                customerId: request.body.customerId,
+                customerId: request.body.customerId || '',
               })
             );
           })
@@ -726,14 +731,20 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     downloadPODetails: builder.query<
-      string,
-      { poFileId: string; workspaceId: string }
+      {data: string, fileName: string},
+      { pofileId: string; workspaceId: string, downloadContentType: string }
     >({
       query(args) {
+        const {workspaceId, ...otherParams} = args
         return {
-          url: `poFile/download/${args.workspaceId}?pofileId=${args.poFileId}`,
+          url: `poFile/download/${workspaceId}`,
           method: 'GET',
-          responseHandler: (response) => response.text(),
+          params: otherParams,
+          responseHandler: async (response) =>{
+            const res = await response?.text() 
+            const data = res?.split('filename:')
+            return {data: data[0], fileName: data[1]}
+          },
         };
       },
     }),
@@ -833,7 +844,10 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
-    getOrdersLogs: builder.mutation<any, OrderLogsRequest>({
+    getOrdersLogs: builder.mutation<
+      { [key: string]: Audit[] },
+      OrderLogsRequest
+    >({
       query: (args) => ({
         url: `commerce-v2/order-logs`,
         method: 'POST',
@@ -901,6 +915,16 @@ export const ordersApi = Api.injectEndpoints({
         return groupedAudits;
       },
     }),
+    updatePOStatus: builder.mutation<any, UpdatePOStatusRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `commerce-v2/poFile/order/${sellerWorkspaceId}`,
+          method: 'PUT',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -940,4 +964,5 @@ export const {
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
+  useUpdatePOStatusMutation,
 } = ordersApi;

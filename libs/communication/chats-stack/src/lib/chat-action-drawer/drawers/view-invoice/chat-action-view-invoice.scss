@@ -1,0 +1,89 @@
+.invoice-media-wrapper {
+  position: relative;
+}
+
+.invoice-media-wrapper-img-container {
+  border: 1px solid #0000001c;
+}
+
+.invoice-media-wrapper-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.invoice-media-options-container {
+  display: flex;
+  background-color: white;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 5px;
+  box-shadow: 0px 2px 10px 3px #0000001c;
+}
+
+.invoice-media-wrapper-file {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid #0000001c;
+  padding: 10px 15px;
+  border-radius: 4px;
+}
+
+.invoice-media-wrapper-file-text {
+  margin-right: 15px;
+}
+
+.invoice-order-link {
+  text-decoration: underline;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+@media screen and (max-width: 1366px) {
+  .invoice-media-wrapper-img-container {
+    width: 110px;
+    height: 110px;
+    border-radius: 4px;
+  }
+  .invoice-media-options-container {
+    padding: 1px 2px;
+  }
+  .invoice-media-download-icon {
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .invoice-media-wrapper-img-container {
+    width: 130px;
+    height: 130px;
+    border-radius: 4px;
+  }
+  .invoice-media-options-container {
+    padding: 2px 4px;
+  }
+  .invoice-media-download-icon {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .invoice-media-wrapper-img-container {
+    width: 160px;
+    height: 160px;
+    border-radius: 4px;
+  }
+  .invoice-media-options-container {
+    padding: 3px 6px;
+  }
+  .invoice-media-download-icon {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+}

@@ -1,5 +1,6 @@
 import {
-  Channel,
+  ChannelDetails,
+  ChannelMemberRole,
   StoredFolder,
   getAllChannels,
   getAllFolders,
@@ -19,7 +20,7 @@ export interface ChannelListItem {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
-  role?: 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+  role?: ChannelMemberRole;
   colorCode?: string;
   shadeVariation?: string;
 }
@@ -31,7 +32,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
   const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
-  const convertChannelToListItem = (chnl: Channel): ChannelListItem => {
+  const convertChannelToListItem = (chnl: ChannelDetails): ChannelListItem => {
     return {
       iconId: chnl?.emojiId,
       id: chnl?.id,

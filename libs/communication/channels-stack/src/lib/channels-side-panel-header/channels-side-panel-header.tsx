@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import { styled } from '@mui/material/styles';
 import { FormControlLabel, Switch } from '@mui/material';
 import {
@@ -66,17 +71,22 @@ export const ChannelsSidePanelHeader = (
         ...globalStyles.displayFlex,
         ...globalStyles.flexRowAlCenterJcSpaceBetn,
         ...globalStyles.width100,
+        borderColor: '#BFC0C2',
+        borderStyle: 'solid',
+        borderLeftWidth: 0,
+        borderTopWidth: 0,
+        borderBottomWidth: 1,
+        borderRightWidth: 0,
       }}
     >
       <div
         style={{
-          color: theme.teritiary,
-          fontSize: 20,
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: 'black',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           marginLeft: 16,
         }}
+        className="comms-font-size-sub-heading"
       >
-        {' '}
         All Channels
       </div>
       <div
@@ -89,15 +99,13 @@ export const ChannelsSidePanelHeader = (
         <div
           style={{
             color: colors.grey.color,
-            fontSize: 14,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
+          className="comms-font-size-medium"
         >
           Unread
         </div>
         <div style={{ marginLeft: 4 }}>
-          {' '}
-          {/* <FormControl control={<Android12Switch />} /> */}
           <UnreadSwitch
             isUnreadSwitchEnabled={isUnreadSwitchEnabled}
             onChange={() => {

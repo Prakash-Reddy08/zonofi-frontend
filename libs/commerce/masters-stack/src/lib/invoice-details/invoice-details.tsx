@@ -1,7 +1,12 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView } from 'react-native';
 import React from 'react';
-import { colors, DetailsItem } from '@zonofi/shared';
+import {
+  colors,
+  DetailsItem,
+  Environment,
+  getConfigValue,
+} from '@zonofi/shared';
 import { InvoiceLine } from '@zonofi/seller-rtk-store';
 import InvoiceDetailsSection from '../invoice-details-section/invoice-details-section';
 import moment from 'moment';
@@ -13,6 +18,7 @@ export interface InvoiceDetailsProps {
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   invoiceLine,
 }) => {
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const data = [
     {
       heading: 'Order Details',
@@ -58,9 +64,18 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
       value: (
         <View style={styles.column}>
           <View style={styles.row}>
-            <DetailsItem heading={'PTS'} value={invoiceLine?.listPrice ?? '-'} />
-            <DetailsItem heading={'PTR'} value={invoiceLine?.InvoicePTR ?? '-'} />
-            <DetailsItem heading={'MRP'} value={invoiceLine?.InvoiceMRP ?? '-'} />
+            <DetailsItem
+              heading={isPharmConnect ? 'PTS' : 'Buying Price'}
+              value={invoiceLine?.listPrice ?? '-'}
+            />
+            <DetailsItem
+              heading={isPharmConnect ? 'PTR' : 'Selling Price'}
+              value={invoiceLine?.InvoicePTR ?? '-'}
+            />
+            <DetailsItem
+              heading={'MRP'}
+              value={invoiceLine?.InvoiceMRP ?? '-'}
+            />
           </View>
           <View style={[styles.row, { justifyContent: 'flex-start' }]}>
             <View style={{ width: '33.3%' }}>

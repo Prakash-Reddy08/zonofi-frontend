@@ -1,18 +1,48 @@
 import React, { useState } from 'react';
 import {
-  ListingPageBaseLayout,
-  globalStyles,
-  ThemeContext,
   ChannelDetailsTabs,
+  MultiToast,
+  MultiToastType,
+  ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
-import { getCurrentThreadId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsCreateNewThread,
+  getViewOrderDrawerState,
+  useAppSelector,
+  updateViewOrderDrawerState,
+  dispatch,
+  getCurrentChannel,
+  getActionToastData,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
+import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
+import { OrderDrawer } from '../order-drawer/order-drawer';
+import { ThreadListCustomerDetails } from '../threads-list-customer-details/threads-list-customer-details';
+
+const getStyles = (): Record<string, React.CSSProperties> => ({
+  root: {
+    display: 'flex',
+    flex: 1,
+    border: '1px solid #BFC0C2',
+    borderRadius: 4,
+    margin: 8,
+    background: colors.white.color,
+    overflow: 'hidden',
+  },
+  content: {
+    flex: 1,
+    borderLeft: '1px solid #BFC0C2',
+    display: 'flex',
+  },
+});
 
 export const ThreadsListScreen: React.FC = () => {
+  const styles = getStyles();
   const { theme } = React.useContext(ThemeContext);
-  const threadId = useAppSelector(getCurrentThreadId);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -22,65 +52,33 @@ export const ThreadsListScreen: React.FC = () => {
     setDetailsDrawerSelectedTab(selectedTab);
   };
 
+  const isCreateNewThread = useAppSelector(getIsCreateNewThread);
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  const orderDrawerState = useAppSelector(getViewOrderDrawerState);
+
+  const orderDrawerOpen = orderDrawerState?.state;
+
+  React.useEffect(() => {
+    //  updating root css variables value  as per env
+    document.documentElement.style.setProperty(
+      '--chat--light__hover--1',
+      theme.secondary
+    );
+  }, []);
+
+  const actionToastData = useAppSelector(getActionToastData);
+
   return (
-    <ListingPageBaseLayout
-      colors={Object.values([
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ])}
-    >
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRow,
-          height: '100%',
-          width: '100%',
-        }}
-      >
-        <div
-          style={{
-            ...globalStyles.flex22Percent,
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRow,
-            ...globalStyles.flex1,
-            ...globalStyles.mB8,
-            ...globalStyles.height100,
-            minHeight: '86.5vh',
-            overflow: 'auto',
-            maxWidth: '110vw',
-          }}
-        >
-          <div
-            style={{
-              width: 260,
-              ...globalStyles.height100,
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexColumn,
-              ...globalStyles.flexColJcSpaceBetn,
-              borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-              minHeight: '86.5vh',
-            }}
-          >
-            <ThreadsListLeftContainer />
-          </div>
-          <div
-            style={{
-              width: '88%',
-              overflow: 'hidden',
-              ...globalStyles.displayFlex,
-              ...globalStyles.alignSelfStretch,
-              ...globalStyles.flex1,
-              ...globalStyles.flexColumn,
-            }}
-          >
-            <Conversation
-              isThread={true}
-              openDetailsDrawer={openChannelDetails}
-              currentChannelId={threadId}
-              canType={true}
-            />
-          </div>
-        </div>
+    <div style={styles.root}>
+      <ThreadsListLeftContainer />
+      <div style={styles.content}>
+        {isCreateNewThread ? (
+          <CreateThreadPanel />
+        ) : (
+          <Conversation openDetailsDrawer={openChannelDetails} />
+        )}
+        {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
       </div>
       <ChannelDetailsDrawer
         isThread={true}
@@ -93,6 +91,25 @@ export const ThreadsListScreen: React.FC = () => {
           // setOpenModal(true);
         }}
       />
-    </ListingPageBaseLayout>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: MultiToastType.SUCCESS,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+      {orderDrawerOpen && (
+        <div style={{ width: '30%' }}>
+          <OrderDrawer />
+        </div>
+      )}
+    </div>
   );
 };

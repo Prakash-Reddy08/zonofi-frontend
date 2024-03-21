@@ -168,7 +168,7 @@ export interface UploadWorkspaceDocumentRequest {
   entityId: string;
   mimeType?: string;
   subType: string;
-  sequenceNo: string;
+  sequenceNo?: string;
 }
 
 export interface DocumentResponse {
@@ -178,3 +178,16 @@ export interface DocumentResponse {
 }
 
 export type DocumentRequest = UploadWorkspaceDocumentRequest;
+
+export interface CreatePrincipalWorkspaceRequest {
+  firstName: string;
+  lastName?: string;
+  mobile: string;
+  email: string;
+  workspaceDetails: WorkspacePostRequest;
+}
+
+export interface CreatePrincipalWorkspaceDetails extends WorkspacePostRequest {
+  code: string;
+  isSeller: boolean;
+}

@@ -1,4 +1,4 @@
-import { getChannelPath } from '@zonofi/comms-helpers';
+import { getChannelPath, getChannelPathMetaData } from '@zonofi/comms-helpers';
 import {
   getAllFolders,
   getCurrentChannel,
@@ -11,8 +11,11 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
+import { Emoji } from 'emoji-picker-react';
 import { useContext } from 'react';
 import React from 'react';
+import Icon from 'react-native-easy-icon';
+import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
 
 interface AddChannelMembersHeaderProps {
   onClose: () => void;
@@ -26,6 +29,73 @@ export const AddChannelMembersHeader: React.FC<
   const { theme } = useContext(ThemeContext);
   const channel = useAppSelector(getCurrentChannel);
   const folderList = useAppSelector(getAllFolders);
+
+  const channelPathMetaData = getChannelPathMetaData(
+    folderList,
+    channel?.folderId
+  );
+
+  const renderPath = () => {
+    return (
+      <>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: 12,
+            color: colors.gray.primary,
+            letterSpacing: '0.4px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {channelPathMetaData?.map((item) => {
+            if (item?.parentId) {
+              return (
+                <>
+                  <Icon
+                    name="folder"
+                    size={18}
+                    color={
+                      colorShadeConfig[channelPathMetaData?.[0]?.colorCode]?.[
+                        Number(item?.shadeVariation)
+                      ]
+                    }
+                    type="ionicon"
+                  />
+                  &nbsp;{`${item?.name} /`}&nbsp;
+                </>
+              );
+            }
+            return (
+              <>
+                <Icon
+                  name="megaphone"
+                  size={18}
+                  color={item.colorCode ? item.colorCode : '#5995C7'}
+                  type="foundation"
+                />
+                &nbsp;{`${item?.name} /`}&nbsp;
+              </>
+            );
+          })}
+        </span>
+        <Emoji unified={channel?.emojiId} size={16} />
+        &nbsp;
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: 12,
+            color: colors.gray.primary,
+            letterSpacing: '0.4px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {channel?.channelName}
+        </span>
+      </>
+    );
+  };
 
   return (
     <div
@@ -41,20 +111,15 @@ export const AddChannelMembersHeader: React.FC<
             ...theme.fontConfig.bold,
             fontSize: 20,
             color: theme.text.primary,
+            marginBottom: 5,
           }}
         >
           Add Customers to Channel
         </div>
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 14,
-            color: colors.gray.primary,
-          }}
-        >
-          {`${getChannelPath(folderList, channel?.folderId || '').join(
-            ' / '
-          )} / ${channel?.channelName}`}
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {renderPath()}
+          {/* {`${getChannelPath(folderList, channel?.folderId || '').join(' / ')}`}
+          <Emoji unified={channel?.emojiId} size={10} /> {channel?.channelName} */}
         </div>
       </div>
       <div
@@ -73,6 +138,7 @@ export const AddChannelMembersHeader: React.FC<
               ...globalStyles.pL20,
               ...globalStyles.pR20,
               ...globalStyles.mR12,
+              cursor: 'pointer',
             }}
             onClick={openSkipModal}
           >

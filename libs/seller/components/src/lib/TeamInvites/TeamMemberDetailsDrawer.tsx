@@ -1,7 +1,12 @@
 import { TabNavigator } from './Tabnavigator';
 import { DrawerHeader } from './DrawerHeader';
 import { DrawerTab } from './DrawerTab';
-import { Strings, ThemeContext } from '@zonofi/shared';
+import {
+  Environment,
+  Strings,
+  ThemeContext,
+  getConfigValue,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -15,6 +20,7 @@ import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { ZonoDigitalCFA } from './ZonoDigitalCFA';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
@@ -49,6 +55,8 @@ export const TeamMemberDetailsDrawer: React.FC<
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const userType = useGetLoggedInUserType();
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const CFAComponent = isZonoDigital ? ZonoDigitalCFA : CFA;
 
   const closeDrawer = () => {
     setSelectedTab(0);
@@ -62,7 +70,11 @@ export const TeamMemberDetailsDrawer: React.FC<
           focused={focus}
           text="Details"
           width={45}
-          icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
+          icon={
+            <Z_SVGS.FileIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
+          }
         />
       ),
       tabView: (
@@ -84,11 +96,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Divisions"
           width={62}
           icon={
-            focus ? (
-              <img src={Z_SVGS.DivisionActive} />
-            ) : (
-              <Z_SVGS.DivisionsIcon />
-            )
+            <Z_SVGS.DivisionsIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
         />
       ),
@@ -110,11 +120,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Roles and Access"
           marginLeft={-24}
           icon={
-            focus ? (
-              <img src={Z_SVGS.UserAccessActive} />
-            ) : (
-              <Z_SVGS.UserAccessIcon />
-            )
+            <Z_SVGS.UserAccessIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
           width={123}
         />
@@ -136,16 +144,14 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="CFA"
           width={62}
           icon={
-            focus ? (
-              <img src={Z_SVGS.DivisionActive} />
-            ) : (
-              <Z_SVGS.DivisionsIcon />
-            )
+            <Z_SVGS.DivisionsIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
         />
       ),
       tabView: (
-        <CFA
+        <CFAComponent
           teamMember={teamMember}
           setToastMessage={setToastMessage}
           setToast={setToast}
@@ -177,6 +183,8 @@ export const TeamMemberDetailsDrawer: React.FC<
           width: '35%',
           backgroundColor: theme.drawer.background,
           borderColor: theme.drawer.border,
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         <DrawerHeader
@@ -195,4 +203,3 @@ export const TeamMemberDetailsDrawer: React.FC<
 };
 
 export default TeamMemberDetailsDrawer;
-

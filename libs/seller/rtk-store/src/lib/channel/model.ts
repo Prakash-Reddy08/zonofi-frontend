@@ -38,7 +38,7 @@ export interface Channel {
   profilePic: null;
   updatedBy: null;
   workspaceId: string;
-  description: null;
+  description: string;
   ownerId: null;
   appId: string;
   type: string;
@@ -48,8 +48,10 @@ export interface Channel {
   channelMembers?: ChannelMembers;
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
-  role: 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+  role: ChannelMemberRole;
 }
+
+export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
 
 export interface ChannelMembers {
   customers: ChannelCustomer[];
@@ -123,22 +125,32 @@ export interface ChannelDetails {
   createdAt: string;
   updatedAt: string;
   channelName: string;
-  linkedWorkspaceId: null;
+  linkedWorkspaceId: string;
   accessType: string;
   profilePic: null;
   updatedBy: null;
   emojiId: string;
-  description: null;
+  description: string;
   ownerId: null;
-  isDefault: boolean;
+  isDefault?: boolean;
   appId: string;
   channelType: string;
-  channelSubType: null;
+  channelSubType?: string;
   customerId: null;
   workspaceId: string;
   folderId: string;
-  customers: ChannelCustomer[];
-  teamMembers: ChannelTeamMember[];
+  role?: ChannelMemberRole;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
+  type: string;
+  isActive: boolean;
+  hasLatestOrder?: boolean;
+  hasLatestPayment?: boolean;
+  hasPriceListEnquiry?: boolean;
+  latestWaMessageTimeToken?: string;
 }
 
 export interface ChannelCustomer {
@@ -159,6 +171,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | null;
+  userId?: string;
 }
 
 export interface MoveChannelRequest {

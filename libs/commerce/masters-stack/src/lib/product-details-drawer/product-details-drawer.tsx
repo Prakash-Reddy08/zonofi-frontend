@@ -28,6 +28,7 @@ import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { AddToCart } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import moment from 'moment';
 
 const emptyState = {
   title: '',
@@ -202,7 +203,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         maxOrderQty: data?.maxOrderQty ?? 0,
         qtyMultiplier: data?.qtyMultiplier ?? 0,
         warranty:
-          data?.warrentyInformation !== '' ? data?.warrentyInformation : '-',
+          data?.warrentyInformation !== ''
+            ? data?.warrentyInformation
+            : data?.expiryDate
+            ? moment(data.expiryDate).format('DD MMM YYYY')
+            : '-',
         condition: data?.condition !== '' ? data?.condition : '-',
         baseUom: data?.baseUom !== '' ? data?.baseUom : '-',
         packSize: data?.packSize ?? 0,
@@ -335,6 +340,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           data={
             productDetails && productDetails?.cfa ? productDetails?.cfa : []
           }
+          division={productDetails?.division ?? []}
           isLoading={false}
           type={'Product'}
         />

@@ -1,9 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { Button, colors, fontConfig, getConfigValue } from '@zonofi/shared';
+import {
+  Button,
+  ThemeContext,
+  colors,
+  fontConfig,
+  getConfigValue,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import {
   heightPercentageToDP as hp,
@@ -27,6 +33,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
   firmData,
   workspaceId,
 }) => {
+  const theme = useContext(ThemeContext).theme;
   const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
   const [userLatitude, setUserLatitude] = useState(0);
   const [userLongitude, setUserLongitude] = useState(0);
@@ -136,7 +143,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
         <Text style={styles.regularText}>{userAddress} </Text>
         <Button
           variant="gradient"
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          gradientColors={Object.values(theme.gradientButton)}
           text={'Confirm Location'}
           outerStyle={styles.button}
           onPress={onSubmit}

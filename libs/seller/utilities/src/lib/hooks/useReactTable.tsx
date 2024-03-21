@@ -13,17 +13,16 @@ import {
   CfaCustomersListOptions,
   CheckboxNavigate,
   CustomPopUp,
-  CustomSvg,
   ProductDeletePopUp,
   SearchDropDown,
   TextInputComponent,
   AvatarName,
   CheckboxText,
   NavigateLink,
-  textInputValidate,
   Button,
   AddAction,
-  TexWithTruncate
+  TexWithTruncate,
+  getConfigBasedHeaderText,
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -31,14 +30,7 @@ import {
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
@@ -57,18 +49,17 @@ export const useReactTableCell = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
+  const [info, setInfo] = useState(false);
 
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
+    const title = headerExtra.title;
+    const details = headerExtra.details;
 
     switch (type) {
       case 'info':
-        const [info, setInfo] = useState(false);
-        const title = headerExtra.title;
-        const details = headerExtra.details;
         return (
           <CustomPopUp
             icon={
@@ -78,6 +69,8 @@ export const useReactTableCell = (
                 color={info ? colors.steelBlue.color : colors.manatee.color}
                 style={{
                   fontSize: 15,
+                  marginLeft: 2,
+                  marginRight: -5,
                 }}
               />
             }
@@ -170,6 +163,23 @@ export const useReactTableCell = (
     }
   };
 
+  const handleSort = (headerText: string) => {
+    const sortKey = Object.entries(columnConfig || {}).find(
+      ([k, column]) => column.name === headerText
+    )?.[1]?.sortField;
+    if (setSortBy) {
+      console.log('ORDER DETAILS ----- SET SORT BY --- ', sortKey);
+      setSortBy(sortKey || '');
+    }
+    if (setSortDirection) {
+      console.log(
+        'ORDER DETAILS ----- SET SORT DIR --- ',
+        sortDirection === 'ASC' ? 'DESC' : 'ASC'
+      );
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    }
+  };
+
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
 
@@ -179,11 +189,6 @@ export const useReactTableCell = (
     const handleCheckboxClick =
       checkboxData && checkboxData.handleCheckboxClick;
     const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
-
-    const handleSort = () => {
-      sortByColumns(headerText);
-      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
-    };
 
     const extraElement = headerConfig.headerExtra;
 
@@ -245,12 +250,12 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
 
-          {headerText}
+          {getConfigBasedHeaderText(headerText)}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}
           {isSortable && (
-            <TouchableOpacity onPress={handleSort}>
+            <TouchableOpacity onPress={() => handleSort(headerText)}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </TouchableOpacity>
           )}
@@ -270,7 +275,7 @@ export const useReactTableCell = (
   ) => {
     const original = data?.row.original;
     const { field, alignment, isHyperlink, flexDirection } =
-      columnConfig[columnKey];
+      columnConfig?.[columnKey] || {};
 
     const value: any = original[columnKey];
 
@@ -318,6 +323,7 @@ export const useReactTableCell = (
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
             alignment={value?.alignment}
+            textOverflowLimit={value?.textOverflowLimit}
           />
         );
       case 'checkboxText':
@@ -432,7 +438,11 @@ export const useReactTableCell = (
         ) : null;
       case 'textWidOfferTooltip': {
         return (
-          <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
+          <TextWithOffer
+            text={value?.text}
+            promotionId={value?.promotionId}
+            textOverflowLimit={value?.textOverflowLimit}
+          />
         );
       }
       case 'multiLine':
@@ -531,14 +541,18 @@ export const useReactTableCell = (
             productInOrder={value?.productInOrder}
             setOrderData={value?.setOrderData}
             showDelete={value?.showDelete}
-            //@ts-ignore
-            alignment={alignment}
+            editable={value?.editable}
+            showInfo={value?.showInfo}
+            fromPoDetails={value?.fromPoDetails}
+            alignment={value?.alignment ?? alignment}
+            fromAddProduct={value?.fromAddProduct}
           />
         );
       case 'addAction':
         return (
           <AddAction
             text={value?.text}
+            hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
           />
@@ -563,53 +577,36 @@ export const useReactTableCell = (
     }
   };
 
-  const sortByColumns = (headerText: string) => {
-    const key = Object.keys(columnConfig).find(
-      (k) => columnConfig[k as ColumnKey].name === headerText
-    ) as ColumnKey;
-
-    setSortBy(columnConfig[key]?.sortField || '');
-  };
-
   const userPermissions = useAppSelector(getUserPermissions);
 
-  const columns = Object?.keys(columnConfig)
-    ?.filter((item) => {
-      //@ts-ignore
-      const permissions = columnConfig[item]?.permissions || [];
+  const columns = Object?.entries(columnConfig || {})
+    ?.filter(([_k, column]) => {
+      const permissions = column?.permissions || [];
       if (
-        //@ts-ignore
         !permissions.some((item) => userPermissions.includes(item)) &&
         permissions.length !== 0
       ) {
         return false;
       }
-      return (
-        //@ts-ignore
-        columnConfig[item]?.isVisible === undefined ||
-        //@ts-ignore
-        columnConfig[item]?.isVisible === true
-      );
+      return column?.isVisible === undefined || column?.isVisible === true;
     })
-    .map((id, i) => {
-      const key = id as ColumnKey;
-      if (!columnConfig[key].isActionable) {
+    .map(([columnKey, column]) => {
+      if (!column?.isActionable) {
         return {
-          id,
-          header: () => tableHeader(columnConfig[key]),
+          id: columnKey,
+          header: () => tableHeader(column),
           cell: (data: { row: any }) =>
             renderCell(
               data,
-              key,
-              columnConfig[key].color ??
-                (columnConfig[key].isHyperlink ? linkColor : defaultColor)
+              columnKey as ColumnKey,
+              column.color ?? (column.isHyperlink ? linkColor : defaultColor)
             ),
         };
       } else {
         return {
           id: 'download',
           isActionable: true,
-          header: () => tableHeader(columnConfig[key]),
+          header: () => tableHeader(column),
           cell: () => (
             <Text style={{ display: 'flex', justifyContent: 'center' }}>
               <Icon

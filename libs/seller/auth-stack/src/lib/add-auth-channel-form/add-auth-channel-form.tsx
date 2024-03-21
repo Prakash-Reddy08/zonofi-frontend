@@ -5,6 +5,7 @@ import {
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
   Strings,
+  ThemeContext,
   colors,
   emailValidate,
   fontConfig,
@@ -12,7 +13,7 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   CodeField,
@@ -39,7 +40,7 @@ import {
   useAddMfaChannelMutation,
   useAppSelector,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
@@ -51,6 +52,8 @@ const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const AddAuthChannelForm: React.FC<any> = () => {
+  const theme = useContext(ThemeContext).theme;
+
   const [empty, setEmpty] = useState(true);
   const [isValid, setIsValid] = useState(false);
   const [newContact, setNewContact] = useState('');
@@ -71,7 +74,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
 
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
-  const [getUserPermissions] = useGetUserPermissionsMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
 
@@ -225,9 +228,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
       } else {
         if (!['support', 'admin'].includes(verifyOtpResponse?.data?.role)) {
-          getUserPermissions({
-            roleSlugs: verifyOtpResponse?.data?.workspaceRoles || [],
-          });
+          getUserPermissions();
         }
         fetchWorkspaces();
       }
@@ -425,7 +426,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         <Button
           disabled={isOTPInputEmpty || locked}
           variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          gradientColors={Object.values(theme.gradientButton)}
           text={'Enable Authentication & Login'}
           plainColor={colors.chineseWhite.primary}
           outerStyle={styles.buttonContainer}
@@ -444,7 +445,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         <Button
           disabled={isBtnDisabled}
           variant={isBtnDisabled ? 'plain' : 'gradient'}
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          gradientColors={Object.values(theme.gradientButton)}
           text={addChannelAPIResponse.isLoading ? 'Sending OTP...' : 'Continue'}
           plainColor={colors.chineseWhite.primary}
           outerStyle={styles.buttonContainer}

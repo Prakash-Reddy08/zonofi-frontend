@@ -48,6 +48,7 @@ export const CustomersDrawerConfig: Record<
                 required: true,
                 placeholder: '9999999999',
                 prefixType: 'mobile',
+                inputValueType: 'mobileNumber',
               },
             ],
           },
@@ -59,55 +60,7 @@ export const CustomersDrawerConfig: Record<
                 label: 'Email ID',
                 required: true,
                 placeholder: 'Enter Email Id',
-              },
-            ],
-          },
-        ],
-      },
-      {
-        sectionName: 'Linking',
-        blocks: [
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'cfa',
-                label: 'CFA',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'headDivisions',
-                label: 'Sales Organisation / Head Division',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'divisions',
-                label: 'Divisions',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'teamMember',
-                label: 'Assign to Team Member',
-                required: false,
-                placeholder: 'Select',
+                inputValueType: 'email',
               },
             ],
           },
@@ -152,17 +105,17 @@ export const CustomersDrawerConfig: Record<
               },
             ],
           },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'upDownCountry',
-                label: 'Up/Down Country (Optional)',
-                required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
+          // {
+          //   inputs: [
+          //     {
+          //       inputType: 'dropdownInput',
+          //       name: 'upDownCountry',
+          //       label: 'Up/Down Country (Optional)',
+          //       required: false,
+          //       placeholder: 'Select',
+          //     },
+          //   ],
+          // },
         ],
       },
       {
@@ -178,11 +131,11 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Enter Limit',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'creditLimitPeriod',
                 label: 'Credit Limit Period',
                 required: false,
-                placeholder: 'Select',
+                placeholder: '',
               },
             ],
           },
@@ -225,6 +178,7 @@ export const CustomersDrawerConfig: Record<
                 name: 'pin',
                 label: 'Pin Code',
                 required: true,
+                inputValueType: 'postalCode',
               },
               {
                 inputType: 'textInput',
@@ -245,7 +199,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'country',
                 label: 'Country',
                 required: true,
@@ -258,6 +212,9 @@ export const CustomersDrawerConfig: Record<
       {
         sectionName: 'Shipping Address',
         blocks: [
+          {
+            customBlock: 'addressCheckBox',
+          },
           {
             inputs: [
               {
@@ -287,6 +244,7 @@ export const CustomersDrawerConfig: Record<
                 name: 'shippingPin',
                 label: 'Pin Code',
                 required: false,
+                inputValueType: 'postalCode',
               },
               {
                 inputType: 'textInput',
@@ -307,7 +265,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'shippingCountry',
                 label: 'Country',
                 required: false,
@@ -316,6 +274,16 @@ export const CustomersDrawerConfig: Record<
             ],
           },
         ],
+      },
+    ],
+  },
+  link: {
+    tabName: 'CFA/Division',
+    sections: [
+      {
+        sectionName: '',
+        sectionId: 'cfaDivisionLink',
+        isCustomSection: true,
       },
     ],
   },

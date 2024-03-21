@@ -322,7 +322,7 @@ export const MyAccount: React.FC = () => {
 
   const renderButton = () => {
     const gradientColor = isSaveActive
-      ? ['#4481B4', '#22415A']
+      ? Object.values(theme.gradientButton)
       : ['#999', '#999'];
     return (
       <LinearGradient

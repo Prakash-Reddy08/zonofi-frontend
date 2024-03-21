@@ -5,12 +5,15 @@ import React, {
   useState,
   KeyboardEvent,
   useCallback,
+  useContext,
   useEffect,
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
+import { ThemeContext } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 interface TextInputProps {
   className: string;
@@ -19,8 +22,8 @@ interface TextInputProps {
   onEnterPress?: () => void;
   placeholder?: string;
   emojiEnabled?: boolean;
-  actions?: (clear: () => void) => JSX.Element;
   rows?: number;
+  disabled?: boolean;
 }
 
 export const TextInput: React.FC<TextInputProps> = ({
@@ -30,12 +33,14 @@ export const TextInput: React.FC<TextInputProps> = ({
   onEnterPress,
   placeholder = '',
   emojiEnabled = false,
-  actions,
-  rows,
+  rows = 1,
+  disabled = false,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState(initialText);
+
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
+
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
     setEmojiPickerShown(false);
@@ -44,7 +49,9 @@ export const TextInput: React.FC<TextInputProps> = ({
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
       const { value: newText } = event.target;
-      setText(newText);
+      onInputChange(newText);
+      event.target.style.height = 'auto';
+      event.target.style.height = event.target.scrollHeight + 'px';
     } catch (e) {
       console.error(e);
     }
@@ -55,7 +62,7 @@ export const TextInput: React.FC<TextInputProps> = ({
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         onEnterPress && onEnterPress();
-        setText('');
+        inputRef.current?.setAttribute('rows', String(rows));
       }
     } catch (e) {
       console.error(e);
@@ -66,23 +73,23 @@ export const TextInput: React.FC<TextInputProps> = ({
     (emoji: { native: string }) => {
       try {
         if (!('native' in emoji)) return;
-        setText((text) => text + emoji.native);
+        onInputChange(initialText + emoji.native);
         setEmojiPickerShown(false);
         if (inputRef.current) inputRef.current.focus();
       } catch (e) {
         console.error(e);
       }
     },
-    [setText]
+    [initialText, onInputChange]
   );
 
-  const clearInput = () => {
-    setText('');
-  };
-
   useEffect(() => {
-    onInputChange(text);
-  }, [text]);
+    const input = inputRef?.current;
+    if (input) {
+      const { value } = input;
+      if (isEmpty(value)) input?.setAttribute('rows', String(rows));
+    }
+  });
 
   return (
     <div className="pn-input">
@@ -94,7 +101,12 @@ export const TextInput: React.FC<TextInputProps> = ({
         onKeyPress={handleKeyPress}
         ref={inputRef}
         rows={rows}
-        value={text}
+        value={initialText}
+        style={{
+          ...theme.fontConfig.regular,
+          alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
+        }}
+        disabled={disabled}
       />
       {emojiEnabled && (
         <div className="pn-input__emoji-toggle">
@@ -102,6 +114,7 @@ export const TextInput: React.FC<TextInputProps> = ({
             aria-label={'Add an emoji'}
             title={'Add an emoji'}
             onClick={() => setEmojiPickerShown(true)}
+            disabled={disabled}
           >
             <COMMS_SVGS.EmojiIcon />
           </button>
@@ -111,14 +124,20 @@ export const TextInput: React.FC<TextInputProps> = ({
               ref={pickerRef}
               style={{ left: 'unset' }}
             >
-              {React.cloneElement(<Picker data={emojiData} />, {
-                onEmojiSelect: handleEmojiInsertion,
-              })}
+              {React.cloneElement(
+                <Picker
+                  data={emojiData}
+                  theme={'light'}
+                  previewPosition={'none'}
+                />,
+                {
+                  onEmojiSelect: handleEmojiInsertion,
+                }
+              )}
             </div>
           )}
         </div>
       )}
-      {actions && actions(clearInput)}
     </div>
   );
 };

@@ -17,7 +17,7 @@ import { SelectDateRange } from './DistributorReturnsChart';
 const data = [
   {
     name: '',
-    uv: 0,
+    orders: 0,
     pv: 0,
     amt: 0,
     lv: 0,
@@ -25,7 +25,7 @@ const data = [
 
   {
     name: '7th Oct',
-    uv: 110,
+    orders: 110,
     pv: 240,
     amt: 240,
     lv: 100,
@@ -33,7 +33,7 @@ const data = [
 
   {
     name: '14th Oct',
-    uv: 300,
+    orders: 300,
     pv: 139,
     amt: 221,
     lv: 200,
@@ -41,7 +41,7 @@ const data = [
 
   {
     name: '21th Oct',
-    uv: 180,
+    orders: 180,
     pv: 980,
     amt: 229,
     lv: 300,
@@ -49,7 +49,7 @@ const data = [
 
   {
     name: '28th Oct',
-    uv: 301,
+    orders: 301,
     pv: 390,
     amt: 200,
     lv: 400,
@@ -58,12 +58,13 @@ const data = [
 
 const cardinal = curveCardinal.tension(0);
 
-export const SalesReportChart = ({minWidth}) => {
+export const SalesReportChart = ({ minWidth }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
-  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState<SelectDateRange>();
 
   useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(
@@ -76,7 +77,7 @@ export const SalesReportChart = ({minWidth}) => {
     <WrapperChartComponent
       headerText="Sales Report"
       showSort={false}
-      containerStyles={{minWidth, flexBasis: '36%', }}
+      containerStyles={{ minWidth, flexBasis: '36%' }}
       component={
         <ResponsiveContainer width={'100%'} height={300} debounce={50}>
           <AreaChart
@@ -103,11 +104,11 @@ export const SalesReportChart = ({minWidth}) => {
             />
             <Tooltip />
             <Area
-              dot={{ stroke: '#4481B4', strokeWidth: 2 }}
+              dot={{ stroke: theme.secondary, strokeWidth: 2 }}
               type={cardinal}
-              dataKey="uv"
+              dataKey="orders"
               stroke="#93CEFF"
-              fill="#4481B4"
+              fill={theme.secondary}
               fillOpacity={0.2}
               isAnimationActive={true}
               animationDuration={2000}
@@ -117,7 +118,7 @@ export const SalesReportChart = ({minWidth}) => {
       }
       selectedDateId={selectedDateId}
       getDateSelectedId={(dateId: string) => {
-        setSelectedDateId(dateId)
+        setSelectedDateId(dateId);
       }}
     />
   );

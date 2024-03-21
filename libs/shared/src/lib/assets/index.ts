@@ -7,6 +7,7 @@ import {
   reportsSideBarIcon,
   channelsSideBarIcon,
   threadsSideBarIcon,
+  whatsAppSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -63,7 +64,21 @@ import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
-
+import ExtendedIcon from './svgs/extended';
+import CommsSearchIcon from './svgs/commsSearchIcon.svg';
+import IssuesTabIcon from './svgs/issuesTabIcon.svg';
+import GroupsTabIcon from './svgs/groupsTabIcon.svg';
+import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import FacebookGreyIcon from './svgs/facebook-grey.svg';
+import FormGreyIcon from './svgs/form-icon-grey.svg';
+import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
+import WhatsAppIcon from './svgs/whatsapp-icon.svg';
+import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
+import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
+import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
+import SortIcon from './svgs/sort.svg';
+import CrossIconGrey from './svgs/cross-icon-grey.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -93,6 +108,7 @@ export const SHARED_SVGS = {
   reportsSideBarIcon: reportsSideBarIcon,
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
+  whatsAppSideBarIcon: whatsAppSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -103,6 +119,7 @@ export const SHARED_SVGS = {
   CheckBoxDefault,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  CheckBoxZonoBlue,
   Neutral,
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
@@ -126,4 +143,18 @@ export const SHARED_SVGS = {
   Default,
   DetailsGreen: DetailsGreen,
   Details: Details,
+  ExtendedIcon,
+  CommsSearchIcon,
+  IssuesTabIcon,
+  GroupsTabIcon,
+  CustomersTabIcon,
+  PoweredByZonoLogo,
+  PoweredByZonoNavLogo,
+  LedgerListIcon,
+  WhatsAppIcon,
+  MobileGreyIcon,
+  FormGreyIcon,
+  FacebookGreyIcon,
+  SortIcon,
+  CrossIconGrey,
 };

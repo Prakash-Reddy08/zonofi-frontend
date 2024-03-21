@@ -24,7 +24,7 @@ import {
   getThreadsSorted,
   updateMessagesOld,
 } from '@zonofi/seller-rtk-store';
-import { MessageTypeEnum, ThreadTypesEnum } from '@zonofi/shared';
+import { PnGcmMessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
@@ -43,7 +43,7 @@ export const parsePubNubMessage = (
   messages: Entity[] | Message[],
   timeToken: string | number,
   userId: string,
-  type?: MessageTypeEnum
+  type?: PnGcmMessageType
 ) => {
   const channelsData: any[] = [];
   let mediaIDs: MediaItem[] = [];
@@ -106,7 +106,7 @@ export const parsePubNubMessage = (
 
 const getMessageContentType = (
   message: Message,
-  messageType: MessageTypeEnum
+  messageType: PnGcmMessageType
 ) => {
   if (message.media && !_.isEmpty(message.media)) {
     return message.media[0].mime.includes(MessageContentType.IMAGE)
@@ -114,9 +114,9 @@ const getMessageContentType = (
       : MessageContentType.DOCUMENT;
   } else {
     switch (messageType) {
-      case MessageTypeEnum.TEXT_MESSAGE:
+      case PnGcmMessageType.TEXT_MESSAGE:
         return MessageContentType.TEXT;
-      case MessageTypeEnum.CHANNEL_MEMBER_CREATED:
+      case PnGcmMessageType.CHANNEL_MEMBER_CREATED:
         return MessageContentType.CLMC;
       default:
         return MessageContentType.TEXT;
@@ -173,7 +173,7 @@ const getMessageFromV1 = (message: any) => {
     _v: 2,
   } as Message;
   if (message.messageType === MessageContentType.ORDER) {
-    newMessage.data = getOrderItemsFromV1(message?.data);
+    newMessage.data = getOrderItemsFromV1(message?.data) as any;
   }
   if (message.messageType === MessageContentType.CLAIMS) {
     newMessage.data = getClaimItemsFromV1(message?.data);
@@ -198,7 +198,7 @@ const getOrderItemsFromV1 = (orderData: any) => {
     orderDate: orderData?.orderDate,
     billingRefNumber: orderData?.billingRefNumber,
     status: orderData?.status,
-  } as OrderMessage;
+  };
 };
 const getClaimItemsFromV1 = (claimData: any) => {
   return {

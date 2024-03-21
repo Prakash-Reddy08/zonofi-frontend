@@ -43,6 +43,9 @@
         "libs/communication/channels-stack/src/index.ts"
       ],
       "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
+      "@zonofi/comms-threads-stack": [
+        "libs/communication/threads-stack/src/index.ts"
+      ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
@@ -129,6 +132,9 @@
       ],
       "@zonofi/zono-money-onboarding-stack": [
         "libs/zono-money/onboarding-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-order-stack": [
+        "libs/zono-money/order-stack/src/index.ts"
       ],
       "@zonofi/zono-money-payment-stack": [
         "libs/zono-money/payment-stack/src/index.ts"

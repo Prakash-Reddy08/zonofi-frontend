@@ -1,16 +1,26 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useDrawer } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { SelectChangeEvent } from '@mui/material';
+import dayjs from 'dayjs';
+import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
   AllInclusiveDrawer,
-  AvatarNameStatus,
   ErrorVariants,
-  LoadingSpinner,
   ThemeContext,
   WarningModal,
-  colors,
+  expiryBeforeAfterOptions,
+  periodOptions,
+  qtyMultiplierOptions,
+  taxOptions,
+  uomOptions,
 } from '@zonofi/shared';
 import {
+  Cfa,
+  CreateProductRequest,
   Location,
   Product,
+  ProductDivisionSummary,
   ProductFormDetails,
   ProductVariantList,
   dispatch,
@@ -18,17 +28,12 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
-  useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useDrawer } from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
-import { Checkbox, MenuItem, SelectChangeEvent } from '@mui/material';
-import dayjs from 'dayjs';
+import { Switch } from 'react-native-paper';
+import { isArray, isObject } from 'lodash';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -41,6 +46,9 @@ interface ProductAddDrawerProps {
   getProducts: () => any;
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
+  productDetailsDivisionSummary: ProductDivisionSummary | undefined;
+  isBulkEdit?: boolean;
+  handleEdit?: (val: any) => any;
 }
 
 export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
@@ -49,72 +57,19 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   getProducts,
   productDetailsResponse,
   productDetailsResponseIsLoading,
+  productDetailsDivisionSummary,
+  handleEdit,
+  isBulkEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
-  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const taxOptions = useMemo(() => {
-    return [
-      {
-        label: 'GST-28',
-        value: 'GST-28',
-      },
-      {
-        label: 'GST-12',
-        value: 'GST-12',
-      },
-      {
-        label: 'GST-5',
-        value: 'GST-5',
-      },
-      {
-        label: 'GST-18',
-        value: 'GST-18',
-      },
-      {
-        label: 'GST-0',
-        value: 'GST-0',
-      },
-    ];
-  }, []);
-
-  const expiryBeforeAfterOptions = useMemo(() => {
-    return [
-      {
-        label: 'Before',
-        value: 'Before',
-      },
-      {
-        label: 'After',
-        value: 'After',
-      },
-    ];
-  }, []);
-
-  const periodOptions = useMemo(() => {
-    return [
-      {
-        label: '3 Months',
-        value: '3 Months',
-      },
-      {
-        label: '6 Months',
-        value: '6 Months',
-      },
-      {
-        label: '9 Months',
-        value: '9 Months',
-      },
-    ];
-  }, []);
 
   const detailsInitialState: ProductFormDetails = useMemo(() => {
     return {
@@ -142,7 +97,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         value: '',
         label: '',
       },
-      uom: '',
+      uom: {
+        value: '',
+        label: '',
+      },
       packSize: '',
       boxQty: '',
       currentStock: '',
@@ -152,7 +110,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       sortOrder: '',
       minOrderQty: '',
       maxOrderQty: '',
-      qtyMultiplier: '',
+      qtyMultiplier: {
+        label: '',
+        value: '',
+      },
       conditions: '',
       zins: false,
       shelfLife: '',
@@ -176,6 +137,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpUOM: '',
       erpEAN: '',
       erpPriceUOM: '',
+      enableErp: false,
+      quantity: '',
     };
   }, []);
   const [productDetails, setProductDetails] =
@@ -197,180 +160,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     show: false,
     message: '',
   });
-  const [cfaSearchKey, setCfaSearchKey] = useState('');
-  const onCfaSearch = (searchedKey: string) => {
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: searchedKey,
-    });
-  };
-
-  const renderSelectedCfas = useMemo(() => {
-    if (productDetails?.division?.value === '') {
-      return (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <span
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-            }}
-          >
-            Select a Division First
-          </span>
-        </div>
-      );
-    }
-    return (
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          overflowY: 'auto',
-          padding: 20,
-        }}
-      >
-        {productDetails?.cfas?.map((cfa) => {
-          return (
-            <AvatarNameStatus
-              companyName={cfa?.supplierName}
-              onClick={() => {}}
-              profilePic={''}
-              textOverflowLimit={40}
-              status={cfa?.fulfillmentLocationCode}
-              isHyperLink={false}
-              rootStyle={{
-                marginTop: 10,
-                marginBottom: 10,
-                display: 'flex',
-              }}
-            />
-          );
-        })}
-      </div>
-    );
-  }, [productDetails?.cfas, productDetails?.division, productDetails]);
-
-  const renderCfaSearch = () => {
-    if (productDetails?.division?.value === '') {
-      return null;
-    }
-    return (
-      <div
-        style={{
-          height: 35,
-          borderBottomColor: '#00000029',
-          borderBottomWidth: 1,
-          borderBottomStyle: 'solid',
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          position: 'relative',
-          paddingTop: 10,
-          paddingLeft: 20,
-          paddingRight: 20,
-          paddingBottom: 5,
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Add atleast one CFA to this product"
-          onChange={(e) => {
-            onCfaSearch(e.target.value);
-            setCfaSearchKey(e.target.value);
-          }}
-          value={cfaSearchKey}
-          style={{
-            width: '100%',
-            border: 'none',
-            fontSize: 15,
-            ...theme.fontConfig.regular,
-          }}
-        />
-        {cfaSearchKey ? (
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-            style={{ marginRight: 5 }}
-            onPress={() => {
-              setCfaSearchKey('');
-            }}
-          />
-        ) : null}
-        <Icon
-          type={'feather'}
-          name={'search'}
-          size={20}
-          style={{ marginRight: 10 }}
-          color={colors.gray.primary}
-        />
-        <div
-          style={{
-            display: isEmpty(cfaSearchKey) ? 'none' : 'block',
-            flex: 1,
-            position: 'absolute',
-            top: '100%',
-            border: '1px solid #C9CCD680',
-            borderRadius: 4,
-            boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-            height: '35vh',
-            width: '90%',
-            backgroundColor: colors.white.color,
-            overflowY: 'auto',
-            zIndex: 1,
-          }}
-        >
-          {cfaSearchAPIResponse?.isLoading ? (
-            <LoadingSpinner
-              size={'small'}
-              containerStyle={{ flex: 1, height: '100%' }}
-            />
-          ) : (
-            cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
-              return (
-                <MenuItem
-                  key={cfa?.id}
-                  value={cfa?.id}
-                  onClick={() => onSelectCfa(cfa)}
-                >
-                  <Checkbox
-                    checked={
-                      productDetails?.cfas?.filter(
-                        (selectedCfa) => selectedCfa?.id === cfa?.id
-                      )?.length !== 0
-                    }
-                    style={{
-                      padding: 0,
-                      paddingRight: 6,
-                    }}
-                    size="small"
-                  />
-                  <AvatarNameStatus
-                    companyName={cfa?.supplierName}
-                    onClick={() => {}}
-                    profilePic={''}
-                    textOverflowLimit={40}
-                    status={cfa?.fulfillmentLocationCode}
-                    isHyperLink={false}
-                  />
-                </MenuItem>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -384,21 +173,77 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }
   };
 
-  const onSave = () => {
+  const isCfaEdited = (editedCfas: Location[], existingCfas: Cfa[]) => {
+    const existingIds = existingCfas?.map((cfa) => cfa?.cfaId);
+    const editedIds = editedCfas?.map((cfa) => cfa?.id);
+
+    if (existingIds.length !== editedIds.length) {
+      return true;
+    }
+    const sortedArr1 = existingIds.slice().sort();
+    const sortedArr2 = editedIds.slice().sort();
+
+    for (let i = 0; i < sortedArr1.length; i++) {
+      if (sortedArr1[i] !== sortedArr2[i]) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  const getCfas = () => {
     let divisionCFACodes: any[] = [];
 
-    if (productDetails?.cfas?.length) {
-      productDetails?.cfas?.forEach((cfa) => {
-        divisionCFACodes?.push({
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: productDetails?.division?.value,
-          isActive: cfa?.isActive,
+    if (
+      productDetailsDivisionSummary?.divisionCode !==
+      productDetails?.division?.value
+    ) {
+      if (productDetails?.cfas?.length) {
+        productDetails?.cfas?.forEach((cfa) => {
+          divisionCFACodes?.push({
+            cfaCode: cfa?.fulfillmentLocationCode,
+            divisionCode: productDetails?.division?.value,
+            isActive: cfa?.isActive,
+          });
         });
+      } else {
+        divisionCFACodes?.push({
+          divisionCode: productDetails?.division?.value,
+        });
+      }
+    } else if (
+      productDetailsDivisionSummary?.divisionCode ===
+      productDetails?.division?.value
+    ) {
+      let editedCfas = productDetails?.cfas;
+      let existingCfas =
+        productDetailsResponse?.[0]?.productVariants?.[0]?.cfas;
+      if (editedCfas && existingCfas && isCfaEdited(editedCfas, existingCfas)) {
+        if (productDetails?.cfas?.length) {
+          productDetails?.cfas?.forEach((cfa) => {
+            divisionCFACodes?.push({
+              cfaCode: cfa?.fulfillmentLocationCode,
+              divisionCode: productDetails?.division?.value,
+              isActive: cfa?.isActive,
+            });
+          });
+        }
+      }
+    }
+
+    return divisionCFACodes?.length > 0 ? divisionCFACodes : [];
+  };
+
+  const onSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
       });
-    } else {
-      divisionCFACodes?.push({
-        divisionCode: productDetails?.division?.value,
-      });
+      return;
     }
 
     let productVariant: ProductVariantList = {
@@ -409,11 +254,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       shortDescription: productDetails?.description,
       taxCategoryCode: productDetails?.tax?.value,
       hsnCode: productDetails?.hsn,
-      baseUom: productDetails?.uom,
+      baseUom: productDetails?.uom?.value,
       packSize: Number(productDetails?.packSize),
       minOrderQty: Number(productDetails?.minOrderQty),
       maxOrderQty: Number(productDetails?.maxOrderQty),
-      qtyMultiplier: Number(productDetails?.qtyMultiplier),
+      qtyMultiplier: Number(productDetails?.qtyMultiplier?.value),
       grossWeight: Number(productDetails?.grossWeight),
       netWeight: Number(productDetails?.netWeight),
       volume: Number(productDetails?.volume),
@@ -431,10 +276,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       minRemShelfLife: Number(productDetails?.shelfLife),
 
       expiryDate: productDetails?.expiryDate
-        ? dayjs(productDetails?.expiryDate).format('YYYY-MM-DD')
+        ? dayjs(productDetails?.expiryDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       manufacturingDate: productDetails?.manufacturingDate
-        ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
+        ? dayjs(productDetails?.manufacturingDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          )
         : '',
       bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value,
       bestAfter: productDetails?.period?.value,
@@ -442,6 +289,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpId: productDetails?.erpId || '',
       erpUOM: productDetails?.erpUOM || '',
       erpPriceUOM: productDetails?.erpPriceUOM || '',
+      quantity: Number(productDetails?.quantity) || 0,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -451,22 +299,84 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         productVariantId: productDetails?.productVariantId,
       };
     }
+    let createBody: CreateProductRequest = {
+      parentSku: productDetails?.sku,
+      name: productDetails?.title,
+      productVariants: [productVariant],
+      customFields: {},
+      productAttributes: [
+        {
+          baseUom: productDetails?.uom?.value ?? '0',
+          packSize: Number(productDetails?.packSize),
+        },
+      ],
+    };
+
+    const cfas: any = getCfas();
+
+    if (cfas?.length > 0) {
+      createBody = {
+        ...createBody,
+        divisionCFACodes: cfas,
+      };
+    }
     createProduct({
       workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        parentSku: productDetails?.sku,
-        name: productDetails?.title,
-        productVariants: [productVariant],
-        divisionCFACodes: divisionCFACodes,
-        customFields: {},
-        productAttributes: [
-          {
-            baseUom: productDetails?.uom ?? '0',
-            packSize: Number(productDetails?.packSize),
-          },
-        ],
-      },
+      body: createBody,
     });
+  };
+
+  const onBulkSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
+    const newObj = {
+      productName: productDetails?.title,
+      description: productDetails?.description,
+      skuCode: productDetails?.sku,
+      upcCode: productDetails?.upc,
+      hsnCode: productDetails?.hsn,
+      headDivisionCode: productDetails?.headDivision?.value ?? '',
+      divisionCode: productDetails?.division?.value,
+      manufacturingDate: isObject(productDetails?.manufacturingDate)
+        ? dayjs(productDetails?.manufacturingDate).format('DD/MM/YYYY')
+        : productDetails?.manufacturingDate,
+      expiryDate: isObject(productDetails?.expiryDate)
+        ? dayjs(productDetails?.expiryDate).format('DD/MM/YYYY')
+        : productDetails?.expiryDate,
+      expiryBeforeAfter: productDetails?.expiryBeforeAfter?.value,
+      expiryPeriod: productDetails?.period,
+      buyerPrice: productDetails?.pts,
+      sellerPrice: productDetails?.ptr,
+      mrp: productDetails?.mrp,
+      taxCategory: productDetails?.tax?.value,
+      minOrderQuantity: Number(productDetails?.minOrderQty),
+      maxOrderQuantity: Number(productDetails?.maxOrderQty),
+      baseUnitOfMeasurement: productDetails?.uom?.value,
+      quantity: Number(productDetails?.quantity) || 0,
+      packSize: Number(productDetails?.packSize),
+      quantityMultiplier: Number(productDetails?.qtyMultiplier?.value),
+      currentStock: Number(productDetails?.currentStock),
+      cfaInventory: productDetails?.cfaInventory,
+      sales: Number(productDetails?.sales),
+      inventoryDays: productDetails?.inventoryDays,
+      sortOrder: productDetails?.sortOrder ?? 0,
+      shelfLife: Number(productDetails?.shelfLife),
+      conditions: productDetails?.conditions,
+      warrantyInformation: productDetails?.warrentyInformation || '',
+      grossWeight: Number(productDetails?.grossWeight),
+      netWeight: Number(productDetails?.netWeight),
+      volume: Number(productDetails?.volume),
+      cfa: getCfas(),
+    };
+    handleEdit && handleEdit(newObj);
+    onCloseAddProductDrawer(true);
+    setFormEdited(false);
   };
 
   const onChange = (
@@ -563,30 +473,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-  const onSelectCfa = (selectedCfa: Location) => {
-    setFormEdited(true);
-    setProductDetails((prevState) => {
-      if (prevState?.cfas?.length) {
-        const exists = prevState?.cfas?.filter(
-          (cfa) => cfa?.id === selectedCfa?.id
-        );
-        if (exists?.length === 0) {
-          return {
-            ...prevState,
-            cfas: [...prevState?.cfas, selectedCfa],
-          };
-        } else {
-          return prevState;
-        }
-      } else {
-        return {
-          ...prevState,
-          cfas: [selectedCfa],
-        };
-      }
-    });
-  };
-
   const onOpenHeadDivisionDropdown = () => {
     listHeadDivisionAPI(selectedPrincipal.sellerId);
   };
@@ -610,11 +496,40 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
+    qtyMultiplier: qtyMultiplierOptions(),
+    uom: uomOptions,
   };
+
+  const ERPHeaderToggle = useMemo(() => {
+    return (
+      <Switch
+        value={productDetails?.enableErp}
+        onValueChange={() =>
+          setProductDetails((prevState) => {
+            return {
+              ...prevState,
+              enableErp: !prevState?.enableErp,
+            };
+          })
+        }
+        style={[
+          {
+            backgroundColor: productDetails?.enableErp ? '#4481B4' : '#808285',
+            height: 20,
+            borderRadius: 14,
+            marginLeft: 8,
+          },
+        ]}
+        color="#fff"
+        trackColor={{ false: '#808285', true: '#4481B4' }}
+        thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
+      />
+    );
+  }, [productDetails]);
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
-  const { tabs } = useDrawer({
+  const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: productDetails,
@@ -640,13 +555,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onChangeDropdown: onChangeDropdown,
     onChangeDate: onChangeDate,
     customSectionComponent: {
-      cfa: (
-        <>
-          {renderCfaSearch()}
-          {renderSelectedCfas}
-        </>
+      cfaLink: (
+        <ProductDrawerCfaSection
+          productDetails={productDetails}
+          setFormEdited={setFormEdited}
+          setProductDetails={setProductDetails}
+        />
       ),
     },
+    // customSectionHeaderComponent: {
+    //   erp: ERPHeaderToggle,
+    // },
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
@@ -654,17 +573,26 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     disabledInputs: {
       title: productDetails?.id ? true : false,
       sku: productDetails?.id ? true : false,
+      erpId: !productDetails?.enableErp,
+      erpEAN: !productDetails?.enableErp,
+      erpPriceUOM: !productDetails?.enableErp,
+      erpUOM: !productDetails?.enableErp,
     },
   });
 
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
-
       setDivisionOptions([
         {
           value: details?.division?.[0]?.divisionCode ?? '',
           label: details?.division?.[0]?.name ?? '',
+        },
+      ]);
+      setHeadDivisionOptions([
+        {
+          value: details?.division?.[0]?.headDivision?.code ?? '',
+          label: details?.division?.[0]?.headDivision?.name ?? '',
         },
       ]);
       setProductDetails({
@@ -681,18 +609,33 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           label: details?.division?.[0]?.name ?? '',
         },
         headDivision: {
-          value: '',
-          label: '',
+          value: details?.division?.[0]?.headDivision?.code ?? '',
+          label: details?.division?.[0]?.headDivision?.name ?? '',
         },
         collection: '',
-        pts: (details?.price / 100).toFixed(2),
-        ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
-        mrp: (details?.MRP / 100).toFixed(2),
+        pts: details?.price
+          ? isBulkEdit
+            ? details?.price?.toString()
+            : (details?.price / 100).toFixed(2)
+          : '',
+        ptr: details?.PTR
+          ? isBulkEdit
+            ? details?.PTR?.toString()
+            : (details?.PTR / 100).toFixed(2)
+          : '',
+        mrp: details?.MRP
+          ? isBulkEdit
+            ? details?.MRP?.toString()
+            : (details?.MRP / 100).toFixed(2)
+          : '',
         tax: {
           value: details?.taxCategory?.name,
           label: details?.taxCategory?.name,
         },
-        uom: details?.baseUom?.toString() ?? '',
+        uom: {
+          label: details?.baseUom?.toString() ?? '',
+          value: details?.baseUom?.toString() ?? '',
+        },
         packSize: details?.packSize?.toString(),
         boxQty: '',
         currentStock: details?.stock?.toString() ?? '',
@@ -702,16 +645,43 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         sortOrder: details?.sortOrder?.toString(),
         minOrderQty: details?.minOrderQty?.toString(),
         maxOrderQty: details?.maxOrderQty?.toString(),
-        qtyMultiplier: details?.qtyMultiplier?.toString(),
+        qtyMultiplier: {
+          value: details?.qtyMultiplier?.toString(),
+          label: details?.qtyMultiplier?.toString(),
+        },
         conditions: details?.condition,
         zins: false,
         shelfLife: details?.minRemShelfLife?.toString() ?? '',
         grossWeight: details?.grossWeight?.toString(),
         netWeight: details?.netWeight?.toString(),
         volume: details?.volume?.toString(),
-        cfas: [], //details?.cfas,
-        manufacturingDate: details?.manufacturingDate,
-        expiryDate: details?.expiryDate,
+        cfas: isArray(details?.cfas)
+          ? details?.cfas?.map((cfa) => {
+              return {
+                fulfillmentLocationCode:
+                  (cfa?.cfaCode || cfa?.fulfillmentLocationCode) ?? '',
+                supplierName: cfa?.supplierName,
+                divisionData: [],
+                id: cfa?.cfaId || cfa?.id,
+                physicalAddress: cfa?.physicalAddress,
+                fulfillmentAddress: cfa?.fulfillmentAddress,
+                GSTNumber: cfa?.GSTNumber,
+                PAN: cfa?.businessPan,
+                state: cfa?.state?.name,
+                postalCode: cfa?.postalCode,
+                numberOfCustomers: 0,
+                numberOfDivisions: 0,
+                phone: cfa?.phone,
+                isActive: cfa?.isActive,
+              };
+            })
+          : [],
+        manufacturingDate: details?.manufacturingDate?.includes('-')
+          ? dayjs(details?.manufacturingDate, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.manufacturingDate,
+        expiryDate: details?.expiryDate?.includes('-')
+          ? dayjs(details?.expiryDate, 'YYYY-MM-DD').format('DD/MM/YYYY')
+          : details?.expiryDate,
         expiryBeforeAfter: {
           label: details?.bestBeforeOrAfter,
           value: details?.bestBeforeOrAfter,
@@ -722,9 +692,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         },
         warrentyInformation: details?.warrentyInformation,
         erpEAN: details?.ean,
-        erpId: '',
-        erpPriceUOM: '',
-        erpUOM: '',
+        erpId: details?.erpId,
+        erpPriceUOM: details?.erpPriceUOM,
+        erpUOM: details?.erpUOM,
+        enableErp:
+          details?.erpId ||
+          details?.erpPriceUOM ||
+          details?.erpUOM ||
+          details?.ean
+            ? true
+            : false,
+        quantity: details?.quantity,
       });
     }
   }, [productDetailsResponse]);
@@ -797,7 +775,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         btnIsLoading={createProductResponse?.isLoading}
         btnText={createProductResponse.isLoading ? 'Please Wait...' : 'Save'}
         isBtnDisabled={!formEdited}
-        onSubmit={onSave}
+        onSubmit={isBulkEdit ? onBulkSave : onSave}
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}

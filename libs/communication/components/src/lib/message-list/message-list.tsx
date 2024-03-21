@@ -1,19 +1,16 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
-import {
-  UserEntity,
-  FileAttachment,
-  ProperFetchMessagesResponse,
-  UserData,
-} from '../types';
+import { UserEntity, ProperFetchMessagesResponse } from '../types';
 import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
-import { MessageType } from '@zonofi/shared';
+import { MessageType, ChannelTypeEnum } from '@zonofi/shared';
 import {
   MessageEnvelope,
   MessagePayload,
+  UserData,
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
+  getCurrentChannel,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
   updateChannelPagination,
@@ -21,6 +18,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
+import _ from 'lodash';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -45,7 +43,6 @@ export interface CommonMessageListProps {
   /** Option to provide a custom message bubble renderer if themes and CSS variables aren't enough. */
   bubbleRenderer?: (props: MessageRendererProps) => JSX.Element;
   /** Option to provide a custom file renderer to change how images and other files are shown. */
-  fileRenderer?: (file: FileAttachment) => JSX.Element;
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
   isThread?: boolean;
@@ -60,9 +57,10 @@ export interface CommonMessageListProps {
  * user names, avatars, the time when a message was sent, and attachments (links, images) and allows to react to
  * messages with emojis and to show those reactions immediately.
  */
-export const useMessageListCore = (props: CommonMessageListProps) => {
+export const useMessageListCore = () => {
   const pubnub = usePubNub();
-  const { isThread, channel } = props;
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const channel = currentChannel?.id;
   const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
   const requestMissingUser = (user: UserData) => {
@@ -97,6 +95,12 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const [initMessagesLoaded, setInitMessagesLoaded] = useState({});
 
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
   /*
   /* Helper functions
   */
@@ -111,10 +115,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
 
   const getUser = (uuid: string) => {
     return users?.[uuid];
-  };
-
-  const isOwnMessage = (uuid: string) => {
-    return pubnub.getUUID() === uuid;
   };
 
   /*
@@ -155,11 +155,11 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     async (m: MessageEnvelope) => {
       if (m?.actions?.['deleted']) return m;
       const { message } = m;
+      if (!_.isString(message.text)) message.text = '';
       if (!message.type) return m;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
-      if ([MessageType.IMAGE, MessageType.FILE].includes(type))
-        return fetchFileUrl(m);
+      if (type === MessageType.MEDIA) return fetchFileUrl(m);
       if (type === MessageType.FORWARD)
         return {
           ...m,
@@ -174,12 +174,12 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   );
 
   const fetchHistory = useCallback(async () => {
-    if (!props.fetchMessages || paginationEnd) return;
+    if (paginationEnd) return;
     setFetchingMessages(true);
     try {
       const options = {
         channels: [channel],
-        count: props.fetchMessages,
+        count: 25,
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
         includeMeta: true,
@@ -209,8 +209,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       );
       setMessages(allMessages);
       setPaginationEnd(
-        !response.more &&
-          (!allMessages.length || newMessages.length !== props.fetchMessages)
+        !response.more && (!allMessages.length || newMessages.length !== 25)
       );
     } catch (e) {
       console.error(e);
@@ -221,7 +220,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     channel,
     messages,
     paginationEnd,
-    props.fetchMessages,
+
     pubnub,
     setMessages,
     setPaginationEnd,
@@ -298,7 +297,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     fetchingMessages,
     getTime,
     getUser,
-    isOwnMessage,
     messages,
     paginationEnd,
     prevChannel,
@@ -314,6 +312,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
-    isThread,
+    isThread: threadTypes.includes(currentChannel?.type),
   };
 };

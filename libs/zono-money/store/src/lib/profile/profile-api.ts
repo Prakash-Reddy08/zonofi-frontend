@@ -2,6 +2,8 @@ import { zonoApi } from '../api';
 import {
   CashbackLedgerResponse,
   CoinsTransactionsResponse,
+  DocumentRequest,
+  DocumentResponse,
   User,
   UserRequest,
   UserResponse,
@@ -56,6 +58,16 @@ export const profileApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -66,4 +78,5 @@ export const {
   useUpdateUserDetailsMutation,
   useUpdateWorkspaceDetailsMutation,
   useGetUserMutation,
+  useLazyGetDocumentsQuery,
 } = profileApi;

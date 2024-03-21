@@ -1,0 +1,539 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import {
+  ChatActionType,
+  ErrorVariants,
+  FileUploadOutput,
+  Strings,
+  ThemeContext,
+  UploadToS3,
+  colors,
+  getDocumentAsync,
+  getFileSize,
+} from '@zonofi/shared';
+import {
+  ItemList,
+  LineData,
+  OrderData,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getWorkspaceId,
+  showToast,
+  updateChatActionDrawer,
+  useAppSelector,
+  useCreateInvoiceMutation,
+  useGetOrderDetailsMutation,
+  useUploadWorkspaceDocumentsMutation,
+} from '@zonofi/seller-rtk-store';
+import { Drawer, Skeleton } from '@mui/material';
+import { Avatar } from '../../../avatar';
+import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
+import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
+import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import './chat-action-create-invoice-drawer.scss';
+import { isUndefined } from 'lodash';
+
+interface OrderNumbers {
+  refOrderNumber: string;
+  orderId: number;
+  orderValue: string;
+  orderDate: string;
+}
+
+interface InvoiceLine extends LineData {
+  editedQty?: number;
+  editedAmt?: number;
+}
+
+const ALLOWED_FILE_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
+const checkIfValidFile = (file: File) => {
+  if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    if (!file.type.startsWith('image')) {
+      return false;
+    }
+  }
+  const fileNameParts = file.name.split('.');
+  if (fileNameParts.length === 2) return true;
+  const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+  const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+  return valid;
+};
+
+export const ChatActionCreateInvoiceDrawer: React.FC = () => {
+  const theme = useContext(ThemeContext).theme;
+  const [view, setView] = useState<'default' | 'editLines'>('default');
+  const [errorInput, setErrorInput] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
+  const [invoiceDetails, setInvoiceDetails] = useState<{
+    orderNumbers: OrderNumbers[];
+    invoiceNumber: string;
+    invoiceAmount: string;
+    invoiceDate: string;
+    dueDate: string;
+    disableAmount: boolean;
+    note: string;
+  }>({
+    orderNumbers: [],
+    invoiceNumber: '',
+    invoiceAmount: '',
+    invoiceDate: '',
+    dueDate: '',
+    disableAmount: false,
+    note: '',
+  });
+
+  const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
+  const [fetchOrderDetails, fetchOrderDetailsResponse] =
+    useGetOrderDetailsMutation();
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
+
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+
+  const onUpload = async () => {
+    setErrorInput('');
+    const result = await getDocumentAsync({
+      type: '*',
+      multiple: true,
+    });
+    if (result) {
+      const success = result.type === 'success';
+      if (success && result?.output) {
+        const files = result?.output;
+        console.log('files: ', files);
+        let areFilesValid = true;
+        files?.forEach((file) => {
+          const fileSize = getFileSize(file.size);
+          if (fileSize.size > 5 && fileSize.unit === 'mb') {
+            setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+            areFilesValid = false;
+          } else if (!checkIfValidFile(file?.file)) {
+            setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
+            areFilesValid = false;
+          } else {
+            setUploadError('');
+          }
+        });
+        if (areFilesValid) {
+          setUploadedFiles(files?.slice(0, 5));
+        }
+      }
+    }
+  };
+
+  const handleRemoveFile = (index: number) => {
+    const updatedFiles = [...uploadedFiles];
+    updatedFiles.splice(index, 1);
+    setUploadedFiles(updatedFiles);
+  };
+
+  const onChangeInvoiceQty = (orderId: number, newQty: number) => {
+    setListOptions(() => {
+      return listOptions?.map((orderLine) => {
+        if (orderLine?.id === orderId) {
+          return {
+            ...orderLine,
+            editedQty: newQty,
+            editedAmt: newQty * Number(orderLine?.unitPriceWithTax),
+          };
+        }
+        return orderLine;
+      });
+    });
+    setInvoiceDetails({
+      ...invoiceDetails,
+      disableAmount: true,
+    });
+  };
+
+  const onClosePriceDrawer = () => {
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        entityId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
+  };
+
+  const onChange = (val: string | any[], name: string) => {
+    setErrorInput('');
+    setInvoiceDetails((prevState) => {
+      return { ...prevState, [name]: val };
+    });
+  };
+
+  const validateForm = () => {
+    let isValid = true;
+    for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
+      const key = Object.keys(invoiceDetails)[i];
+      if (
+        key !== 'note' &&
+        (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
+      ) {
+        isValid = false;
+        setErrorInput(key);
+        break;
+      }
+    }
+    if (isValid && uploadedFiles?.length === 0) {
+      isValid = false;
+      setErrorInput('uploadInvoice');
+    }
+    return isValid;
+  };
+
+  const uploadFilesToS3 = (invoiceId: string) => {
+    let errorOccured = false;
+    uploadedFiles?.forEach(async (item, index) => {
+      const response = await uploadDocument({
+        workspaceId: workspaceId,
+        documentType: 'invoice',
+        entityId: invoiceId,
+        mimeType: uploadedFiles?.[0]?.file?.type,
+        subType: 'invoice_copy',
+        sequenceNo: (index + 1).toString(),
+      }).unwrap();
+      if (response?.presignedUrl) {
+        const presignedUrl = response?.presignedUrl;
+        console.log('presignedUrl: ', presignedUrl);
+
+        try {
+          await UploadToS3(presignedUrl, {
+            uri: item?.uri?.toString(),
+            type: item?.file?.type,
+          });
+        } catch (e) {
+          console.log('error', e);
+          errorOccured = true;
+        }
+      }
+    });
+    if (errorOccured) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to upload file(s)',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        entityId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
+  };
+
+  const onCreateInvoiceBtnClick = async () => {
+    const isValid = validateForm();
+    if (!isValid) {
+      setView('default');
+      return;
+    }
+    if (invoiceDetails?.disableAmount) {
+      const itemList: ItemList[] = [];
+      listOptions?.forEach((line) => {
+        if (!isUndefined(line?.editedQty) && line?.editedQty !== 0) {
+          itemList?.push({
+            sku: line?.productVariant?.sku,
+            Qty: line?.editedQty,
+            UnitPrice: Number(line?.unitPrice),
+          });
+        }
+      });
+      createInvoice({
+        workspaceId: workspaceId,
+        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceDate: invoiceDetails?.invoiceDate,
+        dueDate: invoiceDetails?.dueDate,
+        docNumber: invoiceDetails?.invoiceNumber,
+        inviteId: actionDrawer?.customerId,
+        description: invoiceDetails?.note,
+        orderIds: [fetchOrderDetailsResponse?.data?.id],
+        itemList: itemList,
+        isVersionTwo: true,
+      });
+    } else {
+      createInvoice({
+        workspaceId: workspaceId,
+        invoiceAmount: Number(invoiceDetails?.invoiceAmount),
+        invoiceDate: invoiceDetails?.invoiceDate,
+        dueDate: invoiceDetails?.dueDate,
+        docNumber: invoiceDetails?.invoiceNumber,
+        inviteId: actionDrawer?.customerId,
+        description: invoiceDetails?.note,
+        orderIds: [
+          ...invoiceDetails?.orderNumbers?.map((order) => {
+            return order?.orderId;
+          }),
+        ],
+      });
+    }
+  };
+
+  const isLoading = useMemo(() => {
+    return createInvoiceResponse?.isLoading;
+  }, [createInvoiceResponse]);
+
+  useEffect(() => {
+    if (actionDrawer?.entityId && actionDrawer?.customerId) {
+      fetchOrderDetails({
+        orderId: Number(actionDrawer?.entityId),
+        workspaceId: workspaceId,
+        dispatchFilters: false,
+        body: {
+          includeInvoice: true,
+          includeTax: true,
+          includeCustomer: true,
+          includePromotions: true,
+          customerId: actionDrawer?.customerId,
+        },
+      });
+    }
+  }, [actionDrawer]);
+
+  useEffect(() => {
+    if (
+      fetchOrderDetailsResponse?.isSuccess &&
+      fetchOrderDetailsResponse?.data
+    ) {
+      setListOptions(fetchOrderDetailsResponse?.data?.lines);
+    }
+    setInvoiceDetails({
+      ...invoiceDetails,
+      orderNumbers: [
+        {
+          refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
+          orderId: fetchOrderDetailsResponse?.data?.id,
+          orderDate: fetchOrderDetailsResponse?.data?.documentDate,
+          orderValue: fetchOrderDetailsResponse?.data?.totalWithTax,
+        },
+      ],
+    });
+  }, [fetchOrderDetailsResponse]);
+
+  useEffect(() => {
+    if (invoiceDetails?.disableAmount) {
+      let totalAmount = 0;
+      listOptions?.forEach((line) => {
+        if (line?.editedAmt) {
+          totalAmount += Number(line?.editedAmt);
+        }
+      });
+      setInvoiceDetails({
+        ...invoiceDetails,
+        invoiceAmount: totalAmount?.toFixed(2),
+      });
+    }
+  }, [listOptions]);
+
+  useEffect(() => {
+    if (createInvoiceResponse?.isSuccess) {
+      if (uploadedFiles?.length !== 0) {
+        uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
+      } else {
+        dispatch(
+          updateChatActionDrawer({
+            open: false,
+            type: ChatActionType.SEND_PRICES,
+            suggestions: [],
+            entityId: null,
+            customerId: '',
+            timetoken: '',
+          })
+        );
+      }
+    } else if (createInvoiceResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to create an invoice',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createInvoiceResponse]);
+
+  return (
+    <Drawer
+      open={actionDrawer?.open}
+      onClose={(e, reason) => {
+        if (reason !== 'backdropClick') {
+          onClosePriceDrawer();
+        }
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          width: view === 'default' ? '30%' : '65%',
+          overflowX: 'hidden',
+          zIndex: 999999,
+        },
+      }}
+      ModalProps={{
+        onBackdropClick: () => {},
+      }}
+      id="chat-drawer-root"
+    >
+      <div className="chat-drawer-main">
+        <div className="header">
+          <div className="title">
+            {fetchOrderDetailsResponse?.isLoading ? (
+              <Skeleton
+                animation="wave"
+                variant="text"
+                sx={{ fontSize: '1rem' }}
+                width={100}
+              />
+            ) : (
+              <>
+                <span className="heading" style={theme.fontConfig.regular}>
+                  {actionDrawer?.type + ` for order`}
+                </span>
+                <div className="sub-heading">
+                  <span
+                    className="comms-font-size-medium sub-heading-order-number"
+                    style={theme.fontConfig.semiBold}
+                  >
+                    {fetchOrderDetailsResponse?.data?.refOrderNumber}
+                  </span>
+                  <span
+                    className="sub-heading-of"
+                    style={theme.fontConfig.regular}
+                  >
+                    &nbsp;of&nbsp;&nbsp;
+                  </span>
+                  <Avatar
+                    size="x_mini"
+                    title={currentChannel?.channelName}
+                    id={currentChannel?.id}
+                    emoji={currentChannel?.emojiId}
+                  />
+                  <span
+                    className="comms-font-size-medium sub-heading-truncate"
+                    style={theme.fontConfig.semiBold}
+                  >
+                    {currentChannel?.channelName}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+          <COMMS_SVGS.CloseCross
+            color={colors.gray.primary}
+            onClick={onClosePriceDrawer}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+        <div className="divider" />
+        {fetchOrderDetailsResponse?.isLoading ? (
+          <div style={{ padding: 24 }}>
+            <ChatActionCardSkeleton />
+          </div>
+        ) : fetchOrderDetailsResponse?.isError ? (
+          <div style={{ padding: 24 }}>
+            <span style={{ ...theme.fontConfig.regular }}>
+              Something went wrong!
+            </span>
+          </div>
+        ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
+          <div style={{ padding: 24, flex: 1 }}>
+            <span style={{ ...theme.fontConfig.regular }}>
+              Invoice already created
+            </span>
+          </div>
+        ) : (
+          <div
+            className="contents"
+            style={{
+              backgroundColor: colors.white.color,
+              margin: 0,
+              paddingLeft: 24,
+              paddingRight: 24,
+            }}
+          >
+            {createInvoiceResponse?.isError && (
+              <span
+                className="action-bar-error comms-font-size-regular"
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.persianRed.color,
+                }}
+              >
+                Failed to create invoice
+              </span>
+            )}
+            {view === 'default' ? (
+              <ChatActionCreateInvoiceForm
+                errorInput={errorInput}
+                invoiceDetails={invoiceDetails}
+                onChange={onChange}
+                onUpload={onUpload}
+                uploadedFiles={uploadedFiles}
+                handleRemoveFile={handleRemoveFile}
+                currentOrder={fetchOrderDetailsResponse?.data}
+                uploadError={uploadError}
+              />
+            ) : (
+              <ChatActionCreateInvoiceEdit
+                lines={listOptions}
+                updateView={() => setView('default')}
+                onChangeInvoiceQty={onChangeInvoiceQty}
+              />
+            )}
+          </div>
+        )}
+        {!fetchOrderDetailsResponse?.isLoading &&
+          !fetchOrderDetailsResponse?.isError &&
+          fetchOrderDetailsResponse?.data?.status !== 'Billed' && (
+            <div className="action-footer">
+              <div className="action-bar">
+                {view === 'default' &&
+                  invoiceDetails?.orderNumbers?.length === 1 && (
+                    <span
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => setView('editLines')}
+                      className="action-button-custom comms-font-size-regular"
+                    >
+                      Edit Lines & Create
+                    </span>
+                  )}
+                <button
+                  style={theme.fontConfig.semiBold}
+                  onClick={onCreateInvoiceBtnClick}
+                  className="comms-font-size-regular"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
+                </button>
+              </div>
+            </div>
+          )}
+      </div>
+    </Drawer>
+  );
+};
