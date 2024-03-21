@@ -6,6 +6,7 @@ import { Avatar } from '../common';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -29,7 +30,10 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const workspace = useAppSelector(getWorkspace);
+  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
+    (role) => role === 'sales'
+  );
+
   return (
     <SafeAreaView
       style={[
@@ -41,7 +45,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
         },
       ]}
     >
-      {workspace.isSeller ? (
+      {isSalesRoleEnabled ? (
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
           <Avatar
             profileUrl={selectedPrincipalAccount?.profilePic}

@@ -1,6 +1,15 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { StatusBar, StyleSheet, Text, View, Animated } from 'react-native';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  Animated,
+  ScrollView,
+  Image,
+  Pressable,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
@@ -19,10 +28,15 @@ import {
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
+  ZonoDistributorHomeScreenHeader,
+  fonts,
+  LedgerInfoScroll,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
+  getSelectedPrincipalAccount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -30,16 +44,18 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 // import Animated, { useSharedValue } from 'react-native-reanimated';
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
-
+const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
+const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-  const [scrollPosition, setScrollPosition] = React.useState(0);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
@@ -48,9 +64,7 @@ export const HomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const forceRender = new Animated.Value(scrollPosition);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-
   const { goToNth } = useCopilot();
 
   React.useEffect(() => {
@@ -118,47 +132,57 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
-
-  const handleScroll = (event) => {
-    const position = event.nativeEvent.contentOffset.y;
-    setScrollPosition(position);
-  };
-
+  const SubHeader = (
+    <View style={[globalStyles.flexRow]}>
+      <Text
+        style={[
+          fonts.ttHovesRegular,
+          {
+            fontSize: 12,
+            lineHeight: 14,
+            letterSpacing: -0.12,
+            color: '#B3B9C4',
+          },
+        ]}
+      >
+        ID:{' '}
+      </Text>
+      <Text
+        style={[
+          fonts.ttHovesRegular,
+          {
+            fontSize: 12,
+            lineHeight: 14,
+            letterSpacing: -0.12,
+            color: '#758195',
+          },
+        ]}
+      >
+        {selectedPrincipalAccount.customerCode}
+      </Text>
+    </View>
+  );
+  const [selectedTab, setSelecteTab] = React.useState(0);
   return (
     <View
       style={[
         globalStyles.flex1,
         // globalStyles.mT24,
         // globalStyles.mB24,
-        { backgroundColor: colors['lightTheme'].homeScreen.header },
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
-
-      <Animated.ScrollView
-        scrollEventThrottle={30}
-        onScroll={(event) => {
-          Animated.event(
-            [
-              {
-                nativeEvent: {
-                  contentOffset: {
-                    y: forceRender,
-                  },
-                },
-              },
-            ],
-            {
-              useNativeDriver: true,
-            }
-          );
-          handleScroll(event);
+      <ZonoDistributorHomeScreenHeader
+        headerText={selectedPrincipalAccount.spaceName}
+        subHeaderText={SubHeader}
+        goBack={() => {
+          navigation?.canGoBack && navigation?.goBack();
         }}
-        contentContainerStyle={{
-          marginTop: ACTUAL_HEIGHT * 0.15,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
+        onCartHandler={() => {}}
+        onWhatsAppClick={() => {}}
+      />
+      <ScrollView>
         <LinearGradient
           colors={Object.values(
             colors['lightTheme'].homeScreen.backgroundGradient
@@ -169,22 +193,105 @@ export const HomeScreen: React.FC<
             }
           }}
           locations={[0, 0.4]}
-          style={{ marginBottom: bottomInsets + ACTUAL_HEIGHT * 0.15 }}
         >
-          <View style={[globalStyles.mT12]}>
-            <Text
+          <PlaceOrderBanner navigateToProducts={navigateToProducts} />
+
+          <View style={[globalStyles.mT16]}>
+            <LedgerInfoScroll />
+          </View>
+          <Image
+            source={require('../zono-distributor-bottom-navigation-stack/assets/png/summer-sell-offer.png')}
+            style={[
+              globalStyles.mT16,
+              {
+                alignSelf: 'center',
+                width: IMAGE_WIDTH,
+                height: IMAGE_HEIGHT,
+              },
+            ]}
+            resizeMode="cover"
+          />
+          <QuickLinksGroup navigation={navigation} />
+          <View
+            style={[
+              globalStyles.flexRow,
+              globalStyles.mH12,
+              globalStyles.mT12,
+              globalStyles.mB4,
+              globalStyles.borderRd8,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <Pressable
               style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].homeScreenHeaderText },
-                styles.scrollHeader,
+                globalStyles.flex1,
+                globalStyles.borderRd8,
+                {
+                  flex: 1, // Each button takes an equal amount of space
+                  backgroundColor:
+                    selectedTab === 0
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].white,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingVertical: 10,
+                  // optional: adjust as needed
+                },
               ]}
             >
-              {`${Strings.ORDS_SUMM}`}
-            </Text>
-            <OrderSummarySection />
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.lineHeight20,
+                  {
+                    color:
+                      selectedTab === 0
+                        ? colors['lightTheme'].white
+                        : '#758195',
+                  },
+                ]}
+              >
+                {' '}
+                Track Orders
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[
+                globalStyles.flex1,
+                globalStyles.borderRd8,
+                {
+                  flex: 1, // Each button takes an equal amount of space
+                  backgroundColor:
+                    selectedTab === 1
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].white,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingVertical: 10,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.flex1,
+                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.lineHeight20,
+
+                  {
+                    color:
+                      selectedTab === 1
+                        ? colors['lightTheme'].white
+                        : '#758195',
+                  },
+                ]}
+              >
+                {' '}
+                Dashboards{' '}
+              </Text>
+            </Pressable>
           </View>
-          <QuickLinksGroup navigation={navigation} />
-          <PlaceOrderBanner navigateToProducts={navigateToProducts} />
           <OrdersAndDashboardInfo
             navigateToOrders={navigateToOrders}
             navigateToOrderDetails={navigateToOrderDetails}
@@ -192,72 +299,43 @@ export const HomeScreen: React.FC<
             navigateToReturnDetails={navigateToReturnDetails}
             navigateToInvoices={navigateToInvoice}
           />
-          <View
-            style={[
-              globalStyles.flexColAlFlexStartJcCenter,
-              globalStyles.mB10,
-              globalStyles.mH10,
-              globalStyles.gap12,
-            ]}
-          >
-            <Text
+          {UltimateConfig.APP === AppName.PHARMCONNECT && (
+            <View
               style={[
-                globalStyles.calibriBoldItalic50,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
+                globalStyles.flexColAlFlexStartJcCenter,
+                globalStyles.mB10,
+                globalStyles.mH10,
+                globalStyles.gap12,
               ]}
             >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.EMPOWER_DIST
-                : Strings.DIGITIZE_DIST}
-            </Text>
-            <PoweredBy
-              textStyle={[
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? globalStyles.poppinRegular12
-                  : globalStyles.poppinRegular10,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            />
-          </View>
+              <Text
+                style={[
+                  globalStyles.calibriBoldItalic50,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? Strings.EMPOWER_DIST
+                  : Strings.DIGITIZE_DIST}
+              </Text>
+              <PoweredBy
+                textStyle={[
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? globalStyles.poppinRegular12
+                    : globalStyles.poppinRegular10,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              />
+            </View>
+          )}
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
           />
         </LinearGradient>
-      </Animated.ScrollView>
-
-      <AnimatedBlurView
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            height: ACTUAL_HEIGHT * 0.15,
-            opacity: forceRender.interpolate({
-              inputRange: [0, 10],
-              outputRange: [0, 1],
-            }),
-          },
-        ]}
-        blurType="light"
-        reducedTransparencyFallbackColor="black"
-      />
-      <View style={[globalStyles.posAbsolute]}>
-        <HomeScreenHeader
-          navigateToFeeds={() => {
-            handlePresentModalPress();
-          }}
-          openDrawer={() => {
-            if (isPharmConnect) {
-              navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-                screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-              });
-            } else {
-              navigation?.canGoBack && navigation?.goBack();
-            }
-          }}
-        />
-      </View>
+      </ScrollView>
     </View>
   );
 };

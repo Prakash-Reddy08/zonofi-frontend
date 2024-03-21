@@ -570,6 +570,9 @@ export const globalStyles = StyleSheet.create({
   pB20: {
     paddingBottom: 20,
   },
+  pB26: {
+    paddingBottom: 26,
+  },
   pB40: {
     paddingBottom: 40,
   },
@@ -713,6 +716,8 @@ export const globalStyles = StyleSheet.create({
     borderTopColor: '#F3F3F3',
   },
   /*  ---  Fonts --- */
+
+  // popings
   poppinRegular8: {
     ...fonts.poppinsRegular,
     fontSize: 8,
@@ -866,6 +871,25 @@ export const globalStyles = StyleSheet.create({
     ...fonts.calibriBoldItalic,
     fontStyle: 'italic',
   },
+
+  // TTHoves
+  ttHovesMedium8: {
+    fontSize: 8,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesMedium10: {
+    fontSize: 10,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesMedium14: {
+    fontSize: 14,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesDemiBold14: {
+    fontSize: 14,
+    ...fonts.ttHovesDemiBold,
+  },
+
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
@@ -1014,4 +1038,5 @@ export const globalStyles = StyleSheet.create({
   lineHeight14: { lineHeight: 14 },
   lineHeight16: { lineHeight: 16 },
   lineHeight18: { lineHeight: 18 },
+  lineHeight20: { lineHeight: 20 },
 });

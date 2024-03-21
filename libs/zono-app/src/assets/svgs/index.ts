@@ -131,6 +131,12 @@ import WhatsAppIcon from './whatsapp-icon.svg';
 import OfferIcon from './offer-black.svg';
 import Crown from './Crown.svg';
 import Zotok from './Zotok stamp.svg';
+import DarkBlueCartIcon from './dark_blue_cart_icon.svg';
+import BackIcon from './back_icon.svg';
+import PaymentIcon from './payment.svg';
+import CatalogIcon from './catalog.svg';
+import LedgerIcon from './ledger.svg';
+import InvoiceIcon from './invoice.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -257,4 +263,10 @@ export const SVGS = {
   OfferIcon: OfferIcon,
   Crown: Crown,
   Zotok: Zotok,
+  DarkBlueCartIcon: DarkBlueCartIcon,
+  BackIcon: BackIcon,
+  PaymentIcon: PaymentIcon,
+  CatalogIcon: CatalogIcon,
+  LedgerIcon: LedgerIcon,
+  InvoiceIcon: InvoiceIcon,
 };

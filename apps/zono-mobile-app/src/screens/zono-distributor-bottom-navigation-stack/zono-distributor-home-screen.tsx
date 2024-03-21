@@ -108,8 +108,8 @@ export const ZonoDistributorHomeScreen: React.FC<
     <>
       <ZonoDistributorHomeScreenHeader
         headerText={userName}
-        headerSubText={workspaceName}
-        isShowNotification={true}
+        subHeaderText={workspaceName}
+        onOpenMenuDrawer={() => {}}
         navigateToFeeds={() => {
           handlePresentModalPress();
         }}

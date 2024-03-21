@@ -115,10 +115,9 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
         {
           borderRadius: 10,
         },
-        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-          globalStyles.shadowGrey90Effect,
+        globalStyles.shadowGrey90Effect,
       ]}
-      shimmerStyle={{ marginVertical: 10, marginLeft: 10 }}
+      shimmerStyle={{ marginVertical: 16, marginLeft: 10 }}
       shimmerColors={[
         colors.lightTheme.grey25Opacity,
         colors.lightTheme.grey50Opacity,
@@ -127,58 +126,57 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     >
       {fetchProductsResponse?.data?.products.length > 0 &&
         ordersResponse?.data?.order?.length < 1 && (
-          <LinearGradient
-            colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
+      <LinearGradient
+        colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
+        style={[
+          globalStyles.pH20,
+          globalStyles.pV10,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.borderRd10,
+          globalStyles.mT16,
+          globalStyles.mH10,
+        ]}
+      >
+        <View style={[globalStyles.flexColJcSpaceBetn]}>
+          <Text
             style={[
-              globalStyles.pH20,
-              globalStyles.pV10,
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.borderRd10,
-              globalStyles.mT12,
-              globalStyles.mB4,
-              globalStyles.mH10,
+              globalStyles.poppinSemiBold16,
+              { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            <View style={[globalStyles.flexColJcSpaceBetn]}>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold16,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {Strings.PLACE_FIRST_ODR}
-              </Text>
-              <GradientButton
-                text={Strings.BROWSE_PRODUCTS}
-                onPress={navigateToProducts}
-                gradientColor={
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? undefined
-                    : Object.values(colors['lightTheme'].secondaryGradient)
-                }
-                containerStyle={[
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? globalStyles.borderRd4
-                    : globalStyles.borderRd50,
-                  globalStyles.pV6,
-                  globalStyles.pH12,
-                  globalStyles.mT16,
-                  globalStyles.alignSelfFlexStart,
-                ]}
-                textStyle={[
-                  globalStyles.poppinMedium10,
-                  globalStyles.pT3,
-                  {
-                    color: colors['lightTheme'].textTertiary,
-                  },
-                ]}
-              />
-            </View>
-            <View style={[globalStyles.mH30]}>
-              <SVGS.HomeCart />
-            </View>
-          </LinearGradient>
-        )}
+            {Strings.PLACE_FIRST_ODR}
+          </Text>
+          <GradientButton
+            text={Strings.BROWSE_PRODUCTS}
+            onPress={navigateToProducts}
+            gradientColor={
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? undefined
+                : Object.values(colors['lightTheme'].secondaryGradient)
+            }
+            containerStyle={[
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? globalStyles.borderRd4
+                : globalStyles.borderRd50,
+              globalStyles.pV6,
+              globalStyles.pH12,
+              globalStyles.mT16,
+              globalStyles.alignSelfFlexStart,
+            ]}
+            textStyle={[
+              globalStyles.poppinMedium10,
+              globalStyles.pT3,
+              {
+                color: colors['lightTheme'].textTertiary,
+              },
+            ]}
+          />
+        </View>
+        <View style={[globalStyles.mH30]}>
+          <SVGS.HomeCart />
+        </View>
+      </LinearGradient>
+      )} 
     </ShimmerPlaceholder>
   );
 };

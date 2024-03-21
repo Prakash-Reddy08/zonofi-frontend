@@ -24,6 +24,7 @@ type QuickLinkStackProps = {};
 
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   const workspace = getWorkspace(store.getState());
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -107,28 +108,28 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           ),
         }}
       />
-      {workspace.isSeller && (
+      {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.PRODUCTS_SCREEN}
           component={ProductsScreen}
           options={{ headerShown: false }}
         />
       )}
-      {workspace.isSeller && (
+      {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.RETURNS_SCREEN}
           component={ReturnsScreen}
           options={{ headerShown: false }}
         />
       )}
-      {workspace.isSeller && (
+      {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.ORDERS_SCREEN}
           component={OrdersScreen}
           options={{ headerShown: false }}
         />
       )}
-      {UltimateConfig.APP === AppName.ZONO_DIGITAL && !workspace.isSeller && (
+      {isZonoDigital && (
         <Stack.Screen
           name={ZONOAPPROUTES.HOME_SCREEN}
           component={HomeScreen}

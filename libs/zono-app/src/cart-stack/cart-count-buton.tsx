@@ -1,0 +1,50 @@
+import { Text, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../assets';
+import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ZONOAPPROUTES } from '../constants';
+import { colors, globalStyles } from '../styles';
+
+interface Props {
+  onCartPress: () => void;
+}
+
+export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
+  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        onCartPress();
+      }}
+    >
+      <SVGS.DarkBlueCartIcon />
+      {cartCount > 0 && (
+        <View
+          style={[
+            {
+              minWidth: 20,
+              paddingHorizontal: 1,
+              borderRadius: 10,
+              position: 'absolute',
+              left: 12,
+              bottom: 10,
+              flexWrap: 'nowrap',
+            },
+            { backgroundColor: colors['lightTheme'].darkRed },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.textAlignCenter,
+              globalStyles.poppinSemiBold10,
+              {
+                color: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            {cartCount}
+          </Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+};

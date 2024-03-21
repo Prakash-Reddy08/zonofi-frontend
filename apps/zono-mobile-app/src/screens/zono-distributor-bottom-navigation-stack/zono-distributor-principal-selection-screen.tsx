@@ -55,7 +55,8 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     >
       <ZonoDistributorHomeScreenHeader
         headerText="Buy"
-        headerSubText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+        subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+        onOpenMenuDrawer={() => {}}
       />
       <FlashList
         data={linkedWorkSpaces}
