@@ -265,6 +265,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             lineTotalWithTax: Number(line?.linePriceWithTax),
             lineDiscount: 0,
             ptrDiscAmt: Number(line?.discountedUnitPrice),
+            productTitle: line?.productVariant?.translations?.[0]?.name,
           });
         }
       });
