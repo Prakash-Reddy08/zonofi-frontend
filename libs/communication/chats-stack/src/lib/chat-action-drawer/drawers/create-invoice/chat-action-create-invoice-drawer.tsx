@@ -2,9 +2,9 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ChatActionType,
   ErrorVariants,
+  FileUploadOutput,
   ThemeContext,
   UploadToS3,
-  checkIsValidFile,
   colors,
   getDocumentAsync,
 } from '@zonofi/shared';
@@ -30,6 +30,7 @@ import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
+import { isUndefined } from 'lodash';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -42,6 +43,28 @@ interface InvoiceLine extends LineData {
   editedQty?: number;
   editedAmt?: number;
 }
+
+const ALLOWED_FILE_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
+const checkIfValidFile = (file: File) => {
+  if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    if (!file.type.startsWith('image')) {
+      return false;
+    }
+  }
+  const fileNameParts = file.name.split('.');
+  if (fileNameParts.length === 2) return true;
+  const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+  const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+  return valid;
+};
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -57,7 +80,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     dueDate: string;
     disableAmount: boolean;
     note: string;
-    uploadType: 'image' | 'file';
   }>({
     orderNumbers: [],
     invoiceNumber: '',
@@ -66,7 +88,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     dueDate: '',
     disableAmount: false,
     note: '',
-    uploadType: 'image',
   });
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
@@ -78,12 +99,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
-  const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
 
   const onUpload = async () => {
     setErrorInput('');
     const result = await getDocumentAsync({
-      type: invoiceDetails?.uploadType === 'image' ? 'image/*' : '*',
+      type: '*',
       multiple: true,
     });
     if (result) {
@@ -93,10 +114,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         console.log('files: ', files);
         let areFilesValid = true;
         files?.forEach((file) => {
-          if (
-            invoiceDetails?.uploadType !== 'image' &&
-            !checkIsValidFile(file.file)
-          ) {
+          if (!checkIfValidFile(file.file)) {
             areFilesValid = false;
           }
         });
@@ -191,7 +209,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
 
         try {
           await UploadToS3(presignedUrl, {
-            uri: item?.uri,
+            uri: item?.uri?.toString(),
             type: item?.file?.type,
           });
         } catch (e) {
@@ -231,7 +249,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     if (invoiceDetails?.disableAmount) {
       const itemList: ItemList[] = [];
       listOptions?.forEach((line) => {
-        if (line?.quantity !== line?.editedQty) {
+        if (!isUndefined(line?.editedQty) && line?.editedQty !== 0) {
           itemList?.push({
             sku: line?.productVariant?.sku,
             Qty: line?.editedQty,
@@ -353,9 +371,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     }
   }, [createInvoiceResponse]);
 
-  useEffect(() => {
-    setUploadedFiles([]);
-  }, [invoiceDetails?.uploadType]);
+  // useEffect(() => {
+  //   setUploadedFiles([]);
+  // }, [invoiceDetails?.uploadType]);
 
   return (
     <Drawer

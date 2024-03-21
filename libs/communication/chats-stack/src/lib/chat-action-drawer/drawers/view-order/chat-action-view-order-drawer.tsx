@@ -84,7 +84,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     itemIndex: number,
     event?: KeyboardEvent<HTMLInputElement>
   ) => {
-    console.log(event, itemIndex);
 
     if (actionType === 'blur') {
       setActiveRowInput(-1);
