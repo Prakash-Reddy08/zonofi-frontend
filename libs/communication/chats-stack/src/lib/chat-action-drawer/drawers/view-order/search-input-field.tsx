@@ -3,16 +3,16 @@ import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ProductCard } from './product-card';
+import { OrderDataLine } from './interface';
 
 export const SearchInputField: React.FC<{
   onSearchHandler: (value: string) => void;
   productList: ProductVariants[];
-}> = ({ onSearchHandler, productList }) => {
+  orderlines: OrderDataLine[];
+}> = ({ onSearchHandler, productList, orderlines }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const [val, setVal] = useState<string>('');
-
-  console.log(productList);
 
   return (
     <div className="search-container">
@@ -40,7 +40,7 @@ export const SearchInputField: React.FC<{
       {productList.length !== 0 && (
         <div className="product-list">
           {productList?.map((x) => (
-            <ProductCard product={x} />
+            <ProductCard product={x} lines={orderlines} />
           ))}
         </div>
       )}

@@ -83,11 +83,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.filter(
-        (line) =>
-          isEdit ||
-          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
-      )
       ?.map((item, index) => ({
         ...item,
         skuCode: (
@@ -114,7 +109,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           </div>
         ),
         quantity:
-          isEdit && item?.orderId ? (
+          isEdit && item?.productVariantId ? (
             <InputField
               theme={theme}
               initialVal={item?.newQty}
@@ -129,7 +124,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
         price: getFormattedAmount(item?.price || 0),
         total: getFormattedAmount(
-          (isEdit ? item?.price * item?.quantity : item?.total) || 0
+          (isEdit ? item?.price * item?.newQty : item?.total) || 0
         ),
         action: (
           <div style={{ display: 'flex', justifyContent: 'center' }}>

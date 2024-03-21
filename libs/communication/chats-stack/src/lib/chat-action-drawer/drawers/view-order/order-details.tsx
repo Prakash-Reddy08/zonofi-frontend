@@ -264,6 +264,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           <SearchInputField
             onSearchHandler={onSearchHandler}
             productList={productsList}
+            orderlines={data.lines}
           />
         ) : (
           <div className="tab-navigator">
