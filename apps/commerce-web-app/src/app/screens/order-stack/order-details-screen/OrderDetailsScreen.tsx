@@ -18,6 +18,8 @@ import {
   MultiToastType,
   MultiToast,
   ListInputItemOptions,
+  CfaOrderDetailsDefaultColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -90,6 +92,7 @@ import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
 import {
   UseTableConfigSelector,
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
@@ -152,6 +155,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const [newColumnConfig, setColumnConfig] = useState<Record<any, ColumnConfig>>()
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
@@ -329,6 +334,24 @@ export const OrderDetailsScreen: React.FC = () => {
         ? manualDefaultConfig
         : manualOrderConfig
       : uploadOrderConfig;
+
+  useEffect(() => {
+    if (!isUserPermittedToCreateOrder) {
+      const newColumnConfig = {
+        ...columnConfig,
+        skuCode: {
+          name: 'SKU Code',
+          field: 'checkboxNavigate',
+          isCheckboxField: false,
+        },
+      };
+      setColumnConfig(newColumnConfig);
+    } else {
+      setColumnConfig(columnConfig);
+    }
+  },[])    
+
+
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -1570,7 +1593,7 @@ export const OrderDetailsScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={newColumnConfig}
               defaultSelectOrderItems={defaultSelectOrderItems}
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}
