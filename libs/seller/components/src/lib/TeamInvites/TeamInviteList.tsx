@@ -485,14 +485,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   >
                     {itemsList
                       ?.slice(0, maxLimit)
-                      .map((item) =>
-                        getTag(
-                          item[key],
-                          truncate,
-                          theme?.enableEdit,
-                          false,
-                          () => null
-                        )
+                      .map(
+                        (item) =>
+                          item &&
+                          getTag(
+                            item[key],
+                            truncate,
+                            theme?.enableEdit,
+                            false,
+                            () => null
+                          )
                       )}
                   </View>
                   {itemsList?.length > maxLimit && (
