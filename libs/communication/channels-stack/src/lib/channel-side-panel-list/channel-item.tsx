@@ -527,7 +527,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       },
     },
     {
-      name: 'Edit Folder',
+      name: 'Edit Sub-folder',
       icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -537,7 +537,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     },
 
     {
-      name: 'Delete Folder',
+      name: 'Delete Sub-folder',
       icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -806,7 +806,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                         folderId: listItem.parentId,
                       });
                     }
-                    setSelectedFolderIdForCreateChannel(listItem.parentId);
+                    setSelectedFolderIdForCreateChannel(listItem.id);
                     e.preventDefault();
                   }}
                   name="options-vertical"

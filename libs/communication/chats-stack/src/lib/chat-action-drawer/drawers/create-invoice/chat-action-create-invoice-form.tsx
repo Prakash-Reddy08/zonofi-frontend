@@ -46,8 +46,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   onUpload: () => any;
   uploadedFiles: FileUploadOutput[];
   handleRemoveFile: (index: number) => any;
-  areFilesValid: boolean;
   currentOrder: CreateOrderResponse;
+  uploadError: string;
 }> = ({
   invoiceDetails,
   onChange,
@@ -55,8 +55,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   onUpload,
   uploadedFiles,
   handleRemoveFile,
-  areFilesValid,
   currentOrder,
+  uploadError,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -507,7 +507,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           Please upload an invoice
         </span>
       )}
-      {!areFilesValid && (
+      {uploadError?.length !== 0 && (
         <span
           style={{
             ...theme.fontConfig.regular,
@@ -516,7 +516,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           }}
           className="comms-font-size-regular"
         >
-          Invalid File Type
+          {uploadError}
         </span>
       )}
       {/* <div

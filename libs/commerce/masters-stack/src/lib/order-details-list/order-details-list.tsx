@@ -125,7 +125,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
@@ -592,14 +592,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     },
   };
 
-  if (!isUserPermittedToCreateOrder) {
-    const newColumnConfigKeyValue: ColumnConfig = {
-      ...columnConfig.skuCode,
-      isCheckboxField: false,
-    };
-    const columnKey: CfaOrderDetailsDefaultColumnKey = 'skuCode';
-    columnConfig[columnKey] = newColumnConfigKeyValue;
-  }
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,

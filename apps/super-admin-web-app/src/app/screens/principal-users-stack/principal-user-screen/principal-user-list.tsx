@@ -15,7 +15,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { AccesTokenModal } from './access-token-model';
+import { ClientModal } from './client-model';
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -95,7 +95,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         {workspaceAuthRes?.isLoading ? (
           <LoadingSpinner size={'small'} color={colors.white.color} />
         ) : isWorkspaceAuthExist ? (
-          <AccesTokenModal
+          <ClientModal
             clientId={
               workspaceAuthRes?.data?.workspacesDetails?.clientId ?? '-'
             }
@@ -110,7 +110,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
               variant={'gradient'}
               text={'Generate'}
               onPress={() => {
-                generateWorkspace({ workspaceId: id });
+                generateWorkspace({ workspaceId: id, purpose: '' });
               }}
               gradientColors={Object.values(theme.gradientButton)}
               textStyle={[
@@ -163,7 +163,8 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         <div
           style={{
             display: 'flex',
-            justifyContent: 'flex-end',
+            justifyContent: 'center',
+            marginRight: -50
           }}
         >
           <Popup
