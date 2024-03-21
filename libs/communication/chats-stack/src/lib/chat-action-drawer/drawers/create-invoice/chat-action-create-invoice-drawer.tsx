@@ -3,10 +3,12 @@ import {
   ChatActionType,
   ErrorVariants,
   FileUploadOutput,
+  Strings,
   ThemeContext,
   UploadToS3,
   colors,
   getDocumentAsync,
+  getFileSize,
 } from '@zonofi/shared';
 import {
   ItemList,
@@ -70,7 +72,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
-  const [areUploadedFilesValid, setAreUploadedFilesValid] = useState(true);
+  const [uploadError, setUploadError] = useState('');
   const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
@@ -114,14 +116,19 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         console.log('files: ', files);
         let areFilesValid = true;
         files?.forEach((file) => {
-          if (!checkIfValidFile(file.file)) {
+          const fileSize = getFileSize(file.size);
+          if (fileSize.size > 5 && fileSize.unit === 'mb') {
+            setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
             areFilesValid = false;
+          } else if (!checkIfValidFile(file?.file)) {
+            setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
+            areFilesValid = false;
+          } else {
+            setUploadError('');
           }
         });
         if (areFilesValid) {
           setUploadedFiles(files?.slice(0, 5));
-        } else {
-          setAreUploadedFilesValid(areFilesValid);
         }
       }
     }
@@ -371,14 +378,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     }
   }, [createInvoiceResponse]);
 
-  // useEffect(() => {
-  //   setUploadedFiles([]);
-  // }, [invoiceDetails?.uploadType]);
-
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={onClosePriceDrawer}
+      onClose={(e, reason) => {
+        if (reason !== 'backdropClick') {
+          onClosePriceDrawer();
+        }
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -386,6 +393,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           overflowX: 'hidden',
           zIndex: 999999,
         },
+      }}
+      ModalProps={{
+        onBackdropClick: () => {},
       }}
       id="chat-drawer-root"
     >
@@ -485,8 +495,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 onUpload={onUpload}
                 uploadedFiles={uploadedFiles}
                 handleRemoveFile={handleRemoveFile}
-                areFilesValid={areUploadedFilesValid}
                 currentOrder={fetchOrderDetailsResponse?.data}
+                uploadError={uploadError}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
