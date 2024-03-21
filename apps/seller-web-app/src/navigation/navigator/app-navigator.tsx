@@ -334,7 +334,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
