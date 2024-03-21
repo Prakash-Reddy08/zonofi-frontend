@@ -58,7 +58,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p16,
+        globalStyles.pV3,
+        globalStyles.pH16,
         globalStyles.borderRd16,
         globalStyles.mH16,
         globalStyles.mB8,
@@ -74,6 +75,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     >
       <View
         style={[
+          globalStyles.pH6,
           globalStyles.pV2,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           //   globalStyles.borderSolidBottomWidth1,
@@ -89,7 +91,10 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </Text>
           <View style={[globalStyles.flexRow]}>
             <Text
-              style={[fonts.ttHovesMedium, { fontSize: 12, color: '#B3B9C4' }]}
+              style={[
+                fonts.ttHovesMedium,
+                { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
+              ]}
             >
               {' '}
               ID:{' '}
@@ -102,6 +107,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   color: '#758195',
                   lineHeight: 14,
                   letterSpacing: -0.12,
+                  paddingTop: 2,
                 },
               ]}
             >
@@ -132,7 +138,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       />
       <View
-        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH6,
+        ]}
       >
         {ledgerInfo.map((item, index) => (
           <View key={index}>
@@ -163,7 +173,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       />
       <View
-        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH6,
+        ]}
       >
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <Avatar

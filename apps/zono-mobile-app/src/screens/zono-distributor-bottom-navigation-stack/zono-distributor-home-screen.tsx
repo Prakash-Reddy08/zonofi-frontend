@@ -134,10 +134,11 @@ export const ZonoDistributorHomeScreen: React.FC<
             horizontal
             style={[
               {
-                margin: 16,
+                padding: 16,
               },
             ]}
-            contentContainerStyle={{ gap: 12 }}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12, paddingRight: 25 }}
           >
             {[productoffer1, productoffer2].map((imageSource, index) => (
               <Image
@@ -172,8 +173,9 @@ export const ZonoDistributorHomeScreen: React.FC<
         </Text>
         <ScrollView
           horizontal
-          style={{ margin: 16 }}
-          contentContainerStyle={{ gap: 12 }}
+          style={{ padding: 16 }}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingRight: 25 }}
         >
           {Array(5)
             .fill(0)

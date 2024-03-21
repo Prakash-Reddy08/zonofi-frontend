@@ -27,12 +27,12 @@ export const NewProductCard: React.FC<Props> = () => {
     <View
       style={[
         {
-          width: ACTUAL_WIDTH * 0.45,
+          width: ACTUAL_WIDTH * 0.42,
           height: 256,
           backgroundColor: colors['lightTheme'].white,
           borderColor: '#F1F2F4',
           borderWidth: 1,
-          gap: 20,
+          gap: 30,
           paddingLeft: 16,
           paddingRight: 16,
           paddingBottom: 12,
@@ -73,7 +73,10 @@ export const NewProductCard: React.FC<Props> = () => {
         </Text>
         <Text
           numberOfLines={2}
-          style={[fonts.ttHovesMedium, { fontSize: 14, color: '#2C3E5D' }]}
+          style={[
+            fonts.ttHovesMedium,
+            { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
+          ]}
         >
           Chilly Powder Premium 500 gm
         </Text>
