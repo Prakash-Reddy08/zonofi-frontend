@@ -134,6 +134,8 @@ export interface Media {
 
 export interface OrderMessage {
   status: OrderStatusEnum;
+  totalAmount?: string;
+  netAmount: string;
   orderId: number;
   refOrderNumber: string;
   cfaId: string;
@@ -157,10 +159,7 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  invoiceAmount?: number;
-  invoiceDate?: string;
-  dueDate?: string;
-  docNumber?: string;
+  text?: string;
 }
 export interface PaymentMesssage extends OrderMessage {
   type: string;
@@ -169,6 +168,28 @@ export interface PaymentMesssage extends OrderMessage {
   bankTransactionId: string;
   upiId: string;
   upiTransactionId: string;
+  transactionDate?: string;
+  totalAmount?: string;
+  paymentDate?: string;
+  paymentRefCode?: string;
+}
+
+export interface InvoiceMessage {
+  status: string;
+  invoiceId: string;
+  refOrderNumber: string;
+  invoiceDate: string;
+  ownerDetails: ErDetails;
+  whatsappPhoneNumberId: string;
+  invoiceAmount: number;
+  appId: string;
+  dueDate: string;
+  invoiceQuantity: number;
+  userDetails: ErDetails;
+  invoiceNumber: string;
+  whatsappToken: string;
+  orderDate: string;
+  poFileId: string;
 }
 
 interface ErDetails {
@@ -220,6 +241,7 @@ export interface UserData {
   email: string;
   id: string;
 }
+
 export interface UserAvatar {
   mimeType: string;
   contentUrl: string;
@@ -295,6 +317,6 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions?: string[];
   timetoken?: string;
-  orderId?: string;
+  entityId?: string;
   customerId?: string;
 }

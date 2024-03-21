@@ -54,6 +54,8 @@ import { ReactComponent as Verified } from './svgs/verified.svg';
 import { ReactComponent as EditIcon } from './svgs/edit.svg';
 import { ReactComponent as DoubleTick } from './svgs/double_tick.svg';
 import { ReactComponent as Plus } from './svgs/plus.svg';
+import { ReactComponent as Replace } from './svgs/replace.svg';
+import { ReactComponent as DownloadIcon } from './svgs/download.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -107,6 +109,8 @@ export const SVGS = {
   EditIcon,
   DoubleTick,
   Plus,
+  Replace,
+  DownloadIcon,
 };
 
 export const PNGS = {

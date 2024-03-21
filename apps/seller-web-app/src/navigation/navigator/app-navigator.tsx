@@ -17,6 +17,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  UploadedBulkFileView,
 } from '../../screens';
 import {
   dispatch,
@@ -39,6 +40,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
   useGetUnreadMessageCount,
+  getConfigValue,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
@@ -59,7 +61,7 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
-import { UploadedBulkFileView } from '../../screens/BulkImports/uploadedImportView';
+import { usePubnubListener } from './pubnub-listener';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -69,9 +71,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-41d06f24-55d9-4f16-b31b-7bc7b06063dc',
-        subscribeKey: 'sub-c-f5a7b2b8-8db1-49d3-b343-57eb8bcfeefb',
-        secretKey: 'sec-c-NTY3YmY2OTYtM2FmMC00MThlLWEwNzEtYTVjMzZmMzRmNWZk',
+        publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+        subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+        secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
         userId: userId,
       });
       setPubnub(newPubnub);
@@ -119,6 +121,8 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  usePubnubListener(pubnub);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({

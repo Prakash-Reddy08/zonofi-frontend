@@ -147,6 +147,10 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
+  hasLatestOrder?: boolean;
+  hasLatestPayment?: boolean;
+  hasPriceListEnquiry?: boolean;
+  latestWaMessageTimeToken?: string;
 }
 
 export interface ChannelCustomer {
@@ -167,6 +171,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | null;
+  userId?: string;
 }
 
 export interface MoveChannelRequest {

@@ -4,13 +4,17 @@ import { PriceListMessageItem } from '@zonofi/seller-rtk-store';
 import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
 
 interface PriceListMessageProps {
+  isOwn?: boolean;
   data: PriceListMessageItem[];
   text: string;
+  onProductDetails: (id: string) => void;
 }
 
 export const PriceListMessage: React.FC<PriceListMessageProps> = ({
   data,
+  isOwn = false,
   text,
+  onProductDetails,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const dataKeys: DataKeys[] = [
@@ -23,11 +27,13 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
   ];
   return (
     <ListMessageWrapper<PriceListMessageItem>
+      isOwn={isOwn}
       headerText={`Sent ${data.length} Products Price List`}
-      title={'💲Price List for:'}
+      title={'₹ Price List for:'}
       note={text}
       data={data}
       dataKeys={dataKeys}
+      onItemClick={onProductDetails}
       extra={
         <div
           className="sub-message comms-font-size-regular"

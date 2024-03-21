@@ -17,6 +17,7 @@ interface ListMessageWrapperProps<T> {
   title: string;
   extra?: JSX.Element;
   onItemClick?: (id: string) => void;
+  isOwn?: boolean;
 }
 
 export const ListMessageWrapper = <T,>({
@@ -27,6 +28,7 @@ export const ListMessageWrapper = <T,>({
   title,
   extra,
   onItemClick,
+  isOwn = false,
 }: ListMessageWrapperProps<T>) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -51,7 +53,7 @@ export const ListMessageWrapper = <T,>({
           {headerText}
         </div>
       </div>
-      <div className="content">
+      <div className={`content ${isOwn ? 'content__isOwn' : ''}`}>
         <div
           className="title comms-font-size-regular"
           style={theme.fontConfig.bold}
@@ -59,30 +61,38 @@ export const ListMessageWrapper = <T,>({
           {title}
         </div>
         <ol>
-          {Object.entries(displayData).map(([id, item]) => (
-            <li style={theme.fontConfig.regular} key={id}>
-              {item.map(({ value, isTitle }, index) => (
+          {Object.entries(displayData).map(([id, item], index) => (
+            <li
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.regular }}
+              key={index}
+            >
+              {`${index + 1}. `}
+              {item.map(({ value, isTitle }, i) => (
                 <>
                   {isTitle ? (
                     <span
                       className="title comms-font-size-regular"
                       style={theme.fontConfig.semiBold}
                       onClick={() => onItemClick(id)}
+                      key={i}
                     >
                       {value}
                     </span>
                   ) : (
-                    <span className="comms-font-size-regular">{value}</span>
+                    <span className="comms-font-size-regular" key={i}>
+                      {value}
+                    </span>
                   )}
-                  {index !== item.length - 1 && '  |  '}
+                  {i !== item.length - 1 && '  |  '}
                 </>
               ))}
             </li>
           ))}
         </ol>
-        {note && (
+        {note?.length !== 0 && (
           <div
-            className="title comms-font-size-regular"
+            className="title note comms-font-size-regular"
             style={theme.fontConfig.bold}
           >
             {note}

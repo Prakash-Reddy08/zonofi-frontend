@@ -271,6 +271,7 @@ export interface UserSubscriptionResponse {
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
+  purpose?: string; 
 }
 
 export interface SubscriptionRequest {
@@ -372,4 +373,47 @@ export interface PrincipalUser {
   email: string;
   mobile: string;
   gst: string;
+}
+
+export interface WorkspaceAutRequest {
+  workspaceId: string;
+  purpose?: string; 
+}
+
+
+interface workspace {
+  id: string;
+  spaceName: string;
+  code: string;
+  location: number[];
+  address: any;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: any;
+  profilePic: any;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  defaultCurrencyCode: string;
+  isoLanguageCode: any;
+  isoCountryCode: string;
+}
+
+interface workspacesDetails {
+  id: string;
+  clientId: string;
+  clientSecret: string;
+  token: string;
+  createdDate: string;
+  updatedDate: string;
+  isDisable: boolean;
+  workspaceId: string;
+  workspace: workspace
+}
+
+export interface WorkspaceAutResponse {
+  workspacesDetails: workspacesDetails;
+  statusCode: number;
+  responseStatus: string;
 }

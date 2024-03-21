@@ -11,6 +11,7 @@ import {
   usePublishMessageMutation,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  updateScrollToBottom,
 } from '@zonofi/seller-rtk-store';
 import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
@@ -129,6 +130,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
           }
         });
       }
+      dispatch(updateScrollToBottom(true));
     } catch (error) {
       console.error(error);
     }

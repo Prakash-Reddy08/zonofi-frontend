@@ -54,6 +54,10 @@ export interface Invoice {
   outStandingAmount: number;
   refOrderNumber: string[];
   erpOrderNmber?: string;
+  invoicesId?: string;
+  description?: string;
+  refOrderNumbers?: string[];
+  orderIds?: number[];
 }
 
 export interface CustomersEntity {
@@ -343,7 +347,7 @@ export interface InvoiceList {
   endRecord: number;
   statusCode: number;
   responseStatus: string;
-  customers: CustomerData[]
+  customers: CustomerData[];
 }
 
 export interface InvPayment {
@@ -604,6 +608,8 @@ export interface CreateInvoiceRequest {
   inviteId: string;
   orderIds: number[];
   itemList?: ItemList[];
+  isVersionTwo?: boolean;
+  description?: string;
 }
 
 export interface ItemList {

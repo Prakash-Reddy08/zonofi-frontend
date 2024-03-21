@@ -14,7 +14,13 @@ import {
   OrderLogsResponse,
   OrderLogsTypes,
   PoOrderDetailsResponse,
+  ProductMappingRequest,
+  ProductMappingResponse,
+  SuggestMappingRequest,
+  SuggestedProducts,
   TrackPODetailsRequest,
+  UpdateOrderByCfaRequest,
+  UpdateOrderByCfaResponse,
 } from './order-model';
 
 export const OrderApi = zonoApi.injectEndpoints({
@@ -143,6 +149,44 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateOrderByCfa: builder.mutation<
+      UpdateOrderByCfaResponse,
+      UpdateOrderByCfaRequest
+    >({
+      query: (args) => {
+        const { workspaceId, ...body } = args;
+        return {
+          url: `commerce-v2/orders/updatedByCfa/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    suggestedMapping: builder.mutation<
+      SuggestedProducts[],
+      SuggestMappingRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `commerce-v2/poFile/line/available-mapping/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    mapProduct: builder.mutation<ProductMappingResponse, ProductMappingRequest>(
+      {
+        query(arg) {
+          const { inviteId, ...body } = arg;
+          return {
+            url: `/commerce-v2/poFile/map/${inviteId}`,
+            method: 'POST',
+            body: body,
+          };
+        },
+      }
+    ),
   }),
 });
 
@@ -153,4 +197,7 @@ export const {
   useAddItemToActiveOrderMutation,
   useDeletePoFileMutation,
   useCheckoutOrdersMutation,
+  useUpdateOrderByCfaMutation,
+  useSuggestedMappingMutation,
+  useMapProductMutation,
 } = OrderApi;

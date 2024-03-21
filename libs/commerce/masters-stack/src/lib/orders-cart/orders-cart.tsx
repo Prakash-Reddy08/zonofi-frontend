@@ -3,7 +3,6 @@ import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
   useLazyListCartQuery,
@@ -21,6 +20,10 @@ import {
   store,
   updatePOFileLineByEvent,
   getUserData,
+  getSelectedPrincipalAccount,
+  updatePrincipalWorkspaceDetails,
+  getLinkedWorkspaces,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -42,6 +45,7 @@ import ProductDetailsDrawer from '../product-details-drawer/product-details-draw
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -49,8 +53,14 @@ export const OrdersCart: React.FC = () => {
   const showModal = useAppSelector(getCartModalState);
 
   const accessToken = useAppSelector(getToken);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, cartResponse] = useLazyListCartQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const [fetch] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const activePOOrder = useAppSelector(getActivePOOrder);
   const cartSummary = useAppSelector(getCartSummary);
@@ -62,14 +72,36 @@ export const OrdersCart: React.FC = () => {
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
   const [cfaUpdatedPoFileId, setCfaUpdatedPoFileId] = useState('');
+
+  React.useEffect(() => {
+    if (selectedPrincipal) {
+      const { id, inviteId } = selectedPrincipal || {};
+      const { spaceName, clientWorkspaceId, principalWorkspaceId } =
+        linkedWorkspace || {};
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: ['principal', 'cfa'].includes(loggedInUserType)
+            ? workspaceId
+            : principalWorkspaceId || '',
+          customerId: clientWorkspaceId || '',
+          inviteId: inviteId || '',
+          type: loggedInUserType === 'principal' ? 'S' : 'P',
+          id: id,
+          spaceName: spaceName || '',
+          isCfa: loggedInUserType === 'cfa',
+        })
+      );
+    }
+  }, [linkedWorkspace, loggedInUserType, selectedPrincipal, workspaceId]);
+
   const getCustomerId = () => {
     let customerId = null;
-    if (selectedPrincipal.isCfa && selectedCustomer?.id) {
+    if (loggedInUserType === 'cfa' && selectedCustomer?.id) {
       customerId = selectedCustomer.id;
-    } else if (!selectedPrincipal.isCfa) {
+    } else if (loggedInUserType !== 'cfa') {
       customerId = selectedPrincipal.inviteId;
     }
-    return customerId;
+    return customerId || '';
   };
 
   const createFetchBody = (customerId: string) => ({
@@ -82,7 +114,7 @@ export const OrdersCart: React.FC = () => {
     const customerId = getCustomerId();
     if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
-        workspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.principalWorkspaceId || '',
         body: createFetchBody(customerId),
       });
     }
@@ -130,8 +162,7 @@ export const OrdersCart: React.FC = () => {
       poFile: PoFile,
       pofileLines: POLineData[]
     ) => {
-
-      console.log('line47', line)
+      console.log('line47', line);
       const renderFindProduct = () => (
         <FindAndMapProduct
           mappingData={{
@@ -145,7 +176,7 @@ export const OrdersCart: React.FC = () => {
             mappingErrorMessage: line.errorMessage,
             orderId: line?.orderId,
             quantity: line?.quantity,
-            uploadedQty: line?.uploadedQty
+            uploadedQty: line?.uploadedQty,
           }}
           fromCart={true}
           lines={pofileLines}
@@ -157,12 +188,8 @@ export const OrdersCart: React.FC = () => {
       );
       const discount =
         Number(line?.linePrice) - Number(line.discountedLinePrice);
-      // const POlines: POLineData[] =
-      //   cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines ||
-      //   [];
-      // const POFile = cartResponse?.data?.files.find(
-      //   (obj) => obj.id === poFileId
-      // );
+
+      const productName = line?.product?.name || line?.product?.description;
 
       const isTicketResolved = (item: POLineData) =>
         item?.status !== OrderStatusEnum.MAPPING_FAILED &&
@@ -190,8 +217,7 @@ export const OrdersCart: React.FC = () => {
             ),
         },
         productTitle: [
-          line?.product?.description &&
-          !_.isEmpty(line?.product?.description) ? (
+          productName && !_.isEmpty(productName) ? (
             cartType === 'mini' ? (
               <Text
                 style={{
@@ -200,10 +226,10 @@ export const OrdersCart: React.FC = () => {
                   marginBottom: 3,
                 }}
               >
-                {line?.product?.description}
+                {productName}
               </Text>
-            ) : line?.product?.description?.length < 20 ? (
-              line?.product?.description
+            ) : productName?.length < 20 ? (
+              productName
             ) : (
               <CustomPopUp
                 icon={
@@ -216,7 +242,7 @@ export const OrdersCart: React.FC = () => {
                       marginBottom: 3,
                     }}
                   >
-                    {titleTruncate(line?.product?.description ?? '-', 20)}
+                    {titleTruncate(productName ?? '-', 20)}
                   </p>
                 }
                 arrow={true}
@@ -229,13 +255,11 @@ export const OrdersCart: React.FC = () => {
                       ...theme.fontConfig.regular,
                     }}
                   >
-                    {line?.product?.description}
+                    {productName}
                   </span>
                 }
                 padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
+                border={{ borderRadius: 3 }}
               />
             )
           ) : (
@@ -349,7 +373,7 @@ export const OrdersCart: React.FC = () => {
                       source: line.modeOfOrder,
                       currentStock: line.quantity,
                       mappingErrorMessage: line.errorMessage,
-                      uploadedQty: line?.uploadedQty
+                      uploadedQty: line?.uploadedQty,
                     }}
                     fromCart={true}
                     lines={pofileLines}
@@ -554,7 +578,7 @@ export const OrdersCart: React.FC = () => {
                 if (eventData && eventData?.length) {
                   eventData?.forEach((obj) => {
                     console.log('obj: ', obj);
-                    let poFileIndex = activePOOrderList?.findIndex(
+                    const poFileIndex = activePOOrderList?.findIndex(
                       (poFile) => poFile?.id === obj?.poFileId
                     );
                     if (
@@ -563,7 +587,7 @@ export const OrdersCart: React.FC = () => {
                       activePOOrderList[poFileIndex] &&
                       activePOOrderList[poFileIndex]?.lines
                     ) {
-                      let poFileLineIndex = activePOOrderList[
+                      const poFileLineIndex = activePOOrderList[
                         poFileIndex
                       ]?.lines?.findIndex((line) => line?.id === obj?.id);
 

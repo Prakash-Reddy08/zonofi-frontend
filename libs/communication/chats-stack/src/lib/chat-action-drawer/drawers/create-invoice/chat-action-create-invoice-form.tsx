@@ -1,24 +1,207 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import { RadioButton, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { InputAdornment, TextField } from '@mui/material';
+import {
+  FileUploadOutput,
+  LoadingSpinner,
+  OrderStatusEnum,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import { Autocomplete, InputAdornment, TextField } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import {
+  CreateOrderResponse,
+  getChatActionDrawer,
+  getWorkspaceId,
+  useAppSelector,
+  useListOrdersMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+
+interface OrderNumbers {
+  refOrderNumber: string;
+  orderId: number;
+  orderValue: string;
+  orderDate: string;
+}
 
 export const ChatActionCreateInvoiceForm: React.FC<{
   invoiceDetails: {
+    orderNumbers: OrderNumbers[];
     invoiceNumber: string;
     invoiceAmount: string;
     invoiceDate: string;
     dueDate: string;
     disableAmount: boolean;
-    uploadType: string;
+    note: string;
+    // uploadType: 'image' | 'file';
   };
-  onChange: (val: string, name: string) => any;
+  onChange: (val: string | any[], name: string) => any;
   errorInput: string;
-}> = ({ invoiceDetails, onChange, errorInput }) => {
+  onUpload: () => any;
+  uploadedFiles: FileUploadOutput[];
+  handleRemoveFile: (index: number) => any;
+  currentOrder: CreateOrderResponse;
+  uploadError: string;
+}> = ({
+  invoiceDetails,
+  onChange,
+  errorInput,
+  onUpload,
+  uploadedFiles,
+  handleRemoveFile,
+  currentOrder,
+  uploadError,
+}) => {
   const theme = useContext(ThemeContext).theme;
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+
+  const [listOptions, setListOptions] = useState<OrderNumbers[]>([]);
+
+  const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
+
+  console.log('uploadedFiles: ', uploadedFiles);
+  const getOrders = () => {
+    fetchOrders({
+      params: {
+        workspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        customerId: '',
+        pageNo: 1,
+        pageSize: 20,
+        searchKeyword: '',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
+        skip: 1,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: moment()
+          .subtract(1, 'year')
+          .startOf('year')
+          .format()
+          .toString(),
+        endDate: moment().endOf('day').format().toString(),
+        filterModel: {
+          headDivisionIds: [],
+          divisionIds: [],
+          cfaIds: [],
+          status: [
+            OrderStatusEnum.APPROVED,
+            OrderStatusEnum.CONFIRMED,
+            OrderStatusEnum.WAITING_FOR_CONFIRMATION,
+            OrderStatusEnum.APPROVED_BY_CFA,
+          ],
+          customerIds: [actionDrawer?.customerId],
+        },
+      },
+    });
+  };
+
+  const onOpenOrdersDropdown = () => {
+    getOrders();
+  };
+
+  const onSelectOrder = (order: OrderNumbers) => {
+    const selectedOrders = [...invoiceDetails?.orderNumbers];
+    selectedOrders?.push({
+      ...order,
+    });
+    onChange(selectedOrders, 'orderNumbers');
+  };
+
+  const onUnSelectOrder = (order: OrderNumbers) => {
+    const selectedOrders = [...invoiceDetails?.orderNumbers];
+    onChange(
+      [...selectedOrders?.filter((item) => item?.orderId !== order?.orderId)],
+      'orderNumbers'
+    );
+  };
+
+  const onSearch = (val: string) => {
+    if (val?.length !== 0) {
+      fetchOrders({
+        params: {
+          workspaceId: workspaceId,
+        },
+        body: {
+          workspaceId: workspaceId,
+          customerId: '',
+          pageNo: 1,
+          pageSize: 20,
+          searchKeyword: val,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          includeCustomer: true,
+          includeStatus: true,
+          includeCFA: true,
+          includeDivision: true,
+          skip: 1,
+          startDate: moment()
+            .subtract(1, 'year')
+            .startOf('year')
+            .format()
+            .toString(),
+          endDate: moment().endOf('day').format().toString(),
+          filterModel: {
+            headDivisionIds: [],
+            divisionIds: [],
+            cfaIds: [],
+            status: [
+              OrderStatusEnum.APPROVED,
+              OrderStatusEnum.CONFIRMED,
+              OrderStatusEnum.WAITING_FOR_CONFIRMATION,
+              OrderStatusEnum.APPROVED_BY_CFA,
+            ],
+            customerIds: [actionDrawer?.customerId],
+          },
+        },
+      });
+    } else {
+      getOrders();
+    }
+  };
+
+  const isFetching = useMemo(() => {
+    return fetchOrdersResponse?.isLoading;
+  }, [fetchOrdersResponse]);
+
+  const disableChecks = useMemo(() => {
+    return invoiceDetails?.orderNumbers?.length > 3;
+  }, [invoiceDetails]);
+
+  useEffect(() => {
+    if (fetchOrdersResponse?.isSuccess) {
+      const orders = fetchOrdersResponse?.data?.order?.filter(
+        (order) => order?.id !== currentOrder?.id
+      );
+      setListOptions(
+        orders?.map((item) => {
+          return {
+            refOrderNumber: item?.orderMetaData?.refOrderNumber,
+            orderId: item?.id,
+            orderDate: item?.documentDate,
+            orderValue: item?.totalWithTax,
+          };
+        })
+      );
+    }
+  }, [fetchOrdersResponse]);
+
   return (
     <div
       style={{
@@ -27,6 +210,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
+        overflow: 'auto',
       }}
     >
       <span
@@ -44,9 +228,124 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           flexDirection: 'column',
         }}
       >
+        <Autocomplete
+          multiple
+          id={'orders'}
+          options={isFetching ? [] : listOptions}
+          value={invoiceDetails?.orderNumbers}
+          aria-required
+          clearOnEscape={false}
+          clearIcon={null}
+          onOpen={() => onOpenOrdersDropdown()}
+          onChange={(e, newVal, reason, details) =>
+            details?.option?.orderId !== currentOrder?.id
+              ? onChange(newVal, 'orderNumbers')
+              : {}
+          }
+          style={{
+            flex: 1,
+            marginBottom: 15,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+          getOptionLabel={(option: OrderNumbers) => option?.refOrderNumber}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Orders Numbers"
+              placeholder="Select Orders"
+              inputProps={{
+                ...params.inputProps,
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{
+                ...params.InputLabelProps,
+                style: {
+                  fontSize: 13,
+                },
+              }}
+              InputProps={{
+                ...params.InputProps,
+                sx: { borderRadius: '10px' },
+              }}
+              onChange={(e) => onSearch(e?.target?.value)}
+              required={true}
+            />
+          )}
+          renderOption={(props, option: OrderNumbers) => {
+            const isSelected = invoiceDetails?.orderNumbers?.find(
+              (order) => order?.orderId === option?.orderId
+            );
+            if (isFetching) {
+              return <LoadingSpinner size={'small'} />;
+            }
+            return (
+              <li
+                key={props?.id}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  padding: 5,
+                  paddingLeft: 15,
+                  paddingRight: 15,
+                  cursor: 'pointer',
+                }}
+                onClick={() =>
+                  isSelected
+                    ? onUnSelectOrder(option)
+                    : !disableChecks && onSelectOrder(option)
+                }
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {isSelected ? (
+                    <COMMS_SVGS.CheckboxChecked
+                      style={{
+                        marginRight: 10,
+                      }}
+                    />
+                  ) : (
+                    <COMMS_SVGS.CheckboxUnchecked
+                      style={{
+                        opacity: disableChecks ? 0.3 : 1,
+                        color: disableChecks ? '#000000ab' : 'inherit',
+                        marginRight: 10,
+                      }}
+                    />
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span
+                      className="comms-font-size-regular"
+                      style={{ ...theme.fontConfig.semiBold }}
+                    >
+                      {option?.refOrderNumber}
+                    </span>
+                    <div
+                      style={{ display: 'flex', ...theme.fontConfig.regular }}
+                      className="comms-font-size-small"
+                    >
+                      <span style={{ marginRight: 5 }}>{`Date: ${moment(
+                        option.orderDate
+                      ).format('DD/MM/YYYY')}`}</span>
+                      <span>{`Order Value: ${getFormattedAmount(
+                        Number(option.orderValue)
+                      )}`}</span>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          }}
+        />
         <TextField
+          className="chat-action-invoice-number-input"
           label={'Invoice Number'}
           variant="outlined"
+          required={true}
           placeholder="Enter number"
           name={'invoiceNumber'}
           value={invoiceDetails?.invoiceNumber}
@@ -69,6 +368,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         <TextField
           label={'Invoice Amount'}
           variant="outlined"
+          required={true}
           placeholder="Enter amount"
           name={'invoiceAmount'}
           value={invoiceDetails?.invoiceAmount}
@@ -108,6 +408,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
             slotProps={{
               textField: {
+                required: true,
                 error: errorInput === 'invoiceDate' || false,
                 helperText:
                   errorInput === 'invoiceDate' ? 'Required field' : null,
@@ -140,6 +441,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
             slotProps={{
               textField: {
+                required: true,
                 error: errorInput === 'dueDate' || false,
                 helperText: errorInput === 'dueDate' ? 'Required field' : null,
               },
@@ -159,6 +461,30 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             }}
           />
         </LocalizationProvider>
+        <TextField
+          id="outlined-multiline-static"
+          variant="outlined"
+          label="Note"
+          multiline
+          rows={3}
+          placeholder="Enter message"
+          name={'note'}
+          value={invoiceDetails?.note}
+          inputProps={{
+            style: { fontSize: 13 },
+            maxLength: 250,
+          }}
+          InputLabelProps={{ style: { fontSize: 13 } }}
+          InputProps={{
+            sx: { borderRadius: '10px' },
+          }}
+          onChange={(e) => onChange(e?.target?.value, 'note')}
+          style={{
+            flex: 1,
+            marginBottom: 15,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        />
       </div>
       <span
         style={{
@@ -167,9 +493,33 @@ export const ChatActionCreateInvoiceForm: React.FC<{
         }}
         className="comms-font-size-medium"
       >
-        Upload Invoice
+        Upload Invoice*
       </span>
-      <div
+      {errorInput === 'uploadInvoice' && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          Please upload an invoice
+        </span>
+      )}
+      {uploadError?.length !== 0 && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          {uploadError}
+        </span>
+      )}
+      {/* <div
         style={{
           display: 'flex',
           width: 130,
@@ -189,10 +539,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           text="File"
           size={18}
         />
-      </div>
+      </div> */}
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
         }}
       >
         <div
@@ -200,12 +551,15 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            border: '1px dashed #29346280',
-            borderRadius: 4,
+            border: '1px dashed #BFC0C2',
+            borderRadius: 5,
             background: '#f7f9fd',
-            width: 60,
-            height: 60,
+            marginTop: 10,
+            marginRight: 10,
+            cursor: 'pointer',
           }}
+          className="invoice-media-preview"
+          onClick={onUpload}
         >
           <img
             src={SHARED_SVGS.UploadIcon}
@@ -214,7 +568,118 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             height={30}
           />
         </div>
+        {MediaPreview({
+          files: uploadedFiles,
+          theme: theme,
+          handleRemoveFile: handleRemoveFile,
+        })}
+        {/* <MediaPreview
+          type={MessageType.MEDIA}
+          files={uploadedFiles}
+          handleRemoveFile={handleRemoveFile}
+        /> */}
       </div>
     </div>
   );
+};
+
+const MediaPreview = ({
+  files,
+  theme,
+  handleRemoveFile,
+}: {
+  files: FileUploadOutput[];
+  theme: any;
+  handleRemoveFile: (index: number) => any;
+}) => {
+  return files?.map((file, index) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          borderRadius: 5,
+          marginTop: 10,
+          marginRight: 10,
+        }}
+        className="invoice-media-preview"
+      >
+        <COMMS_SVGS.XCircleIcon
+          className="invoice-media-remove"
+          onClick={() => handleRemoveFile(index)}
+        />
+        {file?.file?.type.startsWith('image') ? (
+          <img
+            src={file?.uri as string}
+            alt={file?.name}
+            width={'100%'}
+            height={'100%'}
+            style={{
+              borderRadius: 5,
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <COMMS_SVGS.FileBlue className="invoice-media-preview-file" />
+          </div>
+        )}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: 10,
+            display: 'flex',
+            background: colors.white.color,
+            borderTop: '1px solid #BFC0C2',
+            borderBottomLeftRadius: 5,
+            borderBottomRightRadius: 5,
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ paddingRight: 5 }}>
+            <COMMS_SVGS.FileBlue />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span
+              className="comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.medium,
+              }}
+            >
+              {file?.name?.length > 10
+                ? file?.name?.substring(0, 13) + '...'
+                : file?.name}
+            </span>
+            <span
+              className="comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {file?.file?.type ===
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                ? 'Excel'
+                : file?.file?.type?.replace(/(.*)\//g, '')?.toUpperCase()}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  });
 };

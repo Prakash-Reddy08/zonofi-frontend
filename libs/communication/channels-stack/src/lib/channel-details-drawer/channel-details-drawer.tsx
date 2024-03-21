@@ -26,6 +26,7 @@ import {
   getChannelActions,
   getChannelPath,
 } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -55,6 +56,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const requiredActions = React.useMemo(() => {
     const actions = [];

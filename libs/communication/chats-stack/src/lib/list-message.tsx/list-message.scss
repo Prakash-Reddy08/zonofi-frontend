@@ -21,14 +21,25 @@
     border-radius: 0 0 12px 12px;
     padding: 16px;
 
+    &__isOwn {
+      background: #edf3fd;
+    }
+
     .title {
       color: var(--chat--light__color--1);
       text-indent: 16px;
     }
 
+    .note {
+      margin-bottom: 16px;
+    }
+
     ol {
-      margin: 8px 0;
-      padding: 0 16px;
+      margin: 0;
+      padding: 12px;
+      background: var(--chat--light__background--1);
+      border-radius: 6px;
+      list-style-type: none;
 
       li {
         color: var(--chat--light__color--1);
@@ -40,11 +51,16 @@
           text-decoration: underline;
           cursor: pointer;
         }
+
+        &:not(:last-child) {
+          border-bottom: 1px solid #e2e2e2;
+          padding-bottom: 16px;
+          margin-bottom: 16px;
+        }
       }
     }
 
     .sub-message {
-      margin-top: 16px;
       border-top: 1px dashed var(--chat--light__color--1);
       padding: 16px 0;
       color: var(--chat--light__color--1);

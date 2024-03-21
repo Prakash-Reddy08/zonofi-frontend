@@ -15,11 +15,14 @@ import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
   ChatActionPricesDrawer,
+  ChatActionProductDetails,
   ChatActionSchemesDrawer,
+  ChatActionViewInvoiceDrawer,
   ChatActionViewOrderDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateOrder,
 } from './drawers';
+import './chat-action-drawer.scss';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -93,6 +96,10 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.VIEW_ORDER:
       return <ChatActionViewOrderDrawer />;
+    case ChatActionType.VIEW_INVOICE:
+      return <ChatActionViewInvoiceDrawer />;
+    case ChatActionType.PRODUCT_DETAILS:
+      return <ChatActionProductDetails />;
     default:
       return null;
   }

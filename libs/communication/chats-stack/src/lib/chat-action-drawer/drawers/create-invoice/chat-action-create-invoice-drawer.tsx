@@ -1,13 +1,19 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ChatActionType,
   ErrorVariants,
+  FileUploadOutput,
+  Strings,
   ThemeContext,
+  UploadToS3,
   colors,
+  getDocumentAsync,
+  getFileSize,
 } from '@zonofi/shared';
 import {
   ItemList,
   LineData,
+  OrderData,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -17,6 +23,7 @@ import {
   useAppSelector,
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { Avatar } from '../../../avatar';
@@ -24,30 +31,114 @@ import { ChatActionCardSkeleton } from '../../cards/chat-action-card-skeleton';
 import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import './chat-action-create-invoice-drawer.scss';
+import { isUndefined } from 'lodash';
+
+interface OrderNumbers {
+  refOrderNumber: string;
+  orderId: number;
+  orderValue: string;
+  orderDate: string;
+}
+
+interface InvoiceLine extends LineData {
+  editedQty?: number;
+  editedAmt?: number;
+}
+
+const ALLOWED_FILE_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
+const checkIfValidFile = (file: File) => {
+  if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    if (!file.type.startsWith('image')) {
+      return false;
+    }
+  }
+  const fileNameParts = file.name.split('.');
+  if (fileNameParts.length === 2) return true;
+  const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+  const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+  return valid;
+};
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
-  const [listOptions, setListOptions] = useState<LineData[]>([]);
-  const [invoiceDetails, setInvoiceDetails] = useState({
+  const [uploadError, setUploadError] = useState('');
+  const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
+  const [invoiceDetails, setInvoiceDetails] = useState<{
+    orderNumbers: OrderNumbers[];
+    invoiceNumber: string;
+    invoiceAmount: string;
+    invoiceDate: string;
+    dueDate: string;
+    disableAmount: boolean;
+    note: string;
+  }>({
+    orderNumbers: [],
     invoiceNumber: '',
     invoiceAmount: '',
     invoiceDate: '',
     dueDate: '',
     disableAmount: false,
-    uploadType: 'image',
+    note: '',
   });
 
-  const currentChannel = useAppSelector(getCurrentChannel);
-
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
+  const [fetchOrderDetails, fetchOrderDetailsResponse] =
+    useGetOrderDetailsMutation();
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
+  const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
-  const [fetchOrderDetails, fetchOrderDetailsResponse] =
-    useGetOrderDetailsMutation();
+  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+
+  const onUpload = async () => {
+    setErrorInput('');
+    const result = await getDocumentAsync({
+      type: '*',
+      multiple: true,
+    });
+    if (result) {
+      const success = result.type === 'success';
+      if (success && result?.output) {
+        const files = result?.output;
+        console.log('files: ', files);
+        let areFilesValid = true;
+        files?.forEach((file) => {
+          const fileSize = getFileSize(file.size);
+          if (fileSize.size > 5 && fileSize.unit === 'mb') {
+            setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+            areFilesValid = false;
+          } else if (!checkIfValidFile(file?.file)) {
+            setUploadError(Strings.INVALID_FILE_FORMAT_ERROR);
+            areFilesValid = false;
+          } else {
+            setUploadError('');
+          }
+        });
+        if (areFilesValid) {
+          setUploadedFiles(files?.slice(0, 5));
+        }
+      }
+    }
+  };
+
+  const handleRemoveFile = (index: number) => {
+    const updatedFiles = [...uploadedFiles];
+    updatedFiles.splice(index, 1);
+    setUploadedFiles(updatedFiles);
+  };
 
   const onChangeInvoiceQty = (orderId: number, newQty: number) => {
     setListOptions(() => {
@@ -55,13 +146,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         if (orderLine?.id === orderId) {
           return {
             ...orderLine,
-            invoiceLineSummary: {
-              ...orderLine?.invoiceLineSummary,
-              totalQty: newQty,
-              totalAmount: (
-                newQty * Number(orderLine?.unitPriceWithTax)
-              )?.toString(),
-            },
+            editedQty: newQty,
+            editedAmt: newQty * Number(orderLine?.unitPriceWithTax),
           };
         }
         return orderLine;
@@ -79,14 +165,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })
     );
   };
 
-  const onChange = (val: string, name: string) => {
+  const onChange = (val: string | any[], name: string) => {
+    setErrorInput('');
     setInvoiceDetails((prevState) => {
       return { ...prevState, [name]: val };
     });
@@ -96,27 +183,83 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     let isValid = true;
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
-      if (invoiceDetails[key]?.length === 0) {
+      if (
+        key !== 'note' &&
+        (invoiceDetails[key]?.length === 0 || invoiceDetails[key] === null)
+      ) {
         isValid = false;
         setErrorInput(key);
         break;
       }
     }
+    if (isValid && uploadedFiles?.length === 0) {
+      isValid = false;
+      setErrorInput('uploadInvoice');
+    }
     return isValid;
   };
 
-  const onCreateInvoiceBtnClick = () => {
+  const uploadFilesToS3 = (invoiceId: string) => {
+    let errorOccured = false;
+    uploadedFiles?.forEach(async (item, index) => {
+      const response = await uploadDocument({
+        workspaceId: workspaceId,
+        documentType: 'invoice',
+        entityId: invoiceId,
+        mimeType: uploadedFiles?.[0]?.file?.type,
+        subType: 'invoice_copy',
+        sequenceNo: (index + 1).toString(),
+      }).unwrap();
+      if (response?.presignedUrl) {
+        const presignedUrl = response?.presignedUrl;
+        console.log('presignedUrl: ', presignedUrl);
+
+        try {
+          await UploadToS3(presignedUrl, {
+            uri: item?.uri?.toString(),
+            type: item?.file?.type,
+          });
+        } catch (e) {
+          console.log('error', e);
+          errorOccured = true;
+        }
+      }
+    });
+    if (errorOccured) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to upload file(s)',
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: false,
+        type: ChatActionType.SEND_PRICES,
+        suggestions: [],
+        entityId: null,
+        customerId: '',
+        timetoken: '',
+      })
+    );
+  };
+
+  const onCreateInvoiceBtnClick = async () => {
     const isValid = validateForm();
     if (!isValid) {
+      setView('default');
       return;
     }
     if (invoiceDetails?.disableAmount) {
       const itemList: ItemList[] = [];
       listOptions?.forEach((line) => {
-        if (line?.quantity !== line?.invoiceLineSummary?.totalQty) {
+        if (!isUndefined(line?.editedQty) && line?.editedQty !== 0) {
           itemList?.push({
             sku: line?.productVariant?.sku,
-            Qty: line?.invoiceLineSummary?.totalQty,
+            Qty: line?.editedQty,
             UnitPrice: Number(line?.unitPrice),
           });
         }
@@ -128,8 +271,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
+        description: invoiceDetails?.note,
         orderIds: [fetchOrderDetailsResponse?.data?.id],
         itemList: itemList,
+        isVersionTwo: true,
       });
     } else {
       createInvoice({
@@ -139,15 +284,24 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: actionDrawer?.customerId,
-        orderIds: [fetchOrderDetailsResponse?.data?.id],
+        description: invoiceDetails?.note,
+        orderIds: [
+          ...invoiceDetails?.orderNumbers?.map((order) => {
+            return order?.orderId;
+          }),
+        ],
       });
     }
   };
 
+  const isLoading = useMemo(() => {
+    return createInvoiceResponse?.isLoading;
+  }, [createInvoiceResponse]);
+
   useEffect(() => {
-    if (actionDrawer?.orderId && actionDrawer?.customerId) {
+    if (actionDrawer?.entityId && actionDrawer?.customerId) {
       fetchOrderDetails({
-        orderId: Number(actionDrawer?.orderId),
+        orderId: Number(actionDrawer?.entityId),
         workspaceId: workspaceId,
         dispatchFilters: false,
         body: {
@@ -166,31 +320,28 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       fetchOrderDetailsResponse?.isSuccess &&
       fetchOrderDetailsResponse?.data
     ) {
-      setListOptions(() => {
-        return fetchOrderDetailsResponse?.data?.lines?.map((line) => {
-          if (line?.quantity) {
-            return {
-              ...line,
-              invoiceLineSummary: {
-                ...line?.invoiceLineSummary,
-                totalQty: line?.quantity,
-                totalAmount: (
-                  line?.quantity * Number(line?.unitPriceWithTax)
-                )?.toString(),
-              },
-            };
-          }
-          return line;
-        });
-      });
+      setListOptions(fetchOrderDetailsResponse?.data?.lines);
     }
+    setInvoiceDetails({
+      ...invoiceDetails,
+      orderNumbers: [
+        {
+          refOrderNumber: fetchOrderDetailsResponse?.data?.refOrderNumber,
+          orderId: fetchOrderDetailsResponse?.data?.id,
+          orderDate: fetchOrderDetailsResponse?.data?.documentDate,
+          orderValue: fetchOrderDetailsResponse?.data?.totalWithTax,
+        },
+      ],
+    });
   }, [fetchOrderDetailsResponse]);
 
   useEffect(() => {
     if (invoiceDetails?.disableAmount) {
       let totalAmount = 0;
       listOptions?.forEach((line) => {
-        totalAmount += Number(line?.invoiceLineSummary?.totalAmount);
+        if (line?.editedAmt) {
+          totalAmount += Number(line?.editedAmt);
+        }
       });
       setInvoiceDetails({
         ...invoiceDetails,
@@ -201,16 +352,20 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
 
   useEffect(() => {
     if (createInvoiceResponse?.isSuccess) {
-      dispatch(
-        updateChatActionDrawer({
-          open: false,
-          type: ChatActionType.SEND_PRICES,
-          suggestions: [],
-          orderId: null,
-          customerId: '',
-          timetoken: '',
-        })
-      );
+      if (uploadedFiles?.length !== 0) {
+        uploadFilesToS3(createInvoiceResponse?.data?.invoicesId);
+      } else {
+        dispatch(
+          updateChatActionDrawer({
+            open: false,
+            type: ChatActionType.SEND_PRICES,
+            suggestions: [],
+            entityId: null,
+            customerId: '',
+            timetoken: '',
+          })
+        );
+      }
     } else if (createInvoiceResponse?.isError) {
       dispatch(
         showToast({
@@ -226,7 +381,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={onClosePriceDrawer}
+      onClose={(e, reason) => {
+        if (reason !== 'backdropClick') {
+          onClosePriceDrawer();
+        }
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -234,6 +393,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           overflowX: 'hidden',
           zIndex: 999999,
         },
+      }}
+      ModalProps={{
+        onBackdropClick: () => {},
       }}
       id="chat-drawer-root"
     >
@@ -330,6 +492,11 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 errorInput={errorInput}
                 invoiceDetails={invoiceDetails}
                 onChange={onChange}
+                onUpload={onUpload}
+                uploadedFiles={uploadedFiles}
+                handleRemoveFile={handleRemoveFile}
+                currentOrder={fetchOrderDetailsResponse?.data}
+                uploadError={uploadError}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
@@ -345,24 +512,23 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           fetchOrderDetailsResponse?.data?.status !== 'Billed' && (
             <div className="action-footer">
               <div className="action-bar">
-                {view === 'default' && (
-                  <span
-                    style={theme.fontConfig.semiBold}
-                    onClick={() => setView('editLines')}
-                    className="action-button-custom comms-font-size-regular"
-                  >
-                    Edit Lines & Create
-                  </span>
-                )}
+                {view === 'default' &&
+                  invoiceDetails?.orderNumbers?.length === 1 && (
+                    <span
+                      style={theme.fontConfig.semiBold}
+                      onClick={() => setView('editLines')}
+                      className="action-button-custom comms-font-size-regular"
+                    >
+                      Edit Lines & Create
+                    </span>
+                  )}
                 <button
                   style={theme.fontConfig.semiBold}
                   onClick={onCreateInvoiceBtnClick}
                   className="comms-font-size-regular"
-                  disabled={createInvoiceResponse?.isLoading}
+                  disabled={isLoading}
                 >
-                  {createInvoiceResponse?.isLoading
-                    ? 'Please wait...'
-                    : 'Create Invoice'}
+                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
                 </button>
               </div>
             </div>

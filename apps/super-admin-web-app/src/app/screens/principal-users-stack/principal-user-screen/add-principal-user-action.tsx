@@ -13,6 +13,7 @@ import {
   emailValidate,
   gstinValidate,
   mobileNumberValidate,
+  validateGSTNumber,
   valueRequired,
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
@@ -236,7 +237,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     {
       label: 'GST Number*  ',
       key: 'gstin',
-      validationRules: [valueRequired],
+      validationRules: [valueRequired, validateGSTNumber],
     },
   ];
 
@@ -370,7 +371,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetailsContent = React.useCallback(() => {
     return (
-      <div style={{...styles.modalContainer, height: 330,}}>
+      <div style={{ ...styles.modalContainer, height: 330 }}>
         <div style={styles.createUserText}>
           You have successfully created user
         </div>
@@ -417,8 +418,14 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
         ref={popupRef}
         trigger={
           <button style={styles.buttonStyles} onClick={(e) => handleClick(e)}>
-            <text style={{ color: '#fff', letterSpacing: 0 }}>
-              + Add New User
+            <text
+              style={{
+                color: '#fff',
+                letterSpacing: 0,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              + Add New Principal
             </text>
           </button>
         }

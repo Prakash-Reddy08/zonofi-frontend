@@ -29,8 +29,9 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
     isSubFolder,
   } = props;
 
-  const StreamInput = (): JSX.Element => {
-    return (
+    const { theme } = React.useContext(ThemeContext);
+
+    const StreamInput = (
       <TextField
         variant="outlined"
         id="channel-name"
@@ -75,29 +76,10 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
         }
       />
     );
-  };
-  const { theme } = React.useContext(ThemeContext);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ marginBottom: 8 }}>
-        {StreamInput()}
-        {/* <FormControl
-          style={{ width: '100%' }}
-          error={props.validationError || props.isNameAlreadyExists}
-          variant="outlined"
-          required
-          key={'folderNameInput2'}
-        >
-          {props?.isNameAlreadyExists && (
-            <FormHelperText
-              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
-              error={props.isNameAlreadyExists}
-            >
-              Folder Name already exists
-            </FormHelperText>
-          )}
-        </FormControl> */}
-      </div>
+      <div style={{ marginBottom: 8 }}>{StreamInput}</div>
       <span
         style={{
           ...theme.fontConfig.regular,

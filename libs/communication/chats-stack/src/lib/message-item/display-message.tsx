@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   InvoiceListMessageItem,
+  InvoiceMessage,
   MessageAction,
   MessagePayload,
   OrderMessage,
@@ -10,10 +11,13 @@ import {
   SchemeListMessageItem,
   dispatch,
   getAllChannelsAndThreads,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
@@ -32,6 +36,7 @@ import {
   PriceListMessage,
   SchemeListMessage,
 } from '../list-message.tsx';
+import { WarningModal } from '@zonofi/comms-channels-stack';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -63,6 +68,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const pubnub = usePubNub();
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
@@ -90,6 +96,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       action: { type: 'deletedMedia', value: mediaId },
     });
   };
+
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [warningModalOpen, setWarningModalOpen] = React.useState(false);
+  const [rejectWarningModalOpen, setRejectWarningModal] = React.useState(false);
 
   const onEditMessage = async (text: string) => {
     try {
@@ -129,7 +142,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     type: ChatActionType,
     suggestions?: string[],
     timetoken?: string,
-    orderId?: string,
+    entityId?: string,
     customerId?: string
   ) => {
     dispatch(
@@ -138,7 +151,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         type,
         suggestions,
         timetoken,
-        orderId,
+        entityId,
         customerId,
       })
     );
@@ -146,27 +159,33 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const onOrderActionButton = (type: ChatActionType) => {
     if (type === ChatActionType.DOWNLOAD_INVOICE) {
-      console.log('orderData: ', data);
-
-      // Need to get invoice id from message data
-
-      // downloadInvoiceAPI({
-      //   workspaceId: workspaceId,
-      //   body: {
-      //     invoiceIds: [data?.invoiceId],
-      //     downloadFormat: 'text/csv',
-      //     includePayment: true,
-      //     includeHeaders: true,
-      //     startDate: '',
-      //     endDate: '',
-      //     downloadType: 'AIOCD',
-      //   },
-      // });
+      downloadInvoiceAPI({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        body: {
+          invoiceIds: [data?.invoiceId],
+          downloadFormat: 'text/csv',
+          includePayment: true,
+          includeHeaders: true,
+          startDate: '',
+          endDate: '',
+          downloadType: 'AIOCD',
+        },
+      });
       return;
     }
-    const orderData = data as OrderMessage;
-    const { poFileId, poNumber, inviteId, orderId, orderType } =
-      orderData || {};
+    if (type === ChatActionType.PAYMENT_RECEIVED) {
+      setWarningModalOpen(true);
+      return;
+    }
+    if (type === ChatActionType.PAYMENT_REJECTED) {
+      setRejectWarningModal(true);
+      return;
+    }
+    const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
+      data || {};
+    if (type === ChatActionType.VIEW_INVOICE) {
+      openActionDrawer(type, [], '', invoiceId, inviteId);
+    }
     const reqId =
       type === ChatActionType?.VIEW_ORDER &&
       orderType !== OrderImportSourceEnum.MANUAL
@@ -174,6 +193,138 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         : String(orderId);
     openActionDrawer(type, [], '', reqId, inviteId);
   };
+
+  const onProductDetails = (id: string) => {
+    openActionDrawer(
+      ChatActionType.PRODUCT_DETAILS,
+      [],
+      '',
+      id,
+      currentChannel?.customerId
+    );
+  };
+
+  const buttonIsLoading = useMemo(() => {
+    return {
+      downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
+    };
+  }, [downloadInvoiceAPIResponse]);
+
+  const warningModal = (
+    <WarningModal
+      open={warningModalOpen}
+      onClose={() => {
+        setWarningModalOpen(false);
+      }}
+      heading="Confirm Payment"
+      content={
+        'Are you sure, you want to confirm payment? This action cannot be undone.'
+      }
+      cancelButton={{
+        text: 'Cancel',
+        onPress: () => {
+          setWarningModalOpen(false);
+        },
+      }}
+      primaryButton={{
+        text: 'Confirm Payment',
+        onPress: () => {
+          const formData = new FormData();
+
+          formData.append(
+            'activity',
+            JSON.stringify({
+              type: 'confirmPaymentReceived',
+              conversation: { id: currentChannel?.customerId },
+              channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
+              text: 'Confirm Payment',
+              paymentId: data?.paymentTransactionId,
+            })
+          );
+          postBotMessage({
+            body: { formData, sellerWorkspaceId },
+          })
+            .unwrap()
+            .then(() =>
+              pubnub.addMessageAction(
+                {
+                  channel: channel,
+                  messageTimetoken: timetoken,
+                  action: {
+                    type: 'confirmPaymentReceived',
+                    value: message._id,
+                  },
+                },
+                function (status, response) {
+                  console.log(status, response);
+                }
+              )
+            )
+            .catch((e) => console.error(JSON.stringify(e)));
+          setWarningModalOpen(false);
+        },
+      }}
+      primaryButtonColors={['#C93532', '#C93532']}
+    />
+  );
+
+  const rejectWarningModal = (
+    <WarningModal
+      open={rejectWarningModalOpen}
+      onClose={() => {
+        setRejectWarningModal(false);
+      }}
+      heading="Reject Payment"
+      content={
+        'Are you sure, you want to reject payment? This action cannot be undone.'
+      }
+      cancelButton={{
+        text: 'Cancel',
+        onPress: () => {
+          setRejectWarningModal(false);
+        },
+      }}
+      primaryButton={{
+        text: 'Reject Payment',
+        onPress: () => {
+          const formData = new FormData();
+          formData.append(
+            'activity',
+            JSON.stringify({
+              type: '',
+              conversation: { id: currentChannel?.customerId },
+              channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
+              text: 'Reject Payment',
+              paymentId: data?.paymentTransactionId,
+            })
+          );
+          postBotMessage({
+            body: { formData, sellerWorkspaceId },
+          })
+            .unwrap()
+            .then(() =>
+              pubnub.addMessageAction(
+                {
+                  channel: channel,
+                  messageTimetoken: timetoken,
+                  action: { type: 'paymentNotReceived', value: message._id },
+                },
+                function (status, response) {
+                  console.log(status, response);
+                }
+              )
+            )
+            .catch((e) => console.error(JSON.stringify(e)));
+          setRejectWarningModal(false);
+        },
+      }}
+      primaryButtonColors={['#C93532', '#C93532']}
+    />
+  );
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
@@ -195,24 +346,68 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       />
     ),
     priceList: (
-      <PriceListMessage data={data as PriceListMessageItem[]} text={msgText} />
+      <PriceListMessage
+        data={data as PriceListMessageItem[]}
+        text={msgText}
+        isOwn={isOwn}
+        onProductDetails={onProductDetails}
+      />
     ),
     schemeList: (
       <SchemeListMessage
         data={data as SchemeListMessageItem[]}
         text={msgText}
+        isOwn={isOwn}
+        onProductDetails={onProductDetails}
+      />
+    ),
+    requirement: (
+      <OrderCard
+        data={{ ...data, text: msgText } as OrderMessage}
+        onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        type={MessageType.REQUIREMENT}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     order: (
       <OrderCard
         data={data as OrderMessage}
         onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     payment: (
+      <>
+        <OrderCard
+          data={data as PaymentMesssage}
+          onActionButton={onOrderActionButton}
+          type={MessageType.PAYMENT}
+          isOwn={isOwn}
+          buttonIsLoading={buttonIsLoading}
+          actions={actions}
+        />
+        {warningModal}
+        {rejectWarningModal}
+      </>
+    ),
+    confirmPaymentReceived: (
       <OrderCard
         data={data as PaymentMesssage}
         onActionButton={onOrderActionButton}
+        type={MessageType.CONFIRM_PAYMENT_RECEIVED}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    invoice: (
+      <OrderCard
+        data={data as InvoiceMessage}
+        onActionButton={onOrderActionButton}
+        type={MessageType.INVOICE}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
       />
     ),
     media: (
@@ -247,8 +442,31 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onCancel={onCancelEdit}
       />
     ),
-    invoiceList: <InvoiceListMessage data={data as InvoiceListMessageItem[]} />,
+    invoiceList: (
+      <InvoiceListMessage
+        data={data as InvoiceListMessageItem[]}
+        isOwn={isOwn}
+      />
+    ),
   };
+
+  useEffect(() => {
+    if (
+      downloadInvoiceAPIResponse?.isSuccess &&
+      downloadInvoiceAPIResponse?.data
+    ) {
+      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${data?.invoiceNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceAPIResponse]);
 
   switch (channelType) {
     case ChannelTypeEnum.APP:

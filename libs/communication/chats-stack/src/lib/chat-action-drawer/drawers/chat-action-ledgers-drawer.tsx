@@ -229,7 +229,7 @@ export const ChatActionsLedgersDrawer: React.FC<
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })

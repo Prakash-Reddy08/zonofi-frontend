@@ -1,18 +1,27 @@
 import {
   CustomerWorkspace as PrincipalWorkspace,
   PrincipalUser,
+  useAppSelector,
+  useLazyGenerateWorkspaceAuthQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  Button,
   ColumnConfig,
   ColumnKey,
+  LoadingSpinner,
   Theme,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import { ClientModal } from './client-model';
+import React, { useContext, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import { useLazyGetWorkspaceAuthDetailsQuery } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
@@ -25,13 +34,30 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     boxShadow: '0px 0px 20px #0000001F',
     border: '1px solid #C9CCD680',
     borderRadius: '4px',
-    paddingBlock: '4px',
+    padding: '10px',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   actionMenuText: {
     fontFamily: theme.fontConfig.regular.fontFamily,
     fontSize: 14,
     color: colors.raisinBlack.secondary,
     paddingRight: '30px',
+  },
+  generateTokenText: {
+    ...theme.fontConfig.bold,
+    color: theme.text.primary,
+    fontSize: 16,
+    marginTop: -10,
+  },
+  generateTokenContainer: {
+    background: theme.primary,
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    padding: 24,
+    marginTop: 20,
+    marginLeft: 18,
   },
 });
 
@@ -41,6 +67,80 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
+
+  const [popup, setPopup] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
+
+  const [getWorkspaceAuth, workspaceAuthRes] =
+    useLazyGetWorkspaceAuthDetailsQuery();
+  const [generateWorkspace, generateWorkspaceResponse] =
+    useLazyGenerateWorkspaceAuthQuery();
+
+
+
+  useEffect(() => {
+    if (generateWorkspaceResponse?.data && generateWorkspaceResponse?.isSuccess) {
+      getWorkspaceAuth({workspaceId: selectedId})
+    }
+
+  },[generateWorkspaceResponse])  
+
+  const getAuthTokenPopup = (id: string) => {
+    const isWorkspaceAuthExist =
+      workspaceAuthRes?.data?.responseStatus === 'SUCCESS' &&
+      !_.isNull(workspaceAuthRes?.data?.workspacesDetails);
+
+    return (
+      <div style={{ height: 'auto' }}>
+        {workspaceAuthRes?.isLoading ? (
+          <LoadingSpinner size={'small'} color={colors.white.color} />
+        ) : isWorkspaceAuthExist ? (
+          <ClientModal
+            clientId={
+              workspaceAuthRes?.data?.workspacesDetails?.clientId ?? '-'
+            }
+            clientSecret={
+              workspaceAuthRes?.data?.workspacesDetails?.clientSecret ?? '-'
+            }
+          />
+        ) : (
+          <div style={styles.generateTokenContainer}>
+            <p style={styles.generateTokenText}>Generate Token</p>
+            <Button
+              variant={'gradient'}
+              text={'Generate'}
+              onPress={() => {
+                generateWorkspace({ workspaceId: id, purpose: '' });
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: '#fff',
+                  fontSize: 15,
+                },
+              ]}
+              style={{
+                paddingVertical: 6,
+                borderRadius: 5,
+                paddingHorizontal: 12,
+              }}
+              icon={
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={'white'}
+                  size={16}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              }
+              isLoading={generateWorkspaceResponse?.isLoading}
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const actionMenuList = [
     {
@@ -57,13 +157,14 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         textStyle: { color: theme.text.primary },
       },
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
-      email: '-',
-      gst: '-',
+      email: item?.user?.email ?? '-',
+      gst: item?.gstIn ?? '-',
       action: (
         <div
           style={{
             display: 'flex',
-            justifyContent: 'flex-end',
+            justifyContent: 'center',
+            marginRight: -50
           }}
         >
           <Popup
@@ -75,25 +176,31 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
                   cursor: 'pointer',
                 }}
               >
-                &#8942;
+                <Icon
+                  type="material-community"
+                  name="key-variant"
+                  color="#8f9093"
+                  size={16}
+                />
               </span>
             }
+            open={popup}
+            onOpen={() => {
+              setPopup(true);
+              setSelectedId(item?.id);
+              getWorkspaceAuth({ workspaceId: item?.id });
+            }}
+            onClose={() => {
+              setPopup(false);
+              setSelectedId('');
+            }}
             position={['left top']}
             on={['hover']}
+            contentStyle={{ maxHeight: 350 }}
             closeOnDocumentClick
             nested
           >
-            <div style={styles.actionMenu}>
-              {actionMenuList.map((menuItem) => (
-                <div
-                  className="tooltip-row"
-                  style={styles.actionMenuText}
-                  onClick={menuItem.onClick}
-                >
-                  {menuItem.text}
-                </div>
-              ))}
-            </div>
+            {selectedId === item.id && getAuthTokenPopup(item?.id)}
           </Popup>
         </div>
       ),

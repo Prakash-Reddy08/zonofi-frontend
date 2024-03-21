@@ -10,6 +10,7 @@ import {
   updateChannelListSearchQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface IChannelsSidePanelSearchProps {
   test?: any;
@@ -31,20 +32,21 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
     <FormControl
       style={{
         borderBottom: '1px solid #BFC0C2',
-        width: '100%',
+        height: 60,
       }}
     >
       <Input
         style={{
           display: 'flex',
           justifyContent: 'center',
-          height: 52,
+          flex: 1,
           marginLeft: 16,
           width: 'auto',
           background: '#ECF0F4',
           margin: 10,
           borderRadius: 4,
         }}
+        className="comms-font-size-regular"
         disableUnderline={true}
         value={channelListSearchQuery}
         onChange={(e) => {
@@ -58,14 +60,9 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
               dispatch(updateChannelListSearchQuery(''));
             }}
             position="end"
-            style={{ marginRight: 16, cursor: 'pointer' }}
+            style={{ marginRight: 10, cursor: 'pointer' }}
           >
-            <Icon
-              type="antdesign"
-              size={20}
-              name={channelListSearchQuery === '' ? 'search1' : 'close'}
-              color="#808285"
-            />
+            <COMMS_SVGS.Search color="#808285" />
           </InputAdornment>
         }
       />

@@ -37,6 +37,7 @@ interface MessageActionsProps {
   onEditMessage: () => void;
   onCreateThread: () => void;
   chatBubbleWidth: number;
+  onReplyMessage: () => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -45,6 +46,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   onEditMessage,
   onCreateThread,
   chatBubbleWidth,
+  onReplyMessage,
 }) => {
   const pubnub = usePubNub();
   const navigate = useNavigate();
@@ -68,14 +70,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id } = message;
+  const { text, type, _id, sId } = message;
   const isPrinicpalTeamMember = ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const isOwn = isOwnMessage(pubnub, uuid || publisher || '');
+  const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
   const ownThread = msgThreads
     .flatMap((x) => x)
-    .find((val) => isOwnMessage(pubnub, val.uuid));
+    .find((val) => isOwnMessage(val.uuid));
 
   const onDeleteMessage = () => {
     try {
@@ -168,7 +170,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: text?.length !== 0,
+        condition: (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
@@ -183,6 +185,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       forward: {
         tooltip: 'Forward Message',
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
+        condition: true,
+      },
+      reply: {
+        tooltip: 'Reply',
+        icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
         condition: true,
       },
       delete: {
@@ -204,8 +211,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         msgActions = ['copy', 'thread', 'forward'];
       else if (channelType === ChannelTypeEnum.CUSTOMER)
         if (isPrinicpalTeamMember)
-          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['edit', 'copy', 'forward', 'delete'];
+          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
       else if (
         (
           [

@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
-import { Button, MessageType, ThemeContext, colors } from '@zonofi/shared';
-import '../chat-drawer.scss';
 import {
+  Button,
+  MessageType,
+  MultiToastType,
+  ThemeContext,
+  actionToastContent,
+  colors,
+} from '@zonofi/shared';
+import {
+  dispatch,
   getCurrentChannel,
+  getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
@@ -25,6 +34,27 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    if (postBotMessageAPIResponse.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'sent',
+        entity: 'input',
+      });
+      console.log(postBotMessageAPIResponse);
+      console.log(postBotMessageAPIResponse);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onCloseDrawer();
+    }
+  }, [postBotMessageAPIResponse]);
 
   const renderCreateOrderButton = () => {
     return (
@@ -38,14 +68,16 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
             'activity',
             JSON.stringify({
               type: 'order',
+              conversation: { id: currentChannel?.customerId },
               channelId: currentChannel?.id,
+              inviteId: currentChannel?.customerId,
+              workspaceId: sellerWorkspaceId,
               text: orderInput,
             })
           );
           postBotMessage({
-            body: formData,
+            body: { formData, sellerWorkspaceId },
           });
-          onCloseDrawer();
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}

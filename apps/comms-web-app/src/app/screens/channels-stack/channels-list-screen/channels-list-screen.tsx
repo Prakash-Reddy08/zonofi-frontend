@@ -35,6 +35,11 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
     background: colors.white.color,
     overflow: 'hidden',
   },
+  content: {
+    flex: 1,
+    borderLeft: '1px solid #BFC0C2',
+    display: 'flex',
+  },
 });
 
 export const ChannelsListScreen: React.FC = () => {

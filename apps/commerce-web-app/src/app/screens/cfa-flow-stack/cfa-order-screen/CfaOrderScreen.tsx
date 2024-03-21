@@ -368,9 +368,7 @@ export const CfaOrderScreen: React.FC = () => {
         ];
   }, [selectedTab]);
 
-  const tabs = isPharmConnect
-    ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
-    : ['All', `Waiting For Approval (${wfcCount})`];
+  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Track PO'];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)

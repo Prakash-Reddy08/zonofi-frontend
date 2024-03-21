@@ -11,22 +11,8 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
-
-export interface OrderDataLine {
-  orderId: number;
-  orderLineId: number;
-  poFileLineId: string;
-  skuCode: string;
-  title: string;
-  moq: number;
-  quantity: number;
-  price: number;
-  total: number;
-  newQty: number;
-  productVariantId: number;
-  deleted: boolean;
-}
+import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { OrderDataLine } from './interface';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -35,7 +21,13 @@ interface ViewOrderTableProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   onSaveChanges: () => void;
-  allowEdit: boolean;
+  searchKey: string;
+  activeRowInput: number;
+  keyboardHandler: (
+    actionType: string,
+    itemIndex: number,
+    e?: KeyboardEvent<HTMLInputElement>
+  ) => any;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -45,26 +37,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   isEdit,
   setIsEdit,
   onSaveChanges,
-  allowEdit,
+  searchKey,
+  activeRowInput,
+  keyboardHandler,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
-
-  useEffect(() => {
-    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
-    setData(sorted);
-  }, [data, sortBy, sortDirection]);
-
-  const onSearchHandler = debounce(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!isEdit) {
-        setSearchKey(e.target.value);
-      }
-    },
-    isEdit ? 500 : 0
-  );
 
   const deleteItem = (lineId: number) => {
     setData(
@@ -74,9 +53,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ...line,
             deleted: true,
             newQty: 0,
+            isEdited: true,
           };
         } else {
-          return line;
+          return { ...line };
         }
       })
     );
@@ -91,6 +71,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               ...line,
               newQty:
                 Math.ceil(Number(updatedQuantity) / (line.moq || 1)) * line.moq,
+              isEdited: true,
             };
           } else {
             return line;
@@ -102,7 +83,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.filter((x) => !x.deleted)
       ?.filter(
         (line) =>
           isEdit ||
@@ -113,7 +93,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         skuCode: (
           <div
             style={{
-              // marginBlock: 22,
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.table.underline,
@@ -126,13 +105,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         title: (
           <div
             style={{
-              // marginBlock: 22,
               fontSize: 16,
               ...theme.fontConfig.regular,
               color: theme.text.primary,
             }}
           >
-            {_.startCase(_.camelCase(item?.title))}
+            {item?.title}
           </div>
         ),
         quantity:
@@ -140,10 +118,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             <InputField
               theme={theme}
               initialVal={item?.newQty}
-              onChange={(newVal) => {
-                updateQuantity(index, newVal);
-              }}
+              onChange={updateQuantity}
               key={index}
+              itemIndex={index}
+              activeRowInput={activeRowInput}
+              keyboardHandler={keyboardHandler}
             />
           ) : (
             item?.quantity
@@ -156,14 +135,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <COMMS_SVGS.DeleteIcon
               color="#EA0500"
-              onClick={() => {
-                updateQuantity(index, 0);
-                deleteItem(index);
-              }}
+              onClick={() => deleteItem(index)}
             />
           </div>
         ),
-      }));
+        deleted: item.deleted,
+      }))
+      ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
 
   const viewActions = () => (
@@ -217,9 +195,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           background: theme.secondary,
           border: 'none',
         }}
-        onClick={() => {
-          onSaveChanges();
-        }}
+        onClick={() => onSaveChanges()}
       >
         Save Changes{' '}
       </button>
@@ -234,39 +210,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     SHARED_SVGS.SortIcon
   );
 
+  useEffect(() => {
+    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+    setData(sorted);
+  }, [data, sortBy, sortDirection]);
+
   return (
-    <>
-      <section>
-        {!isEdit ? (
-          <div className="search_bar">
-            <COMMS_SVGS.Search className="icon" />
-            <input
-              // value={searchKey}
-              onChange={onSearchHandler}
-              placeholder={'Search SKU, Product Name'}
-              style={theme.fontConfig.regular}
-            />
-          </div>
-        ) : (
-          <div />
-        )}
-        {allowEdit && (isEdit ? editActions() : viewActions())}
-      </section>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(data || [])}
-        tableContainerStyles={{
-          borderInline: '1px solid #DFE0E0',
-          borderBottom: '1px solid #DFE0E0',
-          borderRadius: 8,
-          backgroundColor: '#ffffff',
-          marginInline: 16,
-          marginBottom: 16,
-          width: 'auto',
-          height: '100%',
-        }}
-      />
-    </>
+    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data || [])} />
   );
 };
 
@@ -274,12 +224,29 @@ const InputField = ({
   initialVal,
   onChange,
   theme,
+  itemIndex,
+  activeRowInput,
+  keyboardHandler,
 }: {
   initialVal: number;
-  onChange: (val: number) => void;
+  onChange: (index: number, val: number) => void;
   theme: Theme;
+  itemIndex: number;
+  activeRowInput: number;
+  keyboardHandler: (
+    actionType: string,
+    itemIndex: number,
+    e?: KeyboardEvent<HTMLInputElement>
+  ) => any;
 }) => {
   const [val, setVal] = useState(initialVal?.toString());
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (activeRowInput === itemIndex) {
+      ref.current.focus();
+    }
+  }, [activeRowInput]);
 
   return (
     <div
@@ -298,26 +265,26 @@ const InputField = ({
           width: 110,
         }}
       >
-        <div
+        <input
           style={{
-            display: 'flex',
+            border: 'none',
+            textAlign: 'right',
+            width: '100%',
+            background: 'inherit',
             padding: 8,
           }}
-        >
-          <input
-            style={{
-              border: 'none',
-              textAlign: 'right',
-              width: '100%',
-            }}
-            onChange={(e) => setVal(e?.target.value)}
-            onBlur={() => {
-              const qty = Number(val);
-              onChange(!_.isNaN(qty) ? qty : initialVal);
-            }}
-            value={val}
-          />
-        </div>
+          ref={ref}
+          onChange={(e) => setVal(e?.target.value)}
+          onKeyDown={(e) => {
+            keyboardHandler('', itemIndex, e);
+          }}
+          onBlur={() => {
+            const qty = Number(val);
+            onChange(itemIndex, !_.isNaN(qty) ? qty : initialVal);
+          }}
+          value={val}
+          key={itemIndex}
+        />
       </div>
     </div>
   );

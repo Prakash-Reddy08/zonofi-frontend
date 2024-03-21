@@ -17,6 +17,7 @@ import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { SelectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
+import { View } from 'react-native';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -52,6 +53,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = (!folderName && createClicked) || isNameAlreadyExists;
+
+  const moveToFolderValidation =
+    props.isSubFolder && !selectedFolder && createClicked;
 
   React.useEffect(() => {
     if (createFolderResponse.isSuccess) {
@@ -213,31 +217,51 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             marginTop: 10,
           }}
         >
-          {colors?.map((clor, index) => (
-            <span
-              onClick={() => {
-                if (props.isSubFolder) {
-                  setSubfolderColorVariationIndex(index);
-                } else {
-                  setFolderColor(clor);
-                }
-              }}
-              style={{
-                width: 32,
-                height: 32,
-                marginRight: 12,
-                backgroundColor: clor,
-                borderRadius: '50%',
-                cursor: 'pointer',
+          {colors?.map((clor, index) => {
+            return (
+              <>
+                {clor === folderColor ||
+                index === subfolderColorVariationIndex ? (
+                  <View style={{ position: 'relative' }}>
+                    <Icon
+                      type="octicon"
+                      name="check"
+                      color={'#FFFFFF'}
+                      size={18}
+                      style={{
+                        position: 'absolute',
+                        left: '8px',
+                        top: '7px',
+                      }}
+                    />
+                  </View>
+                ) : null}
+                <span
+                  onClick={() => {
+                    if (props.isSubFolder) {
+                      setSubfolderColorVariationIndex(index);
+                    } else {
+                      setFolderColor(clor);
+                    }
+                  }}
+                  style={{
+                    width: 32,
+                    height: 29,
+                    marginRight: 12,
+                    backgroundColor: clor,
+                    borderRadius: '50%',
+                    cursor: 'pointer',
 
-                display: 'inline-block',
-                ...(clor === folderColor ||
-                index === subfolderColorVariationIndex
-                  ? selectedColorBorderStyle
-                  : {}),
-              }}
-            ></span>
-          ))}
+                    display: 'inline-block',
+                    ...(clor === folderColor ||
+                    index === subfolderColorVariationIndex
+                      ? selectedColorBorderStyle
+                      : {}),
+                  }}
+                ></span>
+              </>
+            );
+          })}
         </div>
       </div>
     );
@@ -258,6 +282,16 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     ) {
       validate = false;
     }
+
+    if (
+      folderName &&
+      !folderColor &&
+      !props.isSubFolder &&
+      !props.isRenameFolder
+    ) {
+      validate = false;
+    }
+
     return (
       <div
         style={{
@@ -268,8 +302,18 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           cursor: 'pointer',
         }}
         onClick={(event) => {
-          !folderName && setCreateClicked(true);
-          folderName && handleCreateChannel();
+          if (!validate) {
+            (!folderName || (props.isSubFolder && !selectedFolder)) &&
+              setCreateClicked(true);
+            !props.isSubFolder &&
+              !props.isRenameFolder &&
+              folderName &&
+              !folderColor &&
+              setCreateClicked(true);
+          } else {
+            !folderName && setCreateClicked(true);
+            folderName && handleCreateChannel();
+          }
         }}
       >
         {validate ? (
@@ -324,49 +368,43 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     </div>
   );
 
-  const ModalContainer = () => {
-    return (
-      <div
-        style={{
-          background: 'white',
-          width: '30vw',
-          borderRadius: 10,
-          height: props.isSubFolder ? '50vh' : '40vh',
-          padding: 32,
-          overflowY: 'scroll',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        {modalHeader()}
-        <FolderNameInput
-          channelName={folderName}
-          setCreateClicked={setCreateClicked}
-          setChannelName={setFolderName}
-          validationError={validationError}
-          isNameAlreadyExists={isNameAlreadyExists}
-          isSubFolder={props?.isSubFolder}
+  const ModalContainer = (
+    <div
+      style={{
+        background: 'white',
+        width: '30vw',
+        borderRadius: 10,
+        height: props.isSubFolder ? '50vh' : '40vh',
+        padding: 32,
+        overflowY: 'scroll',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      {modalHeader()}
+      <FolderNameInput
+        channelName={folderName}
+        setCreateClicked={setCreateClicked}
+        setChannelName={setFolderName}
+        validationError={validationError}
+        isNameAlreadyExists={isNameAlreadyExists}
+        isSubFolder={props?.isSubFolder}
+      />
+      {colorSelection()}
+      {props.isSubFolder && !props.isRenameFolder && (
+        <MoveToFolder
+          folderListData={[...foldersListData.filter((item) => !item.parentId)]}
+          selectedFolder={selectedFolder}
+          setSelectedFolder={setSelectedFolder}
+          validationError={moveToFolderValidation}
         />
-        {colorSelection()}
-
-        {props.isSubFolder && !props.isRenameFolder && (
-          <MoveToFolder
-            folderListData={[
-              ...foldersListData.filter((item) => !item.parentId),
-            ]}
-            selectedFolder={selectedFolder}
-            setSelectedFolder={setSelectedFolder}
-            validationError={
-              props.isSubFolder && !selectedFolder && createClicked
-            }
-          />
-        )}
-        {createButton()}
-      </div>
-    );
-  };
+      )}
+      {createButton()}
+    </div>
+  );
+  
   return (
     <Modal
       open={props.createModalOpen}
@@ -378,7 +416,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer></ModalContainer>
+      {ModalContainer}
     </Modal>
   );
 };

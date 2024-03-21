@@ -1,20 +1,12 @@
-import {
-  Button,
-  OrderStatusEnum,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Button, OrderStatusEnum, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  OrderDetails,
-  OrderHistory,
-  OrderProductsList,
-  OrderSummary,
-  UserDetails,
+  OrderDetailsView,
+  OrderEditView,
 } from '@zonofi/zono-money-order-stack';
 import {
+  PoOrderDetailsResponse,
   getCustomerInvite,
   useCheckoutOrdersMutation,
   useGetTrackPODetailsMutation,
@@ -29,17 +21,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const { orderId } = params;
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-
-  const [selectedTab, setSelectedTab] = useState('details');
   const [isEdit, setIsEdit] = useState(false);
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
-  const orderData = useMemo(
-    () => (response?.isSuccess ? response?.data : undefined),
-    [response]
-  );
+  const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
 
   const getOrder = () => {
     fetch({
@@ -56,19 +43,6 @@ export const OrderDetailsScreen: React.FC = () => {
     getOrder();
   }, [orderId]);
 
-  const tabs = {
-    details: <OrderDetails orderData={orderData} />,
-    products: (
-      <OrderProductsList
-        getOrder={getOrder}
-        orderData={orderData}
-        isEdit={isEdit}
-        setIsEdit={setIsEdit}
-      />
-    ),
-    history: <OrderHistory orderId={Number(orderId)} />,
-  };
-
   const onConfirm = () => {
     if (orderData?.pofileId)
       checkout({
@@ -84,31 +58,28 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [checkoutResponse]);
 
+  useEffect(() => {
+    if (response?.isSuccess) {
+      setOrderData(response?.data);
+    }
+  }, [response]);
+
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      <div
-        className="container"
-        style={{
-          height:
-            orderData?.status === OrderStatusEnum.ADDING_ITEMS ? '94%' : '100%',
-        }}
-      >
-        <UserDetails variant="order" />
-        <OrderSummary
-          skuCount={orderData?.skuCount || ''}
-          schemeSavings={getFormattedAmount(Number(orderData?.discount))}
-          netOrderValue={getFormattedAmount(Number(orderData?.totalWithTax))}
-          tabs={Object.keys(tabs)}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-          status={orderData?.orderState || ''}
+      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
+        <OrderEditView
+          orderData={orderData}
+          getOrder={getOrder}
+          isEdit={isEdit}
+          setIsEdit={setIsEdit}
         />
-        {tabs[selectedTab]}
-      </div>
-      {orderData?.status === OrderStatusEnum.ADDING_ITEMS && (
+      ) : (
+        <OrderDetailsView orderData={orderData} getOrder={getOrder} />
+      )}
+      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS && (
         <Button
           variant={'plain'}
-          text={'Confirm'}
+          text={'Send Order'}
           disabled={isEdit}
           plainColor={
             isEdit ? theme.disabledButton.background : theme.secondary

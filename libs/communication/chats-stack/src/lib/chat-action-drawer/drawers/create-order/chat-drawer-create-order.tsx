@@ -18,7 +18,6 @@ import {
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import '../chat-drawer.scss';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -47,7 +46,7 @@ export const ChatDrawerForCreateOrder: React.FC<
         open: false,
         type: ChatActionType.SEND_ORDERS,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })

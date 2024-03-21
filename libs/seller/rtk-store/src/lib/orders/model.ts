@@ -727,7 +727,7 @@ export interface FacetValue {
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
-    customerWorkspaceId: string;
+    customerWorkspaceId?: string;
   };
   body: {
     workspaceId: string;
@@ -736,8 +736,8 @@ export interface ListOrderRequest {
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
@@ -756,7 +756,7 @@ export interface ListOrderRequest {
     includeCFA?: boolean;
     includeDivision?: boolean;
     includeStatus?: boolean;
-    skip?: boolean;
+    skip?: number | boolean;
   };
   dispatchFilters?: boolean;
 }
@@ -1189,6 +1189,9 @@ export interface POLines {
     translations?: {
       name?: string;
     }[];
+    MOQ?: number;
+    packSize?: number;
+    productVariantId?: number;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1320,7 +1323,7 @@ export interface PoOrderDetailsResponse {
   userType: string;
   userName: string;
   companyName: string;
-  orderedBy: OrderBy;
+  orderedBy: string;
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
@@ -1564,7 +1567,7 @@ export interface EditLineData {
   multiMapping?: string;
   orderedAmt: number;
   orderNumber?: string;
-  productVariantId: number;
+  productVariantId?: number;
   id: number | string;
   newQty?: number;
   orderedQty?: number;
@@ -1602,14 +1605,15 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId: string;
+    orderId?: string;
     customerId: string;
     lines: UpdatedLine[];
+    poFileId?: string;
   };
 }
 
 export interface UpdatedLine {
-  productVariantId: number;
+  productVariantId?: number;
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;

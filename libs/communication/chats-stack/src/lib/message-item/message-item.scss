@@ -90,13 +90,12 @@
         }
 
         .username {
-          font: var(--font-regular-12);
           color: var(--text-black);
         }
       }
 
       &__main {
-        padding: 0 42px;
+        padding: 0 30px;
         display: flex;
         flex-direction: column;
         max-width: 100%;
@@ -157,16 +156,18 @@
           .image-wrapper {
             position: relative;
             display: inline-block;
+            object-fit: contain;
 
             img {
               border-radius: 4px;
               max-width: 100%;
               cursor: pointer;
               position: relative;
+              object-fit: contain;
 
               &.single {
-                height: 200px;
-                width: 400px;
+                max-height: 300px;
+                max-width: 400px;
               }
 
               &.multiple {

@@ -28,44 +28,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     selectedEmojiId,
   } = props;
 
-  const StreamInput = (): JSX.Element => {
-    return (
-      <OutlinedInput
-        id="channel-name"
-        key="channel-name-2"
-        startAdornment={
-          <InputAdornment position="start">
-            {' '}
-            <Emoji unified={selectedEmojiId} size={16} />
-          </InputAdornment>
-        }
-        endAdornment={
-          <InputAdornment position="end">
-            {props.channelName.length}/24
-          </InputAdornment>
-        }
-        inputProps={{
-          style: {
-            ...theme.fontConfig.regular,
-            fontSize: 16,
-          },
-        }}
-        disabled={props.disableInput || false}
-        value={props.channelName}
-        label="Channel Name"
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          const maxLength = 24;
-
-          if (e.target.value.length <= maxLength) {
-            setChannelName(e.target.value);
-            setCreateClicked(false);
-          }
-        }}
-        autoFocus={true}
-      />
-    );
-  };
+  
   const { theme } = React.useContext(ThemeContext);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -87,7 +50,40 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
           >
             Channel Name
           </InputLabel>
-          {StreamInput()}
+          <OutlinedInput
+            id="channel-name"
+            key="channel-name-2"
+            startAdornment={
+              <InputAdornment position="start">
+                {' '}
+                <Emoji unified={selectedEmojiId} size={16} />
+              </InputAdornment>
+            }
+            endAdornment={
+              <InputAdornment position="end">
+                {props.channelName.length}/24
+              </InputAdornment>
+            }
+            inputProps={{
+              style: {
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+              },
+            }}
+            disabled={props.disableInput || false}
+            value={channelName}
+            label="Channel Name"
+            style={{ width: '100%' }}
+            onChange={(e) => {
+              const maxLength = 24;
+
+              if (e.target.value.length <= maxLength) {
+                setChannelName(e.target.value);
+                setCreateClicked(false);
+              }
+            }}
+            autoFocus={true}
+          />
           {validationError && (
             <FormHelperText
               sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}

@@ -1,404 +1,167 @@
-import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
-import { EditedPOLine, ProductVariant } from '@zonofi/zono-money-store';
-import moment from 'moment';
+import { ThemeContext } from '@zonofi/shared';
+import {
+  EditedPOLine,
+  ProductVariant,
+  getCustomerInvite,
+  useUpdateOrderByCfaMutation,
+} from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import {
-  FlexAlignType,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import './add-to-order.scss';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
-/* eslint-disable-next-line */
 export interface AddToOrderProps {
   product?: ProductVariant;
-  productInOrder: EditedPOLine;
-  setOrderData?: (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData: EditedPOLine,
-    poFileLineId?: string,
-    fromAddProduct?: boolean
-  ) => void;
-  showDelete?: boolean;
-  alignment?: FlexAlignType;
-  fromPoDetails?: boolean;
-  editable?: boolean;
-  showInfo?: boolean;
-  fromAddProduct?: boolean;
-  showUom?: boolean;
+  orderline: EditedPOLine;
+  orderId?: number;
+  allowUpdate?: boolean;
+  updateLine?: (line: EditedPOLine) => void;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
   product,
-  productInOrder,
-  setOrderData,
-  showDelete = true,
-  alignment,
-  fromPoDetails = false,
-  editable = false,
-  showInfo = false,
-  fromAddProduct = false,
-  showUom = false,
+  orderline,
+  orderId,
+  allowUpdate = false,
+  updateLine,
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const [value, setValue] = useState(productInOrder?.newQty?.toString());
+  const [value, setValue] = useState(orderline?.newQty?.toString());
   const [moqError, setMoqError] = useState(false);
-  const [justMounted, setJustMounted] = useState(true);
 
-  const productMOQ = useMemo(() => productInOrder?.MOQ || 1, [productInOrder]);
+  const productMOQ = useMemo(
+    () => orderline?.MOQ || product?.minOrderQty || 1,
+    [orderline, product]
+  );
+
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
+  const [editOrder] = useUpdateOrderByCfaMutation();
+
+  const onSaveChanges = () => {
+    if (orderline.productVariantId) {
+      editOrder({
+        customerId: inviteId,
+        workspaceId: seller?.workspaceId,
+        lines: [
+          {
+            productVariantId: orderline.productVariantId,
+            quantity: orderline.newQty?.toString(),
+          },
+        ],
+        orderId: orderId?.toString() || '',
+      })
+        .unwrap()
+        .then((res) => {
+          if (res.orderLines) {
+            const line = res.orderLines?.find(
+              (x) => x.productVariantId === orderline.productVariantId
+            );
+            const qty = line?.quantity || orderline.quantity || 0;
+            orderline.newQty = qty;
+            updateLine && updateLine(orderline);
+            setValue(qty?.toString());
+          }
+        })
+        .catch((e) => console.error('add-to-order', e));
+    }
+  };
+
+  const onEdit = (newValue: string) => {
+    if (Number(newValue) < productMOQ) {
+      setMoqError(true);
+      setTimeout(() => {
+        setMoqError(false);
+      }, 2500);
+      setValue(Math.ceil(orderline?.newQty)?.toString());
+    } else {
+      const qty = Math.ceil(Number(newValue) / productMOQ) * productMOQ;
+      orderline.newQty = qty;
+      if (allowUpdate) {
+        onSaveChanges();
+      } else {
+        orderline.isEdited = true;
+        setValue(qty.toString());
+      }
+    }
+  };
 
   const onIncrement = () => {
-    const newLineData: EditedPOLine = { ...productInOrder };
-    if (productInOrder?.newQty) {
-      newLineData.newQty = productInOrder?.newQty + productMOQ;
-      newLineData.isEdited = true;
-      // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
+    const qty = orderline?.newQty + productMOQ;
+    orderline.newQty = qty;
+    if (allowUpdate) {
+      onSaveChanges();
+    } else {
+      orderline.isEdited = true;
+      setValue(qty.toString());
     }
-    setOrderData &&
-      setOrderData(
-        'updateLine',
-        productInOrder?.productVariantId || 0,
-        newLineData,
-        productInOrder?.poFileLineId,
-        fromAddProduct
-      );
   };
 
   const onDecrement = () => {
-    const newLineData: EditedPOLine = { ...productInOrder, isEdited: true };
-
-    if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
+    const qty = orderline?.newQty - productMOQ;
+    if (qty < productMOQ) {
       setMoqError(true);
       setTimeout(() => {
         setMoqError(false);
       }, 2500);
     } else {
-      if (
-        productInOrder?.newQty &&
-        productInOrder?.newQty !== 0 &&
-        !(productInOrder?.newQty - productMOQ < productMOQ)
-      ) {
-        newLineData.newQty = productInOrder?.newQty - productMOQ;
-        // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
-      }
-      if (newLineData.newQty === 0) {
-        setOrderData &&
-          setOrderData(
-            'deleteLine',
-            productInOrder?.productVariantId || 0,
-            newLineData,
-            productInOrder?.poFileLineId,
-            fromAddProduct
-          );
+      orderline.newQty = qty;
+      if (allowUpdate) {
+        onSaveChanges();
       } else {
-        setOrderData &&
-          setOrderData(
-            'updateLine',
-            productInOrder?.productVariantId || 0,
-            newLineData,
-            productInOrder?.poFileLineId,
-            fromAddProduct
-          );
+        orderline.isEdited = true;
+        setValue(qty.toString());
       }
-    }
-  };
-
-  const onEditQty = () => {
-    const newLineData: EditedPOLine = { ...productInOrder };
-    if (productInOrder?.newQty && value) {
-      // newQty should be multiplier of productMOQ;
-      newLineData.newQty = Math.ceil(Number(value) / productMOQ) * productMOQ;
-      newLineData.isEdited = true;
-    }
-    if (newLineData?.newQty === 0) {
-      setOrderData &&
-        setOrderData(
-          'deleteLine',
-          productInOrder?.productVariantId || 0,
-          productInOrder,
-          productInOrder?.poFileLineId
-        );
-    } else {
-      if (Number(value) < productMOQ) {
-        setMoqError(true);
-        setTimeout(() => {
-          setMoqError(false);
-        }, 2500);
-        setValue(
-          (Math.ceil(Number(value) / productMOQ) * productMOQ)?.toString()
-        );
-      } else {
-        setOrderData &&
-          setOrderData(
-            'updateLine',
-            productInOrder?.productVariantId || 0,
-            newLineData,
-            productInOrder?.poFileLineId,
-            fromAddProduct
-          );
-      }
-    }
-  };
-
-  const handleBlur = () => {
-    if (!justMounted) {
-      onEditQty();
-    } else {
-      setJustMounted(false);
     }
   };
 
   const onAdd = () => {
-    if (product) {
-      let disc = 0;
-      if (product?.promotions) {
-        disc = product?.promotions[0]?.discount
-          ? Number(product?.promotions[0]?.discount)
-          : 0;
-      }
-
-      const newLineData: EditedPOLine = {
-        isEdited: true,
-        deleted: false,
-        newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
-        createdAt: moment().toISOString(),
-        updatedAt: moment().toISOString(),
-        MOQ: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
-        orderId: 0,
-        unitPrice: String(product?.price / 100 - disc),
-        unitPriceWithTax: String((product?.PTR ?? 0) / 100),
-        divisionId: product?.division && product?.division[0]?.divisionId,
-        divisionName: (product?.division && product?.division[0]?.name) || '',
-        productVariantId: product?.id,
-        productVariant: {
-          sku: product?.sku,
-          translations: [{ name: product?.name }],
-        },
-        promotionIds: product?.promotions?.map(({ id }) => id),
-        poFileLineId: '',
-      };
-
-      setOrderData &&
-        setOrderData(
-          'addLine',
-          productInOrder?.productVariantId || 0,
-          newLineData,
-          productInOrder?.poFileLineId
-        );
+    orderline.newQty = productMOQ;
+    if (allowUpdate) {
+      onSaveChanges();
+    } else {
+      orderline.isEdited = true;
+      setValue(productMOQ?.toString());
     }
   };
 
-  const onDelete = () => {
-    setOrderData &&
-      setOrderData(
-        'deleteLine',
-        productInOrder?.productVariantId || 0,
-        productInOrder,
-        productInOrder?.poFileLineId,
-        fromAddProduct
-      );
-  };
-
   useEffect(() => {
-    setValue(productInOrder?.newQty?.toString());
-  }, [productInOrder?.newQty]);
+    setValue(orderline?.newQty?.toString());
+  }, [orderline?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment }}>
-      {productInOrder?.newQty ? (
-        editable ? (
-          <View style={styles.cartContainer}>
-            {showUom && product?.baseUom && (
-              <Text style={[theme.fontConfig.regular, styles.uomText]}>
-                {product?.baseUom}
-              </Text>
-            )}
-            <View style={{ flexDirection: 'column' }}>
-              <View
-                style={[
-                  styles.counterContainer,
-                  {
-                    borderColor: '#DFE0E0',
-                  },
-                ]}
-              >
-                <TouchableOpacity onPress={() => onDecrement()}>
-                  <Icon
-                    type="antdesign"
-                    name="minus"
-                    color={theme?.table.underline}
-                    size={20}
-                    style={[styles.incrementButtons]}
-                  />
-                </TouchableOpacity>
-                <TextInput
-                  value={value}
-                  onChangeText={(val) => {
-                    if (isFinite(Number(val)) && Number(val) >= 0) {
-                      setValue(val);
-                    }
-                  }}
-                  onBlur={handleBlur}
-                  style={[
-                    styles.inputBox,
-                    {
-                      backgroundColor: theme?.addToCart?.input,
-                    },
-                  ]}
-                />
-                <TouchableOpacity onPress={() => onIncrement()}>
-                  <Icon
-                    type="antdesign"
-                    name="plus"
-                    size={20}
-                    color={theme?.table.underline}
-                    style={[styles.incrementButtons]}
-                  />
-                </TouchableOpacity>
-              </View>
+    <div className="add-to-order">
+      {Number(value) !== 0 ? (
+        <div className="update">
+          <div className="icon" onClick={onDecrement}>
+            <Icon type="antdesign" name="minus" color="#34a7e8" size={16} />
+          </div>
+          <input
+            type="number"
+            value={value}
+            onChange={(e) => setValue(e?.target.value)}
+            onBlur={(e) => {
+              onEdit(e?.target.value);
+            }}
+          />
 
-              {moqError && (
-                <View
-                  style={{
-                    backgroundColor: theme.status.danger,
-                    borderRadius: 4,
-                    paddingHorizontal: '0.5vw',
-                    paddingVertical: '0.2vh',
-                    alignItems: 'center',
-                    position: 'absolute',
-                    top: '80%',
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      fontSize: 10,
-                      color: colors.white.color,
-                      textAlign: 'center',
-                    }}
-                  >
-                    Qty can’t be below product MOQ
-                  </Text>
-                </View>
-              )}
-            </View>
-            {showInfo && (
-              <View style={{ marginLeft: 4, marginBottom: 2 }}>
-                <ProductQuantityInfo
-                  orderedQty={Number(productInOrder.newQty) ?? 0}
-                  uploadedQty={productInOrder.uploadedQty ?? 0}
-                  minOrderQty={productInOrder.MOQ ?? 0}
-                />
-              </View>
-            )}
-
-            {showDelete ? (
-              <TouchableOpacity
-                onPress={() => onDelete()}
-                style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
-              >
-                <Icon name="trash" type="evilicon" size={24} color="#EA0500" />
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-                marginRight: 2,
-              }}
-            >
-              {productInOrder.newQty}
-            </Text>
-            {showInfo && (
-              <ProductQuantityInfo
-                orderedQty={Number(productInOrder.newQty) ?? 0}
-                uploadedQty={productInOrder.uploadedQty ?? 0}
-                minOrderQty={productInOrder.MOQ ?? 0}
-              />
-            )}
-          </View>
-        )
-      ) : fromPoDetails ? null : (
-        <Pressable
-          onPress={onAdd}
-          disabled={false}
-          style={{
-            paddingHorizontal: 12,
-            paddingVertical: 4,
-            borderColor: theme?.table.underline,
-            borderWidth: 1,
-            borderRadius: 4,
-          }}
-        >
-          <Text
-            style={[
-              theme.fontConfig.medium,
-              {
-                fontSize: 14,
-                color: theme?.table.underline,
-              },
-            ]}
-          >
-            Add to Order
-          </Text>
-        </Pressable>
+          <div className="icon" onClick={onIncrement}>
+            <Icon type="antdesign" name="plus" color="#34a7e8" size={16} />
+          </div>
+        </div>
+      ) : (
+        <span className="add" style={theme.fontConfig.semiBold} onClick={onAdd}>
+          Add to Order
+        </span>
       )}
-    </View>
+      {moqError && (
+        <div className="moq-error" style={theme.fontConfig.semiBold}>
+          Qty can’t be below product MOQ
+        </div>
+      )}
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  cartContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 5,
-  },
-  counterContainer: {
-    flexDirection: 'row',
-    borderRadius: 6,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1,
-    minWidth: 120,
-  },
-  incrementButtons: {
-    flex: 1,
-    display: 'flex',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(68, 129, 180, 0.05)',
-    paddingVertical: 5,
-    paddingHorizontal: 5,
-  },
-  uomText: {
-    color: '#BFC0C2',
-    fontSize: 14,
-    textAlign: 'center',
-    minWidth: 35,
-  },
-  inputBox: {
-    width: wp(3.5),
-    height: hp(3.5),
-    display: 'flex',
-    padding: 3,
-    textAlign: 'center',
-    alignSelf: 'center',
-    fontSize: 14,
-    flex: 1,
-  },
-});
 
 export default AddToOrder;

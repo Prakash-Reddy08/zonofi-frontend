@@ -519,7 +519,7 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = isPharmConnect ? ['Orders', 'Track PO'] : ['Orders'];
+  const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {
     totalOrders:

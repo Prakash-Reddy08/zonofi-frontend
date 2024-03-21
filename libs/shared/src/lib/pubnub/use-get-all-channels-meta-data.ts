@@ -63,6 +63,13 @@ export const useGetAllChannelsMetaData = (
                     channelCustom['description']) as string,
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
+                  hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
+                  hasLatestPayment: channelCustom[
+                    'hasLatestPayment'
+                  ] as boolean,
+                  hasPriceListEnquiry: channelCustom[
+                    'hasPriceListEnquiry'
+                  ] as boolean,
                   latestTransactionMessage: channelCustom[
                     'latestTransactionMessage'
                   ] as string,
@@ -70,6 +77,9 @@ export const useGetAllChannelsMetaData = (
                     'latestMessageTimeToken'
                   ] as string,
                   isActive: channelCustom['isActive'] as boolean,
+                  latestWaMessageTimeToken: channelCustom[
+                    'latestWaMessageTimeToken'
+                  ] as string,
                 };
               }
             });

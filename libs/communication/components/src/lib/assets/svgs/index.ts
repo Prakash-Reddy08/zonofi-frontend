@@ -61,6 +61,7 @@ import { ReactComponent as SendCampaignIcon } from './sendCampaignIcon.svg';
 import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
 import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
+import { ReactComponent as FileBlue } from './file-blue.svg';
 import { Environment, getConfigValue } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
@@ -137,4 +138,5 @@ export const COMMS_SVGS = {
   Expired,
   Active,
   ComingSoon,
+  FileBlue,
 };

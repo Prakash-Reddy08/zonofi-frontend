@@ -73,6 +73,11 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
       svg: SHARED_SVGS.DTERP,
       theme: theme.orderTypeTags.dterp,
     },
+    [OrderImportSourceEnum.WHATSAPP]: {
+      label: 'Whatsapp Order',
+      svg: SHARED_SVGS.DTERP,
+      theme: theme.orderTypeTags.dterp,
+    },
   };
 
   const orderMessageHeaderText: OrderMessageHeaderTextType = {
@@ -174,7 +179,6 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
         <div
           style={{
             ...theme.fontConfig.medium,
-            fontSize: 14,
             color: isHover
               ? colors.zonoWhite.color
               : isInvoice
@@ -182,6 +186,7 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
               : colors.steelBlue.color,
             cursor: 'pointer',
           }}
+          className="comms-font-size-regular"
         >
           {text}
         </div>
@@ -242,9 +247,9 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
             style={{
               ...theme.fontConfig.regular,
               fontWeight: '600',
-              fontSize: 18,
               color: colors.zonoWhite.color,
             }}
+            className="comms-font-size-sub-heading"
           >
             {orderMessageHeaderText[messageData?.status]?.text}
           </div>
@@ -273,9 +278,9 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
               <span
                 style={{
                   ...theme.fontConfig.medium,
-                  fontSize: 14,
                   color: colors.zonoWhite.color,
                 }}
+                className="comms-font-size-regular"
               >
                 {`${
                   appId === AppId.order ? 'Order' : 'Return'
@@ -300,7 +305,7 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
           width: '100%',
         }}
       >
-        <section
+        <div
           style={{
             display: 'flex',
             paddingBlock: 16,
@@ -327,17 +332,16 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
                 style={{
                   ...theme.fontConfig.regular,
                   color: colors.gray.primary,
-                  fontSize: 14,
                   // @ts-ignore
                   textWrap: 'nowrap',
                 }}
+                className="comms-font-size-regular"
               >
                 {item.name}
               </div>
               <div
                 style={{
                   ...theme.fontConfig.regular,
-                  fontSize: 14,
                   textDecoration: item.isLink ? 'underline' : undefined,
                   color: item.isLink
                     ? colors.steelBlue.color
@@ -346,12 +350,13 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
                   // @ts-ignore
                   textWrap: 'nowrap',
                 }}
+                className="comms-font-size-regular"
               >
                 {item.value}
               </div>
             </div>
           ))}{' '}
-        </section>
+        </div>
         {/* divider */}
         <div
           style={{
@@ -373,7 +378,7 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
             }}
           />
         </div>
-        <section
+        <div
           style={{
             display: 'flex',
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -395,8 +400,8 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
               style={{
                 ...theme.fontConfig.regular,
                 color: colors.gray.primary,
-                fontSize: 14,
               }}
+              className="comms-font-size-regular"
             >
               Track Status:{' '}
             </span>
@@ -457,7 +462,7 @@ export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
               />
             )}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );

@@ -48,3 +48,5 @@ export type CustomerDrawerKey = 'details' | 'address' | 'link';
 export type CFADrawerKey = 'details';
 
 export type HeadDivisionDrawerKey = 'details';
+
+export type ChatActionViewVariant = 'search' | 'review';

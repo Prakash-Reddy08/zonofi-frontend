@@ -3,9 +3,9 @@ import React, {
   ReactElement,
   UIEvent,
   useCallback,
-  useContext,
   useEffect,
   useRef,
+  useState,
 } from 'react';
 import {
   COMMS_SVGS,
@@ -25,7 +25,13 @@ import { WelcomeMessage } from './welcome-message';
 import _, { isEqual } from 'lodash';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { useLocation } from 'react-router-dom';
-import { getWorkspaceTimezone, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsScrollToBottom,
+  getWorkspaceTimezone,
+  updateScrollToBottom,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -47,7 +53,7 @@ export type MessageListProps = CommonMessageListProps & {
  * messages with emojis and to show those reactions immediately.
  */
 export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
-  const { addCustomerModal, onScroll, fetchMessages } = props;
+  const { addCustomerModal } = props;
   const {
     channel,
     fetchHistory,
@@ -63,7 +69,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     unreadMessages,
     initMessagesLoaded,
     isThread,
-  } = useMessageListCore(props);
+  } = useMessageListCore();
 
   const location = useLocation();
   const { theme } = React.useContext(ThemeContext);
@@ -78,6 +84,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const spinnerRef = useRef<HTMLDivElement>(null);
 
+  const [lastScrollPosition, setLastScrollPosition] = useState(0);
+
   const isSpinnerVisible = useIntersectionObserver(spinnerRef)?.isIntersecting;
   const wasSpinnerVisible = usePrevious(isSpinnerVisible);
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
@@ -85,14 +93,16 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const resizeEntry = useResizeObserver(listRef);
 
   const timeZone = useAppSelector(getWorkspaceTimezone);
+  const newMessageSent = useAppSelector(getIsScrollToBottom);
 
   /*
   /* Commands
   */
   const scrollToBottom = useCallback(() => {
-    if (!listRef.current || !listRef.current.scroll) return;
+    if (!listRef.current) return;
     setScrolledBottom(true);
-    listRef.current.scroll({ top: listRef.current.scrollHeight });
+    listRef.current.scrollTop = listRef.current.scrollHeight;
+    setLastScrollPosition(0);
   }, [setScrolledBottom]);
 
   /**
@@ -113,22 +123,17 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchMoreHistory();
 
     async function fetchMoreHistory() {
-      const welcomeMessage = listRef.current?.querySelector(
-        '.pn-msg-welcome'
-      ) as HTMLDivElement;
       const firstMessage = listRef.current?.querySelector(
-        '.pn-msg__dateSeparator' || '.pn-msg'
+        '.dateSeparator' || '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
       if (listRef.current?.scroll)
-        if (welcomeMessage) {
-          listRef.current?.scroll({ top: welcomeMessage.offsetTop });
-        } else if (firstMessage) {
-          listRef.current?.scroll({ top: firstMessage.offsetTop });
+        if (firstMessage) {
+          listRef.current.scrollTop =
+            listRef.current.scrollHeight - lastScrollPosition;
         }
     }
   }, [
-    fetchHistory,
     isSpinnerVisible,
     wasSpinnerVisible,
     initMessagesLoaded,
@@ -167,21 +172,25 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     if (!_.isEmpty(channel)) {
       if (isBottomVisible) {
         setUnreadMessages(0);
-        messages.length > 0 && updateMetaData();
       }
+      messages.length > 0 && updateMetaData();
       setScrolledBottom(isBottomVisible);
     }
-  }, [isBottomVisible, messages, pubnub, channel]);
+  }, [isBottomVisible, messages, channel]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
-  }, [mutationEntry, scrollToBottom, scrolledBottom]);
+  }, [mutationEntry, scrolledBottom]);
 
   useEffect(() => {
     if (scrolledBottom && resizeEntry) scrollToBottom();
-  }, [resizeEntry, scrollToBottom, scrolledBottom]);
+  }, [resizeEntry, scrolledBottom]);
 
   useEffect(() => {
+    if (newMessageSent) {
+      dispatch(updateScrollToBottom(false));
+      scrollToBottom();
+    }
     if (!scrolledBottom) return;
     if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
@@ -193,11 +202,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   }, [
     channel,
     lastMessageUniqueReactions.length,
-    messages.length,
+    messages,
+    newMessageSent,
     prevChannel,
     prevLastMessageUniqueReactions?.length,
     prevMessages?.length,
-    scrollToBottom,
     scrolledBottom,
   ]);
 
@@ -218,6 +227,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
+  const handleScroll = () => {
+    if (listRef.current) {
+      setLastScrollPosition(
+        listRef.current.scrollHeight - listRef.current.scrollTop
+      );
+    }
+  };
+
   return (
     <div
       style={{
@@ -236,9 +253,13 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </div>
       )}
 
-      <div className="pn-msg-list-scroller" onScroll={onScroll} ref={listRef}>
+      <div
+        className="pn-msg-list-scroller"
+        onScroll={handleScroll}
+        ref={listRef}
+      >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
+          {!_.isEmpty(channel) && !paginationEnd && fetchingMessages && (
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
@@ -252,11 +273,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
-            {!isThread &&
-              (!fetchMessages || !fetchingMessages) &&
-              messages.length === 0 && (
-                <WelcomeMessage addCustomerModal={addCustomerModal} />
-              )}
+            {!isThread && !fetchingMessages && messages.length === 0 && (
+              <WelcomeMessage addCustomerModal={addCustomerModal} />
+            )}
             {Object.keys(groupedMessages).map((date) => (
               <React.Fragment key={date}>
                 {groupedMessages[date].map((message) => (

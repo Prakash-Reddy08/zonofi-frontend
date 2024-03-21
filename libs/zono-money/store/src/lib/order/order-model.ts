@@ -56,6 +56,7 @@ export interface OrderInvoiceSummary {
 }
 
 export interface OrderLine {
+  productVariantId?: number;
   createdAt: string;
   updatedAt: string;
   initialListPrice?: string;
@@ -593,4 +594,66 @@ interface Zone {
   updatedAt: string;
   name: string;
   id: number;
+}
+
+export interface UpdateOrderByCfaResponse {
+  message: string;
+  orderLines: OrderLine[];
+  errors: string[];
+  order: OrderDetailsResponse;
+}
+
+export interface UpdateOrderByCfaRequest {
+  workspaceId: string;
+  orderId?: string;
+  customerId: string;
+  lines: UpdatedLine[];
+  poFileId?: string;
+}
+
+export interface UpdatedLine {
+  productVariantId?: number;
+  poFileLineId?: string;
+  quantity: string;
+  orderLineId?: number;
+}
+
+export interface SuggestedProducts {
+  companyProductCode: string;
+  productName: string;
+  mdmProductCode: string;
+  productVariantId: number;
+  pts: number;
+}
+
+export interface SuggestMappingRequest {
+  workspaceId: string;
+  poFileLineId: string;
+  customerId: string;
+}
+
+export interface ProductMappingRequest {
+  inviteId: string;
+  workspaceId: string;
+  POLines: POLine[];
+}
+
+export interface ProductMappingResponse {
+  records: MappingRecord[];
+  statusCode: number;
+  message: string;
+}
+
+export interface MappingRecord {
+  distributorErpSku: string;
+  principalErpSku: string;
+  distributorProductName: string;
+  productVariantId: number;
+  unitQuantity: number;
+  isMapped: boolean;
+  mappedBy: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  status: string;
+  packing: string;
 }

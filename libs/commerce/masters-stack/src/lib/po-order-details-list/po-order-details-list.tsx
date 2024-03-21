@@ -35,7 +35,7 @@ export interface PoOrderDetailsListProps {
   poFileId: string;
   updateEditableData: (
     actionType: string,
-    productVariantId: number,
+    productVariantId: number | undefined,
     updatedLineData?: EditLineData,
     poFileLineId?: string | undefined
   ) => void;
@@ -73,7 +73,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   orderedQty: line?.quantity,
   uploadedQty: line?.uploadedQty ?? 0,
   orderedAmt: Number(line?.proratedLinePriceWithTax),
-  productVariantId: line?.productVariantId ?? 0,
+  productVariantId: line?.productVariant?.productVariantId,
   id: line?.cfaId ?? '-',
   newQty: line?.quantity,
   orderLineId: line?.orderLineId,
@@ -138,7 +138,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
-  
 
   const getEditStyles = (confirm: () => void) => (
     <div
@@ -208,6 +207,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             ? item?.updatedQty ?? item?.quantity
             : item?.quantity,
       };
+      const actionType_ = item?.productVariant?.sku
+        ? item?.productVariant?.sku?.length > 0
+          ? 'remapLine'
+          : 'findProduct'
+        : 'findProduct';
       const renderConstance = () =>
         saveChangesResponse?.isLoading
           ? isActiveEditLine?.id === (item?.poFileLineId || `${index}`) && (
@@ -370,7 +374,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                           showCheckIcon: false,
                         });
                         updateEditableData(
-                          actionType,
+                          actionType_,
                           productVariantId,
                           updatedLineData,
                           poFileLineId
