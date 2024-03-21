@@ -12,11 +12,11 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { FontFamilies, fontFamiliesList } from './fonts';
+import { FontFamilies, fontFamiliesList, popular } from './fonts';
 
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 
 interface TextTabProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -33,6 +33,7 @@ export const TextTab: React.FC<TextTabProps> = ({
   const [fontFamilies, setFontFamilies] = useState([]);
   const [category, setCategory] = useState('Noto Sans Display');
   const inputRef = useRef(null) as any;
+  const [extendedId, setExtendedId] = useState('');
 
   const changeEl = (e) => {
     setText(e.target.value);
@@ -173,9 +174,12 @@ export const TextTab: React.FC<TextTabProps> = ({
       >
         <View style={styles.fontScrollContainer}>
           {fontFamiliesList?.map((item) => (
-            <div style={{ ...styles.imageStyles }} onClick={() => {
-              setSearchInput(item?.id)
-            }}>
+            <div
+              style={{ ...styles.imageStyles }}
+              onClick={() => {
+                setSearchInput(item?.id);
+              }}
+            >
               <img
                 src={item?.icon}
                 alt={item?.id}
@@ -187,6 +191,53 @@ export const TextTab: React.FC<TextTabProps> = ({
             </div>
           ))}
         </View>
+        <View style={styles.flexRow}>
+          <Image
+            source={{ uri: SHARED_SVGS.Popular }}
+            style={styles.iconStyles}
+          />
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+          >
+            Popular Fonts
+          </Text>
+        </View>
+        {popular?.map((font) => {
+          return (
+            <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+              <View style={[styles.flexRow]}>
+                <Icon
+                  type="material"
+                  name="keyboard-arrow-right"
+                  size={20}
+                  onPress={() => setExtendedId(font)}
+                  style={{ marginRight: 10 }}
+                />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: font,
+                    fontSize: 16,
+                  }}
+                >
+                  {font}
+                </Text>
+              </View>
+              {extendedId === font && (
+                <Icon
+                  type="material"
+                  name="keyboard-arrow-down"
+                  size={20}
+                  onPress={() => setExtendedId('')}
+                  style={{ marginRight: 10 }}
+                />
+              )}
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -252,7 +303,8 @@ const styles = StyleSheet.create({
   fontScrollContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 'auto',
+    height: 72,
+    marginTop: -24,
     overflowY: 'hidden',
     overflowX: 'scroll',
     scrollbarWidth: 'thin',
@@ -279,4 +331,15 @@ const styles = StyleSheet.create({
     height: 24,
     width: 80,
   },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  iconStyles: {
+    height: 24,
+    width: 24,
+  },
+  fontContainer: {
+    height: 24,
+  }
 });

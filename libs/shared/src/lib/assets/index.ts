@@ -92,6 +92,7 @@ import StrikeThrough from './svgs/strikeThrough.svg';
 import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
+import Popular from './svgs/popular.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png'
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -225,5 +226,6 @@ export const SHARED_SVGS = {
   corporateFont,
   ColorPicker,
   sportsFont,
-  monospaced
+  monospaced,
+  Popular
 };
