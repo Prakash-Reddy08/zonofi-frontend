@@ -193,7 +193,7 @@ export const OrderCardData = (
           value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
             Number(order?.orderSaving)
               ? `| Discount: ${getFormattedAmount(
-                  Number(order?.orderSaving) || 0
+                  Number(order?.orderSaving) / 100 || 0
                 )}`
               : ''
           } ${
