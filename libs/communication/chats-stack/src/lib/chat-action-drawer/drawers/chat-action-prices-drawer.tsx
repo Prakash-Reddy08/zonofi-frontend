@@ -1,4 +1,11 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
@@ -79,6 +86,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const [note, setNote] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [activeRowInput, setActiveRowInput] = useState<number>();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -121,6 +129,31 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       };
     });
   }, [selectedOptions]);
+
+  const keyboardHandler = (
+    actionType: string,
+    itemIndex: number,
+    event?: KeyboardEvent<HTMLInputElement>
+  ) => {
+
+    if (actionType === 'blur') {
+      setActiveRowInput(-1);
+    } else if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRowInput(nextIndex);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (itemIndex === selectedOptions?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRowInput(nextIndex);
+    }
+  };
 
   const updatePrice = (productId: number, newPrice: string) => {
     if (typeof Number(newPrice) === 'number') {
@@ -465,11 +498,15 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         currentPrice: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
         newPrice: (
           <InputField
+            key={index}
             initialVal={product?.newPrice}
+            activeRowInput={activeRowInput}
+            itemIndex={index}
+            keyboardHandler={keyboardHandler}
             onChange={(newVal) => {
               updatePrice(product?.id, newVal);
+              keyboardHandler('blur', activeRowInput);
             }}
-            key={index}
           />
         ),
         margin: product?.margin
@@ -565,8 +602,31 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   );
 };
 
-const InputField = ({ initialVal, onChange }) => {
+const InputField = ({
+  initialVal,
+  onChange,
+  activeRowInput,
+  itemIndex,
+  keyboardHandler,
+}: {
+  initialVal: string;
+  onChange: (val: string) => any;
+  activeRowInput: number;
+  itemIndex: number;
+  keyboardHandler: (
+    actionType: string,
+    itemIndex: number,
+    e?: KeyboardEvent<HTMLInputElement>
+  ) => any;
+}) => {
   const [val, setVal] = useState(initialVal);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (activeRowInput === itemIndex) {
+      ref.current.focus();
+    }
+  }, [activeRowInput]);
 
   return (
     <div
@@ -599,10 +659,14 @@ const InputField = ({ initialVal, onChange }) => {
               width: '100%',
               background: 'inherit',
             }}
+            ref={ref}
             onChange={(e) => {
               if (!isNaN(Number(e?.target.value))) {
                 setVal(e?.target.value);
               }
+            }}
+            onKeyDown={(e) => {
+              keyboardHandler('', itemIndex, e);
             }}
             onBlur={() => {
               if (!isNaN(Number(val))) {
