@@ -7,6 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles, fonts, colors } from '../styles';
+import { ACTUAL_WIDTH } from '../constants';
 
 interface Props {
   navigateToFeeds?: () => void;
@@ -22,7 +23,6 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
   headerSubText = 'Agri Tech Pvt Ltd.',
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
   return (
     <View
       style={[
@@ -43,6 +43,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
                 ...fonts.ttHovesDemiBold,
                 fontSize: 20,
                 color: colors['lightTheme'].textPrimary,
+                maxWidth: ACTUAL_WIDTH * 0.7,
               },
             ]}
           >

@@ -4,6 +4,7 @@ import {
   getEvents,
   getHomePageLastRefreshedDateTime,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -14,6 +15,7 @@ import { OrderStatus } from '../types';
 
 export const useEventsPagination = (entityTypes: EntityType[]) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const userWorkSpaceId = useAppSelector(getWorkspaceId);
   const workspaceId = selectedPrincipal.workspaceId;
   const orderStatusTypes = Object.values(OrderStatus);
   const events = useAppSelector(getEvents);
@@ -28,10 +30,10 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
   const [stopFetching, setStopFetching] = React.useState(false);
 
   React.useEffect(() => {
-    if (workspaceId) {
+    if (userWorkSpaceId) {
       getEventsFromServer();
     }
-  }, [workspaceId, pageNo]);
+  }, [userWorkSpaceId, pageNo]);
 
   React.useEffect(() => {
     if (!_.isUndefined(events) && !_.isEmpty(events)) {
@@ -51,7 +53,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
 
   const getEventsFromServer = async () => {
     await fetchEvents({
-      workspaceId: selectedPrincipal.workspaceId,
+      workspaceId: userWorkSpaceId,
       params: {
         startDate: moment().format('MM-DD-YYYY'),
         pageNo: pageNo,

@@ -129,6 +129,8 @@ import Sell from './sell.svg';
 import MenuDrawerIcon from './menu_drawer_icon.svg';
 import WhatsAppIcon from './whatsapp-icon.svg';
 import OfferIcon from './offer-black.svg';
+import Crown from './Crown.svg';
+import Zotok from './Zotok stamp.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -253,4 +255,6 @@ export const SVGS = {
   PlusIcon: PlusIcon,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
+  Crown: Crown,
+  Zotok: Zotok,
 };

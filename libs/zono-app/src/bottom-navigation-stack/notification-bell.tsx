@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
-import { Copilot } from '../types';
+import { AppName, Copilot } from '../types';
 import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -14,6 +14,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { useEventsPagination } from '../helpers';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface NofiticationBell {
   onPress: () => void;
@@ -61,7 +62,11 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({
     >
       <SVGS.Bell
         fill={colors['lightTheme'].primary}
-        stroke={colors['lightTheme'].primary}
+        stroke={
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? colors['lightTheme'].primary
+            : colors['lightTheme'].black
+        }
       />
       <NotificationIcon />
     </TouchableOpacity>

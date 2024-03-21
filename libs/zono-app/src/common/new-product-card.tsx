@@ -10,6 +10,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Image } from 'react-native';
 interface Props {}
 
 export const NewProductCard: React.FC<Props> = () => {
@@ -26,7 +27,7 @@ export const NewProductCard: React.FC<Props> = () => {
     <View
       style={[
         {
-          width: ACTUAL_WIDTH * 0.4,
+          width: ACTUAL_WIDTH * 0.45,
           height: 256,
           backgroundColor: colors['lightTheme'].white,
           borderColor: '#F1F2F4',
@@ -36,9 +37,21 @@ export const NewProductCard: React.FC<Props> = () => {
           paddingRight: 16,
           paddingBottom: 12,
           borderRadius: 16,
+          position: 'relative',
         },
       ]}
     >
+      <Image
+        source={require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/Suruchi.png')}
+        style={{
+          position: 'absolute',
+          top: -23,
+          left: 12,
+          width: 60,
+          height: 80,
+          resizeMode: 'contain',
+        }}
+      />
       <View style={[globalStyles.flexRowAlCenterJcFlexEnd, globalStyles.pT12]}>
         <Tag
           backgroundColor="#E7FFAF"
@@ -47,7 +60,8 @@ export const NewProductCard: React.FC<Props> = () => {
           font={{
             ...fonts.ttHovesDemiBold,
             fontSize: 10,
-            lineHeight: 16,
+            lineHeight: 14,
+            paddingHorizontal: 2,
           }}
         />
       </View>
