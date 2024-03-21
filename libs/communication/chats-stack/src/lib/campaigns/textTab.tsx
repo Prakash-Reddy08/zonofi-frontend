@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import TextStyle from './textStyles';
 import { StylesObj } from './campaigns';
+import { Hoverable } from 'react-native-web-hover';
+
 import {
   View,
   TextInput,
@@ -14,9 +16,8 @@ import {
 } from 'react-native';
 import { FontFamilies, fontFamiliesList, popular } from './fonts';
 
-import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, SHARED_SVGS } from '@zonofi/shared';
+import { ThemeContext, SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface TextTabProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -34,6 +35,7 @@ export const TextTab: React.FC<TextTabProps> = ({
   const [category, setCategory] = useState('Noto Sans Display');
   const inputRef = useRef(null) as any;
   const [extendedId, setExtendedId] = useState('');
+  const [activeFontFamily, setActiveFontFamily] = useState('');
 
   const changeEl = (e) => {
     setText(e.target.value);
@@ -75,6 +77,48 @@ export const TextTab: React.FC<TextTabProps> = ({
 
     setText('');
   };
+
+  const getTypeOfFont = (font: string, text: string) => (
+    <Hoverable>
+      {({ hovered }) => (
+        <View
+          style={[
+            styles.flexRow,
+            {
+              justifyContent: 'space-between',
+              backgroundColor: hovered ? '#f3f2f5' : 'transparent',
+              paddingHorizontal: 17,
+              height: 40,
+              paddingLeft: 30,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: font,
+              fontSize: 16,
+              width: 200,
+              fontWeight: text === 'Bold' ? '600' : '400',
+            }}
+            onPress={() => setActiveFontFamily(font)}
+          >
+            {text}
+          </Text>
+          {activeFontFamily === font && (
+            <Icon
+              type="antdesign"
+              name="check"
+              color={'#808285'}
+              size={20}
+              onPress={() => setExtendedId('')}
+              style={{ marginRight: 10 }}
+            />
+          )}
+        </View>
+      )}
+    </Hoverable>
+  );
 
   return (
     <View style={styles.container}>
@@ -191,7 +235,9 @@ export const TextTab: React.FC<TextTabProps> = ({
             </div>
           ))}
         </View>
-        <View style={styles.flexRow}>
+        <View
+          style={[styles.flexRow, { paddingHorizontal: 18, marginBottom: 6 }]}
+        >
           <Image
             source={{ uri: SHARED_SVGS.Popular }}
             style={styles.iconStyles}
@@ -207,35 +253,64 @@ export const TextTab: React.FC<TextTabProps> = ({
         </View>
         {popular?.map((font) => {
           return (
-            <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
-              <View style={[styles.flexRow, styles.fontContainer]}>
-                <Icon
-                  type="material"
-                  name="keyboard-arrow-right"
-                  size={20}
-                  onPress={() => setExtendedId(font)}
-                  style={{ marginRight: 10 }}
-                />
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    fontFamily: font,
-                    fontSize: 16,
-                  }}
-                >
-                  {font}
-                </Text>
-              </View>
-              {extendedId === font && (
-                <Icon
-                  type="material"
-                  name="keyboard-arrow-down"
-                  size={20}
-                  onPress={() => setExtendedId('')}
-                  style={{ marginRight: 10 }}
-                />
+            <Hoverable>
+              {({ hovered }) => (
+                <View style={{ flexDirection: 'column' }}>
+                  <View
+                    style={[
+                      styles.flexRow,
+                      {
+                        justifyContent: 'space-between',
+                        backgroundColor: hovered ? '#f3f2f5' : 'transparent',
+                        paddingHorizontal: 17,
+                      },
+                    ]}
+                  >
+                    <View style={[styles.flexRow, styles.fontContainer]}>
+                      <Icon
+                        type="material"
+                        name={
+                          extendedId === font
+                            ? 'keyboard-arrow-down'
+                            : 'keyboard-arrow-right'
+                        }
+                        size={20}
+                        color={'#808285'}
+                        onPress={() => setExtendedId(font)}
+                        style={{ marginRight: 10 }}
+                      />
+                      <Text
+                        style={{
+                          color: theme.text.primary,
+                          fontFamily: font,
+                          fontSize: 16,
+                          width: 200,
+                        }}
+                        onPress={() => setActiveFontFamily(font)}
+                      >
+                        {font}
+                      </Text>
+                    </View>
+                    {activeFontFamily === font && extendedId !== font && (
+                      <Icon
+                        type="antdesign"
+                        name="check"
+                        color={'#808285'}
+                        size={20}
+                        onPress={() => setExtendedId('')}
+                        style={{ marginRight: 10 }}
+                      />
+                    )}
+                  </View>
+                  {extendedId === font && (
+                    <View style={styles.extendedFontStyles}>
+                      {getTypeOfFont(font, 'Regular')}
+                      {getTypeOfFont(font, 'Bold')}
+                    </View>
+                  )}
+                </View>
               )}
-            </View>
+            </Hoverable>
           );
         })}
       </ScrollView>
@@ -245,7 +320,6 @@ export const TextTab: React.FC<TextTabProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 10,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -288,16 +362,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1,
     borderStyle: 'solid',
-    width: '96%',
+    width: '90.5%',
     height: 40,
-    paddingHorizontal: 4,
+    paddingHorizontal: 14,
   },
   scrollContainer: {
     flexDirection: 'column',
     display: 'flex',
     width: '100%',
     height: '100%',
-    paddingHorizontal: 8,
     marginTop: 10,
   },
   fontScrollContainer: {
@@ -309,6 +382,7 @@ const styles = StyleSheet.create({
     overflowX: 'scroll',
     scrollbarWidth: 'thin',
     scrollbarHeight: 'thin',
+    paddingHorizontal: 18,
     scrollbarColor: 'transparent',
   },
   imageStyles: {
@@ -333,7 +407,7 @@ const styles = StyleSheet.create({
   },
   flexRow: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   iconStyles: {
     height: 24,
@@ -341,6 +415,10 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   fontContainer: {
-    height: 24,
+    height: 40,
+  },
+  extendedFontStyles: {
+    flexDirection: 'column',
+    height: 80,
   }
 });
