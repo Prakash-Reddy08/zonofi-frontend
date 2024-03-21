@@ -85,11 +85,11 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   useEffect(() => {
     const input = inputRef?.current;
-    if (input) {
-      const { value } = input;
-      if (isEmpty(value)) input?.setAttribute('rows', String(rows));
+    if (input && initialText?.length === 0) {
+      input?.setAttribute('rows', String(rows));
+      input.style.height = 'auto';
     }
-  });
+  }, [initialText]);
 
   return (
     <div className="pn-input">

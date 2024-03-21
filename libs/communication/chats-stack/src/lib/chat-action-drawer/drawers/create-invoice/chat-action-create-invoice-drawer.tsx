@@ -261,6 +261,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             sku: line?.productVariant?.sku,
             Qty: line?.editedQty,
             UnitPrice: Number(line?.unitPrice),
+            lineTotal: Number(line?.linePrice),
+            lineTotalWithTax: Number(line?.linePriceWithTax),
+            lineDiscount: 0,
+            ptrDiscAmt: Number(line?.discountedUnitPrice),
           });
         }
       });
