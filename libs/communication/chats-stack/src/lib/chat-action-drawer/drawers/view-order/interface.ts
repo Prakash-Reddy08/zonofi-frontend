@@ -17,9 +17,9 @@ export interface OrderData {
 }
 
 export interface OrderDataLine {
-  orderId: number;
-  orderLineId: number;
-  poFileLineId: string;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
   skuCode: string;
   title: string;
   moq: number;

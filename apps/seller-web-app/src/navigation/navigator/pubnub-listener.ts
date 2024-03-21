@@ -226,9 +226,23 @@ export const usePubnubListener = (pubnub: Pubnub) => {
 
   const handleObjectsEvent = useCallback((event: BaseObjectsEvent) => {
     try {
-      if (event.message.type === 'membership') console.log(event);
-      if (event.message.type === 'channel') console.log(event);
-      if (event.message.type === 'uuid') console.log(event);
+      const { channel, message } = event;
+      const { data, type } = message;
+      if (type === 'channel') {
+        const { latestMessage, latestMessageTimeToken } =
+          data?.['custom'] || {};
+        dispatch(
+          upsertChannel({
+            [channel]: {
+              id: channel,
+              latestMessage,
+              latestMessageTimeToken,
+            },
+          })
+        );
+      }
+      if (type === 'membership') console.log(event);
+      if (type === 'uuid') console.log(event);
     } catch (e) {
       console.error(e);
     }

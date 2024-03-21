@@ -19,7 +19,7 @@
     justify-content: space-between;
     background: var(--chat--light__background--1);
     border-radius: 0 0 12px 12px;
-    padding: 16px;
+    padding: 0 16px;
 
     &__isOwn {
       background: #edf3fd;
@@ -28,10 +28,7 @@
     .title {
       color: var(--chat--light__color--1);
       text-indent: 16px;
-    }
-
-    .note {
-      margin-bottom: 16px;
+      margin-block: 16px;
     }
 
     ol {

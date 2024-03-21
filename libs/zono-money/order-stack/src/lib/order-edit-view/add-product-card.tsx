@@ -1,14 +1,8 @@
 import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
-import {
-  EditedPOLine,
-  ProductVariant,
-  getCustomerInvite,
-  useMapProductMutation,
-} from '@zonofi/zono-money-store';
+import { EditedPOLine, ProductVariant } from '@zonofi/zono-money-store';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import AddToOrder from '../add-to-order/add-to-order';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface AddProductCardProps {
   product: ProductVariant;
