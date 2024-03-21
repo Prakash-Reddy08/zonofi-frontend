@@ -442,11 +442,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         ?.filter((status) => status?.selected)
         ?.map((status) => status?.id?.toString());
 
-      console.log('selectedDivisions: ', selectedDivisions);
-      console.log('selectedCfas: ', selectedCfas);
-      console.log('selectedSchemeType: ', selectedSchemeType);
-      console.log('selectedStatus: ', selectedStatus);
-
       productsListAPI({
         workspaceId: workspaceId,
         params: {
@@ -616,8 +611,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     () => {},
     checkboxData
   );
-
-  console.log('appliedFilters: ', appliedFilters);
 
   return (
     <Drawer
