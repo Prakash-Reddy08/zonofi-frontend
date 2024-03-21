@@ -1189,7 +1189,7 @@ export interface POLines {
     translations?: {
       name?: string;
     }[];
-    MOQ?: number,
+    MOQ?: number;
     packSize?: number;
     productVariantId?: number;
   };
@@ -1605,14 +1605,15 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId: string;
+    orderId?: string;
     customerId: string;
     lines: UpdatedLine[];
+    poFileId?: string;
   };
 }
 
 export interface UpdatedLine {
-  productVariantId: number;
+  productVariantId?: number;
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;

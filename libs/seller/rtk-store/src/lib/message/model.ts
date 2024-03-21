@@ -241,6 +241,7 @@ export interface UserData {
   email: string;
   id: string;
 }
+
 export interface UserAvatar {
   mimeType: string;
   contentUrl: string;
@@ -316,7 +317,6 @@ export interface ActionDrawer {
   type: ChatActionType;
   suggestions?: string[];
   timetoken?: string;
-  orderId?: string;
+  entityId?: string;
   customerId?: string;
-  invoiceId?: string;
 }

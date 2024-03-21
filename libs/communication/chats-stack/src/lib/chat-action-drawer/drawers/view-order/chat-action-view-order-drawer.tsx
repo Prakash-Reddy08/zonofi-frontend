@@ -2,107 +2,42 @@ import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
-  UpdatedLine,
   dispatch,
   getChatActionDrawer,
-  getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateActionToastData,
   updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
-  useUpdateOrderByCfaMutation,
-  useUpdateOrderMutation,
-  useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  ThemeContext,
-  getFormattedAmount,
-  colors,
-  OrderStatusEnum,
-  actionToastContent,
-  MultiToastType,
-} from '@zonofi/shared';
-import React, { KeyboardEvent, useEffect, useMemo, useState } from 'react';
+import { ChatActionType, OrderStatusEnum } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import moment from 'moment';
-import { OrderDataLine, ViewOrderTable } from './view-order-table';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { Avatar } from '../../../avatar';
-
-interface OrderData {
-  skuCount: string;
-  discount: number;
-  tax: number;
-  total: number;
-  totalWithTax: number;
-  invoiceNumber: string;
-  invoiceValue: number;
-  createdDate: string;
-  lines: OrderDataLine[];
-  importSource: string;
-  poFileId: string;
-  status: string;
-  orderNumber?: string;
-  customerId: string;
-  customerName: string;
-}
+import { ApproveFooter } from './approve-footer';
+import { OrderData, OrderDataLine } from './interface';
+import { DetailsHeader } from './details-header';
+import { SummarySection } from './summary-section';
+import { OrderDetails } from './order-details';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
   const [isEdit, setIsEdit] = useState(false);
   const [data, setData] = useState<OrderData>();
-  const [activeRowInput, setActiveRowInput] = useState<number>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchOrder] = useGetOrderDetailsMutation();
   const [fetchPoFile] = useGetTrackPODetailsMutation();
-  const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
-  const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
-  const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
-  const editConfig = useAppSelector(
-    getConfigByTableKey('chatActionViewOrderEdit')
-  );
 
-  const { open, orderId, customerId } = actionDrawer;
-
-  const keyboardHandler = (
-    actionType: string,
-    itemIndex: number,
-    event?: KeyboardEvent<HTMLInputElement>
-  ) => {
-
-    if (actionType === 'blur') {
-      setActiveRowInput(-1);
-    } else if (event.shiftKey && event.code === 'Tab') {
-      event.preventDefault();
-      if (itemIndex === 0) {
-        return;
-      }
-      const nextIndex = itemIndex - 1;
-      setActiveRowInput(nextIndex);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      if (itemIndex === data?.lines?.length - 1) {
-        return;
-      }
-      const nextIndex = itemIndex + 1;
-      setActiveRowInput(nextIndex);
-    }
-  };
+  const { open, entityId: orderId, customerId } = actionDrawer;
 
   const onCloseActionDrawer = () => {
     dispatch(
@@ -110,7 +45,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         open: false,
         type: ChatActionType.VIEW_ORDER,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: undefined,
         timetoken: '',
       })
@@ -154,132 +89,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   };
 
-  const onEditOrder = (orderId: string, lines: OrderDataLine[]) => {
-    const updatedLines: UpdatedLine[] = lines?.map((line) => {
-      const { productVariantId, newQty, poFileLineId } = line;
-      const lineData: UpdatedLine = {
-        productVariantId,
-        quantity: newQty?.toString(),
-      };
-      if (poFileLineId) lineData.poFileLineId = poFileLineId;
-      return lineData;
-    });
-    editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: {
-        orderId: orderId,
-        customerId: customerId,
-        lines: updatedLines,
-      },
-    });
-  };
-
-  const onSaveChanges = async () => {
-    const groupedOrders: Record<string, OrderDataLine[]> = {};
-    const updatedLines = data?.lines?.filter(
-      (item) => item?.newQty !== item?.quantity
-    );
-    updatedLines.forEach((orderDataLine) => {
-      const orderId = orderDataLine.orderId?.toString();
-      if (groupedOrders[orderId]) {
-        groupedOrders[orderId].push(orderDataLine);
-      } else {
-        groupedOrders[orderId] = [orderDataLine];
-      }
-    });
-
-    await Promise.all(
-      Object.entries(groupedOrders).map(([orderId, lines]) =>
-        onEditOrder(orderId, lines)
-      )
-    );
-
-    setIsEdit(false);
-  };
-
-  const summaryData = [
-    { header: 'SKU Count', value: data?.skuCount || '0' },
-    {
-      header: 'Total Order Value',
-      value: getFormattedAmount(data?.total - data?.discount),
-    },
-    {
-      header: '(-) Scheme Savings',
-      value: getFormattedAmount(data?.discount),
-      color: '#6BBE4E',
-    },
-    {
-      header: '(+) Tax',
-      value: getFormattedAmount(data?.tax || 0),
-      color: '#EA0500',
-    },
-    {
-      header: '(=) Net Order Value',
-      value: getFormattedAmount(data?.totalWithTax),
-      color: '#E6A000',
-    },
-    {
-      header: 'Invoice Value',
-      value: getFormattedAmount(data?.invoiceValue),
-    },
-  ];
-
-  const columnConfig = isEdit ? editConfig : viewConfig;
-
-  React.useEffect(() => {
-    if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
-      const actionToastContentData = actionToastContent({
-        actionPerformed: 'approved',
-        entity: 'order',
-      });
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: actionToastContentData.description,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      onCloseActionDrawer();
-    }
-  }, [approveOrderResponse, approvePoResponse]);
-
-  const handleApprove = () => {
-    if (_.isNaN(Number(orderId))) {
-      approvePo({
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        customerId: customerId,
-        poFileId: orderId?.toString(),
-        status: 'Approved',
-      });
-    } else {
-      approveOrder({
-        workspaceId: workspaceId,
-        body: [
-          {
-            orderId: Number(orderId),
-            status: OrderStatusEnum.APPROVED,
-          },
-        ],
-      });
-    }
-  };
-
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open, isEdit]);
-
-  useEffect(() => {
-    if (
-      editOrderResponse?.isSuccess ||
-      approvePoResponse?.isSuccess ||
-      approveOrderResponse?.isSuccess
-    ) {
-      getOrder();
-    }
-  }, [approveOrderResponse, approvePoResponse, editOrderResponse]);
 
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -299,14 +112,19 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       return isCFAPermittedToCreateOrder;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [
+    loggedInUser,
+    data?.status,
+    isCustomerPermittedToCreateOrder,
+    isCFAPermittedToCreateOrder,
+  ]);
 
   const shouldApproveBeRendered = useMemo(() => {
     if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
-      return isCFAPermittedToCreateOrder;
+      return isCFAPermittedToCreateOrder && !isEdit;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
 
   return (
     <Drawer
@@ -318,148 +136,24 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       }}
       id="chat-drawer-root"
     >
-      <main>
-        <section className="header-section">
-          <div className="header-content">
-            <div className="title" style={theme.fontConfig.regular}>
-              Order Details of{' '}
-              {data?.customerName && (
-                <span className="customer">
-                  <Avatar
-                    id={data?.customerId}
-                    size={'x_mini'}
-                    title={data?.customerName}
-                  />
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      color: theme.text.primary,
-                      marginLeft: -4,
-                    }}
-                  >
-                    {data?.customerName}
-                  </span>
-                </span>
-              )}
-            </div>
-            <div
-              className="sub-title"
-              style={{
-                ...theme.fontConfig.semiBold,
-                color: theme.text.primary,
-              }}
-            >
-              <div className="sub-title-item">
-                <COMMS_SVGS.DateSkyBg />
-                {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
-              </div>
-              <div className="sub-title-item">
-                <COMMS_SVGS.ThreadOrangeBg />
-                {data?.orderNumber && (
-                  <div style={theme.fontConfig.semiBold}>
-                    {`Order No: ${data?.orderNumber || '-'}`}
-                  </div>
-                )}
-              </div>
-              {data?.status && (
-                <div className="tag" style={theme.fontConfig.bold}>
-                  {data.status}
-                </div>
-              )}
-            </div>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </section>
-        <section className="summary-section">
-          {summaryData.map(({ header, value, color }, index) => (
-            <div style={{ display: 'flex', flex: 1 }}>
-              <div className="item">
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: colors.gray.primary,
-                    fontSize: 12,
-                    lineHeight: '20px',
-                  }}
-                >
-                  {header}
-                </div>
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontWeight: 600,
-                    lineHeight: '20px',
-                    color: color || theme.text.primary,
-                  }}
-                >
-                  {value}
-                </div>
-              </div>
-              {index !== summaryData.length - 1 && (
-                <div
-                  style={{
-                    width: '2px',
-                    backgroundColor: colors.gray.opacity20,
-                  }}
-                />
-              )}
-            </div>
-          ))}
-        </section>
-        <ViewOrderTable
-          columnConfig={columnConfig}
-          data={data?.lines || []}
-          setData={(val) => {
-            setData((prev) => ({ ...prev, lines: val }));
-            keyboardHandler('blur', activeRowInput);
-          }}
+      <main className="order-container">
+        <DetailsHeader data={data} onClose={onCloseActionDrawer} />
+        <SummarySection data={data} />
+        <OrderDetails
+          data={data}
+          customerId={customerId}
           isEdit={isEdit}
           setIsEdit={setIsEdit}
-          onSaveChanges={onSaveChanges}
+          getOrder={getOrder}
           allowEdit={allowEdit}
-          activeRowInput={activeRowInput}
-          keyboardHandler={keyboardHandler}
         />
         {shouldApproveBeRendered && (
-          <footer>
-            <div>
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  color: theme.text.primary,
-                  ...grandientText,
-                }}
-              >
-                {data?.skuCount || 0}
-              </span>
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  color: theme.text.primary,
-                }}
-              >
-                {'  '}
-                {`Product${Number(data?.skuCount || 0) > 1 ? 's' : ''}`}
-              </span>
-            </div>
-            <div className="button-container">
-              {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
-                <COMMS_SVGS.CloseCross />
-                Reject
-              </button> */}
-              <button
-                style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-                onClick={handleApprove}
-              >
-                <COMMS_SVGS.DoneTick />
-                Approve
-              </button>
-            </div>
-          </footer>
+          <ApproveFooter
+            skuCount={Number(data?.skuCount || 0)}
+            customerId={customerId}
+            orderId={orderId}
+            onClose={onCloseActionDrawer}
+          />
         )}
       </main>
     </Drawer>
@@ -506,6 +200,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       newQty: quantity,
       productVariantId: productVariant?.id,
       deleted: false,
+      isEdited: false,
     };
   });
 
@@ -575,6 +270,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       newQty: quantity,
       productVariantId,
       deleted: false,
+      isEdited: false,
     };
   });
 
@@ -598,17 +294,4 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerName: orderedBy,
     total: Number(total),
   };
-};
-
-const grandientText: React.CSSProperties = {
-  fontSize: 28,
-  backgroundClip: 'text',
-  WebkitBackgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-  MozBackgroundClip: 'text',
-  lineHeight: '0.8',
-  background: 'linear-gradient(76deg, #cc3334, #8546db, #2b9ad9)',
-  // @ts-ignore
-  '-webkit-background-clip': 'text',
-  '-webkit-text-fill-color': 'transparent',
 };

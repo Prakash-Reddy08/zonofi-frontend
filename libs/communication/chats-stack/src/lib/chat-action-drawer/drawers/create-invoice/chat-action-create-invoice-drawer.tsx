@@ -158,7 +158,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })
@@ -233,7 +233,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         open: false,
         type: ChatActionType.SEND_PRICES,
         suggestions: [],
-        orderId: null,
+        entityId: null,
         customerId: '',
         timetoken: '',
       })
@@ -292,9 +292,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   }, [createInvoiceResponse]);
 
   useEffect(() => {
-    if (actionDrawer?.orderId && actionDrawer?.customerId) {
+    if (actionDrawer?.entityId && actionDrawer?.customerId) {
       fetchOrderDetails({
-        orderId: Number(actionDrawer?.orderId),
+        orderId: Number(actionDrawer?.entityId),
         workspaceId: workspaceId,
         dispatchFilters: false,
         body: {
@@ -353,7 +353,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             open: false,
             type: ChatActionType.SEND_PRICES,
             suggestions: [],
-            orderId: null,
+            entityId: null,
             customerId: '',
             timetoken: '',
           })

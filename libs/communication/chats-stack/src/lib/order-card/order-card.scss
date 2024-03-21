@@ -12,17 +12,21 @@
   --msg-own__background: #edf3fd;
 }
 
-.msg-card {
-  border: 1px solid var(--chat--light__border--3);
-  border-radius: 12px;
-  flex-wrap: wrap;
+.msg {
   max-width: 300px;
   min-width: 250px;
-  background: var(--chat--light__background--1);
-  color: var(--chat--light__color--1);
+  display: flex;
+  flex-direction: column;
 
-  &__isOwn {
-    background: var(--msg-own__background);
+  .card {
+    border: 1px solid var(--chat--light__border--3);
+    border-radius: 12px;
+    background: var(--chat--light__background--1);
+    color: var(--chat--light__color--1);
+
+    &__isOwn {
+      background: var(--msg-own__background);
+    }
   }
 
   img {

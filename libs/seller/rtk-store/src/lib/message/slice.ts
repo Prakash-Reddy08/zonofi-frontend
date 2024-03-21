@@ -31,9 +31,8 @@ export const initialMsgState: MsgState = {
     open: false,
     type: ChatActionType.SEND_PRICES,
     suggestions: [],
-    orderId: undefined,
+    entityId: undefined,
     customerId: '',
-    invoiceId: undefined,
   },
   scrollToBottom: false,
 };
@@ -111,11 +110,15 @@ export const msgSlice = createSlice({
               existingMessages[message.message._id] =
                 message as MessageEnvelope;
             }
-            state.messages[msgChnl] = Object.values(existingMessages);
+            state.messages[msgChnl] = Object.values(existingMessages).sort(
+              (a, b) => (a.timetoken as number) - (b.timetoken as number)
+            );
           } else if (message.message) {
             message.message._id = uuid.v4() as string;
             existingChannel.push(message as MessageEnvelope);
-            state.messages[msgChnl] = existingChannel;
+            state.messages[msgChnl] = existingChannel.sort(
+              (a, b) => (a.timetoken as number) - (b.timetoken as number)
+            );
           }
         } else {
           state.messages[msgChnl] = [message as MessageEnvelope];
