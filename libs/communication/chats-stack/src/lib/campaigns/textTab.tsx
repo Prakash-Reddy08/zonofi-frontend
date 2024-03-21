@@ -208,7 +208,7 @@ export const TextTab: React.FC<TextTabProps> = ({
         {popular?.map((font) => {
           return (
             <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
-              <View style={[styles.flexRow]}>
+              <View style={[styles.flexRow, styles.fontContainer]}>
                 <Icon
                   type="material"
                   name="keyboard-arrow-right"
@@ -338,6 +338,7 @@ const styles = StyleSheet.create({
   iconStyles: {
     height: 24,
     width: 24,
+    marginRight: 10,
   },
   fontContainer: {
     height: 24,
