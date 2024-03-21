@@ -274,6 +274,8 @@ export interface ProductsRequestBody {
   sortDirection?: string;
   sortBy?: string;
   customerId?: string;
+  cfaIds?: string[];
+  schemeType?: string[];
 }
 
 export interface ProductsRequestParams {

@@ -620,6 +620,8 @@ export interface ItemList {
   UnitPrice?: number;
   lineTotal?: number;
   lineTotalWithTax?: number;
+  lineDiscount?: number;
+  ptrDiscAmt?: number;
   Discount?: number;
   AssAmt?: number;
   GstRt?: number;
