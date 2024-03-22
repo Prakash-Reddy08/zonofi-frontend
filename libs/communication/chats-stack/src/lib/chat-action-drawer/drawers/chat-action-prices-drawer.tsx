@@ -585,19 +585,48 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     });
   };
 
+  const selectedInCurrentPage = useMemo(() => {
+    let res = 0;
+    let selectedCount = 0;
+    productsListAPIResponse?.data?.products?.forEach((product) => {
+      selectedOptions?.forEach((selProduct) => {
+        if (product?.productVariants?.[0]?.id === selProduct?.id) {
+          selectedCount += 1;
+        }
+      });
+    });
+    if (selectedCount === productsListAPIResponse?.data?.products?.length) {
+      res = 1;
+    } else if (
+      selectedCount !== 0 &&
+      selectedCount < productsListAPIResponse?.data?.products?.length
+    ) {
+      res = 2;
+    }
+    return res;
+  }, [productsListAPIResponse, selectedOptions]);
+
   const checkboxData = {
     checkboxIcon:
-      selectedOptions?.length > 0
-        ? selectedOptions?.length ===
-          productsListAPIResponse?.data?.products?.length
-          ? COMMS_SVGS.CheckboxCheckedSVG
-          : COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+      selectedInCurrentPage === 0
+        ? COMMS_SVGS.CheckboxUncheckedSVG
+        : selectedInCurrentPage === 1
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
-      if (selectedOptions?.length !== 0) {
-        setSelectedOptions([]);
+      if (selectedInCurrentPage === 0) {
+        setSelectedOptions([...selectedOptions, ...listOptions]);
       } else {
-        setSelectedOptions(listOptions);
+        const filteredOptions = selectedOptions?.filter((selProduct) => {
+          let res = true;
+          productsListAPIResponse?.data?.products?.forEach((product) => {
+            if (product?.productVariants?.[0]?.id === selProduct?.id) {
+              res = false;
+            }
+          });
+          return res;
+        });
+        setSelectedOptions([...filteredOptions]);
       }
     },
   };
