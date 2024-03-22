@@ -314,7 +314,7 @@
   "MY_ACC": "My Account",
   "HELP": "Help",
   "RAISE_TICKET": "RaiseTicket",
-  "LOGOUT": "Logout",
+  "LOGOUT": "Log Out",
   "GET_REC_PRODUCTS": "Get Recommended Products",
   "X_MULT": "x Multiplier",
   "SEL_CFA": "Select CFA",
@@ -498,6 +498,7 @@
   "ROUTES": "Routes",
   "DAYBOOK": "Daybook",
   "ACCOUNT": "Account",
+  "MY_TEAM": "My Team",
   "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement",
   "ZONO_T_N_C_LINK": "https://www.zonoapp.com/terms-of-use.html",
   "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
@@ -509,5 +510,7 @@
   "SELL": "Sell",
   "THREADS": "Threads",
   "OFFERS": "Offers",
-  "VIEW_ALL": "View All"
+  "VIEW_ALL": "View All",
+  "POWERED_BY_ZOTOK": "Powered by Zotok • v2.0",
+  "CONFIG_SETTINGS": "Config Settings"
 }

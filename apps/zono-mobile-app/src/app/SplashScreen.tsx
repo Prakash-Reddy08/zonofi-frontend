@@ -48,9 +48,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 
   const navigateToZonoDistributorHomeScreen = () => {
     navigation.navigate(
-      ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      ZONOAPPROUTES.SIDE_DRAWER_STACK,
       {
-        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN,
+        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
       }
     );
   };

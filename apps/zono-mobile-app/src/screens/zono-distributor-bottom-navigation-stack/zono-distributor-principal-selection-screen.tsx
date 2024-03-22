@@ -16,6 +16,7 @@ import {
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
+import { DrawerActions } from '@react-navigation/native';
 
 export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorPrincipalSelectionScreen'>
@@ -56,7 +57,9 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
       <ZonoDistributorHomeScreenHeader
         headerText="Buy"
         subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
-        onOpenMenuDrawer={() => {}}
+        onOpenMenuDrawer={() => {
+            navigation?.dispatch(DrawerActions?.toggleDrawer())
+        }}
       />
       <FlashList
         data={linkedWorkSpaces}

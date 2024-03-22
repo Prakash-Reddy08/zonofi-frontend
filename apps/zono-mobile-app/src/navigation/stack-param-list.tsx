@@ -22,6 +22,7 @@ export type RootStackParamList = {
   AccountStack: undefined;
   SalesRepPrincipalDetailsScreen: undefined;
   ZonoDistributorBottomNavigationStack: undefined;
+  SideDrawerStack: undefined;
 };
 
 /**
@@ -256,7 +257,8 @@ export type ZonoDistributorBottomNavigationStackParamList = {
   };
   OffersScreen: {
     bottomInsets: number;
-  }
+  };
+  SideDrawerStack: undefined;
 };
 
 /**
@@ -543,4 +545,50 @@ export type AccountStackParamList = {
 export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
   navigation: NativeStackNavigationProp<AccountStackParamList, T>;
   route: RouteProp<AccountStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for SideDrawerStackParamList.
+ *
+ * Represents the navigation parameter types for the Side Drawer Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = SideDrawerStackParamList;
+ * ```
+ *
+ * @property AboutScreen
+ * @property AcountScreen
+ *
+ */
+export type SideDrawerStackParamList = {
+  AboutScreen: undefined;
+  AccountScreen: undefined;
+  ZonoDistributorHomeScreen: undefined;
+  ZonoDistributorBottomNavigationStack: undefined;
+};
+
+/**
+ * TypeScript type definition for SideDrawerStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Account Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the AccountStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AccountStackParamList for the given screen.
+ */
+export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> = {
+  navigation: NativeStackNavigationProp<SideDrawerStackParamList, T>;
+  route: RouteProp<SideDrawerStackParamList, T>;
 };

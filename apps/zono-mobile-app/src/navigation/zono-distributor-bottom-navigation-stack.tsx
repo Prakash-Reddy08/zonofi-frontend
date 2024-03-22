@@ -22,6 +22,7 @@ import {
   ZonoDistributorPrincipalSelectionScreen,
 } from '../screens';
 import { ZonoDistributorBottomNavigationStackParamList } from './stack-param-list';
+import { SideDrawerStack } from './side-drawer-stack';
 
 const Tab =
   createBottomTabNavigator<ZonoDistributorBottomNavigationStackParamList>();

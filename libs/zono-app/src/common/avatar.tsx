@@ -30,7 +30,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     />
   ) : (
     <RNPAvatar.Text
-      label={title?.slice(0, 2) || '#'}
+      label={title?.slice(0, 2)?.toLocaleUpperCase() || '#'}
       size={size}
       labelStyle={[globalStyles.poppinBold16]}
       style={[styles, { backgroundColor: bgColor }]}

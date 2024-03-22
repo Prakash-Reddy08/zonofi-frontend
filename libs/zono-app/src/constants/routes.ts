@@ -7,6 +7,7 @@ export const ZONOAPPROUTES = {
   PRINCIPAL_SIDEBAR_STACK: 'PrincipalSideBarStack',
   PRINCIPAL_STACK: 'PrincipalStack',
   QUICK_LINKS_STACK: 'QuickLinksStack',
+  SIDE_DRAWER_STACK: 'SideDrawerStack',
   CART_STACK: 'CartStack',
   ORDER_STACK: 'OrderStack',
   RETURNS_STACK: 'ReturnsStack',

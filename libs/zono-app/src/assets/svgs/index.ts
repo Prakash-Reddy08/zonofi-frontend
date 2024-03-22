@@ -139,6 +139,12 @@ import LedgerIcon from './ledger.svg';
 import InvoiceIcon from './invoice.svg';
 import LatestInvoice from './latest_invoice.svg';
 import LatestOrder from './latest_order.svg';
+import AvatarDarkBlue from './avatar_dark_blue.svg';
+import TeamDarkBlue from './team_dark_blue.svg';
+import BellGrey from './bell_grey.svg';
+import HelpGrey from './help_grey.svg';
+import LogoutRed from './logout_red.svg';
+import SettingsGrey from './settings_grey.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -273,4 +279,10 @@ export const SVGS = {
   InvoiceIcon: InvoiceIcon,
   LatestInvoice: LatestInvoice,
   LatestOrder: LatestOrder,
+  AvatarDarkBlue: AvatarDarkBlue,
+  TeamDarkBlue: TeamDarkBlue,
+  BellGrey: BellGrey,
+  HelpGrey: HelpGrey,
+  LogoutRed: LogoutRed,
+  SettingsGrey: SettingsGrey,
 };

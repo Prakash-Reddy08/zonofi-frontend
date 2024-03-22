@@ -26,6 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
+import { DrawerActions } from '@react-navigation/native';
 
 const productoffer1 = require('./assets/png/offer-product1.png');
 const productoffer2 = require('./assets/png/offer-product2.png');
@@ -110,7 +111,9 @@ export const ZonoDistributorHomeScreen: React.FC<
       <ZonoDistributorHomeScreenHeader
         headerText={userName}
         subHeaderText={workspaceName}
-        onOpenMenuDrawer={() => {}}
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer())
+        }}
         navigateToFeeds={() => {
           handlePresentModalPress();
         }}
