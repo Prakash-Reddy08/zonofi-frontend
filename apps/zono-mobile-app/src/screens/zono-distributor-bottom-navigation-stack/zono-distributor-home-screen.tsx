@@ -115,6 +115,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           handlePresentModalPress();
         }}
       />
+      <StatusBar backgroundColor={colors['lightTheme'].white} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -125,11 +126,6 @@ export const ZonoDistributorHomeScreen: React.FC<
           },
         ]}
       >
-        <FeedsModal
-          ref={bottomSheetModalRef}
-          entityTypes={[EntityType.Order, EntityType.Claim]}
-        />
-        <StatusBar backgroundColor={colors['lightTheme'].white} />
         <View style={{ height: imageContainerHeight + 30 }}>
           <ScrollView
             horizontal
@@ -237,12 +233,12 @@ export const ZonoDistributorHomeScreen: React.FC<
                     globalStyles.pH7,
                     globalStyles.pV2,
                     globalStyles.borderRd8,
+                    globalStyles.textAlignCenter,
                     globalStyles.mL2,
                     {
                       backgroundColor: '#E7FFAF',
                       fontSize: 20,
                       color: '#231F20',
-                      textAlign: 'center',
                       fontWeight: 'bolder',
                     },
                   ]}
@@ -270,6 +266,10 @@ export const ZonoDistributorHomeScreen: React.FC<
           </View>
         </LinearGradient>
       </ScrollView>
+      <FeedsModal
+        ref={bottomSheetModalRef}
+        entityTypes={[EntityType.Order, EntityType.Claim]}
+      />
     </>
   );
 };
