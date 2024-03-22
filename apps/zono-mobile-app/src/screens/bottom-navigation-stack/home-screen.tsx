@@ -102,6 +102,12 @@ export const HomeScreen: React.FC<
       screen: ZONOAPPROUTES.INVOICE_SCREEN,
     });
   };
+  const navigateToCart = () => {
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
+
   const navigateToOrderDetails = (id: number) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -179,7 +185,7 @@ export const HomeScreen: React.FC<
         goBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartHandler={() => {}}
+        onCartHandler={navigateToCart}
         onWhatsAppClick={() => {}}
       />
       <ScrollView>

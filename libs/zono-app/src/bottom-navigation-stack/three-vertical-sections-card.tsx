@@ -9,11 +9,13 @@ import { AppName } from '../types';
 interface ThreeVerticalSectionsCardProps {
   firstSection: React.ReactNode;
   secondSection: React.ReactNode;
-  thirdSection: React.ReactNode;
+  thirdSection?: React.ReactNode;
   onPress?: () => void;
   disabled?: boolean;
   border?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
+  isShowDefaultContainerStyle?: boolean;
+  showShadow?: boolean;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
@@ -26,14 +28,16 @@ export const ThreeVerticalSectionsCard: React.FC<
   disabled = false,
   border = false,
   containerStyles,
+  isShowDefaultContainerStyle = true,
+  showShadow = false,
 }) => {
   return (
     <Pressable
       disabled={disabled ? disabled : _.isUndefined(onPress)}
       onPress={onPress}
       style={[
-        globalStyles.pH12,
-        globalStyles.pV16,
+        isShowDefaultContainerStyle && globalStyles.pH12,
+        isShowDefaultContainerStyle && globalStyles.pV16,
         globalStyles.mV8,
         globalStyles.borderRd8,
         containerStyles,
@@ -41,7 +45,7 @@ export const ThreeVerticalSectionsCard: React.FC<
           backgroundColor: colors['lightTheme'].secondary,
         },
         UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-          border &&
+          showShadow &&
           globalStyles.shadowGrey90Effect,
         border && globalStyles.borderSolid,
         { borderColor: colors['lightTheme'].gainsboro },
@@ -50,8 +54,12 @@ export const ThreeVerticalSectionsCard: React.FC<
       {firstSection}
       <Divider style={[globalStyles.divider, globalStyles.mT8]} />
       {secondSection}
-      <Divider style={[globalStyles.divider, globalStyles.mT8]} />
-      {thirdSection}
+      {thirdSection && (
+        <>
+          <Divider style={[globalStyles.divider, globalStyles.mT8]} />
+          {thirdSection}
+        </>
+      )}
     </Pressable>
   );
 };

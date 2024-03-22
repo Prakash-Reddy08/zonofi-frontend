@@ -79,6 +79,11 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
+        filterModel: {
+          cfaIds: [],
+          headDivisionIds: [],
+          status: [],
+        },
         ...dateRange,
       },
     });
@@ -133,8 +138,12 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             setDownloadType('order');
             downloadRef?.current?.present();
           }}
+          containerStyles={[
+            globalStyles.borderRd16,
+            { borderWidth: 0, borderColor: 'transparent' },
+          ]}
         />
-        <LatestReturnCard
+        {/* <LatestReturnCard
           isLatest={true}
           onLatestPress={navigateToReturns}
           isLoading={fetchLatestReturnResponse?.isLoading}
@@ -143,7 +152,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             setDownloadType('return');
             downloadRef?.current?.present();
           }}
-        />
+        /> */}
         <LatestInvoiceCard
           invoiceItem={latestInvoice}
           isLoading={invoiceResponse?.isLoading}

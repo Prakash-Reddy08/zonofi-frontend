@@ -13,8 +13,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
@@ -37,7 +35,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
     );
-
     return (
       <BottomSheet
         ref={ref}
@@ -47,7 +44,7 @@ export const OrderDetailsCheckoutModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         style={styles.shadowEffect}
-        bottomInset={workspace.isSeller ? 0 : bottomInsets}
+        bottomInset={0}
       >
         <OrderDetailsCheckoutModalView
           handleContentLayout={handleContentLayout}

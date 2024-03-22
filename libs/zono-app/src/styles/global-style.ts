@@ -881,9 +881,25 @@ export const globalStyles = StyleSheet.create({
     fontSize: 10,
     ...fonts.ttHovesMedium,
   },
+  ttHovesMedium12: {
+    fontSize: 12,
+    ...fonts.ttHovesMedium,
+  },
   ttHovesMedium14: {
     fontSize: 14,
     ...fonts.ttHovesMedium,
+  },
+  ttHoversMedium16: {
+    fontSize: 16,
+    ...fonts.ttHovesMedium,
+  },
+  ttHovesDemiBold10: {
+    fontSize: 10,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold12: {
+    fontSize: 12,
+    ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold14: {
     fontSize: 14,
@@ -1039,4 +1055,5 @@ export const globalStyles = StyleSheet.create({
   lineHeight16: { lineHeight: 16 },
   lineHeight18: { lineHeight: 18 },
   lineHeight20: { lineHeight: 20 },
+  lineHeight24: { lineHeight: 24 },
 });
