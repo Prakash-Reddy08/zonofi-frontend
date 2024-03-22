@@ -57,7 +57,11 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({
         globalStyles.p8,
         globalStyles.borderRd20,
         globalStyles.shadowGrey90Effect,
-        { backgroundColor: colors['lightTheme'].secondary },
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 0.5,
+          borderColor: colors['lightTheme'].davysGrey50Opacity,
+        },
       ]}
     >
       <SVGS.Bell
@@ -91,7 +95,7 @@ const NotificationIcon: React.FC<NotificationIconProps> = () => {
         name="dot-single"
         type="entypo"
         color="red"
-        size={30}
+        size={40}
         style={[globalStyles.posAbsolute, styles.absolute]}
       />
     )
@@ -100,7 +104,7 @@ const NotificationIcon: React.FC<NotificationIconProps> = () => {
 
 const styles = StyleSheet.create({
   absolute: {
-    top: -10,
-    right: -1,
+    top: -14,
+    right: 2,
   },
 });

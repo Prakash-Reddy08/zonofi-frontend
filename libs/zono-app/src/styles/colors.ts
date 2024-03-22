@@ -122,6 +122,7 @@ const common = {
   deepSeaBlue: '#1231A6',
   lightseaBlue: '#EAF6FD',
   silverSand: '#BABCC8',
+  darkYellow: '#FFAB00',
 };
 
 const zonoDigitalColors = {

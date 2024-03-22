@@ -74,6 +74,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           // opacity: 0.3,
         }
       }
+      contentContainerStyle={{ paddingRight: 10 }}
     >
       <IconInfoBox
         Icon={<SVGS.SpeedoMeter />}
@@ -85,7 +86,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
         headerText={
-          data?.outStandingBalance <= 0 ? Strings.TO_PAY : Strings.TO_RECEIVE
+          data?.outStandingBalance <= 0
+            ? Strings.OUTSTANDING_AMOUNT
+            : Strings.TO_RECEIVE
         }
         subText={getFormattedString(data?.outStandingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
@@ -95,7 +98,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         Icon={<SVGS.CreditCash />}
         headerText={Strings.CREDIT_AMT}
         subText={getFormattedString(data?.creditAmount)}
-        subTextColor={colors['lightTheme'].tangerine}
+        subTextColor={colors['lightTheme'].darkYellow}
         isLoading={false}
       />
       <IconInfoBox
