@@ -228,16 +228,14 @@ export const HomeScreen: React.FC<
               style={[
                 globalStyles.flex1,
                 globalStyles.borderRd8,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
+                globalStyles.pV10,
                 {
-                  flex: 1, // Each button takes an equal amount of space
                   backgroundColor:
                     selectedTab === 0
                       ? colors['lightTheme'].black
                       : colors['lightTheme'].white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingVertical: 10,
-                  // optional: adjust as needed
                 },
               ]}
             >
@@ -254,28 +252,26 @@ export const HomeScreen: React.FC<
                 ]}
               >
                 {' '}
-                Track Orders
+                {Strings.VIEW_PLACED_ORDERS}
               </Text>
             </Pressable>
             <Pressable
               style={[
                 globalStyles.flex1,
                 globalStyles.borderRd8,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
+                globalStyles.pV10,
                 {
-                  flex: 1, // Each button takes an equal amount of space
                   backgroundColor:
                     selectedTab === 1
                       ? colors['lightTheme'].black
                       : colors['lightTheme'].white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingVertical: 10,
                 },
               ]}
             >
               <Text
                 style={[
-                  globalStyles.flex1,
                   globalStyles.ttHovesDemiBold14,
                   globalStyles.lineHeight20,
 
@@ -288,7 +284,7 @@ export const HomeScreen: React.FC<
                 ]}
               >
                 {' '}
-                Dashboards{' '}
+                {Strings.DASHBOARDS}{' '}
               </Text>
             </Pressable>
           </View>
