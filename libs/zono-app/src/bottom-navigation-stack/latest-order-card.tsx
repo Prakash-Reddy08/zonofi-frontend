@@ -56,7 +56,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-  
+
   return isLoading ? (
     <View
       style={[
@@ -159,9 +159,10 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 globalStyles.mT2,
                 globalStyles.pH8,
                 globalStyles.pV2,
+                globalStyles.borderRd4,
                 {
                   color: orderStyle.text,
-                  backgroundColor: orderItem?.status
+                  backgroundColor: !isEmpty(orderItem?.status)
                     ? orderStyle.backgroundColor
                     : 'tranparent',
                 },

@@ -43,20 +43,24 @@ export const getOrderStyle = (status: string) => {
     case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:
     case OrderStatusEnum.SUBMITTED_BY_CFA:
+    case OrderStatusEnum.ORDER_SUBMITTED:
+      return {
+        backgroundColor: '#E5EFFF',
+        text: '#0167FF',
+      };
     case OrderStatusEnum.APPROVED:
     case OrderStatusEnum.CONFIRMED:
     case OrderStatusEnum.APPROVED_BY_CFA:
-    case OrderStatusEnum.ORDER_SUBMITTED:
       return {
-        backgroundColor: colors['lightTheme'].mediumAquamarineOpacity10,
-        text: colors['lightTheme'].munsellGreen,
+        backgroundColor: '#CDFAE4',
+        text: '#2ABB7F',
       };
     case OrderStatusEnum.ORDER_CREATED:
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
     case OrderStatusEnum.TICKET_CREATED:
       return {
-        backgroundColor: colors['lightTheme'].tangerineOpacity10,
-        text: colors['lightTheme'].tangerine,
+        backgroundColor: '#FDF7BC',
+        text: '#A26D00',
       };
     case OrderStatusEnum.REJECTED_BY_CFA:
     case OrderStatusEnum.PRODUCT_NOT_FOUND:
@@ -64,8 +68,8 @@ export const getOrderStyle = (status: string) => {
     case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
     case OrderStatusEnum.PARSING_FAILED:
       return {
-        backgroundColor: colors['lightTheme'].cherryRedOpacity10,
-        text: colors['lightTheme'].cherryRed,
+        backgroundColor: '#FFE1D9',
+        text: '#DE350B',
       };
     default:
       return {

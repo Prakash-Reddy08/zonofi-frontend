@@ -34,7 +34,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
 }) => {
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const invoiceStyle = getInvoiceStyle(invoiceItem?.status);
-  
+
   return isLoading ? (
     <View
       style={[
@@ -132,6 +132,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 globalStyles.mT2,
                 globalStyles.pH8,
                 globalStyles.pV2,
+                globalStyles.borderRd4,
                 {
                   color: invoiceStyle.text,
                   backgroundColor: invoiceItem?.status
