@@ -10,17 +10,21 @@ import {
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
+  FeedsModal,
   NewProductCard,
+  SVGS,
   ZonoDistributorHomeScreenHeader,
   colors,
   fonts,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  EntityType,
   getUserData,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const productoffer1 = require('./assets/png/offer-product1.png');
 const productoffer2 = require('./assets/png/offer-product2.png');
@@ -84,6 +88,11 @@ export const ZonoDistributorHomeScreen: React.FC<
   const [imageContainerHeight, setImageContainerHeight] =
     React.useState<number>(IMAGE_DIMENTION);
 
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
   const handleImageLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
 
@@ -92,135 +101,162 @@ export const ZonoDistributorHomeScreen: React.FC<
   const userName = useAppSelector(getUserData)?.firstName;
   const workspaceName = useAppSelector(getWorkspace)
     ?.spaceName.split(' ')
-    .map((str) => str[0].toUpperCase() + str.slice(1).toLocaleLowerCase())
-    .join(' ');
+    ?.map((str) => str?.[0]?.toUpperCase() + str?.slice(1)?.toLocaleLowerCase())
+    ?.join(' ');
 
   return (
-    <ScrollView
-      style={[
-        globalStyles.flex1,
-        { marginBottom: route?.params?.bottomInsets || 0 },
-      ]}
-    >
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
+    <>
       <ZonoDistributorHomeScreenHeader
         headerText={userName}
         subHeaderText={workspaceName}
-        navigateToFeeds={() => {}}
         onOpenMenuDrawer={() => {}}
+        navigateToFeeds={() => {
+          handlePresentModalPress();
+        }}
       />
-
-      <View style={{ height: imageContainerHeight + 30 }}>
-        <ScrollView
-          horizontal
-          style={[
-            {
-              margin: 16,
-            },
-          ]}
-          contentContainerStyle={{ gap: 12 }}
-        >
-          {[productoffer1, productoffer2].map((imageSource, index) => (
-            <Image
-              onLayout={handleImageLayout}
-              key={index}
-              source={imageSource}
-              style={[
-                {
-                  borderRadius: 4,
-                  width: IMAGE_DIMENTION,
-                  aspectRatio: 17 / 14,
-                },
-              ]}
-              resizeMode="contain"
-            />
-          ))}
-        </ScrollView>
-      </View>
-      <Text
+      <StatusBar backgroundColor={colors['lightTheme'].white} />
+      <ScrollView
         style={[
-          globalStyles.mH16,
-          fonts.ttHovesDemiBold,
+          globalStyles.flex1,
           {
-            color: '#091E42',
-            lineHeight: 18,
-            letterSpacing: 1.2,
-            fontSize: 10,
+            marginBottom: route?.params?.bottomInsets
+              ? route?.params?.bottomInsets + 10
+              : 80,
           },
         ]}
       >
-        NEW PRODUCTS LAUNCH
-      </Text>
-      <ScrollView
-        horizontal
-        style={{ margin: 16 }}
-        contentContainerStyle={{ gap: 12 }}
-      >
-        {Array(5)
-          .fill(0)
-          .map((_, index) => (
-            <NewProductCard key={index} />
-          ))}
-      </ScrollView>
-
-      <View
-        style={[
-          globalStyles.m16,
-          // globalStyles.mB40,
-          globalStyles.p16,
-          globalStyles.borderRd16,
-          { backgroundColor: '#F9D8FF', marginBottom: 100 },
-        ]}
-      >
-        <View>
-          <Text
-            style={[fonts.ttHovesDemiBold, { fontSize: 18, color: '#231F20' }]}
+        <View style={{ height: imageContainerHeight + 30 }}>
+          <ScrollView
+            horizontal
+            style={[
+              {
+                padding: 16,
+              },
+            ]}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12, paddingRight: 25 }}
           >
-            Upgrade
-          </Text>
-          <View style={[globalStyles.flexRow]}>
+            {[productoffer1, productoffer2].map((imageSource, index) => (
+              <Image
+                onLayout={handleImageLayout}
+                key={index}
+                source={imageSource}
+                style={[
+                  {
+                    borderRadius: 4,
+                    width: IMAGE_DIMENTION,
+                    aspectRatio: 17 / 14,
+                  },
+                ]}
+                resizeMode="contain"
+              />
+            ))}
+          </ScrollView>
+        </View>
+        <Text
+          style={[
+            globalStyles.mH16,
+            fonts.ttHovesDemiBold,
+            {
+              color: '#091E42',
+              lineHeight: 18,
+              letterSpacing: 1.2,
+              fontSize: 10,
+            },
+          ]}
+        >
+          NEW PRODUCTS LAUNCH
+        </Text>
+        <ScrollView
+          horizontal
+          style={{ padding: 16 }}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingRight: 25 }}
+        >
+          {Array(5)
+            .fill(0)
+            .map((_, index) => (
+              <NewProductCard key={index} />
+            ))}
+        </ScrollView>
+
+        <View
+          style={[
+            globalStyles.m16,
+            // globalStyles.mB40,
+            globalStyles.p21,
+            globalStyles.pH20,
+            globalStyles.borderRd16,
+            { backgroundColor: '#F9D8FF90' },
+          ]}
+        >
+          <View style={{ position: 'absolute', top: 38, left: 200 }}>
+            <SVGS.Crown />
+          </View>
+          <View style={{ position: 'absolute', top: 0, right: 0 }}>
+            <SVGS.Zotok />
+          </View>
+          <View>
             <Text
               style={[
                 fonts.ttHovesDemiBold,
-                globalStyles.pV4,
                 { fontSize: 18, color: '#231F20' },
               ]}
             >
-              your account to
+              Upgrade
             </Text>
-            <Text
-              style={[
-                fonts.ttHovesDemiBold,
-                globalStyles.pH8,
-                globalStyles.pV4,
-                globalStyles.borderRd8,
-                globalStyles.mL2,
-                {
-                  backgroundColor: '#E7FFAF',
-                  fontSize: 16,
-                  color: '#231F20',
-                  textAlign: 'center',
-                },
-              ]}
-            >
-              Pro
-            </Text>
+            <View style={[globalStyles.flexRow]}>
+              <Text
+                style={[
+                  fonts.ttHovesDemiBold,
+                  globalStyles.pV4,
+                  { fontSize: 18, color: '#231F20' },
+                ]}
+              >
+                your account to
+              </Text>
+              <Text
+                style={[
+                  fonts.ttHovesExtraBold,
+                  globalStyles.pH7,
+                  globalStyles.pV2,
+                  globalStyles.borderRd8,
+                  globalStyles.mL2,
+                  globalStyles.textAlignCenter,
+                  {
+                    backgroundColor: '#E7FFAF',
+                    fontSize: 20,
+                    color: '#231F20',
+                    fontWeight: 'bolder',
+                  },
+                ]}
+              >
+                Pro
+              </Text>
+            </View>
+          </View>
+          <View style={{ paddingTop: 8 }}>
+            {[
+              '+ 25k messages a month',
+              '+ Download files enabled',
+              '+ Payments & campaign management',
+            ].map((text) => (
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  { fontSize: 12, color: '#231F20', paddingTop: 2 },
+                ]}
+              >
+                {text}
+              </Text>
+            ))}
           </View>
         </View>
-        <View>
-          {[
-            '+ 25k messages a month',
-            '+ Download files enabled',
-            '+ Payments & campaign management',
-          ].map((text) => (
-            <Text
-              style={[fonts.ttHovesMedium, { fontSize: 12, color: '#231F20' }]}
-            >
-              {text}
-            </Text>
-          ))}
-        </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      <FeedsModal
+        ref={bottomSheetModalRef}
+        entityTypes={[EntityType.Order, EntityType.Claim]}
+      />
+    </>
   );
 };

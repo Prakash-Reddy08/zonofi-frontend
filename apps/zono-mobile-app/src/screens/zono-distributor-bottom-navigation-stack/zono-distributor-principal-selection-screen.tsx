@@ -54,7 +54,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
       ]}
     >
       <ZonoDistributorHomeScreenHeader
-        headerText="Purchase"
+        headerText="Buy"
         subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
         onOpenMenuDrawer={() => {}}
       />

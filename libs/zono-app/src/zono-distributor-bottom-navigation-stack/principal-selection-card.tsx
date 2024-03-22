@@ -1,4 +1,4 @@
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, Text, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { Colors, Divider } from 'react-native-paper';
 import { getCalculatedAmount, getFormattedAmount } from '../helpers';
@@ -6,6 +6,9 @@ import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { Principal } from '@zonofi/seller-rtk-store';
+
+const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
+const waghmare = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/waghmareBg.png');
 
 interface Props {
   workspaceName?: string;
@@ -55,7 +58,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.p16,
+        globalStyles.pV3,
+        globalStyles.pH16,
         globalStyles.borderRd16,
         globalStyles.mH16,
         globalStyles.mB8,
@@ -71,7 +75,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     >
       <View
         style={[
-          globalStyles.pV16,
+          globalStyles.pH6,
+          globalStyles.pV2,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           //   globalStyles.borderSolidBottomWidth1,
           //   { borderColor: '#F1F2F4' },
@@ -86,10 +91,13 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </Text>
           <View style={[globalStyles.flexRow]}>
             <Text
-              style={[fonts.ttHovesMedium, { fontSize: 12, color: '#B3B9C4' }]}
+              style={[
+                fonts.ttHovesMedium,
+                { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
+              ]}
             >
               {' '}
-              Id:{' '}
+              ID:{' '}
             </Text>
             <Text
               style={[
@@ -99,6 +107,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   color: '#758195',
                   lineHeight: 14,
                   letterSpacing: -0.12,
+                  paddingTop: 2,
                 },
               ]}
             >
@@ -106,16 +115,34 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </Text>
           </View>
         </View>
+        <View>
+          <Image
+            source={
+              item?.spaceName?.toLowerCase()?.includes('waghmare')
+                ? waghmare
+                : suruchi
+            }
+            style={{
+              width: 60,
+              height: 60,
+              resizeMode: 'contain',
+            }}
+          />
+        </View>
       </View>
       <Divider
         style={[
           globalStyles.divider,
-          globalStyles.mH20,
+          globalStyles.mH4,
           { backgroundColor: '#F1F2F4' },
         ]}
       />
       <View
-        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH6,
+        ]}
       >
         {ledgerInfo.map((item, index) => (
           <View key={index}>
@@ -141,12 +168,16 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <Divider
         style={[
           globalStyles.divider,
-          globalStyles.mH20,
+          globalStyles.mH4,
           { backgroundColor: '#F1F2F4' },
         ]}
       />
       <View
-        style={[globalStyles.pV16, globalStyles.flexRowAlCenterJcSpaceBetn]}
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH6,
+        ]}
       >
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <Avatar

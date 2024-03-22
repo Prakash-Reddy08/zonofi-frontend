@@ -7,6 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles, fonts, colors } from '../styles';
+import { ACTUAL_WIDTH } from '../constants';
 import { CartCountButton } from '../cart-stack';
 
 interface Props {
@@ -78,6 +79,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
                 ...fonts.ttHovesDemiBold,
                 fontSize: 20,
                 color: colors['lightTheme'].textPrimary,
+                maxWidth: ACTUAL_WIDTH * 0.7,
               },
             ]}
           >
