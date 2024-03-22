@@ -316,12 +316,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const orgPrice = product?.price / 100;
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
-
-        console.log('disc: ', disc);
-
-        console.log('orgPrice: ', orgPrice);
-        console.log('discAmt: ', discAmt);
-        console.log('discounted: ', discountedPrice);
       }
 
       return {
