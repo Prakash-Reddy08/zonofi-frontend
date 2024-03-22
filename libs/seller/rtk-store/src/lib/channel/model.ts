@@ -198,6 +198,12 @@ export interface DeleteChannelV2Request {
   sellerWorkspaceId: string;
 }
 
+export interface AllMediaRequest {
+  id: string;
+  destination: string;
+  path: string;
+}
+
 export interface ChannelMedia {
   filename: string;
   type: string;

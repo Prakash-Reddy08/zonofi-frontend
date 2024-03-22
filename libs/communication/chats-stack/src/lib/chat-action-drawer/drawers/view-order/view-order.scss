@@ -12,9 +12,10 @@ main.order-container {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    margin-inline: 16px;
 
     &.header-section {
-      margin: 4px 16px;
+      margin-block: 4px;
 
       .header-content {
         display: flex;
@@ -268,6 +269,18 @@ main.order-container {
 
       .order-data {
         padding: 16px;
+
+        .row {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-start;
+        }
+
+        .column {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
 
         .heading {
           font-size: 12px;

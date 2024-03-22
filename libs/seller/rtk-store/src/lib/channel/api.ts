@@ -16,6 +16,7 @@ import {
   GetChannelNameRequest,
   RemoveChannelMemberRequest,
   ChannelMedia,
+  AllMediaRequest,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
@@ -331,9 +332,9 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getAllMedia: builder.query<ChannelMedia[], string>({
+    getAllMedia: builder.query<ChannelMedia[], AllMediaRequest>({
       query(arg) {
-        return { url: `channels/media`, method: 'GET', params: { id: arg } };
+        return { url: `/signUrl/list`, method: 'GET', params: arg };
       },
     }),
     publishMessage: builder.mutation<
