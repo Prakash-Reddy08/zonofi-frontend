@@ -35,3 +35,10 @@ export const getCalculatedAmount = (val: string) => {
 
   return `₹${amount.toFixed(2) + units[i]}`;
 };
+
+export const getFormattedName = (val: string) => {
+  return val
+    .split(' ')
+    .map((item) => item[0].toUpperCase() + item.slice(1).toLocaleLowerCase())
+    .join(' ');
+};

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#faa4cd"/>
+      <stop offset="1" stop-color="#f25aa5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#fca0cf"/>
+      <stop offset="1" stop-color="#e2338a"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_364638" data-name="Group 364638" transform="translate(-341 -303.5)">
+    <rect id="Rectangle" width="36" height="36" rx="4" transform="translate(341 303.5)" fill="#feeaf5"/>
+    <g id="icons8-activity_history" transform="translate(344 306.5)">
+      <path id="Path_345326" data-name="Path 345326" d="M20.854,5,18.747,7.107,16.64,5,14.534,7.107,12.427,5,10.32,7.107,8.213,5,6.107,7.107,4,5V21.59H20.854Z" transform="translate(0)" fill="url(#linear-gradient)"/>
+      <path id="Path_345327" data-name="Path 345327" d="M10,14h6.32v1.053H10Zm7.9,0h2.633v1.053H17.9ZM10,16.107h3.16V17.16H10Zm4.74,0h5.793V17.16H14.74ZM10,18.213h2.107v1.053H10Zm3.687,0h3.16v1.053h-3.16Zm4.74,0h2.107v1.053H18.427Z" transform="translate(-2.84 -4.26)" fill="#ffb9dd"/>
+      <path id="Path_345328" data-name="Path 345328" d="M24.775,30H9.5l-.023,6.847s14.525,0,15.274,0a3.2,3.2,0,0,0,2.908-3.414A3.193,3.193,0,0,0,24.775,30Z" transform="translate(-2.593 -11.833)" fill="#ffa1d1"/>
+      <path id="Path_345329" data-name="Path 345329" d="M10,26h5.267v1.053H10Zm6.32,0h4.213v1.053H16.32Z" transform="translate(-2.84 -9.94)" fill="#ffb9dd"/>
+      <path id="Path_345330" data-name="Path 345330" d="M6.908,30A3.2,3.2,0,0,0,4,33.414a3.192,3.192,0,0,0,2.885,3.432,3.2,3.2,0,0,0,2.908-3.414A3.193,3.193,0,0,0,6.908,30Z" transform="translate(0 -11.833)" fill="url(#linear-gradient-2)"/>
+      <path id="Path_345331" data-name="Path 345331" d="M8.321,33C7.7,33,7,33.786,7,34.84a2.144,2.144,0,0,0,.512,1.435,1.143,1.143,0,0,0,.8.412h0c.62,0,1.317-.786,1.321-1.84S8.945,33,8.324,33Z" transform="translate(-1.42 -13.253)" fill="#b42b72"/>
+    </g>
+  </g>
+</svg>

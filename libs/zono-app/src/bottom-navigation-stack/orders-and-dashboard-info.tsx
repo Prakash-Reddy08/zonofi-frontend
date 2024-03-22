@@ -79,6 +79,11 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
+        filterModel: {
+          cfaIds: [],
+          headDivisionIds: [],
+          status: [],
+        },
         ...dateRange,
       },
     });
@@ -133,6 +138,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             setDownloadType('order');
             downloadRef?.current?.present();
           }}
+          containerStyles={[
+            globalStyles.borderRd16,
+            { borderWidth: 0, borderColor: 'transparent' },
+          ]}
         />
         {/* <LatestReturnCard
           isLatest={true}

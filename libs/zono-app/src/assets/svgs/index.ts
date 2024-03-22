@@ -137,6 +137,8 @@ import PaymentIcon from './payment.svg';
 import CatalogIcon from './catalog.svg';
 import LedgerIcon from './ledger.svg';
 import InvoiceIcon from './invoice.svg';
+import LatestInvoice from './latest_invoice.svg';
+import LatestOrder from './latest_order.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -269,4 +271,6 @@ export const SVGS = {
   CatalogIcon: CatalogIcon,
   LedgerIcon: LedgerIcon,
   InvoiceIcon: InvoiceIcon,
+  LatestInvoice: LatestInvoice,
+  LatestOrder: LatestOrder,
 };

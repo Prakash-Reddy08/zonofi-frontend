@@ -7,7 +7,15 @@ import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { DownloadButton } from '../common';
 import { Invoice } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, getInvoiceStatus } from '../helpers';
+import {
+  getFormattedAmount,
+  getInvoiceStatus,
+  getInvoiceStyle,
+} from '../helpers';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
+import { SVGS } from '../assets';
+import moment from 'moment';
 
 interface LatestInvoiceCardProps {
   invoiceItem?: Invoice;
@@ -24,6 +32,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   onLatestPress,
   onDownloadPress,
 }) => {
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+  const invoiceStyle = getInvoiceStyle(invoiceItem?.status);
+  
   return isLoading ? (
     <View
       style={[
@@ -40,13 +51,30 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      border={true}
+      showShadow={true}
+      isShowDefaultContainerStyle={false}
       firstSection={
         <>
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pV12,
+              globalStyles.topBorderR16,
+              globalStyles.borderSolidBottomWidth1,
+              {
+                backgroundColor: '#F7F8F9',
+                borderBottomColor: colors['lightTheme'].chineseWhite,
+              },
+            ]}
+          >
             <Text
               style={[
-                globalStyles.poppinBlack16,
+                isZonoDigital
+                  ? globalStyles.ttHovesDemiBold12
+                  : globalStyles.poppinBlack16,
+                isZonoDigital && globalStyles.lineHeight18,
+                isZonoDigital && globalStyles.letterSpaceOneAndtwoTenth,
                 {
                   color: colors['lightTheme'].black,
                 },
@@ -60,101 +88,121 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             >
               <Text
                 style={[
-                  globalStyles.poppinSemiBold12,
+                  isZonoDigital
+                    ? globalStyles.ttHovesDemiBold14
+                    : globalStyles.poppinSemiBold12,
                   {
                     color: colors['lightTheme'].textFour,
                   },
                 ]}
               >
-                {Strings.VIEW_ALL_INVOICES}
+                {Strings.VIEW_ALL}
               </Text>
-              <Icon
-                type="entypo"
-                name="chevron-thin-right"
-                color={colors['lightTheme'].textFour}
-                size={ICON_SIZE}
-                style={[globalStyles.mL4]}
-              />
             </TouchableOpacity>
           </View>
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT12,
+              globalStyles.pH12,
+            ]}
           >
-            <View>
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {Strings.INVOICE_NUMBER}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.mT2,
-                  globalStyles.poppinSemiBold16,
-                  {
-                    color: colors['lightTheme'].crayolaBlue,
-                  },
-                ]}
-              >
-                {invoiceItem?.docNumber}
-              </Text>
+            <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+              <SVGS.LatestInvoice />
+              <View>
+                <Text
+                  style={[globalStyles.ttHoversMedium16, { color: '#091E42' }]}
+                >
+                  {invoiceItem?.docNumber}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.lineHeight24,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {moment(invoiceItem?.createdDate).format('MMMM DD, YYYY')}
+                </Text>
+              </View>
             </View>
-            <HeaderWithSub
-              header={Strings.INVOICE_QTY}
-              sub={'0'}
-              alignContents="flex-end"
-            />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.mT2,
+                globalStyles.pH8,
+                globalStyles.pV2,
+                {
+                  color: invoiceStyle.text,
+                  backgroundColor: invoiceItem?.status
+                    ? invoiceStyle.backgroundColor
+                    : 'transparent',
+                },
+              ]}
+            >
+              {getInvoiceStatus(invoiceItem?.status)}
+            </Text>
           </View>
         </>
       }
       secondSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pH12,
+            globalStyles.pV12,
+          ]}
         >
           <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
+            header={Strings.DUE_DATE}
+            sub={moment(invoiceItem?.dueDate)?.format('MMM DD, YYYY') ?? '-'}
+            alignContents="flex-start"
+          />
+          <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
+            header={Strings.INVOICE_AMOUNT}
+            sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
+            alignContents="center"
+          />
+          <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
             header={Strings.ORDER_NUMBER}
             sub={
               invoiceItem?.refOrderNumber?.length
                 ? invoiceItem?.refOrderNumber[0]
                 : '-'
             }
-          />
-
-          <HeaderWithSub
-            header={Strings.INVOICE_AMOUNT}
-            sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
             alignContents="flex-end"
             isAmount={true}
           />
-        </View>
-      }
-      thirdSection={
-        <View
-          style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
-        >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Icon
-              size={ICON_SIZE}
-              type="font-awesome"
-              name="circle"
-              color={colors['lightTheme'].metallicSunburst}
-              style={globalStyles.mR4}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                globalStyles.mT2,
-                { color: colors['lightTheme'].metallicSunburst },
-              ]}
-            >
-              {getInvoiceStatus(invoiceItem?.status)}
-            </Text>
-          </View>
-          <DownloadButton onPressDownload={onDownloadPress} />
         </View>
       }
     />

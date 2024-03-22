@@ -29,6 +29,11 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
       textColor = colors['lightTheme'].boysenBerry;
       backgroundColor = colors['lightTheme'].boysenberryOpacity20;
       break;
+    case ImportSourceEnum.WHATSAPP:
+      text = Strings.WHATSAPP;
+      textColor = colors['lightTheme'].boysenBerry;
+      backgroundColor = colors['lightTheme'].boysenberryOpacity20;
+      break;
     default:
       text = Strings.MANUAL;
       textColor = colors['lightTheme'].crayolaBlue;

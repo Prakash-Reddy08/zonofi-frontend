@@ -13,17 +13,20 @@ import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
   getFormattedAmount,
   getImportSource,
   getOrderStatus,
+  getOrderStyle,
 } from '../helpers';
 import { DownloadButton } from '../common';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { SVGS } from '../assets';
+import { ThemeConsumer } from '@rneui/themed';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -51,7 +54,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
-
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+  const orderStyle = getOrderStyle(orderItem?.status);
+  
   return isLoading ? (
     <View
       style={[
@@ -69,15 +74,32 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   ) : (
     <ThreeVerticalSectionsCard
       containerStyles={containerStyles}
-      border={showShadow || isLatest}
+      showShadow={true}
       onPress={() => onPress(orderItem?.id)}
+      isShowDefaultContainerStyle={false}
       firstSection={
         <>
           {isLatest && (
-            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pH12,
+                globalStyles.pV12,
+                globalStyles.topBorderR16,
+                globalStyles.borderSolidBottomWidth1,
+                {
+                  backgroundColor: '#F7F8F9',
+                  borderBottomColor: colors['lightTheme'].chineseWhite,
+                },
+              ]}
+            >
               <Text
                 style={[
-                  globalStyles.poppinBlack16,
+                  isZonoDigital
+                    ? globalStyles.ttHovesDemiBold12
+                    : globalStyles.poppinBlack16,
+                  isZonoDigital && globalStyles.lineHeight18,
+                  isZonoDigital && globalStyles.letterSpaceOneAndtwoTenth,
                   {
                     color: colors['lightTheme'].black,
                   },
@@ -91,140 +113,119 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               >
                 <Text
                   style={[
-                    globalStyles.poppinSemiBold12,
+                    isZonoDigital
+                      ? globalStyles.ttHovesDemiBold14
+                      : globalStyles.poppinSemiBold12,
                     {
                       color: colors['lightTheme'].textFour,
                     },
                   ]}
                 >
-                  {Strings.VIEW_ALL_ORDERS}
+                  {Strings.VIEW_ALL}
                 </Text>
-                <Icon
-                  type="entypo"
-                  name="chevron-thin-right"
-                  color={colors['lightTheme'].textFour}
-                  size={ICON_SIZE}
-                  style={[globalStyles.mL4]}
-                />
               </TouchableOpacity>
             </View>
           )}
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT12,
+              globalStyles.pH12,
+            ]}
           >
-            <View>
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {Strings.ORDER_DATE_X.replace(
-                  'X',
-                  moment(orderItem?.documentDate).format('DD/MM/YYYY')
-                )}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.mT2,
-                  globalStyles.poppinSemiBold16,
-                  {
-                    color: colors['lightTheme'].crayolaBlue,
-                  },
-                ]}
-              >
-                {orderItem?.orderMetaData?.refOrderNumber ||
-                  Strings.NOT_AVAILABLE}
-              </Text>
-            </View>
-            <HeaderWithSub
-              header={Strings.PO_NUMBER}
-              sub={
-                !_.isEmpty(orderItem?.poFile)
-                  ? orderItem?.poFile.poNumber
-                    ? orderItem?.poFile.poNumber
-                    : '-'
-                  : '-'
-              }
-              alignContents="flex-end"
-            />
-          </View>
-        </>
-      }
-      secondSection={
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
-        >
-          <HeaderWithSub
-            header={Strings.ERP_NUMBER}
-            sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
-            alignContents="flex-start"
-          />
-          <HeaderWithSub
-            header={Strings.SKU_COUNT}
-            sub={orderItem?.skucount?.toString()}
-            alignContents="center"
-          />
-          <HeaderWithSub
-            header={Strings.ORDER_AMOUNT}
-            sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
-            alignContents="flex-end"
-            isAmount={true}
-          />
-        </View>
-      }
-      thirdSection={
-        <View
-          style={[globalStyles.mT16, globalStyles.flexRowAlCenterJcSpaceBetn]}
-        >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            {UltimateConfig.APP === AppName.PHARMCONNECT && (
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Icon
-                  size={ICON_SIZE}
-                  type="font-awesome"
-                  name="circle"
-                  color={importSource.color}
-                  style={globalStyles.mR4}
-                />
+            <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+              <SVGS.LatestOrder />
+              <View>
+                <Text
+                  style={[globalStyles.ttHoversMedium16, { color: '#091E42' }]}
+                >
+                  {orderItem?.orderMetaData?.refOrderNumber ||
+                    Strings.NOT_AVAILABLE}
+                </Text>
                 <Text
                   style={[
-                    globalStyles.poppinMedium14,
-                    {
-                      color: importSource.color,
-                    },
-                    globalStyles.mT2,
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.lineHeight24,
+                    { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
                   {importSource.text}
                 </Text>
               </View>
-            )}
-            {!_.isUndefined(orderItem?.status) && (
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <Icon
-                  size={ICON_SIZE}
-                  type="font-awesome"
-                  name="circle"
-                  color={colors['lightTheme'].persianIndigo}
-                  style={[globalStyles.mR4, globalStyles.mL12]}
-                />
-
-                <Text
-                  style={[
-                    globalStyles.poppinMedium14,
-                    globalStyles.mT2,
-                    { color: colors['lightTheme'].persianIndigo },
-                  ]}
-                >
-                  {getOrderStatus(orderItem?.status)}
-                </Text>
-              </View>
-            )}
+            </View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.mT2,
+                globalStyles.pH8,
+                globalStyles.pV2,
+                {
+                  color: orderStyle.text,
+                  backgroundColor: orderItem?.status
+                    ? orderStyle.backgroundColor
+                    : 'tranparent',
+                },
+              ]}
+            >
+              {getOrderStatus(orderItem?.status)}
+            </Text>
           </View>
-          <DownloadButton onPressDownload={onDownloadPress} />
+        </>
+      }
+      secondSection={
+        <View
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pH12,
+            globalStyles.pV12,
+          ]}
+        >
+          <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
+            header={Strings.ORDERED_DATE}
+            sub={moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'}
+            alignContents="flex-start"
+          />
+          <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
+            header={Strings.SKU_COUNT}
+            sub={orderItem?.skucount?.toString()}
+            alignContents="center"
+          />
+          <HeaderWithSub
+            headerFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium12
+                : globalStyles.poppinMedium12
+            }
+            subFontStyle={
+              isZonoDigital
+                ? globalStyles.ttHovesMedium14
+                : globalStyles.poppinMedium16
+            }
+            header={Strings.ORDER_AMOUNT}
+            sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+            alignContents="flex-end"
+            isAmount={true}
+          />
         </View>
       }
     />
