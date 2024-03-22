@@ -19,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Tooltip } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { OrderRawData } from './order-raw-data';
 
 interface OrderDetailsProps {
   data: OrderData;
@@ -27,6 +28,7 @@ interface OrderDetailsProps {
   setIsEdit: (val: boolean) => void;
   getOrder: () => void;
   allowEdit: boolean;
+  isPO: boolean;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -36,6 +38,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   setIsEdit,
   getOrder,
   allowEdit,
+  isPO,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -165,7 +168,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const columnConfig = isEdit ? editConfig : viewConfig;
 
-  const tabs: Record<string, JSX.Element> = {
+  const tabData: Record<string, JSX.Element> = {
     products: (
       <ViewOrderTable
         columnConfig={columnConfig}
@@ -175,14 +178,17 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           keyboardHandler('blur', activeRowInput);
         }}
         isEdit={isEdit}
-        setIsEdit={setIsEdit}
-        onSaveChanges={onSaveChanges}
-        searchKey={searchKey}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
       />
     ),
-    orderData: <div>Order Data</div>,
+    orderData: (
+      <OrderRawData
+        poFileId={data?.poFileId}
+        customerId={customerId}
+        lines={data?.lines}
+      />
+    ),
     statusHistory: <div>Status History</div>,
   };
 
@@ -257,6 +263,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [data]);
 
+  const tabs = isPO ? ['products', 'orderData'] : ['products'];
+
   return (
     <section className="main-section">
       <div className="order-header">
@@ -268,7 +276,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           />
         ) : (
           <div className="tab-navigator">
-            {Object.keys(tabs).map((tab, index) => (
+            {tabs.map((tab, index) => (
               <span
                 key={index}
                 className={`tab ${selectedTab === tab ? 'selected' : ''}`}
@@ -333,7 +341,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           </div>
         )}
       </div>
-      {tabs[selectedTab]}
+      {tabData[selectedTab]}
     </section>
   );
 };

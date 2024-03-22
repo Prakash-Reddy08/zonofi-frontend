@@ -146,6 +146,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           setIsEdit={setIsEdit}
           getOrder={getOrder}
           allowEdit={allowEdit}
+          isPO={_.isNaN(Number(orderId))}
         />
         {shouldApproveBeRendered && (
           <ApproveFooter
@@ -253,13 +254,11 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       poFileLineId,
       productVariantId,
       distributorProductName,
+      uploadedQty,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
-      title:
-        productVariant?.translations?.[0]?.name ||
-        distributorProductName ||
-        '-',
+      title: productVariant?.translations?.[0]?.name || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
       quantity,
@@ -271,6 +270,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       productVariantId,
       deleted: false,
       isEdited: false,
+      uploadedName: distributorProductName,
+      uploadedQty,
     };
   });
 
