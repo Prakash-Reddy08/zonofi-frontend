@@ -268,18 +268,12 @@ main.order-container {
       }
 
       .order-data {
-        padding: 16px;
-
         .row {
           display: flex;
           flex-direction: row;
           align-items: flex-start;
-        }
-
-        .column {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
+          gap: 42px;
+          padding: 16px;
         }
 
         .heading {

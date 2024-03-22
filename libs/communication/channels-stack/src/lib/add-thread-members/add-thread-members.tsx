@@ -135,6 +135,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             left: window.innerWidth * 0.25,
             background: theme.primary,
             zIndex: -1,
+            overflow: 'scroll',
           }}
         >
           <AddThreadMembersHeader onClose={onClose} />
@@ -146,7 +147,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
               ...globalStyles.flexColumn,
               borderRadius: 4,
               border: '1px solid #DFE0E0',
-              overflow: 'scroll',
               marginTop: 24,
             }}
           >

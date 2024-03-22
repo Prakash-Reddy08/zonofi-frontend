@@ -30,4 +30,6 @@ export interface OrderDataLine {
   productVariantId: number;
   deleted: boolean;
   isEdited: boolean;
+  uploadedName?: string;
+  uploadedQty?: number;
 }

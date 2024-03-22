@@ -1,4 +1,3 @@
-import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -7,7 +6,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  debounce,
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -19,9 +17,6 @@ interface ViewOrderTableProps {
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   isEdit: boolean;
-  setIsEdit: (val: boolean) => void;
-  onSaveChanges: () => void;
-  searchKey: string;
   activeRowInput: number;
   keyboardHandler: (
     actionType: string,
@@ -35,9 +30,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   data,
   setData,
   isEdit,
-  setIsEdit,
-  onSaveChanges,
-  searchKey,
   activeRowInput,
   keyboardHandler,
 }) => {
@@ -105,7 +97,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               color: theme.text.primary,
             }}
           >
-            {item?.title}
+            {item?.title || item?.uploadedName || '-'}
           </div>
         ),
         quantity:
@@ -139,64 +131,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
 
-  const viewActions = () => (
-    <div className="action-section">
-      <Tooltip title={'Edit Order'}>
-        <div className="button" onClick={() => setIsEdit(true)}>
-          <COMMS_SVGS.EditIcon />
-        </div>
-      </Tooltip>
-      {/* <Tooltip title ={'View Parsed Image'}>
-        
-      <Icon
-        name="image"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip>
-      <Tooltip title={'View Order Details in Orders'}>
-      <Icon
-        name="external-link"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip> */}
-    </div>
-  );
-
-  const editActions = () => (
-    <div className="action-section">
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          border: `1px solid ${theme.secondary}`,
-          backgroundColor: theme.primary,
-          color: theme.secondary,
-        }}
-        onClick={() => {
-          setIsEdit(false);
-        }}
-      >
-        Cancel
-      </button>
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          color: '#F2F2F2',
-          background: theme.secondary,
-          border: 'none',
-        }}
-        onClick={() => onSaveChanges()}
-      >
-        Save Changes{' '}
-      </button>
-    </div>
-  );
-
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -211,7 +145,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   }, [data, sortBy, sortDirection]);
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data || [])} />
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data || [])}
+      customStyles={{ borderTop: 'none' }}
+    />
   );
 };
 
