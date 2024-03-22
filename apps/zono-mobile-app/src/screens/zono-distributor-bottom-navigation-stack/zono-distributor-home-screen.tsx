@@ -25,6 +25,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import LinearGradient from 'react-native-linear-gradient';
 
 const productoffer1 = require('./assets/png/offer-product1.png');
 const productoffer2 = require('./assets/png/offer-product2.png');
@@ -183,79 +184,91 @@ export const ZonoDistributorHomeScreen: React.FC<
               <NewProductCard key={index} />
             ))}
         </ScrollView>
-
-        <View
+        <LinearGradient
+          colors={['#FFE0E0', '#E27B7B']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
           style={[
             globalStyles.m16,
-            // globalStyles.mB40,
-            globalStyles.p21,
-            globalStyles.pH20,
-            globalStyles.borderRd16,
-            { backgroundColor: '#F9D8FF90' },
+            {
+              borderRadius: 16,
+              padding: 2,
+            },
           ]}
         >
-          <View style={{ position: 'absolute', top: 38, left: 200 }}>
-            <SVGS.Crown />
-          </View>
-          <View style={{ position: 'absolute', top: 0, right: 0 }}>
-            <SVGS.Zotok />
-          </View>
-          <View>
-            <Text
-              style={[
-                fonts.ttHovesDemiBold,
-                { fontSize: 18, color: '#231F20' },
-              ]}
-            >
-              Upgrade
-            </Text>
-            <View style={[globalStyles.flexRow]}>
+          <View
+            style={[
+              globalStyles.p21,
+              globalStyles.pH20,
+              globalStyles.borderRd16,
+              {
+                backgroundColor: '#F9D8FF',
+              },
+            ]}
+          >
+            <View style={{ position: 'absolute', top: 38, left: 200 }}>
+              <SVGS.Crown />
+            </View>
+            <View style={{ position: 'absolute', top: 0, right: 0 }}>
+              <SVGS.Zotok />
+            </View>
+            <View>
               <Text
                 style={[
                   fonts.ttHovesDemiBold,
-                  globalStyles.pV4,
                   { fontSize: 18, color: '#231F20' },
                 ]}
               >
-                your account to
+                Upgrade
               </Text>
-              <Text
-                style={[
-                  fonts.ttHovesExtraBold,
-                  globalStyles.pH7,
-                  globalStyles.pV2,
-                  globalStyles.borderRd8,
-                  globalStyles.mL2,
-                  {
-                    backgroundColor: '#E7FFAF',
-                    fontSize: 20,
-                    color: '#231F20',
-                    textAlign: 'center',
-                    fontWeight: 'bolder',
-                  },
-                ]}
-              >
-                Pro
-              </Text>
+              <View style={[globalStyles.flexRow]}>
+                <Text
+                  style={[
+                    fonts.ttHovesDemiBold,
+                    globalStyles.pV4,
+                    { fontSize: 18, color: '#231F20' },
+                  ]}
+                >
+                  your account to
+                </Text>
+                <Text
+                  style={[
+                    fonts.ttHovesExtraBold,
+                    globalStyles.pH7,
+                    globalStyles.pV2,
+                    globalStyles.borderRd8,
+                    globalStyles.mL2,
+                    {
+                      backgroundColor: '#E7FFAF',
+                      fontSize: 20,
+                      color: '#231F20',
+                      textAlign: 'center',
+                      fontWeight: 'bolder',
+                    },
+                  ]}
+                >
+                  Pro
+                </Text>
+              </View>
+            </View>
+            <View style={{ paddingTop: 8 }}>
+              {[
+                '+ 25k messages a month',
+                '+ Download files enabled',
+                '+ Payments & campaign management',
+              ].map((text) => (
+                <Text
+                  style={[
+                    fonts.ttHovesMedium,
+                    { fontSize: 12, color: '#231F20', paddingTop: 2 },
+                  ]}
+                >
+                  {text}
+                </Text>
+              ))}
             </View>
           </View>
-          <View style={{ paddingTop: 8 }}>
-            {[
-              '+ 25k messages a month',
-              '+ Download files enabled',
-              '+ Payments & campaign management',
-            ].map((text) => (
-              <Text
-                style={[
-                  fonts.ttHovesMedium,
-                  { fontSize: 12, color: '#231F20', paddingTop: 2 },
-                ]}
-              >
-                {text}
-              </Text>
-            ))}
-          </View>
-        </View>
+        </LinearGradient>
       </ScrollView>
     </>
   );

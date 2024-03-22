@@ -134,7 +134,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             downloadRef?.current?.present();
           }}
         />
-        <LatestReturnCard
+        {/* <LatestReturnCard
           isLatest={true}
           onLatestPress={navigateToReturns}
           isLoading={fetchLatestReturnResponse?.isLoading}
@@ -143,7 +143,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             setDownloadType('return');
             downloadRef?.current?.present();
           }}
-        />
+        /> */}
         <LatestInvoiceCard
           invoiceItem={latestInvoice}
           isLoading={invoiceResponse?.isLoading}

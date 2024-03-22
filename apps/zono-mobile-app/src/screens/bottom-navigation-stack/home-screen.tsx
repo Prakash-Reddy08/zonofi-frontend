@@ -207,6 +207,8 @@ export const HomeScreen: React.FC<
                 alignSelf: 'center',
                 width: IMAGE_WIDTH,
                 height: IMAGE_HEIGHT,
+                borderRadius: 12,
+                marginBottom: 20,
               },
             ]}
             resizeMode="cover"

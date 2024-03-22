@@ -67,7 +67,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         Icon={<SVGS.LendMoney />}
         headerText={
           summaryData?.outStandingBalance <= 0
-            ? Strings.TO_PAY
+            ? Strings.OUTSTANDING_AMOUNT
             : Strings.TO_RECEIVE
         }
         subText={getFormattedString(summaryData?.outStandingBalance)}
