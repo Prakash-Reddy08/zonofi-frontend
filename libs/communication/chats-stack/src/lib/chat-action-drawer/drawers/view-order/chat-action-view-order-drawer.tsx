@@ -187,6 +187,8 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       linePriceWithTax,
       id: orderLineId,
       poFileLineId,
+
+      discountedUnitPrice,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -202,6 +204,8 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
+
+      discountedUnitPrice,
     };
   });
 
@@ -255,6 +259,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       productVariantId,
       distributorProductName,
       uploadedQty,
+
+      discountedUnitPrice,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -272,6 +278,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       isEdited: false,
       uploadedName: distributorProductName,
       uploadedQty,
+
+      discountedUnitPrice,
     };
   });
 
