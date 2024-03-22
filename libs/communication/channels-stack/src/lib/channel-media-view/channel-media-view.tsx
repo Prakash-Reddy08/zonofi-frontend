@@ -16,7 +16,11 @@ export const ChannelMediaView: React.FC = () => {
   const [fetch, response] = useLazyGetAllMediaQuery();
 
   useEffect(() => {
-    fetch(channelId);
+    fetch({
+      id: channelId,
+      destination: 'channels',
+      path: 'channels',
+    });
   }, [channelId]);
 
   const files = useMemo(() => {
