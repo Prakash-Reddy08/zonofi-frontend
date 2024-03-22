@@ -5,6 +5,7 @@ import {
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -116,7 +117,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
           </View>
         ),
         
-        pts: item?.listPrice ?? '-',
+        pts: getFormattedAmount(item?.listPrice) ?? '-',
         orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',

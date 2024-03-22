@@ -185,6 +185,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       data || {};
     if (type === ChatActionType.VIEW_INVOICE) {
       openActionDrawer(type, [], '', invoiceId, inviteId);
+      return;
     }
     const reqId =
       type === ChatActionType?.VIEW_ORDER &&
