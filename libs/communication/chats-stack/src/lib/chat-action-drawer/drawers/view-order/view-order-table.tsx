@@ -23,6 +23,7 @@ interface ViewOrderTableProps {
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
   ) => any;
+  onReplace: (val: string) => void;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -32,6 +33,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   isEdit,
   activeRowInput,
   keyboardHandler,
+  onReplace,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
@@ -120,6 +122,13 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         ),
         action: (
           <div style={{ display: 'flex', justifyContent: 'center' }}>
+            {/* <COMMS_SVGS.ReplaceIcon
+              onClick={() =>
+                onReplace(
+                  item?.productVariantId ? item?.title : item?.uploadedName
+                )
+              }
+            /> */}
             <COMMS_SVGS.DeleteIcon
               color="#EA0500"
               onClick={() => deleteItem(index)}

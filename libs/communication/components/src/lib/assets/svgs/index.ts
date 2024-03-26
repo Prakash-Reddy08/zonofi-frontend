@@ -18,6 +18,7 @@ import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
 import { ReactComponent as MsgScheme } from './msgScheme.svg';
 import { ReactComponent as PdfIcon } from './pdf.svg';
+import { ReactComponent as SpreadSheetIcon } from './spreadsheet.svg';
 import { ReactComponent as SpinnerIcon } from './spinner.svg';
 import { ReactComponent as ArrowDownIcon } from './arrow-down.svg';
 import { ReactComponent as XCircleIcon } from './x-circle.svg';
@@ -62,6 +63,7 @@ import { ReactComponent as ZoeyIcon } from './zoey-icon.svg';
 import { ReactComponent as ThreadOrangeBg } from './thread.svg';
 import { ReactComponent as DateSkyBg } from './date.svg';
 import { ReactComponent as FileBlue } from './file-blue.svg';
+import { ReactComponent as ReplaceIcon } from './replace.svg';
 import { Environment, getConfigValue } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
@@ -139,4 +141,6 @@ export const COMMS_SVGS = {
   Active,
   ComingSoon,
   FileBlue,
+  SpreadSheetIcon,
+  ReplaceIcon,
 };
