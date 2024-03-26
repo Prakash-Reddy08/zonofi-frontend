@@ -66,6 +66,7 @@ import { Environment, getConfigValue } from '@zonofi/shared';
 import Expired from './expired.svg';
 import Active from './active.svg';
 import ComingSoon from './comming-soon.svg';
+import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -139,4 +140,5 @@ export const COMMS_SVGS = {
   Active,
   ComingSoon,
   FileBlue,
+  ZoeyMic,
 };

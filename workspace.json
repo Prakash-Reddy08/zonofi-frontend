@@ -19,6 +19,7 @@
     "communication-web-app-e2e": "apps/communication-web-app-e2e",
     "communication-web-app-old": "apps/communication-web-app-old",
     "communication-web-app-old-e2e": "apps/communication-web-app-old-e2e",
+    "communication-zoey-stack": "libs/communication/zoey-stack",
     "field-collection": "libs/field-collection",
     "field-collection-auth-stack": "libs/field-collection/auth-stack",
     "field-collection-collection-stack": "libs/field-collection/collection-stack",
