@@ -131,7 +131,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
             ]}
           >
             {`${user?.email || ''} ${
-              user?.mobile ? `· +91 ${user?.mobile?.slice(2)}` : ''
+              user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
             }`}
           </Text>
           <Text
