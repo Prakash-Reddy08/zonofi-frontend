@@ -60,7 +60,6 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     backgroundColor: '#DBE1EA',
   },
   textBlack: {
-    ...theme.fontConfig.regular,
     color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
@@ -75,7 +74,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     paddingInline: 8,
     paddingLeft: 16,
     paddingBlock: 12,
-    // borderBottom: '1px #BFC0C2 solid',
+    // borderBottom: '1px #DFE0E0 solid',
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
@@ -182,7 +181,14 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                 textTransform: 'capitalize',
               }}
             >
-              <div style={styles.textBlack} className="comms-font-size-regular">
+              <div
+                style={
+                  tab.unreadCount > 0
+                    ? { ...theme.fontConfig.medium, ...styles.textBlack }
+                    : { ...theme.fontConfig.regular, ...styles.textBlack }
+                }
+                className="comms-font-size-regular"
+              >
                 {titleTruncate(
                   tab?.channelName?.toLowerCase() || tab.description,
                   30

@@ -15,7 +15,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     <div
       style={{
         ...globalStyles.displayFlex,
-        borderBottom: '1px solid #BFC0C2',
+        borderBottom: '1px solid #DFE0E0',
         minHeight: 60,
       }}
     >

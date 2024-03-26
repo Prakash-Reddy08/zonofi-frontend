@@ -53,13 +53,23 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         placeholder="Search"
         startAdornment={
           <InputAdornment
-            onClick={() => {
-              dispatch(updateThreadListSearchQuery(''));
-            }}
             position="end"
             style={{ marginLeft: 10, marginRight: 10, cursor: 'pointer' }}
           >
             <COMMS_SVGS.Search color="#808285" />
+          </InputAdornment>
+        }
+        endAdornment={
+          <InputAdornment
+            onClick={() => {
+              dispatch(updateThreadListSearchQuery(''));
+            }}
+            position="end"
+            style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
+          >
+            {threadListSearchQuery?.length !== 0 ? (
+              <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />
+            ) : null}
           </InputAdornment>
         }
       />
