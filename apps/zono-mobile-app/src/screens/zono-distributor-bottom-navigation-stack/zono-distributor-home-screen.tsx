@@ -41,7 +41,7 @@ interface Principal {
   customerInviteId: string;
   sellerworkspaceId: string;
   poFileRes: PoListOrderResponse | null;
-};
+}
 
 const homescreenjson = {
   promotionImageUrl: ['offer-product1.png', 'offer-product1.png'],
@@ -141,27 +141,28 @@ export const ZonoDistributorHomeScreen: React.FC<
   }, [campaignsRes]);
 
   React.useEffect(() => {
-  
-    if(Object.values(principals).length > 0) {
-      const tempPrincipalsObj = {...principals};
-       const tempPrincipalsArray = Object.values(principals);
-       Promise.all(tempPrincipalsArray.map(principal => (
-        fetchCart({
-          workspaceId: principal.sellerworkspaceId,
-          body: {
-            customerId: principal.customerInviteId,
-          }
-        }).then(res => {
-          if(res.isSuccess) {
-            tempPrincipalsObj[principal.sellerworkspaceId] = {
-              ... tempPrincipalsObj[principal.sellerworkspaceId],
-              poFileRes: res.data
+    if (Object.values(principals || {}).length > 0) {
+      const tempPrincipalsObj = { ...principals };
+      const tempPrincipalsArray = Object.values(principals);
+      Promise.all(
+        tempPrincipalsArray.map((principal) =>
+          fetchCart({
+            workspaceId: principal.sellerworkspaceId,
+            body: {
+              customerId: principal.customerInviteId,
+            },
+          }).then((res) => {
+            if (res.isSuccess) {
+              tempPrincipalsObj[principal.sellerworkspaceId] = {
+                ...tempPrincipalsObj[principal.sellerworkspaceId],
+                poFileRes: res.data,
+              };
             }
-          }
-        })
-       ))).finally(() => {
+          })
+        )
+      ).finally(() => {
         setPrincipals(tempPrincipalsObj);
-       })
+      });
     }
   }, [principals]);
   React.useEffect(() => {
@@ -217,53 +218,55 @@ export const ZonoDistributorHomeScreen: React.FC<
           },
         ]}
       >
-        <View style={{ height: imageContainerHeight + 30 }}>
-          <ScrollView
-            horizontal
-            style={[
-              {
-                padding: 16,
-              },
-            ]}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 12, paddingRight: 26 }}
-          >
-            {campaignsRes.isFetching
-              ? Array(2)
-                  .fill(0)
-                  .map((_, index) => (
-                    <Skeleton
+        {
+          <View style={{ height: imageContainerHeight + 30 }}>
+            <ScrollView
+              horizontal
+              style={[
+                {
+                  padding: 16,
+                },
+              ]}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12, paddingRight: 26 }}
+            >
+              {campaignsRes.isError || campaignsRes.isFetching
+                ? Array(2)
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton
+                        key={index}
+                        width={IMAGE_DIMENTION}
+                        height={imageContainerHeight}
+                        style={[
+                          globalStyles.borderRd16,
+                          {
+                            backgroundColor: colors['lightTheme'].grey25Opacity,
+                          },
+                        ]}
+                        skeletonStyle={{
+                          backgroundColor: colors['lightTheme'].grey50Opacity,
+                        }}
+                      />
+                    ))
+                : campaignsRes.data?.map((campaignUrl, index) => (
+                    <Image
+                      onLayout={handleImageLayout}
                       key={index}
-                      width={IMAGE_DIMENTION}
-                      height={IMAGE_DIMENTION * 0.8}
+                      source={{ uri: campaignUrl }}
                       style={[
-                        globalStyles.borderRd16,
                         {
-                          backgroundColor: colors['lightTheme'].grey25Opacity,
+                          borderRadius: 4,
+                          width: IMAGE_DIMENTION,
+                          aspectRatio: 17 / 14,
                         },
                       ]}
-                      skeletonStyle={{
-                        backgroundColor: colors['lightTheme'].grey50Opacity,
-                      }}
+                      resizeMode="contain"
                     />
-                  ))
-              : campaignsRes.data?.map((campaignUrl, index) => (
-                  <Image
-                    onLayout={handleImageLayout}
-                    key={index}
-                    source={{ uri: campaignUrl }}
-                    style={[
-                      {
-                        borderRadius: 4,
-                        width: IMAGE_DIMENTION,
-                        aspectRatio: 17 / 14,
-                      },
-                    ]}
-                    resizeMode="contain"
-                  />
-                ))}
-          </ScrollView>
-        </View>
+                  ))}
+            </ScrollView>
+          </View>
+        }
         {!productsRes.error && products?.length > 0 && (
           <>
             <Text
@@ -286,14 +289,14 @@ export const ZonoDistributorHomeScreen: React.FC<
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >
-              {productsRes.isFetching
+              {productsRes.isFetching 
                 ? Array(5)
                     .fill(0)
                     .map((_, index) => (
                       <Skeleton
                         key={index}
-                        width={IMAGE_DIMENTION}
-                        height={IMAGE_DIMENTION * 0.8}
+                        width={IMAGE_DIMENTION * 0.4}
+                        height={IMAGE_DIMENTION * 0.5}
                         style={[
                           globalStyles.borderRd16,
                           {
@@ -306,7 +309,13 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : products?.map((product, index) => (
-                    <NewProductCard key={index} {...product} poFileRes={principals[product.sellerworkspaceId].poFileRes}/>
+                    <NewProductCard
+                      key={index}
+                      {...product}
+                      poFileRes={
+                        principals[product.sellerworkspaceId].poFileRes
+                      }
+                    />
                   ))}
             </ScrollView>
           </>
