@@ -143,6 +143,9 @@ const zonoDigitalColors = {
   textFive: '#595959',
   textSix: '#34A7E8',
   homeScreenHeaderText: '#231F20',
+  button: {
+    primary: common.black,
+  },
   darkBlueGradient: {
     firstColor: '#8546DB',
     thirdColor: '#67C3F7',
@@ -243,6 +246,10 @@ const pharmConnectColors = {
   textFour: '#0067FF',
   textFive: '#FFFFFF',
   textSix: common.brandiesBlue,
+
+  button: {
+    primary: common.deepSeaBlue,
+  },
 
   homeScreenHeaderText: '#FFFFFF',
   darkBlueGradient: {

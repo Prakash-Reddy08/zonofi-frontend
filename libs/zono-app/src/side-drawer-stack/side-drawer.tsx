@@ -27,7 +27,6 @@ import { Divider } from 'react-native-paper';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 
-
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
@@ -40,11 +39,11 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
 
   const topItem = [
     {
-      name: Strings.ACCOUNT,
-      icon: <SVGS.AvatarDarkBlue />,
+      name: Strings.FIRM_DETAILS,
+      icon: <SVGS.FirmBlack />,
       onPress: () => {
         props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.ACCOUNT_SCREEN,
+          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
         });
         props.navigation.closeDrawer();
       },
@@ -75,8 +74,18 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       name: Strings.HELP,
       icon: <SVGS.HelpGrey />,
       onPress: () => {
-        props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+        props.navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.HELP_SCREEN,
+        });
+        props.navigation.closeDrawer();
+      },
+    },
+    {
+      name: Strings.ABOUT,
+      icon: <SVGS.HelpGrey />,
+      onPress: () => {
+        props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.ABOUT_SCREEN,
         });
         props.navigation.closeDrawer();
       },
@@ -111,6 +120,19 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
             ]}
           >
             {getFormattedName(user?.firstName)}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.lineHeight14,
+              {
+                color: '#626F86',
+              },
+            ]}
+          >
+            {`${user?.email || ''} ${
+              user?.mobile ? `· +91 ${user?.mobile?.slice(2)}` : ''
+            }`}
           </Text>
           <Text
             style={[

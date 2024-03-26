@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
 
 export const currencyFormat = Intl.NumberFormat('en-IN', {
@@ -37,8 +37,12 @@ export const getCalculatedAmount = (val: string) => {
 };
 
 export const getFormattedName = (val: string) => {
+  if (isEmpty(val)) return val;
+  
   return val
     .split(' ')
-    .map((item) => item?.[0]?.toUpperCase() + item?.slice(1).toLocaleLowerCase?.())
+    .map(
+      (item) => item?.[0]?.toUpperCase() + item?.slice(1).toLocaleLowerCase?.()
+    )
     .join(' ');
 };
