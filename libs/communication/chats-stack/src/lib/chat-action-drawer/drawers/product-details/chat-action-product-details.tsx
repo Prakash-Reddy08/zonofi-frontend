@@ -1,4 +1,3 @@
-import { Drawer } from '@mui/material';
 import {
   ProductVariants,
   dispatch,
@@ -16,6 +15,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
 import { Details } from './details';
 import { OtherInfo } from './other-info';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionProductDetails: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -75,19 +75,7 @@ export const ChatActionProductDetails: React.FC = () => {
   };
 
   return (
-    <Drawer
-      open={open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: {
-          width: '30%',
-          overflowX: 'hidden',
-          zIndex: 999999,
-        },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer} variant="small">
       <div className="product-details">
         <div className="header" style={theme.fontConfig.bold}>
           Product Details
@@ -116,6 +104,6 @@ export const ChatActionProductDetails: React.FC = () => {
         </div>
         {tabs[selectedTab]}
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

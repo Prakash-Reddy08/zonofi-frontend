@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Drawer, Tab, Tabs } from '@mui/material';
+import { Tab, Tabs } from '@mui/material';
 import {
   ChatActionType,
   MessageType,
-  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -18,6 +17,7 @@ import {
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -117,15 +117,7 @@ export const ChatDrawerForCreateOrder: React.FC<
   };
 
   return (
-    <Drawer
-      open={isOpen}
-      onClose={onCloseDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -159,6 +151,6 @@ export const ChatDrawerForCreateOrder: React.FC<
           )}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

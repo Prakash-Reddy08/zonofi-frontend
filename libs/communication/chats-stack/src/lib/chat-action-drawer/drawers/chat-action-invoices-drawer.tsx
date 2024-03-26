@@ -25,13 +25,13 @@ import {
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -491,15 +491,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -529,6 +521,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

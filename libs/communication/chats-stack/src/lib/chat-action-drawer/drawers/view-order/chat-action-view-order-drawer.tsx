@@ -1,4 +1,3 @@
-import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
@@ -24,6 +23,7 @@ import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
@@ -127,15 +127,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
 
   return (
-    <Drawer
-      open={open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
         <DetailsHeader data={data} onClose={onCloseActionDrawer} />
         <SummarySection data={data} />
@@ -157,7 +149,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           />
         )}
       </main>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 

@@ -35,7 +35,6 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
@@ -45,6 +44,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { isEmpty, isNaN } from 'lodash';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -642,15 +642,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -675,7 +667,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 
