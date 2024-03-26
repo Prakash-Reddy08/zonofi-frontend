@@ -5,7 +5,7 @@
 
 .thread-left-panel-zoey-btn {
   border-radius: 20px !important;
-  background-color: #4500ff !important;
+  background-color: var(--zoey-ai-primary-color) !important;
   color: white !important;
   text-transform: none !important;
 }
@@ -18,4 +18,12 @@
 
 .thread-left-panel-zoey-icon path {
   fill: white;
+}
+
+.threads-tab-list-item {
+  border-right: 5px solid transparent !important;
+}
+
+.threads-tab-list-item-selected {
+  border-right: 5px solid #34a7e8 !important;
 }

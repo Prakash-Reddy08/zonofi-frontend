@@ -1,7 +1,7 @@
 import { FormControl, Input, InputAdornment } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-import './styles.css';
+import './styles.scss';
 import {
   dispatch,
   getThreadListSearchQuery,
