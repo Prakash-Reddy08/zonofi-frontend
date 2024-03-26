@@ -180,6 +180,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         isEdit={isEdit}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
+        onReplace={(val: string) => {
+          setSearchActive(true);
+          setSearchKey(val);
+        }}
       />
     ),
     orderData: (
@@ -270,6 +274,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       <div className="order-header">
         {selectedTab === 'products' && searchActive ? (
           <SearchInputField
+            // initialValue={searchKey}
             onSearchHandler={onSearchHandler}
             productList={productsList}
             orderlines={data.lines}
