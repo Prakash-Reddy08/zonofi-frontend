@@ -7,8 +7,6 @@ import {
   View,
 } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
-import { getCalculatedAmount } from '../helpers';
 import { Colors, Divider } from 'react-native-paper';
 import {
   getCalculatedAmount,
