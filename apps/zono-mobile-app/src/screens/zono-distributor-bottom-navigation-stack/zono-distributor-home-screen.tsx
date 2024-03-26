@@ -10,26 +10,38 @@ import {
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   ACTUAL_WIDTH,
+  CumulativeProductDetails,
   FeedsModal,
   NewProductCard,
   SVGS,
   ZonoDistributorHomeScreenHeader,
   colors,
   fonts,
+  getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
   EntityType,
+  PoListOrderResponse,
   getUserData,
   getWorkspace,
+  getWorkspaceId,
   useAppSelector,
+  useLazyGetCumulativeCampaignsQuery,
+  useLazyGetCumulativeProductsQuery,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
+import { Skeleton } from '@rneui/themed';
 
-const productoffer1 = require('./assets/png/offer-product1.png');
-const productoffer2 = require('./assets/png/offer-product2.png');
+interface Principal {
+  spaceName: string;
+  customerInviteId: string;
+  sellerworkspaceId: string;
+  poFileRes: PoListOrderResponse | null;
+};
 
 const homescreenjson = {
   promotionImageUrl: ['offer-product1.png', 'offer-product1.png'],
@@ -87,6 +99,17 @@ const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 export const ZonoDistributorHomeScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorHomeScreen'>
 > = ({ navigation, route }) => {
+  const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
+  const [fetchProducts, productsRes] = useLazyGetCumulativeProductsQuery();
+  const [fetchCart, cartPoFileRes] = useLazyListCartQuery();
+  const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
+  const [principals, setPrincipals] =
+    React.useState<Record<string, Principal>>();
+
+  const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userName = useAppSelector(getUserData)?.firstName;
+
   const [imageContainerHeight, setImageContainerHeight] =
     React.useState<number>(IMAGE_DIMENTION);
 
@@ -100,19 +123,84 @@ export const ZonoDistributorHomeScreen: React.FC<
 
     setImageContainerHeight(height);
   };
-  const userName = useAppSelector(getUserData)?.firstName;
-  const workspaceName = useAppSelector(getWorkspace)
-    ?.spaceName.split(' ')
-    ?.map((str) => str?.[0]?.toUpperCase() + str?.slice(1)?.toLocaleLowerCase())
-    ?.join(' ');
+
+  React.useEffect(() => {
+    fetchCampaigns({
+      workspaceId,
+    });
+
+    fetchProducts({
+      workspaceId,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (campaignsRes.isSuccess) {
+      console.log('campaignsRes => ', campaignsRes);
+    }
+  }, [campaignsRes]);
+
+  React.useEffect(() => {
+  
+    if(Object.values(principals).length > 0) {
+      const tempPrincipalsObj = {...principals};
+       const tempPrincipalsArray = Object.values(principals);
+       Promise.all(tempPrincipalsArray.map(principal => (
+        fetchCart({
+          workspaceId: principal.sellerworkspaceId,
+          body: {
+            customerId: principal.customerInviteId,
+          }
+        }).then(res => {
+          if(res.isSuccess) {
+            tempPrincipalsObj[principal.sellerworkspaceId] = {
+              ... tempPrincipalsObj[principal.sellerworkspaceId],
+              poFileRes: res.data
+            }
+          }
+        })
+       ))).finally(() => {
+        setPrincipals(tempPrincipalsObj);
+       })
+    }
+  }, [principals]);
+  React.useEffect(() => {
+    if (productsRes.isSuccess) {
+      console.log('productsRes => ', productsRes);
+      let allProducts = [];
+      let allPrincipal = [];
+      let principalObj: Record<string, Principal> = {};
+      productsRes.data?.principals.forEach((principal) => {
+        if (!principalObj[principal.sellerworkspaceId]) {
+          principalObj[principal.sellerworkspaceId] = {
+            spaceName: principal.spaceName,
+            customerInviteId: principal.customerInviteId,
+            sellerworkspaceId: principal.sellerworkspaceId,
+            poFileRes: null,
+          };
+        }
+
+        const products = principal.products.map((product) => ({
+          spaceName: principal.spaceName,
+          customerInviteId: principal.customerInviteId,
+          sellerworkspaceId: principal.sellerworkspaceId,
+          ...product,
+        }));
+        allProducts.push(...products);
+      });
+
+      setProducts(allProducts);
+      setPrincipals(principalObj);
+    }
+  }, [productsRes]);
 
   return (
     <>
       <ZonoDistributorHomeScreenHeader
         headerText={userName}
-        subHeaderText={workspaceName}
+        subHeaderText={getFormattedName(workspaceName)}
         onOpenMenuDrawer={() => {
-          navigation?.dispatch(DrawerActions?.toggleDrawer())
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         navigateToFeeds={() => {
           handlePresentModalPress();
@@ -138,51 +226,91 @@ export const ZonoDistributorHomeScreen: React.FC<
               },
             ]}
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 12, paddingRight: 25 }}
+            contentContainerStyle={{ gap: 12, paddingRight: 26 }}
           >
-            {[productoffer1, productoffer2].map((imageSource, index) => (
-              <Image
-                onLayout={handleImageLayout}
-                key={index}
-                source={imageSource}
-                style={[
-                  {
-                    borderRadius: 4,
-                    width: IMAGE_DIMENTION,
-                    aspectRatio: 17 / 14,
-                  },
-                ]}
-                resizeMode="contain"
-              />
-            ))}
+            {campaignsRes.isFetching
+              ? Array(2)
+                  .fill(0)
+                  .map((_, index) => (
+                    <Skeleton
+                      key={index}
+                      width={IMAGE_DIMENTION}
+                      height={IMAGE_DIMENTION * 0.8}
+                      style={[
+                        globalStyles.borderRd16,
+                        {
+                          backgroundColor: colors['lightTheme'].grey25Opacity,
+                        },
+                      ]}
+                      skeletonStyle={{
+                        backgroundColor: colors['lightTheme'].grey50Opacity,
+                      }}
+                    />
+                  ))
+              : campaignsRes.data?.map((campaignUrl, index) => (
+                  <Image
+                    onLayout={handleImageLayout}
+                    key={index}
+                    source={{ uri: campaignUrl }}
+                    style={[
+                      {
+                        borderRadius: 4,
+                        width: IMAGE_DIMENTION,
+                        aspectRatio: 17 / 14,
+                      },
+                    ]}
+                    resizeMode="contain"
+                  />
+                ))}
           </ScrollView>
         </View>
-        <Text
-          style={[
-            globalStyles.mH16,
-            fonts.ttHovesDemiBold,
-            {
-              color: '#091E42',
-              lineHeight: 18,
-              letterSpacing: 1.2,
-              fontSize: 10,
-            },
-          ]}
-        >
-          NEW PRODUCTS LAUNCH
-        </Text>
-        <ScrollView
-          horizontal
-          style={{ padding: 16 }}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12, paddingRight: 25 }}
-        >
-          {Array(5)
-            .fill(0)
-            .map((_, index) => (
-              <NewProductCard key={index} />
-            ))}
-        </ScrollView>
+        {!productsRes.error && products?.length > 0 && (
+          <>
+            <Text
+              style={[
+                globalStyles.mH16,
+                fonts.ttHovesDemiBold,
+                {
+                  color: '#091E42',
+                  lineHeight: 18,
+                  letterSpacing: 1.2,
+                  fontSize: 10,
+                },
+              ]}
+            >
+              NEW PRODUCTS LAUNCH
+            </Text>
+            <ScrollView
+              horizontal
+              style={{ padding: 16 }}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12, paddingRight: 25 }}
+            >
+              {productsRes.isFetching
+                ? Array(5)
+                    .fill(0)
+                    .map((_, index) => (
+                      <Skeleton
+                        key={index}
+                        width={IMAGE_DIMENTION}
+                        height={IMAGE_DIMENTION * 0.8}
+                        style={[
+                          globalStyles.borderRd16,
+                          {
+                            backgroundColor: colors['lightTheme'].grey25Opacity,
+                          },
+                        ]}
+                        skeletonStyle={{
+                          backgroundColor: colors['lightTheme'].grey50Opacity,
+                        }}
+                      />
+                    ))
+                : products?.map((product, index) => (
+                    <NewProductCard key={index} {...product} poFileRes={principals[product.sellerworkspaceId].poFileRes}/>
+                  ))}
+            </ScrollView>
+          </>
+        )}
         <LinearGradient
           colors={['#FFE0E0', '#E27B7B']}
           start={{ x: 0, y: 0 }}

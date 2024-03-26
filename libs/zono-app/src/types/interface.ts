@@ -6,7 +6,12 @@ import {
   StringInputItemOptions,
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
-import { InviteDetails, POLineData } from '@zonofi/seller-rtk-store';
+import {
+  CumulativePrincipal,
+  CumulativeProduct,
+  InviteDetails,
+  POLineData,
+} from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 
 export type ListInputItem = {
@@ -214,4 +219,10 @@ export interface OrderDetailsModalGroupRefObject {
   showFilterModal: () => void;
   showDownloadModal: () => void;
   showStatusHistory: () => void;
+}
+
+export interface CumulativeProductDetails extends CumulativeProduct {
+  spaceName: string;
+  customerInviteId: string;
+  sellerworkspaceId: string;
 }

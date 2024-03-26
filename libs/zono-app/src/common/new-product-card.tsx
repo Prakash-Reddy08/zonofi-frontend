@@ -4,6 +4,8 @@ import { Tag } from './tag';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AddToCart,
+  CumulativeProductDetails,
   colors,
   fonts,
   getFormattedAmount,
@@ -11,9 +13,14 @@ import {
 } from '@zonofi/zono-app';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
-interface Props {}
+import { PoListOrderResponse } from '@zonofi/seller-rtk-store';
+import { flatMap } from 'lodash';
 
-export const NewProductCard: React.FC<Props> = () => {
+type Props = CumulativeProductDetails & {
+  poFileRes: PoListOrderResponse;
+};
+
+export const NewProductCard: React.FC<Props> = (props) => {
   const [addToCartContainerWidth, setAddTocartContainerWidth] =
     React.useState<number>();
 
@@ -42,7 +49,7 @@ export const NewProductCard: React.FC<Props> = () => {
       ]}
     >
       <Image
-        source={require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/Suruchi.png')}
+        source={{ uri: props.imageUrl }}
         style={{
           position: 'absolute',
           top: -23,
@@ -69,7 +76,7 @@ export const NewProductCard: React.FC<Props> = () => {
         <Text
           style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
         >
-          Suruchi
+          {props.spaceName}
         </Text>
         <Text
           numberOfLines={2}
@@ -78,14 +85,14 @@ export const NewProductCard: React.FC<Props> = () => {
             { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
           ]}
         >
-          Chilly Powder Premium 500 gm
+          {`${props.productName} ${props.qnty}`}
         </Text>
 
         <View>
           <Text
             style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
           >
-            {getFormattedAmount(143)}
+            {getFormattedAmount(props.price)}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -103,7 +110,7 @@ export const NewProductCard: React.FC<Props> = () => {
                 { fontSize: 12, lineHeight: 18, color: '#8590A2' },
               ]}
             >
-              {getFormattedAmount(151)}
+              {getFormattedAmount(props.ptr)}
             </Text>
             <Text
               style={[
@@ -130,12 +137,12 @@ export const NewProductCard: React.FC<Props> = () => {
                 { fontSize: 12, lineHeight: 18, color: '#5100C6' },
               ]}
             >
-              {getFormattedAmount(8)}
+              {getFormattedAmount(props.margin)}
             </Text>
           </View>
         </View>
       </View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.borderRd16,
@@ -147,7 +154,6 @@ export const NewProductCard: React.FC<Props> = () => {
         onPress={addToCartHandler}
       >
         <Text
-          //   onLayout={onAddToCartLayoutChange}
           style={[
             globalStyles.pH12,
             globalStyles.pV6,
@@ -157,7 +163,8 @@ export const NewProductCard: React.FC<Props> = () => {
         >
           Add to Cart
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
+      <AddToCart selectedOrder={props} />
     </View>
   );
 };

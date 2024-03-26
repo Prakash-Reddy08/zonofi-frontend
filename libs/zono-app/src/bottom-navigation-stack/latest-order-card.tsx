@@ -26,7 +26,6 @@ import { DownloadButton } from '../common';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
-import { ThemeConsumer } from '@rneui/themed';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
