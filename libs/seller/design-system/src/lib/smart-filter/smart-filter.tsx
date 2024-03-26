@@ -144,6 +144,52 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 includePendingInvites: true,
               });
             break;
+          case ListInputItemOptions.ledgerTransactionType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.ledgerTransactionType,
+                inputItems: [
+                  { id: 'INV', value: 'Purchase Invoice', selected: false },
+                  {
+                    id: 'PYMNT',
+                    value: 'Payment Transaction',
+                    selected: false,
+                  },
+                  {
+                    id: 'CN',
+                    value: 'Credit Note',
+                    selected: false,
+                  },
+                  {
+                    id: 'DN',
+                    value: 'Debit Note',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.outstandingTransactionType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.outstandingTransactionType,
+                inputItems: [
+                  { id: 'INV', value: 'Purchase Invoice', selected: false },
+                  {
+                    id: 'CN',
+                    value: 'Credit Note',
+                    selected: false,
+                  },
+                  {
+                    id: 'DN',
+                    value: 'Debit Note',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
+
           case ListInputItemOptions.multiMapping:
             dispatch(
               addListInputItems({

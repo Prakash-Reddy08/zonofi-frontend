@@ -620,6 +620,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToOrder: {
           product: product,
           productInOrder: productInOrder,
+          showDelete: orderData && orderData?.length > 1,
           setOrderData: setOrderData,
           editable: true,
           fromAddProduct: true,

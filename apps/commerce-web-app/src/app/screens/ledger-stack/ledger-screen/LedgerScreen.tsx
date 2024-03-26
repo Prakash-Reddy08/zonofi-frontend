@@ -164,7 +164,8 @@ export const LedgerScreen: React.FC = () => {
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+      CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;
 
   const getOutstandingList = (list: PartyAccountBook[]) =>
     list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
@@ -500,19 +501,7 @@ export const LedgerScreen: React.FC = () => {
       },
       ...cards,
     ];
-  } else if (showCreditLimit === false) {
-    cards = [
-      {
-        heading: 'Credit Limit',
-        value: ledgerSummaryData?.creditLimit ?? 0,
-        color: theme.text.primary,
-        isButton: false,
-        buttonAction: () => {},
-      },
-      ...cards,
-    ];
   }
-
   const renderSearchCard = (item: PartyAccountBook, searchKey: string) => {
     return (
       <LedgerSearchCard
@@ -528,8 +517,7 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (Object.keys(appliedFilters)?.length > 0) {
-      Object.keys(appliedFilters?.listInputItem)?.map((key) => {
-        console.log('array', appliedFilters?.listInputItem[key]);
+      Object.keys(appliedFilters?.listInputItem ?? [])?.map((key) => {
         if (
           appliedFilters?.listInputItem[key].every((x) => x?.selected === false)
         ) {
@@ -670,15 +658,6 @@ export const LedgerScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    dispatch(
-      addListInputItems({
-        inputItems:
-          selectedTab === 0
-            ? ledgerTransactionFilterList
-            : ledgerTransactionFilterList?.filter((x) => x?.id !== 'PYMNT'),
-        key: ListInputItemOptions.ledgerTransactionType,
-      })
-    );
     setSortDirection('DESC');
     (selected !== 'Credited' || selectedTab === 1) &&
       dispatch(clearAppliedFilter());
@@ -840,7 +819,9 @@ export const LedgerScreen: React.FC = () => {
                 }}
                 filter={{
                   listInputItemOptions: [
-                    ListInputItemOptions.ledgerTransactionType,
+                    selectedTab === 0
+                      ? ListInputItemOptions.ledgerTransactionType
+                      : ListInputItemOptions.outstandingTransactionType,
                   ],
                 }}
                 search={{
