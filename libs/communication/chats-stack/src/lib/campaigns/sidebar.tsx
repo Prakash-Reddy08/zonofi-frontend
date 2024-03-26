@@ -3,7 +3,7 @@ import StickerImage from './stickerImages';
 import { TextTab } from './textTab';
 
 import { ImportImage } from './importImage';
-import { StylesObj, sidebarNav } from './campaigns';
+import { StylesObj, StylesObject, sidebarNav } from './campaigns';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
@@ -12,18 +12,26 @@ import Icon from 'react-native-easy-icon';
 
 interface SideBarProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
+  arrayObjectsLayer: StylesObj[];
+  selectedObject: StylesObj;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  setTab: React.Dispatch<React.SetStateAction<string>>
+  setTab: React.Dispatch<React.SetStateAction<string>>;
+  selectedStyles: StylesObject;
+  handleStyleChange: (selectedObject: StylesObj) => void;
   Tab
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
   setArrayObjectsLayer,
+  arrayObjectsLayer,
+  selectedObject,
   setSelectedObject,
   setHistory,
   setindexHistory,
+  selectedStyles,
+  handleStyleChange,
   setTab,
   Tab
 }) => {
@@ -98,7 +106,12 @@ export const SideBar: React.FC<SideBarProps> = ({
         {Tab === 'TEXT' && (
           <TextTab
             setArrayObjectsLayer={setArrayObjectsLayer}
+            arrayObjectsLayer={arrayObjectsLayer}
             setSelectedObject={setSelectedObject}
+            setHistory={setHistory}
+            setindexHistory={setindexHistory}
+            selectedObject={selectedObject}
+            handleStyleChange={handleStyleChange}
           />
         )}
       </View>

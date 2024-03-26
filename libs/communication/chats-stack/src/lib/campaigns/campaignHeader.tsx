@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomPopUp, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 
-import { StylesObj } from './campaigns';
+import { StylesObj, StylesObject } from './campaigns';
 import {
   View,
   Text,
@@ -10,26 +10,9 @@ import {
   StyleSheet,
   TextInput,
 } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 
-const fontFamilies = [
-  'Canva Sans',
-  'Arial',
-  'Verdana',
-  'Helvetica',
-  'Times New Roman',
-  'Courier New',
-  'Georgia',
-  'Palatino',
-  'Garamond',
-  'Bookman',
-  'Comic Sans MS',
-  'Trebuchet MS',
-  'Arial Black',
-  'Impact',
-];
 interface CampaignHeaderProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
   arrayObjectsLayer: StylesObj[];
@@ -39,6 +22,8 @@ interface CampaignHeaderProps {
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
   setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
+  selectedStyles: StylesObject;
+  handleStyleChange: (selectedObject: StylesObj) => void
 }
 
 const alignments = ['left', 'right', 'center'];
@@ -52,9 +37,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setindexHistory,
   setColorsSidebar,
   setTab,
+  selectedStyles,
+  handleStyleChange
 }) => {
   const [color, setColor] = useState('');
-  const [fontSize, setFotSize] = useState(selectedObject?.fontSize ?? 18);
+  const [fontSize, setFotSize] = useState(
+    Number(
+      selectedStyles?.fontSize?.slice(0, selectedStyles?.fontSize?.length - 2)
+    ) ?? 22
+  );
   const [alignment, setAlignment] = useState('left');
   const currentTheme = useContext(ThemeContext);
   const [colorsActive, setColorsActive] = useState(false);
@@ -73,8 +64,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   }
 
   useEffect(() => {
-    setFotSize(selectedObject?.fontSize);
-  }, [selectedObject?.fontSize]);
+    setFotSize(
+      Number(
+        selectedStyles?.fontSize?.slice(0, selectedStyles?.fontSize?.length - 2)
+      )
+    );
+  }, [selectedStyles]);
 
   const removeItem = () => {
     if (selectedObject) {
@@ -102,39 +97,18 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     }
   };
 
-  const ChangeFontSize = (fontText: string, fontSize?: number) => {
-    if (arrayObjectsLayer[index]) {
-      const updateObject = { ...arrayObjectsLayer[index] };
-      const prev = updateObject.fontSize;
-      if (prev > 6 && fontText === 'Decrement') {
-        updateObject.fontSize = prev - 2;
-        setFotSize(prev - 2);
-      } else if (prev < 99 && fontText === 'Increment') {
-        updateObject.fontSize = prev + 2;
-        setFotSize(prev + 2);
-      } else if (prev < 99 && fontText === 'Manual') {
-        updateObject.fontSize = fontSize;
-        setFotSize(fontSize ?? 3);
-      }
-
-      setSelectedObject(updateObject);
-      arrayObjectsLayer[index] = updateObject;
-      setArrayObjectsLayer(arrayObjectsLayer);
-      setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
-      setindexHistory((prevIndex) => prevIndex + 1);
-    }
-  };
-
-  const changeFontFamily = (fontFamily) => {
-    if (arrayObjectsLayer[index]) {
-      const updateObject = { ...arrayObjectsLayer[index] };
-      updateObject.fontFamily = fontFamily;
-
-      setSelectedObject(updateObject);
-      arrayObjectsLayer[index] = updateObject;
-      setArrayObjectsLayer(arrayObjectsLayer);
-      setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
-      setindexHistory((prevIndex) => prevIndex + 1);
+  const ChangeFontSize = (fontText: string, fontSize_?: number) => {
+    const prev = fontSize;
+  
+    if (prev > 6 && fontText === 'Decrement') {
+      setFotSize(prev - 2);
+      handleStyleChange({fontSize: prev - 2})
+    } else if (prev < 99 && fontText === 'Increment') {
+      setFotSize(prev + 2);
+      handleStyleChange({fontSize: prev + 2})
+    } else if (prev < 99 && fontText === 'Manual') {
+      setFotSize(fontSize_ ?? 3);
+      handleStyleChange({fontSize: fontSize_ ?? 3})
     }
   };
 
@@ -282,7 +256,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     />
   );
 
-  console.log('alignment', alignment);
   return (
     <View style={styles.header}>
       <Hoverable>
@@ -609,6 +582,7 @@ const styles = StyleSheet.create({
     height: 47,
     zIndex: 32,
     padding: 8,
+    width: '100%',
     alignItems: 'center',
   },
   fontFamilyLabel: {
@@ -643,7 +617,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     display: 'flex',
-    cursor: 'pointer'
+    cursor: 'pointer',
   },
   fontSizeText: {
     width: 36,
@@ -673,7 +647,6 @@ const styles = StyleSheet.create({
   activeStyleButton: {
     backgroundColor: '#e2e5e6',
     borderRadius: 4,
-
     height: 25,
     width: 25,
     marginRight: 8,

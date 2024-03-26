@@ -732,11 +732,13 @@ export const fontFamiliesList: FontFamilies[] = [
     fontFamilies: sansSerif,
     icon: SHARED_SVGS.sansSerifFont,
   },
-  {
-    id: 'serif',
-    fontFamilies: serif,
-    icon: SHARED_SVGS.serifFont,
-  },
+
+  // {
+  //   id: 'serif',
+  //   fontFamilies: serif,
+  //   icon: SHARED_SVGS.serifFont,
+  // },
+  
   {
     id: 'rounded',
     fontFamilies: rounded,

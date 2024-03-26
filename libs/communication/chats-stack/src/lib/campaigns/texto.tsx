@@ -7,7 +7,6 @@ interface TextoProps {
   onSelect: (index: number) => void;
   shapeProps: StylesObj;
   isSelected: boolean;
-  handleTextDblClick: (e: any, index: number) => void;
   onChange: (newAttrs: any) => void;
   onChangeEvent: (newAttrs: any) => void;
 }
@@ -18,7 +17,6 @@ export const Texto: React.FC<TextoProps> = ({
   onSelect,
   onChange,
   index,
-  handleTextDblClick,
   onChangeEvent,
 }) => {
   const shapeRef = React.useRef() as any;
@@ -35,6 +33,7 @@ export const Texto: React.FC<TextoProps> = ({
   return (
     <>
       <Group>
+        
         <Text
           {...shapeProps}
           ref={shapeRef}
@@ -48,9 +47,8 @@ export const Texto: React.FC<TextoProps> = ({
           y={shapeProps.y}
           wrap="word"
           width={shapeProps.width}
-          onDblClick={(e) => handleTextDblClick(e, index)}
           onClick={() => onSelect(index)}
-          visible={!shapeProps.textEditVisible}
+          visible={true}
           onDragEnd={(e) => {
             onChange({
               ...shapeProps,
@@ -78,7 +76,6 @@ export const Texto: React.FC<TextoProps> = ({
             });
           }}
         />
-        {shapeProps.textEditVisible && (
           <TextEditor
             value={shapeProps.textValue}
             textNodeRef={shapeRef}
@@ -89,14 +86,7 @@ export const Texto: React.FC<TextoProps> = ({
                 height: newValue[1],
               });
             }}
-            onBlur={() => {
-              onChange({
-                ...shapeProps,
-                textEditVisible: false,
-              });
-            }}
           />
-        )}
       </Group>
       {isSelected && <Transformer ref={trRef} flipEnabled={false} />}
     </>

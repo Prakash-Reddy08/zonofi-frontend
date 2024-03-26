@@ -21,12 +21,22 @@ import { ThemeContext, SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface TextTabProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
+  arrayObjectsLayer: StylesObj[];
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
+  selectedObject: StylesObj;
+  setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
+  setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  handleStyleChange: (selectedObject: StylesObj) => void
 }
 
 export const TextTab: React.FC<TextTabProps> = ({
   setArrayObjectsLayer,
+  arrayObjectsLayer,
   setSelectedObject,
+  selectedObject,
+  setHistory,
+  setindexHistory,
+  handleStyleChange
 }) => {
   const [text, setText] = useState('');
   const [isSearchActive, setSearchActive] = useState(false);
@@ -35,7 +45,10 @@ export const TextTab: React.FC<TextTabProps> = ({
   const [category, setCategory] = useState('Noto Sans Display');
   const inputRef = useRef(null) as any;
   const [extendedId, setExtendedId] = useState('');
-  const [activeFontFamily, setActiveFontFamily] = useState('');
+  const [activeFontFamily, setActiveFontFamily] = useState({
+    font: '',
+    type: '',
+  });
 
   const changeEl = (e) => {
     setText(e.target.value);
@@ -78,6 +91,27 @@ export const TextTab: React.FC<TextTabProps> = ({
     setText('');
   };
 
+  const changeFontFamily = (fontFamily) => {
+
+    handleStyleChange({fontFamily})
+    let index;
+    if (selectedObject) {
+      index = arrayObjectsLayer.findIndex(
+        (item) => item.id === selectedObject.id
+      );
+    }
+    if (arrayObjectsLayer[index]) {
+      const updateObject = { ...arrayObjectsLayer[index] };
+      updateObject.fontFamily = fontFamily;
+
+      setSelectedObject(updateObject);
+      arrayObjectsLayer[index] = updateObject;
+      setArrayObjectsLayer(arrayObjectsLayer);
+      setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
+      setindexHistory((prevIndex) => prevIndex + 1);
+    }
+  };
+
   const getTypeOfFont = (font: string, text: string) => (
     <Hoverable>
       {({ hovered }) => (
@@ -89,7 +123,7 @@ export const TextTab: React.FC<TextTabProps> = ({
               backgroundColor: hovered ? '#f3f2f5' : 'transparent',
               paddingHorizontal: 17,
               height: 40,
-              paddingLeft: 30,
+              paddingLeft: 60,
             },
           ]}
         >
@@ -101,11 +135,14 @@ export const TextTab: React.FC<TextTabProps> = ({
               width: 200,
               fontWeight: text === 'Bold' ? '600' : '400',
             }}
-            onPress={() => setActiveFontFamily(font)}
+            onPress={() => {
+              changeFontFamily(font);
+              setActiveFontFamily({ font, type: text });
+            }}
           >
             {text}
           </Text>
-          {activeFontFamily === font && (
+          {activeFontFamily.font === font && activeFontFamily.type === text && (
             <Icon
               type="antdesign"
               name="check"
@@ -122,8 +159,8 @@ export const TextTab: React.FC<TextTabProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* 
-        <View style={styles.inputContainer}>
+      
+        {/* <View style={styles.inputContainer}>
         <TextInput
           style={styles.textArea}
           placeholder="Type something"
@@ -160,8 +197,8 @@ export const TextTab: React.FC<TextTabProps> = ({
             </Text>
           </TouchableOpacity>
         ))}
-      </View>
- */}
+      </View> */}
+
 
       <Hoverable>
         {({ hovered }) => (
@@ -276,7 +313,11 @@ export const TextTab: React.FC<TextTabProps> = ({
                         }
                         size={20}
                         color={'#808285'}
-                        onPress={() => setExtendedId(font)}
+                        onPress={() =>
+                          extendedId === font
+                            ? setExtendedId('')
+                            : setExtendedId(font)
+                        }
                         style={{ marginRight: 10 }}
                       />
                       <Text
@@ -286,12 +327,15 @@ export const TextTab: React.FC<TextTabProps> = ({
                           fontSize: 16,
                           width: 200,
                         }}
-                        onPress={() => setActiveFontFamily(font)}
+                        onPress={() => {
+                          changeFontFamily(font);
+                          setActiveFontFamily({ font, type: '' });
+                        }}
                       >
                         {font}
                       </Text>
                     </View>
-                    {activeFontFamily === font && extendedId !== font && (
+                    {activeFontFamily.font === font && extendedId !== font && (
                       <Icon
                         type="antdesign"
                         name="check"
@@ -420,5 +464,5 @@ const styles = StyleSheet.create({
   extendedFontStyles: {
     flexDirection: 'column',
     height: 80,
-  }
+  },
 });

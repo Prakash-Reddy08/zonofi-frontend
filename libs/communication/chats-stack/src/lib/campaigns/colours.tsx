@@ -38,6 +38,7 @@ interface ColorsProps {
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  handleStyleChange: (selectedObject: StylesObj) => void
 }
 
 export const Colors: React.FC<ColorsProps> = ({
@@ -47,6 +48,7 @@ export const Colors: React.FC<ColorsProps> = ({
   setSelectedObject,
   setHistory,
   setindexHistory,
+  handleStyleChange,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -70,10 +72,12 @@ export const Colors: React.FC<ColorsProps> = ({
         (item) => item.id === selectedObject.id
       );
     }
+    const selection = window.getSelection();
+    console.log('selection', selection?.toString())
+    handleStyleChange({fill: colorCode})
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       updateObject.fill = colorCode;
-
       setSelectedObject(updateObject);
       arrayObjectsLayer[index] = updateObject;
       setArrayObjectsLayer(arrayObjectsLayer);

@@ -1,15 +1,18 @@
-import React, { useRef, useEffect, useContext } from 'react';
+import React, { useRef, useEffect, useContext, useState } from 'react';
 import SingleImage from './singleImage';
 import { CampaignHeader } from './campaignHeader';
 import { Layer, Stage, Text, Rect } from 'react-konva';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
-import { StylesObj } from './campaigns';
+import { StylesObj, StylesObject } from './campaigns';
 import Icon from 'react-native-easy-icon';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
-import './styles.css'
+import './styles.css';
+import { TextInput } from 'react-native-paper';
+import ContentEditable from 'react-contenteditable';
 
+import { CanvasArea } from './canvasArea';
 
 interface CampaignLayoutProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -20,9 +23,11 @@ interface CampaignLayoutProps {
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   indexHistory: number;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>
-  setTab: React.Dispatch<React.SetStateAction<string>>
-
+  setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>;
+  setTab: React.Dispatch<React.SetStateAction<string>>;
+  canvasAreaLayout: JSX.Element;
+  selectedStyles: StylesObject
+  handleStyleChange: (selectedObject: StylesObj) => void
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -35,12 +40,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   indexHistory,
   setindexHistory,
   setColorsSidebar,
-  setTab
+  setTab,
+  canvasAreaLayout,
+  selectedStyles,
+  handleStyleChange
 }) => {
   const stageRef = useRef() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   // useEffect(()=>{
   //      setHistory((prev)=>[...prev])
   // },[arrayObjectsLayer,setArrayObjectsLayer])
@@ -101,30 +108,17 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setindexHistory((prevIndex) => prevIndex + 1);
   };
 
-  useEffect(() => {
-    // Add your cleanup function
-    return () => {
-      // Destroy Konva objects
-      const stage = stageRef.current.getStage();
-      if (stage) {
-        const layer = stage.findOne('.layer');
-        if (layer) {
-          layer.destroy();
-        }
-        stage.destroy();
-      }
-    };
-  }, []);
-
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          color: theme.text.primary,
-          fontSize: 16,
-        }}>
-         Post for customers missing orders cycle
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            color: theme.text.primary,
+            fontSize: 16,
+          }}
+        >
+          Post for customers missing orders cycle
         </Text>
         <View style={styles.headerIcons}>
           <TouchableOpacity onPress={handleUndo}>
@@ -133,7 +127,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               name="arrow-u-left-top"
               color="#1D1D22"
               size={20}
-              style={{marginRight: 10}}
+              style={{ marginRight: 10 }}
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={handleRedo}>
@@ -162,12 +156,31 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         selectedObject={selectedObject}
         setColorsSidebar={setColorsSidebar}
         setTab={setTab}
+        selectedStyles={selectedStyles}
+        handleStyleChange={handleStyleChange}
       />
       <View style={styles.separator} />
-      <View style={styles.stageContainer}>
-        <Stage ref={stageRef} width={(window.innerWidth * 100) / 100} height={(window.innerHeight * 100) / 100}>
+      <ScrollView
+        showsVerticalScrollIndicator={true}
+        contentContainerStyle={[
+          styles.stageContainer,
+          {
+            width: '100%',
+            height: '100%',
+          },
+        ]}
+      >
+  
+
+        {canvasAreaLayout}
+
+        {/* <Stage
+          ref={stageRef}
+          width={(window.innerWidth * 100) / 100}
+          height={(window.innerHeight * 100) / 100}
+        >
           <Layer>
-            <Rect
+        <Rect
               width={window.innerWidth}
               height={window.innerHeight}
               fill="white"
@@ -179,9 +192,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   setSelectedObject(null);
                 }
               }}
-            />
+            /> */}
 
-            {arrayObjectsLayer &&
+        {/* {arrayObjectsLayer &&
               arrayObjectsLayer.map((item, index) => {
                 return item.type === 'StickerImage' ? (
                   <IndividualStickerData
@@ -217,7 +230,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     }}
                     shapeProps={item}
                     isSelected={selectedObject && item.id === selectedObject.id}
-                    handleTextDblClick={(e) => handleTextDblClick(e, index)}
                     onChange={(newAttrs) => {
                       const items = arrayObjectsLayer.slice();
                       items[index] = newAttrs;
@@ -232,10 +244,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 ) : (
                   false
                 );
-              })}
-          </Layer>
-        </Stage>
-      </View>
+              })} */}
+        {/* </Layer>
+        </Stage> */}
+      </ScrollView>
     </View>
   );
 };
@@ -243,7 +255,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    width: '100%'
+    width: '100%',
   },
   header: {
     flexDirection: 'row',
@@ -254,7 +266,8 @@ const styles = StyleSheet.create({
     height: 53,
     maxHeight: 53,
     backgroundColor: '#fff',
-    width: '80%',
+    paddingHorizontal: 10,
+    width: '97%',
   },
   headerIcons: {
     flexDirection: 'row',
@@ -275,10 +288,28 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   stageContainer: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
     height: '100%',
+    padding: 30,
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'scroll',
+  },
+  textInputArea: {
+    width: '100%',
+    alignSelf: 'center',
+    height: 595,
+    zIndex: -22,
+    backgroundColor: '#fff',
+    color: '#000',
+    border: 'none',
+    fontSize: 22,
+    lineHeight: 1.5,
+  },
+  selectedText: {
+    color: 'red',
   },
 });

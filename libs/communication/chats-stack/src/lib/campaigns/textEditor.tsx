@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
+import { Html } from 'react-konva-utils';
 
 export const TextEditor = ({
   textNodeRef,
   value,
   onChange,
-  onBlur
+
 }) => {
   const [style, setStyle] = useState({});
   const [textEdit, setTextEdit] = useState(value);
@@ -56,24 +57,21 @@ export const TextEditor = ({
   };
 
   return (
-    <View style={styles.container}>
+    <Html>
       <TextInput
         style={[styles.textArea, style]}
         value={textEdit}
         onChangeText={handleTextareaChange}
-        onBlur={onBlur}
         multiline={true}
-      />
-    </View>
+      /> 
+   </Html>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    height: '100%',
-  },
   textArea: {
+    // width: '100%',
+    // height: '100%',
     flex: 1,
     borderColor: 'transparent',
     borderWidth: 1,

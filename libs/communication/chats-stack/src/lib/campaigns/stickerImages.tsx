@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1,
     borderStyle: 'solid',
+    fontSize: 16,
     width: '96%',
     height: 40,
     paddingHorizontal: 4,

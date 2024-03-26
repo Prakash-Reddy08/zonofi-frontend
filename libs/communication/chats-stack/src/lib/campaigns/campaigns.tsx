@@ -1,9 +1,12 @@
 import { SideBar } from './sidebar';
 import { CampaignLayout } from './campaignLayout';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Colours from './colours';
+import ContentEditable from 'react-contenteditable';
+import { v4 as uuidv4 } from 'uuid';
+import _ from 'lodash';
 
 export interface StylesObj {
   textEditVisible?: boolean;
@@ -15,6 +18,7 @@ export interface StylesObj {
   textValue?: string;
   fontSize?: number;
   fontFamily?: string;
+  fontWeight?: string;
   width?: number;
   y?: number;
   x?: number;
@@ -26,6 +30,7 @@ export interface StylesObj {
   image?: any;
   src?: string;
   textDecoration?: string;
+  textAlign?: string;
 }
 
 export const sidebarNav = [
@@ -33,6 +38,16 @@ export const sidebarNav = [
   { id: 'TEXT', text: 'Font Styles' },
   { id: 'IMAGE', text: 'Image' },
 ];
+
+export interface StylesObject {
+  textAlign?: string;
+  fontStyle?: string;
+  textDecoration?: string;
+  fontWeight?: string;
+  fontFamily?: string;
+  fontSize?: string;
+  color?: string;
+}
 
 export const Campaigns: React.FC = () => {
   const [arrayObjectsLayer, setArrayObjectsLayer] = useState<StylesObj[]>([]);
@@ -43,7 +58,166 @@ export const Campaigns: React.FC = () => {
   const [showColorsSidebar, setColorsSidebar] = useState(false);
   const [Tab, setTab] = useState(sidebarNav[1].id);
   const { theme } = currentTheme;
+  const [html, setHtml] = useState('<div></div>');
+  const [selectedHtmlList, setSelectedHtmlList] = useState<string[]>();
+  const [selectedHtml, setSelectedHtml] = useState('');
+  const editableRef = useRef(null);
+  const [selectedRange, setSelectedRange] = useState(null);
+  const [selectedStyles, setSelectedStyles] = useState<StylesObject>({
+    textAlign: 'flex-start',
+    fontStyle: 'normal',
+    textDecoration: '',
+    fontWeight: '500',
+    fontFamily: 'Arial',
+    fontSize: '22px',
+    color: theme.text.primary,
+  });
 
+  const getHtmlFromRange = (range) => {
+    const container = document.createElement('div');
+    container.appendChild(range.cloneContents());
+    return container.innerHTML;
+  };
+
+  const restoreSelection = () => {
+    // const selection = window.getSelection();
+    // if (selection.rangeCount > 0) {
+    //   const savedRange = selection.getRangeAt(0).cloneRange();
+    //   selection.removeAllRanges();
+    //   selection.addRange(savedRange);
+    // }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial;"><br></div>`;
+      setHtml((prevHtml) => prevHtml + newLineHtml);
+    }
+  };
+
+  const handleElementClick = (event) => {
+    const styles = event.target.style;
+    const fontSize = styles.fontSize;
+    const fontStyle = styles.fontStyle;
+    const fontFamily = styles.fontFamily;
+    const color = styles.color;
+    const textDecoration = styles.textDecoration;
+    const textAlign = styles.textAlign;
+
+    setSelectedStyles({
+      fontSize,
+      fontStyle,
+      fontFamily,
+      color,
+      textDecoration,
+      textAlign,
+    });
+  };
+
+  const handleSelectionChange = () => {
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      console.log(selection.getRangeAt(0).cloneRange(), 'hey');
+      setSelectedRange(selection.getRangeAt(0).cloneRange());
+    }
+
+    const selectedRange = selection.getRangeAt(0);
+    const string_ = getHtmlFromRange(selectedRange);
+
+    const first = string_?.endsWith('</div>')
+      ? string_?.slice(0, string_?.length - 6)
+      : string_;
+    const index = first?.indexOf('>');
+    const second = first?.startsWith('<span')
+      ? first?.slice(index + 1, first?.length)
+      : first;
+    const third = second?.endsWith('</span></span>')
+      ? second.slice(0, string_?.length - 14)
+      : second;
+    const final = third?.endsWith('</span>')
+      ? third.slice(0, string_?.length - 7)
+      : third;
+
+    setSelectedHtml(final);
+
+    console.log('final67', final, html);
+
+    if (selection && selection.toString().trim() !== '') {
+      const selectedHtmlList = selection
+        .toString()
+        ?.split('\n')
+        .flatMap((part) => part.split('\\'));
+      setSelectedHtmlList(selectedHtmlList);
+    }
+  };
+  const getStyleString = (styleObj) => {
+    return Object.keys(styleObj)
+      .map((key) => `${key}: ${styleObj[key]}`)
+      .join('; ');
+  };
+
+  const handleStyleChange = (selectedObject: StylesObj) => {
+    const styles = {
+      ...(selectedObject?.fill && { color: selectedObject.fill }),
+      ...(selectedObject?.fontSize && {
+        'font-size': `${selectedObject.fontSize}px`,
+      }),
+      ...(selectedObject?.fontFamily && {
+        'font-family': selectedObject.fontFamily,
+      }),
+      ...(selectedObject?.fontWeight && {
+        fontWeight: selectedObject.fontWeight,
+      }),
+      ...(selectedObject?.textDecoration && {
+        textDecoration: selectedObject.textDecoration,
+      }),
+      ...(selectedObject?.fontStyle && { fontStyle: selectedObject.fontStyle }),
+      ...(selectedObject?.textAlign && { textAlign: selectedObject.textAlign }),
+    };
+    if (!_.isEmpty(selectedHtmlList)) {
+      console.log('getStyleString', getStyleString(styles));
+      const replacedString = selectedHtmlList
+        ?.map((x, index) => {
+          if (index !== selectedHtmlList?.length - 1) {
+            return `${x}<div></div>`;
+          } else {
+            return x;
+          }
+        })
+        ?.join('');
+
+      const newHtml = html.replace(
+        `${selectedHtml}`,
+        `<span style="${getStyleString(styles)}">${replacedString}</span>`
+      );
+      if (!_.isEmpty(selectedHtml)) {
+        setHtml(newHtml);
+      }
+      setSelectedHtml('');
+      setSelectedHtmlList([]);
+    }
+  };
+
+  const canvasAreaLayout = () => (
+    <ContentEditable
+      ref={editableRef}
+      id="canva"
+      html={html}
+      tagName="div"
+      style={{
+        ...styles.textInputArea,
+        ...{
+          color: theme.text.primary,
+        },
+      }}
+      onSelect={handleSelectionChange}
+      onChange={(e) => setHtml(e.target.value)}
+      onClick={handleElementClick}
+      onKeyDown={handleKeyDown}
+      onBlur={restoreSelection}
+    />
+  );
   return (
     <View style={styles.container}>
       <View style={{ maxWidth: 359, width: 359 }}>
@@ -53,8 +227,9 @@ export const Campaigns: React.FC = () => {
             setSelectedObject={setSelectedObject}
             setHistory={setHistory}
             setindexHistory={setindexHistory}
-            selectedObject={selectedObject} 
-            arrayObjectsLayer={arrayObjectsLayer}          
+            selectedObject={selectedObject}
+            arrayObjectsLayer={arrayObjectsLayer}
+            handleStyleChange={handleStyleChange}
           />
         ) : (
           <SideBar
@@ -62,14 +237,18 @@ export const Campaigns: React.FC = () => {
             setSelectedObject={setSelectedObject}
             setHistory={setHistory}
             setindexHistory={setindexHistory}
+            selectedObject={selectedObject}
+            arrayObjectsLayer={arrayObjectsLayer}
             setTab={setTab}
+            selectedStyles={selectedStyles}
             Tab={Tab}
+            handleStyleChange={handleStyleChange}
           />
         )}
       </View>
 
       <View style={styles.hrline} />
-      <View style={{ width: '100%' }}>
+      <View style={{ flex: 1, width: '100vw' }}>
         <CampaignLayout
           setSelectedObject={setSelectedObject}
           setindexHistory={setindexHistory}
@@ -80,7 +259,10 @@ export const Campaigns: React.FC = () => {
           indexHistory={indexHistory}
           setColorsSidebar={setColorsSidebar}
           selectedObject={selectedObject}
+          selectedStyles={selectedStyles}
           setTab={setTab}
+          canvasAreaLayout={canvasAreaLayout()}
+          handleStyleChange={handleStyleChange}
         />
       </View>
     </View>
@@ -96,5 +278,18 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     width: '100%',
+  },
+  textInputArea: {
+    width: '100%',
+    alignSelf: 'center',
+    height: 595,
+    zIndex: -22,
+    backgroundColor: '#fff',
+    letterSpacing: 1.3,
+    color: '#000',
+    border: 'none',
+    fontSize: 30,
+    fontWeight: 500,
+    lineHeight: 1.5,
   },
 });
