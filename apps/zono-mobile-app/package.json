@@ -85,6 +85,7 @@
     "ncp": "*",
     "react-native-ultimate-config": "*",
     "react-native-geolocation-service": "*",
-    "@react-native-community/geolocation": "*"
+    "@react-native-community/geolocation": "*",
+    "react-native-tab-view": "*"
   }
 }
