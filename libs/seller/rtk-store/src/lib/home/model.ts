@@ -113,3 +113,36 @@ export interface GetBilledOrderLineCountByNumber {
   invoiceAmount: number;
   invoiceDate: string;
 }
+
+export interface CumulativeCampaignsReq {
+  workspaceId: string;
+}
+
+export type CumulativeCampaignsRes = string[];
+
+export interface CumulativeProductsRes {
+  principals: CumulativePrincipal[];
+}
+
+export interface CumulativeProductsReq {
+  workspaceId: string;
+}
+
+export interface CumulativePrincipal {
+  spaceName: string;
+  customerInviteId: string;
+  sellerworkspaceId: string;
+  products: CumulativeProduct[];
+}
+
+export interface CumulativeProduct {
+  productVariantId: number;
+  imageUrl: string;
+  productName: string;
+  qnty: string;
+  price: number;
+  ptr: number;
+  margin: number;
+  MOQ: number;
+  principalName?: string;
+}

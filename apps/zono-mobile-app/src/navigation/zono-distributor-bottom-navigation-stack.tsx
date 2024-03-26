@@ -18,6 +18,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import {
   MoreOptionsScreen,
+  OffersScreen,
   ZonoDistributorHomeScreen,
   ZonoDistributorPrincipalSelectionScreen,
 } from '../screens';
@@ -100,7 +101,7 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
       {!workspace.isSeller && (
         <Tab.Screen
           name={ZONOAPPROUTES.OFFERS_SCREEN}
-          component={ScreenProgressView}
+          component={OffersScreen}
           initialParams={{
             bottomInsets: bottomInsets,
           }}

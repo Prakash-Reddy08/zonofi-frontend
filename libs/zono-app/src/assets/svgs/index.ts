@@ -151,6 +151,8 @@ import PromotionLight from './PromotionLight.svg';
 import PlaceOrderLight from './placeOrderLight.svg';
 import PhoneLight from './phoneLight.svg';
 import ThreadsWhite from './threadsWhite.svg';
+import Edit from './edit.svg';
+import FirmBlack from './firm_black.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -242,6 +244,7 @@ export const SVGS = {
   MarginPercent: MarginPercent,
   EmptyAvatar: EmptyAvatar,
   FirmIcon: FirmIcon,
+  FirmBlack: FirmBlack,
   GreyLeftArrow: GreyLeftArrow,
   CameraIcon: CameraIcon,
   BlueAvatarIcon: BlueAvatarIcon,
@@ -297,4 +300,5 @@ export const SVGS = {
   Cross: Cross,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
+  Edit: Edit,
 };

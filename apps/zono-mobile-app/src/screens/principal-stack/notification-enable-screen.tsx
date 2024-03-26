@@ -37,12 +37,9 @@ export const NotificationEnableScreen: React.FC<
         screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
       });
     } else {
-      navigation.navigate(
-        ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-        {
-          screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN,
-        }
-      );
+      navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+      });
     }
   };
 

@@ -1,6 +1,7 @@
 import {
   authenticate,
   getIsAuthenticated,
+  getUserData,
   getWorkspace,
   store,
   useAppSelector,
@@ -35,7 +36,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const workspace = getWorkspace(store.getState());
-
+  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
+    (role) => role === 'sales'
+  );
   React.useEffect(() => {
     getData();
   }, []);
@@ -47,12 +50,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   const navigateToZonoDistributorHomeScreen = () => {
-    navigation.navigate(
-      ZONOAPPROUTES.SIDE_DRAWER_STACK,
-      {
-        screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
-      }
-    );
+    navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+      screen: ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+    });
   };
 
   const checkNotificationPermission = async () => {
@@ -79,7 +79,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        if (workspace.isSeller) {
+        if (isSalesRoleEnabled) {
           navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
             screen: ZONOAPPROUTES.SALES_REP_HOME_SCREEN,
           });

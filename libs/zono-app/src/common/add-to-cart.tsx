@@ -52,7 +52,11 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
-  const orderLines = useAppSelector(getActivePOOrderLines);
+  let orderLines = useAppSelector(getActivePOOrderLines);
+
+  if (selectedOrder.poFile) {
+    orderLines = _.flatMap(selectedOrder.poFileRes.files, 'lines');
+  }
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const [isEdit, setIsEdit] = useState(false);
@@ -101,10 +105,15 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     (quantity: number) => {
       if (!isLoading) {
         post({
-          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          sellerWorkspaceId:
+            selectedOrder.sellerWorkspaceId ||
+            selectedPrincipal?.principalWorkspaceId,
           body: {
-            customerId: selectedPrincipal?.inviteId,
-            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+            customerId:
+              selectedOrder.customerInviteId || selectedPrincipal?.inviteId,
+            sellerWorkspaceId:
+              selectedOrder.sellerWorkspaceId ||
+              selectedPrincipal?.principalWorkspaceId,
             poFileId: selectedOrder.poFileId,
             source: product.importSource,
             lines: [
@@ -286,8 +295,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           globalStyles.alignItemsCenter,
         ]}
         gradientColor={[
-          colors['lightTheme'].primary,
-          colors['lightTheme'].primary,
+          colors['lightTheme'].cart.button.primary,
+          colors['lightTheme'].cart.button.primary,
         ]}
         textStyle={[
           globalStyles.poppinSemiBold14,

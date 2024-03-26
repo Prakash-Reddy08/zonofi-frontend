@@ -6,6 +6,10 @@ import {
   Claim,
   OrderResponse,
   OrderRequest,
+  CumulativeCampaignsReq,
+  CumulativeCampaignsRes,
+  CumulativeProductsRes,
+  CumulativeProductsReq,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -34,10 +38,40 @@ export const homeApi = Api.injectEndpoints({
         return responseData[0];
       },
     }),
+    getCumulativeCampaigns: builder.query<
+      CumulativeCampaignsRes,
+      CumulativeCampaignsReq
+    >({
+      query(arg: CumulativeCampaignsReq) {
+        return {
+          url: `campaigns/cumulative/${arg.workspaceId}`,
+          method: 'GET',
+          headers: {
+            defaultbypass: true,
+          },
+        };
+      },
+    }),
+    getCumulativeProducts: builder.query<
+      CumulativeProductsRes,
+      CumulativeProductsReq
+    >({
+      query(arg: CumulativeProductsReq) {
+        return {
+          url: `commerce-v2/product/cumulative/${arg.workspaceId}`,
+          method: 'GET',
+          headers: {
+            defaultbypass: true,
+          },
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetPrincipalLedgerBalanceQuery,
   useLazyGetLatestClaimQuery,
+  useLazyGetCumulativeCampaignsQuery,
+  useLazyGetCumulativeProductsQuery,
 } = homeApi;
