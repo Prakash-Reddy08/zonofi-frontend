@@ -123,6 +123,7 @@ import Daybook from './daybook.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
+import Cross from './cross.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -145,6 +146,11 @@ import BellGrey from './bell_grey.svg';
 import HelpGrey from './help_grey.svg';
 import LogoutRed from './logout_red.svg';
 import SettingsGrey from './settings_grey.svg';
+import OfferLight from './offerLight.svg';
+import PromotionLight from './PromotionLight.svg';
+import PlaceOrderLight from './placeOrderLight.svg';
+import PhoneLight from './phoneLight.svg';
+import ThreadsWhite from './threadsWhite.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -285,4 +291,10 @@ export const SVGS = {
   HelpGrey: HelpGrey,
   LogoutRed: LogoutRed,
   SettingsGrey: SettingsGrey,
+  OfferLight: OfferLight,
+  PromotionLight: PromotionLight,
+  PlaceOrderLight: PlaceOrderLight,
+  Cross: Cross,
+  PhoneLight: PhoneLight,
+  ThreadsWhite: ThreadsWhite,
 };

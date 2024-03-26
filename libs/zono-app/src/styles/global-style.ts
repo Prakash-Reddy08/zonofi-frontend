@@ -378,8 +378,14 @@ export const globalStyles = StyleSheet.create({
   padding0: {
     padding: 0,
   },
+  padding1: {
+    padding: 1,
+  },
   padding7: {
     padding: 7,
+  },
+  p2: {
+    padding: 2,
   },
   p4: {
     padding: 4,
@@ -413,6 +419,9 @@ export const globalStyles = StyleSheet.create({
   },
   p30: {
     padding: 30,
+  },
+  p80: {
+    padding: 80,
   },
   pL4: {
     paddingLeft: 4,
@@ -573,11 +582,20 @@ export const globalStyles = StyleSheet.create({
   pB26: {
     paddingBottom: 26,
   },
+  pB30: {
+    paddingBottom: 30,
+  },
   pB40: {
     paddingBottom: 40,
   },
+  pB50: {
+    paddingBottom: 50,
+  },
   pB100: {
     paddingBottom: 100,
+  },
+  pB120: {
+    paddingBottom: 120,
   },
   pT12: {
     paddingTop: 12,

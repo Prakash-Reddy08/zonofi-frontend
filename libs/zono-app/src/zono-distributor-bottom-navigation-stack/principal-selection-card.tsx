@@ -1,11 +1,23 @@
-import { Image, Linking, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  Linking,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import { Colors, Divider } from 'react-native-paper';
-import { getCalculatedAmount, getFormattedAmount } from '../helpers';
+import { Divider } from 'react-native-paper';
+import { getCalculatedAmount } from '../helpers';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { Principal } from '@zonofi/seller-rtk-store';
+import {
+  Principal,
+  dispatch,
+  updatePrincipalDetailsModalOpen,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
 
 const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
 const waghmare = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/waghmareBg.png');
@@ -22,6 +34,8 @@ interface Props {
   isLastItem: boolean;
   item: Principal;
   onSelectPrincipal: (principal: Principal) => void;
+  toggleBottomSheetModal?: () => void;
+  setSelectedPrincipal?: (principal: Principal | any) => void;
 }
 
 export const PrincipalSelectionCard: React.FC<Props> = ({
@@ -36,6 +50,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   isLastItem,
   item,
   onSelectPrincipal,
+  toggleBottomSheetModal,
+  setSelectedPrincipal,
 }) => {
   const ledgerInfo = [
     {
@@ -194,19 +210,27 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             >
               {principalName}
             </Text>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                {
-                  fontSize: 14,
-                  color: '#33A7E8',
-                  lineHeight: 14,
-                  letterSpacing: -0.12,
-                },
-              ]}
+            <Pressable
+              onPress={() => {
+                dispatch(updatePrincipalDetailsModalOpen(true));
+                setSelectedPrincipal?.(item);
+                toggleBottomSheetModal?.();
+              }}
             >
-              View Details
-            </Text>
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  {
+                    fontSize: 14,
+                    color: '#33A7E8',
+                    lineHeight: 14,
+                    letterSpacing: -0.12,
+                  },
+                ]}
+              >
+                View Details
+              </Text>
+            </Pressable>
           </View>
         </View>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>

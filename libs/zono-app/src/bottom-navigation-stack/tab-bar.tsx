@@ -7,12 +7,18 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
 import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
-import { dispatch, updateBottomTabBarHeight } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsPrincipalModalState,
+  updateBottomTabBarHeight,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CartTabBarItem } from './cart-tab-bar-item';
 import { CopilotStep } from 'react-native-copilot';
 import { ReturnTabBarItem } from './return-tab-bar-item';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import MoreOptionsPopup from './more-options-modal';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
@@ -23,50 +29,27 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
   const [backdrop, setBackdrop] = React.useState(false);
+  const [moreOptionsPopup, setMoreOptionsPopup] = React.useState(false);
+  const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
 
-  const toggleBottomSheetModal = () => {
-    if (bottomSheetIndex === -1) {
-      setBackdrop(true);
-      bottomSheetModalRef.current.expand();
-    } else {
-      setBackdrop(false);
-      bottomSheetModalRef.current.close();
-    }
-  };
+  const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
 
-  const hideBottomSheetModal = () => {
-    setBackdrop(false);
-    bottomSheetModalRef?.current?.close();
+  const closeMoreOptions = () => {
+    setMoreOptionsPopup(false);
   };
 
   React.useEffect(() => {
-    const backAction = () => {
-      if (bottomSheetIndex !== -1) {
-        hideBottomSheetModal();
-        return true;
-      } else return;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
-    );
-
-    return () => backHandler.remove();
-  }, [bottomSheetIndex]);
+    setIsPrincipalModalOpen(getPrincipalModalOpen);
+  }, [getPrincipalModalOpen]);
 
   return (
     <React.Fragment>
-      <MoreOptionBottomSheetModal
-        onChange={(index) => {
-          setBottomSheetIndex(index);
-        }}
-        activeIndex={bottomSheetIndex}
-        ref={bottomSheetModalRef}
-        navigation={navigation}
-        backdrop={backdrop}
-        onBackDropClick={hideBottomSheetModal}
-      />
+      {moreOptionsPopup ? (
+        <MoreOptionsPopup
+          handleClickBackdrop={() => closeMoreOptions()}
+          navigation={navigation}
+        />
+      ) : null}
       <View
         onLayout={(event) => {
           dispatch(updateBottomTabBarHeight(event.nativeEvent.layout.height));
@@ -77,8 +60,10 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           globalStyles.posBottom0,
           globalStyles.posLeft0,
           globalStyles.posRight0,
+          isPrincipalModalOpen && { zIndex: -1 },
           { backgroundColor: colors['lightTheme'].secondary },
-          UltimateConfig.APP === AppName.ZONO_DIGITAL && globalStyles.shadowEffect,
+          UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+            globalStyles.shadowEffect,
         ]}
       >
         {state.routes.map((route, index) => {
@@ -100,7 +85,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
-            hideBottomSheetModal();
+            closeMoreOptions();
           };
           const onTabItemLongPress = () => {
             navigation.emit({
@@ -111,9 +96,9 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
           return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (
             <MoreOptionsTabBarItem
-              onPress={toggleBottomSheetModal}
+              onPress={() => setMoreOptionsPopup(!moreOptionsPopup)}
               label={label}
-              isFocused={bottomSheetIndex !== -1}
+              isFocused={moreOptionsPopup}
             />
           ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
             <CopilotStep

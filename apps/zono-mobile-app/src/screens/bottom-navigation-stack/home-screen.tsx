@@ -32,6 +32,7 @@ import {
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
+  SVGS,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -45,6 +46,7 @@ import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import EmptyCard from 'libs/zono-app/src/bottom-navigation-stack/empty-card';
 // import Animated, { useSharedValue } from 'react-native-reanimated';
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
@@ -246,6 +248,7 @@ export const HomeScreen: React.FC<
                       : colors['lightTheme'].white,
                 },
               ]}
+              onPress={() => setSelecteTab(0)}
             >
               <Text
                 style={[
@@ -277,6 +280,7 @@ export const HomeScreen: React.FC<
                       : colors['lightTheme'].white,
                 },
               ]}
+              onPress={() => setSelecteTab(1)}
             >
               <Text
                 style={[
@@ -296,13 +300,25 @@ export const HomeScreen: React.FC<
               </Text>
             </Pressable>
           </View>
-          <OrdersAndDashboardInfo
-            navigateToOrders={navigateToOrders}
-            navigateToOrderDetails={navigateToOrderDetails}
-            navigateToReturns={navigateToReturns}
-            navigateToReturnDetails={navigateToReturnDetails}
-            navigateToInvoices={navigateToInvoice}
-          />
+          {selectedTab === 0 ? (
+            <OrdersAndDashboardInfo
+              navigateToOrders={navigateToOrders}
+              navigateToOrderDetails={navigateToOrderDetails}
+              navigateToReturns={navigateToReturns}
+              navigateToReturnDetails={navigateToReturnDetails}
+              navigateToInvoices={navigateToInvoice}
+            />
+          ) : (
+            <EmptyCard
+              containerStyles={[
+                globalStyles.mH12,
+                globalStyles.mT12,
+                globalStyles.p80,
+                globalStyles.mB20,
+              ]}
+              textStyles={[fonts.ttHovesRegular]}
+            />
+          )}
           {UltimateConfig.APP === AppName.PHARMCONNECT && (
             <View
               style={[
