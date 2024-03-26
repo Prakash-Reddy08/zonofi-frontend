@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image,
   Pressable,
+  Linking,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -186,7 +187,7 @@ export const HomeScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         onCartHandler={navigateToCart}
-        onWhatsAppClick={() => {}}
+        onWhatsAppClick={() => Linking.openURL('whatsapp://send')}
       />
       <ScrollView>
         <LinearGradient

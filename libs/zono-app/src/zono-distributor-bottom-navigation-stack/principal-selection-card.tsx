@@ -1,7 +1,7 @@
 import { Image, Linking, Text, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { Colors, Divider } from 'react-native-paper';
-import { getCalculatedAmount, getFormattedAmount } from '../helpers';
+import { getCalculatedAmount, getFormattedAmount, getFormattedName } from '../helpers';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -87,33 +87,35 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
           >
             {' '}
-            {item?.spaceName || ''}
+            {getFormattedName(item?.spaceName)}
           </Text>
-          <View style={[globalStyles.flexRow]}>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
-              ]}
-            >
-              {' '}
-              ID:{' '}
-            </Text>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                {
-                  fontSize: 12,
-                  color: '#758195',
-                  lineHeight: 14,
-                  letterSpacing: -0.12,
-                  paddingTop: 2,
-                },
-              ]}
-            >
-              {workspaceId}
-            </Text>
-          </View>
+          {item?.customerCode && (
+            <View style={[globalStyles.flexRow]}>
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
+                ]}
+              >
+                {' '}
+                ID:{' '}
+              </Text>
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  {
+                    fontSize: 12,
+                    color: '#758195',
+                    lineHeight: 14,
+                    letterSpacing: -0.12,
+                    paddingTop: 2,
+                  },
+                ]}
+              >
+                {item.customerCode}
+              </Text>
+            </View>
+          )}
         </View>
         <View>
           <Image
