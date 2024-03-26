@@ -17,6 +17,7 @@ import {
   PNGS,
   Strings,
   FeedsModal,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
@@ -53,10 +54,15 @@ export const OffersScreen: React.FC<
     { key: 'second', title: 'Offers' },
   ]);
 
-  const FirstRoute = () => <PromotionsView />;
+  const onHandlePress = () => {
+    navigation.navigate(
+      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
+    );
+  };
+  const FirstRoute = () => <PromotionsView onPressPromotion={onHandlePress} />;
 
   const SecondRoute = () => (
-    <OfferSchemesView imgUrl={require('./assets/png/scheme_offer.png')} />
+    <OfferSchemesView imgUrl={require('./assets/png/scheme_offer.png')} onPressScheme={onHandlePress} />
   );
 
   const renderScene = SceneMap({

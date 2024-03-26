@@ -14,6 +14,7 @@ import {
   FeedsModal,
   NewProductCard,
   SVGS,
+  ZONOAPPROUTES,
   ZonoDistributorHomeScreenHeader,
   colors,
   fonts,
@@ -35,6 +36,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 interface Principal {
   spaceName: string;
@@ -252,19 +254,27 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : campaignsRes.data?.map((campaignUrl, index) => (
-                    <Image
-                      onLayout={handleImageLayout}
-                      key={index}
-                      source={{ uri: campaignUrl }}
-                      style={[
-                        {
-                          borderRadius: 4,
-                          width: IMAGE_DIMENTION,
-                          aspectRatio: 17 / 14,
-                        },
-                      ]}
-                      resizeMode="contain"
-                    />
+                    <TouchableOpacity
+                      onPress={() => {
+                        navigation.navigate(
+                          ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
+                        );
+                      }}
+                    >
+                      <Image
+                        onLayout={handleImageLayout}
+                        key={index}
+                        source={{ uri: campaignUrl }}
+                        style={[
+                          {
+                            borderRadius: 4,
+                            width: IMAGE_DIMENTION,
+                            aspectRatio: 17 / 14,
+                          },
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
                   ))}
             </ScrollView>
           </View>

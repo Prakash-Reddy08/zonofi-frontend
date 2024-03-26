@@ -5,15 +5,17 @@ import {
   useLazyGetCumulativeCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, ScrollView } from 'react-native';
-import { ACTUAL_WIDTH } from '../constants';
+import { Image, ScrollView, TouchableOpacity } from 'react-native';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {}
+interface Props {
+  onPressPromotion: () => void;
+}
 
-export const PromotionsView: React.FC<Props> = () => {
+export const PromotionsView: React.FC<Props> = ({ onPressPromotion }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   React.useEffect(() => {
@@ -23,7 +25,10 @@ export const PromotionsView: React.FC<Props> = () => {
   }, []);
 
   return (
-    <ScrollView  style={[globalStyles.mT16,]}contentContainerStyle={{ gap: 12, alignItems: 'center', }}>
+    <ScrollView
+      style={[globalStyles.mT16]}
+      contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+    >
       {campaignsRes.isError || campaignsRes.isFetching
         ? Array(2)
             .fill(0)
@@ -44,18 +49,20 @@ export const PromotionsView: React.FC<Props> = () => {
               />
             ))
         : campaignsRes.data?.map((campaignUrl, index) => (
-            <Image
-              key={index}
-              source={{ uri: campaignUrl }}
-              style={[
-                {
-                  borderRadius: 4,
-                  width: IMAGE_DIMENTION,
-                  aspectRatio: 17 / 14,
-                },
-              ]}
-              resizeMode="contain"
-            />
+            <TouchableOpacity onPress={onPressPromotion}>
+              <Image
+                key={index}
+                source={{ uri: campaignUrl }}
+                style={[
+                  {
+                    borderRadius: 4,
+                    width: IMAGE_DIMENTION,
+                    aspectRatio: 17 / 14,
+                  },
+                ]}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
           ))}
     </ScrollView>
   );
