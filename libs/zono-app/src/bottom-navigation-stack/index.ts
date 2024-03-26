@@ -31,3 +31,5 @@ export * from './quick-links-sales-rep';
 export * from './checkins-view-sales-rep';
 export * from './check-in-modal';
 export * from './zono-distributor-home-screen-header';
+export * from './promotions-view';
+export * from './offer-schemes-view';

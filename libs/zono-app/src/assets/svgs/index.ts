@@ -145,6 +145,7 @@ import BellGrey from './bell_grey.svg';
 import HelpGrey from './help_grey.svg';
 import LogoutRed from './logout_red.svg';
 import SettingsGrey from './settings_grey.svg';
+import Edit from './edit.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -285,4 +286,5 @@ export const SVGS = {
   HelpGrey: HelpGrey,
   LogoutRed: LogoutRed,
   SettingsGrey: SettingsGrey,
+  Edit: Edit,
 };

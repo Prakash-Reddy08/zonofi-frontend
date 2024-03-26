@@ -217,6 +217,7 @@ const zonoDigitalColors = {
     active: common.black,
     inActive: common.grey50Opacity,
   },
+  danger: '#DE350B',
   ...common,
 };
 
@@ -310,6 +311,7 @@ const pharmConnectColors = {
     active: common.deepSeaBlue,
     inActive: common.davysGrey,
   },
+  danger: common.red,
   ...common,
 };
 

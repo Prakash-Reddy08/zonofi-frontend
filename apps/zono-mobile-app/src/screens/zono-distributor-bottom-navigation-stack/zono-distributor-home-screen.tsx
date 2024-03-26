@@ -44,7 +44,7 @@ interface Principal {
 }
 
 const homescreenjson = {
-  promotionImageUrl: ['offer-product1.png', 'offer-product1.png'],
+  promotionImageUrl: ['offer_product1.png', 'offer_product1.png'],
   principals: [
     {
       spaceName: 'Suruchi',
@@ -161,7 +161,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           })
         )
       ).finally(() => {
-        setPrincipals(tempPrincipalsObj);
+        // setPrincipals(tempPrincipalsObj);
       });
     }
   }, [principals]);

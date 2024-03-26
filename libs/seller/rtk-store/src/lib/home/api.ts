@@ -46,6 +46,9 @@ export const homeApi = Api.injectEndpoints({
         return {
           url: `campaigns/cumulative/${arg.workspaceId}`,
           method: 'GET',
+          headers: {
+            defaultbypass: true,
+          },
         };
       },
     }),
@@ -57,6 +60,9 @@ export const homeApi = Api.injectEndpoints({
         return {
           url: `commerce-v2/product/cumulative/${arg.workspaceId}`,
           method: 'GET',
+          headers: {
+            defaultbypass: true,
+          },
         };
       },
     }),
