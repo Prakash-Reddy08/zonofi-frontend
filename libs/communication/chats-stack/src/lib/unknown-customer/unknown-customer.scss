@@ -35,3 +35,26 @@
       }
     }
   }
+
+  .reject-button-container {
+    display: flex;
+    flex-direction: row;
+    button {
+      border: 1px solid var(--chat--light-border--5);
+      background: none;
+      cursor: pointer;
+      color: var(--chat--light-border--5)
+    }
+
+    @media screen and (max-width: 1440px) {
+      button {
+        padding: 12px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      button {
+        padding: 16px;
+      }
+    }
+  }

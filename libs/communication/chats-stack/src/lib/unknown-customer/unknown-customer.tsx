@@ -29,6 +29,20 @@ export const UnknownCustomer: React.FC<UnknownCustomer> = () => {
         >
           Accept and Create Customer
         </button>
+        <div className="reject-button-container">
+          <COMMS_SVGS.AddCustomer />
+          <button
+            key={'reject'}
+            style={{
+              ...theme.fontConfig.semiBold,
+            }}
+            onClick={() => {}}
+            className="comms-font-size-regular"
+            disabled={false}
+          >
+            Reject Invite
+          </button>
+        </div>
       </div>
     </div>
   );
