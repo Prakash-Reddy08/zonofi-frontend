@@ -77,66 +77,83 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.map((item, index) => ({
-        ...item,
-        skuCode: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.table.underline,
-              textDecoration: item?.skuCode !== '-' && 'underline',
-            }}
-          >
-            {item?.skuCode}
-          </div>
-        ),
-        title: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.text.primary,
-            }}
-          >
-            {item?.title || item?.uploadedName || '-'}
-          </div>
-        ),
-        quantity:
-          isEdit && item?.productVariantId ? (
-            <InputField
-              theme={theme}
-              initialVal={item?.newQty}
-              onChange={updateQuantity}
-              key={index}
-              itemIndex={index}
-              activeRowInput={activeRowInput}
-              keyboardHandler={keyboardHandler}
-            />
-          ) : (
-            item?.quantity
+      ?.map((item, index) => {
+        let discount = false;
+        const discountedPrice = Number(item?.discountedUnitPrice);
+        if (item?.price !== discountedPrice) {
+          discount = true;
+        }
+        return {
+          ...item,
+          skuCode: (
+            <div
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.table.underline,
+                textDecoration: item?.skuCode !== '-' && 'underline',
+              }}
+            >
+              {item?.skuCode}
+            </div>
           ),
-        price: getFormattedAmount(item?.price || 0),
-        total: getFormattedAmount(
-          (isEdit ? item?.price * item?.newQty : item?.total) || 0
-        ),
-        action: (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            {/* <COMMS_SVGS.ReplaceIcon
-              onClick={() =>
-                onReplace(
-                  item?.productVariantId ? item?.title : item?.uploadedName
-                )
-              }
-            /> */}
-            <COMMS_SVGS.DeleteIcon
-              color="#EA0500"
-              onClick={() => deleteItem(index)}
-            />
-          </div>
-        ),
-        deleted: item.deleted,
-      }))
+          title: (
+            <div
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+              }}
+            >
+              {item?.title || item?.uploadedName || '-'}
+            </div>
+          ),
+          quantity:
+            isEdit && item?.productVariantId ? (
+              <InputField
+                theme={theme}
+                initialVal={item?.newQty}
+                onChange={updateQuantity}
+                key={index}
+                itemIndex={index}
+                activeRowInput={activeRowInput}
+                keyboardHandler={keyboardHandler}
+              />
+            ) : (
+              item?.quantity
+            ),
+          price: discount ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+              }}
+            >
+              <span>{getFormattedAmount(discountedPrice || 0)}</span>
+              <span
+                style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+              >
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : (
+            <span>{getFormattedAmount(item?.price || 0)}</span>
+          ),
+          total: getFormattedAmount(
+            (isEdit ? item?.price * item?.newQty : item?.total) || 0
+          ),
+          action: (
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <COMMS_SVGS.DeleteIcon
+                color="#EA0500"
+                onClick={() => deleteItem(index)}
+              />
+            </div>
+          ),
+          deleted: item.deleted,
+        };
+      })
       ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
 

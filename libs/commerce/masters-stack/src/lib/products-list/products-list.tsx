@@ -310,6 +310,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const isActiveForOrder = product?.isActiveForOrderCfaIds
         ? product?.isActiveForOrderCfaIds?.includes(cfaId)
         : true;
+
+      let discountedPrice;
+      if (disc) {
+        const orgPrice = product?.price / 100;
+        const discAmt = (orgPrice / 100) * disc;
+        discountedPrice = orgPrice - discAmt;
+      }
+
       return {
         id: product.id,
         skuCode: product.sku,
@@ -542,19 +550,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         scheme: promotion?.promotion ?? '-',
         pts: (
           <View style={styles.ptsWrapper}>
-            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
-            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' && (
-              <Text
-                style={[
-                  styles.strikedText,
-                  {
-                    // color: 'rgba(128,128,128,0.7)'
-                    color: theme.details.subheader,
-                  },
-                ]}
-              >
-                {getFormattedAmount((product.price ?? 0) / (100 - disc))}
-              </Text>
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
+              <>
+                <Text>
+                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+                </Text>
+                <Text
+                  style={[
+                    styles.strikedText,
+                    {
+                      // color: 'rgba(128,128,128,0.7)'
+                      color: theme.details.subheader,
+                    },
+                  ]}
+                >
+                  {getFormattedAmount((product.price ?? 0) / 100)}
+                </Text>
+              </>
+            ) : (
+              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
           </View>
         ),

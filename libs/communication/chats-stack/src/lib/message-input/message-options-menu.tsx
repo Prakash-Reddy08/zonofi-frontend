@@ -8,6 +8,7 @@ import {
   getDocumentAsync,
 } from '@zonofi/shared';
 import React, { useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
@@ -21,6 +22,9 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   const ref = useRef(null);
   const { theme } = React.useContext(ThemeContext);
   const [iconClass, setIconClass] = useState('');
+
+  const location = useLocation();
+  const isChannelsPage = location.pathname.includes('communication');
 
   const openActionDrawer = (type: ChatActionType) => {
     dispatch(
@@ -47,49 +51,60 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     ref?.current?.close();
   };
 
-  const OPTIONS = [
-    {
-      text: 'Create Order',
-      image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
-    },
-    {
-      text: 'Send Prices',
-      image: <COMMS_SVGS.MsgCatalog className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
-    },
-    {
-      text: 'Send Schemes',
-      image: <COMMS_SVGS.MsgScheme className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
-    },
+  let OPTIONS = [];
+  if (!isChannelsPage) {
+    OPTIONS = [
+      {
+        text: 'Create Order',
+        image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
+      },
+      {
+        text: 'Send Prices',
+        image: <COMMS_SVGS.MsgCatalog className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
+      },
+      {
+        text: 'Send Schemes',
+        image: <COMMS_SVGS.MsgScheme className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
+      },
 
-    {
-      text: 'Send Invoices',
-      image: <COMMS_SVGS.Invoices className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
-    },
-    {
-      text: 'Send Ledger',
-      image: <COMMS_SVGS.Ledgers className="image" />,
-      onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
-    },
-    // {
-    //   text: 'Send Payment Link',
-    //   image: <COMMS_SVGS.SendPaymentLinkIcon className='image' />,
-    //   onPress: () => {},
-    // },
-    // {
-    //   text: 'Send Campaign',
-    //   image: <COMMS_SVGS.SendCampaignIcon className='image' />,
-    //   onPress: () => {},
-    // },
-    {
-      text: 'Upload Media',
-      image: <COMMS_SVGS.UploadArrow className="image" />,
-      onPress: handleUpload,
-    },
-  ];
+      {
+        text: 'Send Invoices',
+        image: <COMMS_SVGS.Invoices className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
+      },
+      {
+        text: 'Send Ledger',
+        image: <COMMS_SVGS.Ledgers className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
+      },
+      {
+        text: 'Upload Media',
+        image: <COMMS_SVGS.UploadArrow className="image" />,
+        onPress: handleUpload,
+      },
+    ];
+  } else {
+    OPTIONS = [
+      {
+        text: 'Send Prices',
+        image: <COMMS_SVGS.MsgCatalog className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
+      },
+      {
+        text: 'Send Schemes',
+        image: <COMMS_SVGS.MsgScheme className="image" />,
+        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
+      },
+      {
+        text: 'Upload Media',
+        image: <COMMS_SVGS.UploadArrow className="image" />,
+        onPress: handleUpload,
+      },
+    ];
+  }
 
   const loggedInUser = useGetLoggedInUserType();
 

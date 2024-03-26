@@ -255,13 +255,13 @@ export const AddChannelMembersModalContent = (
   }, []);
 
   useEffect(() => {
-    if (teamMemberResponse?.data && teamMemberResponse?.isSuccess) {
+    if (teamMemberResponse?.isSuccess) {
       const data = teamMemberResponse?.data?.filter(
         (i) => i?.userId !== userId
       );
       setFilteredTeamMembers(data);
     }
-  }, [teamMemberResponse]);
+  }, [teamMemberResponse?.isSuccess]);
 
   const getFilteredViewList = (customerData: CustomerData[]) => {
     const filteredViewList =
@@ -460,19 +460,19 @@ export const AddChannelMembersModalContent = (
                   ? 'Search by Customer Name, Customer Code, Mobile Number'
                   : 'Search by Name, and Mobile Number',
             }}
-            filter={
-              selectedType === 'customers'
-                ? {
-                    listInputItemOptions: [
-                      ListInputItemOptions.view,
-                      ListInputItemOptions.alphabets,
-                      ListInputItemOptions.divisions,
-                      ListInputItemOptions.cfa,
-                      ListInputItemOptions.cities,
-                    ],
-                  }
-                : undefined
-            }
+            // filter={
+            //   selectedType === 'customers'
+            //     ? {
+            //         listInputItemOptions: [
+            //           ListInputItemOptions.view,
+            //           ListInputItemOptions.alphabets,
+            //           ListInputItemOptions.divisions,
+            //           ListInputItemOptions.cfa,
+            //           ListInputItemOptions.cities,
+            //         ],
+            //       }
+            //     : undefined
+            // }
             pagination={{
               startRecord: isCustomPagination
                 ? 1
@@ -556,7 +556,7 @@ export const AddChannelMembersModalContent = (
             columnConfig={
               selectedType === 'customers'
                 ? customersConfig
-                : loggedInUser === 'principal'
+                : loggedInUser !== 'distributor'
                 ? teamConfig
                 : newTeamConfig
             }

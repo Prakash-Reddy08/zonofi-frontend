@@ -144,10 +144,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     setListOptions(() => {
       return listOptions?.map((orderLine) => {
         if (orderLine?.id === orderId) {
+          let editedAmt = newQty * Number(orderLine?.unitPrice);
+          const discountedPrice = Number(orderLine?.discountedUnitPrice);
+          if (Number(orderLine?.unitPrice) !== discountedPrice) {
+            editedAmt = newQty * discountedPrice;
+          }
           return {
             ...orderLine,
             editedQty: newQty,
-            editedAmt: newQty * Number(orderLine?.unitPriceWithTax),
+            editedAmt: editedAmt,
           };
         }
         return orderLine;
@@ -265,6 +270,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             lineTotalWithTax: Number(line?.linePriceWithTax),
             lineDiscount: 0,
             ptrDiscAmt: Number(line?.discountedUnitPrice),
+            productTitle: line?.productVariant?.translations?.[0]?.name,
           });
         }
       });
