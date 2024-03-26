@@ -105,6 +105,8 @@ export const ZonoDistributorHomeScreen: React.FC<
   const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
   const [principals, setPrincipals] =
     React.useState<Record<string, Principal>>();
+  const [principalsObj, setPrincipalsObj] =
+    React.useState<Record<string, Principal>>();
 
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -161,7 +163,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           })
         )
       ).finally(() => {
-        // setPrincipals(tempPrincipalsObj);
+        setPrincipalsObj(tempPrincipalsObj);
       });
     }
   }, [principals]);
@@ -289,7 +291,7 @@ export const ZonoDistributorHomeScreen: React.FC<
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >
-              {productsRes.isFetching 
+              {productsRes.isFetching
                 ? Array(5)
                     .fill(0)
                     .map((_, index) => (
@@ -313,7 +315,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       key={index}
                       {...product}
                       poFileRes={
-                        principals[product.sellerworkspaceId].poFileRes
+                        principalsObj?.[product?.sellerworkspaceId]?.poFileRes
                       }
                     />
                   ))}

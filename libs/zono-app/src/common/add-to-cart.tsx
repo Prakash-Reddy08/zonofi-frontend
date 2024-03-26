@@ -57,7 +57,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   if (selectedOrder.poFile) {
     orderLines = _.flatMap(selectedOrder.poFileRes.files, 'lines');
   }
-  
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const [isEdit, setIsEdit] = useState(false);
@@ -296,8 +295,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           globalStyles.alignItemsCenter,
         ]}
         gradientColor={[
-          colors['lightTheme'].primary,
-          colors['lightTheme'].primary,
+          colors['lightTheme'].cart.button.primary,
+          colors['lightTheme'].cart.button.primary,
         ]}
         textStyle={[
           globalStyles.poppinSemiBold14,

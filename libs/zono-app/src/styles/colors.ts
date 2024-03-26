@@ -218,6 +218,11 @@ const zonoDigitalColors = {
     inActive: common.grey50Opacity,
   },
   danger: '#DE350B',
+  cart: {
+    button: {
+      primary: common.black,
+    },
+  },
   ...common,
 };
 
@@ -312,6 +317,11 @@ const pharmConnectColors = {
     inActive: common.davysGrey,
   },
   danger: common.red,
+  cart: {
+    button: {
+      primary: common.deepSeaBlue,
+    },
+  },
   ...common,
 };
 

@@ -1,8 +1,10 @@
 import {
+  EntityType,
   getUserData,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
+  useLazyGetCumulativeCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -13,6 +15,8 @@ import {
   getFormattedName,
   globalStyles,
   PNGS,
+  Strings,
+  FeedsModal,
 } from '@zonofi/zono-app';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
@@ -31,15 +35,19 @@ import {
   NavigationState,
 } from 'react-native-tab-view';
 import React from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const OffersScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'OffersScreen'>
 > = ({ navigation, route }) => {
-  const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const userName = useAppSelector(getUserData)?.firstName;
   const [index, setIndex] = React.useState(0);
   const layout = useWindowDimensions();
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  // const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
+
   const [routes] = React.useState([
     { key: 'first', title: 'Promotions' },
     { key: 'second', title: 'Offers' },
@@ -56,14 +64,22 @@ export const OffersScreen: React.FC<
     second: SecondRoute,
   });
 
+  // React.useEffect(() => {
+  //   fetchCampaigns({
+  //     workspaceId,
+  //   });
+  //   console.log('fetchCampaigns');
+  // }, []);
+
   return (
     <>
       <ZonoDistributorHomeScreenHeader
-        headerText={userName}
-        subHeaderText={getFormattedName(workspaceName)}
+        headerText={Strings.OFFERS}
+        subHeaderText={`2 offers · 3 promotions`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
+        navigateToFeeds={handlePresentModalPress}
       />
       <StatusBar backgroundColor={colors['lightTheme'].white} />
       <View
@@ -84,12 +100,18 @@ export const OffersScreen: React.FC<
           initialLayout={{ width: layout.width }}
         />
       </View>
+      <FeedsModal
+        ref={bottomSheetModalRef}
+        entityTypes={[EntityType.Order, EntityType.Claim]}
+      />
     </>
   );
 };
+
 type TabBarProps = SceneRendererProps & {
   navigationState: NavigationState<any>;
 };
+
 const TabBar: React.FC<TabBarProps> = (props) => {
   return (
     <View
@@ -110,7 +132,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
         ]}
         onPress={() => props.jumpTo('first')}
       >
-        Promotions
+        {Strings.PROMOTIONS}
       </Text>
       <Text
         style={[
@@ -120,7 +142,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
         ]}
         onPress={() => props.jumpTo('second')}
       >
-        Schemes
+        {Strings.SCHEMES}
       </Text>
     </View>
   );

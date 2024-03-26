@@ -120,7 +120,7 @@ export const NewProductCard: React.FC<Props> = (props) => {
                 { fontSize: 18, lineHeight: 18, color: '#8590A2' },
               ]}
             >
-              .
+              •
             </Text>
             <Text
               style={[
@@ -164,7 +164,9 @@ export const NewProductCard: React.FC<Props> = (props) => {
           Add to Cart
         </Text>
       </TouchableOpacity> */}
-      <AddToCart selectedOrder={props} />
+      <View style={[globalStyles.alignSelfFlexStart]}>
+        <AddToCart selectedOrder={props} />
+      </View>
     </View>
   );
 };
