@@ -16,7 +16,7 @@ export const useGetAllChannelsMetaData = (
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
     const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
-    const filterType = `channel.custom.type == "issuethread" || channel.custom.type == "customerthread"`;
+    const filterType = `channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != '')`;
 
     const filter =
       filterId && filterType
