@@ -1,14 +1,14 @@
 import {
   ProductVariants,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import './product-details.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -31,16 +31,7 @@ export const ChatActionProductDetails: React.FC = () => {
   const { open, entityId, customerId } = actionDrawer;
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.VIEW_ORDER,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   useEffect(() => {

@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import {
-  ChatActionType,
-  MessageType,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { MessageType, ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import {
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
-  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
@@ -41,16 +36,7 @@ export const ChatDrawerForCreateOrder: React.FC<
   const isOpen = actionDrawer?.open;
 
   const onCloseDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_ORDERS,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const renderTabs = () => {

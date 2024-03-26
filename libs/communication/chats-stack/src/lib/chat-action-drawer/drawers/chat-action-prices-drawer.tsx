@@ -9,7 +9,6 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  ChatActionType,
   ChatActionViewVariant,
   ListInputItemOptions,
   MessageType,
@@ -23,6 +22,7 @@ import {
 import {
   PriceListMessageItem,
   ProductVariants,
+  closeChatActionDrawer,
   dispatch,
   getAppliedFilters,
   getChatActionDrawer,
@@ -30,7 +30,6 @@ import {
   getCurrentChannel,
   getPaginationKey,
   getWorkspaceId,
-  updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
@@ -208,16 +207,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     setSearchKey('');
     setSelectedOptions([]);
     setNote('');
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onSelectPage = (pageSize: number) => {

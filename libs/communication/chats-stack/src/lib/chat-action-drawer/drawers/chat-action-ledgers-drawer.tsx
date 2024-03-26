@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionType,
   MessageType,
   TableSkeleton,
   ThemeContext,
@@ -11,13 +10,13 @@ import {
 import {
   useAppSelector,
   dispatch,
-  updateChatActionDrawer,
   getChatActionDrawer,
   useGetCustomerLedgerMutation,
   getWorkspaceId,
   getCurrentChannel,
   PartyAccountBook,
   getConfigByTableKey,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { Avatar } from '../../avatar';
@@ -224,16 +223,7 @@ export const ChatActionsLedgersDrawer: React.FC<
   const onCloseLedgerDrawer = () => {
     setSelectedOptions([]);
     setNote('');
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   return (

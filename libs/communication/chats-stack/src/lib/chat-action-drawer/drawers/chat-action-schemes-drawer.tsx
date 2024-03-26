@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionType,
   ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
@@ -17,12 +16,12 @@ import {
   Scheme,
   useGetAllSchemesMutation,
   dispatch,
-  updateChatActionDrawer,
   getChatActionDrawer,
   getCurrentChannel,
   getPaginationKey,
   updatePaginationKey,
   getConfigByTableKey,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -260,16 +259,7 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const onCloseSchemeDrawer = () => {
     setSelectedOptions([]);
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const getRowCellDataMap = (data: Scheme[]) => {

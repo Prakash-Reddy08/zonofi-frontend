@@ -1,16 +1,16 @@
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
@@ -40,16 +40,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const { open, entityId: orderId, customerId } = actionDrawer;
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.VIEW_ORDER,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
     setData(undefined);
   };
 

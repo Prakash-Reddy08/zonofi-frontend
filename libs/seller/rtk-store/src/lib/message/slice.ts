@@ -169,6 +169,10 @@ export const msgSlice = createSlice({
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
       state.chatActionDrawer = { ...action?.payload };
     },
+    closeChatActionDrawer(state) {
+      state.chatActionDrawer.open = false;
+      state.chatActionDrawer.entityId = undefined;
+    },
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
     },
@@ -187,6 +191,7 @@ export const {
   clearUnreadData,
   updateChatActionDrawer,
   updateScrollToBottom,
+  closeChatActionDrawer,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>

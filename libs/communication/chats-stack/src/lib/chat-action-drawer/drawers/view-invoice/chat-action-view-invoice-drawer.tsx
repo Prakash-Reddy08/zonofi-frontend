@@ -1,13 +1,13 @@
 import { Skeleton } from '@mui/material';
 import {
   InvoiceLine,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
@@ -15,7 +15,6 @@ import {
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  ChatActionType,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -75,16 +74,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   };
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const columnConfig = useAppSelector(

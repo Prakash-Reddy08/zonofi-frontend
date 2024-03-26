@@ -13,13 +13,13 @@ import {
 } from '@zonofi/shared';
 import {
   Invoice,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
   getPaginationKey,
   getWorkspaceId,
-  updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
@@ -153,16 +153,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     updateView('search');
     setSearchKey('');
     setSelectedOptions([]);
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onDownload = (selectedInvoice: Invoice) => {
