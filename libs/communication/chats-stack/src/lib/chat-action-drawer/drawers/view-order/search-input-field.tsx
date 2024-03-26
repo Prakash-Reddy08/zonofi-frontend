@@ -6,13 +6,14 @@ import { ProductCard } from './product-card';
 import { OrderDataLine } from './interface';
 
 export const SearchInputField: React.FC<{
+  initialValue?: string;
   onSearchHandler: (value: string) => void;
   productList: ProductVariants[];
   orderlines: OrderDataLine[];
-}> = ({ onSearchHandler, productList, orderlines }) => {
+}> = ({ initialValue = '', onSearchHandler, productList, orderlines }) => {
   const { theme } = React.useContext(ThemeContext);
 
-  const [val, setVal] = useState<string>('');
+  const [val, setVal] = useState<string>(initialValue);
 
   return (
     <div className="search-container">

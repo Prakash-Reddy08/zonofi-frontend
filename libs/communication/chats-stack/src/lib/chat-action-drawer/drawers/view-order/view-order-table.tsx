@@ -23,6 +23,7 @@ interface ViewOrderTableProps {
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
   ) => any;
+  onReplace: (val: string) => void;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -32,6 +33,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   isEdit,
   activeRowInput,
   keyboardHandler,
+  onReplace,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
