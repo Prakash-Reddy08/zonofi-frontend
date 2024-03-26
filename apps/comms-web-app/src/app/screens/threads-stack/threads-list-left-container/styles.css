@@ -2,3 +2,20 @@
   font: 'unset';
   background: red;
 }
+
+.thread-left-panel-zoey-btn {
+  border-radius: 20px !important;
+  background-color: #4500ff !important;
+  color: white !important;
+  text-transform: none !important;
+}
+
+.thread-left-panel-zoey-icon {
+  margin-right: 2px;
+  width: 15px;
+  height: 15px;
+}
+
+.thread-left-panel-zoey-icon path {
+  fill: white;
+}
