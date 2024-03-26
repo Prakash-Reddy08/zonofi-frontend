@@ -95,7 +95,15 @@ export const Campaigns: React.FC = () => {
       setHtml((prevHtml) => prevHtml + newLineHtml);
     }
   };
+  const removeTrailingSpan = (input) => {
+    if (input.endsWith('</span>')) {
+      return removeTrailingSpan(input.slice(0, -7));
+    } else {
+      return input;
+    }
+  };
 
+  console.log('html', html);
   const handleElementClick = (event) => {
     const styles = event.target.style;
     const fontSize = styles.fontSize;
@@ -124,24 +132,28 @@ export const Campaigns: React.FC = () => {
 
     const selectedRange = selection.getRangeAt(0);
     const string_ = getHtmlFromRange(selectedRange);
-
-    const first = string_?.endsWith('</div>')
-      ? string_?.slice(0, string_?.length - 6)
+    const indexOfDivEnd = string_?.indexOf('>');
+    const init = string_?.startsWith('<div')
+      ? string_?.slice(indexOfDivEnd + 1, string_?.length)
       : string_;
+
+    const first = init?.endsWith('</div>')
+      ? init?.slice(0, init?.length - 6)
+      : init;
     const index = first?.indexOf('>');
+
     const second = first?.startsWith('<span')
       ? first?.slice(index + 1, first?.length)
       : first;
-    const third = second?.endsWith('</span></span>')
-      ? second.slice(0, string_?.length - 14)
+    const indexOfDivFont = string_?.indexOf('>');
+    const third = second?.startsWith('<font')
+      ? first?.slice(indexOfDivFont + 1, first?.length)
       : second;
-    const final = third?.endsWith('</span>')
-      ? third.slice(0, string_?.length - 7)
-      : third;
+
+    const final = removeTrailingSpan(third);
 
     setSelectedHtml(final);
-
-    console.log('final67', final, html);
+    
 
     if (selection && selection.toString().trim() !== '') {
       const selectedHtmlList = selection
@@ -215,7 +227,7 @@ export const Campaigns: React.FC = () => {
       onChange={(e) => setHtml(e.target.value)}
       onClick={handleElementClick}
       onKeyDown={handleKeyDown}
-      onBlur={restoreSelection}
+      // onBlur={restoreSelection}
     />
   );
   return (
