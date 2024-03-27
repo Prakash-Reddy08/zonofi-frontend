@@ -177,7 +177,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               label={({ focused }) => (
                 <Text
                   style={[
-                    globalStyles.ttHoversMedium18,
+                    globalStyles.ttHovesMedium18,
                     { color: colors['lightTheme'].black },
                   ]}
                 >
@@ -196,7 +196,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               label={({ focused }) => (
                 <Text
                   style={[
-                    globalStyles.ttHoversMedium18,
+                    globalStyles.ttHovesMedium18,
                     { color: item?.color || '#626F86' },
                   ]}
                 >

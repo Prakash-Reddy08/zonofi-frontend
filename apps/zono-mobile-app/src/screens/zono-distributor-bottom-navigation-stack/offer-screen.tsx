@@ -132,7 +132,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
     >
       <Text
         style={[
-          globalStyles.ttHoversMedium16,
+          globalStyles.ttHovesMedium16,
           globalStyles.lineHeight20,
           props.navigationState.index === 0 ? styles.selectedTab : styles.tab,
         ]}
@@ -142,7 +142,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
       </Text>
       <Text
         style={[
-          globalStyles.ttHoversMedium16,
+          globalStyles.ttHovesMedium16,
           globalStyles.lineHeight20,
           props.navigationState.index === 1 ? styles.selectedTab : styles.tab,
         ]}
