@@ -11,6 +11,7 @@ import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { Button } from '@mui/material';
 
 interface OrderCardProps {
   data: OrderMessage | PaymentMesssage | InvoiceMessage;
@@ -101,7 +102,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 { id, text, onClick, color = theme.secondary, isLoading },
                 index
               ) => (
-                <button
+                <Button
+                  variant="text"
                   key={index}
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -114,7 +116,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   disabled={isLoading || Object.keys(actions).includes(id)}
                 >
                   {isLoading ? 'Please Wait...' : text}
-                </button>
+                </Button>
               )
             )}
           </div>

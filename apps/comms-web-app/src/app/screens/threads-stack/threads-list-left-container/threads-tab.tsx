@@ -151,11 +151,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
                 : 'threads-tab-list-item'
             }`}
           >
-            <ListItemButton
-              disableGutters
-              disableRipple
-              style={styles.container}
-            >
+            <ListItemButton disableGutters style={styles.container}>
               <Avatar
                 title={tab.channelName || tab.description || tab.id}
                 id={tab.id}
