@@ -55,37 +55,6 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   if (!isChannelsPage) {
     OPTIONS = [
       {
-        text: 'Create Order',
-        image: <COMMS_SVGS.CreateOrdersIcon className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_ORDERS),
-      },
-      {
-        text: 'Send Prices',
-        image: <COMMS_SVGS.MsgCatalog className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
-      },
-      {
-        text: 'Send Schemes',
-        image: <COMMS_SVGS.MsgScheme className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
-      },
-
-      {
-        text: 'Send Invoices',
-        image: <COMMS_SVGS.Invoices className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_INVOICES),
-      },
-      {
-        text: 'Send Ledger',
-        image: <COMMS_SVGS.Ledgers className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_LEDGER),
-      },
-      {
-        text: 'Send Payment Request',
-        image: <COMMS_SVGS.PaymentIcon className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PAYMENT_REQUEST),
-      },
-      {
         text: 'Upload Media',
         image: <COMMS_SVGS.UploadArrow className="image" />,
         onPress: handleUpload,
@@ -93,16 +62,6 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
     ];
   } else {
     OPTIONS = [
-      {
-        text: 'Send Prices',
-        image: <COMMS_SVGS.MsgCatalog className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_PRICES),
-      },
-      {
-        text: 'Send Schemes',
-        image: <COMMS_SVGS.MsgScheme className="image" />,
-        onPress: () => openActionDrawer(ChatActionType.SEND_SCHEMES),
-      },
       {
         text: 'Upload Media',
         image: <COMMS_SVGS.UploadArrow className="image" />,
