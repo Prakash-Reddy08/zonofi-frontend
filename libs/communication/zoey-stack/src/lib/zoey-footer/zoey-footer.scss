@@ -1,0 +1,42 @@
+.zoey-footer {
+  display: flex;
+  padding: 12px;
+}
+
+.zoey-input-box {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  border-radius: 25px;
+  border: 1px solid #dfe0e0;
+  padding: 10px 20px;
+  background-color: #ffffff;
+}
+
+.zoey-mic-icon {
+  margin-right: 10px;
+}
+
+.zoey-input-zoey-icon {
+  margin-right: 10px;
+  width: 20px;
+  height: 20px;
+}
+
+.zoey-input-textarea {
+  max-height: 5em;
+  box-shadow: none;
+  box-sizing: border-box;
+  border: none;
+  width: 100%;
+  resize: none;
+  outline: none;
+}
+
+.zoey-input-send-icon path {
+  fill: var(--zoey-ai-primary-color);
+}
+
+.zoey-input-send-icon-disabled path {
+  fill: #808285;
+}

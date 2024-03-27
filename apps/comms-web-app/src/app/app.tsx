@@ -16,6 +16,7 @@ import {
   useGetUnreadMessageCount,
 } from '@zonofi/shared';
 import './app.scss';
+import { ZoeyDrawer } from './screens';
 
 function App(): JSX.Element {
   const pubnub = usePubNub();
@@ -51,6 +52,7 @@ function App(): JSX.Element {
     >
       <PersistGate loading={null} persistor={persistor}>
         <AppNavigator />
+        <ZoeyDrawer />
       </PersistGate>
     </div>
   );
