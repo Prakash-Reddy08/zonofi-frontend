@@ -48,6 +48,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
   const allowMessageActions =
     allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
+  
+  console.log(
+    'message item is rendering ==================================================>',
+    envelope
+  );
 
   return (
     <>

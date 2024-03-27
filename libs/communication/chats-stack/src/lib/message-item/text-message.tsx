@@ -13,6 +13,7 @@ interface TextMessageProps {
   onCancel?: () => void;
   action?: string;
   onActionButton?: (type: ChatActionType) => void;
+  customStyle?: React.CSSProperties;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -23,6 +24,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
   onCancel,
   action,
   onActionButton,
+  customStyle,
 }) => {
   const [formattedText, setFormattedText] = useState<string>(text);
 
@@ -53,7 +55,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
   ) : text.length ? (
     <div
       className={className + ' comms-message-bubble-text'}
-      style={{ ...theme.fontConfig.regular }}
+      style={{ ...theme.fontConfig.regular, ...customStyle }}
     >
       {Parser(formattedText)}
       {action && (
@@ -118,6 +120,10 @@ const actionButton: Record<
     text: 'Send Price List',
     type: ChatActionType.SEND_PRICES,
   },
+  [MessageType.CUSTOMER_NOT_FOUND]: {
+    text: 'Accept and create Customer',
+    type: ChatActionType.ACCEPT_CUSTOMER,
+  },
 };
 
 const ActionButton: React.FC<{
@@ -127,8 +133,21 @@ const ActionButton: React.FC<{
   if (!actionButton?.[action]) return null;
   const { text, type } = actionButton?.[action] || {};
   return (
-    <div className="action-button" onClick={() => onActionButton(type)}>
-      <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />
+    <div
+      className="action-button"
+      style={{
+        background: 'white',
+      }}
+      onClick={() => onActionButton(type)}
+    >
+      <Icon
+        name="paper-airplane"
+        type="octicon"
+        //@ts-ignore
+        style={{ transform: 'translateY(1px)' }}
+        color="#4500FF"
+        size={14}
+      />
       {text || ''}
     </div>
   );

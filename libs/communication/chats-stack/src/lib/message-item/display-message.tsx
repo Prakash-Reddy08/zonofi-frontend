@@ -449,6 +449,20 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isOwn={isOwn}
       />
     ),
+    CustomerNotFound: (
+      <TextMessage
+        customStyle={{ width: 350 }}
+        text={
+          'Looks like a new customer is trying to place an order. Please create a customer to start accepting the orders.'
+        }
+        className={className}
+        isEdit={false}
+        action={MessageType.CUSTOMER_NOT_FOUND}
+        onActionButton={(type: ChatActionType) => {
+          openActionDrawer(type, data as string[], timetoken);
+        }}
+      />
+    ),
   };
 
   useEffect(() => {
@@ -468,6 +482,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       URL.revokeObjectURL(url);
     }
   }, [downloadInvoiceAPIResponse]);
+  console.log(messageType, source, 'messageType source');
 
   switch (channelType) {
     case ChannelTypeEnum.APP:
