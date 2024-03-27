@@ -70,7 +70,7 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/claims/return-orders/cumulative/${arg.principalWorkspaceId}`,
+          url: `claims/return-orders/cumulative/${arg.principalWorkspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
