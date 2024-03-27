@@ -12,9 +12,19 @@ import {
   getWorkspaceId,
   getSelectedPrincipalAccount,
   updateScrollToBottom,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
+
+interface BotMessage {
+  type: string;
+  conversation: { id: string };
+  channelId: string;
+  inviteId: string;
+  workspaceId: string;
+  text: string;
+}
 
 const updateLatestMessageInChannelMetaData = async (
   pubnub: Pubnub,
@@ -71,6 +81,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
   const selectedPrincipal = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
+  const [publishToBot] = usePublishToBotMutation();
 
   const publishMessage = async (
     channel: string,
@@ -136,5 +147,21 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     }
   };
 
-  return { publishMessage };
+  const publishBotMessage = async (
+    sellerWorkspaceId: string,
+    message: BotMessage,
+    onSuccess?: () => void
+  ) => {
+    const formData = new FormData();
+
+    formData.append('activity', JSON.stringify(message));
+    publishToBot({
+      body: { formData, sellerWorkspaceId },
+    })
+      .unwrap()
+      .then(() => onSuccess && onSuccess())
+      .catch((e) => console.error(e));
+  };
+
+  return { publishMessage, publishBotMessage };
 };

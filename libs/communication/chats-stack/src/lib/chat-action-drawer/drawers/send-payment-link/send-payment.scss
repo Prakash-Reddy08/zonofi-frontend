@@ -1,0 +1,48 @@
+main.send-payment {
+  .accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 16px;
+
+    .accordion-item {
+      border-radius: 8px;
+      background-color: #ffffff;
+      border: 1px solid #dfe0e0;
+
+      .header-card {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        cursor: pointer;
+
+        .title {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+      }
+
+      .panel {
+        border-top: 1px solid #dfe0e0;
+        padding: 20px;
+
+        .request-payment-view {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-start;
+
+          .payment-form {
+            flex: 0.5;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #dfe0e0;
+            gap: 20px;
+          }
+        }
+      }
+    }
+  }
+}

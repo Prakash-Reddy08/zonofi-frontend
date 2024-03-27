@@ -1,17 +1,16 @@
-import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
@@ -24,6 +23,7 @@ import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
@@ -40,16 +40,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const { open, entityId: orderId, customerId } = actionDrawer;
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.VIEW_ORDER,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
     setData(undefined);
   };
 
@@ -127,15 +118,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
 
   return (
-    <Drawer
-      open={open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
         <DetailsHeader data={data} onClose={onCloseActionDrawer} />
         <SummarySection data={data} />
@@ -157,7 +140,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           />
         )}
       </main>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 
