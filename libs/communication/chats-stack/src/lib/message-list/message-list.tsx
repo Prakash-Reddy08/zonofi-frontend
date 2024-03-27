@@ -33,7 +33,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { MessageItem } from '../message-item';
-import { ThemeContext } from '@zonofi/shared';
+import { ChatSkeleton, ThemeContext } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -260,7 +260,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
           {!_.isEmpty(channel) && !paginationEnd && fetchingMessages && (
-            <COMMS_SVGS.SpinnerIcon />
+            // <COMMS_SVGS.SpinnerIcon />
+            <ChatSkeleton />
           )}
         </span>
         {_.isEmpty(channel) ? (

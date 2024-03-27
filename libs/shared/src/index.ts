@@ -94,3 +94,4 @@ export * from './lib/product-quantity-info/product-quantity-info';
 export * from './lib/excel-preview/excel.preview';
 export * from './lib/multi-toast/multi-toast';
 export * from './lib/return-status-text/return-status-text';
+export * from './lib/chat-skeleton/chat-skeleton';
