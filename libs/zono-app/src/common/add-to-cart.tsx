@@ -54,9 +54,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
 
-  if (selectedOrder.poFile) {
-    orderLines = _.flatMap(selectedOrder.poFileRes.files, 'lines');
-  }
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const [isEdit, setIsEdit] = useState(false);
@@ -105,15 +102,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     (quantity: number) => {
       if (!isLoading) {
         post({
-          sellerWorkspaceId:
-            selectedOrder.sellerWorkspaceId ||
-            selectedPrincipal?.principalWorkspaceId,
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
           body: {
-            customerId:
-              selectedOrder.customerInviteId || selectedPrincipal?.inviteId,
-            sellerWorkspaceId:
-              selectedOrder.sellerWorkspaceId ||
-              selectedPrincipal?.principalWorkspaceId,
+            customerId: selectedPrincipal?.inviteId,
+            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
             poFileId: selectedOrder.poFileId,
             source: product.importSource,
             lines: [

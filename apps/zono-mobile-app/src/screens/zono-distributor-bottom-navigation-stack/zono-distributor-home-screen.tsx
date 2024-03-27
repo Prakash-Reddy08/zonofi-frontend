@@ -30,7 +30,6 @@ import {
   useAppSelector,
   useLazyGetCumulativeCampaignsQuery,
   useLazyGetCumulativeProductsQuery,
-  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -38,77 +37,26 @@ import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 
-interface Principal {
-  spaceName: string;
-  customerInviteId: string;
-  sellerworkspaceId: string;
-  poFileRes: PoListOrderResponse | null;
-}
-
-const homescreenjson = {
-  promotionImageUrl: ['offer_product1.png', 'offer_product1.png'],
-  principals: [
-    {
-      spaceName: 'Suruchi',
-      customerInviteId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      sellerworkspaceId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      products: [
-        {
-          productVariantId: 23002020111,
-          imageUrl: 'suruchi.png',
-          productName: 'Chilly Powder',
-          qnty: '500gm',
-          MOQ: 8,
-          price: 143,
-          ptr: 151,
-          margin: 8,
-        },
-        {
-          productVariantId: 23002020113,
-          imageUrl: 'suruchi1.png',
-          principalName: 'Suruchi',
-          productName: 'Sufalam - Chole Masala ',
-          qnty: '12gm',
-          price: 210,
-          ptr: 210,
-          MOQ: 8,
-          margin: 8,
-        },
-      ],
-    },
-    {
-      spaceName: 'Waghmare',
-      customerInviteId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      sellerworkspaceId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      products: [
-        {
-          productVariantId: 23002020112,
-          imageUrl: 'waghmare.png',
-          productName: 'Sufalam - Chole Masala',
-          qnty: '12gm',
-          price: 10,
-          ptr: 12,
-          margin: 2,
-          MOQ: 8,
-        },
-      ],
-    },
-  ],
-};
-
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
+const promotionjson = [
+  {
+    promotionUrl: '',
+    id: '',
+    invitedId: '',
+    principalWorkspaceId: '',
+    spaceName: '',
+    clientWorkspaceId: '',
+    profilePic: '',
+    customerCode: '',
+  },
+];
 
 export const ZonoDistributorHomeScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorHomeScreen'>
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchProducts, productsRes] = useLazyGetCumulativeProductsQuery();
-  const [fetchCart, cartPoFileRes] = useLazyListCartQuery();
   const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
-  const [principals, setPrincipals] =
-    React.useState<Record<string, Principal>>();
-  const [principalsObj, setPrincipalsObj] =
-    React.useState<Record<string, Principal>>();
 
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -145,57 +93,20 @@ export const ZonoDistributorHomeScreen: React.FC<
   }, [campaignsRes]);
 
   React.useEffect(() => {
-    if (Object.values(principals || {}).length > 0) {
-      const tempPrincipalsObj = { ...principals };
-      const tempPrincipalsArray = Object.values(principals);
-      Promise.all(
-        tempPrincipalsArray.map((principal) =>
-          fetchCart({
-            workspaceId: principal.sellerworkspaceId,
-            body: {
-              customerId: principal.customerInviteId,
-            },
-          }).then((res) => {
-            if (res.isSuccess) {
-              tempPrincipalsObj[principal.sellerworkspaceId] = {
-                ...tempPrincipalsObj[principal.sellerworkspaceId],
-                poFileRes: res.data,
-              };
-            }
-          })
-        )
-      ).finally(() => {
-        setPrincipalsObj(tempPrincipalsObj);
-      });
-    }
-  }, [principals]);
-  React.useEffect(() => {
     if (productsRes.isSuccess) {
       console.log('productsRes => ', productsRes);
       let allProducts = [];
-      let allPrincipal = [];
-      let principalObj: Record<string, Principal> = {};
       productsRes.data?.principals.forEach((principal) => {
-        if (!principalObj[principal.sellerworkspaceId]) {
-          principalObj[principal.sellerworkspaceId] = {
-            spaceName: principal.spaceName,
-            customerInviteId: principal.customerInviteId,
-            sellerworkspaceId: principal.sellerworkspaceId,
-            poFileRes: null,
-          };
-        }
-
-        const products = principal.products.map((product) => ({
+        const tempProducts = principal.products.map((product) => ({
           spaceName: principal.spaceName,
           customerInviteId: principal.customerInviteId,
           sellerworkspaceId: principal.sellerworkspaceId,
           ...product,
         }));
-        allProducts.push(...products);
+        allProducts.push(...tempProducts);
       });
 
       setProducts(allProducts);
-      setPrincipals(principalObj);
     }
   }, [productsRes]);
 
@@ -255,6 +166,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                     ))
                 : campaignsRes.data?.map((campaignUrl, index) => (
                     <TouchableOpacity
+                      activeOpacity={1}
                       onPress={() => {
                         navigation.navigate(
                           ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
@@ -321,13 +233,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : products?.map((product, index) => (
-                    <NewProductCard
-                      key={index}
-                      {...product}
-                      poFileRes={
-                        principalsObj?.[product?.sellerworkspaceId]?.poFileRes
-                      }
-                    />
+                    <NewProductCard key={index} {...product} />
                   ))}
             </ScrollView>
           </>

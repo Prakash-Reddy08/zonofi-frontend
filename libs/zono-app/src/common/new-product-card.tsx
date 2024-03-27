@@ -1,35 +1,49 @@
 import React from 'react';
-import { View, Text, LayoutChangeEvent } from 'react-native';
+import { View, Text } from 'react-native';
 import { Tag } from './tag';
 import {
-  ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  AddToCart,
   CumulativeProductDetails,
+  Strings,
+  ZONOAPPROUTES,
   colors,
   fonts,
   getFormattedAmount,
+  getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
-import { PoListOrderResponse } from '@zonofi/seller-rtk-store';
-import { flatMap } from 'lodash';
+import {
+  dispatch,
+  getUserData,
+  updateSelectedPrincipal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
-type Props = CumulativeProductDetails & {
-  poFileRes: PoListOrderResponse;
-};
+export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
+  const userName = useAppSelector(getUserData)?.firstName;
+  const navigation = useNavigation();
+  const viewDetailsHandler = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: getFormattedName(userName),
+        inviteId: props.customerInviteId,
+        principalWorkspaceId: props.sellerworkspaceId,
+        spaceName: props.spaceName,
+        id: '',
+        workspaceId: '',
+        profilePic: '',
+      })
+    );
 
-export const NewProductCard: React.FC<Props> = (props) => {
-  const [addToCartContainerWidth, setAddTocartContainerWidth] =
-    React.useState<number>();
-
-  const onAddToCartLayoutChange = (e: LayoutChangeEvent) => {
-    const { width } = e.nativeEvent.layout;
-    setAddTocartContainerWidth(width);
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      params: { id: props.productVariantId },
+    });
   };
 
-  const addToCartHandler = () => {};
   return (
     <View
       style={[
@@ -142,7 +156,7 @@ export const NewProductCard: React.FC<Props> = (props) => {
           </View>
         </View>
       </View>
-      {/* <TouchableOpacity
+      <TouchableOpacity
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.borderRd16,
@@ -151,7 +165,7 @@ export const NewProductCard: React.FC<Props> = (props) => {
             backgroundColor: colors['lightTheme'].black,
           },
         ]}
-        onPress={addToCartHandler}
+        onPress={viewDetailsHandler}
       >
         <Text
           style={[
@@ -161,12 +175,9 @@ export const NewProductCard: React.FC<Props> = (props) => {
             { fontSize: 14, color: colors['lightTheme'].white },
           ]}
         >
-          Add to Cart
+          {Strings.VIEW_DETS}
         </Text>
-      </TouchableOpacity> */}
-      <View style={[globalStyles.alignSelfFlexStart]}>
-        <AddToCart selectedOrder={props} />
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };
