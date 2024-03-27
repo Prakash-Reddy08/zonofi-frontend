@@ -50,6 +50,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const [searchKey, setSearchKey] = useState<string>('');
   const [searchActive, setSearchActive] = useState(false);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const [selectedPoLine, setSelectedPoLine] = useState('');
+  const [isReplace, setIsReplace] = useState(false);
 
   const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
   const editConfig = useAppSelector(
@@ -81,7 +83,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         });
         setFilteredData(newData);
       } else if (isEdit) {
-        setFilteredData(data?.lines || []);
         if (value === '') setProductsList([]);
         else {
           fetchProducts({
@@ -129,7 +130,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   };
 
-  const onSaveChanges = () => {
+  const onSaveChanges = (isReplace?: boolean) => {
     const newLines = [...(filteredData || [])];
     const updatedLines: UpdatedLine[] = newLines
       ?.filter((item) => item?.isEdited)
@@ -141,7 +142,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         };
         if (line?.productVariantId)
           lineData.productVariantId = line.productVariantId;
-        if (!line?.productVariantId && line?.orderLineId)
+        if (isReplace && line?.orderLineId)
           lineData.orderLineId = line.orderLineId;
         else if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
         return lineData;
@@ -180,9 +181,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         isEdit={isEdit}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
-        onReplace={(val: string) => {
+        onReplace={(val: string, poFileLineId: string) => {
           setSearchActive(true);
           setSearchKey(val);
+          setSelectedPoLine(poFileLineId);
         }}
       />
     ),
@@ -237,6 +239,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setIsEdit(false);
         setSearchActive(false);
         setSearchKey('');
+        setSelectedPoLine('');
       },
     },
     saveChanges: {
@@ -247,10 +250,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         border: 'none',
       },
       onClick: () => {
-        onSaveChanges();
+        onSaveChanges(isReplace);
         setIsEdit(false);
         setSearchActive(false);
         setSearchKey('');
+        setSelectedPoLine('');
       },
     },
   };
@@ -274,10 +278,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       <div className="order-header">
         {selectedTab === 'products' && searchActive ? (
           <SearchInputField
-            // initialValue={searchKey}
+            initialValue={searchKey}
             onSearchHandler={onSearchHandler}
             productList={productsList}
             orderlines={data.lines}
+            poFileLineId={selectedPoLine}
+            setIsReplace={setIsReplace}
           />
         ) : (
           <div className="tab-navigator">

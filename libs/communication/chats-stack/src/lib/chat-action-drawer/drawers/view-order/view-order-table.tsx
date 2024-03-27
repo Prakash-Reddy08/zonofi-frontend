@@ -23,7 +23,7 @@ interface ViewOrderTableProps {
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
   ) => any;
-  onReplace: (val: string) => void;
+  onReplace: (val: string, poFileLineId: string) => void;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -144,10 +144,27 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             (isEdit ? item?.price * item?.newQty : item?.total) || 0
           ),
           action: (
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <COMMS_SVGS.ReplaceIcon
+                onClick={() =>
+                  onReplace(
+                    item?.productVariantId ? item?.title : item?.uploadedName,
+                    item.poFileLineId || ''
+                  )
+                }
+                style={{ cursor: 'pointer' }}
+              />
               <COMMS_SVGS.DeleteIcon
                 color="#EA0500"
                 onClick={() => deleteItem(index)}
+                style={{ cursor: 'pointer' }}
               />
             </div>
           ),

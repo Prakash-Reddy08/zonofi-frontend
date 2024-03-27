@@ -1,19 +1,39 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ProductCard } from './product-card';
 import { OrderDataLine } from './interface';
 
-export const SearchInputField: React.FC<{
+interface SearchInputFieldProps {
   initialValue?: string;
   onSearchHandler: (value: string) => void;
   productList: ProductVariants[];
   orderlines: OrderDataLine[];
-}> = ({ initialValue = '', onSearchHandler, productList, orderlines }) => {
+  poFileLineId?: string;
+  setIsReplace?: (val: boolean) => void;
+}
+
+export const SearchInputField: React.FC<SearchInputFieldProps> = ({
+  initialValue = '',
+  onSearchHandler,
+  productList,
+  orderlines,
+  poFileLineId = '',
+  setIsReplace,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
-  const [val, setVal] = useState<string>(initialValue);
+  const [val, setVal] = useState<string>('');
+
+  console.log(val, initialValue);
+
+  useEffect(() => {
+    if (initialValue) {
+      setVal(initialValue);
+      onSearchHandler(initialValue);
+    }
+  }, [initialValue]);
 
   return (
     <div className="search-container">
@@ -41,7 +61,12 @@ export const SearchInputField: React.FC<{
       {productList.length !== 0 && (
         <div className="product-list">
           {productList?.map((x) => (
-            <ProductCard product={x} lines={orderlines} />
+            <ProductCard
+              product={x}
+              lines={orderlines}
+              poFileLineId={poFileLineId}
+              setIsReplace={setIsReplace}
+            />
           ))}
         </div>
       )}
