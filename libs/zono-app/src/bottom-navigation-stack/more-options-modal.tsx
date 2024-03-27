@@ -22,25 +22,31 @@ const NavigateToPrincipalSelection = (props) => {
   );
 };
 
+const NavigateToPromotions = (props) => {
+  props.navigation.navigate(
+    ZONOAPPROUTES.ZONO_DISTRIBUTOR_BOTTOM_NAVIGATION_STACK,
+    {
+      screen: ZONOAPPROUTES.OFFERS_SCREEN,
+    }
+  );
+};
+
 const MoreOptionsPopup: React.FC<Props> = (props) => {
   return (
     <>
       <View style={[styles.container]}>
-        <Pressable style={[styles.eachView, globalStyles.flexRowAlCenter]}>
+        <Pressable
+          style={[styles.eachView, globalStyles.flexRowAlCenter]}
+          onPress={() => {
+            props.handleClickBackdrop();
+            NavigateToPromotions(props);
+          }}
+        >
           <View>
             <SVGS.OfferLight />
           </View>
           <Text style={[styles.text, fonts.ttHovesMedium]}>
             View Offers / Promotions
-          </Text>
-        </Pressable>
-        <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
-        <Pressable style={[styles.eachView, globalStyles.flexRowAlCenter]}>
-          <View>
-            <SVGS.PromotionLight />
-          </View>
-          <Text style={[styles.text, fonts.ttHovesMedium]}>
-            Create Promotions
           </Text>
         </Pressable>
         <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>

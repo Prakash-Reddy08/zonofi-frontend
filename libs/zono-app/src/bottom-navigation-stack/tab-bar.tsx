@@ -34,6 +34,39 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
 
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+
+  const toggleBottomSheetModal = () => {
+    if (bottomSheetIndex === -1) {
+      setBackdrop(true);
+      bottomSheetModalRef.current.expand();
+    } else {
+      setBackdrop(false);
+      bottomSheetModalRef.current.close();
+    }
+  };
+
+  const hideBottomSheetModal = () => {
+    setBackdrop(false);
+    bottomSheetModalRef?.current?.close();
+  };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      if (bottomSheetIndex !== -1) {
+        hideBottomSheetModal();
+        return true;
+      } else return;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, [bottomSheetIndex]);
+
   const closeMoreOptions = () => {
     setMoreOptionsPopup(false);
   };
@@ -44,7 +77,19 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
   return (
     <React.Fragment>
-      {moreOptionsPopup ? (
+      {!isZonoDigital && (
+        <MoreOptionBottomSheetModal
+          onChange={(index) => {
+            setBottomSheetIndex(index);
+          }}
+          activeIndex={bottomSheetIndex}
+          ref={bottomSheetModalRef}
+          navigation={navigation}
+          backdrop={backdrop}
+          onBackDropClick={hideBottomSheetModal}
+        />
+      )}
+      {isZonoDigital && moreOptionsPopup ? (
         <MoreOptionsPopup
           handleClickBackdrop={() => closeMoreOptions()}
           navigation={navigation}
@@ -60,7 +105,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           globalStyles.posBottom0,
           globalStyles.posLeft0,
           globalStyles.posRight0,
-          isPrincipalModalOpen && { zIndex: -1 },
+          isZonoDigital && isPrincipalModalOpen && { zIndex: -1 },
           { backgroundColor: colors['lightTheme'].secondary },
           UltimateConfig.APP === AppName.ZONO_DIGITAL &&
             globalStyles.shadowEffect,
@@ -85,7 +130,11 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
-            closeMoreOptions();
+            if (isZonoDigital) {
+              closeMoreOptions();
+            } else {
+              hideBottomSheetModal();
+            }
           };
           const onTabItemLongPress = () => {
             navigation.emit({
@@ -96,9 +145,15 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
           return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (
             <MoreOptionsTabBarItem
-              onPress={() => setMoreOptionsPopup(!moreOptionsPopup)}
+              onPress={() =>
+                isZonoDigital
+                  ? setMoreOptionsPopup(!moreOptionsPopup)
+                  : toggleBottomSheetModal()
+              }
               label={label}
-              isFocused={moreOptionsPopup}
+              isFocused={
+                isZonoDigital ? moreOptionsPopup : bottomSheetIndex !== -1
+              }
             />
           ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
             <CopilotStep

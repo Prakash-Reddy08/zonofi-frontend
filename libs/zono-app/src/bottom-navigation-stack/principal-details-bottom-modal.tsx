@@ -25,7 +25,6 @@ interface PrincipalDetailsBottomSheetModalProps {
 export const PrincipalDetailsBottomSheetModal = forwardRef(
   (props: PrincipalDetailsBottomSheetModalProps, ref: Ref<BottomSheet>) => {
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-    console.log('bottomTabBarHeight', bottomTabBarHeight);
     const bottomInsets = React.useMemo(() => 0, [bottomTabBarHeight]);
     const {
       onChange,
