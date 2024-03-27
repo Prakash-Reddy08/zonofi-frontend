@@ -159,7 +159,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
