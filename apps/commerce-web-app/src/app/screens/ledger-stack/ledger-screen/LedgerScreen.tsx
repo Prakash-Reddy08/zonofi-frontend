@@ -77,24 +77,6 @@ const defaultDateRange = {
   endDate: new Date(moment().format('YYYY-MM-DD')),
 };
 
-const ledgerTransactionFilterList = [
-  { id: 'INV', value: 'Purchase Invoice', selected: false },
-  {
-    id: 'PYMNT',
-    value: 'Payment Transaction',
-    selected: false,
-  },
-  {
-    id: 'CN',
-    value: 'Credit Note',
-    selected: false,
-  },
-  {
-    id: 'DN',
-    value: 'Debit Note',
-    selected: false,
-  },
-];
 interface ListItem {
   id: string;
   name: string;
@@ -164,8 +146,7 @@ export const LedgerScreen: React.FC = () => {
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-      CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
-    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;
+      CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
   const getOutstandingList = (list: PartyAccountBook[]) =>
     list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
@@ -491,6 +472,17 @@ export const LedgerScreen: React.FC = () => {
     selectedDivisionId !== '' &&
     selectedDivisionId !== 'all'
   ) {
+    cards = [
+      {
+        heading: 'Credit Limit',
+        value: ledgerSummaryData?.creditLimit ?? 0,
+        color: theme.text.primary,
+        isButton: false,
+        buttonAction: () => {},
+      },
+      ...cards,
+    ];
+  } else if (showCreditLimit === false) {
     cards = [
       {
         heading: 'Credit Limit',
