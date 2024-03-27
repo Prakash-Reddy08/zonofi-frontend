@@ -13,7 +13,6 @@ import {
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 
 type TabType = 'UploadFile' | 'InputText';
@@ -31,28 +30,8 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
 
   const [orderInput, setOrderInput] = useState('');
 
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
-
   const currentChannel = useAppSelector(getCurrentChannel);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
-  React.useEffect(() => {
-    if (postBotMessageAPIResponse.isSuccess) {
-      const actionToastContentData = actionToastContent({
-        actionPerformed: 'sent',
-        entity: 'input',
-      });
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: actionToastContentData.description,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      onCloseDrawer();
-    }
-  }, [postBotMessageAPIResponse]);
 
   const renderCreateOrderButton = () => {
     return (
@@ -73,9 +52,6 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
               text: orderInput,
             })
           );
-          postBotMessage({
-            body: { formData, sellerWorkspaceId },
-          });
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}

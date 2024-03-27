@@ -19,11 +19,11 @@ const ThreadsTabNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const tabContent = [
-    {
-      label: loggedInUserType === 'distributor' ? 'Seller' : 'Customers',
-      Icon: COMMS_SVGS.CustomersTabIcon,
-      value: ChannelTypeEnum.CUSTOMERTHREAD,
-    },
+    // {
+    //   label: loggedInUserType === 'distributor' ? 'Seller' : 'Customers',
+    //   Icon: COMMS_SVGS.CustomersTabIcon,
+    //   value: ChannelTypeEnum.CUSTOMERTHREAD,
+    // },
     {
       label: 'Issues',
       Icon: COMMS_SVGS.IssuesTabIcon,

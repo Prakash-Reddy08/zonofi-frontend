@@ -29,7 +29,7 @@ import './chat-action-drawer.scss';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
   const userDetails = useAppSelector(getUserData);
@@ -79,7 +79,6 @@ export const ChatActionDrawer: React.FC = () => {
             });
         });
       else {
-        await publishBotMessage(sellerWorkspaceId, data);
       }
     } catch (e) {
       console.error(e);

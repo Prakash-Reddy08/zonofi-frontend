@@ -19,7 +19,6 @@ import {
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface ChatDrawerForCreateOrderProps<T> {
@@ -51,7 +50,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
   const [error, setError] = useState('');
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
   const ALLOWED_MIME_TYPES = ['text/csv'];
@@ -64,24 +62,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
     const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
     return valid;
   };
-
-  React.useEffect(() => {
-    if (postBotMessageAPIResponse?.isSuccess) {
-      const actionToastContentData = actionToastContent({
-        actionPerformed: 'uploaded',
-        entity: 'file',
-      });
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: actionToastContentData.description,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      onCloseDrawer();
-    }
-  }, [postBotMessageAPIResponse]);
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -316,9 +296,6 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
               workspaceId: sellerWorkspaceId,
             })
           );
-          postBotMessage({
-            body: { formData, sellerWorkspaceId },
-          });
         }}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={'rgb(68, 129, 180)'}

@@ -20,7 +20,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       }}
     >
       <ThreadsSidePanelSearch />
-      <div
+      {/* <div
         style={{
           display: 'flex',
           padding: 10,
@@ -36,7 +36,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
           Zoey Ai
         </Button>
-      </div>
+      </div> */}
     </div>
   );
 };

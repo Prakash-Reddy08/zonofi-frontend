@@ -349,17 +349,6 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    publishToBot: builder.mutation<void, { body: any }>({
-      query(arg) {
-        return {
-          url: `hub/bot/api/v1/messages?sellerWorkspaceId=${
-            arg.body.sellerWorkspaceId || arg.body?.activity?.workspaceId
-          }`,
-          method: 'POST',
-          body: arg.body.formData || arg.body,
-        };
-      },
-    }),
   }),
 });
 
@@ -381,5 +370,4 @@ export const {
   useGetChannelNameMutation,
   useLazyGetAllMediaQuery,
   usePublishMessageMutation,
-  usePublishToBotMutation,
 } = communicationApi;
