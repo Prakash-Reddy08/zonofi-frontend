@@ -123,15 +123,86 @@ export const Campaigns: React.FC = () => {
     });
   };
 
+
+  const divideParts = (parts, subParts) => {
+
+    const subPartsMap = subParts.reduce((map, subPart) => {
+      map[subPart.textContent] = subPart;
+      return map;
+    }, {});
+    
+    const result = [];
+    let currentSegment = [];
+  
+    for (const part of parts) {
+      let remainingPart = part;
+  
+      while (remainingPart.length > 0) {
+        let matchedSubPart = null;
+  
+        // Find the longest matching subPart
+        for (const key in subPartsMap) {
+          if (remainingPart.startsWith(key) && (!matchedSubPart || key.length > matchedSubPart.textContent.length)) {
+            matchedSubPart = subPartsMap[key];
+          }
+        }
+  
+        if (matchedSubPart) {
+          // Split the part at the matched subPart and store segments
+          const splitIndex = remainingPart.indexOf(matchedSubPart.textContent) + matchedSubPart.textContent.length;
+          currentSegment.push({ ...matchedSubPart, textContent: remainingPart.substring(0, splitIndex) });
+          remainingPart = remainingPart.substring(splitIndex);
+        } else {
+          // No match found, add remaining part as-is to current segment
+          currentSegment.push({ textContent: remainingPart });
+          remainingPart = '';
+        }
+  
+        // Check if the current segment should be added to result
+        if (remainingPart.length === 0) {
+          result.push([...currentSegment]);
+          currentSegment = []; // Reset current segment for next iteration
+        }
+      }
+    }
+  
+    return result;
+  };
+
+  const extractTextInfo = (element) => {
+    let textInfoList = [];
+  
+    element.childNodes.forEach(child => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        textInfoList.push({
+          textContent: child.textContent.trim(),
+          styles: { ...child.parentElement.style },
+        });
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        textInfoList = textInfoList.concat(extractTextInfo(child));
+      }
+    });
+    
+    return textInfoList;
+  };
+
   const handleSelectionChange = () => {
     const selection = window.getSelection();
     if (selection.rangeCount > 0) {
-      console.log(selection.getRangeAt(0).cloneRange(), 'hey');
       setSelectedRange(selection.getRangeAt(0).cloneRange());
     }
+    
 
     const selectedRange = selection.getRangeAt(0);
     const string_ = getHtmlFromRange(selectedRange);
+
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = string_;
+
+    const extractedTextList = extractTextInfo(tempElement);
+    // const textList = extractedText.split(',').filter(text => text.trim() !== '');
+
+   
     const indexOfDivEnd = string_?.indexOf('>');
     const init = string_?.startsWith('<div')
       ? string_?.slice(indexOfDivEnd + 1, string_?.length)
@@ -153,6 +224,7 @@ export const Campaigns: React.FC = () => {
     const final = removeTrailingSpan(third);
 
     setSelectedHtml(final);
+     
     
 
     if (selection && selection.toString().trim() !== '') {
@@ -160,8 +232,14 @@ export const Campaigns: React.FC = () => {
         .toString()
         ?.split('\n')
         .flatMap((part) => part.split('\\'));
+
+        const selectedHtmlParts = divideParts(selectedHtmlList, extractedTextList);
       setSelectedHtmlList(selectedHtmlList);
+      console.log('extractedText',  selectedHtmlParts)
     }
+
+
+
   };
   const getStyleString = (styleObj) => {
     return Object.keys(styleObj)
@@ -203,8 +281,9 @@ export const Campaigns: React.FC = () => {
         `${selectedHtml}`,
         `<span style="${getStyleString(styles)}">${replacedString}</span>`
       );
+      console.log('newHtml', newHtml)
       if (!_.isEmpty(selectedHtml)) {
-        setHtml(newHtml);
+        setHtml(newHtml?.replace(/<\/(div|span|font)>/g, ''));
       }
       setSelectedHtml('');
       setSelectedHtmlList([]);
