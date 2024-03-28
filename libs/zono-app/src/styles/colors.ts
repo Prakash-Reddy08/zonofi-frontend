@@ -183,7 +183,7 @@ const zonoDigitalColors = {
     tabsTextColor: common.crayolaBlue,
     tabSliderTextColor: common.white,
     tabViewBackgroundColor: common.brightGrayOpacity70,
-    tabSliderBackgroundColor: '#34A7E8',
+    tabSliderBackgroundColor: '#000000',
     tabViewTextColor: common.grey,
   },
   onBoardingScreen: {

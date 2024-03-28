@@ -11,11 +11,17 @@ import {
   InvoiceSummary,
   InvoiceView,
   InvoiceScreenModalGroup,
+  ZonoDistributorHomeScreenHeader,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const InvoiceScreen: React.FC<
@@ -34,6 +40,8 @@ export const InvoiceScreen: React.FC<
     endDate: moment().endOf('day').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -62,11 +70,18 @@ export const InvoiceScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
-      <ActionsHeader
-        title={Strings.INVOICES}
-        goBack={() => navigation.goBack()}
-        showFilter={showFilter}
-        showSearchModal={showSearchModal}
+      <ZonoDistributorHomeScreenHeader
+        headerText={Strings.INVOICES}
+        subHeaderText={selectedPrincipalAccount?.spaceName ?? '-'}
+        goBack={() => {
+          navigation?.canGoBack && navigation?.goBack();
+        }}
+        tabBarConfig={{
+          handlePresentSearchModalPress: showSearchModal,
+          handlePresentModalPress: showFilter,
+        }}
+        showSearch={true}
+        showFilter={true}
       />
       <AppliedFilters openFilters={showFilter} />
       <View

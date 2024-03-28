@@ -6,6 +6,7 @@ import {
   View,
   ViewStyle,
   Animated as RNAnimated,
+  Linking,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
@@ -19,16 +20,24 @@ import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
 import { AppName, Route } from '../types';
 import { SceneView } from './scene-view';
-import { useNavigation } from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
+import { ZonoDistributorHomeScreenHeader } from '../bottom-navigation-stack';
+import {
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { ZONOAPPROUTES } from '../constants';
+import header from 'libs/seller/channels-stack/src/lib/createChannel/header';
 
 interface TabViewProps {
   SceneList: Route[];
   tabBarConfig?: {
     height?: number;
     safeMargins?: number;
+    sliderWidth?: number;
     tabsTextColor?: string;
     tabSliderBackgroundColor?: string;
     tabSliderTextColor?: string;
@@ -40,9 +49,13 @@ interface TabViewProps {
     belowTabBarComponent?: () => React.ReactNode;
     aboveTabBarComponent?: () => React.ReactNode;
     appliedFilterComponent?: () => React.ReactNode;
+    handlePresentModalPress?: () => void;
+    handlePresentSearchModalPress?: () => void;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
+    showHeader?: boolean;
   };
+  showTabHeader?: boolean;
   viewBackgroundColor?: string;
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
@@ -50,7 +63,19 @@ interface TabViewProps {
   currScreenName: string;
   tabBarBackgroundColor?: string;
   headerTransparentOnScroll?: RNAnimated.Value;
+  headerProps?: headerProp;
   initialPagePosition?: number;
+}
+
+interface headerProp {
+  headerText?: string;
+  showMenuDrawer?: boolean;
+  showNavigator?: boolean;
+  showFilter?: boolean;
+  showSearch?: boolean;
+  showWhatsapp?: boolean;
+  showCart?: boolean;
+  showFeeds?: boolean;
 }
 
 interface TabBarRefObject {
@@ -70,6 +95,7 @@ export const TabView: React.FC<TabViewProps> = ({
   tabBarBackgroundColor = colors['lightTheme'].header,
   headerTransparentOnScroll,
   viewBackgroundColor = colors['lightTheme'].background,
+  headerProps,
   initialPagePosition = 0,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
@@ -80,7 +106,9 @@ export const TabView: React.FC<TabViewProps> = ({
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
   const { top } = useSafeAreaInsets();
-  console.log(top, 'TOP');
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
   const handler = usePagerScrollHandler(
     {
       onPageScroll: (e: any) => {
@@ -92,6 +120,12 @@ export const TabView: React.FC<TabViewProps> = ({
     },
     [scrollListener.value]
   );
+
+  const navigateToCart = () => {
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
 
   const handlePageStateScrollChanged = (event) => {
     const { pageScrollState } = event.nativeEvent;
@@ -155,24 +189,41 @@ export const TabView: React.FC<TabViewProps> = ({
           globalStyles.posAbsolute,
           globalStyles.width100,
           {
-            backgroundColor: colors['lightTheme'].transparent,
+            backgroundColor: colors['lightTheme'].white,
             top: top,
           },
         ]}
       >
-        {headerTransparentOnScroll && (
-          <AnimatedBlurView
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                opacity: headerTransparentOnScroll.interpolate({
-                  inputRange: [0, 20],
-                  outputRange: [0, 1],
-                }),
-              },
-            ]}
-            blurType="light"
-            reducedTransparencyFallbackColor="black"
+        {tabBarConfig?.showHeader && (
+          <ZonoDistributorHomeScreenHeader
+            headerText={headerProps?.headerText ?? ''}
+            subHeaderText={selectedPrincipalAccount?.spaceName ?? ''}
+            goBack={
+              headerProps?.showNavigator
+                ? () => {
+                    navigation?.canGoBack && navigation?.goBack();
+                  }
+                : false
+            }
+            onCartHandler={headerProps?.showCart ? navigateToCart : false}
+            containerStyles={{
+              ...globalStyles.pB2,
+            }}
+            showFilter={headerProps?.showFilter}
+            showSearch={headerProps?.showSearch}
+            onOpenMenuDrawer={
+              headerProps?.showMenuDrawer
+                ? () => {
+                    navigation?.dispatch(DrawerActions?.toggleDrawer());
+                  }
+                : false
+            }
+            onWhatsAppClick={
+              headerProps?.showWhatsapp
+                ? () => Linking.openURL('whatsapp://send')
+                : false
+            }
+            tabBarConfig={tabBarConfig}
           />
         )}
         <View
@@ -188,16 +239,6 @@ export const TabView: React.FC<TabViewProps> = ({
         >
           <AboveTabBarComponent />
           <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-            {tabBarConfig?.showBack && (
-              <TouchableOpacity style={styles.back} onPress={goBack}>
-                <Icon
-                  name="left"
-                  type="antdesign"
-                  size={25}
-                  color={colors['lightTheme'].textFour}
-                />
-              </TouchableOpacity>
-            )}
             <View style={[globalStyles.alignSelfCenter]}>
               <TabBar
                 currScreenName={currScreenName}
