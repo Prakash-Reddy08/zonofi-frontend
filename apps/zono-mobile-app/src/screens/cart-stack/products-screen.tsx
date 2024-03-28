@@ -41,7 +41,7 @@ import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
@@ -200,20 +200,18 @@ export const ProductsScreen: React.FC<
         SceneList={sceneList}
         renderScene={renderScene}
         headerTransparentOnScroll={forceRender}
+        initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
           tabViewBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabViewBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,

@@ -1,5 +1,7 @@
 import {
   EntityType,
+  getCampaigns,
+  store,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -43,11 +45,11 @@ export const OffersScreen: React.FC<
 > = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const layout = useWindowDimensions();
+  const campaigns = getCampaigns(store.getState());
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  // const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
 
   const [routes] = React.useState([
     { key: 'first', title: 'Promotions' },
@@ -59,13 +61,12 @@ export const OffersScreen: React.FC<
       ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
     );
   };
-  
-  const FirstRoute = () => <PromotionsView />;
+
+  const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
   const SecondRoute = () => (
     <OfferSchemesView
       imgUrl={require('./assets/png/scheme_offer.png')}
-      onPressScheme={onHandlePress}
     />
   );
 
@@ -85,7 +86,7 @@ export const OffersScreen: React.FC<
     <>
       <ZonoDistributorHomeScreenHeader
         headerText={Strings.OFFERS}
-        subHeaderText={`2 offers · 3 promotions`}
+        subHeaderText={`3 offers · ${campaigns?.length || 0} promotions`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
