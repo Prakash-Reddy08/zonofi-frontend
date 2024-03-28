@@ -4,6 +4,12 @@ import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
 import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import {
+  MessageAction,
+  MessagePayload,
+  dispatch,
+  updateSelectedMessageData,
+} from '@zonofi/seller-rtk-store';
 
 interface TextMessageProps {
   text: string;
@@ -14,6 +20,10 @@ interface TextMessageProps {
   action?: string;
   onActionButton?: (type: ChatActionType) => void;
   customStyle?: React.CSSProperties;
+  message?: MessagePayload;
+  channel?: string;
+  timetoken?: string;
+  actions?: MessageAction;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -25,6 +35,10 @@ const TextMessage: React.FC<TextMessageProps> = ({
   action,
   onActionButton,
   customStyle,
+  channel,
+  message,
+  actions,
+  timetoken,
 }) => {
   const [formattedText, setFormattedText] = useState<string>(text);
 
@@ -59,7 +73,14 @@ const TextMessage: React.FC<TextMessageProps> = ({
     >
       {Parser(formattedText)}
       {action && (
-        <ActionButton action={action} onActionButton={onActionButton} />
+        <ActionButton
+          action={action}
+          channel={channel}
+          message={message}
+          onActionButton={onActionButton}
+          actions={actions}
+          timetoken={timetoken}
+        />
       )}
     </div>
   ) : null;
@@ -129,7 +150,11 @@ const actionButton: Record<
 const ActionButton: React.FC<{
   action: string;
   onActionButton: (type: string) => void;
-}> = ({ action, onActionButton }) => {
+  channel: string;
+  message: MessagePayload;
+  actions: MessageAction;
+  timetoken: string;
+}> = ({ action, onActionButton, channel, message, actions, timetoken }) => {
   if (!actionButton?.[action]) return null;
   const { text, type } = actionButton?.[action] || {};
   return (
@@ -138,7 +163,12 @@ const ActionButton: React.FC<{
       style={{
         background: 'white',
       }}
-      onClick={() => onActionButton(type)}
+      onClick={() => {
+        dispatch(
+          updateSelectedMessageData({ channel, message, actions, timetoken })
+        );
+        onActionButton(type);
+      }}
     >
       <Icon
         name="paper-airplane"
@@ -148,7 +178,7 @@ const ActionButton: React.FC<{
         color="#4500FF"
         size={14}
       />
-      {text || ''}
+      {actions?.['acceptCustomer'] ? 'User Created' : text}
     </div>
   );
 };

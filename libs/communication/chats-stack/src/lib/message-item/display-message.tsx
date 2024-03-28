@@ -461,6 +461,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={(type: ChatActionType) => {
           openActionDrawer(type, data as string[], timetoken);
         }}
+        message={message}
+        channel={channel}
+        timetoken={timetoken as string}
+        actions={actions}
       />
     ),
   };

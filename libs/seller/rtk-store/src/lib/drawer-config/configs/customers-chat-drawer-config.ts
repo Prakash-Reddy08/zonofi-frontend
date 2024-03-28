@@ -1,9 +1,6 @@
 import { CustomerDrawerKey, DrawerConfigValues } from '@zonofi/shared';
 
-export const CustomersDrawerConfig: Record<
-  CustomerDrawerKey,
-  DrawerConfigValues
-> = {
+export const ChatCustomerDrawer: Record<any, DrawerConfigValues> = {
   details: {
     tabName: 'Customer Info',
     sections: [
@@ -61,22 +58,13 @@ export const CustomersDrawerConfig: Record<
       },
       {
         sectionName: 'Firm Address',
-        blocks: [],
-      },
-    ],
-  },
-  address: {
-    tabName: 'Address Details',
-    sections: [
-      {
-        sectionName: 'Physical Address',
         blocks: [
           {
             inputs: [
               {
                 inputType: 'textInput',
                 name: 'address1',
-                label: 'Address 1',
+                label: 'Address Line 1',
                 required: true,
                 placeholder: 'Enter Address',
               },
@@ -87,8 +75,8 @@ export const CustomersDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'address2',
-                label: 'Address 2',
-                required: false,
+                label: 'Address Line 2',
+                required: true,
                 placeholder: 'Enter Address',
               },
             ],
@@ -115,72 +103,6 @@ export const CustomersDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'dropdownInput',
-                name: 'state',
-                label: 'State',
-                required: true,
-                placeholder: 'Select',
-              },
-              {
-                inputType: 'textInput',
-                name: 'country',
-                label: 'Country',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-        ],
-      },
-      {
-        sectionName: 'Shipping Address',
-        blocks: [
-          {
-            customBlock: 'addressCheckBox',
-          },
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'shippingAddress1',
-                label: 'Address 1',
-                required: false,
-                placeholder: 'Enter Address',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'shippingAddress2',
-                label: 'Address 2',
-                required: false,
-                placeholder: 'Enter Address',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'shippingPin',
-                label: 'Pin Code',
-                required: false,
-                inputValueType: 'postalCode',
-              },
-              {
-                inputType: 'textInput',
-                name: 'shippingCity',
-                label: 'City',
-                required: false,
-                placeholder: 'Enter City Name',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
                 name: 'shippingState',
                 label: 'State',
                 required: false,
@@ -199,14 +121,15 @@ export const CustomersDrawerConfig: Record<
       },
     ],
   },
-  link: {
-    tabName: 'CFA/Division',
-    sections: [
-      {
-        sectionName: '',
-        sectionId: 'cfaDivisionLink',
-        isCustomSection: true,
-      },
-    ],
-  },
+
+  // link: {
+  //   tabName: 'CFA/Division',
+  //   sections: [
+  //     {
+  //       sectionName: '',
+  //       sectionId: 'cfaDivisionLink',
+  //       isCustomSection: true,
+  //     },
+  //   ],
+  // },
 };
