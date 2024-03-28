@@ -57,10 +57,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const [selectedPoLine, setSelectedPoLine] = useState('');
   const [isReplace, setIsReplace] = useState(false);
 
-  const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
-  const editConfig = useAppSelector(
-    getConfigByTableKey('chatActionViewOrderEdit')
+  const columnConfigOrder = useAppSelector(
+    getConfigByTableKey('chatActionViewOrder')
   );
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchCustomerProducts] = useGetProductsListMutation();
@@ -71,42 +71,23 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     [loggedInUser]
   );
 
-  const onSearchHandler = debounce(
-    (value: string) => {
-      setSearchKey(value);
-      // if (!isEdit && value !== '') {
-      //   const newData = data?.lines?.filter((item) => {
-      //     return (
-      //       item?.title
-      //         ?.toLowerCase()
-      //         ?.replace('  ', ' ')
-      //         ?.includes(value?.toLowerCase()) ||
-      //       item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
-      //     );
-      //   });
-      //   setFilteredData(newData);
-      // } else if (isEdit) {
-      //   if (value === '') setProductsList([]);
-      //   else {
-      //     fetchProducts({
-      //       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      //       params: { pageNo: 1, pageSize: 10, customerId: customerId },
-      //       body: { searchKey: value },
-      //     })
-      //       .unwrap()
-      //       .then((res) => {
-      //         const data = res?.products?.map((x) => x.productVariants?.[0]);
-      //         setProductsList(data);
-      //       })
-      //       .catch((e) => console.error(e));
-      //   }
-      // } else {
-      //   setFilteredData(data?.lines || []);
-      // }
-    },
-    // isEdit ? 500 : 0
-    500
-  );
+  const onSearchHandler = debounce((value: string) => {
+    setSearchKey(value);
+    if (value === '') setProductsList([]);
+    else {
+      fetchProducts({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        params: { pageNo: 1, pageSize: 10, customerId: customerId },
+        body: { searchKey: value },
+      })
+        .unwrap()
+        .then((res) => {
+          const data = res?.products?.map((x) => x.productVariants?.[0]);
+          setProductsList(data);
+        })
+        .catch((e) => console.error(e));
+    }
+  }, 500);
 
   const keyboardHandler = (
     actionType: string,
@@ -134,7 +115,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   };
 
-  const columnConfig = viewConfig;
+  const { action, ...rest } = columnConfigOrder;
+  const viewConfig = { ...rest };
+
+  const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
   // const columnConfig = isEdit ? editConfig : viewConfig;
 
   const tabData: Record<string, JSX.Element> = {

@@ -96,9 +96,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         },
       ],
     };
-    if (orderId) {
-      body = { ...body, orderId: orderId };
-    } else {
+    if (selectedLine?.poFileLineId) {
       body = {
         ...body,
         lines: [
@@ -106,6 +104,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         ],
         poFileLineId: selectedLine?.poFileLineId,
       };
+    } else {
+      body = { ...body, orderId: orderId };
     }
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,

@@ -50,7 +50,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     [lines, product]
   );
 
-  const [value, setValue] = useState(orderline?.newQty?.toString() || '0');
+  const [value, setValue] = useState(orderline?.quantity?.toString() || '0');
   const [moqError, setMoqError] = useState(false);
 
   const productMOQ = useMemo(() => orderline?.moq || 1, [orderline]);

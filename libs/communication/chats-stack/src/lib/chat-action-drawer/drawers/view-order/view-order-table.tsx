@@ -158,15 +158,17 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 gap: 4,
               }}
             >
-              <COMMS_SVGS.ReplaceIcon
-                onClick={() =>
-                  onReplace(
-                    item?.productVariantId ? item?.title : item?.uploadedName,
-                    item.poFileLineId || ''
-                  )
-                }
-                style={{ cursor: 'pointer' }}
-              />
+              {item.poFileLineId && (
+                <COMMS_SVGS.ReplaceIcon
+                  onClick={() =>
+                    onReplace(
+                      item?.productVariantId ? item?.title : item?.uploadedName,
+                      item.poFileLineId || ''
+                    )
+                  }
+                  style={{ cursor: 'pointer' }}
+                />
+              )}
               <COMMS_SVGS.DeleteIcon
                 color="#EA0500"
                 onClick={onDelete}
