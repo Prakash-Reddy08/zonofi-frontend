@@ -1,0 +1,36 @@
+import React from 'react';
+import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { SVGS } from '../assets';
+import { colors, globalStyles } from '../styles';
+
+interface Props {
+  containerStyles?: StyleProp<ViewStyle>;
+  textStyles?: StyleProp<TextStyle>;
+}
+
+const EmptyCard: React.FC<Props> = (props) => {
+  return (
+    <View
+      style={[
+        { backgroundColor: colors.lightTheme.white },
+        globalStyles.borderRd10,
+        globalStyles.p20,
+        globalStyles.flexColAlCenterJcCenter,
+        props?.containerStyles,
+      ]}
+    >
+      <SVGS.Rocket />
+      <Text
+        style={[
+          globalStyles.pT14,
+          { fontSize: 18, color: colors.lightTheme.black },
+          props?.textStyles,
+        ]}
+      >
+        Coming soon...
+      </Text>
+    </View>
+  );
+};
+
+export default EmptyCard;

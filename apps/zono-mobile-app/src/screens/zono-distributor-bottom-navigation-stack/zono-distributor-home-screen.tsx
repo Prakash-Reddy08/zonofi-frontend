@@ -107,9 +107,10 @@ export const ZonoDistributorHomeScreen: React.FC<
         customerCode: campaign?.customerCode,
       })
     );
-    navigation.navigate(
-      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-    );
+    
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
   };
 
   React.useEffect(() => {

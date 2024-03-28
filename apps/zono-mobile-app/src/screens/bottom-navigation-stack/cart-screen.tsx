@@ -112,6 +112,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <ManualOrderView
       onDeletePress={onDeletePress}
       headerTransparentOnScroll={headerTransparentOnScroll}
+      paddingTop={globalStyles.pT120.paddingTop}
     />
   );
 
@@ -164,6 +165,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
+          showHeader: true,
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
@@ -179,6 +181,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           ...(UltimateConfig.APP === AppName.PHARMCONNECT
             ? { belowTabBarComponent }
             : {}),
+        }}
+        headerProps={{
+          headerText: Strings.CART,
+          showNavigator: true,
         }}
         bottomInsets={route?.params?.bottomInsets}
         headerTransparentOnScroll={headerTransparentOnScroll}

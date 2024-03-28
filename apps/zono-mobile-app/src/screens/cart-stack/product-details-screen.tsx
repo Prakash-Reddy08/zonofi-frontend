@@ -121,22 +121,23 @@ export const ProductDetailsScreen: React.FC<
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
           tabViewBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabViewBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV10],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           showBack: false,
-          aboveTabBarComponent: AboveTabBarComponent,
+          showHeader: true,
         }}
         tabBarBackgroundColor={colors['lightTheme'].transparent}
         headerTransparentOnScroll={headerTransparentOnScroll}
+        headerProps={{
+          headerText: Strings.PRODUCT_DETAILS,
+          showNavigator: true,
+        }}
       />
       <View
         style={[

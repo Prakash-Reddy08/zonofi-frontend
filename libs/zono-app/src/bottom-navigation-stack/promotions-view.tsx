@@ -1,13 +1,9 @@
-import { Skeleton } from '@rneui/themed';
 import {
   CumulativeCampaignDetails,
   dispatch,
   getCampaigns,
-  getLinkedWorkspaces,
-  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
-  useLazyGetCumulativeCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -18,11 +14,12 @@ import { useNavigation } from '@react-navigation/native';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
 interface Props {
+  campaigns: CumulativeCampaignDetails[];
 }
 
-export const PromotionsView: React.FC<Props> = () => {
-  const campaigns = useAppSelector(getCampaigns);
+export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
   const navigation = useNavigation();
+
   const handleCampaign = (campaign: CumulativeCampaignDetails) => {
     dispatch(
       updateSelectedPrincipal({
@@ -36,9 +33,9 @@ export const PromotionsView: React.FC<Props> = () => {
         customerCode: campaign?.customerCode,
       })
     );
-    navigation.navigate(
-      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-    );
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
   };
 
   return (
@@ -50,6 +47,7 @@ export const PromotionsView: React.FC<Props> = () => {
         >
           {campaigns?.map((campaign, index) => (
             <TouchableOpacity
+              activeOpacity={1}
               onPress={() => {
                 handleCampaign(campaign);
               }}

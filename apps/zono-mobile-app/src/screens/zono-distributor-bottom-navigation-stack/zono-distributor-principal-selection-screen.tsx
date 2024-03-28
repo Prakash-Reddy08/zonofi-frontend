@@ -5,16 +5,19 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updatePrincipalDetailsModalOpen,
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import BottomSheet from '@gorhom/bottom-sheet';
 import {
+  PrincipalDetailsBottomSheetModal,
   PrincipalSelectionCard,
   ZONOAPPROUTES,
   ZonoDistributorHomeScreenHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ScrollView } from 'react-native';
+import { BackHandler, ScrollView } from 'react-native';
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
 
@@ -45,35 +48,89 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     });
   };
 
+  const [backdrop, setBackdrop] = React.useState(false);
+  const [selectedPrincipal, setSelectedPrincipal] = React.useState();
+  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+
+  const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
+
+  const toggleBottomSheetModal = () => {
+    if (bottomSheetIndex === -1) {
+      setBackdrop(true);
+      bottomSheetModalRef.current.expand();
+    } else {
+      setBackdrop(false);
+      bottomSheetModalRef.current.close();
+      dispatch(updatePrincipalDetailsModalOpen(false));
+    }
+  };
+
+  const hideBottomSheetModal = () => {
+    setBackdrop(false);
+    bottomSheetModalRef?.current?.close();
+    dispatch(updatePrincipalDetailsModalOpen(false));
+  };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      if (bottomSheetIndex !== -1) {
+        hideBottomSheetModal();
+        return true;
+      } else return;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, [bottomSheetIndex]);
+
   return (
-    <ScrollView
-      style={[
-        {
-          backgroundColor: '#F1F2F4',
-          marginBottom: route?.params?.bottomInsets || 0,
-        },
-      ]}
-    >
-      <ZonoDistributorHomeScreenHeader
-        headerText="Buy"
-        subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
-        onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer())
+    <>
+      <ScrollView
+        style={[
+          {
+            backgroundColor: '#F1F2F4',
+            marginBottom: route?.params?.bottomInsets || 0,
+          },
+        ]}
+      >
+        <ZonoDistributorHomeScreenHeader
+          headerText="Buy"
+          subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+          onOpenMenuDrawer={() => {
+            navigation?.dispatch(DrawerActions?.toggleDrawer());
+          }}
+        />
+        <FlashList
+          data={linkedWorkSpaces}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item, index }) => (
+            <PrincipalSelectionCard
+              isLastItem={index === 0}
+              isFirstItem={index === linkedWorkSpaces.length - 1}
+              item={item}
+              onSelectPrincipal={onSelectPrincipal}
+              toggleBottomSheetModal={toggleBottomSheetModal}
+              setSelectedPrincipal={setSelectedPrincipal}
+            />
+          )}
+          estimatedItemSize={100}
+        />
+      </ScrollView>
+      <PrincipalDetailsBottomSheetModal
+        onChange={(index) => {
+          setBottomSheetIndex(index);
         }}
+        activeIndex={bottomSheetIndex}
+        selectedPrincipal={selectedPrincipal}
+        ref={bottomSheetModalRef}
+        navigation={null}
+        backdrop={backdrop}
+        onBackDropClick={hideBottomSheetModal}
       />
-      <FlashList
-        data={linkedWorkSpaces}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item, index }) => (
-          <PrincipalSelectionCard
-            isLastItem={index === 0}
-            isFirstItem={index === linkedWorkSpaces.length - 1}
-            item={item}
-            onSelectPrincipal={onSelectPrincipal}
-          />
-        )}
-        estimatedItemSize={100}
-      />
-    </ScrollView>
+    </>
   );
 };
