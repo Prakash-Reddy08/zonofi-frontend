@@ -17,8 +17,7 @@ import { useNavigation } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {
-}
+interface Props {}
 
 export const PromotionsView: React.FC<Props> = () => {
   const campaigns = useAppSelector(getCampaigns);
@@ -36,9 +35,9 @@ export const PromotionsView: React.FC<Props> = () => {
         customerCode: campaign?.customerCode,
       })
     );
-    navigation.navigate(
-      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-    );
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
   };
 
   return (
@@ -50,6 +49,7 @@ export const PromotionsView: React.FC<Props> = () => {
         >
           {campaigns?.map((campaign, index) => (
             <TouchableOpacity
+              activeOpacity={1}
               onPress={() => {
                 handleCampaign(campaign);
               }}
