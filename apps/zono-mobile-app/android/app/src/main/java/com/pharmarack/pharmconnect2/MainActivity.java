@@ -1,4 +1,4 @@
-package com.zono.digital;
+package com.zotok;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
