@@ -561,6 +561,12 @@ export const globalStyles = StyleSheet.create({
   pT50: {
     paddingTop: 50,
   },
+  pT120: {
+    paddingTop: 120,
+  },
+  pB0: {
+    paddingBottom: 0,
+  },
   pB2: {
     paddingBottom: 2,
   },
@@ -611,6 +617,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT20: {
     paddingTop: 20,
+  },
+  pT24: {
+    paddingTop: 24,
   },
   pV20: {
     paddingVertical: 20,

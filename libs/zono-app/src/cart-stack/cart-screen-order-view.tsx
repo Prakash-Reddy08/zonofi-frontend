@@ -92,7 +92,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
       )}
       data={data}
       contentContainerStyle={{
-        paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 40,
+        paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 100,
       }}
       keyExtractor={(item) => item.id}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
@@ -106,7 +106,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
           )}
         />
       )}
-      ListHeaderComponent={() => <View style={[globalStyles.mT12]} />}
+      ListHeaderComponent={() => <View style={[globalStyles.mT20]} />}
       estimatedItemSize={120}
       renderItem={renderItem}
       onEndReached={handleEndReached}
