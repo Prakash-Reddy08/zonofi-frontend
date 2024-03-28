@@ -229,7 +229,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     { isVisible: boolean; style: React.CSSProperties; onClick: () => void }
   > = {
     cancel: {
-      isVisible: searchActive,
+      isVisible: isEdit,
       style: {
         border: `1px solid ${theme.secondary}`,
         backgroundColor: theme.primary,
@@ -309,7 +309,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         )}
         {selectedTab === 'products' && (
           <div className="action-section">
-            {searchActive
+            {isEdit
               ? Object.entries(actionButtons)
                   ?.filter((x) => x[1].isVisible)
                   ?.map(([buttonKey, { style, onClick }], index) => (
@@ -341,8 +341,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                                 color: theme.secondary,
                                 border: `1px solid ${theme.secondary}`,
                                 background: `${theme.secondary}1A`,
+                                cursor: 'pointer',
                               }
-                            : {}
+                            : {
+                                border: '1px solid transparent',
+                                cursor: 'pointer',
+                              }
                         }
                       >
                         {icon}

@@ -11,6 +11,7 @@ import {
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -79,9 +80,18 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     return data
       ?.map((item, index) => {
         let discount = false;
-        const discountedPrice = Number(item?.discountedUnitPrice);
-        if (item?.price !== discountedPrice) {
+        if (item?.price !== item?.discountedPrice) {
           discount = true;
+        }
+        let total;
+        if (discount) {
+          total = isEdit
+            ? getFormattedAmount(item?.discountedPrice * item?.newQty)
+            : getFormattedAmount(item?.discountedTotal);
+        } else {
+          total = isEdit
+            ? getFormattedAmount(item?.price * item?.newQty)
+            : getFormattedAmount(item?.total);
         }
         return {
           ...item,
@@ -98,15 +108,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ),
           title: (
-            <div
-              style={{
-                fontSize: 16,
-                ...theme.fontConfig.regular,
-                color: theme.text.primary,
-              }}
-            >
-              {item?.title || item?.uploadedName || '-'}
-            </div>
+            <TextWithOffer
+              text={item?.title || item?.uploadedName || '-'}
+              promotionId={
+                item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                  ? Number(item?.promotionIds[0])
+                  : 0
+              }
+              textOverflowLimit={17}
+            />
           ),
           quantity:
             isEdit && item?.productVariantId ? (
@@ -130,7 +140,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 alignItems: 'flex-end',
               }}
             >
-              <span>{getFormattedAmount(discountedPrice || 0)}</span>
+              <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
               <span
                 style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
               >
@@ -140,9 +150,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ) : (
             <span>{getFormattedAmount(item?.price || 0)}</span>
           ),
-          total: getFormattedAmount(
-            (isEdit ? item?.price * item?.newQty : item?.total) || 0
-          ),
+          total: total || 0,
           action: (
             <div
               style={{
@@ -186,6 +194,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
     setData(sorted);
   }, [data, sortBy, sortDirection]);
+
+  console.log('data: ', data);
 
   return (
     <AllInclusiveTable

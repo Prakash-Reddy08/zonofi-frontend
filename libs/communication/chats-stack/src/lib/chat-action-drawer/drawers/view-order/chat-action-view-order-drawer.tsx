@@ -10,7 +10,7 @@ import {
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderStatusEnum } from '@zonofi/shared';
+import { ChatActionType, OrderStatusEnum, TableSkeleton } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
@@ -34,8 +34,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchOrder] = useGetOrderDetailsMutation();
-  const [fetchPoFile] = useGetTrackPODetailsMutation();
+  const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
+  const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
 
   const { open, entityId: orderId, customerId } = actionDrawer;
 
@@ -53,12 +53,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includeTax: true,
           pofileId: String(orderId),
         },
-      })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromPO(response);
-          setData(data);
-        });
+      });
     } else {
       fetchOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -71,12 +66,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includePromotions: true,
           customerId,
         },
-      })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromOrder(response);
-          setData(data);
-        });
+      });
     }
   };
 
@@ -84,6 +74,20 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open, isEdit]);
+
+  useEffect(() => {
+    if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
+      const data = extractDataFromOrder(fetchOrderResponse?.data);
+      setData(data);
+    }
+  }, [fetchOrderResponse]);
+
+  useEffect(() => {
+    if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
+      const data = extractDataFromPO(fetchPoFileResponse?.data);
+      setData(data);
+    }
+  }, [fetchPoFileResponse]);
 
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -117,20 +121,28 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return false;
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
 
+  const isLoading = useMemo(() => {
+    return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
+  }, [fetchOrderResponse, fetchPoFileResponse]);
+
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
         <DetailsHeader data={data} onClose={onCloseActionDrawer} />
         <SummarySection data={data} />
-        <OrderDetails
-          data={data}
-          customerId={customerId}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-          getOrder={getOrder}
-          allowEdit={allowEdit}
-          isPO={_.isNaN(Number(orderId))}
-        />
+        {isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <OrderDetails
+            data={data}
+            customerId={customerId}
+            isEdit={isEdit}
+            setIsEdit={setIsEdit}
+            getOrder={getOrder}
+            allowEdit={allowEdit}
+            isPO={_.isNaN(Number(orderId))}
+          />
+        )}
         {shouldApproveBeRendered && (
           <ApproveFooter
             skuCount={Number(data?.skuCount || 0)}
@@ -172,6 +184,8 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       poFileLineId,
 
       discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -188,7 +202,9 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       deleted: false,
       isEdited: false,
 
-      discountedUnitPrice,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 
@@ -244,6 +260,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedQty,
 
       discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -262,7 +280,9 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       uploadedName: distributorProductName,
       uploadedQty,
 
-      discountedUnitPrice,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 
