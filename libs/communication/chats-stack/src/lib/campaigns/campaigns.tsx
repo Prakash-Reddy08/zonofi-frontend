@@ -58,11 +58,15 @@ export const Campaigns: React.FC = () => {
   const [showColorsSidebar, setColorsSidebar] = useState(false);
   const [Tab, setTab] = useState(sidebarNav[1].id);
   const { theme } = currentTheme;
-  const [html, setHtml] = useState('<div></div>');
+  const [html, setHtml] = useState('');
   const [selectedHtmlList, setSelectedHtmlList] = useState<string[]>();
   const [selectedHtml, setSelectedHtml] = useState('');
   const editableRef = useRef(null);
-  const [selectedRange, setSelectedRange] = useState(null);
+  const [updatedHtml, setUpdatedHtml] = useState({
+    firstPart: '',
+    lastPart: '',
+    selectedHtmlList: [],
+  });
   const [selectedStyles, setSelectedStyles] = useState<StylesObject>({
     textAlign: 'flex-start',
     fontStyle: 'normal',
@@ -91,19 +95,11 @@ export const Campaigns: React.FC = () => {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial;"><br></div>`;
+      const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:2;"><br></div>`;
       setHtml((prevHtml) => prevHtml + newLineHtml);
     }
   };
-  const removeTrailingSpan = (input) => {
-    if (input.endsWith('</span>')) {
-      return removeTrailingSpan(input.slice(0, -7));
-    } else {
-      return input;
-    }
-  };
 
-  console.log('html', html);
   const handleElementClick = (event) => {
     const styles = event.target.style;
     const fontSize = styles.fontSize;
@@ -123,109 +119,176 @@ export const Campaigns: React.FC = () => {
     });
   };
 
-
   const divideParts = (parts, subParts) => {
-
     const subPartsMap = subParts.reduce((map, subPart) => {
       map[subPart.textContent] = subPart;
       return map;
     }, {});
-    
+
     const result = [];
     let currentSegment = [];
-  
+
     for (const part of parts) {
       let remainingPart = part;
-  
+
       while (remainingPart.length > 0) {
         let matchedSubPart = null;
-  
-        // Find the longest matching subPart
+
         for (const key in subPartsMap) {
-          if (remainingPart.startsWith(key) && (!matchedSubPart || key.length > matchedSubPart.textContent.length)) {
+          if (
+            remainingPart.startsWith(key) &&
+            (!matchedSubPart || key.length > matchedSubPart.textContent.length)
+          ) {
             matchedSubPart = subPartsMap[key];
           }
         }
-  
+
         if (matchedSubPart) {
-          // Split the part at the matched subPart and store segments
-          const splitIndex = remainingPart.indexOf(matchedSubPart.textContent) + matchedSubPart.textContent.length;
-          currentSegment.push({ ...matchedSubPart, textContent: remainingPart.substring(0, splitIndex) });
+          const splitIndex =
+            remainingPart.indexOf(matchedSubPart.textContent) +
+            matchedSubPart.textContent.length;
+          currentSegment.push({
+            ...matchedSubPart,
+            textContent: remainingPart.substring(0, splitIndex),
+          });
           remainingPart = remainingPart.substring(splitIndex);
         } else {
-          // No match found, add remaining part as-is to current segment
           currentSegment.push({ textContent: remainingPart });
           remainingPart = '';
         }
-  
-        // Check if the current segment should be added to result
+
         if (remainingPart.length === 0) {
           result.push([...currentSegment]);
-          currentSegment = []; // Reset current segment for next iteration
+          currentSegment = [];
         }
       }
     }
-  
+
     return result;
   };
 
+  const findCommonSubstring = (stringA, stringB) => {
+    const shorterString = stringA.length <= stringB.length ? stringA : stringB;
+    const longerString = stringA.length > stringB.length ? stringA : stringB;
+
+    let commonSubstring = '';
+    for (let i = 0; i < shorterString.length; i++) {
+      for (let j = i + 1; j <= shorterString.length; j++) {
+        const currentSubstring = shorterString.substring(i, j);
+        if (
+          longerString.includes(currentSubstring) &&
+          currentSubstring.length > commonSubstring.length
+        ) {
+          commonSubstring = currentSubstring;
+        }
+      }
+    }
+
+    return commonSubstring;
+  };
+
+  function fixIncompleteHtml(htmlString) {
+    const div = document.createElement('div');
+    div.innerHTML = htmlString;
+    return div.innerHTML;
+  }
+
   const extractTextInfo = (element) => {
     let textInfoList = [];
-  
-    element.childNodes.forEach(child => {
+
+    element.childNodes.forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
+        const styles = child.parentElement.style;
         textInfoList.push({
           textContent: child.textContent.trim(),
-          styles: { ...child.parentElement.style },
+          styles: {
+            'line-height': 1.0,
+            ...(!_.isEmpty(styles.fontSize) && {
+              'font-size': styles.fontSize,
+            }),
+            ...(!_.isEmpty(styles.fontStyle) && {
+              'font-style': styles.fontStyle,
+            }),
+            ...(!_.isEmpty(styles.color) && {
+              color: styles.color,
+            }),
+            ...(!_.isEmpty(styles.fontFamily) && {
+              'font-family': styles.fontFamily,
+            }),
+            ...(!_.isEmpty(styles.textDecoration) && {
+              'text-decoration': styles.textDecoration,
+            }),
+            ...(!_.isEmpty(styles.textAlign) && {
+              'text-align': styles.textAlign,
+            }),
+          },
         });
       } else if (child.nodeType === Node.ELEMENT_NODE) {
         textInfoList = textInfoList.concat(extractTextInfo(child));
       }
     });
-    
+
     return textInfoList;
   };
 
-  const handleSelectionChange = () => {
+  const handleSelectionChange = (event) => {
+    const selectedHtml_ = event.target.innerHTML;
+    const fullHtml = event.currentTarget.innerHTML;
     const selection = window.getSelection();
-    if (selection.rangeCount > 0) {
-      setSelectedRange(selection.getRangeAt(0).cloneRange());
-    }
-    
 
     const selectedRange = selection.getRangeAt(0);
+
     const string_ = getHtmlFromRange(selectedRange);
 
+    const selectedHtml = findCommonSubstring(string_, fullHtml);
+
+    let firstPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[0]);
+    let lastPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[1]);
+
+    firstPart = firstPart?.endsWith('</div>')
+      ? firstPart.slice(0, firstPart?.length - 6)
+      : firstPart;
+    console.log(fullHtml.split(selectedHtml)[0], 'firstHalf');
+
+    setSelectedHtml(selectedHtml);
     const tempElement = document.createElement('div');
     tempElement.innerHTML = string_;
 
     const extractedTextList = extractTextInfo(tempElement);
+
+    if (
+      !fullHtml.split(selectedHtml)[0].endsWith('>') &&
+      extractedTextList?.length > 0
+    ) {
+      const tempElement = document.createElement('div');
+      tempElement.innerHTML = firstPart;
+      const extractedTextList_ = extractTextInfo(tempElement);
+      const firstSelectedStyles =
+        extractedTextList_[extractedTextList_?.length - 1].styles;
+      extractedTextList[0].styles = firstSelectedStyles;
+    }
+
+    if (!lastPart?.startsWith('<')) {
+      const lastSelectedLine = extractedTextList[extractedTextList?.length - 1];
+
+      const index_ = lastPart?.indexOf('<');
+      const index = index_ === -1 ? lastPart?.length : index_;
+      const content = lastPart?.slice(0, index);
+      const remainingPart = lastPart?.slice(index, lastPart?.length);
+      console.log('lastPart', content, remainingPart);
+
+      lastPart =
+        content?.length > 0
+          ? `<span style="${getStyleString({
+              ...lastSelectedLine.styles,
+            })}">${content}</span>${remainingPart}`
+          : remainingPart;
+    }
+
+    console.log('selected', firstPart, extractedTextList, lastPart);
+
+    console.log('string_', string_, extractedTextList);
     // const textList = extractedText.split(',').filter(text => text.trim() !== '');
-
-   
-    const indexOfDivEnd = string_?.indexOf('>');
-    const init = string_?.startsWith('<div')
-      ? string_?.slice(indexOfDivEnd + 1, string_?.length)
-      : string_;
-
-    const first = init?.endsWith('</div>')
-      ? init?.slice(0, init?.length - 6)
-      : init;
-    const index = first?.indexOf('>');
-
-    const second = first?.startsWith('<span')
-      ? first?.slice(index + 1, first?.length)
-      : first;
-    const indexOfDivFont = string_?.indexOf('>');
-    const third = second?.startsWith('<font')
-      ? first?.slice(indexOfDivFont + 1, first?.length)
-      : second;
-
-    const final = removeTrailingSpan(third);
-
-    setSelectedHtml(final);
-     
-    
 
     if (selection && selection.toString().trim() !== '') {
       const selectedHtmlList = selection
@@ -233,17 +296,23 @@ export const Campaigns: React.FC = () => {
         ?.split('\n')
         .flatMap((part) => part.split('\\'));
 
-        const selectedHtmlParts = divideParts(selectedHtmlList, extractedTextList);
+      const selectedHtmlParts = divideParts(
+        selectedHtmlList,
+        extractedTextList
+      );
+
+      setUpdatedHtml({
+        firstPart,
+        lastPart,
+        selectedHtmlList: selectedHtmlParts,
+      });
       setSelectedHtmlList(selectedHtmlList);
-      console.log('extractedText',  selectedHtmlParts)
+      console.log('extractedText', extractedTextList);
     }
-
-
-
   };
   const getStyleString = (styleObj) => {
     return Object.keys(styleObj)
-      .map((key) => `${key}: ${styleObj[key]}`)
+      .map((key) => `${key}: ${styleObj[key] ?? ''}`)
       .join('; ');
   };
 
@@ -257,33 +326,50 @@ export const Campaigns: React.FC = () => {
         'font-family': selectedObject.fontFamily,
       }),
       ...(selectedObject?.fontWeight && {
-        fontWeight: selectedObject.fontWeight,
+        'font-weight': selectedObject.fontWeight,
       }),
       ...(selectedObject?.textDecoration && {
-        textDecoration: selectedObject.textDecoration,
+        'text-decoration': selectedObject.textDecoration,
       }),
-      ...(selectedObject?.fontStyle && { fontStyle: selectedObject.fontStyle }),
-      ...(selectedObject?.textAlign && { textAlign: selectedObject.textAlign }),
+      ...(selectedObject?.fontStyle && {
+        'font-style': selectedObject.fontStyle,
+      }),
+      ...(selectedObject?.textAlign && {
+        'text-align': selectedObject.textAlign,
+      }),
     };
-    if (!_.isEmpty(selectedHtmlList)) {
-      console.log('getStyleString', getStyleString(styles));
-      const replacedString = selectedHtmlList
-        ?.map((x, index) => {
-          if (index !== selectedHtmlList?.length - 1) {
-            return `${x}<div></div>`;
+
+    if (!_.isEmpty(updatedHtml.selectedHtmlList)) {
+      const replacedString = updatedHtml.selectedHtmlList
+        ?.map((line, index) => {
+          const replacedLine = line
+            ?.map(
+              (y) =>
+                `<span style="${getStyleString({ ...y?.styles, ...styles })}">${
+                  y.textContent
+                }</span>`
+            )
+            ?.join('');
+          if (index !== updatedHtml.selectedHtmlList?.length - 1) {
+            return `${replacedLine}<div></div>`;
           } else {
-            return x;
+            return replacedLine;
           }
         })
         ?.join('');
 
-      const newHtml = html.replace(
-        `${selectedHtml}`,
-        `<span style="${getStyleString(styles)}">${replacedString}</span>`
-      );
-      console.log('newHtml', newHtml)
+      // if (!updatedHtml?.firstPart_?.endsWith('>')) {
+      //      const tempElement = document.createElement('div');
+      //     tempElement.innerHTML = updatedHtml.firstPart;
+      //     const extractedTextList = extractTextInfo(tempElement);
+      //     const firstSelectedStyles =  extractedTextList[extractedTextList?.length - 1].styles
+      //     console.log('firstSelectedStyles', firstSelectedStyles)
+      // }
+
+      const newHtml =
+        updatedHtml.firstPart + replacedString + updatedHtml.lastPart;
       if (!_.isEmpty(selectedHtml)) {
-        setHtml(newHtml?.replace(/<\/(div|span|font)>/g, ''));
+        setHtml(newHtml);
       }
       setSelectedHtml('');
       setSelectedHtmlList([]);
@@ -381,6 +467,6 @@ const styles = StyleSheet.create({
     border: 'none',
     fontSize: 30,
     fontWeight: 500,
-    lineHeight: 1.5,
+    lineHeight: 0.9
   },
 });
