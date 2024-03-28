@@ -54,7 +54,7 @@ module.exports = {
     // Copy iOS icon set
     const xcassetsSourceFolder = `${configCommonBasePath}/ios/AppIcon.appiconset/`;
     const xcassetsDestFolder =
-      './apps/zono-mobile-app/ios/Pharmconnect2/Images.xcassets/AppIcon.appiconset/';
+      './apps/zono-mobile-app/ios/ZöTok/Images.xcassets/AppIcon.appiconset/';
     ncp(xcassetsSourceFolder, xcassetsDestFolder, (err) => {
       if (err) {
         return console.error(err);
