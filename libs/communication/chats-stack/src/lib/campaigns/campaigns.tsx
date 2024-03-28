@@ -59,6 +59,7 @@ export const Campaigns: React.FC = () => {
   const [Tab, setTab] = useState(sidebarNav[1].id);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
+  const [selectedRange, setSelectedRange] = useState(null);
   const [selectedHtmlList, setSelectedHtmlList] = useState<string[]>();
   const [selectedHtml, setSelectedHtml] = useState('');
   const editableRef = useRef(null);
@@ -76,6 +77,7 @@ export const Campaigns: React.FC = () => {
     fontSize: '22px',
     color: theme.text.primary,
   });
+  let savedRange = null;
 
   const getHtmlFromRange = (range) => {
     const container = document.createElement('div');
@@ -83,10 +85,23 @@ export const Campaigns: React.FC = () => {
     return container.innerHTML;
   };
 
-  const restoreSelection = () => {
+  const handleTextSelection = () => {
     const selection = window.getSelection();
     if (selection.rangeCount > 0) {
-      const savedRange = selection.getRangeAt(0).cloneRange();
+      setSelectedRange(selection.getRangeAt(0).cloneRange());
+    }
+  };
+
+  const saveSelection = () => {
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      savedRange = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  
+  const restoreSelection = () => {
+    if (savedRange) {
+      const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(savedRange);
     }
@@ -261,6 +276,10 @@ export const Campaigns: React.FC = () => {
       : firstPart;
     console.log(fullHtml.split(selectedHtml)[0], 'firstHalf');
 
+
+
+    console.log('check',  firstPart, '----------', selectedHtml )
+
     setSelectedHtml(selectedHtml);
     const tempElement = document.createElement('div');
     tempElement.innerHTML = string_;
@@ -272,10 +291,10 @@ export const Campaigns: React.FC = () => {
       extractedTextList?.length > 0
     ) {
       const tempElement = document.createElement('div');
-      tempElement.innerHTML = firstPart;
+      tempElement.innerHTML = fixIncompleteHtml(firstPart);
       const extractedTextList_ = extractTextInfo(tempElement);
       const firstSelectedStyles =
-        extractedTextList_[extractedTextList_?.length - 1].styles;
+        extractedTextList_[extractedTextList_?.length - 1]?.styles;
       extractedTextList[0].styles = firstSelectedStyles;
     }
 
@@ -290,7 +309,7 @@ export const Campaigns: React.FC = () => {
       lastPart =
         content?.length > 0
           ? `<span style="${getStyleString({
-              ...lastSelectedLine.styles,
+              ...lastSelectedLine?.styles,
             })}">${content}</span>${remainingPart}`
           : remainingPart;
     }
@@ -312,9 +331,10 @@ export const Campaigns: React.FC = () => {
         selectedHtmlList: selectedHtmlParts,
       });
       setSelectedHtmlList(selectedHtmlList);
-      console.log('extractedText', extractedTextList);
     }
   };
+
+
   const getStyleString = (styleObj) => {
     return Object.keys(styleObj)
       .map((key) => `${key}: ${styleObj[key] ?? ''}`)
@@ -392,7 +412,10 @@ export const Campaigns: React.FC = () => {
       onChange={(e) => setHtml(e.target.value)}
       onClick={handleElementClick}
       onKeyDown={handleKeyDown}
-      onBlur={restoreSelection}
+      onBlur={() => {
+
+        restoreSelection()
+      } }
     />
   );
   return (

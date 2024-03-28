@@ -113,7 +113,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   };
 
   const handleColorChange = (event) => {
-    setColor(event.target.value);
+    setColor(event?.target?.value ?? '');
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       updateObject.fill = color;
@@ -407,12 +407,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         'Text Colour'
       )}
 
-      {/* <input
-            type="color"
-            className="w-5 h-5 mr-3"
-            value={color}
-            onChange={handleColorChange}
-          /> */}
       {getToolTip(
         <div
           style={{
