@@ -69,6 +69,11 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
 
   const getRowCellDataMap = (data: InvoiceLine[]) => {
     return data.map((line, index) => {
+      let discount = false;
+      const discountedPrice = Number(line?.discountedUnitPrice);
+      if (Number(line?.unitPrice) !== discountedPrice) {
+        discount = true;
+      }
       return {
         skuCode: line?.productVariant?.sku,
         title: {
@@ -76,7 +81,22 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
           promotionId: Number(line?.promotionIds?.[0]) || 0,
           textOverflowLimit: 40,
         },
-        pts: getFormattedAmount(Number(line?.unitPrice)),
+        pts: discount ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+            }}
+          >
+            <span>{getFormattedAmount(discountedPrice || 0)}</span>
+            <span style={{ textDecorationLine: 'line-through', opacity: 0.7 }}>
+              {getFormattedAmount(Number(line?.unitPrice) || 0)}
+            </span>
+          </div>
+        ) : (
+          <span>{getFormattedAmount(Number(line?.unitPrice) || 0)}</span>
+        ),
         orderedQty: line?.quantity,
         invoicedQty: (
           <ChatActionCreateInvoiceInput

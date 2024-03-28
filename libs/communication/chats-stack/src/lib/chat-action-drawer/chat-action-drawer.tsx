@@ -6,7 +6,9 @@ import {
   MessagePayload,
   getChatActionDrawer,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -17,6 +19,7 @@ import {
   ChatActionPricesDrawer,
   ChatActionProductDetails,
   ChatActionSchemesDrawer,
+  ChatActionSendPaymentLink,
   ChatActionViewInvoiceDrawer,
   ChatActionViewOrderDrawer,
   ChatActionsLedgersDrawer,
@@ -27,11 +30,15 @@ import './chat-action-drawer.scss';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
-  const publishFunction = usePublishMessage(pubnub);
+  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
   const userDetails = useAppSelector(getUserData);
   const userId = userDetails?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { type, suggestions, timetoken } = actionDrawer;
@@ -39,7 +46,8 @@ export const ChatActionDrawer: React.FC = () => {
   const onPublishMessage = async (
     type: MessageType,
     data: any,
-    text?: string
+    text?: string,
+    isBot?: boolean
   ) => {
     try {
       const messageId = uuid.v4() as string;
@@ -62,9 +70,8 @@ export const ChatActionDrawer: React.FC = () => {
         data,
         text,
       };
-      await publishFunction
-        .publishMessage(channelId, message, userId)
-        .then(() => {
+      if (!isBot)
+        await publishMessage(channelId, message, userId).then(() => {
           if (timetoken)
             pubnub.addMessageAction({
               channel: channelId,
@@ -72,6 +79,9 @@ export const ChatActionDrawer: React.FC = () => {
               action: { type: type, value: messageId },
             });
         });
+      else {
+        await publishBotMessage(sellerWorkspaceId, data);
+      }
     } catch (e) {
       console.error(e);
     }
@@ -103,6 +113,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_PAYMENT_REQUEST:
+      return <ChatActionSendPaymentLink />;
     default:
       return null;
   }

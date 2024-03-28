@@ -42,8 +42,6 @@ export const ChatDrawerForCreateOrderInputText = <T,>({
         actionPerformed: 'sent',
         entity: 'input',
       });
-      console.log(postBotMessageAPIResponse);
-      console.log(postBotMessageAPIResponse);
       dispatch(
         updateActionToastData({
           visibility: true,

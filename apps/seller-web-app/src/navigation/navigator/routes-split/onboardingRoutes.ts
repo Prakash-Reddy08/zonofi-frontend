@@ -12,6 +12,7 @@ import {
   WorkspaceSuccessScreen,
   TermsAndConditionsLayout as TermsAndPoliciesLayout,
   OnboardingScreen,
+  WAInviteAcceptScreen,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -19,6 +20,11 @@ const onboardingRoutes = [
     value: '/onboarding',
     element: OnboardingScreen,
     // element: InviteLoadingScreen,
+    permissions: [],
+  },
+  {
+    value: '/wa-invite',
+    element: WAInviteAcceptScreen,
     permissions: [],
   },
   {

@@ -13,7 +13,7 @@ import {
 import {
   ItemList,
   LineData,
-  OrderData,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -144,10 +144,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     setListOptions(() => {
       return listOptions?.map((orderLine) => {
         if (orderLine?.id === orderId) {
+          let editedAmt = newQty * Number(orderLine?.unitPrice);
+          const discountedPrice = Number(orderLine?.discountedUnitPrice);
+          if (Number(orderLine?.unitPrice) !== discountedPrice) {
+            editedAmt = newQty * discountedPrice;
+          }
           return {
             ...orderLine,
             editedQty: newQty,
-            editedAmt: newQty * Number(orderLine?.unitPriceWithTax),
+            editedAmt: editedAmt,
           };
         }
         return orderLine;
@@ -160,16 +165,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   };
 
   const onClosePriceDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onChange = (val: string | any[], name: string) => {
@@ -291,9 +287,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         inviteId: actionDrawer?.customerId,
         description: invoiceDetails?.note,
         orderIds: [
-          ...invoiceDetails?.orderNumbers?.map((order) => {
+          ...(invoiceDetails?.orderNumbers?.map((order) => {
             return order?.orderId;
-          }),
+          }) || []),
         ],
       });
     }

@@ -1,3 +1,7 @@
+:root {
+  --zoey-ai-primary-color: #4500ff;
+}
+
 @media screen and (max-width: 1366px) {
   .comms-font-size-mini {
     font-size: 7px !important;
@@ -145,9 +149,6 @@
     font-size: 16px !important;
   }
 }
-
-
-
 
 ::-webkit-scrollbar {
   width: 6px !important;

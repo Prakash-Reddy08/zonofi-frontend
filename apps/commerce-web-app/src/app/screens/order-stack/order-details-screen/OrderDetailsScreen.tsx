@@ -156,11 +156,11 @@ export const OrderDetailsScreen: React.FC = () => {
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-  const [newColumnConfig, setColumnConfig] = useState<Record<any, ColumnConfig>>()
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -334,23 +334,13 @@ export const OrderDetailsScreen: React.FC = () => {
         ? manualDefaultConfig
         : manualOrderConfig
       : uploadOrderConfig;
-
-  useEffect(() => {
-    if (!isUserPermittedToCreateOrder) {
-      const newColumnConfig = {
-        ...columnConfig,
-        skuCode: {
-          name: 'SKU Code',
-          field: 'checkboxNavigate',
-          isCheckboxField: false,
-        },
-      };
-      setColumnConfig(newColumnConfig);
-    } else {
-      setColumnConfig(columnConfig);
-    }
-  },[])    
-
+  if (!isUserPermittedToCreateOrder) {
+    columnConfig.skuCode = {
+      name: 'SKU Code',
+      field: 'checkboxNavigate',
+      isCheckboxField: false,
+    };
+  } 
 
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -1593,7 +1583,7 @@ export const OrderDetailsScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={newColumnConfig}
+              columnConfig={columnConfig}
               defaultSelectOrderItems={defaultSelectOrderItems}
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}

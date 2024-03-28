@@ -6,7 +6,7 @@ import {
   getFormattedAmount,
   globalStyles,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { OrderDataLine } from './interface';
 import Icon from 'react-native-easy-icon';
@@ -14,9 +14,16 @@ import Icon from 'react-native-easy-icon';
 interface ProductCardProps {
   product: ProductVariants;
   lines: OrderDataLine[];
+  poFileLineId?: string;
+  setIsReplace?: (val: boolean) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  lines,
+  poFileLineId,
+  setIsReplace,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   const orderline: OrderDataLine = useMemo(
@@ -34,6 +41,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
         skuCode: product.sku,
         title: product.name,
         total: 0,
+        discountedUnitPrice: (product.price / 100)?.toString(),
+        poFileLineId: poFileLineId,
       },
     [lines, product]
   );
@@ -92,9 +101,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
   };
 
   const onAdd = () => {
-    orderline.newQty = productMOQ;
-    orderline.isEdited = true;
-    lines.push(orderline);
+    if (!isEmpty(poFileLineId)) {
+      const index = lines.findIndex((x) => x.poFileLineId === poFileLineId);
+      const line = lines[index];
+      line.productVariantId = product.id;
+      line.title = product.name;
+      line.isEdited = true;
+      line.moq = product.minOrderQty;
+      line.price = product.price / 100;
+      line.quantity = 0;
+      line.newQty = product.minOrderQty;
+      setIsReplace(true);
+    } else {
+      orderline.newQty = productMOQ;
+      orderline.isEdited = true;
+      lines.push(orderline);
+    }
     setValue(productMOQ?.toString());
   };
 
@@ -126,7 +148,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
             product?.minOrderQty
           } | SKU Code: ${product?.sku}`}
         </div>
-        {!_.isEmpty(promotion) && (
+        {!isEmpty(promotion) && (
           <div
             className="sub-text"
             style={{ ...theme.fontConfig.regular, color: '#5B3EF4' }}
@@ -148,9 +170,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
                 onBlur={(e) => {
                   const qty = Number(e?.target.value);
                   onEdit(
-                    !_.isNaN(qty)
-                      ? qty.toString()
-                      : orderline.quantity.toString()
+                    !isNaN(qty) ? qty.toString() : orderline.quantity.toString()
                   );
                 }}
               />
@@ -172,7 +192,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, lines }) => {
             style={{ ...theme.fontConfig.bold, color: theme.secondary }}
             onClick={onAdd}
           >
-            Add to Order
+            {isEmpty(poFileLineId) ? 'Add to Order' : 'Map Product'}
             <Icon
               name="arrow-circle-right"
               type="font-awesome5"

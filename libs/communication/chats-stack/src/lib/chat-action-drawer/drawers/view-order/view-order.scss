@@ -12,9 +12,10 @@ main.order-container {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    margin-inline: 16px;
 
     &.header-section {
-      margin: 4px 16px;
+      margin-block: 4px;
 
       .header-content {
         display: flex;
@@ -267,7 +268,28 @@ main.order-container {
       }
 
       .order-data {
-        padding: 16px;
+        overflow: scroll;
+
+        .row {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-start;
+          gap: 42px;
+          padding: 16px;
+        }
+
+        .column {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
+          img {
+            border: 1px solid #bfc0c2;
+            border-radius: 8px;
+            width: 175px;
+            object-fit: contain;
+          }
+        }
 
         .heading {
           font-size: 12px;

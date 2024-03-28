@@ -1,4 +1,3 @@
-import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -7,7 +6,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  debounce,
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -19,15 +17,13 @@ interface ViewOrderTableProps {
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   isEdit: boolean;
-  setIsEdit: (val: boolean) => void;
-  onSaveChanges: () => void;
-  searchKey: string;
   activeRowInput: number;
   keyboardHandler: (
     actionType: string,
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
   ) => any;
+  onReplace: (val: string, poFileLineId: string) => void;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -35,11 +31,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   data,
   setData,
   isEdit,
-  setIsEdit,
-  onSaveChanges,
-  searchKey,
   activeRowInput,
   keyboardHandler,
+  onReplace,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
@@ -83,119 +77,102 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
-      ?.map((item, index) => ({
-        ...item,
-        skuCode: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.table.underline,
-              textDecoration: item?.skuCode !== '-' && 'underline',
-            }}
-          >
-            {item?.skuCode}
-          </div>
-        ),
-        title: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.text.primary,
-            }}
-          >
-            {item?.title}
-          </div>
-        ),
-        quantity:
-          isEdit && item?.productVariantId ? (
-            <InputField
-              theme={theme}
-              initialVal={item?.newQty}
-              onChange={updateQuantity}
-              key={index}
-              itemIndex={index}
-              activeRowInput={activeRowInput}
-              keyboardHandler={keyboardHandler}
-            />
-          ) : (
-            item?.quantity
+      ?.map((item, index) => {
+        let discount = false;
+        const discountedPrice = Number(item?.discountedUnitPrice);
+        if (item?.price !== discountedPrice) {
+          discount = true;
+        }
+        return {
+          ...item,
+          skuCode: (
+            <div
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.table.underline,
+                textDecoration: item?.skuCode !== '-' && 'underline',
+              }}
+            >
+              {item?.skuCode}
+            </div>
           ),
-        price: getFormattedAmount(item?.price || 0),
-        total: getFormattedAmount(
-          (isEdit ? item?.price * item?.newQty : item?.total) || 0
-        ),
-        action: (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <COMMS_SVGS.DeleteIcon
-              color="#EA0500"
-              onClick={() => deleteItem(index)}
-            />
-          </div>
-        ),
-        deleted: item.deleted,
-      }))
+          title: (
+            <div
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+              }}
+            >
+              {item?.title || item?.uploadedName || '-'}
+            </div>
+          ),
+          quantity:
+            isEdit && item?.productVariantId ? (
+              <InputField
+                theme={theme}
+                initialVal={item?.newQty}
+                onChange={updateQuantity}
+                key={index}
+                itemIndex={index}
+                activeRowInput={activeRowInput}
+                keyboardHandler={keyboardHandler}
+              />
+            ) : (
+              item?.quantity
+            ),
+          price: discount ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+              }}
+            >
+              <span>{getFormattedAmount(discountedPrice || 0)}</span>
+              <span
+                style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+              >
+                {getFormattedAmount(item?.price || 0)}
+              </span>
+            </div>
+          ) : (
+            <span>{getFormattedAmount(item?.price || 0)}</span>
+          ),
+          total: getFormattedAmount(
+            (isEdit ? item?.price * item?.newQty : item?.total) || 0
+          ),
+          action: (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <COMMS_SVGS.ReplaceIcon
+                onClick={() =>
+                  onReplace(
+                    item?.productVariantId ? item?.title : item?.uploadedName,
+                    item.poFileLineId || ''
+                  )
+                }
+                style={{ cursor: 'pointer' }}
+              />
+              <COMMS_SVGS.DeleteIcon
+                color="#EA0500"
+                onClick={() => deleteItem(index)}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          ),
+          deleted: item.deleted,
+        };
+      })
       ?.filter((x) => !isEdit || (isEdit && !x.deleted));
   };
-
-  const viewActions = () => (
-    <div className="action-section">
-      <Tooltip title={'Edit Order'}>
-        <div className="button" onClick={() => setIsEdit(true)}>
-          <COMMS_SVGS.EditIcon />
-        </div>
-      </Tooltip>
-      {/* <Tooltip title ={'View Parsed Image'}>
-        
-      <Icon
-        name="image"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip>
-      <Tooltip title={'View Order Details in Orders'}>
-      <Icon
-        name="external-link"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip> */}
-    </div>
-  );
-
-  const editActions = () => (
-    <div className="action-section">
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          border: `1px solid ${theme.secondary}`,
-          backgroundColor: theme.primary,
-          color: theme.secondary,
-        }}
-        onClick={() => {
-          setIsEdit(false);
-        }}
-      >
-        Cancel
-      </button>
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          color: '#F2F2F2',
-          background: theme.secondary,
-          border: 'none',
-        }}
-        onClick={() => onSaveChanges()}
-      >
-        Save Changes{' '}
-      </button>
-    </div>
-  );
 
   const columns = useReactTableCell(
     columnConfig,
@@ -211,7 +188,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   }, [data, sortBy, sortDirection]);
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data || [])} />
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data || [])}
+      customStyles={{ borderTop: 'none' }}
+    />
   );
 };
 

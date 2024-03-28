@@ -32,6 +32,7 @@ export enum ListInputItemOptions {
   returnType = 'Return Type',
   returnLineStatus = 'Return Line Status',
   ledgerTransactionType = 'Transaction Type',
+  outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',

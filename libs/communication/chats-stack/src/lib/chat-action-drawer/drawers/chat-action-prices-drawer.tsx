@@ -9,7 +9,6 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  ChatActionType,
   ChatActionViewVariant,
   ListInputItemOptions,
   MessageType,
@@ -23,6 +22,7 @@ import {
 import {
   PriceListMessageItem,
   ProductVariants,
+  closeChatActionDrawer,
   dispatch,
   getAppliedFilters,
   getChatActionDrawer,
@@ -30,12 +30,10 @@ import {
   getCurrentChannel,
   getPaginationKey,
   getWorkspaceId,
-  updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
@@ -45,6 +43,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { isEmpty, isNaN } from 'lodash';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -208,16 +207,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     setSearchKey('');
     setSelectedOptions([]);
     setNote('');
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -585,19 +575,48 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     });
   };
 
+  const selectedInCurrentPage = useMemo(() => {
+    let res = 0;
+    let selectedCount = 0;
+    productsListAPIResponse?.data?.products?.forEach((product) => {
+      selectedOptions?.forEach((selProduct) => {
+        if (product?.productVariants?.[0]?.id === selProduct?.id) {
+          selectedCount += 1;
+        }
+      });
+    });
+    if (selectedCount === productsListAPIResponse?.data?.products?.length) {
+      res = 1;
+    } else if (
+      selectedCount !== 0 &&
+      selectedCount < productsListAPIResponse?.data?.products?.length
+    ) {
+      res = 2;
+    }
+    return res;
+  }, [productsListAPIResponse, selectedOptions]);
+
   const checkboxData = {
     checkboxIcon:
-      selectedOptions?.length > 0
-        ? selectedOptions?.length ===
-          productsListAPIResponse?.data?.products?.length
-          ? COMMS_SVGS.CheckboxCheckedSVG
-          : COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+      selectedInCurrentPage === 0
+        ? COMMS_SVGS.CheckboxUncheckedSVG
+        : selectedInCurrentPage === 1
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
-      if (selectedOptions?.length !== 0) {
-        setSelectedOptions([]);
+      if (selectedInCurrentPage === 0) {
+        setSelectedOptions([...selectedOptions, ...listOptions]);
       } else {
-        setSelectedOptions(listOptions);
+        const filteredOptions = selectedOptions?.filter((selProduct) => {
+          let res = true;
+          productsListAPIResponse?.data?.products?.forEach((product) => {
+            if (product?.productVariants?.[0]?.id === selProduct?.id) {
+              res = false;
+            }
+          });
+          return res;
+        });
+        setSelectedOptions([...filteredOptions]);
       }
     },
   };
@@ -613,15 +632,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -646,7 +657,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 
