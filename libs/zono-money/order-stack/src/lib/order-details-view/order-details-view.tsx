@@ -10,18 +10,21 @@ import './order-details.scss';
 
 interface OrderDetailsViewProps {
   orderData: PoOrderDetailsResponse;
-  getOrder: () => void;
 }
 
 export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
   orderData,
-  getOrder,
 }) => {
   const [selectedTab, setSelectedTab] = useState('details');
 
   const tabs: Record<string, JSX.Element> = {
     details: <OrderDetails orderData={orderData} />,
-    products: <OrderProductsList poLines={orderData?.lines || []} />,
+    products: (
+      <OrderProductsList
+        poLines={orderData?.lines || []}
+        showPrice={orderData.showPrice}
+      />
+    ),
     history: <OrderHistory orderId={orderData?.lines[0]?.orderId || 0} />,
   };
 

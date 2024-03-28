@@ -74,7 +74,7 @@ export const OrderDetailsScreen: React.FC = () => {
           setIsEdit={setIsEdit}
         />
       ) : (
-        <OrderDetailsView orderData={orderData} getOrder={getOrder} />
+        <OrderDetailsView orderData={orderData} />
       )}
       {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS && (
         <Button
