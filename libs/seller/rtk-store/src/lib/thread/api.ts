@@ -18,7 +18,7 @@ export const threadApi = Api.injectEndpoints({
     createIssueThread: builder.mutation<Thread | Thread[], CreateIssueThread>({
       query(arg) {
         return {
-          url: `hub/communication-v2/api/threads/issue`,
+          url: `communication-v2/api/threads/issue`,
           method: 'POST',
           body: arg,
         };
@@ -62,7 +62,7 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/communication-v2/api/threads`,
+          url: `communication-v2/api/threads`,
           method: 'GET',
           params: arg,
         };
@@ -78,7 +78,7 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/communication-v2/api/threads`,
+          url: `communication-v2/api/threads`,
           method: 'PUT',
           body: arg,
         };

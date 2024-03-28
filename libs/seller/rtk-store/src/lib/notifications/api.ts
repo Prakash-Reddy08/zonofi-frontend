@@ -26,7 +26,7 @@ export const notificationsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/communication-v2/api/channels/app/communication/${arg.workspaceId}`,
+          url: `communication-v2/api/channels/app/communication/${arg.workspaceId}`,
           method: 'GET',
           params: {
             sellerWorkspaceId: arg.workspaceId,
@@ -41,7 +41,7 @@ export const notificationsApi = Api.injectEndpoints({
     >({
       query(Request) {
         return {
-          url: `hub/communication-v2/api/channels/app/communication/${Request.workspaceId}`,
+          url: `communication-v2/api/channels/app/communication/${Request.workspaceId}`,
           method: 'POST',
           body: Request,
         };

@@ -25,7 +25,7 @@ export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
-        url: `hub/communication-v2/api/channel/member`,
+        url: `communication-v2/api/channel/member`,
         method: 'POST',
         body: { ...arg, random: Math.random() },
       }),
@@ -43,7 +43,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     changeChannelMemberRole: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
-        url: `hub/communication-v2/api/channel/member`,
+        url: `communication-v2/api/channel/member`,
         method: 'POST',
         body: { ...arg, random: Math.random() },
       }),
@@ -62,14 +62,14 @@ export const communicationApi = Api.injectEndpoints({
     }),
     removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
       query: (arg) => ({
-        url: `hub/communication-v2/api/channel/member`,
+        url: `communication-v2/api/channel/member`,
         method: 'PUT',
         body: arg,
       }),
     }),
     deleteChannelV2: builder.mutation<void, DeleteChannelV2Request>({
       query: (args) => ({
-        url: `hub/communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
+        url: `communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
         method: 'DELETE',
         body: args,
       }),
@@ -99,7 +99,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     deleteFolderV2: builder.mutation<void, any>({
       query: (args) => ({
-        url: `hub/communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
+        url: `communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
         method: 'DELETE',
         body: args,
       }),
@@ -123,7 +123,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     moveChannel: builder.mutation<void, MoveChannelRequest>({
       query: (args) => ({
-        url: `hub/communication-v2/api/channels/move/${args.workspaceId}`,
+        url: `communication-v2/api/channels/move/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -154,7 +154,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
-        url: `hub/communication-v2/api/channels`,
+        url: `communication-v2/api/channels`,
         method: 'POST',
         body: arg,
       }),
@@ -183,7 +183,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     createFolder: builder.mutation<Folder, any>({
       query: (args) => ({
-        url: `hub/communication-v2/api/folder/${args.workspaceId}`,
+        url: `communication-v2/api/folder/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -212,7 +212,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     moveFolder: builder.mutation<Folder, any>({
       query: (args) => ({
-        url: `hub/communication-v2/api/folder/move/${args.workspaceId}`,
+        url: `communication-v2/api/folder/move/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -257,7 +257,7 @@ export const communicationApi = Api.injectEndpoints({
         }
 
         return {
-          url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
+          url: `communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',
@@ -273,7 +273,7 @@ export const communicationApi = Api.injectEndpoints({
           queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
         return {
-          url: `hub/communication-v2/api/folder/${workspaceId}?${queryParams.join(
+          url: `communication-v2/api/folder/${workspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',
@@ -284,7 +284,7 @@ export const communicationApi = Api.injectEndpoints({
       query: (payload) => {
         const { workspaceId, channelId, sellerWorkspaceId } = payload;
         return {
-          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -298,7 +298,7 @@ export const communicationApi = Api.injectEndpoints({
       query: (arg) => {
         const { channelId, ...params } = arg;
         return {
-          url: `hub/communication-v2/api/channels/leave/${channelId}`,
+          url: `communication-v2/api/channels/leave/${channelId}`,
           method: 'GET',
           params: params,
           responseHandler: (response) => response.text(),
@@ -307,7 +307,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     acceptChannelInvite: builder.mutation<any, AcceptChannelInviteRequest>({
       query: (payload) => ({
-        url: `hub/communication-v2/api/channels/invite`,
+        url: `communication-v2/api/channels/invite`,
         method: 'POST',
         body: payload,
       }),
@@ -326,7 +326,7 @@ export const communicationApi = Api.injectEndpoints({
       query: (arg) => {
         const { channelId, ...params } = arg;
         return {
-          url: `hub/communication-v2/api/channels/find/${channelId}`,
+          url: `communication-v2/api/channels/find/${channelId}`,
           method: 'GET',
           params: params,
         };
@@ -343,7 +343,7 @@ export const communicationApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: 'hub/communication-v2/api/communicate/send',
+          url: 'communication-v2/api/communicate/send',
           method: 'POST',
           body: arg,
         };
