@@ -24,21 +24,25 @@ import { OrderRawData } from './order-raw-data';
 interface OrderDetailsProps {
   data: OrderData;
   customerId: string;
-  isEdit: boolean;
-  setIsEdit: (val: boolean) => void;
-  getOrder: () => void;
   allowEdit: boolean;
   isPO: boolean;
+  onSave: (id: number) => any;
+  updateLines: (lines: OrderDataLine[]) => void;
+  editLineId: number;
+  setEditLineId: (val: number) => any;
+  onDelete: () => any;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
   data,
   customerId,
-  isEdit,
-  setIsEdit,
-  getOrder,
   allowEdit,
   isPO,
+  onSave,
+  updateLines,
+  editLineId,
+  setEditLineId,
+  onDelete,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -59,7 +63,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
   const [fetchCustomerProducts] = useGetProductsListMutation();
   const [fetchCfaProducts] = useGetCfaProductsListMutation();
   const fetchProducts = useMemo(
@@ -71,37 +74,38 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const onSearchHandler = debounce(
     (value: string) => {
       setSearchKey(value);
-      if (!isEdit && value !== '') {
-        const newData = data?.lines?.filter((item) => {
-          return (
-            item?.title
-              ?.toLowerCase()
-              ?.replace('  ', ' ')
-              ?.includes(value?.toLowerCase()) ||
-            item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
-          );
-        });
-        setFilteredData(newData);
-      } else if (isEdit) {
-        if (value === '') setProductsList([]);
-        else {
-          fetchProducts({
-            workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-            params: { pageNo: 1, pageSize: 10, customerId: customerId },
-            body: { searchKey: value },
-          })
-            .unwrap()
-            .then((res) => {
-              const data = res?.products?.map((x) => x.productVariants?.[0]);
-              setProductsList(data);
-            })
-            .catch((e) => console.error(e));
-        }
-      } else {
-        setFilteredData(data?.lines || []);
-      }
+      // if (!isEdit && value !== '') {
+      //   const newData = data?.lines?.filter((item) => {
+      //     return (
+      //       item?.title
+      //         ?.toLowerCase()
+      //         ?.replace('  ', ' ')
+      //         ?.includes(value?.toLowerCase()) ||
+      //       item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
+      //     );
+      //   });
+      //   setFilteredData(newData);
+      // } else if (isEdit) {
+      //   if (value === '') setProductsList([]);
+      //   else {
+      //     fetchProducts({
+      //       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      //       params: { pageNo: 1, pageSize: 10, customerId: customerId },
+      //       body: { searchKey: value },
+      //     })
+      //       .unwrap()
+      //       .then((res) => {
+      //         const data = res?.products?.map((x) => x.productVariants?.[0]);
+      //         setProductsList(data);
+      //       })
+      //       .catch((e) => console.error(e));
+      //   }
+      // } else {
+      //   setFilteredData(data?.lines || []);
+      // }
     },
-    isEdit ? 500 : 0
+    // isEdit ? 500 : 0
+    500
   );
 
   const keyboardHandler = (
@@ -130,44 +134,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   };
 
-  const onSaveChanges = (isReplace?: boolean) => {
-    const newLines = [...(filteredData || [])];
-    const updatedLines: UpdatedLine[] = newLines
-      ?.filter((item) => item?.isEdited)
-      ?.map((line) => {
-        const lineData: UpdatedLine = {
-          quantity: line?.deleted
-            ? '0'
-            : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
-        };
-        if (line?.productVariantId)
-          lineData.productVariantId = line.productVariantId;
-        if (isReplace && line?.orderLineId)
-          lineData.orderLineId = line.orderLineId;
-        else if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-        return lineData;
-      });
-
-    if (updatedLines?.length) {
-      const payload: UpdateOrderRequest = {
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: { customerId: customerId, lines: updatedLines },
-      };
-      if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
-        payload.body.poFileId = data.poFileId;
-      if (!updatedLines.every((x) => _.isUndefined(x.productVariantId)))
-        payload.body.orderId = data.lines
-          .find((x) => x.orderId)
-          ?.orderId?.toString();
-      editOrder(payload);
-    }
-    if (!updatedLines.length) {
-      setIsEdit(false);
-      setSearchActive(false);
-    }
-  };
-
-  const columnConfig = isEdit ? editConfig : viewConfig;
+  const columnConfig = viewConfig;
+  // const columnConfig = isEdit ? editConfig : viewConfig;
 
   const tabData: Record<string, JSX.Element> = {
     products: (
@@ -175,10 +143,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         columnConfig={columnConfig}
         data={filteredData || []}
         setData={(val) => {
-          setFilteredData(val);
           keyboardHandler('blur', activeRowInput);
+          updateLines(val);
         }}
-        isEdit={isEdit}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
         onReplace={(val: string, poFileLineId: string) => {
@@ -186,6 +153,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           setSearchKey(val);
           setSelectedPoLine(poFileLineId);
         }}
+        onSave={onSave}
+        editLineId={editLineId}
+        setEditLineId={setEditLineId}
+        onDelete={onDelete}
       />
     ),
     orderData: (
@@ -197,73 +168,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     ),
     statusHistory: <div>Status History</div>,
   };
-
-  const viewActionButtons: Record<
-    string,
-    {
-      tooltip: string;
-      icon: JSX.Element;
-      onClick: () => void;
-      isVisible: boolean;
-    }
-  > = {
-    search: {
-      tooltip: 'Search',
-      icon: <COMMS_SVGS.Search width={24} />,
-      onClick: () => setSearchActive(true),
-      isVisible: true,
-    },
-    edit: {
-      tooltip: 'Edit Order',
-      icon: <COMMS_SVGS.EditIcon />,
-      onClick: () => {
-        setIsEdit(true);
-        setSearchActive(true);
-      },
-      isVisible: allowEdit,
-    },
-  };
-
-  const actionButtons: Record<
-    string,
-    { isVisible: boolean; style: React.CSSProperties; onClick: () => void }
-  > = {
-    cancel: {
-      isVisible: isEdit,
-      style: {
-        border: `1px solid ${theme.secondary}`,
-        backgroundColor: theme.primary,
-        color: theme.secondary,
-      },
-      onClick: () => {
-        setIsEdit(false);
-        setSearchActive(false);
-        setSearchKey('');
-        setSelectedPoLine('');
-      },
-    },
-    saveChanges: {
-      isVisible: isEdit && allowEdit,
-      style: {
-        color: '#F2F2F2',
-        background: theme.secondary,
-        border: 'none',
-      },
-      onClick: () => {
-        onSaveChanges(isReplace);
-        setIsEdit(false);
-        setSearchActive(false);
-        setSearchKey('');
-        setSelectedPoLine('');
-      },
-    },
-  };
-
-  useEffect(() => {
-    if (editOrderResponse?.isSuccess) {
-      getOrder();
-    }
-  }, [editOrderResponse]);
 
   useEffect(() => {
     if (data?.lines?.length !== 0) {
@@ -305,54 +209,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 {_.startCase(_.camelCase(tab))}
               </span>
             ))}
-          </div>
-        )}
-        {selectedTab === 'products' && (
-          <div className="action-section">
-            {isEdit
-              ? Object.entries(actionButtons)
-                  ?.filter((x) => x[1].isVisible)
-                  ?.map(([buttonKey, { style, onClick }], index) => (
-                    <button
-                      key={index}
-                      style={{
-                        ...theme.fontConfig.regular,
-                        ...style,
-                      }}
-                      onClick={onClick}
-                    >
-                      {_.startCase(_.camelCase(buttonKey))}
-                    </button>
-                  ))
-              : Object.entries(viewActionButtons)
-                  .filter((x) => x[1].isVisible)
-                  .map(([buttonKey, { icon, onClick, tooltip }]) => (
-                    <Tooltip
-                      title={tooltip}
-                      onMouseEnter={() => setHover(buttonKey)}
-                      onMouseLeave={() => setHover('')}
-                    >
-                      <div
-                        className="button"
-                        onClick={onClick}
-                        style={
-                          buttonKey === hover
-                            ? {
-                                color: theme.secondary,
-                                border: `1px solid ${theme.secondary}`,
-                                background: `${theme.secondary}1A`,
-                                cursor: 'pointer',
-                              }
-                            : {
-                                border: '1px solid transparent',
-                                cursor: 'pointer',
-                              }
-                        }
-                      >
-                        {icon}
-                      </div>
-                    </Tooltip>
-                  ))}
           </div>
         )}
       </div>
