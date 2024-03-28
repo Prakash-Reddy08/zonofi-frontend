@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "855222564162",
-    "project_id": "zonodigital-prod",
-    "storage_bucket": "zonodigital-prod.appspot.com"
+    "project_number": "456126078185",
+    "project_id": "zonodigital",
+    "storage_bucket": "zonodigital.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:855222564162:android:9487e83fe69d0f0a0084db",
+        "mobilesdk_app_id": "1:456126078185:android:94d2b430c858cb4904e478",
         "android_client_info": {
-          "package_name": "com.zono.digital"
+          "package_name": "com.zotok"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyApPiXdBd8r9yAbBcOVkUtT5eJsPA8u_t8"
+          "current_key": "AIzaSyBb7ThRRIC3cSfNOEoVgR7OtPeRnvQxL3U"
         }
       ],
       "services": {

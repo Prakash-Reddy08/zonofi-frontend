@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyC7ocNweYoyRQ5JxA7Xq6mMzGjcco9VGFg</string>
+	<string>AIzaSyAwKuqJsjdBj9aK8Wq6Icfcsr6V3FkrZYY</string>
 	<key>GCM_SENDER_ID</key>
-	<string>855222564162</string>
+	<string>456126078185</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.zono.digital</string>
+	<string>com.zotok</string>
 	<key>PROJECT_ID</key>
-	<string>zonodigital-prod</string>
+	<string>zonodigital</string>
 	<key>STORAGE_BUCKET</key>
-	<string>zonodigital-prod.appspot.com</string>
+	<string>zonodigital.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:855222564162:ios:ac46d9144bc9f92f0084db</string>
+	<string>1:456126078185:ios:21b83d4473a29bdb04e478</string>
 </dict>
 </plist>
