@@ -84,19 +84,30 @@ export const Campaigns: React.FC = () => {
   };
 
   const restoreSelection = () => {
-    // const selection = window.getSelection();
-    // if (selection.rangeCount > 0) {
-    //   const savedRange = selection.getRangeAt(0).cloneRange();
-    //   selection.removeAllRanges();
-    //   selection.addRange(savedRange);
-    // }
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      const savedRange = selection.getRangeAt(0).cloneRange();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    }
   };
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:2;"><br></div>`;
-      setHtml((prevHtml) => prevHtml + newLineHtml);
+      const selection = window.getSelection();
+      const range = selection.getRangeAt(0);
+      const newLine = document.createElement('div');
+      newLine.style.fontFamily = 'Arial';
+      newLine.style.fontSize = '16px';
+      newLine.style.color = '#000';
+      newLine.style.lineHeight = '2';
+      newLine.appendChild(document.createElement('br')); 
+      range.insertNode(newLine);
+      range.setStartAfter(newLine); 
+      range.collapse(true);
+      // const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:2;"><br></div>`;
+      // setHtml((prevHtml) => prevHtml + newLineHtml);
     }
   };
 
@@ -275,7 +286,6 @@ export const Campaigns: React.FC = () => {
       const index = index_ === -1 ? lastPart?.length : index_;
       const content = lastPart?.slice(0, index);
       const remainingPart = lastPart?.slice(index, lastPart?.length);
-      console.log('lastPart', content, remainingPart);
 
       lastPart =
         content?.length > 0
@@ -284,11 +294,6 @@ export const Campaigns: React.FC = () => {
             })}">${content}</span>${remainingPart}`
           : remainingPart;
     }
-
-    console.log('selected', firstPart, extractedTextList, lastPart);
-
-    console.log('string_', string_, extractedTextList);
-    // const textList = extractedText.split(',').filter(text => text.trim() !== '');
 
     if (selection && selection.toString().trim() !== '') {
       const selectedHtmlList = selection
@@ -317,6 +322,9 @@ export const Campaigns: React.FC = () => {
   };
 
   const handleStyleChange = (selectedObject: StylesObj) => {
+
+
+    console.log('selectedObject', selectedObject)
     const styles = {
       ...(selectedObject?.fill && { color: selectedObject.fill }),
       ...(selectedObject?.fontSize && {
@@ -358,14 +366,6 @@ export const Campaigns: React.FC = () => {
         })
         ?.join('');
 
-      // if (!updatedHtml?.firstPart_?.endsWith('>')) {
-      //      const tempElement = document.createElement('div');
-      //     tempElement.innerHTML = updatedHtml.firstPart;
-      //     const extractedTextList = extractTextInfo(tempElement);
-      //     const firstSelectedStyles =  extractedTextList[extractedTextList?.length - 1].styles
-      //     console.log('firstSelectedStyles', firstSelectedStyles)
-      // }
-
       const newHtml =
         updatedHtml.firstPart + replacedString + updatedHtml.lastPart;
       if (!_.isEmpty(selectedHtml)) {
@@ -392,7 +392,7 @@ export const Campaigns: React.FC = () => {
       onChange={(e) => setHtml(e.target.value)}
       onClick={handleElementClick}
       onKeyDown={handleKeyDown}
-      // onBlur={restoreSelection}
+      onBlur={restoreSelection}
     />
   );
   return (
