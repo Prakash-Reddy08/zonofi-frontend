@@ -1,4 +1,4 @@
-package com.zono.digital;
+package com.zotok;
 
 import android.app.Application;
 import com.facebook.react.PackageList;

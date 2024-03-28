@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.zono.digital.qa</string>
+	<string>com.zotok.qa</string>
 	<key>PROJECT_ID</key>
 	<string>zonodigital</string>
 	<key>STORAGE_BUCKET</key>
