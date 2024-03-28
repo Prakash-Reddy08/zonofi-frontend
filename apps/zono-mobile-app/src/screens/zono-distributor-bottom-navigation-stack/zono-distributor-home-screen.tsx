@@ -24,12 +24,18 @@ import {
 import {
   EntityType,
   PoListOrderResponse,
+  dispatch,
+  getLinkedWorkspaces,
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCumulativeCampaignsQuery,
   useLazyGetCumulativeProductsQuery,
+  getCampaigns,
+  updateCampaigns,
+  CumulativeCampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -38,30 +44,18 @@ import { Skeleton } from '@rneui/themed';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
-const promotionjson = [
-  {
-    promotionUrl: '',
-    id: '',
-    invitedId: '',
-    principalWorkspaceId: '',
-    spaceName: '',
-    clientWorkspaceId: '',
-    profilePic: '',
-    customerCode: '',
-  },
-];
 
 export const ZonoDistributorHomeScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorHomeScreen'>
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchProducts, productsRes] = useLazyGetCumulativeProductsQuery();
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
-
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
-
+  const campaigns = useAppSelector(getCampaigns);
   const [imageContainerHeight, setImageContainerHeight] =
     React.useState<number>(IMAGE_DIMENTION);
 
@@ -69,6 +63,20 @@ export const ZonoDistributorHomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const isShowCampaign = React.useMemo(
+    () =>
+      campaignsRes.isFetching ||
+      (campaignsRes.isSuccess && campaigns?.length > 0),
+    [campaignsRes, campaigns]
+  );
+
+  const isShowProducts = React.useMemo(
+    () =>
+      campaignsRes.isFetching ||
+      (productsRes.isSuccess && products?.length > 0),
+    [productsRes, products]
+  );
 
   const handleImageLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
@@ -86,9 +94,42 @@ export const ZonoDistributorHomeScreen: React.FC<
     });
   }, []);
 
+  const handleCampaign = (campaign: CumulativeCampaignDetails) => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: campaign.spaceName,
+        id: campaign?.id,
+        inviteId: campaign?.inviteId,
+        principalWorkspaceId: campaign?.principalWorkspaceId,
+        spaceName: campaign?.spaceName,
+        workspaceId: campaign?.clientWorkspaceId,
+        profilePic: campaign?.profilePic,
+        customerCode: campaign?.customerCode,
+      })
+    );
+    navigation.navigate(
+      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
+    );
+  };
+
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
-      console.log('campaignsRes => ', campaignsRes);
+      const allCampaigns = [];
+      campaignsRes.data?.forEach((campaign) => {
+        const foundPrincipal = linkedWorkspaces.find(
+          (linkedPrincipal) =>
+            linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
+        );
+
+        if (foundPrincipal) {
+          const tempCampaigns = campaign.promotionUrls.map((url) => ({
+            imgUrl: url,
+            ...foundPrincipal,
+          }));
+          allCampaigns.push(...tempCampaigns);
+        }
+      });
+      dispatch(updateCampaigns(allCampaigns));
     }
   }, [campaignsRes]);
 
@@ -97,13 +138,18 @@ export const ZonoDistributorHomeScreen: React.FC<
       console.log('productsRes => ', productsRes);
       let allProducts = [];
       productsRes.data?.principals.forEach((principal) => {
-        const tempProducts = principal.products.map((product) => ({
-          spaceName: principal.spaceName,
-          customerInviteId: principal.customerInviteId,
-          sellerworkspaceId: principal.sellerworkspaceId,
-          ...product,
-        }));
-        allProducts.push(...tempProducts);
+        const foundPrincipal = linkedWorkspaces.find(
+          (linkedPrincipal) =>
+            linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
+        );
+
+        if (foundPrincipal) {
+          const tempProducts = principal.products.map((product) => ({
+            ...product,
+            ...foundPrincipal,
+          }));
+          allProducts.push(...tempProducts);
+        }
       });
 
       setProducts(allProducts);
@@ -133,7 +179,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           },
         ]}
       >
-        {
+        {isShowCampaign && (
           <View style={{ height: imageContainerHeight + 30 }}>
             <ScrollView
               horizontal
@@ -164,19 +210,18 @@ export const ZonoDistributorHomeScreen: React.FC<
                         }}
                       />
                     ))
-                : campaignsRes.data?.map((campaignUrl, index) => (
+                : campaigns?.map((campaign, index) => (
                     <TouchableOpacity
+                      key={index}
                       activeOpacity={1}
                       onPress={() => {
-                        navigation.navigate(
-                          ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-                        );
+                        handleCampaign(campaign);
                       }}
                     >
                       <Image
                         onLayout={handleImageLayout}
                         key={index}
-                        source={{ uri: campaignUrl }}
+                        source={{ uri: campaign.imgUrl }}
                         style={[
                           {
                             borderRadius: 4,
@@ -190,12 +235,13 @@ export const ZonoDistributorHomeScreen: React.FC<
                   ))}
             </ScrollView>
           </View>
-        }
-        {!productsRes.error && products?.length > 0 && (
+        )}
+        {isShowProducts && (
           <>
             <Text
               style={[
                 globalStyles.mH16,
+                !isShowCampaign && globalStyles.mT16,
                 fonts.ttHovesDemiBold,
                 {
                   color: '#091E42',
