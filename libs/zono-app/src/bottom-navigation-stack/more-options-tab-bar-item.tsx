@@ -47,7 +47,13 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
             globalStyles.justifyContentCenter,
           ]}
         >
-          {isPharmConnect ? <SVGS.MoreOptions /> : <SVGS.PlusIcon />}
+          {isPharmConnect ? (
+            <SVGS.MoreOptions />
+          ) : isFocused ? (
+            <SVGS.Cross />
+          ) : (
+            <SVGS.PlusIcon />
+          )}
         </LinearGradient>
       </View>
       <Text

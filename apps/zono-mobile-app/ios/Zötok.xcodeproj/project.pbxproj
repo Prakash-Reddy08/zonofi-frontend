@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		00E356F31AD99517003FC87E /* Pharmconnect2Tests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */; };
+		00E356F31AD99517003FC87E /* ZoTokTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* ZoTokTests.m */; };
 		0218A9DF6C104B42A246544D /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
 		089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
 		09B8BCBC65B2446DB5DF69BF /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
@@ -177,23 +177,23 @@
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
-			remoteInfo = Pharmconnect2;
+			remoteInfo = "ZoTok";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Pharmconnect2Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E356EE1AD99517003FC87E /* ZoTokTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "ZoTokTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Pharmconnect2Tests.m; sourceTree = "<group>"; };
+		00E356F21AD99517003FC87E /* ZoTokTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ZoTokTests.m"; sourceTree = "<group>"; };
 		08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ThinItalic.ttf"; path = "../src/assets/fonts/Poppins-ThinItalic.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* Pharmconnect2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = Pharmconnect2/AppDelegate.h; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = Pharmconnect2/AppDelegate.mm; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Pharmconnect2/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Pharmconnect2/Info.plist; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Pharmconnect2/main.m; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* ZoTok.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ZoTok.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = "ZoTok/AppDelegate.h"; sourceTree = "<group>"; };
+		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = "ZoTok/AppDelegate.mm"; sourceTree = "<group>"; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = "ZoTok/Images.xcassets"; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "ZoTok/Info.plist"; sourceTree = "<group>"; };
+		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = "ZoTok/main.m"; sourceTree = "<group>"; };
 		14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Italic.ttf"; path = "../src/assets/fonts/Poppins-Italic.ttf"; sourceTree = "<group>"; };
-		1D0A15DB90E2F02C33C2673D /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
+		1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.release.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.release.xcconfig"; sourceTree = "<group>"; };
 		3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-MediumItalic.ttf"; path = "../src/assets/fonts/Poppins-MediumItalic.ttf"; sourceTree = "<group>"; };
 		378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBold.ttf"; path = "../src/assets/fonts/Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
 		4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Black.ttf"; path = "../src/assets/fonts/Poppins-Black.ttf"; sourceTree = "<group>"; };
@@ -223,20 +223,20 @@
 		705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = MaterialCommunityIcons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
 		705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Octicons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
 		7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Qa.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7088B0EF2B28C13300608E51 /* Pharmconnect2 qa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 qa-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 qa-Info.plist"; sourceTree = "<absolute>"; };
+		7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok qa-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok qa-Info.plist"; sourceTree = "<absolute>"; };
 		7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Uat.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7088B1252B28C13D00608E51 /* Pharmconnect2 uat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 uat-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 uat-Info.plist"; sourceTree = "<absolute>"; };
+		7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok uat-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok uat-Info.plist"; sourceTree = "<absolute>"; };
 		7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Dev.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7088B15B2B28C14C00608E51 /* Pharmconnect2 dev-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 dev-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 dev-Info.plist"; sourceTree = "<absolute>"; };
-		70DC822A2B0E2A8500354ED0 /* Pharmconnect2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Pharmconnect2.entitlements; path = Pharmconnect2/Pharmconnect2.entitlements; sourceTree = "<group>"; };
+		7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok dev-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok dev-Info.plist"; sourceTree = "<absolute>"; };
+		70DC822A2B0E2A8500354ED0 /* ZoTok.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = ZoTok.entitlements; path = ZoTok/ZoTok.entitlements; sourceTree = "<group>"; };
 		70E9170A2B45E201005A9196 /* rnuc.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = rnuc.xcconfig; sourceTree = "<group>"; };
 		7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Pharmconnect2/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		8E9665F0BCC13FCB948A1CEB /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "ZoTok/LaunchScreen.storyboard"; sourceTree = "<group>"; };
+		8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.debug.xcconfig"; sourceTree = "<group>"; };
 		9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Light.ttf"; path = "../src/assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; };
 		9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-LightItalic.ttf"; path = "../src/assets/fonts/Poppins-LightItalic.ttf"; sourceTree = "<group>"; };
-		AABC568E87A5475F68E1A63E /* Pods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
-		ABA096989D2B8AD8F1677BE0 /* Pods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
+		AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.release.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.release.xcconfig"; sourceTree = "<group>"; };
+		ABA096989D2B8AD8F1677BE0 /* Pods-ZoTok.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.debug.xcconfig"; sourceTree = "<group>"; };
 		D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Thin.ttf"; path = "../src/assets/fonts/Poppins-Thin.ttf"; sourceTree = "<group>"; };
 		E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
 		EA3835B5124649ADA54F6877 /* HelveticaNeue-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "HelveticaNeue-Medium.ttf"; path = "../src/assets/fonts/HelveticaNeue-Medium.ttf"; sourceTree = "<group>"; };
@@ -286,13 +286,13 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		00E356EF1AD99517003FC87E /* Pharmconnect2Tests */ = {
+		00E356EF1AD99517003FC87E /* ZoTokTests */ = {
 			isa = PBXGroup;
 			children = (
-				00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */,
+				00E356F21AD99517003FC87E /* ZoTokTests.m */,
 				00E356F01AD99517003FC87E /* Supporting Files */,
 			);
-			path = Pharmconnect2Tests;
+			path = "ZoTokTests";
 			sourceTree = "<group>";
 		};
 		00E356F01AD99517003FC87E /* Supporting Files */ = {
@@ -303,10 +303,10 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
-		13B07FAE1A68108700A75B9A /* Pharmconnect2 */ = {
+		13B07FAE1A68108700A75B9A /* ZoTok */ = {
 			isa = PBXGroup;
 			children = (
-				70DC822A2B0E2A8500354ED0 /* Pharmconnect2.entitlements */,
+				70DC822A2B0E2A8500354ED0 /* ZoTok.entitlements */,
 				705AFC5D2A7B6F3400F2F906 /* Fonts */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -315,7 +315,7 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 			);
-			name = Pharmconnect2;
+			name = "Zötok";
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -363,16 +363,16 @@
 			children = (
 				7039F9182B46928500403CCB /* GoogleService-Info.plist */,
 				70E9170A2B45E201005A9196 /* rnuc.xcconfig */,
-				13B07FAE1A68108700A75B9A /* Pharmconnect2 */,
+				13B07FAE1A68108700A75B9A /* ZoTok */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
-				00E356EF1AD99517003FC87E /* Pharmconnect2Tests */,
+				00E356EF1AD99517003FC87E /* ZoTokTests */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				B33C3FED1126491898822A8E /* Resources */,
-				7088B0EF2B28C13300608E51 /* Pharmconnect2 qa-Info.plist */,
-				7088B1252B28C13D00608E51 /* Pharmconnect2 uat-Info.plist */,
-				7088B15B2B28C14C00608E51 /* Pharmconnect2 dev-Info.plist */,
+				7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */,
+				7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */,
+				7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -382,8 +382,8 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* Pharmconnect2.app */,
-				00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */,
+				13B07F961A680F5B00A75B9A /* ZoTok.app */,
+				00E356EE1AD99517003FC87E /* ZoTokTests.xctest */,
 				7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */,
 				7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */,
 				7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */,
@@ -420,10 +420,10 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				ABA096989D2B8AD8F1677BE0 /* Pods-Pharmconnect2.debug.xcconfig */,
-				AABC568E87A5475F68E1A63E /* Pods-Pharmconnect2.release.xcconfig */,
-				8E9665F0BCC13FCB948A1CEB /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */,
-				1D0A15DB90E2F02C33C2673D /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */,
+				ABA096989D2B8AD8F1677BE0 /* Pods-ZoTok.debug.xcconfig */,
+				AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */,
+				8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */,
+				1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -431,9 +431,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		00E356ED1AD99517003FC87E /* Pharmconnect2Tests */ = {
+		00E356ED1AD99517003FC87E /* ZoTokTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "Pharmconnect2Tests" */;
+			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "ZoTokTests" */;
 			buildPhases = (
 				F8339BB92236E96EBCE367FB /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
@@ -447,14 +447,14 @@
 			dependencies = (
 				00E356F51AD99517003FC87E /* PBXTargetDependency */,
 			);
-			name = Pharmconnect2Tests;
-			productName = Pharmconnect2Tests;
-			productReference = 00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */;
+			name = "ZoTokTests";
+			productname = "ZoTokTests";
+			productReference = 00E356EE1AD99517003FC87E /* ZoTokTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		13B07F861A680F5B00A75B9A /* Pharmconnect2 */ = {
+		13B07F861A680F5B00A75B9A /* ZoTok */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Pharmconnect2" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ZoTok" */;
 			buildPhases = (
 				048720DFE8FBE2BA9F32E2B8 /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
@@ -470,9 +470,9 @@
 			);
 			dependencies = (
 			);
-			name = Pharmconnect2;
-			productName = Pharmconnect2;
-			productReference = 13B07F961A680F5B00A75B9A /* Pharmconnect2.app */;
+			name = "Zötok";
+			productName = "Zötok";
+			productReference = 13B07F961A680F5B00A75B9A /* ZoTok.app */;
 			productType = "com.apple.product-type.application";
 		};
 		7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */ = {
@@ -490,7 +490,7 @@
 			dependencies = (
 			);
 			name = Pharmconnect2Qa;
-			productName = Pharmconnect2;
+			productName = "Zötok";
 			productReference = 7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -509,7 +509,7 @@
 			dependencies = (
 			);
 			name = Pharmconnect2Uat;
-			productName = Pharmconnect2;
+			productName = "Zötok";
 			productReference = 7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -528,7 +528,7 @@
 			dependencies = (
 			);
 			name = Pharmconnect2Dev;
-			productName = Pharmconnect2;
+			productName = "Zötok";
 			productReference = 7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -549,7 +549,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Pharmconnect2" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ZoTok" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -562,8 +562,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* Pharmconnect2 */,
-				00E356ED1AD99517003FC87E /* Pharmconnect2Tests */,
+				13B07F861A680F5B00A75B9A /* ZoTok */,
+				00E356ED1AD99517003FC87E /* ZoTokTests */,
 				7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */,
 				7088B0F02B28C13C00608E51 /* Pharmconnect2Uat */,
 				7088B1262B28C14C00608E51 /* Pharmconnect2Dev */,
@@ -783,15 +783,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		048720DFE8FBE2BA9F32E2B8 /* [CP] Check Pods Manifest.lock */ = {
@@ -809,7 +809,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-ZoTok-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -822,15 +822,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		7088B0BC2B28C13200608E51 /* Start Packager */ = {
@@ -957,15 +957,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		DAC9B0CD3EFB59A60F1EA6DE /* [CP] Embed Pods Frameworks */ = {
@@ -974,15 +974,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		F8339BB92236E96EBCE367FB /* [CP] Check Pods Manifest.lock */ = {
@@ -1000,7 +1000,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2-Pharmconnect2Tests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-ZoTok-ZoTokTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1033,7 +1033,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00E356F31AD99517003FC87E /* Pharmconnect2Tests.m in Sources */,
+				00E356F31AD99517003FC87E /* ZoTokTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1078,7 +1078,7 @@
 /* Begin PBXTargetDependency section */
 		00E356F51AD99517003FC87E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 13B07F861A680F5B00A75B9A /* Pharmconnect2 */;
+			target = 13B07F861A680F5B00A75B9A /* ZoTok */;
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -1086,7 +1086,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8E9665F0BCC13FCB948A1CEB /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */;
+			baseConfigurationReference = 8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				DEAD_CODE_STRIPPING = YES;
@@ -1094,7 +1094,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = Pharmconnect2Tests/Info.plist;
+				INFOPLIST_FILE = "ZoTokTests/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1114,18 +1114,18 @@
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pharmconnect2.app/Pharmconnect2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZoTok.app/ZoTok";
 			};
 			name = Debug;
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1D0A15DB90E2F02C33C2673D /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */;
+			baseConfigurationReference = 1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
-				INFOPLIST_FILE = Pharmconnect2Tests/Info.plist;
+				INFOPLIST_FILE = "ZoTokTests/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1145,23 +1145,23 @@
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pharmconnect2.app/Pharmconnect2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZoTok.app/ZoTok";
 			};
 			name = Release;
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = ABA096989D2B8AD8F1677BE0 /* Pods-Pharmconnect2.debug.xcconfig */;
+			baseConfigurationReference = ABA096989D2B8AD8F1677BE0 /* Pods-ZoTok.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = Pharmconnect2/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "${APP_NAME}";
+				INFOPLIST_FILE = "ZoTok/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Zötok";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1179,7 +1179,7 @@
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}";
-				PRODUCT_NAME = Pharmconnect2;
+				PRODUCT_NAME = "Zötok";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -1188,16 +1188,16 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AABC568E87A5475F68E1A63E /* Pods-Pharmconnect2.release.xcconfig */;
+			baseConfigurationReference = AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = Pharmconnect2/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "${APP_NAME}";
+				INFOPLIST_FILE = "ZoTok/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Zötok";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1215,7 +1215,7 @@
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}";
-				PRODUCT_NAME = Pharmconnect2;
+				PRODUCT_NAME = "Zötok";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -1226,12 +1226,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "Pharmconnect2 qa-Info.plist";
+				INFOPLIST_FILE = "ZoTok qa-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1262,11 +1262,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "Pharmconnect2 qa-Info.plist";
+				INFOPLIST_FILE = "ZoTok qa-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1296,12 +1296,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "Pharmconnect2 uat-Info.plist";
+				INFOPLIST_FILE = "ZoTok uat-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1332,11 +1332,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "Pharmconnect2 uat-Info.plist";
+				INFOPLIST_FILE = "ZoTok uat-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1366,12 +1366,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "Pharmconnect2 dev-Info.plist";
+				INFOPLIST_FILE = "ZoTok dev-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1402,11 +1402,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "Pharmconnect2 dev-Info.plist";
+				INFOPLIST_FILE = "ZoTok dev-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1591,7 +1591,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "Pharmconnect2Tests" */ = {
+		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "ZoTokTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00E356F61AD99517003FC87E /* Debug */,
@@ -1600,7 +1600,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Pharmconnect2" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ZoTok" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -1636,7 +1636,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Pharmconnect2" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ZoTok" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

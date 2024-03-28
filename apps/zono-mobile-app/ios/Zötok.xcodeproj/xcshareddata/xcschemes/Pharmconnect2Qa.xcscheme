@@ -10,14 +10,14 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.uat&quot; &gt; /tmp/envfile&#10;">
+               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.qa&quot; &gt; /tmp/envfile&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-                     BuildableName = "Pharmconnect2Uat.app"
-                     BlueprintName = "Pharmconnect2Uat"
-                     ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+                     BlueprintIdentifier = "7088B0BA2B28C13200608E51"
+                     BuildableName = "Pharmconnect2Qa.app"
+                     BlueprintName = "Pharmconnect2Qa"
+                     ReferencedContainer = "container:ZoTok.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -32,10 +32,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-               BuildableName = "Pharmconnect2Uat.app"
-               BlueprintName = "Pharmconnect2Uat"
-               ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+               BlueprintIdentifier = "7088B0BA2B28C13200608E51"
+               BuildableName = "Pharmconnect2Qa.app"
+               BlueprintName = "Pharmconnect2Qa"
+               ReferencedContainer = "container:ZoTok.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -62,14 +62,14 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.uat&quot; &gt; /tmp/envfile&#10;">
+               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.qa&quot; &gt; /tmp/envfile&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-                     BuildableName = "Pharmconnect2Uat.app"
-                     BlueprintName = "Pharmconnect2Uat"
-                     ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+                     BlueprintIdentifier = "7088B0BA2B28C13200608E51"
+                     BuildableName = "Pharmconnect2Qa.app"
+                     BlueprintName = "Pharmconnect2Qa"
+                     ReferencedContainer = "container:ZoTok.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -79,10 +79,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-            BuildableName = "Pharmconnect2Uat.app"
-            BlueprintName = "Pharmconnect2Uat"
-            ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+            BlueprintIdentifier = "7088B0BA2B28C13200608E51"
+            BuildableName = "Pharmconnect2Qa.app"
+            BlueprintName = "Pharmconnect2Qa"
+            ReferencedContainer = "container:ZoTok.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -96,10 +96,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-            BuildableName = "Pharmconnect2Uat.app"
-            BlueprintName = "Pharmconnect2Uat"
-            ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+            BlueprintIdentifier = "7088B0BA2B28C13200608E51"
+            BuildableName = "Pharmconnect2Qa.app"
+            BlueprintName = "Pharmconnect2Qa"
+            ReferencedContainer = "container:ZoTok.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
@@ -109,23 +109,5 @@
    <ArchiveAction
       buildConfiguration = "Release"
       revealArchiveInOrganizer = "YES">
-      <PreActions>
-         <ExecutionAction
-            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
-            <ActionContent
-               title = "Run Script"
-               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.uat&quot; &gt; /tmp/envfile&#10;">
-               <EnvironmentBuildable>
-                  <BuildableReference
-                     BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "7088B0F02B28C13C00608E51"
-                     BuildableName = "Pharmconnect2Uat.app"
-                     BlueprintName = "Pharmconnect2Uat"
-                     ReferencedContainer = "container:Pharmconnect2.xcodeproj">
-                  </BuildableReference>
-               </EnvironmentBuildable>
-            </ActionContent>
-         </ExecutionAction>
-      </PreActions>
    </ArchiveAction>
 </Scheme>

@@ -17,8 +17,10 @@ import {
   TabView,
   TrackPOView,
   ZONOAPPROUTES,
+  ZonoDistributorHomeScreenHeader,
   colors,
   globalStyles,
+  titleTruncate,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -28,6 +30,7 @@ import {
   updateSearchKey,
   useAppSelector,
   getTabsCurrentIndex,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
@@ -41,6 +44,7 @@ import {
   View,
   Animated as RNAnimated,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import {
   useSafeAreaFrame,
@@ -76,6 +80,8 @@ export const OrdersScreen: React.FC<
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const { top } = useSafeAreaInsets();
   // const frame = useSafeAreaFrame();
@@ -118,6 +124,10 @@ export const OrdersScreen: React.FC<
       screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
       params: { id: id },
     });
+  };
+
+  const handlePresentSearchModalPress = () => {
+    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
   };
 
   const belowTabBarComponent = () => {
@@ -192,102 +202,33 @@ export const OrdersScreen: React.FC<
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
+          <ZonoDistributorHomeScreenHeader
+            headerText={Strings.ORDERS}
+            subHeaderText={selectedPrincipalAccount.spaceName}
+            goBack={() => {
+              navigation?.canGoBack && navigation?.goBack();
+            }}
+            tabBarConfig={{
+              handlePresentSearchModalPress: handlePresentSearchModalPress,
+              handlePresentModalPress: handlePresentModalPress,
+              handleDateRangePress: () => {
+                setOpenDateRange(true);
+              },
+            }}
+            showSearch={true}
+            showFilter={true}
+          />
           <OrdersView
-            paddingTop={headerHeight + top}
             navigate={navigateToOrderDetails}
             dateRange={dateRange}
             headerTransparentOnScroll={headerTransparentOnScroll}
           />
-          <View
-            onLayout={(event) => {
-              if (event.nativeEvent.layout.height !== headerHeight) {
-                setHeaderHeight(event.nativeEvent.layout.height);
-              }
+          <AppliedFilters
+            openFilters={() => {
+              handlePresentModalPress();
             }}
-            style={[
-              { backgroundColor: colors['lightTheme'].transparent },
-              { flexDirection: 'column', justifyContent: 'space-between' },
-              globalStyles.pV16,
-              globalStyles.bottomBorderR12,
-              globalStyles.posAbsolute,
-              globalStyles.width100,
-
-              { top: top },
-            ]}
-          >
-            <AnimatedBlurView
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  opacity: headerTransparentOnScroll.interpolate({
-                    inputRange: [0, 20],
-                    outputRange: [0, 1],
-                  }),
-                },
-              ]}
-              blurType="light"
-              reducedTransparencyFallbackColor="black"
-            />
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pH20,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold18,
-                  globalStyles.mL12,
-                  { color: colors['lightTheme'].textFive },
-                ]}
-              >
-                {Strings.ORDERS}
-              </Text>
-
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <TouchableOpacity
-                  onPress={() => {
-                    ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-                  }}
-                >
-                  <Icon
-                    name="search1"
-                    type="antdesign"
-                    size={25}
-                    color={colors['lightTheme'].textFive}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    setOpenDateRange(true);
-                  }}
-                >
-                  <Icon
-                    name="calendar"
-                    type="antdesign"
-                    size={25}
-                    color={colors['lightTheme'].textFive}
-                    style={[globalStyles.mH16]}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handlePresentModalPress}>
-                  <Icon
-                    name="sliders"
-                    type="font-awesome"
-                    size={25}
-                    color={colors['lightTheme'].textFive}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <AppliedFilters
-              openFilters={() => {
-                handlePresentModalPress();
-              }}
-              initialSortValue={InitialSortValues.initialOrderSort}
-            />
-          </View>
+            initialSortValue={InitialSortValues.initialOrderSort}
+          />
         </View>
       )}
       <OrdersScreenSearchModal

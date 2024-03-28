@@ -54,6 +54,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
 
+  if (selectedOrder?.poFile) {
+    orderLines = _.flatMap(selectedOrder?.poFileRes?.files, 'lines');
+  }
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const [isEdit, setIsEdit] = useState(false);

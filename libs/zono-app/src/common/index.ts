@@ -40,3 +40,4 @@ export * from './half-doughnut-chart';
 export * from './list-shimmer-loader';
 export * from './new-product-card';
 export * from './screen-in-progress';
+export * from './divider';

@@ -1,5 +1,12 @@
+import {
+  Image,
+  Linking,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
-import { Image, Linking, Text, TouchableOpacity, View } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { Colors, Divider } from 'react-native-paper';
 import {
@@ -12,9 +19,12 @@ import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
   Principal,
+  dispatch,
+  updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
+
 import moment from 'moment';
 
 const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
@@ -32,6 +42,8 @@ interface Props {
   isLastItem: boolean;
   item: Principal;
   onSelectPrincipal: (principal: Principal) => void;
+  toggleBottomSheetModal?: () => void;
+  setSelectedPrincipal?: (principal: Principal | any) => void;
 }
 
 const defaultDateRange = {
@@ -51,6 +63,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   isLastItem,
   item,
   onSelectPrincipal,
+  toggleBottomSheetModal,
+  setSelectedPrincipal,
 }) => {
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -197,7 +211,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       >
         {ledgerInfo.map((item, index) => (
-          <View key={index}>
+          <View key={index} style={globalStyles.gap2}>
             <Text
               style={[
                 fonts.ttHovesDemiBold,
@@ -209,7 +223,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
-                { fontSize: 14, lineHeight: 14, letterSpacing: -0.14 },
+                { fontSize: 14, lineHeight: 14, color: '#758195', letterSpacing: -0.14 },
               ]}
             >
               {item.text}
@@ -246,19 +260,27 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             >
               {principalName}
             </Text>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                {
-                  fontSize: 14,
-                  color: '#33A7E8',
-                  lineHeight: 14,
-                  letterSpacing: -0.12,
-                },
-              ]}
+            <Pressable
+              onPress={() => {
+                dispatch(updatePrincipalDetailsModalOpen(true));
+                setSelectedPrincipal?.(item);
+                toggleBottomSheetModal?.();
+              }}
             >
-              View Details
-            </Text>
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  {
+                    fontSize: 14,
+                    color: '#33A7E8',
+                    lineHeight: 14,
+                    letterSpacing: -0.12,
+                  },
+                ]}
+              >
+                View Details
+              </Text>
+            </Pressable>
           </View>
         </View>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>

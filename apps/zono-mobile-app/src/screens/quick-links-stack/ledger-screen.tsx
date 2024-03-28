@@ -13,11 +13,16 @@ import {
   globalStyles,
   ComingSoonPlaceholder,
   AppName,
+  ZonoDistributorHomeScreenHeader,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import UltimateConfig from 'react-native-ultimate-config';
+import {
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 const COMING_SOON = true;
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -36,6 +41,8 @@ export const LedgerScreen: React.FC<
     endDate: moment().endOf('day').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -73,12 +80,19 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <ActionsHeader
-        title={Strings.LEDGER}
-        goBack={() => navigation.goBack()}
-        showDownloadModal={showDownloadModal}
-        showFilter={showFilter}
-        showSearchModal={showSearchModal}
+      <ZonoDistributorHomeScreenHeader
+        headerText={Strings.LEDGER}
+        subHeaderText={selectedPrincipalAccount?.spaceName}
+        goBack={() => {
+          navigation?.canGoBack && navigation?.goBack();
+        }}
+        tabBarConfig={{
+          showDownloadModal: showDownloadModal,
+          handlePresentModalPress: showFilter,
+          handlePresentSearchModalPress: showSearchModal,
+        }}
+        showSearch={true}
+        showFilter={true}
       />
       <AppliedFilters openFilters={showFilter} />
       <View
