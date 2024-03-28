@@ -24,6 +24,7 @@ import {
   OrderVariants,
   ZONOAPPROUTES,
   Header,
+  ZonoDistributorHomeScreenHeader,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -51,6 +52,8 @@ export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
+
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   // ref
   const orderDetailsModalGroupRef =
@@ -170,7 +173,7 @@ export const OrderDetailsScreen: React.FC<
             useNativeDriver: true,
           }
         )}
-        contentContainerStyle={{ paddingTop: headerHeight + 10 }}
+        contentContainerStyle={{ paddingTop: headerHeight + 30 }}
       >
         <OrderInformationDetailsCard
           summary={response?.data}
@@ -261,24 +264,11 @@ export const OrderDetailsScreen: React.FC<
         </View>
       </RNAnimated.ScrollView>
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
-        <AnimatedBlurView
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              opacity: headerTransparentOnScroll.interpolate({
-                inputRange: [0, 20],
-                outputRange: [0, 1],
-              }),
-            },
-          ]}
-          blurType="light"
-          reducedTransparencyFallbackColor="black"
-        />
-        <Header
-          title={Strings.ORDER_DETAILS}
-          backgroundColor={colors['lightTheme'].transparent}
-          onPress={() => {
-            navigation.canGoBack() && navigation.goBack();
+        <ZonoDistributorHomeScreenHeader
+          headerText={Strings.ORDER_DETAILS}
+          subHeaderText={selectedPrincipalAccount?.spaceName}
+          goBack={() => {
+            navigation?.canGoBack && navigation?.goBack();
             dispatch(clearAppliedFilter());
           }}
         />

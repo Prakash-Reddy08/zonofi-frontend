@@ -386,7 +386,7 @@ export type QuickLinksStackParamList = {
   ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   ChannelsScreen: undefined;
-  ProductsScreen: undefined;
+  ProductsScreen: { id: number };
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: undefined;
@@ -588,7 +588,8 @@ export type SideDrawerStackParamList = {
  * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
  *   - The type of the route prop corresponds to the navigation parameters defined in AccountStackParamList for the given screen.
  */
-export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> = {
-  navigation: NativeStackNavigationProp<SideDrawerStackParamList, T>;
-  route: RouteProp<SideDrawerStackParamList, T>;
-};
+export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<SideDrawerStackParamList, T>;
+    route: RouteProp<SideDrawerStackParamList, T>;
+  };

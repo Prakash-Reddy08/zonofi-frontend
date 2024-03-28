@@ -25,6 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { ACTUAL_WIDTH } from '../constants';
 
 interface TabBarProps {
   texts: string[];
@@ -127,7 +128,7 @@ export const TabBar = forwardRef(
     return (
       <View
         style={[
-          workspace.isSeller ? globalStyles.borderRd6 : globalStyles.borderR42,
+          workspace.isSeller ? globalStyles.borderRd6 : globalStyles.borderRd6,
           globalStyles.flexRowAlCenterJcSpaceEve,
           globalStyles.mT10,
           {
@@ -135,7 +136,7 @@ export const TabBar = forwardRef(
             height: workspace.isSeller ? height + 7 : height,
             width: workspace.isSeller
               ? measurements.width + 5
-              : measurements.width,
+              : ACTUAL_WIDTH * 0.92,
           },
           containerStyle,
         ]}

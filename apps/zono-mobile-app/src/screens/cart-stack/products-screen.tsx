@@ -41,13 +41,15 @@ import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
+
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
 
   const FirstRoute = (props) => {
     return (
@@ -80,6 +82,10 @@ export const ProductsScreen: React.FC<
 
   const handlePresentModalPress = React.useCallback(() => {
     productsScreenFilterBottomSheetModalRef.current?.present();
+  }, []);
+
+  const handlePresentSearchModalPress = React.useCallback(() => {
+    productsScreenSearchFilterBottomSheetModalRef?.current?.present();
   }, []);
 
   const BelowTabBarComponent = () => {
@@ -200,26 +206,33 @@ export const ProductsScreen: React.FC<
         SceneList={sceneList}
         renderScene={renderScene}
         headerTransparentOnScroll={forceRender}
+        headerProps={{
+          headerText: Strings.CATALOGUE,
+          showNavigator: true,
+          showFilter: true,
+          showSearch: true,
+          showCart: true,
+        }}
+        initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
           tabsTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
           tabSliderTextColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderTextColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
           tabViewBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabViewBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
           tabSliderBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors
-              .tabSliderBackgroundColor,
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
-          belowTabBarComponent: BelowTabBarComponent,
           appliedFilterComponent: appliedFilterComponent,
+          handlePresentModalPress: handlePresentModalPress,
+          handlePresentSearchModalPress: handlePresentSearchModalPress,
           showBack: true,
+          showHeader: true,
         }}
       />
       <ProductsScreenFilterModal
