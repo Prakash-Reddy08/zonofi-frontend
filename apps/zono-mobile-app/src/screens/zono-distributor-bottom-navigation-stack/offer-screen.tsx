@@ -59,10 +59,14 @@ export const OffersScreen: React.FC<
       ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
     );
   };
-  const FirstRoute = () => <PromotionsView onPressPromotion={onHandlePress} />;
+  
+  const FirstRoute = () => <PromotionsView />;
 
   const SecondRoute = () => (
-    <OfferSchemesView imgUrl={require('./assets/png/scheme_offer.png')} onPressScheme={onHandlePress} />
+    <OfferSchemesView
+      imgUrl={require('./assets/png/scheme_offer.png')}
+      onPressScheme={onHandlePress}
+    />
   );
 
   const renderScene = SceneMap({

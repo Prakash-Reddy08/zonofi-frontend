@@ -28,16 +28,16 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
   const viewDetailsHandler = () => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: getFormattedName(userName),
-        inviteId: props.customerInviteId,
-        principalWorkspaceId: props.sellerworkspaceId,
-        spaceName: props.spaceName,
-        id: '',
-        workspaceId: '',
-        profilePic: '',
+        customerName: props.spaceName,
+        id: props?.id,
+        inviteId: props?.inviteId,
+        principalWorkspaceId: props?.principalWorkspaceId,
+        spaceName: props?.spaceName,
+        workspaceId: props?.clientWorkspaceId,
+        profilePic: props?.profilePic,
+        customerCode: props?.customerCode,
       })
     );
-
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
       params: { id: props.productVariantId },
