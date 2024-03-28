@@ -223,6 +223,3 @@ export interface OrderDetailsModalGroupRefObject {
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
-export interface CumulativeCampaignDetails extends Principal {
-  imgUrl: string;
-}
