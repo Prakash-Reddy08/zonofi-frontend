@@ -41,7 +41,7 @@ import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
@@ -213,6 +213,7 @@ export const ProductsScreen: React.FC<
           showSearch: true,
           showCart: true,
         }}
+        initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,

@@ -211,7 +211,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       >
         {ledgerInfo.map((item, index) => (
-          <View key={index}>
+          <View key={index} style={globalStyles.gap2}>
             <Text
               style={[
                 fonts.ttHovesDemiBold,
@@ -223,7 +223,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
-                { fontSize: 14, lineHeight: 14, letterSpacing: -0.14 },
+                { fontSize: 14, lineHeight: 14, color: '#758195', letterSpacing: -0.14 },
               ]}
             >
               {item.text}

@@ -64,6 +64,7 @@ interface TabViewProps {
   tabBarBackgroundColor?: string;
   headerTransparentOnScroll?: RNAnimated.Value;
   headerProps?: headerProp;
+  initialPagePosition?: number;
 }
 
 interface headerProp {
@@ -95,8 +96,9 @@ export const TabView: React.FC<TabViewProps> = ({
   headerTransparentOnScroll,
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
+  initialPagePosition = 0,
 }) => {
-  const scrollAnimatedSharedValue = useSharedValue(0);
+  const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const [height, setHeight] = React.useState(10);
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>();
@@ -159,7 +161,7 @@ export const TabView: React.FC<TabViewProps> = ({
       ]}
     >
       <AnimatedPagerView
-        initialPage={0}
+        initialPage={initialPagePosition}
         onPageScroll={handler}
         onPageScrollStateChanged={handlePageStateScrollChanged}
         onPageSelected={(e) => {
