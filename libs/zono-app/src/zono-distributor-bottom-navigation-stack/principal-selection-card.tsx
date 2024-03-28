@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import React from 'react';
 import { colors, fonts, globalStyles } from '../styles';
 import { Colors, Divider } from 'react-native-paper';
 import {
@@ -20,8 +21,11 @@ import {
   Principal,
   dispatch,
   updatePrincipalDetailsModalOpen,
+  useGetCustomerInvoicesMutation,
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+
+import moment from 'moment';
 
 const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
 const waghmare = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/waghmareBg.png');
@@ -42,6 +46,11 @@ interface Props {
   setSelectedPrincipal?: (principal: Principal | any) => void;
 }
 
+const defaultDateRange = {
+  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  endDate: new Date(moment().format('YYYY-MM-DD')),
+};
+
 export const PrincipalSelectionCard: React.FC<Props> = ({
   workspaceName = 'Suruchi Spices',
   workspaceId = 'SSPL338482944',
@@ -57,23 +66,58 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   toggleBottomSheetModal,
   setSelectedPrincipal,
 }) => {
-  const ledgerInfo = [
-    {
-      text: 'Purchase',
-      value: getCalculatedAmount(purchaseBalance),
-      valueColor: '#172B4D',
-    },
-    {
-      text: 'Outstanding',
-      value: getCalculatedAmount(outStandingBalance),
-      valueColor: '#DE350B',
-    },
-    {
-      text: 'Credit Limit',
-      value: getCalculatedAmount(creditLimt),
-      valueColor: '#2ABB7F',
-    },
-  ];
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+    useGetCustomerInvoicesMutation();
+  const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
+    useOrderSchemeSummaryMutation();
+
+  React.useEffect(() => {
+    fetchLedgerDetails({
+      sellerWorkspaceId: item?.principalWorkspaceId,
+      inviteId: item?.inviteId,
+      startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
+      includeCredit: true,
+    });
+
+    fetchOrderSchemeSummary({
+      workspaceId: item?.principalWorkspaceId,
+      customerId: item?.inviteId,
+      body: {
+        sellerWorkspaceId: item?.principalWorkspaceId,
+        customerWorkspaceId: item?.clientWorkspaceId,
+      },
+    });
+  }, []);
+
+  const ledgerClosingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+    [ledgerDetailsResponse]
+  );
+
+  const ledgerInfo = React.useMemo(
+    () => [
+      {
+        text: 'Order Placed',
+        value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
+        valueColor: '#172B4D',
+      },
+      {
+        text: ledgerClosingBalance < 0 ? 'To Receive' : 'Outstanding',
+        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
+        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+      },
+      {
+        text: 'Credit Limit',
+        value: getCalculatedAmount(
+          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
+        ),
+        valueColor: '#2ABB7F',
+      },
+    ],
+    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+  );
 
   return (
     <View

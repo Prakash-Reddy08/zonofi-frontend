@@ -1,58 +1,62 @@
 import { Skeleton } from '@rneui/themed';
 import {
+  CumulativeCampaignDetails,
+  dispatch,
+  getCampaigns,
+  getLinkedWorkspaces,
   getWorkspaceId,
+  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCumulativeCampaignsQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, ScrollView, TouchableOpacity } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { useNavigation } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {
-  onPressPromotion: () => void;
-}
+interface Props {}
 
-export const PromotionsView: React.FC<Props> = ({ onPressPromotion }) => {
-  const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  React.useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
+export const PromotionsView: React.FC<Props> = () => {
+  const campaigns = useAppSelector(getCampaigns);
+  const navigation = useNavigation();
+  const handleCampaign = (campaign: CumulativeCampaignDetails) => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: campaign.spaceName,
+        id: campaign?.id,
+        inviteId: campaign?.inviteId,
+        principalWorkspaceId: campaign?.principalWorkspaceId,
+        spaceName: campaign?.spaceName,
+        workspaceId: campaign?.clientWorkspaceId,
+        profilePic: campaign?.profilePic,
+        customerCode: campaign?.customerCode,
+      })
+    );
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
     });
-  }, []);
+  };
 
   return (
-    <ScrollView
-      style={[globalStyles.mT16]}
-      contentContainerStyle={{ gap: 12, alignItems: 'center' }}
-    >
-      {campaignsRes.isError || campaignsRes.isFetching
-        ? Array(2)
-            .fill(0)
-            .map((_, index) => (
-              <Skeleton
-                key={index}
-                width={IMAGE_DIMENTION}
-                height={IMAGE_DIMENTION}
-                style={[
-                  globalStyles.borderRd16,
-                  {
-                    backgroundColor: colors['lightTheme'].grey25Opacity,
-                  },
-                ]}
-                skeletonStyle={{
-                  backgroundColor: colors['lightTheme'].grey50Opacity,
-                }}
-              />
-            ))
-        : campaignsRes.data?.map((campaignUrl, index) => (
-            <TouchableOpacity onPress={onPressPromotion}>
+    <>
+      {campaigns?.length > 0 ? (
+        <ScrollView
+          style={[globalStyles.mT16]}
+          contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+        >
+          {campaigns?.map((campaign, index) => (
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => {
+                handleCampaign(campaign);
+              }}
+            >
               <Image
                 key={index}
-                source={{ uri: campaignUrl }}
+                source={{ uri: campaign.imgUrl }}
                 style={[
                   {
                     borderRadius: 4,
@@ -64,6 +68,21 @@ export const PromotionsView: React.FC<Props> = ({ onPressPromotion }) => {
               />
             </TouchableOpacity>
           ))}
-    </ScrollView>
+        </ScrollView>
+      ) : (
+        <View
+          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            No Campaign Found
+          </Text>
+        </View>
+      )}
+    </>
   );
 };

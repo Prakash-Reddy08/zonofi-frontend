@@ -24,77 +24,24 @@ import {
 import {
   EntityType,
   PoListOrderResponse,
+  dispatch,
+  getLinkedWorkspaces,
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCumulativeCampaignsQuery,
   useLazyGetCumulativeProductsQuery,
-  useLazyListCartQuery,
+  getCampaigns,
+  updateCampaigns,
+  CumulativeCampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-
-interface Principal {
-  spaceName: string;
-  customerInviteId: string;
-  sellerworkspaceId: string;
-  poFileRes: PoListOrderResponse | null;
-}
-
-const homescreenjson = {
-  promotionImageUrl: ['offer_product1.png', 'offer_product1.png'],
-  principals: [
-    {
-      spaceName: 'Suruchi',
-      customerInviteId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      sellerworkspaceId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      products: [
-        {
-          productVariantId: 23002020111,
-          imageUrl: 'suruchi.png',
-          productName: 'Chilly Powder',
-          qnty: '500gm',
-          MOQ: 8,
-          price: 143,
-          ptr: 151,
-          margin: 8,
-        },
-        {
-          productVariantId: 23002020113,
-          imageUrl: 'suruchi1.png',
-          principalName: 'Suruchi',
-          productName: 'Sufalam - Chole Masala ',
-          qnty: '12gm',
-          price: 210,
-          ptr: 210,
-          MOQ: 8,
-          margin: 8,
-        },
-      ],
-    },
-    {
-      spaceName: 'Waghmare',
-      customerInviteId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      sellerworkspaceId: 'dfc1e987-6f60-4f0f-9f4a-8c8b18c9a883',
-      products: [
-        {
-          productVariantId: 23002020112,
-          imageUrl: 'waghmare.png',
-          productName: 'Sufalam - Chole Masala',
-          qnty: '12gm',
-          price: 10,
-          ptr: 12,
-          margin: 2,
-          MOQ: 8,
-        },
-      ],
-    },
-  ],
-};
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -103,17 +50,12 @@ export const ZonoDistributorHomeScreen: React.FC<
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const [fetchProducts, productsRes] = useLazyGetCumulativeProductsQuery();
-  const [fetchCart, cartPoFileRes] = useLazyListCartQuery();
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
-  const [principals, setPrincipals] =
-    React.useState<Record<string, Principal>>();
-  const [principalsObj, setPrincipalsObj] =
-    React.useState<Record<string, Principal>>();
-
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
-
+  const campaigns = useAppSelector(getCampaigns);
   const [imageContainerHeight, setImageContainerHeight] =
     React.useState<number>(IMAGE_DIMENTION);
 
@@ -121,6 +63,20 @@ export const ZonoDistributorHomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const isShowCampaign = React.useMemo(
+    () =>
+      campaignsRes.isFetching ||
+      (campaignsRes.isSuccess && campaigns?.length > 0),
+    [campaignsRes, campaigns]
+  );
+
+  const isShowProducts = React.useMemo(
+    () =>
+      campaignsRes.isFetching ||
+      (productsRes.isSuccess && products?.length > 0),
+    [productsRes, products]
+  );
 
   const handleImageLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
@@ -138,64 +94,66 @@ export const ZonoDistributorHomeScreen: React.FC<
     });
   }, []);
 
+  const handleCampaign = (campaign: CumulativeCampaignDetails) => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: campaign.spaceName,
+        id: campaign?.id,
+        inviteId: campaign?.inviteId,
+        principalWorkspaceId: campaign?.principalWorkspaceId,
+        spaceName: campaign?.spaceName,
+        workspaceId: campaign?.clientWorkspaceId,
+        profilePic: campaign?.profilePic,
+        customerCode: campaign?.customerCode,
+      })
+    );
+    
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
+  };
+
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
-      console.log('campaignsRes => ', campaignsRes);
+      const allCampaigns = [];
+      campaignsRes.data?.forEach((campaign) => {
+        const foundPrincipal = linkedWorkspaces.find(
+          (linkedPrincipal) =>
+            linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
+        );
+
+        if (foundPrincipal) {
+          const tempCampaigns = campaign.promotionUrls.map((url) => ({
+            imgUrl: url,
+            ...foundPrincipal,
+          }));
+          allCampaigns.push(...tempCampaigns);
+        }
+      });
+      dispatch(updateCampaigns(allCampaigns));
     }
   }, [campaignsRes]);
 
   React.useEffect(() => {
-    if (Object.values(principals || {}).length > 0) {
-      const tempPrincipalsObj = { ...principals };
-      const tempPrincipalsArray = Object.values(principals);
-      Promise.all(
-        tempPrincipalsArray.map((principal) =>
-          fetchCart({
-            workspaceId: principal.sellerworkspaceId,
-            body: {
-              customerId: principal.customerInviteId,
-            },
-          }).then((res) => {
-            if (res.isSuccess) {
-              tempPrincipalsObj[principal.sellerworkspaceId] = {
-                ...tempPrincipalsObj[principal.sellerworkspaceId],
-                poFileRes: res.data,
-              };
-            }
-          })
-        )
-      ).finally(() => {
-        setPrincipalsObj(tempPrincipalsObj);
-      });
-    }
-  }, [principals]);
-  React.useEffect(() => {
     if (productsRes.isSuccess) {
       console.log('productsRes => ', productsRes);
       let allProducts = [];
-      let allPrincipal = [];
-      let principalObj: Record<string, Principal> = {};
       productsRes.data?.principals.forEach((principal) => {
-        if (!principalObj[principal.sellerworkspaceId]) {
-          principalObj[principal.sellerworkspaceId] = {
-            spaceName: principal.spaceName,
-            customerInviteId: principal.customerInviteId,
-            sellerworkspaceId: principal.sellerworkspaceId,
-            poFileRes: null,
-          };
-        }
+        const foundPrincipal = linkedWorkspaces.find(
+          (linkedPrincipal) =>
+            linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
+        );
 
-        const products = principal.products.map((product) => ({
-          spaceName: principal.spaceName,
-          customerInviteId: principal.customerInviteId,
-          sellerworkspaceId: principal.sellerworkspaceId,
-          ...product,
-        }));
-        allProducts.push(...products);
+        if (foundPrincipal) {
+          const tempProducts = principal.products.map((product) => ({
+            ...product,
+            ...foundPrincipal,
+          }));
+          allProducts.push(...tempProducts);
+        }
       });
 
       setProducts(allProducts);
-      setPrincipals(principalObj);
     }
   }, [productsRes]);
 
@@ -222,7 +180,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           },
         ]}
       >
-        {
+        {isShowCampaign && (
           <View style={{ height: imageContainerHeight + 30 }}>
             <ScrollView
               horizontal
@@ -253,18 +211,18 @@ export const ZonoDistributorHomeScreen: React.FC<
                         }}
                       />
                     ))
-                : campaignsRes.data?.map((campaignUrl, index) => (
+                : campaigns?.map((campaign, index) => (
                     <TouchableOpacity
+                      key={index}
+                      activeOpacity={1}
                       onPress={() => {
-                        navigation.navigate(
-                          ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-                        );
+                        handleCampaign(campaign);
                       }}
                     >
                       <Image
                         onLayout={handleImageLayout}
                         key={index}
-                        source={{ uri: campaignUrl }}
+                        source={{ uri: campaign.imgUrl }}
                         style={[
                           {
                             borderRadius: 4,
@@ -278,12 +236,13 @@ export const ZonoDistributorHomeScreen: React.FC<
                   ))}
             </ScrollView>
           </View>
-        }
-        {!productsRes.error && products?.length > 0 && (
+        )}
+        {isShowProducts && (
           <>
             <Text
               style={[
                 globalStyles.mH16,
+                !isShowCampaign && globalStyles.mT16,
                 fonts.ttHovesDemiBold,
                 {
                   color: '#091E42',
@@ -321,13 +280,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : products?.map((product, index) => (
-                    <NewProductCard
-                      key={index}
-                      {...product}
-                      poFileRes={
-                        principalsObj?.[product?.sellerworkspaceId]?.poFileRes
-                      }
-                    />
+                    <NewProductCard key={index} {...product} />
                   ))}
             </ScrollView>
           </>

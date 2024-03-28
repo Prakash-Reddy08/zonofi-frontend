@@ -11,6 +11,7 @@ import {
   CumulativeProduct,
   InviteDetails,
   POLineData,
+  Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
 
@@ -221,8 +222,4 @@ export interface OrderDetailsModalGroupRefObject {
   showStatusHistory: () => void;
 }
 
-export interface CumulativeProductDetails extends CumulativeProduct {
-  spaceName: string;
-  customerInviteId: string;
-  sellerworkspaceId: string;
-}
+export type CumulativeProductDetails = CumulativeProduct & Principal;

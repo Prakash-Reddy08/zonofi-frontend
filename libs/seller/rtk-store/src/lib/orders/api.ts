@@ -37,6 +37,8 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
   OrderStatusEnumVal,
+  OrderSchemeSummaryRepsonse,
+  OrderSchemeSummaryRequest,
 } from './model';
 import {
   updateCurrentPoFile,
@@ -774,6 +776,16 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    orderSchemeSummary: builder.mutation<
+      OrderSchemeSummaryRepsonse,
+      OrderSchemeSummaryRequest
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -806,4 +818,5 @@ export const {
   useLazyDownloadOrderDataQuery,
   useDeleteFromActiveOrderMutation,
   useOrdersFiltersMutation,
+  useOrderSchemeSummaryMutation,
 } = ordersApi;

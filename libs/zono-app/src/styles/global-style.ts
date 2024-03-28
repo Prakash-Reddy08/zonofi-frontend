@@ -915,11 +915,11 @@ export const globalStyles = StyleSheet.create({
     fontSize: 14,
     ...fonts.ttHovesMedium,
   },
-  ttHoversMedium16: {
+  ttHovesMedium16: {
     fontSize: 16,
     ...fonts.ttHovesMedium,
   },
-  ttHoversMedium18: {
+  ttHovesMedium18: {
     fontSize: 18,
     ...fonts.ttHovesMedium,
   },

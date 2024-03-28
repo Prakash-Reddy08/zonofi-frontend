@@ -136,7 +136,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               <SVGS.LatestOrder />
               <View>
                 <Text
-                  style={[globalStyles.ttHoversMedium16, { color: '#091E42' }]}
+                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
                 >
                   {orderItem?.orderMetaData?.refOrderNumber ||
                     Strings.NOT_AVAILABLE}

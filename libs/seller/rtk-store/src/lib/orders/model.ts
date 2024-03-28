@@ -1387,9 +1387,24 @@ export interface OrderFilterResponse {
     customerName: string;
   }[];
 }
+export interface OrderSchemeSummaryRepsonse {
+  workSpaceId: string;
+  code: string;
+  channelId: number;
+  schemeCount: number;
+  totalOrders: string;
+  pendingDeliveryOrders: string;
+}
+
+export interface OrderSchemeSummaryRequest {
+  workspaceId: string;
+  customerId: string;
+  body: { customerWorkspaceId: string; sellerWorkspaceId: string };
+}
 
 export enum OrderStatusEnumVal {
   SubmittedByCustomer = 'Submitted',
   Approved = 'Acknowledged by CFA',
   WaitingForCNF = 'Waiting For CNF',
 }
+
