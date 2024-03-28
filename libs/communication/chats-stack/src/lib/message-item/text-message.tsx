@@ -4,6 +4,12 @@ import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import { TextInput } from '../text-input';
 import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import {
+  MessageAction,
+  MessagePayload,
+  dispatch,
+  updateSelectedMessageData,
+} from '@zonofi/seller-rtk-store';
 
 interface TextMessageProps {
   text: string;
@@ -13,6 +19,11 @@ interface TextMessageProps {
   onCancel?: () => void;
   action?: string;
   onActionButton?: (type: ChatActionType) => void;
+  customStyle?: React.CSSProperties;
+  message?: MessagePayload;
+  channel?: string;
+  timetoken?: string;
+  actions?: MessageAction;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -23,6 +34,11 @@ const TextMessage: React.FC<TextMessageProps> = ({
   onCancel,
   action,
   onActionButton,
+  customStyle,
+  channel,
+  message,
+  actions,
+  timetoken,
 }) => {
   const [formattedText, setFormattedText] = useState<string>(text);
 
@@ -53,11 +69,18 @@ const TextMessage: React.FC<TextMessageProps> = ({
   ) : text.length ? (
     <div
       className={className + ' comms-message-bubble-text'}
-      style={{ ...theme.fontConfig.regular }}
+      style={{ ...theme.fontConfig.regular, ...customStyle }}
     >
       {Parser(formattedText)}
       {action && (
-        <ActionButton action={action} onActionButton={onActionButton} />
+        <ActionButton
+          action={action}
+          channel={channel}
+          message={message}
+          onActionButton={onActionButton}
+          actions={actions}
+          timetoken={timetoken}
+        />
       )}
     </div>
   ) : null;
@@ -118,18 +141,70 @@ const actionButton: Record<
     text: 'Send Price List',
     type: ChatActionType.SEND_PRICES,
   },
+  [MessageType.CUSTOMER_NOT_FOUND]: {
+    text: 'Accept and create Customer',
+    type: ChatActionType.ACCEPT_CUSTOMER,
+  },
 };
 
 const ActionButton: React.FC<{
   action: string;
   onActionButton: (type: string) => void;
-}> = ({ action, onActionButton }) => {
+  channel: string;
+  message: MessagePayload;
+  actions: MessageAction;
+  timetoken: string;
+}> = ({ action, onActionButton, channel, message, actions, timetoken }) => {
   if (!actionButton?.[action]) return null;
   const { text, type } = actionButton?.[action] || {};
+
+  const customStyle = {
+    borderColor: '#6BBE4E',
+    color: '#6BBE4E',
+  };
   return (
-    <div className="action-button" onClick={() => onActionButton(type)}>
-      <Icon name="paper-airplane" type="octicon" color="#4500FF" size={14} />
-      {text || ''}
+    <div
+      className="action-button"
+      style={
+        actions?.['acceptCustomer']
+          ? { ...customStyle, background: 'white' }
+          : {
+              background: 'white',
+            }
+      }
+      onClick={() => {
+        dispatch(
+          updateSelectedMessageData({ channel, message, actions, timetoken })
+        );
+
+        if (type !== ChatActionType.ACCEPT_CUSTOMER) {
+          onActionButton(type);
+        } else if (!actions?.['acceptCustomer']) {
+          onActionButton(type);
+        }
+      }}
+    >
+      {actions?.['acceptCustomer'] ? (
+        <Icon
+          name="checkcircle"
+          type="antdesign"
+          //@ts-ignore
+          style={{ transform: 'translateY(1px)' }}
+          color="#6BBE4E"
+          size={14}
+        />
+      ) : (
+        <Icon
+          name="paper-airplane"
+          type="octicon"
+          //@ts-ignore
+          style={{ transform: 'translateY(1px)' }}
+          color="#4500FF"
+          size={14}
+        />
+      )}
+
+      {actions?.['acceptCustomer'] ? 'User Created' : text}
     </div>
   );
 };

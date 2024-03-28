@@ -438,6 +438,21 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    updateCustomers: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `customers/create/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
     getAssignedMembersList: builder.query<
       // AssignedMemberListResponse,
       any,
@@ -511,6 +526,7 @@ export const {
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
+  useUpdateCustomersMutation,
   useLazyGetAssignedMembersListQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
