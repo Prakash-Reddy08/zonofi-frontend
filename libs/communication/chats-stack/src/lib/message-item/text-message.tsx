@@ -157,27 +157,53 @@ const ActionButton: React.FC<{
 }> = ({ action, onActionButton, channel, message, actions, timetoken }) => {
   if (!actionButton?.[action]) return null;
   const { text, type } = actionButton?.[action] || {};
+
+  const customStyle = {
+    borderColor: '#6BBE4E',
+    color: '#6BBE4E',
+  };
   return (
     <div
       className="action-button"
-      style={{
-        background: 'white',
-      }}
+      style={
+        actions?.['acceptCustomer']
+          ? { ...customStyle, background: 'white' }
+          : {
+              background: 'white',
+            }
+      }
       onClick={() => {
         dispatch(
           updateSelectedMessageData({ channel, message, actions, timetoken })
         );
-        onActionButton(type);
+
+        if (type !== ChatActionType.ACCEPT_CUSTOMER) {
+          onActionButton(type);
+        } else if (!actions?.['acceptCustomer']) {
+          onActionButton(type);
+        }
       }}
     >
-      <Icon
-        name="paper-airplane"
-        type="octicon"
-        //@ts-ignore
-        style={{ transform: 'translateY(1px)' }}
-        color="#4500FF"
-        size={14}
-      />
+      {actions?.['acceptCustomer'] ? (
+        <Icon
+          name="checkcircle"
+          type="antdesign"
+          //@ts-ignore
+          style={{ transform: 'translateY(1px)' }}
+          color="#6BBE4E"
+          size={14}
+        />
+      ) : (
+        <Icon
+          name="paper-airplane"
+          type="octicon"
+          //@ts-ignore
+          style={{ transform: 'translateY(1px)' }}
+          color="#4500FF"
+          size={14}
+        />
+      )}
+
       {actions?.['acceptCustomer'] ? 'User Created' : text}
     </div>
   );

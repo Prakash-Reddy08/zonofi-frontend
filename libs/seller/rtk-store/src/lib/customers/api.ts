@@ -438,7 +438,7 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    updateCustomer: builder.mutation<
+    updateCustomers: builder.mutation<
       any,
       {
         body: CreateCustomerRequest;
@@ -526,6 +526,7 @@ export const {
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
+  useUpdateCustomersMutation,
   useLazyGetAssignedMembersListQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,

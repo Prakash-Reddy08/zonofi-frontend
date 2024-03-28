@@ -29,6 +29,7 @@ import {
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
+  useUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 // import { ChatDrawerCreateOrderUploadFileTab } from './chat-drawer-create-order-upload-file';
 // import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
@@ -39,6 +40,7 @@ import { usePubNub } from 'pubnub-react';
 import { CustomerDrawerDivisionSection } from 'libs/commerce/masters-stack/src/lib/customer-add-drawer/customer-drawer-division-section';
 import CustomerCfaDivisionTag from 'libs/commerce/masters-stack/src/lib/customer-details-drawer/customer-cfa-division-tag';
 import { CustomerDrawerCfaSection } from 'libs/commerce/masters-stack/src/lib/customer-add-drawer/customer-drawer-cfa-section';
+import { AnyAction } from 'redux';
 
 type TabType = 'UploadFile' | 'InputText';
 
@@ -144,6 +146,8 @@ export const ChatDrawerForCreateCustomer: React.FC<
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useUpdateCustomersMutation();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const drawerConfig = useAppSelector(
@@ -159,6 +163,22 @@ export const ChatDrawerForCreateCustomer: React.FC<
       console.log('I am un mounting again & again');
     };
   }, []);
+
+  const pubnub = usePubNub();
+  const selectedMessageData = useAppSelector(getSelectedMessageData);
+
+  React.useEffect(() => {
+    if (updateCustomerResponse?.isError || updateCustomerResponse?.isSuccess) {
+      const { actions, timetoken, channel } = selectedMessageData;
+
+      pubnub.addMessageAction({
+        channel: channel || '',
+        messageTimetoken: String(timetoken),
+        action: { type: 'acceptCustomer', value: 'done' },
+      });
+      onCloseDrawer();
+    }
+  }, [updateCustomerResponse]);
 
   React.useEffect(() => {
     if (divisionsAPIResponse?.isSuccess) {
@@ -385,10 +405,6 @@ export const ChatDrawerForCreateCustomer: React.FC<
       </Tabs>
     );
   };
-
-  const pubnub = usePubNub();
-  const selectedMessageData = useAppSelector(getSelectedMessageData);
-
   const renderFooter = () => (
     <div className="action-footer">
       <div className="action-bar">
@@ -403,33 +419,22 @@ export const ChatDrawerForCreateCustomer: React.FC<
           style={theme.fontConfig.semiBold}
           onClick={() => {
             const { actions, timetoken, channel } = selectedMessageData;
-
-            // onSave();
-            setCurrentStep(1);
-
-            // pubnub.addMessageAction({
-            //   channel: channel || '',
-            //   messageTimetoken: String(timetoken),
-            //   action: { type: 'acceptCustomer', value: 'done' },
-            // });
+            if (currentStep === 0) {
+              onSave();
+            } else {
+              createPayload();
+            }
           }}
         >
-          Next
+          {currentStep === 0 ? 'Next' : 'Create'}
         </button>
       </div>
     </div>
   );
-  const onSave = () => {
-    const validation = inputValidator();
-    if (!validation?.isValid) {
-      console.log('validation failed: ', validation);
-      setErrorModal({
-        show: true,
-        message: validation?.errorMessage,
-      });
-      return;
-    }
 
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const createPayload = () => {
     const divisions: CreateCustomerDivisionCode[] =
       customerDetails?.division?.map((selectedVal) => {
         return {
@@ -448,43 +453,40 @@ export const ChatDrawerForCreateCustomer: React.FC<
         };
       });
     }
-
-    const workspaceId = useAppSelector(getWorkspaceId);
-
-    let newCustomer: CreateCustomerRequest = {
+    let newCustomer: any = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
-      customerDetails: {
-        name: customerDetails?.name,
-        companyName: customerDetails?.firmName,
-        telephone: '091' + customerDetails?.mobile,
-        email: customerDetails?.email,
-        CSTNumber: customerDetails?.cst,
-        gstin: customerDetails?.gst,
-        dlNumber: customerDetails?.dlNumber,
-        dlExpiry: customerDetails?.dlExpiry
-          ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
-          : '',
-        distributorCode: customerDetails?.code,
-        physicalAddress: {
-          address1: customerDetails?.address1,
-          address2: customerDetails?.address2,
-        },
-        shippingAddress: {
-          shippingAddress1: customerDetails?.shippingAddress1,
-          shippingAddress2: customerDetails?.shippingAddress2,
-          city: customerDetails?.shippingCity,
-          state: customerDetails?.shippingState?.label,
-          countryCode: customerDetails?.shippingCountry,
-          pincode: customerDetails?.shippingPin,
-        },
-        postalCode: customerDetails?.pin,
-        stateCode: customerDetails?.state?.value,
-        countryCode: 'IN',
-        cityName: customerDetails?.city,
-        grossCreditLimit: Number(customerDetails?.creditLimit),
-        creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
+      // customerDetails: {
+      name: customerDetails?.name,
+      companyName: customerDetails?.firmName,
+      telephone: '091' + customerDetails?.mobile,
+      email: customerDetails?.email,
+      CSTNumber: customerDetails?.cst,
+      gstin: customerDetails?.gst,
+      dlNumber: customerDetails?.dlNumber,
+      dlExpiry: customerDetails?.dlExpiry
+        ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        : '',
+      distributorCode: customerDetails?.code,
+      physicalAddress: {
+        address1: customerDetails?.address1,
+        address2: customerDetails?.address2,
       },
+      shippingAddress: {
+        shippingAddress1: customerDetails?.shippingAddress1,
+        shippingAddress2: customerDetails?.shippingAddress2,
+        city: customerDetails?.shippingCity,
+        state: customerDetails?.shippingState?.label,
+        countryCode: customerDetails?.shippingCountry,
+        pincode: customerDetails?.shippingPin,
+      },
+      postalCode: customerDetails?.pin,
+      stateCode: customerDetails?.state?.value,
+      countryCode: 'IN',
+      cityName: customerDetails?.city,
+      grossCreditLimit: Number(customerDetails?.creditLimit),
+      creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
+      // },
       cfa: cfa,
     };
     if (customerDetails?.id !== '') {
@@ -496,40 +498,24 @@ export const ChatDrawerForCreateCustomer: React.FC<
         },
       };
     }
-    // createCustomerAPI({
-    //   workspaceId: workspaceId,
-    //   body: newCustomer,
-    // });
+    updateCustomerAPI({
+      workspaceId: workspaceId,
+      body: newCustomer,
+    });
   };
+  const onSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
 
-  // const step2 = () => {
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         flexDirection: 'column',
-  //         alignItems: 'stretch',
-  //         flex: 1,
-  //         // margin: 20,
-  //       }}
-  //     >
-  //       <CustomerDrawerDivisionSection
-  //         setFormEdited={setFormEdited}
-  //         customerDetails={customerDetails}
-  //         setCustomerDetails={setCustomerDetails}
-  //         divisionDropdownOptions={divisionDropdownOptions}
-  //         onOpenDivisionDropdown={onOpenDivisionDropdown}
-  //         isFetching={divisionsAPIResponse?.isFetching}
-  //       />
-  //       <CustomerDrawerCfaSection
-  //         setFormEdited={setFormEdited}
-  //         customerDetails={customerDetails}
-  //         setCustomerDetails={setCustomerDetails}
-  //       />
-  //       {/* <CustomerDrawerTeamSection /> */}
-  //     </div>
-  //   );
-  // };
+    setCurrentStep(1);
+  };
 
   return (
     <div>
@@ -576,7 +562,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
                   flexDirection: 'column',
                   alignItems: 'stretch',
                   flex: 1,
-                  // margin: 20,
+                  marginTop: 20,
                 }}
               >
                 <CustomerDrawerDivisionSection
