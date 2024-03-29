@@ -23,6 +23,9 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   getSelectedMessageData,
+  getUser,
+  getUserData,
+  getWorkspace,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -433,6 +436,7 @@ export const ChatDrawerForCreateCustomer: React.FC<
   );
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const inviteId = useAppSelector(getUserData)?.inviteId;
 
   const createPayload = () => {
     const divisions: CreateCustomerDivisionCode[] =
@@ -461,31 +465,31 @@ export const ChatDrawerForCreateCustomer: React.FC<
       companyName: customerDetails?.firmName,
       telephone: '091' + customerDetails?.mobile,
       email: customerDetails?.email,
-      CSTNumber: customerDetails?.cst,
-      gstin: customerDetails?.gst,
-      dlNumber: customerDetails?.dlNumber,
-      dlExpiry: customerDetails?.dlExpiry
-        ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
-        : '',
-      distributorCode: customerDetails?.code,
+      // CSTNumber: customerDetails?.cst,
+      // gstin: customerDetails?.gst,
+      // dlNumber: customerDetails?.dlNumber,
+      // dlExpiry: customerDetails?.dlExpiry
+      //   ? dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      //   : '',
+      // distributorCode: customerDetails?.code,
       physicalAddress: {
         address1: customerDetails?.address1,
         address2: customerDetails?.address2,
       },
-      shippingAddress: {
-        shippingAddress1: customerDetails?.shippingAddress1,
-        shippingAddress2: customerDetails?.shippingAddress2,
-        city: customerDetails?.shippingCity,
-        state: customerDetails?.shippingState?.label,
-        countryCode: customerDetails?.shippingCountry,
-        pincode: customerDetails?.shippingPin,
-      },
+      // shippingAddress: {
+      //   shippingAddress1: customerDetails?.shippingAddress1,
+      //   shippingAddress2: customerDetails?.shippingAddress2,
+      //   city: customerDetails?.shippingCity,
+      //   state: customerDetails?.shippingState?.label,
+      //   countryCode: customerDetails?.shippingCountry,
+      //   pincode: customerDetails?.shippingPin,
+      // },
       postalCode: customerDetails?.pin,
       stateCode: customerDetails?.state?.value,
       countryCode: 'IN',
       cityName: customerDetails?.city,
-      grossCreditLimit: Number(customerDetails?.creditLimit),
-      creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
+      // grossCreditLimit: Number(customerDetails?.creditLimit),
+      // creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
       // },
       cfa: cfa,
     };
@@ -498,8 +502,11 @@ export const ChatDrawerForCreateCustomer: React.FC<
         },
       };
     }
+
+    console.log(inviteId, 'IIIIIIIIIIIINVITEID');
     updateCustomerAPI({
       workspaceId: workspaceId,
+      inviteId: inviteId,
       body: newCustomer,
     });
   };

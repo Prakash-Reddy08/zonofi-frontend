@@ -91,7 +91,16 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div className="pn-header">
+    <div
+      className="pn-header"
+      onClick={
+        isApp
+          ? () => {
+              openDetailsDrawer(ChannelDetailsTabs.ABOUT);
+            }
+          : null
+      }
+    >
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>

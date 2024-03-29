@@ -11,7 +11,7 @@ export const ChatCustomerDrawer: Record<any, DrawerConfigValues> = {
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'fullName',
+                name: 'name',
                 label: 'Full Name',
                 required: true,
                 placeholder: 'Enter Name',
@@ -103,7 +103,7 @@ export const ChatCustomerDrawer: Record<any, DrawerConfigValues> = {
             inputs: [
               {
                 inputType: 'dropdownInput',
-                name: 'shippingState',
+                name: 'state',
                 label: 'State',
                 required: false,
                 placeholder: 'Select',

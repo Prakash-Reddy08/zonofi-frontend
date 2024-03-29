@@ -1,3 +1,13 @@
+body,
+div,
+span,
+p,
+li {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 :root {
   --zoey-ai-primary-color: #4500ff;
 }

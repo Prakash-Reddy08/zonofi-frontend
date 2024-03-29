@@ -5,7 +5,7 @@
 
 .thread-left-panel-zoey-btn {
   border-radius: 20px !important;
-  background-color: #4500ff !important;
+  background-color: var(--zoey-ai-primary-color) !important;
   color: white !important;
   text-transform: none !important;
 }
@@ -117,4 +117,12 @@
   flex-direction: column;
   padding-left: 10px;
   text-align: left;
+}
+
+.threads-tab-list-item {
+  border-right: 5px solid transparent !important;
+}
+
+.threads-tab-list-item-selected {
+  border-right: 5px solid #34a7e8 !important;
 }

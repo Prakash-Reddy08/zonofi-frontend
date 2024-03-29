@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import './threads-tab-navigator.scss';
 
 const ThreadsTabNavigator: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -37,13 +38,12 @@ const ThreadsTabNavigator: React.FC = () => {
         key={index}
         style={{
           ...theme.fontConfig.semiBold,
-          color:
-            selectedTabValue === value ? theme.secondary : theme.text.tertiary,
+          color: selectedTabValue === value ? '#4481B4' : theme.text.tertiary,
           textTransform: 'none',
           flex: 1,
           borderBottomWidth: '1px',
           borderStyle: 'solid',
-          borderColor: selectedTabValue === value ? 'transparent' : '#BFC0C2',
+          borderColor: selectedTabValue === value ? 'transparent' : '#DFE0E0',
         }}
         className="comms-threads-list-tab"
         value={value}
