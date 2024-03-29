@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   Animated as RNAnimated,
+  View,
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
@@ -12,8 +13,10 @@ import {
   ProductVariants,
   clearAppliedFilter,
   dispatch,
+  getActivePoOrderFiles,
   getSelectedPrincipalAccount,
   store,
+  useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyCollectionListQuery,
@@ -22,8 +25,14 @@ import {
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
-import { globalStyles } from '../styles';
+import { colors, fonts, globalStyles } from '../styles';
 import { useFocusEffect } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import { Text } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { ImportSourceEnum } from '../types';
 
 interface ProductsViewProps {
   navigation: any;
@@ -55,12 +64,32 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
+  const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
+    (file) => file.importSource === ImportSourceEnum.MANUAL
+  );
+
+  const totalManualSkuCounts = cartData?.reduce(
+    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
+    0
+  );
+
+  const totalManualOrderValue = cartData?.reduce(
+    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
+    0
+  );
+
   const { productsData } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
   });
+
+  const navigateToCart = () => {
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
 
   const getCartList = () => {
     if (
@@ -144,44 +173,109 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <AnimatedFlashList
-      data={productsList}
-      onScroll={RNAnimated.event(
-        [
-          {
-            nativeEvent: {
-              contentOffset: {
-                y: headerTransparentOnScroll,
+    <>
+      <AnimatedFlashList
+        data={productsList}
+        onScroll={RNAnimated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: headerTransparentOnScroll,
+                },
               },
             },
-          },
-        ],
-        {
-          useNativeDriver: true,
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        estimatedItemSize={180}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
+          paddingBottom: globalStyles.pB100.paddingBottom,
+        }}
+        showsVerticalScrollIndicator={false}
+        renderItem={renderItem}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.0001}
+        ListFooterComponent={
+          config.paginatedLoading && <ActivityIndicator size={'large'} />
         }
+        ListEmptyComponent={() => (
+          <EmptyStateView
+            icon={<SVGS.NoProduct />}
+            headerText={"Sorry! We coundn't find any product"}
+          />
+        )}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+      {totalManualSkuCounts > 0 && (
+        <LinearGradient
+          colors={['#2ABB7F', '#005532']}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            {
+              position: 'absolute',
+              bottom: 0,
+              width: SCREEN_WIDTH * 0.95,
+            },
+            globalStyles.alignSelfCenter,
+            globalStyles.p12,
+            globalStyles.borderRd10,
+            globalStyles.pL16,
+            globalStyles.pV14,
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View style={[globalStyles.flexColumn]}>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white, fontSize: 14 },
+                  fonts.ttHovesMedium,
+                ]}
+              >
+                {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
+              </Text>
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white, fontSize: 10 },
+                  fonts.ttHovesRegular,
+                ]}
+              >
+                <Text>Savings from scheme</Text>
+                <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenterJcCenter]}
+              onPress={navigateToCart}
+            >
+              <Text
+                style={[
+                  { color: colors['lightTheme'].white },
+                  globalStyles.ttHovesDemiBold16,
+                ]}
+              >
+                View Cart
+              </Text>
+              <Icon
+                type="antdesign"
+                name="right"
+                size={18}
+                style={{
+                  color: colors['lightTheme'].white,
+                  marginLeft: globalStyles.mL8.marginLeft,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+        </LinearGradient>
       )}
-      estimatedItemSize={180}
-      contentContainerStyle={{
-        paddingHorizontal: 12,
-        paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
-        paddingBottom: globalStyles.pB100.paddingBottom,
-      }}
-      showsVerticalScrollIndicator={false}
-      renderItem={renderItem}
-      onEndReached={handleEndReached}
-      onEndReachedThreshold={0.0001}
-      ListFooterComponent={
-        config.paginatedLoading && <ActivityIndicator size={'large'} />
-      }
-      ListEmptyComponent={() => (
-        <EmptyStateView
-          icon={<SVGS.NoProduct />}
-          headerText={"Sorry! We coundn't find any product"}
-        />
-      )}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    />
+    </>
   );
 };
