@@ -240,7 +240,7 @@ const pharmConnectColors = {
   iconPrimary: common.white,
   iconSecondary: common.white,
   iconThree: common.white,
-  background: '#EAEAEA',
+  background: '#F1F2F4',
   tertiary: '#EAEAEA',
   textPrimary: '#000000',
   textSecondary: '#808285',

@@ -223,3 +223,11 @@ export interface OrderDetailsModalGroupRefObject {
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
+
+export interface DatePickerState {
+  openDateRange: boolean;
+  onDismiss: () => void;
+  onConfirm: () => void;
+  startDate: string;
+  endDate: string;
+}

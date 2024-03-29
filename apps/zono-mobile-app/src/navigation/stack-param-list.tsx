@@ -180,6 +180,11 @@ export type BottomNavigationSalesRepStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
+  OldSalesRepHomeScreen: {
+    bottomInsets: number;
+    onPressFeeds?: () => void;
+    onPressPrincipalItem?: () => void;
+  };
   CustomersScreen: {
     bottomInsets: number;
   };

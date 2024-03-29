@@ -30,9 +30,8 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled =
+    useAppSelector(getUserData)?.inviteUserType === 'Sales';
 
   return (
     <SafeAreaView
