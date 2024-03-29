@@ -447,7 +447,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `customers/create/${args.workspaceId}`,
+          url: `customers/update/${args.workspaceId}`,
           method: 'POST',
           body: args.body,
         };
