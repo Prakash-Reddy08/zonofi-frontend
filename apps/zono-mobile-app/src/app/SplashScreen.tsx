@@ -36,9 +36,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const workspace = getWorkspace(store.getState());
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled =
+    getUserData(store.getState())?.inviteUserType === 'Sales';
+
   React.useEffect(() => {
     getData();
   }, []);

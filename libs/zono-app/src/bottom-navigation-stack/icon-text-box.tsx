@@ -9,7 +9,7 @@ import { colors, globalStyles, fonts } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import {  Copilot } from '../types';
+import { Copilot } from '../types';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
@@ -31,9 +31,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   alignment = 'row',
   textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
 }) => {
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled =
+    useAppSelector(getUserData)?.inviteUserType === 'Sales';
 
   return (
     <TouchableOpacity
