@@ -22,6 +22,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 
+const IMAGE_SIZE = 50;
+
 export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
   const userName = useAppSelector(getUserData)?.firstName;
   const navigation = useNavigation();
@@ -48,8 +50,6 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
     <View
       style={[
         {
-          width: ACTUAL_WIDTH * 0.42,
-          height: 256,
           backgroundColor: colors['lightTheme'].white,
           borderColor: '#F1F2F4',
           borderWidth: 1,
@@ -62,28 +62,25 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
         },
       ]}
     >
-      <Image
-        source={{ uri: props.imageUrl }}
-        style={{
-          position: 'absolute',
-          top: -23,
-          left: 12,
-          width: 60,
-          height: 80,
-          resizeMode: 'contain',
-        }}
-      />
-      <View style={[globalStyles.flexRowAlCenterJcFlexEnd, globalStyles.pT12]}>
+      <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
+        <Image
+          source={{ uri: props.imageUrl }}
+          style={{
+            width: IMAGE_SIZE,
+            height: IMAGE_SIZE,
+            resizeMode: 'contain',
+          }}
+        />
         <Tag
           backgroundColor="#E7FFAF"
           text="New"
           textColor="#172B4D"
-          font={{
-            ...fonts.ttHovesDemiBold,
-            fontSize: 10,
-            lineHeight: 14,
-            paddingHorizontal: 2,
-          }}
+          containerStyle={[globalStyles.mT12]}
+          font={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.lineHeight14,
+            globalStyles.pH2,
+          ]}
         />
       </View>
       <View style={[globalStyles.gap16]}>
