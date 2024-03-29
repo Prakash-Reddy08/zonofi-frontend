@@ -5,6 +5,7 @@ import {
   DivisionDrawerConfig,
   HeadDivisionDrawerConfig,
   ProductsDrawerConfig,
+  ChatCustomerDrawer,
 } from './configs';
 import { RootState } from '../root';
 
@@ -21,6 +22,7 @@ export const initialDrawerConfigState: DrawerConfig = {
     CFADrawer: CFADrawerConfig,
     HeadDivisionDrawer: HeadDivisionDrawerConfig,
     DivisionDrawer: DivisionDrawerConfig,
+    ChatCustomerDrawer: ChatCustomerDrawer,
   },
 };
 

@@ -11,7 +11,7 @@ import {
   updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
-import './styles.css';
+import './styles.scss';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {

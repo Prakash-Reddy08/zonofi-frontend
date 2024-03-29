@@ -41,13 +41,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         skuCode: product.sku,
         title: product.name,
         total: 0,
-        discountedUnitPrice: (product.price / 100)?.toString(),
         poFileLineId: poFileLineId,
+
+        discountedPrice: product.price / 100,
+        discountedTotal: 0,
+        promotionIds: [],
       },
     [lines, product]
   );
 
-  const [value, setValue] = useState(orderline?.newQty?.toString() || '0');
+  const [value, setValue] = useState(orderline?.quantity?.toString() || '0');
   const [moqError, setMoqError] = useState(false);
 
   const productMOQ = useMemo(() => orderline?.moq || 1, [orderline]);

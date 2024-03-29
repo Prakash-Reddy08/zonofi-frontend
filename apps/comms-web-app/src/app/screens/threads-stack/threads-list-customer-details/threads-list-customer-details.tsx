@@ -19,7 +19,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'stretch',
-    borderBottom: '1px solid #BFC0C2',
+    borderBottom: '1px solid #DFE0E0',
   },
   channelDetailsValue: {
     ...theme.fontConfig.regular,
@@ -71,7 +71,7 @@ export const ThreadListCustomerDetails: React.FC<any> = () => {
   }, [currentChannel]);
 
   return (
-    <div style={{ width: 360, borderLeft: '1px solid #BFC0C2' }}>
+    <div style={{ width: 360, borderLeft: '1px solid #DFE0E0' }}>
       <div style={styles.channelDetailsContainer}>
         <div style={styles.avatarTitle}>
           <Avatar title={currentChannel?.channelName} size={25} />

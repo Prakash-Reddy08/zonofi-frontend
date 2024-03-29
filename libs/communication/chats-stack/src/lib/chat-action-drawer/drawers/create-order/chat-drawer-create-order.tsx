@@ -104,7 +104,7 @@ export const ChatDrawerForCreateOrder: React.FC<
 
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="small">
-      <div className="chat-drawer-main">
+      <div className="chat-drawer-main"  style={{ background: 'white' }}>
         <div className="header">
           <div className="title">
             <span className="heading" style={theme.fontConfig.regular}>

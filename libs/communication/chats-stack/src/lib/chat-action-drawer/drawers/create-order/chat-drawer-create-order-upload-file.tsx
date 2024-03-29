@@ -235,7 +235,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             flexDirection: 'column',
             marginTop: 12,
             minHeight: 144,
-            backgroundColor: colors.white.color,
+            backgroundColor: '#ecf0f4',
           },
         }}
         onClick={() => {

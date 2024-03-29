@@ -32,6 +32,8 @@ export interface OrderDataLine {
   isEdited: boolean;
   uploadedName?: string;
   uploadedQty?: number;
-  
-  discountedUnitPrice: string;
+
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
 }

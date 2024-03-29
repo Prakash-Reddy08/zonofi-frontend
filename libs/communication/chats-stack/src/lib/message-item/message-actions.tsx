@@ -216,8 +216,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         msgActions = ['copy', 'thread', 'forward'];
       else if (channelType === ChannelTypeEnum.CUSTOMER)
         if (isPrinicpalTeamMember)
-          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
+          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['edit', 'copy', 'forward', 'delete'];
       else if (
         (
           [
