@@ -421,7 +421,8 @@ export const ChatDrawerForCreateCustomer: React.FC<
         <button
           style={theme.fontConfig.semiBold}
           onClick={() => {
-            const { actions, timetoken, channel } = selectedMessageData;
+            const { actions, timetoken, channel, message } =
+              selectedMessageData;
             if (currentStep === 0) {
               onSave();
             } else {
@@ -502,13 +503,15 @@ export const ChatDrawerForCreateCustomer: React.FC<
         },
       };
     }
+            const { actions, timetoken, channel, message } =
+              selectedMessageData;
 
-    console.log(inviteId, 'IIIIIIIIIIIINVITEID');
-    updateCustomerAPI({
-      workspaceId: workspaceId,
-      inviteId: inviteId,
-      body: newCustomer,
-    });
+            console.log(inviteId, 'IIIIIIIIIIIINVITEID');
+            updateCustomerAPI({
+              workspaceId: workspaceId,
+              inviteId: message.inviteId,
+              body: newCustomer,
+            });
   };
   const onSave = () => {
     const validation = inputValidator();

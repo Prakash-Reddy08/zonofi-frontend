@@ -48,6 +48,7 @@ export interface MessagePayload {
    */
   rFor?: string;
   _id: string;
+  inviteId?: string;
   media?: Media[];
   data?:
     | OrderMessage
