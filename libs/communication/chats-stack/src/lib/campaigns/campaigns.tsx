@@ -5,7 +5,6 @@ import { View, StyleSheet } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Colours from './colours';
 import ContentEditable from 'react-contenteditable';
-import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 
 export interface StylesObj {
@@ -89,25 +88,13 @@ export const Campaigns: React.FC = () => {
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
-
-      document.execCommand('insertHTML', false, '<div style="font-size: 16px; color: #000000; font-family:Arial;"><br></div>');
- 
-      // const selection = window.getSelection();
-      // const range = selection.getRangeAt(0);
-      // const newLine = document.createElement('div');
-      // newLine.style.fontFamily = 'Arial';
-      // newLine.style.fontSize = '16px';
-      // newLine.style.color = '#000';
-      // newLine.style.lineHeight = '2';
-      // newLine.appendChild(document.createElement('br')); 
-      // range.insertNode(newLine);
-      // range.setStartAfter(newLine); 
-      // range.collapse(true);
-      // const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:2;"><br></div>`;
-      // setHtml((prevHtml) => prevHtml + newLineHtml);
+      document.execCommand(
+        'insertHTML',
+        false,
+        '<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:0.7;"><br></div>'
+      );
     }
   };
-
 
   const handleElementClick = (event) => {
     const styles = event.target.style;
@@ -211,7 +198,6 @@ export const Campaigns: React.FC = () => {
         textInfoList.push({
           textContent: child.textContent.trim(),
           styles: {
-            'line-height': 1.0,
             ...(!_.isEmpty(styles.fontSize) && {
               'font-size': styles.fontSize,
             }),
