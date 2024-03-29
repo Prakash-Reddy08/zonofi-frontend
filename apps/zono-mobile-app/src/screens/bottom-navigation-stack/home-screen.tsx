@@ -208,20 +208,26 @@ export const HomeScreen: React.FC<
           <View style={[globalStyles.mT16]}>
             <LedgerInfoScroll />
           </View>
-          <Image
-            source={require('../zono-distributor-bottom-navigation-stack/assets/png/summer-sell-offer.png')}
-            style={[
-              globalStyles.mT16,
-              {
-                alignSelf: 'center',
-                width: IMAGE_WIDTH,
-                height: IMAGE_HEIGHT,
-                borderRadius: 12,
-                marginBottom: 20,
-              },
-            ]}
-            resizeMode="cover"
-          />
+          <Pressable
+            onPress={() => {
+              navigateToProducts();
+            }}
+          >
+            <Image
+              source={require('../zono-distributor-bottom-navigation-stack/assets/png/summer-sell-offer.png')}
+              style={[
+                globalStyles.mT16,
+                {
+                  alignSelf: 'center',
+                  width: IMAGE_WIDTH,
+                  height: IMAGE_HEIGHT,
+                  borderRadius: 12,
+                  marginBottom: 20,
+                },
+              ]}
+              resizeMode="cover"
+            />
+          </Pressable>
           <QuickLinksGroup navigation={navigation} />
           <View
             style={[
