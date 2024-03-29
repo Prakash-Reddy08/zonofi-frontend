@@ -6,7 +6,7 @@ import {
 import React, { useContext } from 'react';
 import './avatar.scss';
 import { Emoji } from 'emoji-picker-react';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors, hash } from '@zonofi/shared';
 
 interface AvatarProps {
   id: string;
@@ -27,6 +27,31 @@ export const Avatar: React.FC<AvatarProps> = ({
 }) => {
   const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
   const { theme } = useContext(ThemeContext);
+  const backGrounds = [
+    // colors.lightGoldenrodYellow.color,
+    // colors.paleLavenderPink.color,
+    // colors.alabaster.color,
+    // colors.roseQuartz.color,
+    // colors.powderBlue.color,
+    // colors.paleGreen.color,
+    // colors.periwinkle.color,
+    // colors.lightCyan.color,
+    // colors.lightSteelBlue.color,
+    // colors.antiqueWhite.color,
+    // colors.lightGoldenrodYellow.color,
+    colors.avatarColor1.color,
+    colors.avatarColor2.color,
+    colors.avatarColor3.color,
+    colors.avatarColor4.color,
+    colors.avatarColor5.color,
+    colors.avatarColor6.color,
+    colors.avatarColor7.color,
+    colors.avatarColor8.color,
+    colors.avatarColor9.color,
+    colors.avatarColor10.color,
+  ];
+
+  const bgColor = backGrounds[hash(title, backGrounds.length)];
   return (
     <div
       className={`pn-avatar pn-avatar__${size}`}
@@ -37,7 +62,7 @@ export const Avatar: React.FC<AvatarProps> = ({
               border: '1px solid #4500FF',
             }
           : {
-              backgroundColor: getPredefinedColor(id),
+              backgroundColor: bgColor,
             }
       }
     >

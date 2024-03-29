@@ -156,6 +156,7 @@ export const ChannelMediaView: React.FC = () => {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: 4,
+            overflowY: 'scroll',
           }}
         >
           {files.map((file, index) => renderItem(file, index))}

@@ -28,7 +28,6 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     selectedEmojiId,
   } = props;
 
-  
   const { theme } = React.useContext(ThemeContext);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -60,20 +59,24 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
               </InputAdornment>
             }
             endAdornment={
-              <InputAdornment position="end">
+              <InputAdornment
+                position="end"
+                style={{ fontSize: 13, ...theme.fontConfig.regular }}
+              >
                 {props.channelName.length}/24
               </InputAdornment>
             }
             inputProps={{
-              style: {
-                ...theme.fontConfig.regular,
-                fontSize: 16,
-              },
+              style: { fontSize: 13 },
             }}
             disabled={props.disableInput || false}
             value={channelName}
             label="Channel Name"
-            style={{ width: '100%' }}
+            style={{
+              flex: 1,
+              marginBottom: 15,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
             onChange={(e) => {
               const maxLength = 24;
 
