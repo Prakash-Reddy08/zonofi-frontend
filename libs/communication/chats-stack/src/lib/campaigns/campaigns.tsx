@@ -60,14 +60,8 @@ export const Campaigns: React.FC = () => {
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
   const [selectedRange, setSelectedRange] = useState(null);
-  const [selectedHtmlList, setSelectedHtmlList] = useState<string[]>();
-  const [selectedHtml, setSelectedHtml] = useState('');
   const editableRef = useRef(null);
-  const [updatedHtml, setUpdatedHtml] = useState({
-    firstPart: '',
-    lastPart: '',
-    selectedHtmlList: [],
-  });
+  const [updatedHtml, setUpdatedHtml] = useState([]);
   const [selectedStyles, setSelectedStyles] = useState<StylesObject>({
     textAlign: 'flex-start',
     fontStyle: 'normal',
@@ -77,7 +71,6 @@ export const Campaigns: React.FC = () => {
     fontSize: '22px',
     color: theme.text.primary,
   });
-  let savedRange = null;
 
   const getHtmlFromRange = (range) => {
     const container = document.createElement('div');
@@ -85,46 +78,36 @@ export const Campaigns: React.FC = () => {
     return container.innerHTML;
   };
 
-  const handleTextSelection = () => {
-    const selection = window.getSelection();
-    if (selection.rangeCount > 0) {
-      setSelectedRange(selection.getRangeAt(0).cloneRange());
-    }
-  };
-
-  const saveSelection = () => {
-    const selection = window.getSelection();
-    if (selection.rangeCount > 0) {
-      savedRange = selection.getRangeAt(0).cloneRange();
-    }
-  };
-  
   const restoreSelection = () => {
-    if (savedRange) {
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(savedRange);
-    }
+    const textNode = document.createTextNode('arvindraj');
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection?.addRange(range);
   };
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
-      e.preventDefault();
-      const selection = window.getSelection();
-      const range = selection.getRangeAt(0);
-      const newLine = document.createElement('div');
-      newLine.style.fontFamily = 'Arial';
-      newLine.style.fontSize = '16px';
-      newLine.style.color = '#000';
-      newLine.style.lineHeight = '2';
-      newLine.appendChild(document.createElement('br')); 
-      range.insertNode(newLine);
-      range.setStartAfter(newLine); 
-      range.collapse(true);
+
+      document.execCommand('insertHTML', false, '<div style="font-size: 16px; color: #000000; font-family:Arial;"><br></div>');
+ 
+      // const selection = window.getSelection();
+      // const range = selection.getRangeAt(0);
+      // const newLine = document.createElement('div');
+      // newLine.style.fontFamily = 'Arial';
+      // newLine.style.fontSize = '16px';
+      // newLine.style.color = '#000';
+      // newLine.style.lineHeight = '2';
+      // newLine.appendChild(document.createElement('br')); 
+      // range.insertNode(newLine);
+      // range.setStartAfter(newLine); 
+      // range.collapse(true);
       // const newLineHtml = `<div style="font-size: 16px; color: #000000; font-family:Arial; line-height:2;"><br></div>`;
       // setHtml((prevHtml) => prevHtml + newLineHtml);
     }
   };
+
 
   const handleElementClick = (event) => {
     const styles = event.target.style;
@@ -219,7 +202,7 @@ export const Campaigns: React.FC = () => {
     return div.innerHTML;
   }
 
-  const extractTextInfo = (element) => {
+  const extractTextInfo = (element, isSelected) => {
     let textInfoList = [];
 
     element.childNodes.forEach((child) => {
@@ -248,13 +231,31 @@ export const Campaigns: React.FC = () => {
               'text-align': styles.textAlign,
             }),
           },
+          isSelected,
         });
       } else if (child.nodeType === Node.ELEMENT_NODE) {
-        textInfoList = textInfoList.concat(extractTextInfo(child));
+        textInfoList = textInfoList.concat(extractTextInfo(child, isSelected));
       }
     });
 
     return textInfoList;
+  };
+
+  const getContentWithLineBreaks = (element) => {
+    let content = '';
+    element.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        content += node.textContent;
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const computedStyle = window.getComputedStyle(node);
+        const display = computedStyle.getPropertyValue('display');
+        if (display === 'block') {
+          content += '\\';
+        }
+        content += getContentWithLineBreaks(node);
+      }
+    });
+    return content;
   };
 
   const handleSelectionChange = (event) => {
@@ -268,72 +269,58 @@ export const Campaigns: React.FC = () => {
 
     const selectedHtml = findCommonSubstring(string_, fullHtml);
 
-    let firstPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[0]);
-    let lastPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[1]);
+    const firstPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[0]);
+    const lastPart = fixIncompleteHtml(fullHtml.split(selectedHtml)[1]);
 
-    firstPart = firstPart?.endsWith('</div>')
-      ? firstPart.slice(0, firstPart?.length - 6)
-      : firstPart;
-    console.log(fullHtml.split(selectedHtml)[0], 'firstHalf');
+    const textContent = getContentWithLineBreaks(event.target);
 
+    const textContentList = textContent
+      ?.split('\n')
+      .flatMap((part) => part.split('\\'));
 
+    const firstElement = document.createElement('div');
+    firstElement.innerHTML = fixIncompleteHtml(firstPart);
+    const firstTextList = extractTextInfo(firstElement, false);
 
-    console.log('check',  firstPart, '----------', selectedHtml )
+    const lastElement = document.createElement('div');
+    lastElement.innerHTML = fixIncompleteHtml(lastPart);
+    const lastTextList = extractTextInfo(lastElement, false);
 
-    setSelectedHtml(selectedHtml);
-    const tempElement = document.createElement('div');
-    tempElement.innerHTML = string_;
+    const selectedElement = document.createElement('div');
+    selectedElement.innerHTML = string_;
 
-    const extractedTextList = extractTextInfo(tempElement);
+    const selectedElementList = extractTextInfo(selectedElement, true);
 
     if (
-      !fullHtml.split(selectedHtml)[0].endsWith('>') &&
-      extractedTextList?.length > 0
+      !fullHtml.split(selectedHtml)[0]?.endsWith('>') &&
+      selectedElementList?.length > 0
     ) {
-      const tempElement = document.createElement('div');
-      tempElement.innerHTML = fixIncompleteHtml(firstPart);
-      const extractedTextList_ = extractTextInfo(tempElement);
       const firstSelectedStyles =
-        extractedTextList_[extractedTextList_?.length - 1]?.styles;
-      extractedTextList[0].styles = firstSelectedStyles;
+        firstTextList[firstTextList?.length - 1]?.styles;
+      selectedElementList[0].styles = firstSelectedStyles;
     }
 
     if (!lastPart?.startsWith('<')) {
-      const lastSelectedLine = extractedTextList[extractedTextList?.length - 1];
-
+      const lastSelectedLine =
+        selectedElementList[selectedElementList?.length - 1];
       const index_ = lastPart?.indexOf('<');
       const index = index_ === -1 ? lastPart?.length : index_;
       const content = lastPart?.slice(0, index);
-      const remainingPart = lastPart?.slice(index, lastPart?.length);
-
-      lastPart =
-        content?.length > 0
-          ? `<span style="${getStyleString({
-              ...lastSelectedLine?.styles,
-            })}">${content}</span>${remainingPart}`
-          : remainingPart;
+      if (content?.length > 0) {
+        lastTextList[0].styles = lastSelectedLine?.styles;
+      }
     }
 
-    if (selection && selection.toString().trim() !== '') {
-      const selectedHtmlList = selection
-        .toString()
-        ?.split('\n')
-        .flatMap((part) => part.split('\\'));
+    const allElementsList = [
+      ...firstTextList,
+      ...selectedElementList,
+      ...lastTextList,
+    ];
 
-      const selectedHtmlParts = divideParts(
-        selectedHtmlList,
-        extractedTextList
-      );
+    const allHtmlParts = divideParts(textContentList, allElementsList);
 
-      setUpdatedHtml({
-        firstPart,
-        lastPart,
-        selectedHtmlList: selectedHtmlParts,
-      });
-      setSelectedHtmlList(selectedHtmlList);
-    }
+    setUpdatedHtml(allHtmlParts);
   };
-
 
   const getStyleString = (styleObj) => {
     return Object.keys(styleObj)
@@ -342,9 +329,7 @@ export const Campaigns: React.FC = () => {
   };
 
   const handleStyleChange = (selectedObject: StylesObj) => {
-
-
-    console.log('selectedObject', selectedObject)
+    console.log('selectedObject', selectedObject);
     const styles = {
       ...(selectedObject?.fill && { color: selectedObject.fill }),
       ...(selectedObject?.fontSize && {
@@ -367,18 +352,19 @@ export const Campaigns: React.FC = () => {
       }),
     };
 
-    if (!_.isEmpty(updatedHtml.selectedHtmlList)) {
-      const replacedString = updatedHtml.selectedHtmlList
+    if (!_.isEmpty(updatedHtml)) {
+      const htmlManipulation = updatedHtml
         ?.map((line, index) => {
           const replacedLine = line
             ?.map(
               (y) =>
-                `<span style="${getStyleString({ ...y?.styles, ...styles })}">${
-                  y.textContent
-                }</span>`
+                `<span style="${getStyleString({
+                  ...y?.styles,
+                  ...(y?.isSelected ? styles : {}),
+                })}">${y.textContent}</span>`
             )
             ?.join('');
-          if (index !== updatedHtml.selectedHtmlList?.length - 1) {
+          if (index !== updatedHtml?.length - 1) {
             return `${replacedLine}<div></div>`;
           } else {
             return replacedLine;
@@ -386,13 +372,9 @@ export const Campaigns: React.FC = () => {
         })
         ?.join('');
 
-      const newHtml =
-        updatedHtml.firstPart + replacedString + updatedHtml.lastPart;
-      if (!_.isEmpty(selectedHtml)) {
-        setHtml(newHtml);
+      if (!_.isEmpty(htmlManipulation)) {
+        setHtml(htmlManipulation);
       }
-      setSelectedHtml('');
-      setSelectedHtmlList([]);
     }
   };
 
@@ -413,9 +395,8 @@ export const Campaigns: React.FC = () => {
       onClick={handleElementClick}
       onKeyDown={handleKeyDown}
       onBlur={() => {
-
-        restoreSelection()
-      } }
+        restoreSelection();
+      }}
     />
   );
   return (
@@ -490,6 +471,6 @@ const styles = StyleSheet.create({
     border: 'none',
     fontSize: 30,
     fontWeight: 500,
-    lineHeight: 0.9
+    lineHeight: 0.9,
   },
 });
