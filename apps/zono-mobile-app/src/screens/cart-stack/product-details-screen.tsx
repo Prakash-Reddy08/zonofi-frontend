@@ -147,7 +147,12 @@ export const ProductDetailsScreen: React.FC<
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <AddToCart selectedOrder={product} variant={AddToCartVariant.DETAILS} />
+        {response.data?.products?.length > 0 && (
+          <AddToCart
+            selectedOrder={product}
+            variant={AddToCartVariant.DETAILS}
+          />
+        )}
       </View>
       <Toast />
     </React.Fragment>
