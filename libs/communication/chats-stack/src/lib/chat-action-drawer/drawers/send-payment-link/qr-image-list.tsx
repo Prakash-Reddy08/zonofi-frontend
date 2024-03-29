@@ -1,0 +1,257 @@
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import {
+  ChannelMedia,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyDeleteDocumentQuery,
+  useLazyGetAllMediaQuery,
+  useUploadWorkspaceDocumentsMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  FileUploadOutput,
+  RemoveFromS3,
+  ThemeContext,
+  UploadToS3,
+  getDocumentAsync,
+} from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import Icon from 'react-native-easy-icon';
+import { QrCodeCard } from './qr-code-card';
+import { WarningModal } from '@zonofi/comms-channels-stack';
+
+interface QrImageListProps {
+  isUpload: boolean;
+}
+
+export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
+  const { theme } = React.useContext(ThemeContext);
+
+  const [initialCard, setInitialCard] = useState(0);
+  const [cardsToShow, setCardsToShow] = useState(3);
+  const [selected, setSelected] = useState<null | number>(null);
+  const [file, setFile] = useState<FileUploadOutput>();
+  const [qrCodes, setQrCodes] = useState<ChannelMedia[]>([]);
+  const [warningModal, setWarningModal] = useState(false);
+  const [deleteFileName, setDeleteFileName] = useState('');
+
+  const cardWidth = 165;
+
+  const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
+  const [fetch, response] = useLazyGetAllMediaQuery();
+  const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const checkContainerWidth = () => {
+    const container = document.querySelector('.qr-image-list') as HTMLElement;
+    if (container) {
+      const containerWidth = container.clientWidth;
+      const calculatedCardsToShow = Math.floor(containerWidth / cardWidth);
+      setCardsToShow(calculatedCardsToShow);
+    }
+  };
+
+  React.useEffect(() => {
+    checkContainerWidth();
+    window.addEventListener('resize', checkContainerWidth);
+
+    return () => {
+      window.removeEventListener('resize', checkContainerWidth);
+    };
+  }, []);
+
+  const cardCount = useMemo(() => {
+    const count = response?.data?.length || 0;
+    if (isUpload) return count + 1;
+    return count;
+  }, [isUpload, response?.data?.length]);
+
+  const handleUpload = async () => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: false,
+    });
+    if (result) {
+      const success = result.type === 'success';
+      if (success && result?.output) {
+        const files = result?.output;
+        setFile(files[0]);
+        const file = files[0].file;
+        if (file)
+          upload({
+            workspaceId,
+            documentType: 'payment',
+            entityId: file.name.substring(0, file.name.lastIndexOf('.')),
+            mimeType: file.type,
+            subType: 'qr_code',
+          });
+      }
+    }
+  };
+
+  const handleDelete = () => {
+    deleteFile({
+      workspaceId,
+      documentType: 'payment',
+      entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
+      subType: 'qr_code',
+    });
+  };
+
+  const onUploadFile = async (presignedUrl: string) => {
+    const uploadFile = { type: file.file.type, uri: file.uri as string };
+    await UploadToS3(presignedUrl, uploadFile);
+    fetchUploadedFiles();
+  };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess && uploadResponse.data) {
+      const { presignedUrl } = uploadResponse.data;
+      onUploadFile(presignedUrl);
+    }
+  }, [uploadResponse]);
+
+  const fetchUploadedFiles = () => {
+    fetch({
+      id: 'payment',
+      destination: 'workspaces',
+      path: 'workspaces/09650635-c7d6-4a3c-af9b-4187449fb16e',
+    });
+  };
+
+  useEffect(() => {
+    fetchUploadedFiles();
+  }, []);
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setQrCodes(response?.data || []);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (deleteResponse?.isSuccess && deleteResponse?.data) {
+      const { url } = (deleteResponse?.data || [])[0];
+      if (url) RemoveFromS3(url);
+      fetchUploadedFiles();
+      setWarningModal(false);
+    }
+  }, [deleteResponse]);
+
+  const uploadCard = () => {
+    return (
+      <div
+        className="qr-card upload"
+        style={{
+          border: `2px dashed ${theme.secondary}`,
+          background: `${theme.secondary}1A`,
+        }}
+        onClick={handleUpload}
+      >
+        <COMMS_SVGS.UploadArrow color={theme.secondary} />
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: theme.secondary,
+            fontSize: 14,
+            textAlign: 'center',
+          }}
+        >
+          Upload QR Image
+        </span>
+      </div>
+    );
+  };
+
+  const renderCards = () => {
+    let cards = qrCodes.map(({ file, filename }, index) => (
+      <QrCodeCard
+        key={index}
+        fileName={filename}
+        url={file}
+        selected={index === selected}
+        onSelect={() => setSelected(index)}
+        onDelete={() => {
+          setWarningModal(true);
+          setDeleteFileName(filename);
+        }}
+      />
+    ));
+    if (isUpload) {
+      cards = [uploadCard(), ...cards];
+    }
+    return cards;
+  };
+
+  const onLeft = () => {
+    let nextInitialCard = initialCard - 1;
+    if (nextInitialCard < 0) {
+      nextInitialCard = cardCount - cardsToShow;
+    }
+    setInitialCard(nextInitialCard);
+  };
+
+  const onRight = () => {
+    let nextInitialCard = initialCard + 1;
+    if (cardCount - cardsToShow < nextInitialCard) {
+      nextInitialCard = 0;
+    }
+    setInitialCard(nextInitialCard);
+  };
+
+  const translateX = -initialCard * (cardWidth + 20);
+
+  return (
+    <div className="qr-image-list">
+      {initialCard !== 0 && (
+        <div className="arrow left">
+          <Icon
+            type="antdesign"
+            name="leftcircleo"
+            size={24}
+            color={theme.secondary}
+            onPress={onLeft}
+          />
+        </div>
+      )}
+      <div className="card-container">
+        <div
+          className="qr-card-wrapper"
+          style={{
+            transform: `translateX(${translateX}px)`,
+          }}
+        >
+          {renderCards()}
+        </div>
+      </div>
+      {initialCard + cardsToShow <= cardCount && (
+        <div className="arrow right">
+          <Icon
+            type="antdesign"
+            name="rightcircleo"
+            size={24}
+            color={theme.secondary}
+            onPress={onRight}
+          />
+        </div>
+      )}
+      <WarningModal
+        open={warningModal}
+        onClose={() => setWarningModal(false)}
+        heading="Delete QR Code"
+        content={
+          'Are you sure, you want to delete this qr code? This action cannot be undone.'
+        }
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Delete QR',
+          onPress: handleDelete,
+        }}
+        primaryButtonColors={['#C93532', '#C93532']}
+      />
+    </div>
+  );
+};

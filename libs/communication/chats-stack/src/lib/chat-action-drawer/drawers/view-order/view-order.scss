@@ -218,6 +218,7 @@ main.order-container {
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
+      overflow: hidden;
 
       .order-header {
         display: flex;

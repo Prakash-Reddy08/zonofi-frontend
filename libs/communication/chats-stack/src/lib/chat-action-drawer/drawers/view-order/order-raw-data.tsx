@@ -32,13 +32,14 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
   const [fetch, response] = useLazyGetAllMediaQuery();
 
   useEffect(() => {
-    fetch({
-      id: poFileId,
-      destination: 'workspaces',
-      path: `workspaces/${
-        selectedPrincipal?.principalWorkspaceId || workspaceId
-      }/${customerId}/waOrder`,
-    });
+    if (poFileId)
+      fetch({
+        id: poFileId,
+        destination: 'workspaces',
+        path: `workspaces/${
+          selectedPrincipal?.principalWorkspaceId || workspaceId
+        }/${customerId}/waOrder`,
+      });
   }, [poFileId]);
 
   const images = useMemo(
@@ -55,7 +56,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
     parsedText: {
       name: images.length === 0 ? 'Parsed Text' : 'Image to Text',
     },
-    mappedItem: { name: 'Mapped Items' },
+    mappedItem: { name: 'Mapped Items', isComponent: true },
     orderedQty: { name: 'Order Quantity' },
   };
 
@@ -65,11 +66,27 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
     data?.map((line) => ({
       parsedText: line.uploadedName || '-',
       mappedItem: line?.productVariantId ? (
-        line?.title
+        <div
+          style={{
+            fontSize: 16,
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+          }}
+        >
+          {line?.title}
+        </div>
       ) : (
-        <span color="red">Not Mapped</span>
+        <div
+          style={{
+            fontSize: 16,
+            ...theme.fontConfig.regular,
+            color: '#EA0500',
+          }}
+        >
+          Not Mapped
+        </div>
       ),
-      orderedQty: line?.productVariantId ? line?.uploadedQty : '-',
+      orderedQty: line?.uploadedQty || '-',
     }));
 
   return (
@@ -138,6 +155,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
         columns={columns}
         data={getRowCellDataMap(lines) || []}
         customStyles={{ borderTop: 'none' }}
+        tableContainerStyles={{ overflow: 'hidden' }}
       />
     </div>
   );

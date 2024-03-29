@@ -22,7 +22,7 @@ export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
     products: (
       <OrderProductsList
         poLines={orderData?.lines || []}
-        showPrice={orderData.showPrice}
+        showPrice={orderData?.showPrice}
       />
     ),
     history: <OrderHistory orderId={orderData?.lines[0]?.orderId || 0} />,
