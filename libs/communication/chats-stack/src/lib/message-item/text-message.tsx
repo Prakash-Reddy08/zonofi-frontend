@@ -179,7 +179,7 @@ const ActionButton: React.FC<{
 
         if (type !== ChatActionType.ACCEPT_CUSTOMER) {
           onActionButton(type);
-        } else if (true || !actions?.['acceptCustomer']) {
+        } else if (!actions?.['acceptCustomer']) {
           onActionButton(type);
         }
       }}
