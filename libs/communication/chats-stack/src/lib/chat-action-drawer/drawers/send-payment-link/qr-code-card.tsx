@@ -24,7 +24,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
 
   return (
     <div className={`qr-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
-      <COMMS_SVGS.TickCircle className="selected-tick" />
+      {selected && <COMMS_SVGS.TickCircle className="selected-tick" />}
       <img src={url} alt={fileName} className="card-image" />
       <div className="image-details">
         <span

@@ -10,9 +10,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
+  PaymentStatusTag,
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 
@@ -106,8 +108,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = () => {
           isHyperLink: true,
           textOverflowLimit: 50,
         },
-        coNumber: '-',
-        status: item?.status,
+        coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
+        status: <PaymentStatusTag status={item?.invoiceStatus} />,
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
         actions: '',
