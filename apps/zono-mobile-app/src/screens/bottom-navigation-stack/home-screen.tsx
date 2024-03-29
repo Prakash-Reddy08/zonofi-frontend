@@ -61,7 +61,7 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const userData = getUserData(store.getState());
+  const userData = getUserData(store?.getState());
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
@@ -203,7 +203,7 @@ export const HomeScreen: React.FC<
         onCartHandler={navigateToCart}
         onWhatsAppClick={() =>
           Linking.openURL(
-            `whatsapp://send?phone=${userData.mobile.slice(1)}&text=Hi`
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
         }
       />
