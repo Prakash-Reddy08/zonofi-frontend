@@ -9,7 +9,7 @@ import { colors, globalStyles, fonts } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import {  Copilot } from '../types';
+import { Copilot } from '../types';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
@@ -93,7 +93,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           alignment === 'row'
             ? globalStyles.flexRowAlCenter
             : globalStyles.flexColAlCenterJcCenter,
-          globalStyles.pH12,
+          globalStyles.pH4,
           globalStyles.pB12,
           globalStyles.gap12,
           !comingSoon && isSalesRoleEnabled && globalStyles.pT14,

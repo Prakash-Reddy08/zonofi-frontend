@@ -15,6 +15,16 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
       onPress={() => {
         onCartPress();
       }}
+      style={[
+        globalStyles.p7,
+        globalStyles.borderRd20,
+        globalStyles.shadowGrey90Effect,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 0.5,
+          borderColor: colors['lightTheme'].davysGrey50Opacity,
+        },
+      ]}
     >
       <SVGS.DarkBlueCartIcon />
       {cartCount > 0 && (
@@ -25,8 +35,8 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
               paddingHorizontal: 1,
               borderRadius: 10,
               position: 'absolute',
-              left: 12,
-              bottom: 10,
+              left: 25,
+              top: -5,
               flexWrap: 'nowrap',
             },
             { backgroundColor: colors['lightTheme'].darkRed },

@@ -117,7 +117,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
               setSelectedPrincipal={setSelectedPrincipal}
             />
           )}
-          estimatedItemSize={100}
+          estimatedItemSize={10}
         />
       </ScrollView>
       <PrincipalDetailsBottomSheetModal
