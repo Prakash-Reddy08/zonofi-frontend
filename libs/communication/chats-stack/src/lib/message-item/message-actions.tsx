@@ -192,11 +192,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
         condition: true,
       },
-      // reply: {
-      //   tooltip: 'Reply',
-      //   icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
-      //   condition: true,
-      // },
+      reply: {
+        tooltip: 'Reply',
+        icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
+        condition: true,
+      },
       delete: {
         tooltip: 'Delete Message',
         icon: (
@@ -216,8 +216,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         msgActions = ['copy', 'thread', 'forward'];
       else if (channelType === ChannelTypeEnum.CUSTOMER)
         if (isPrinicpalTeamMember)
-          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
+          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['edit', 'copy', 'forward', 'delete'];
       else if (
         (
           [
