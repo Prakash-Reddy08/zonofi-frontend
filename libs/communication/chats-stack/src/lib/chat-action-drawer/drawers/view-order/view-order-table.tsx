@@ -11,12 +11,13 @@ import {
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
+import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
+import { EditLineData } from '@zonofi/seller-rtk-store';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
-  isEdit: boolean;
   activeRowInput: number;
   keyboardHandler: (
     actionType: string,
@@ -24,37 +25,27 @@ interface ViewOrderTableProps {
     e?: KeyboardEvent<HTMLInputElement>
   ) => any;
   onReplace: (val: string, poFileLineId: string) => void;
+  onSave: (id: number) => any;
+  editLineId: number;
+  setEditLineId: (val: number) => any;
+  onDelete: () => any;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   columnConfig,
   data,
   setData,
-  isEdit,
   activeRowInput,
   keyboardHandler,
   onReplace,
+  onSave,
+  editLineId,
+  setEditLineId,
+  onDelete,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
-
-  const deleteItem = (lineId: number) => {
-    setData(
-      data?.map((line, index) => {
-        if (index === lineId) {
-          return {
-            ...line,
-            deleted: true,
-            newQty: 0,
-            isEdited: true,
-          };
-        } else {
-          return { ...line };
-        }
-      })
-    );
-  };
 
   const updateQuantity = (lineId: number, updatedQuantity: number) => {
     if (!_.isNaN(updatedQuantity)) {
@@ -75,12 +66,29 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     }
   };
 
+  const onCancel = () => {
+    setData(
+      data?.map((line) => {
+        if (line?.productVariantId === editLineId) {
+          return {
+            ...line,
+            newQty: line?.quantity,
+            isEdited: false,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
+    setEditLineId(-1);
+  };
+
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
       ?.map((item, index) => {
+        const isEdit = editLineId === item?.productVariantId;
         let discount = false;
-        const discountedPrice = Number(item?.discountedUnitPrice);
-        if (item?.price !== discountedPrice) {
+        if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
         return {
@@ -98,15 +106,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ),
           title: (
-            <div
-              style={{
-                fontSize: 16,
-                ...theme.fontConfig.regular,
-                color: theme.text.primary,
-              }}
-            >
-              {item?.title || item?.uploadedName || '-'}
-            </div>
+            <TextWithOffer
+              text={item?.title || item?.uploadedName || '-'}
+              promotionId={
+                item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                  ? Number(item?.promotionIds[0])
+                  : 0
+              }
+              textOverflowLimit={17}
+            />
           ),
           quantity:
             isEdit && item?.productVariantId ? (
@@ -130,7 +138,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 alignItems: 'flex-end',
               }}
             >
-              <span>{getFormattedAmount(discountedPrice || 0)}</span>
+              <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
               <span
                 style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
               >
@@ -140,38 +148,77 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ) : (
             <span>{getFormattedAmount(item?.price || 0)}</span>
           ),
-          total: getFormattedAmount(
-            (isEdit ? item?.price * item?.newQty : item?.total) || 0
-          ),
-          action: (
+          total: getFormattedAmount(item?.total) || 0,
+          action: isEdit ? (
             <div
               style={{
                 display: 'flex',
-                justifyContent: 'center',
+                justifyContent: 'end',
                 alignItems: 'center',
                 gap: 4,
               }}
             >
-              <COMMS_SVGS.ReplaceIcon
-                onClick={() =>
-                  onReplace(
-                    item?.productVariantId ? item?.title : item?.uploadedName,
-                    item.poFileLineId || ''
-                  )
-                }
-                style={{ cursor: 'pointer' }}
-              />
+              {item.poFileLineId && (
+                <COMMS_SVGS.ReplaceIcon
+                  onClick={() =>
+                    onReplace(
+                      item?.productVariantId ? item?.title : item?.uploadedName,
+                      item.poFileLineId || ''
+                    )
+                  }
+                  style={{ cursor: 'pointer' }}
+                />
+              )}
               <COMMS_SVGS.DeleteIcon
                 color="#EA0500"
-                onClick={() => deleteItem(index)}
+                onClick={onDelete}
+                width={24}
+                height={24}
                 style={{ cursor: 'pointer' }}
+              />
+              <div
+                style={{
+                  width: 1,
+                  background: '#bababa',
+                  height: 14,
+                  marginLeft: 5,
+                  marginRight: 5,
+                }}
+              />
+              <COMMS_SVGS.DoneTick
+                style={{ cursor: 'pointer', marginLeft: 5, marginRight: 5 }}
+                color={'#808285'}
+                onClick={() =>
+                  item?.newQty !== 0 && onSave(item?.productVariantId)
+                }
+                width={18}
+                height={18}
+              />
+              <COMMS_SVGS.CloseCross
+                style={{ cursor: 'pointer', marginLeft: 5, marginRight: 5 }}
+                color="#EA0500"
+                onClick={onCancel}
+                width={15}
+                height={15}
+              />
+            </div>
+          ) : (
+            <div style={{ display: 'flex', justifyContent: 'end' }}>
+              <COMMS_SVGS.EditIcon
+                onClick={() => setEditLineId(item?.productVariantId)}
+                width={24}
+                height={24}
+                style={{ cursor: 'pointer' }}
+                color="#808285"
               />
             </div>
           ),
           deleted: item.deleted,
         };
       })
-      ?.filter((x) => !isEdit || (isEdit && !x.deleted));
+      ?.filter((item) => {
+        return !item?.deleted;
+      });
   };
 
   const columns = useReactTableCell(
@@ -247,7 +294,7 @@ const InputField = ({
             textAlign: 'right',
             width: '100%',
             background: 'inherit',
-            padding: 8,
+            padding: 6,
           }}
           ref={ref}
           onChange={(e) => setVal(e?.target.value)}

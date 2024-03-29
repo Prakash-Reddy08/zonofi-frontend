@@ -75,7 +75,8 @@ export type ChatActionViewOrderColumnKey =
   | 'moq'
   | 'price'
   | 'quantity'
-  | 'total';
+  | 'total'
+  | 'action';
 
 export type ChatActionViewOrderEditColumnKey =
   | 'skuCode'

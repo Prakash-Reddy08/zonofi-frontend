@@ -29,4 +29,5 @@ export const chatActionViewOrderConfig: Record<
     alignment: 'flex-end',
     sortField: 'total',
   },
+  action: { name: '', field: 'component' },
 };
