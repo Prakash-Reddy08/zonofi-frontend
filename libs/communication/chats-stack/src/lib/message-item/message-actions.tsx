@@ -192,11 +192,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
         condition: true,
       },
-      reply: {
-        tooltip: 'Reply',
-        icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
-        condition: true,
-      },
+      // reply: {
+      //   tooltip: 'Reply',
+      //   icon: <COMMS_SVGS.ReplyArrow onClick={onReplyMessage} />,
+      //   condition: true,
+      // },
       delete: {
         tooltip: 'Delete Message',
         icon: (
