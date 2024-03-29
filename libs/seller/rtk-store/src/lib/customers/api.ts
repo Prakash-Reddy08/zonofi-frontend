@@ -443,11 +443,12 @@ export const customersApi = Api.injectEndpoints({
       {
         body: CreateCustomerRequest;
         workspaceId: string;
+        inviteId: string;
       }
     >({
       query(args) {
         return {
-          url: `customers/update/${args.workspaceId}`,
+          url: `customer/update/${args.inviteId}`,
           method: 'POST',
           body: args.body,
         };
