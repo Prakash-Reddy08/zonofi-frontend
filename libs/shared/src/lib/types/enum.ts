@@ -595,6 +595,7 @@ export enum MessageType {
   CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
+  CUSTOMER_NOT_FOUND = 'CustomerNotFound',
 }
 
 export enum AppId {
@@ -646,4 +647,5 @@ export enum ChatActionType {
   PAYMENT_RECEIVED = 'Payment Received',
   PAYMENT_REJECTED = 'Payment Rejected',
   PRODUCT_DETAILS = 'Product Details',
+  ACCEPT_CUSTOMER = 'Accept and create Customer',
 }

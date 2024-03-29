@@ -11,6 +11,7 @@ import {
   MultiToastType,
   UnreadMessageCount,
   ChannelTypeEnum,
+  MessageType,
 } from '@zonofi/shared';
 import {
   updateChannelListForSearchQueryHelper,
@@ -18,7 +19,8 @@ import {
   getChannelsAndFolders,
 } from './helpers';
 import _ from 'lodash';
-import { MessagePayload } from '../message';
+import { MessageAction, MessagePayload } from '../message';
+import { string } from 'prop-types';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -46,6 +48,13 @@ interface OrderDrawerState {
   customerId: string;
 }
 
+interface SelectedMessageData {
+  channel: string;
+  message: MessagePayload;
+  actions: MessageAction;
+  timetoken: string;
+}
+
 export interface CommsState {
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
@@ -65,6 +74,7 @@ export interface CommsState {
   viewOrderDrawer: OrderDrawerState;
   threadTabNavigationValue: ChannelTypeEnum;
   replyingToMessage: MessagePayload | undefined;
+  selectedMessageData: SelectedMessageData;
 }
 
 export const initialCommsState: CommsState = {
@@ -99,6 +109,21 @@ export const initialCommsState: CommsState = {
   },
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
   replyingToMessage: undefined,
+  selectedMessageData: {
+    channel: '',
+    message: {
+      cId: '',
+      sId: '',
+      //@ts-ignore
+      type: MessageType.CUSTOMER_NOT_FOUND,
+      _id: '',
+      cAt: 0,
+      chnType: '',
+      _v: 0,
+    },
+    actions: {},
+    timetoken: '',
+  },
 };
 
 export const commsSlice = createSlice({
@@ -316,6 +341,12 @@ export const commsSlice = createSlice({
     ) {
       state.replyingToMessage = action.payload;
     },
+    updateSelectedMessageData(
+      state,
+      action: PayloadAction<SelectedMessageData>
+    ) {
+      state.selectedMessageData = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -379,6 +410,7 @@ export const {
   updateViewOrderDrawerState,
   updateThreadTabNavigationValue,
   updateReplyingToMessage,
+  updateSelectedMessageData,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -476,3 +508,9 @@ export const getReplyingToMessage = createSelector(
   getCommsSliceState,
   (state) => state.replyingToMessage
 );
+
+export const getSelectedMessageData = createSelector(
+  getCommsSliceState,
+  (state) => state.selectedMessageData
+);
+

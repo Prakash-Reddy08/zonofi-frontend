@@ -23,6 +23,7 @@ import {
   ChatActionViewInvoiceDrawer,
   ChatActionViewOrderDrawer,
   ChatActionsLedgersDrawer,
+  ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
 } from './drawers';
 import './chat-action-drawer.scss';
@@ -110,6 +111,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
+    case ChatActionType.ACCEPT_CUSTOMER:
+      return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
       return <ChatActionSendPaymentLink />;
     default:
