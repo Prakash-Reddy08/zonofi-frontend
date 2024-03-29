@@ -813,6 +813,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
+
     if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       setFilteredData(
         response?.data?.lines?.filter((item) => {
@@ -827,7 +828,8 @@ export const OrderDetailsScreen: React.FC = () => {
         })
       );
     } else {
-      setFilteredData(response?.data?.lines);
+      const lines = saveChangesResponse?.data?.order?.lines ?? [];
+      setFilteredData(filteredData);
     }
   }, [searchTerm]);
 
@@ -986,6 +988,7 @@ export const OrderDetailsScreen: React.FC = () => {
     newLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => {
+
     setUpdatedData({
       productVariantId: productVariantId,
       updatedLine: updatedLineData,
@@ -1394,6 +1397,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     return temp;
   }, [response, response?.data]);
+
+
 
   return (
     <LinearGradient
