@@ -15,9 +15,9 @@
                   <BuildableReference
                      BuildableIdentifier = "primary"
                      BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-                     BuildableName = "ZoTok.app"
-                     BlueprintName = "ZoTok"
-                     ReferencedContainer = "container:ZoTok.xcodeproj">
+                     BuildableName = "ZOTök.app"
+                     BlueprintName = "ZOTök"
+                     ReferencedContainer = "container:ZOTök.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "ZoTok.app"
-               BlueprintName = "ZoTok"
-               ReferencedContainer = "container:ZoTok.xcodeproj">
+               BuildableName = "ZOTök.app"
+               BlueprintName = "ZOTök"
+               ReferencedContainer = "container:ZOTök.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -44,19 +44,8 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
-      <Testables>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "ZoTokTests.xctest"
-               BlueprintName = "ZoTokTests"
-               ReferencedContainer = "container:ZoTok.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-      </Testables>
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      shouldAutocreateTestPlan = "YES">
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -78,9 +67,9 @@
                   <BuildableReference
                      BuildableIdentifier = "primary"
                      BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-                     BuildableName = "ZoTok.app"
-                     BlueprintName = "ZoTok"
-                     ReferencedContainer = "container:ZoTok.xcodeproj">
+                     BuildableName = "ZOTök.app"
+                     BlueprintName = "ZOTök"
+                     ReferencedContainer = "container:ZOTök.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
@@ -91,9 +80,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ZoTok.app"
-            BlueprintName = "ZoTok"
-            ReferencedContainer = "container:ZoTok.xcodeproj">
+            BuildableName = "ZOTök.app"
+            BlueprintName = "ZOTök"
+            ReferencedContainer = "container:ZOTök.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -108,9 +97,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ZoTok.app"
-            BlueprintName = "ZoTok"
-            ReferencedContainer = "container:ZoTok.xcodeproj">
+            BuildableName = "ZOTök.app"
+            BlueprintName = "ZOTök"
+            ReferencedContainer = "container:ZOTök.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
@@ -130,9 +119,9 @@
                   <BuildableReference
                      BuildableIdentifier = "primary"
                      BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-                     BuildableName = "ZoTok.app"
-                     BlueprintName = "ZoTok"
-                     ReferencedContainer = "container:ZoTok.xcodeproj">
+                     BuildableName = "ZOTök.app"
+                     BlueprintName = "ZOTök"
+                     ReferencedContainer = "container:ZOTök.xcodeproj">
                   </BuildableReference>
                </EnvironmentBuildable>
             </ActionContent>
