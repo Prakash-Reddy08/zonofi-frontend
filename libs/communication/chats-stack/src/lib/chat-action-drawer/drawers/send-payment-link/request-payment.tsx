@@ -1,11 +1,22 @@
 import { InputAdornment, TextField } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
-import React from 'react';
+import React, { useState } from 'react';
+import { QrImageList } from './qr-image-list';
 
 interface RequestPaymentProps {}
 
 export const RequestPayment: React.FC<RequestPaymentProps> = () => {
   const { theme } = React.useContext(ThemeContext);
+  const [value, setValue] = useState('');
+  const [note, setNote] = useState('');
+
+  const onBlur = (val: string) => {
+    if (!isNaN(Number(val))) {
+      setValue(val);
+    } else {
+      setValue('');
+    }
+  };
 
   return (
     <div className="request-payment-view">
@@ -20,6 +31,9 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           Payment Details
         </div>
         <TextField
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={(e) => onBlur(e.target.value)}
           id="outlined-basic"
           label="Invoice Amount"
           variant="outlined"
@@ -41,10 +55,12 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           style={{
             flex: 1,
             ...theme.fontConfig.regular,
-            width: '80%',
+            width: '90%',
           }}
         />
         <TextField
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
           id="outlined-multiline-static"
           variant="outlined"
           label="Note"
@@ -63,10 +79,20 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           style={{
             flex: 1,
             ...theme.fontConfig.regular,
-            width: '80%',
+            width: '90%',
           }}
         />
+        <button
+          className="send-payment-request"
+          style={{
+            ...theme.fontConfig.semiBold,
+            backgroundColor: theme.secondary,
+          }}
+        >
+          Send Payment Request
+        </button>
       </div>
+      <QrImageList isUpload={true} />
     </div>
   );
 };

@@ -6,10 +6,12 @@ import { SearchBar } from '../common';
 /* eslint-disable-next-line */
 export interface OrderProductsListProps {
   poLines: POLine[];
+  showPrice: boolean;
 }
 
 export const OrderProductsList: React.FC<OrderProductsListProps> = ({
   poLines,
+  showPrice,
 }) => {
   const [searchKey, setSearchKey] = React.useState('');
 
@@ -37,7 +39,11 @@ export const OrderProductsList: React.FC<OrderProductsListProps> = ({
       </section>
       <section className="product-card-container">
         {filteredOrderLines?.map((orderline, index) => (
-          <ProductCard key={index} orderline={orderline} />
+          <ProductCard
+            key={index}
+            orderline={orderline}
+            showPrice={showPrice}
+          />
         ))}
       </section>
     </main>

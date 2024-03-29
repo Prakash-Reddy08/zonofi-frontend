@@ -181,6 +181,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: string;
   refOrderNumber?: string;
+  showPrice: boolean;
 }
 
 export interface POLine {
