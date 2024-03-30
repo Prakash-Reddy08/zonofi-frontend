@@ -1,6 +1,7 @@
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
+  ProductVariants,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -11,12 +12,7 @@ import {
   useGetTrackPODetailsMutation,
   useUpdateOrderByCfaMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChatActionType,
-  OrderStatusEnum,
-  TableSkeleton,
-  WarningModal,
-} from '@zonofi/shared';
+import { OrderStatusEnum, TableSkeleton, WarningModal } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
@@ -46,6 +42,51 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
+
+  const onIncrementDecrement = (id: number) => {
+    const selectedLine = data?.lines?.filter((line) => {
+      return line?.productVariantId === id;
+    })?.[0];
+
+    console.log('editLineId: ', editLineId);
+    console.log('selectedLine: ', selectedLine);
+
+    let body: any = {
+      customerId: customerId,
+      lines: [
+        {
+          quantity: selectedLine?.newQty,
+          productVariantId: selectedLine?.productVariantId,
+        },
+      ],
+    };
+    if (orderId) {
+      body = { ...body, orderId: orderId };
+    }
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
+
+  const onAddNewProduct = (selectedProduct: ProductVariants) => {
+    let body: any = {
+      customerId: customerId,
+      lines: [
+        {
+          quantity: selectedProduct?.minOrderQty,
+          productVariantId: selectedProduct?.productVariantId,
+        },
+      ],
+    };
+    if (orderId) {
+      body = { ...body, orderId: orderId };
+    }
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
 
   const onSaveChanges = (id: number) => {
     const selectedLine = data?.lines?.filter((line) => {
@@ -148,6 +189,45 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     setData({ ...data, lines: lines });
   };
 
+  const getUpdatedNonUpdatedAndNewObjects = (
+    oldArray: OrderDataLine[],
+    updatedArray: OrderDataLine[]
+  ) => {
+    const updatedObjects = updatedArray
+      .filter((updatedObj) => {
+        return oldArray.some(
+          (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+        );
+      })
+      .map((updatedObj) => {
+        const oldObj = oldArray.find(
+          (old) => old.productVariantId === updatedObj.productVariantId
+        );
+        return { ...updatedObj, moq: oldObj?.moq };
+      });
+
+    const newObjects = updatedArray.filter((updatedObj) => {
+      return !oldArray.some(
+        (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+      );
+    });
+
+    let nonUpdatedObjects = oldArray.filter((oldObj) => {
+      return !updatedArray.some(
+        (updatedObj) =>
+          updatedObj?.productVariantId === oldObj?.productVariantId
+      );
+    });
+
+    if (updatedArray?.length === 0) {
+      nonUpdatedObjects = nonUpdatedObjects?.filter((oldObj) => {
+        return oldObj?.productVariantId !== editLineId;
+      });
+    }
+
+    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
+  };
+
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
@@ -169,28 +249,18 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      setEditLineId(-1);
       const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
-      console.log('newResponse: ', newResponse);
-      const newLines: OrderDataLine[] = data?.lines?.map((line) => {
-        let temp;
-        newResponse?.lines?.forEach((newLine) => {
-          if (line?.productVariantId === newLine?.productVariantId) {
-            temp = {
-              ...newLine,
-              moq: line?.moq,
-            };
-          } else {
-            temp = line;
-          }
-        });
-        return temp;
-      });
+      const result = getUpdatedNonUpdatedAndNewObjects(
+        data?.lines,
+        newResponse?.lines
+      );
       setData({
         ...data,
         ...newResponse,
-        lines: [...newLines],
+        lines: [...result],
       });
+      setEditLineId(-1);
+      setShowWarningModal(false);
     }
   }, [editOrderResponse]);
 
@@ -230,8 +300,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
   }, [fetchOrderResponse, fetchPoFileResponse]);
 
-  console.log('data: ', data);
-
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
@@ -245,11 +313,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             customerId={customerId}
             allowEdit={allowEdit}
             isPO={_.isNaN(Number(orderId))}
-            onSave={onSaveChanges}
             updateLines={updateLines}
             editLineId={editLineId}
             setEditLineId={setEditLineId}
+            onSave={onSaveChanges}
             onDelete={onDelete}
+            onAddNewProduct={onAddNewProduct}
+            onIncrementDecrement={onIncrementDecrement}
           />
         )}
         {shouldApproveBeRendered && (
@@ -265,7 +335,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         show={showWarningModal}
         onClickClose={() => setShowWarningModal(false)}
         description={'Are you sure, you want to delete this product?'}
-        btnLeftText={'Remove'}
+        btnLeftText={editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove'}
         btnLeftOnClick={onConfirmDelete}
         btnRightText={'Cancel'}
         btnRightOnClick={() => setShowWarningModal(false)}

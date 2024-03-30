@@ -95,7 +95,7 @@ main.order-container {
         background: #ffffff;
         border: 1px solid #d5dae3;
         border-radius: 4px;
-        padding: 6px 12px;
+        padding: 4px 10px;
         align-items: center;
 
         .icon {
@@ -131,7 +131,7 @@ main.order-container {
         border-radius: 8px;
         background-color: #ffffff;
         box-shadow: 0px 1px 6px #1d1d2252;
-        height: 60vh;
+        max-height: 30vh;
         overflow: scroll;
 
         .product-search-card {

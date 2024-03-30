@@ -16,6 +16,9 @@ interface ProductCardProps {
   lines: OrderDataLine[];
   poFileLineId?: string;
   setIsReplace?: (val: boolean) => void;
+  onAddNewProduct: (product: ProductVariants) => any;
+  onDelete: () => any;
+  onIncrementDecrement: () => any;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -23,6 +26,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   lines,
   poFileLineId,
   setIsReplace,
+  onAddNewProduct,
+  onDelete,
+  onIncrementDecrement,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -87,6 +93,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     orderline.newQty = qty;
     orderline.isEdited = true;
     setValue(qty.toString());
+    onIncrementDecrement();
   };
 
   const onDecrement = () => {
@@ -100,6 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       orderline.newQty = qty;
       orderline.isEdited = true;
       setValue(qty.toString());
+      onIncrementDecrement();
     }
   };
 
@@ -116,18 +124,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       line.newQty = product.minOrderQty;
       setIsReplace(true);
     } else {
-      orderline.newQty = productMOQ;
-      orderline.isEdited = true;
-      lines.push(orderline);
+      onAddNewProduct(product);
     }
-    setValue(productMOQ?.toString());
-  };
-
-  const onDelete = () => {
-    orderline.newQty = 0;
-    orderline.isEdited = true;
-    orderline.deleted = true;
-    setValue('0');
   };
 
   useEffect(() => {
