@@ -5,6 +5,7 @@ import { OrderData, OrderDataLine } from './interface';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ManualProductMappingResponse,
   ProductVariants,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
@@ -12,6 +13,7 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useManualProductMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -22,13 +24,19 @@ interface OrderDetailsProps {
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (id: number) => any;
+  onSave: (
+    id: number,
+    replace?: boolean,
+    replaceData?: ManualProductMappingResponse,
+    selectedPoLineId?: string
+  ) => any;
   updateLines: (lines: OrderDataLine[]) => void;
   editLineId: number;
   setEditLineId: (val: number) => any;
   onDelete: () => any;
   onAddNewProduct: (product: ProductVariants) => any;
-  onIncrementDecrement: (id: number) => any;
+  onIncrementDecrement: () => any;
+  saveLoading: boolean;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -43,6 +51,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   onDelete,
   onAddNewProduct,
   onIncrementDecrement,
+  saveLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -52,8 +61,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [selectedPoLine, setSelectedPoLine] = useState('');
-  const [isReplace, setIsReplace] = useState(false);
+  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -72,6 +80,27 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         : [fetchCfaProducts, fetchCfaProductsResponse],
     [loggedInUser, fetchCustomerProductsResponse, fetchCfaProductsResponse]
   );
+  const [replaceProduct, replaceProductResponse] =
+    useManualProductMappingMutation();
+
+  const onReplaceProduct = (selectedProduct: ProductVariants) => {
+    replaceProduct({
+      inviteId: customerId,
+      body: {
+        workspaceId: workspaceId,
+        POLines: [
+          {
+            POFileId: data?.poFileId,
+            POLineId: selectedPoLineId,
+            principleProductName: selectedProduct?.name,
+            productVariantId: selectedProduct?.productVariantId,
+            principalErpSku: selectedProduct?.sku,
+            isOrderSubmitted: true,
+          },
+        ],
+      },
+    });
+  };
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
@@ -130,12 +159,13 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         keyboardHandler={keyboardHandler}
         onReplace={(val: string, poFileLineId: string) => {
           setSearchKey(val);
-          setSelectedPoLine(poFileLineId);
+          setSelectedPoLineId(poFileLineId);
         }}
         onSave={onSave}
         editLineId={editLineId}
         setEditLineId={setEditLineId}
         onDelete={onDelete}
+        saveLoading={saveLoading}
       />
     ),
     orderData: (
@@ -164,6 +194,19 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       setProductsList(data);
     }
   }, [fetchProductsResponse]);
+
+  useEffect(() => {
+    if (replaceProductResponse?.isSuccess) {
+      const updatedLineData = replaceProductResponse?.data;
+
+      onSave(
+        updatedLineData?.records?.[0]?.productVariantId,
+        true,
+        updatedLineData,
+        selectedPoLineId
+      );
+    }
+  }, [replaceProductResponse]);
 
   return (
     <section className="main-section">
@@ -205,6 +248,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 className="close-icon"
                 onClick={() => {
                   onSearchHandler('');
+                  setEditLineId(-1);
                 }}
               />
             )}
@@ -221,15 +265,22 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 <ProductCard
                   product={x}
                   lines={data?.lines}
-                  poFileLineId={selectedPoLine}
-                  setIsReplace={setIsReplace}
-                  onAddNewProduct={onAddNewProduct}
+                  poFileLineId={selectedPoLineId}
+                  onAddNewProduct={() => {
+                    onAddNewProduct(x);
+                    setEditLineId(x?.id);
+                  }}
                   onDelete={() => {
                     onDelete();
                     setEditLineId(x?.id);
                   }}
                   onIncrementDecrement={() => {
-                    onIncrementDecrement(x?.id);
+                    onIncrementDecrement();
+                    setEditLineId(x?.id);
+                  }}
+                  isLoading={saveLoading && editLineId === x?.id}
+                  onReplace={() => {
+                    onReplaceProduct(x);
                   }}
                 />
               ))}
