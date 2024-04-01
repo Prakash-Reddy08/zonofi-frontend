@@ -1,5 +1,6 @@
 import {
   CreateOrderResponse,
+  ManualProductMappingResponse,
   PoOrderDetailsResponse,
   ProductVariants,
   closeChatActionDrawer,
@@ -12,8 +13,13 @@ import {
   useGetTrackPODetailsMutation,
   useUpdateOrderByCfaMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderStatusEnum, TableSkeleton, WarningModal } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import {
+  OrderStatusEnum,
+  TableSkeleton,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import {
@@ -28,6 +34,7 @@ import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
+  const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
   const [data, setData] = useState<OrderData>();
@@ -42,30 +49,55 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
+  const [replaceOrderLine, replaceOrderLineResponse] =
+    useUpdateOrderByCfaMutation();
 
-  const onIncrementDecrement = (id: number) => {
+  const isPoFile = _.isNaN(Number(orderId));
+
+  const onReplace = (
+    replacedProductInfo?: ManualProductMappingResponse,
+    selectedPoLineId?: string
+  ) => {
     const selectedLine = data?.lines?.filter((line) => {
-      return line?.productVariantId === id;
+      return line?.poFileLineId === selectedPoLineId;
     })?.[0];
-
-    console.log('editLineId: ', editLineId);
-    console.log('selectedLine: ', selectedLine);
-
     let body: any = {
       customerId: customerId,
       lines: [
         {
-          quantity: selectedLine?.newQty,
-          productVariantId: selectedLine?.productVariantId,
+          productVariantId: replacedProductInfo?.records?.[0]?.productVariantId,
+          poFileLineId: selectedPoLineId,
+          quantity: replacedProductInfo?.records?.[0]?.unitQuantity?.toString(),
+          orderLineId: selectedLine?.orderLineId,
         },
       ],
+      orderId: selectedLine?.orderId,
+      poFileLineId: selectedPoLineId,
     };
-    if (orderId) {
-      body = { ...body, orderId: orderId };
-    }
-    editOrder({
+
+    replaceOrderLine({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: body,
+    });
+  };
+
+  const onIncrementDecrement = () => {
+    const selectedLine = data?.lines?.filter((line) => {
+      return line?.productVariantId === editLineId;
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
     });
   };
 
@@ -79,7 +111,12 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         },
       ],
     };
-    if (orderId) {
+    if (isPoFile) {
+      body = {
+        ...body,
+        orderId: data?.lines?.find((line) => line?.orderId)?.orderId,
+      };
+    } else {
       body = { ...body, orderId: orderId };
     }
     editOrder({
@@ -93,29 +130,18 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       return line?.productVariantId === id;
     })?.[0];
 
-    let body: any = {
-      customerId: customerId,
-      lines: [
-        {
-          quantity: selectedLine?.newQty,
-          productVariantId: selectedLine?.productVariantId,
-        },
-      ],
-    };
-    if (orderId) {
-      body = { ...body, orderId: orderId };
-    } else {
-      body = {
-        ...body,
-        lines: [
-          { ...body.lines?.[0], poFileLineId: selectedLine?.poFileLineId },
-        ],
-        poFileLineId: selectedLine?.poFileLineId,
-      };
-    }
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: body,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
     });
   };
 
@@ -127,30 +153,19 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     const selectedLine = data?.lines?.filter((line) => {
       return line?.productVariantId === editLineId;
     })?.[0];
-    console.log('selectedLine: ', selectedLine);
-    let body: any = {
-      customerId: customerId,
-      lines: [
-        {
-          quantity: 0,
-          productVariantId: selectedLine?.productVariantId,
-        },
-      ],
-    };
-    if (selectedLine?.poFileLineId) {
-      body = {
-        ...body,
-        lines: [
-          { ...body.lines?.[0], poFileLineId: selectedLine?.poFileLineId },
-        ],
-        poFileLineId: selectedLine?.poFileLineId,
-      };
-    } else {
-      body = { ...body, orderId: orderId };
-    }
+
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: body,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
     });
   };
 
@@ -160,7 +175,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const getOrder = async () => {
-    if (_.isNaN(Number(orderId))) {
+    if (isPoFile) {
       await fetchPoFile({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
@@ -219,6 +234,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       );
     });
 
+    // Delete line case
     if (updatedArray?.length === 0) {
       nonUpdatedObjects = nonUpdatedObjects?.filter((oldObj) => {
         return oldObj?.productVariantId !== editLineId;
@@ -264,6 +280,47 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   }, [editOrderResponse]);
 
+  useEffect(() => {
+    if (replaceOrderLineResponse?.isSuccess) {
+      const updatedLine = replaceOrderLineResponse?.data?.order?.lines?.[0];
+      setData((prevState) => {
+        return {
+          ...prevState,
+          lines: prevState?.lines?.map((line) => {
+            if (line?.poFileLineId === updatedLine?.poFileLineId) {
+              return {
+                skuCode: updatedLine?.productVariant?.sku || '-',
+                title:
+                  updatedLine?.productVariant?.translations?.[0]?.name || '',
+                moq: updatedLine?.minOrderQty || 1,
+                price: Number(updatedLine?.unitPrice),
+                quantity: updatedLine?.quantity,
+                total: Number(updatedLine?.linePriceWithTax),
+                orderId: Number(updatedLine?.orderId),
+                orderLineId: updatedLine?.id,
+                poFileLineId: updatedLine?.poFileLineId,
+                newQty: updatedLine?.quantity,
+                productVariantId: updatedLine?.productVariant?.id,
+                deleted: false,
+                isEdited: false,
+                uploadedName: updatedLine?.uploadedProductName,
+                uploadedQty: updatedLine?.uploadedQty,
+
+                discountedPrice: Number(updatedLine?.discountedUnitPrice),
+                discountedTotal: Number(
+                  updatedLine?.discountedLinePriceWithTax
+                ),
+                promotionIds: updatedLine?.promotionIds,
+              };
+            }
+            return line;
+          }),
+        };
+      });
+      setEditLineId(-1);
+    }
+  }, [replaceOrderLineResponse]);
+
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
   ]);
@@ -300,6 +357,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
   }, [fetchOrderResponse, fetchPoFileResponse]);
 
+  const saveLoading = useMemo(() => {
+    return editOrderResponse?.isLoading || replaceOrderLineResponse?.isLoading;
+  }, [editOrderResponse, replaceOrderLineResponse]);
+
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
@@ -307,12 +368,19 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         <SummarySection data={data} />
         {isLoading ? (
           <TableSkeleton columnCount={5} />
+        ) : fetchOrderResponse?.isError ? (
+          <span
+            className="comms-font-size-medium"
+            style={{ ...theme.fontConfig.regular, padding: 16 }}
+          >
+            Something went wrong!
+          </span>
         ) : (
           <OrderDetails
             data={data}
             customerId={customerId}
             allowEdit={allowEdit}
-            isPO={_.isNaN(Number(orderId))}
+            isPO={isPoFile}
             updateLines={updateLines}
             editLineId={editLineId}
             setEditLineId={setEditLineId}
@@ -320,6 +388,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             onDelete={onDelete}
             onAddNewProduct={onAddNewProduct}
             onIncrementDecrement={onIncrementDecrement}
+            saveLoading={saveLoading}
+            onReplace={onReplace}
           />
         )}
         {shouldApproveBeRendered && (

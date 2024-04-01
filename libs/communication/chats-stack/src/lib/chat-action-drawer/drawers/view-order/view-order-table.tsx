@@ -3,6 +3,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
+  LoadingSpinner,
   SHARED_SVGS,
   Theme,
   ThemeContext,
@@ -29,6 +30,7 @@ interface ViewOrderTableProps {
   editLineId: number;
   setEditLineId: (val: number) => any;
   onDelete: () => any;
+  saveLoading: boolean;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -42,6 +44,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   editLineId,
   setEditLineId,
   onDelete,
+  saveLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
@@ -87,6 +90,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     return data
       ?.map((item, index) => {
         const isEdit = editLineId === item?.productVariantId;
+        const isLoading = saveLoading && isEdit;
         let discount = false;
         if (item?.price !== item?.discountedPrice) {
           discount = true;
@@ -149,7 +153,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             <span>{getFormattedAmount(item?.price || 0)}</span>
           ),
           total: getFormattedAmount(item?.total) || 0,
-          action: isEdit ? (
+          action: isLoading ? (
+            <LoadingSpinner size={'small'} />
+          ) : isEdit ? (
             <div
               style={{
                 display: 'flex',
@@ -186,7 +192,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 }}
               />
               <COMMS_SVGS.DoneTick
-                style={{ cursor: 'pointer', marginLeft: 5, marginRight: 5 }}
+                style={{ cursor: 'pointer', marginRight: 5 }}
                 color={'#808285'}
                 onClick={() =>
                   item?.newQty !== 0 && onSave(item?.productVariantId)
@@ -195,7 +201,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 height={18}
               />
               <COMMS_SVGS.CloseCross
-                style={{ cursor: 'pointer', marginLeft: 5, marginRight: 5 }}
+                style={{ cursor: 'pointer', marginRight: 5 }}
                 color="#EA0500"
                 onClick={onCancel}
                 width={15}

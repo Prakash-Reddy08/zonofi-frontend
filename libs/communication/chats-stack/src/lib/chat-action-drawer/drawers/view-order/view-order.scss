@@ -182,6 +182,7 @@ main.order-container {
                 display: flex;
                 align-items: center;
                 flex-direction: row;
+                cursor: pointer;
 
                 .icon {
                   background: #34a7e81a;
@@ -193,6 +194,10 @@ main.order-container {
                   max-width: 50px;
                   text-align: center;
                 }
+              }
+
+              .loading {
+                opacity: 0.3;
               }
             }
 

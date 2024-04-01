@@ -1,5 +1,6 @@
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import {
+  LoadingSpinner,
   SchemeTypes,
   ThemeContext,
   colors,
@@ -15,20 +16,22 @@ interface ProductCardProps {
   product: ProductVariants;
   lines: OrderDataLine[];
   poFileLineId?: string;
-  setIsReplace?: (val: boolean) => void;
-  onAddNewProduct: (product: ProductVariants) => any;
+  onAddNewProduct: () => any;
   onDelete: () => any;
   onIncrementDecrement: () => any;
+  isLoading: boolean;
+  onReplace: () => any;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   lines,
   poFileLineId,
-  setIsReplace,
   onAddNewProduct,
   onDelete,
   onIncrementDecrement,
+  isLoading,
+  onReplace,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -111,23 +114,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     }
   };
 
-  const onAdd = () => {
-    if (!isEmpty(poFileLineId)) {
-      const index = lines.findIndex((x) => x.poFileLineId === poFileLineId);
-      const line = lines[index];
-      line.productVariantId = product.id;
-      line.title = product.name;
-      line.isEdited = true;
-      line.moq = product.minOrderQty;
-      line.price = product.price / 100;
-      line.quantity = 0;
-      line.newQty = product.minOrderQty;
-      setIsReplace(true);
-    } else {
-      onAddNewProduct(product);
-    }
-  };
-
   useEffect(() => {
     setValue(orderline?.newQty?.toString());
   }, [orderline?.newQty]);
@@ -161,7 +147,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="add-to-order">
         {Number(value) !== 0 ? (
           <div className="update">
-            <div className="container">
+            <div className={`container ${isLoading ? 'loading' : ''}`}>
               <div className="icon" onClick={onDecrement}>
                 <Icon type="antdesign" name="minus" color="#34a7e8" size={16} />
               </div>
@@ -187,11 +173,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onPress={onDelete}
             />
           </div>
+        ) : isLoading ? (
+          <LoadingSpinner size={'small'} />
         ) : (
           <span
             className="add"
             style={{ ...theme.fontConfig.bold, color: theme.secondary }}
-            onClick={onAdd}
+            onClick={isEmpty(poFileLineId) ? onAddNewProduct : onReplace}
           >
             {isEmpty(poFileLineId) ? 'Add to Order' : 'Map Product'}
             <Icon

@@ -122,7 +122,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',
         taxAmount: item?.taxApplied ?? '-',
-        invoicedAmount: item?.lineTotalWithTax ?? '-',
+        invoicedAmount: getFormattedAmount(item?.lineTotalWithTax) ?? '-',
         orderId: item?.refOrderNumber ?? '-',
         ptr: item?.InvoicePTR ?? '-',
         poNo: item?.trackPONumber ?? '-',
