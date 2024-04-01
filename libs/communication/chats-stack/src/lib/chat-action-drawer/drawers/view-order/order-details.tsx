@@ -37,6 +37,10 @@ interface OrderDetailsProps {
   onAddNewProduct: (product: ProductVariants) => any;
   onIncrementDecrement: () => any;
   saveLoading: boolean;
+  onReplace: (
+    replacedProductInfo: ManualProductMappingResponse,
+    selectedPoLineId: string
+  ) => any;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -52,6 +56,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   onAddNewProduct,
   onIncrementDecrement,
   saveLoading,
+  onReplace,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -160,6 +165,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         onReplace={(val: string, poFileLineId: string) => {
           setSearchKey(val);
           setSelectedPoLineId(poFileLineId);
+          onSearchHandler(val);
         }}
         onSave={onSave}
         editLineId={editLineId}
@@ -199,12 +205,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     if (replaceProductResponse?.isSuccess) {
       const updatedLineData = replaceProductResponse?.data;
 
-      onSave(
-        updatedLineData?.records?.[0]?.productVariantId,
-        true,
-        updatedLineData,
-        selectedPoLineId
-      );
+      onReplace(updatedLineData, selectedPoLineId);
     }
   }, [replaceProductResponse]);
 
@@ -249,6 +250,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 onClick={() => {
                   onSearchHandler('');
                   setEditLineId(-1);
+                  setSelectedPoLineId(undefined);
                 }}
               />
             )}
@@ -281,9 +283,17 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                   isLoading={saveLoading && editLineId === x?.id}
                   onReplace={() => {
                     onReplaceProduct(x);
+                    setEditLineId(x?.id);
                   }}
                 />
               ))}
+            </div>
+          )}
+          {fetchProductsResponse?.data?.products?.length === 0 && (
+            <div className="product-list">
+              <span style={{ ...theme.fontConfig.regular, paddingLeft: 10 }}>
+                No products found
+              </span>
             </div>
           )}
         </div>
