@@ -24,12 +24,14 @@ import {
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
+  getIsSessionStarted,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
+  updateIsSessionStarted,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
@@ -119,6 +121,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const isSessionStarted = useAppSelector(getIsSessionStarted);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -172,10 +175,10 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   );
 
   React.useEffect(() => {
-    trackEventAPI({ eventType: TrackEventType.SESSION_START });
-    return () => {
-      trackEventAPI({ eventType: TrackEventType.SESSION_END });
-    };
+    if (!isSessionStarted) {
+      trackEventAPI({ eventType: TrackEventType.SESSION_START });
+      dispatch(updateIsSessionStarted(true));
+    }
   }, []);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
