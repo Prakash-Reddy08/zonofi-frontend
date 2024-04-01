@@ -827,7 +827,7 @@ export const OrderDetailsScreen: React.FC = () => {
         })
       );
     } else {
-      setFilteredData(response?.data?.lines);
+      setFilteredData(filteredData);
     }
   }, [searchTerm]);
 
