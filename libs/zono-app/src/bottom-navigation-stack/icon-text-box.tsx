@@ -92,7 +92,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           alignment === 'row'
             ? globalStyles.flexRowAlCenter
             : globalStyles.flexColAlCenterJcCenter,
-          globalStyles.pH12,
+          globalStyles.pH4,
           globalStyles.pB12,
           globalStyles.gap12,
           !comingSoon && isSalesRoleEnabled && globalStyles.pT14,

@@ -22,7 +22,6 @@ interface Props {
 }
 
 export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
-  const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
@@ -46,12 +45,6 @@ export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
       },
     });
   };
-
-  React.useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-    });
-  }, []);
 
   return (
     <ScrollView

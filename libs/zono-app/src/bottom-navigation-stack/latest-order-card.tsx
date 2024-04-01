@@ -223,7 +223,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             }
             header={Strings.ORDER_AMOUNT}
             sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
-            alignContents="flex-end"
+            alignContents="flex-start"
             isAmount={true}
           />
         </View>

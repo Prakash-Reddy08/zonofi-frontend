@@ -64,7 +64,7 @@ if linkage != nil
   $RNFirebaseAsStaticFramework = true
 end
 
-target 'ZoTok' do
+target 'ZOTök' do
   config = use_native_modules!
 
   # Flags change depending on the env values.
@@ -84,7 +84,7 @@ target 'ZoTok' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  # target 'ZoTok' do
+  # target 'ZOTök' do
   # end
 
   # target 'Pharmconnect2Uat' do

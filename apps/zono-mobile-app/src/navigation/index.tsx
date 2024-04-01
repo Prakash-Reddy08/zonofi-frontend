@@ -11,7 +11,7 @@ import { ReturnStack } from './returns-stack';
 import { AccountStack } from './account-stack';
 import {
   getIsAuthenticated,
-  getWorkspace,
+  getUserData,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -43,9 +43,9 @@ export const MainAppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
-      name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
-      component={SideDrawerStack}
-       />
+        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
+        component={SideDrawerStack}
+      />
       <RootStack.Screen
         name={ZONOAPPROUTES.PRINCIPAL_STACK}
         component={PrincipalStack}
@@ -114,8 +114,13 @@ export const SalesAppNavigator = () => {
 };
 
 export const AppNavigator = () => {
-  const workspace = getWorkspace(store.getState());
-  return workspace.isSeller ? SalesAppNavigator() : MainAppNavigator();
+  const user = getUserData(store.getState());
+
+  const isSalesRoleEnabled = user?.workspaceRoles?.some(
+    (role) => role === 'sales'
+  );
+
+  return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

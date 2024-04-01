@@ -396,6 +396,9 @@ export const globalStyles = StyleSheet.create({
   p6: {
     padding: 6,
   },
+  p7: {
+    padding: 7,
+  },
   p8: {
     padding: 8,
   },
@@ -468,6 +471,9 @@ export const globalStyles = StyleSheet.create({
   pV8: {
     paddingVertical: 8,
   },
+  pH2: {
+    paddingHorizontal: 2,
+  },
   pH4: {
     paddingHorizontal: 4,
   },
@@ -483,6 +489,9 @@ export const globalStyles = StyleSheet.create({
   pH13: {
     paddingHorizontal: 13,
   },
+  pH10: {
+    paddingHorizontal: 10,
+  },
   pH12: {
     paddingHorizontal: 12,
   },
@@ -491,6 +500,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH16: {
     paddingHorizontal: 12,
+  },
+  pH18: {
+    paddingHorizontal: 18,
   },
   pH20: {
     paddingHorizontal: 20,
@@ -942,6 +954,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold14: {
     fontSize: 14,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold16: {
+    fontSize: 16,
     ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold20: {

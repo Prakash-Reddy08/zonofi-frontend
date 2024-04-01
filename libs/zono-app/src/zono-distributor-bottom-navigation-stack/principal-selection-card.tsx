@@ -20,6 +20,8 @@ import { Strings } from '../constants';
 import {
   Principal,
   dispatch,
+  getUserData,
+  store,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
   useOrderSchemeSummaryMutation,
@@ -70,7 +72,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
-
+  const userData = getUserData(store.getState());
+  
   React.useEffect(() => {
     fetchLedgerDetails({
       sellerWorkspaceId: item?.principalWorkspaceId,
@@ -223,7 +226,12 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
-                { fontSize: 14, lineHeight: 14, color: '#758195', letterSpacing: -0.14 },
+                {
+                  fontSize: 14,
+                  lineHeight: 14,
+                  color: '#758195',
+                  letterSpacing: -0.14,
+                },
               ]}
             >
               {item.text}
@@ -285,7 +293,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         </View>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <TouchableOpacity
-            onPress={() => Linking.openURL(Strings.WHATSAPP_LINK)}
+            onPress={() =>
+              Linking.openURL(
+                `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+              )
+            }
           >
             <SVGS.WhatsAppIcon />
           </TouchableOpacity>
