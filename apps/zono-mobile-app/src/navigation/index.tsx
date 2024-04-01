@@ -4,7 +4,12 @@ import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
-import { AppName, ZONOAPPROUTES, navigationRef } from '@zonofi/zono-app';
+import {
+  AppName,
+  InviteUserType,
+  ZONOAPPROUTES,
+  navigationRef,
+} from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
@@ -116,9 +121,7 @@ export const SalesAppNavigator = () => {
 export const AppNavigator = () => {
   const user = getUserData(store.getState());
 
-  const isSalesRoleEnabled = user?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
 
   return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
 };

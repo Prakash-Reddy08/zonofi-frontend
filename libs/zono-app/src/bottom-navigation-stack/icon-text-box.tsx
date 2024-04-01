@@ -9,7 +9,7 @@ import { colors, globalStyles, fonts } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { Copilot } from '../types';
+import { Copilot, InviteUserType } from '../types';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
@@ -32,7 +32,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
 }) => {
   const isSalesRoleEnabled =
-    useAppSelector(getUserData)?.inviteUserType === 'Sales';
+    useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
 
   return (
     <TouchableOpacity

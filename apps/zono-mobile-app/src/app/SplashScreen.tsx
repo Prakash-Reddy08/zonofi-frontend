@@ -11,6 +11,7 @@ import {
   ACTUAL_WIDTH,
   AppName,
   AsyncStorageKeys,
+  InviteUserType,
   LOTTIE,
   PoweredBy,
   SVGS,
@@ -37,7 +38,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const workspace = getWorkspace(store.getState());
   const isSalesRoleEnabled =
-    getUserData(store.getState())?.inviteUserType === 'Sales';
+    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
   React.useEffect(() => {
     getData();

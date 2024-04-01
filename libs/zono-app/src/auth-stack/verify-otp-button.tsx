@@ -11,7 +11,7 @@ import {
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import { AuthErrorState, AuthState } from '../types';
+import { AuthErrorState, AuthState, InviteUserType } from '../types';
 import _ from 'lodash';
 import { GradientButton } from '../common';
 import { colors } from '../styles';
@@ -148,11 +148,13 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
+        const isCfa =
+          verifyUserResponse.data.inviteUserType === InviteUserType.CFA;
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
-        const isSalesGuy = verifyUserResponse.data.inviteUserType === 'Sales';
+        const isSalesGuy =
+          verifyUserResponse.data.inviteUserType === InviteUserType.SALES;
 
         if ((isCfa || isPrincipal) && !isSalesGuy) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {

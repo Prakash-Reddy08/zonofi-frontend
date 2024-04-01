@@ -255,3 +255,8 @@ export enum AppName {
   ZONO_DIGITAL = 'zono-digital',
   SALES_REP = 'sales-rep',
 }
+
+export enum InviteUserType {
+  CFA = 'CFA',
+  SALES = 'Sales',
+}
