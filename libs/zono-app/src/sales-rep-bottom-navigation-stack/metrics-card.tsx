@@ -1,12 +1,100 @@
-import { View } from 'react-native';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { SVGS } from '../assets';
+import { colors, globalStyles } from '../styles';
+import { SalesChartHeader } from './sales-chart-header';
+import { Strings } from '../constants';
+import moment from 'moment';
+import { getFormattedAmount } from '../helpers';
 
 interface Props {}
 
 export const MetricsCard: React.FC<Props> = () => {
-  return <View>
+  const [openDateRange, setOpenDateRange] = React.useState(false);
+  const [dateRange, setDateRange] = React.useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().startOf('day').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
 
-  </View>;
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
+
+  const salesMatrics = [
+    {
+      label: Strings.TOTAL_CHECKINS,
+      value: 17,
+      textColor: colors['lightTheme'].orange,
+      icon: <SVGS.LightGreySend />,
+    },
+    {
+      label: Strings.ORDERS_PLACED,
+      value: 8,
+      textColor: colors['lightTheme'].textFour,
+      icon: <SVGS.OrdersPlaced />,
+    },
+    {
+      label: Strings.AMOUNT_COLLECTED,
+      value: getFormattedAmount(57900),
+      textColor: colors['lightTheme'].limeGreen,
+      icon: <SVGS.AmountCollected />,
+    },
+  ];
+
+  return (
+    <View
+      style={[
+        globalStyles.p16,
+        globalStyles.gap24,
+        globalStyles.borderRd16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      <SalesChartHeader
+        headerText={Strings.YOUR_METRICS}
+        datePicker={{
+          startDate: dateRange.startDate,
+          endDate: dateRange.endDate,
+          openDateRange,
+          onConfirm,
+          onDismiss,
+        }}
+      />
+
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        {salesMatrics.map((data, index) => (
+          <View style={globalStyles.gap12}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold24,
+                { color: data.textColor },
+              ]}
+            >
+              {data.value}
+            </Text>
+            <View style={[globalStyles.flexRow, globalStyles.gap6]}>
+              {data.icon}
+              <Text
+                numberOfLines={2}
+                style={[globalStyles.ttHovesMedium14, { color: '#8590A2' }]}
+              >
+                {data.label}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
 };
-
-
-

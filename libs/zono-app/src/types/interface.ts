@@ -14,6 +14,7 @@ import {
   Principal,
 } from '@zonofi/seller-rtk-store';
 import { NativeMethods } from 'react-native';
+import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -227,7 +228,7 @@ export type CumulativeProductDetails = CumulativeProduct & Principal;
 export interface DatePickerState {
   openDateRange: boolean;
   onDismiss: () => void;
-  onConfirm: () => void;
+  onConfirm: RangeChange;
   startDate: string;
   endDate: string;
 }

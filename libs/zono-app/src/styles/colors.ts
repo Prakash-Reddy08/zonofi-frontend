@@ -108,6 +108,7 @@ const common = {
   cyanAzure: '#5281B0',
   mellowApricot: '#F4B76A',
   jasperOrange: '#E38D52',
+  orange: '#FFAB00',
   brandiesBlue: '#0067FF',
   brandiesBlue10PercentOpacity: 'rgba(0, 103, 255, 0.1)',
   crayolaBlue: '#004DBF',
@@ -124,6 +125,8 @@ const common = {
   lightseaBlue: '#EAF6FD',
   silverSand: '#BABCC8',
   darkYellow: '#FFAB00',
+  limeGreen: '#2ABB7F',
+  frenchPassBlue: '#BEEBFC',
 };
 
 const zonoDigitalColors = {
