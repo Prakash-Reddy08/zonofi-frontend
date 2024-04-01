@@ -364,27 +364,30 @@ export const Campaigns: React.FC = () => {
     }
   };
 
-  const canvasAreaLayout = () => (
-    <ContentEditable
-      ref={editableRef}
-      id="canva"
-      html={html}
-      tagName="div"
-      style={{
-        ...styles.textInputArea,
-        ...{
-          color: theme.text.primary,
-        },
-      }}
-      onSelect={handleSelectionChange}
-      onChange={(e) => setHtml(e.target.value)}
-      onClick={handleElementClick}
-      onKeyDown={handleKeyDown}
-      onBlur={() => {
-        restoreSelection();
-      }}
-    />
-  );
+  const canvasAreaLayout = (textInput) => {
+    // setHtml(textInput);
+    return (
+      <ContentEditable
+        ref={editableRef}
+        id="canva"
+        html={html}
+        tagName="div"
+        style={{
+          ...styles.textInputArea,
+          ...{
+            color: theme.text.primary,
+          },
+        }}
+        onSelect={handleSelectionChange}
+        onChange={(e) => setHtml(e.target.value)}
+        onClick={handleElementClick}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
+          restoreSelection();
+        }}
+      />
+    );
+  };
   return (
     <View style={styles.container}>
       <View style={{ maxWidth: 359, width: 359 }}>
@@ -428,7 +431,7 @@ export const Campaigns: React.FC = () => {
           selectedObject={selectedObject}
           selectedStyles={selectedStyles}
           setTab={setTab}
-          canvasAreaLayout={canvasAreaLayout()}
+          canvasAreaLayout={canvasAreaLayout}
           handleStyleChange={handleStyleChange}
         />
       </View>
@@ -447,11 +450,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   textInputArea: {
-    width: '100%',
+    width: 'auto',
     alignSelf: 'center',
-    height: 595,
-    zIndex: -22,
-    backgroundColor: '#fff',
+    height: 'auto',
+    minWidth: 40,
+    backgroundColor: 'transparent',
     letterSpacing: 1.3,
     color: '#000',
     border: 'none',

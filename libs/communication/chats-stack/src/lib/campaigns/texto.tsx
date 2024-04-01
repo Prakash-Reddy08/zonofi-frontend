@@ -2,6 +2,7 @@ import React from 'react';
 import { TextEditor } from './textEditor';
 import { Text, Group, Transformer } from 'react-konva';
 import { StylesObj } from './campaigns';
+import { Html } from 'react-konva-utils';
 interface TextoProps {
   index: number;
   onSelect: (index: number) => void;
@@ -9,6 +10,8 @@ interface TextoProps {
   isSelected: boolean;
   onChange: (newAttrs: any) => void;
   onChangeEvent: (newAttrs: any) => void;
+  canvasAreaLayout: (textInput: any) => JSX.Element;
+  handleTextDblClick: (e: any, index: number) => void;
 }
 
 export const Texto: React.FC<TextoProps> = ({
@@ -18,6 +21,8 @@ export const Texto: React.FC<TextoProps> = ({
   onChange,
   index,
   onChangeEvent,
+  canvasAreaLayout,
+  handleTextDblClick,
 }) => {
   const shapeRef = React.useRef() as any;
   const trRef = React.useRef() as any;
@@ -33,12 +38,11 @@ export const Texto: React.FC<TextoProps> = ({
   return (
     <>
       <Group>
-        
         <Text
           {...shapeProps}
           ref={shapeRef}
           fontSize={shapeProps.fontSize}
-          align={shapeProps.align}
+          // align={shapeProps.align}
           fontStyle={shapeProps.fontStyle}
           fontFamily={shapeProps.fontFamily}
           draggable
@@ -47,8 +51,17 @@ export const Texto: React.FC<TextoProps> = ({
           y={shapeProps.y}
           wrap="word"
           width={shapeProps.width}
-          onClick={() => onSelect(index)}
-          visible={true}
+          onClick={(e) => {
+            onSelect(index);
+            handleTextDblClick(e, index);
+          }}
+          visible={!shapeProps.textEditVisible}
+          onDragStart={() => {
+            // onChange({
+            //   ...shapeProps,
+            //   textEditVisible: false,
+            // });
+          }}
           onDragEnd={(e) => {
             onChange({
               ...shapeProps,
@@ -58,6 +71,7 @@ export const Texto: React.FC<TextoProps> = ({
           }}
           onTransformEnd={(e) => {
             // transformer is changing scale
+
             const node = shapeRef.current;
             const scaleX = node.scaleX();
             const scaleY = node.scaleY();
@@ -76,9 +90,11 @@ export const Texto: React.FC<TextoProps> = ({
             });
           }}
         />
+        {shapeProps.textEditVisible && (
           <TextEditor
             value={shapeProps.textValue}
             textNodeRef={shapeRef}
+            canvasAreaLayout={canvasAreaLayout}
             onChange={(newValue) => {
               onChangeEvent({
                 ...shapeProps,
@@ -86,7 +102,14 @@ export const Texto: React.FC<TextoProps> = ({
                 height: newValue[1],
               });
             }}
+            onBlur={() => {
+              onChange({
+                ...shapeProps,
+                textEditVisible: false,
+              });
+            }}
           />
+        )}
       </Group>
       {isSelected && <Transformer ref={trRef} flipEnabled={false} />}
     </>

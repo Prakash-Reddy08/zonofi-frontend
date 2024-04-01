@@ -83,24 +83,26 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
                 }}
               />
             ) : item.type === 'text' ? (
-              <Texto
-                index={index}
-                onSelect={() => {
-                  selectShape(item, index + 1);
-                }}
-                shapeProps={item}
-                isSelected={selectedObject && item.id === selectedObject.id}
-                onChange={(newAttrs) => {
-                  const items = arrayObjectsLayer.slice();
-                  items[index] = newAttrs;
-                  setArrayObject(items);
-                }}
-                onChangeEvent={(newAttrs) => {
-                  const items = arrayObjectsLayer.slice();
-                  items[index] = newAttrs;
-                  setArrayObjectEvent(items);
-                }}
-              />
+              null
+              // <Texto
+
+              //   index={index}
+              //   onSelect={() => {
+              //     selectShape(item, index + 1);
+              //   }}
+              //   shapeProps={item}
+              //   isSelected={selectedObject && item.id === selectedObject.id}
+              //   onChange={(newAttrs) => {
+              //     const items = arrayObjectsLayer.slice();
+              //     items[index] = newAttrs;
+              //     setArrayObject(items);
+              //   }}
+              //   onChangeEvent={(newAttrs) => {
+              //     const items = arrayObjectsLayer.slice();
+              //     items[index] = newAttrs;
+              //     setArrayObjectEvent(items);
+              //   }}
+              // />
             ) : (
               false
             );

@@ -26,7 +26,7 @@ interface TextTabProps {
   selectedObject: StylesObj;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  handleStyleChange: (selectedObject: StylesObj) => void
+  handleStyleChange: (selectedObject: StylesObj) => void;
 }
 
 export const TextTab: React.FC<TextTabProps> = ({
@@ -36,7 +36,7 @@ export const TextTab: React.FC<TextTabProps> = ({
   selectedObject,
   setHistory,
   setindexHistory,
-  handleStyleChange
+  handleStyleChange,
 }) => {
   const [text, setText] = useState('');
   const [isSearchActive, setSearchActive] = useState(false);
@@ -50,8 +50,8 @@ export const TextTab: React.FC<TextTabProps> = ({
     type: '',
   });
 
-  const changeEl = (e) => {
-    setText(e.target.value);
+  const changeEl = (value) => {
+    setText(value);
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -92,8 +92,7 @@ export const TextTab: React.FC<TextTabProps> = ({
   };
 
   const changeFontFamily = (fontFamily) => {
-
-    handleStyleChange({fontFamily})
+    handleStyleChange({ fontFamily });
     let index;
     if (selectedObject) {
       index = arrayObjectsLayer.findIndex(
@@ -159,19 +158,25 @@ export const TextTab: React.FC<TextTabProps> = ({
 
   return (
     <View style={styles.container}>
-      
-        {/* <View style={styles.inputContainer}>
+      <View style={styles.inputContainer}>
         <TextInput
-          style={styles.textArea}
+          style={[
+            styles.textArea,
+            { borderColor: theme.enableEdit ? theme.text.primary : '#bfc4c8' },
+          ]}
           placeholder="Type something"
           placeholderTextColor="grey"
-          numberOfLines={10}
+          numberOfLines={5}
           multiline={true}
           value={text}
           onChangeText={changeEl}
         />
         <TouchableOpacity style={styles.addButton} onPress={addButton}>
-          <Text>Add</Text>
+          <Text
+            style={[styles.addButtonText, { ...theme.fontConfig.semiBold }]}
+          >
+            Add
+          </Text>
         </TouchableOpacity>
       </View>
       <Text style={styles.title}>Default FontStyle</Text>
@@ -184,9 +189,8 @@ export const TextTab: React.FC<TextTabProps> = ({
             }}
             style={[styles.button]}
           >
-
             <Text
-              //  @ts-ignore 
+              //  @ts-ignore
               style={{
                 fontFamily: eachButton.fontFamily,
                 fontStyle: eachButton.fontStyle,
@@ -197,8 +201,7 @@ export const TextTab: React.FC<TextTabProps> = ({
             </Text>
           </TouchableOpacity>
         ))}
-      </View> */}
-
+      </View>
 
       <Hoverable>
         {({ hovered }) => (
@@ -367,22 +370,21 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    marginBottom: 10,
+    alignItems: 'center',
+    margin: 10,
   },
   textArea: {
     flex: 1,
     height: 100,
     borderColor: '#666',
     borderWidth: 1,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderRadius: 4,
+    
   },
   addButton: {
     marginLeft: 10,
-    padding: 10,
-    backgroundColor: '#2196F3',
-    borderRadius: 5,
   },
   title: {
     fontSize: 20,
@@ -464,5 +466,9 @@ const styles = StyleSheet.create({
   extendedFontStyles: {
     flexDirection: 'column',
     height: 80,
+  },
+  addButtonText: {
+    color: '#067bec',
+    fontSize: 16,
   },
 });

@@ -24,7 +24,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { ChromePicker } from 'react-color';
-import './styles.css';
+import './styles.scss';
 
 interface ColorPalette {
   colorId: string;

@@ -1,18 +1,24 @@
 import React, { useRef, useEffect, useContext, useState } from 'react';
 import SingleImage from './singleImage';
 import { CampaignHeader } from './campaignHeader';
-import { Layer, Stage, Text, Rect } from 'react-konva';
+import { Layer, Stage, Text, Rect, Group, Transformer } from 'react-konva';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
 import { StylesObj, StylesObject } from './campaigns';
 import Icon from 'react-native-easy-icon';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
-import './styles.css';
 import { TextInput } from 'react-native-paper';
 import ContentEditable from 'react-contenteditable';
-
+import { Html } from 'react-konva-utils';
 import { CanvasArea } from './canvasArea';
+import './konva.scss';
 
 interface CampaignLayoutProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -25,9 +31,9 @@ interface CampaignLayoutProps {
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
   setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
-  canvasAreaLayout: JSX.Element;
-  selectedStyles: StylesObject
-  handleStyleChange: (selectedObject: StylesObj) => void
+  canvasAreaLayout: (textInput: any) => JSX.Element;
+  selectedStyles: StylesObject;
+  handleStyleChange: (selectedObject: StylesObj) => void;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -43,11 +49,13 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   setTab,
   canvasAreaLayout,
   selectedStyles,
-  handleStyleChange
+  handleStyleChange,
 }) => {
   const stageRef = useRef() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const trRef = React.useRef() as any;
+  const windowWidth = useWindowDimensions().width;
   // useEffect(()=>{
   //      setHistory((prev)=>[...prev])
   // },[arrayObjectsLayer,setArrayObjectsLayer])
@@ -78,7 +86,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
   const selectShape = (item, index = undefined) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
-      arrayObjectsLayer[i].textEditVisible = false;
+      arrayObjectsLayer
+      [i].textEditVisible = false;
     }
     setSelectedObject(item);
   };
@@ -160,94 +169,119 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         handleStyleChange={handleStyleChange}
       />
       <View style={styles.separator} />
-      <ScrollView
-        showsVerticalScrollIndicator={true}
-        contentContainerStyle={[
-          styles.stageContainer,
-          {
-            width: '100%',
-            height: '100%',
-          },
-        ]}
+      <Stage
+        ref={stageRef}
+        width={window.innerWidth}
+        height={window.innerHeight}
+        style={{
+          position: 'absolute',
+          top: 103,
+          marginLeft: 50,
+          marginTop: 50,
+        }}
       >
-  
+        <Layer>
+          <Rect
+            width={(55 / 100) * window.innerWidth}
+            height={window.innerHeight}
+            fill="#ffffff"
+            draggable
+            class="canvas"
+            onMouseDown={(e) => {
+              //deselect when clicking an empty area
+              const clickedOnEmpty = e.target === e.target.getStage();
+              if (clickedOnEmpty) {
+                setSelectedObject(null);
+              }
+            }}
+          />
 
-        {canvasAreaLayout}
+          {arrayObjectsLayer &&
+            arrayObjectsLayer.map((item, index) => {
+              return item.type === 'StickerImage' ? (
+                <IndividualStickerData
+                  imageProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : item.type === 'uploadImage' ? (
+                <SingleImage
+                  imageProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : null;
+            })}
+        </Layer>
 
-        {/* <Stage
-          ref={stageRef}
-          width={(window.innerWidth * 100) / 100}
-          height={(window.innerHeight * 100) / 100}
-        >
-          <Layer>
-        <Rect
-              width={window.innerWidth}
-              height={window.innerHeight}
-              fill="white"
-              class=""
-              onMouseDown={(e) => {
-                //deselect when clicking an empty area
-                const clickedOnEmpty = e.target === e.target.getStage();
-                if (clickedOnEmpty) {
-                  setSelectedObject(null);
-                }
-              }}
-            /> */}
+        {/* <Text
+            text=""
+            x={50}
+            htmlString={`<div>helloWorld</div>`}
+            y={50}
+            draggable
 
-        {/* {arrayObjectsLayer &&
-              arrayObjectsLayer.map((item, index) => {
-                return item.type === 'StickerImage' ? (
-                  <IndividualStickerData
-                    imageProps={item}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    onSelect={() => {
-                      setSelectedObject(item);
-                    }}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                  />
-                ) : item.type === 'uploadImage' ? (
-                  <SingleImage
-                    imageProps={item}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    onSelect={() => {
-                      setSelectedObject(item);
-                    }}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                  />
-                ) : item.type === 'text' ? (
-                  <Texto
-                    index={index}
-                    onSelect={() => {
-                      selectShape(item, index + 1);
-                    }}
-                    shapeProps={item}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                    onChangeEvent={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObjectEvent(items);
-                    }}
-                  />
-                ) : (
-                  false
-                );
-              })} */}
-        {/* </Layer>
-        </Stage> */}
-      </ScrollView>
+            fill={'black'}
+            onChangeText={() => {}}
+            onDragStart={() => {
+              // this.setState({
+              //   isDragging: true,
+              // });
+            }}
+            onDragEnd={(e) => {
+              // this.setState({
+              //   isDragging: false,
+              //   x: e.target.x(),
+              //   y: e.target.y(),
+              // });
+            }}
+          /> */}
+        {arrayObjectsLayer &&
+          arrayObjectsLayer?.map((item, index) => {
+            return item?.type === 'text' ? (
+              <Layer>
+                <Texto
+                   onSelect={() => {
+                     selectShape(item, index + 1);
+                   }}
+                   shapeProps={item}
+                   isSelected={
+                     selectedObject && item.id === selectedObject.id
+                   }
+                   handleTextDblClick={e =>
+                     handleTextDblClick(e, index)
+                   }
+                   index={index}
+                   canvasAreaLayout={canvasAreaLayout}
+                   onChange={(newAttrs) => {
+                     const items = arrayObjectsLayer.slice();
+                     items[index] = newAttrs;
+                     setArrayObject(items);
+                   }}
+                   onChangeEvent={(newAttrs) => {
+                     const items = arrayObjectsLayer.slice();
+                     items[index] = newAttrs;
+                     setArrayObjectEvent(items);
+                   }}
+                />
+              </Layer>
+            ) : null;
+          })}
+      </Stage>
     </View>
   );
 };
@@ -256,6 +290,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
+    backgroundColor: '#ebedf1',
   },
   header: {
     flexDirection: 'row',
@@ -288,26 +323,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   stageContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: '#ebedf1',
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100%',
-    height: '100%',
+    width: 'auto',
+    height: 'auto',
     padding: 30,
     display: 'flex',
     flexDirection: 'column',
     overflow: 'scroll',
-  },
-  textInputArea: {
-    width: '100%',
-    alignSelf: 'center',
-    height: 595,
-    zIndex: -22,
-    backgroundColor: '#fff',
-    color: '#000',
-    border: 'none',
-    fontSize: 22,
-    lineHeight: 1.5,
   },
   selectedText: {
     color: 'red',

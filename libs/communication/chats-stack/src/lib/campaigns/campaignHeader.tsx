@@ -292,7 +292,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         )}
       </Hoverable>
 
-      {/* (itemValue) => changeFontFamily(itemValue) */}
 
       <View style={[styles.fontSizeContainer]}>
         {getToolTip(
