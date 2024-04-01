@@ -32,7 +32,7 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomersScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'CustomersScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -177,7 +177,10 @@ export const CustomersScreen: React.FC<
         <FlashList
           data={DATA}
           estimatedItemSize={180}
-          contentContainerStyle={{ paddingTop: 30 }}
+          contentContainerStyle={{
+            paddingTop: 30,
+            paddingBottom: route?.params?.bottomInsets,
+          }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item, index }) => (
             <TouchableOpacity
