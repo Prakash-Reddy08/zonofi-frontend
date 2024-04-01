@@ -380,6 +380,17 @@ export interface WorkspaceAutRequest {
   purpose?: string; 
 }
 
+export enum TrackEventType {
+  LOG_IN = 'log_in',
+  LOG_OUT = 'log_out',
+  SESSION_START = 'sessoin_start',
+  SESSION_END = 'sessoin_end',
+}
+export interface TrackEventRequest {
+  eventType: TrackEventType;
+}
+
+
 
 interface workspace {
   id: string;

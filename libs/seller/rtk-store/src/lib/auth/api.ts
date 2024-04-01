@@ -24,6 +24,8 @@ import {
   AddMFAChannelResponse,
   WorkspaceAutRequest,
   WorkspaceAutResponse,
+  TrackEventRequest,
+  TrackEventType,
 } from './model';
 import {
   updateOtpValue,
@@ -257,6 +259,15 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    trackEvent: build.mutation<any, TrackEventRequest>({
+      query(arg) {
+        return {
+          url: `track`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -281,4 +292,5 @@ export const {
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,
   useLazyGenerateWorkspaceAuthQuery,
+  useTrackEventMutation,
 } = userApi;
