@@ -12,17 +12,12 @@
 		089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
 		09B8BCBC65B2446DB5DF69BF /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
 		11C779301EF84E1480726DAF /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
-		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
-		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		14281D5D94E24E86B92FADEB /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
 		1DF2CA25AD1340B18ADDD936 /* HelveticaNeue-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EA3835B5124649ADA54F6877 /* HelveticaNeue-Medium.ttf */; };
 		2491836A38EC426CA2DEFD26 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
-		2B9BDED177BE4D3C7832B7C6 /* Pods_Pharmconnect2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EED5B1886E389283FC966651 /* Pods_Pharmconnect2.framework */; };
 		396F7E9A673842D087F55550 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
 		4A08014F390F4A68B1F628FD /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
 		4F453ECCEBC742FB8CD71D6D /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
-		593226DF752BDBD236DFFC64 /* Pods_Pharmconnect2_Pharmconnect2Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48CAB67AE833C91108CABDF4 /* Pods_Pharmconnect2_Pharmconnect2Tests.framework */; };
 		7039F9192B46928500403CCB /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7039F9182B46928500403CCB /* GoogleService-Info.plist */; };
 		705AFC5F2A7B6F6E00F2F906 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
 		705AFC6F2A7B6F9600F2F906 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
@@ -40,135 +35,24 @@
 		705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
 		705AFC7C2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
 		705AFC7D2A7B6F9600F2F906 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		7088B0BE2B28C13200608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
-		7088B0BF2B28C13200608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		7088B0C32B28C13200608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
-		7088B0C42B28C13200608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
-		7088B0C52B28C13200608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		7088B0C62B28C13200608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		7088B0C72B28C13200608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
-		7088B0C82B28C13200608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
-		7088B0C92B28C13200608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
-		7088B0CA2B28C13200608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
-		7088B0CB2B28C13200608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
-		7088B0CC2B28C13200608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
-		7088B0CD2B28C13200608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		7088B0CE2B28C13200608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
-		7088B0CF2B28C13200608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
-		7088B0D02B28C13200608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
-		7088B0D12B28C13200608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
-		7088B0D22B28C13200608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
-		7088B0D32B28C13200608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
-		7088B0D42B28C13200608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
-		7088B0D52B28C13200608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
-		7088B0D62B28C13200608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
-		7088B0D72B28C13200608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
-		7088B0D82B28C13200608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
-		7088B0D92B28C13200608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
-		7088B0DA2B28C13200608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
-		7088B0DB2B28C13200608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
-		7088B0DC2B28C13200608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
-		7088B0DD2B28C13200608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
-		7088B0DE2B28C13200608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
-		7088B0DF2B28C13200608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
-		7088B0E02B28C13200608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
-		7088B0E12B28C13200608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
-		7088B0E22B28C13200608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
-		7088B0E32B28C13200608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
-		7088B0E42B28C13200608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
-		7088B0E52B28C13200608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
-		7088B0E62B28C13200608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
-		7088B0F42B28C13C00608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
-		7088B0F52B28C13C00608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		7088B0F92B28C13C00608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
-		7088B0FA2B28C13C00608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
-		7088B0FB2B28C13C00608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		7088B0FC2B28C13C00608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		7088B0FD2B28C13C00608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
-		7088B0FE2B28C13C00608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
-		7088B0FF2B28C13C00608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
-		7088B1002B28C13C00608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
-		7088B1012B28C13C00608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
-		7088B1022B28C13C00608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
-		7088B1032B28C13C00608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		7088B1042B28C13C00608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
-		7088B1052B28C13C00608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
-		7088B1062B28C13C00608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
-		7088B1072B28C13C00608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
-		7088B1082B28C13C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
-		7088B1092B28C13C00608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
-		7088B10A2B28C13C00608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
-		7088B10B2B28C13C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
-		7088B10C2B28C13C00608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
-		7088B10D2B28C13C00608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
-		7088B10E2B28C13C00608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
-		7088B10F2B28C13C00608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
-		7088B1102B28C13C00608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
-		7088B1112B28C13C00608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
-		7088B1122B28C13C00608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
-		7088B1132B28C13C00608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
-		7088B1142B28C13C00608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
-		7088B1152B28C13C00608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
-		7088B1162B28C13C00608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
-		7088B1172B28C13C00608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
-		7088B1182B28C13C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
-		7088B1192B28C13C00608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
-		7088B11A2B28C13C00608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
-		7088B11B2B28C13C00608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
-		7088B11C2B28C13C00608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
-		7088B12A2B28C14C00608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
-		7088B12B2B28C14C00608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		7088B12F2B28C14C00608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
-		7088B1302B28C14C00608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
-		7088B1312B28C14C00608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		7088B1322B28C14C00608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		7088B1332B28C14C00608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
-		7088B1342B28C14C00608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
-		7088B1352B28C14C00608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
-		7088B1362B28C14C00608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
-		7088B1372B28C14C00608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
-		7088B1382B28C14C00608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
-		7088B1392B28C14C00608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		7088B13A2B28C14C00608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
-		7088B13B2B28C14C00608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
-		7088B13C2B28C14C00608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
-		7088B13D2B28C14C00608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
-		7088B13E2B28C14C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
-		7088B13F2B28C14C00608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
-		7088B1402B28C14C00608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
-		7088B1412B28C14C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
-		7088B1422B28C14C00608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
-		7088B1432B28C14C00608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
-		7088B1442B28C14C00608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
-		7088B1452B28C14C00608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
-		7088B1462B28C14C00608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
-		7088B1472B28C14C00608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
-		7088B1482B28C14C00608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
-		7088B1492B28C14C00608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
-		7088B14A2B28C14C00608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
-		7088B14B2B28C14C00608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
-		7088B14C2B28C14C00608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
-		7088B14D2B28C14C00608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
-		7088B14E2B28C14C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
-		7088B14F2B28C14C00608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
-		7088B1502B28C14C00608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
-		7088B1512B28C14C00608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
-		7088B1522B28C14C00608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
 		70E9170B2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
 		70E9170C2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
-		70E9170D2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
-		70E9170E2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
-		70E9170F2B45E201005A9196 /* rnuc.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 70E9170A2B45E201005A9196 /* rnuc.xcconfig */; };
 		7913F805B7E940C6A40E3354 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
 		7F73E4E992CD4578A675EDF5 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
-		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		87CE64F5B09040A98ED9F182 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
 		8984310FF64D41C88FDCD945 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
+		94198E302BBA7A440077B901 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 94198E2F2BBA7A430077B901 /* LaunchScreen.storyboard */; };
+		94198E322BBA7A4C0077B901 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 94198E312BBA7A4C0077B901 /* main.m */; };
+		94198E342BBA7A5A0077B901 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 94198E332BBA7A5A0077B901 /* Images.xcassets */; };
+		94198E372BBA7A6F0077B901 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 94198E362BBA7A6F0077B901 /* AppDelegate.mm */; };
+		9433A2E72BB833CE00EF0D53 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 9433A2E62BB833CE00EF0D53 /* Contents.json */; };
 		9E3FB4E969144CDFA3164DB0 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
 		A0D742F982B34A7B800361D1 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
 		B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
 		C10C816AA4E9493A9CD26B12 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
+		C99DCB636D945C18ABF9EC69 /* Pods_ZoTok.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 211AC7CC76E2F7B1FA7FD56D /* Pods_ZoTok.framework */; };
 		CF23418825A94B9594435FDA /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
+		F267C226F65B8D59EA677E5F /* Pods_ZoTok_ZoTokTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FD5738CA5A7B924FCDAC1A5 /* Pods_ZoTok_ZoTokTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -177,29 +61,27 @@
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
-			remoteInfo = "ZoTok";
+			remoteInfo = ZoTok;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		00E356EE1AD99517003FC87E /* ZoTokTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "ZoTokTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E356EE1AD99517003FC87E /* ZoTokTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZoTokTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		00E356F21AD99517003FC87E /* ZoTokTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ZoTokTests.m"; sourceTree = "<group>"; };
+		00E356F21AD99517003FC87E /* ZoTokTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ZoTokTests.m; sourceTree = "<group>"; };
 		08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ThinItalic.ttf"; path = "../src/assets/fonts/Poppins-ThinItalic.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* ZoTok.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ZoTok.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = "ZoTok/AppDelegate.h"; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = "ZoTok/AppDelegate.mm"; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = "ZoTok/Images.xcassets"; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "ZoTok/Info.plist"; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = "ZoTok/main.m"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* ZoTok.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZoTok.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Italic.ttf"; path = "../src/assets/fonts/Poppins-Italic.ttf"; sourceTree = "<group>"; };
 		1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.release.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.release.xcconfig"; sourceTree = "<group>"; };
+		211AC7CC76E2F7B1FA7FD56D /* Pods_ZoTok.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ZoTok.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-MediumItalic.ttf"; path = "../src/assets/fonts/Poppins-MediumItalic.ttf"; sourceTree = "<group>"; };
 		378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBold.ttf"; path = "../src/assets/fonts/Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
+		3D88C1AF29B1ECA175F78400 /* Pods-ZoTok.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.release.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.release.xcconfig"; sourceTree = "<group>"; };
+		3FB266D44EA85269D060705C /* Pods-ZoTok.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.debug.xcconfig"; sourceTree = "<group>"; };
 		4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Black.ttf"; path = "../src/assets/fonts/Poppins-Black.ttf"; sourceTree = "<group>"; };
 		4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLight.ttf"; path = "../src/assets/fonts/Poppins-ExtraLight.ttf"; sourceTree = "<group>"; };
-		48CAB67AE833C91108CABDF4 /* Pods_Pharmconnect2_Pharmconnect2Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2_Pharmconnect2Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBold.ttf"; path = "../src/assets/fonts/Poppins-SemiBold.ttf"; sourceTree = "<group>"; };
+		4FD5738CA5A7B924FCDAC1A5 /* Pods_ZoTok_ZoTokTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ZoTok_ZoTokTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../src/assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLightItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
 		6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
@@ -222,26 +104,31 @@
 		705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Foundation.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Foundation.ttf"; sourceTree = "<group>"; };
 		705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = MaterialCommunityIcons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
 		705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Octicons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
-		7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Qa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok qa-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok qa-Info.plist"; sourceTree = "<absolute>"; };
-		7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Uat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok uat-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok uat-Info.plist"; sourceTree = "<absolute>"; };
-		7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Dev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZoTok dev-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/ZoTok dev-Info.plist"; sourceTree = "<absolute>"; };
-		70DC822A2B0E2A8500354ED0 /* ZoTok.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = ZoTok.entitlements; path = ZoTok/ZoTok.entitlements; sourceTree = "<group>"; };
 		70E9170A2B45E201005A9196 /* rnuc.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = rnuc.xcconfig; sourceTree = "<group>"; };
+		720F40D7A09BDDBAD82D2D2A /* Pods_Z_tok_ZoTokTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Z_tok_ZoTokTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "ZoTok/LaunchScreen.storyboard"; sourceTree = "<group>"; };
 		8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.debug.xcconfig"; sourceTree = "<group>"; };
+		94198E2F2BBA7A430077B901 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ZoTok/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		94198E312BBA7A4C0077B901 /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = ZoTok/main.m; sourceTree = "<group>"; };
+		94198E332BBA7A5A0077B901 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = ZoTok/Images.xcassets; sourceTree = "<group>"; };
+		94198E352BBA7A660077B901 /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = ZoTok/AppDelegate.h; sourceTree = "<group>"; };
+		94198E362BBA7A6F0077B901 /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = ZoTok/AppDelegate.mm; sourceTree = "<group>"; };
+		94198E382BBA7A7F0077B901 /* ZoTok.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; name = ZoTok.entitlements; path = ZoTok/ZoTok.entitlements; sourceTree = "<group>"; };
+		943092442BB82106009C5A83 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "Zötok/Info.plist"; sourceTree = "<group>"; };
+		9433A2E62BB833CE00EF0D53 /* Contents.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = Contents.json; path = "Zötok/Images.xcassets/Contents.json"; sourceTree = "<group>"; };
 		9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Light.ttf"; path = "../src/assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; };
 		9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-LightItalic.ttf"; path = "../src/assets/fonts/Poppins-LightItalic.ttf"; sourceTree = "<group>"; };
 		AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.release.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.release.xcconfig"; sourceTree = "<group>"; };
 		ABA096989D2B8AD8F1677BE0 /* Pods-ZoTok.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok/Pods-ZoTok.debug.xcconfig"; sourceTree = "<group>"; };
+		ADE6419999F0C0F5813E91A6 /* Pods-ZoTok-ZoTokTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.release.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.release.xcconfig"; sourceTree = "<group>"; };
 		D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Thin.ttf"; path = "../src/assets/fonts/Poppins-Thin.ttf"; sourceTree = "<group>"; };
+		D7941E8120DF8A5F480289CE /* Pods-ZoTok-ZoTokTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZoTok-ZoTokTests.debug.xcconfig"; path = "Target Support Files/Pods-ZoTok-ZoTokTests/Pods-ZoTok-ZoTokTests.debug.xcconfig"; sourceTree = "<group>"; };
+		DD89A314E4EBD0766D37ED72 /* Pods_Z_tok.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Z_tok.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
-		EA3835B5124649ADA54F6877 /* HelveticaNeue-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "HelveticaNeue-Medium.ttf"; path = "../src/assets/fonts/HelveticaNeue-Medium.ttf"; sourceTree = "<group>"; };
-		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		EED5B1886E389283FC966651 /* Pods_Pharmconnect2.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA3835B5124649ADA54F6877 /* HelveticaNeue-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "HelveticaNeue-Medium.ttf"; path = "../src/assets/fonts/HelveticaNeue-Medium.ttf"; sourceTree = "<group>"; };
 		FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BoldItalic.ttf"; path = "../src/assets/fonts/Poppins-BoldItalic.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -250,7 +137,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				593226DF752BDBD236DFFC64 /* Pods_Pharmconnect2_Pharmconnect2Tests.framework in Frameworks */,
+				F267C226F65B8D59EA677E5F /* Pods_ZoTok_ZoTokTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -258,28 +145,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2B9BDED177BE4D3C7832B7C6 /* Pods_Pharmconnect2.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0C02B28C13200608E51 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0F62B28C13C00608E51 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B12C2B28C14C00608E51 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+				C99DCB636D945C18ABF9EC69 /* Pods_ZoTok.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -292,7 +158,7 @@
 				00E356F21AD99517003FC87E /* ZoTokTests.m */,
 				00E356F01AD99517003FC87E /* Supporting Files */,
 			);
-			path = "ZoTokTests";
+			path = ZoTokTests;
 			sourceTree = "<group>";
 		};
 		00E356F01AD99517003FC87E /* Supporting Files */ = {
@@ -306,24 +172,23 @@
 		13B07FAE1A68108700A75B9A /* ZoTok */ = {
 			isa = PBXGroup;
 			children = (
-				70DC822A2B0E2A8500354ED0 /* ZoTok.entitlements */,
+				94198E382BBA7A7F0077B901 /* ZoTok.entitlements */,
 				705AFC5D2A7B6F3400F2F906 /* Fonts */,
-				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
-				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
-				13B07FB51A68108700A75B9A /* Images.xcassets */,
-				13B07FB61A68108700A75B9A /* Info.plist */,
-				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
-				13B07FB71A68108700A75B9A /* main.m */,
+				94198E362BBA7A6F0077B901 /* AppDelegate.mm */,
+				94198E352BBA7A660077B901 /* AppDelegate.h */,
+				94198E332BBA7A5A0077B901 /* Images.xcassets */,
+				943092442BB82106009C5A83 /* Info.plist */,
+				94198E312BBA7A4C0077B901 /* main.m */,
+				94198E2F2BBA7A430077B901 /* LaunchScreen.storyboard */,
 			);
-			name = "Zötok";
+			name = ZoTok;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				EED5B1886E389283FC966651 /* Pods_Pharmconnect2.framework */,
-				48CAB67AE833C91108CABDF4 /* Pods_Pharmconnect2_Pharmconnect2Tests.framework */,
+				211AC7CC76E2F7B1FA7FD56D /* Pods_ZoTok.framework */,
+				4FD5738CA5A7B924FCDAC1A5 /* Pods_ZoTok_ZoTokTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -373,6 +238,7 @@
 				7088B0EF2B28C13300608E51 /* ZoTok qa-Info.plist */,
 				7088B1252B28C13D00608E51 /* ZoTok uat-Info.plist */,
 				7088B15B2B28C14C00608E51 /* ZoTok dev-Info.plist */,
+				94DEF7D72BB835E00068F094 /* Recovered References */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -384,11 +250,18 @@
 			children = (
 				13B07F961A680F5B00A75B9A /* ZoTok.app */,
 				00E356EE1AD99517003FC87E /* ZoTokTests.xctest */,
-				7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */,
-				7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */,
-				7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		94DEF7D72BB835E00068F094 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				DD89A314E4EBD0766D37ED72 /* Pods_Z_tok.framework */,
+				720F40D7A09BDDBAD82D2D2A /* Pods_Z_tok_ZoTokTests.framework */,
+				9433A2E62BB833CE00EF0D53 /* Contents.json */,
+			);
+			name = "Recovered References";
 			sourceTree = "<group>";
 		};
 		B33C3FED1126491898822A8E /* Resources */ = {
@@ -424,6 +297,10 @@
 				AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */,
 				8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */,
 				1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */,
+				3FB266D44EA85269D060705C /* Pods-ZoTok.debug.xcconfig */,
+				3D88C1AF29B1ECA175F78400 /* Pods-ZoTok.release.xcconfig */,
+				D7941E8120DF8A5F480289CE /* Pods-ZoTok-ZoTokTests.debug.xcconfig */,
+				ADE6419999F0C0F5813E91A6 /* Pods-ZoTok-ZoTokTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -447,8 +324,8 @@
 			dependencies = (
 				00E356F51AD99517003FC87E /* PBXTargetDependency */,
 			);
-			name = "ZoTokTests";
-			productname = "ZoTokTests";
+			name = ZoTokTests;
+			productName = ZoTokTests;
 			productReference = 00E356EE1AD99517003FC87E /* ZoTokTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -470,66 +347,9 @@
 			);
 			dependencies = (
 			);
-			name = "Zötok";
-			productName = "Zötok";
+			name = ZoTok;
+			productName = ZoTok;
 			productReference = 13B07F961A680F5B00A75B9A /* ZoTok.app */;
-			productType = "com.apple.product-type.application";
-		};
-		7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7088B0EB2B28C13200608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Qa" */;
-			buildPhases = (
-				7088B0BC2B28C13200608E51 /* Start Packager */,
-				7088B0BD2B28C13200608E51 /* Sources */,
-				7088B0C02B28C13200608E51 /* Frameworks */,
-				7088B0C22B28C13200608E51 /* Resources */,
-				7088B0E72B28C13200608E51 /* Bundle React Native code and images */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Pharmconnect2Qa;
-			productName = "Zötok";
-			productReference = 7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */;
-			productType = "com.apple.product-type.application";
-		};
-		7088B0F02B28C13C00608E51 /* Pharmconnect2Uat */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7088B1212B28C13C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Uat" */;
-			buildPhases = (
-				7088B0F22B28C13C00608E51 /* Start Packager */,
-				7088B0F32B28C13C00608E51 /* Sources */,
-				7088B0F62B28C13C00608E51 /* Frameworks */,
-				7088B0F82B28C13C00608E51 /* Resources */,
-				7088B11D2B28C13C00608E51 /* Bundle React Native code and images */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Pharmconnect2Uat;
-			productName = "Zötok";
-			productReference = 7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */;
-			productType = "com.apple.product-type.application";
-		};
-		7088B1262B28C14C00608E51 /* Pharmconnect2Dev */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7088B1572B28C14C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Dev" */;
-			buildPhases = (
-				7088B1282B28C14C00608E51 /* Start Packager */,
-				7088B1292B28C14C00608E51 /* Sources */,
-				7088B12C2B28C14C00608E51 /* Frameworks */,
-				7088B12E2B28C14C00608E51 /* Resources */,
-				7088B1532B28C14C00608E51 /* Bundle React Native code and images */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Pharmconnect2Dev;
-			productName = "Zötok";
-			productReference = 7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -564,9 +384,6 @@
 			targets = (
 				13B07F861A680F5B00A75B9A /* ZoTok */,
 				00E356ED1AD99517003FC87E /* ZoTokTests */,
-				7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */,
-				7088B0F02B28C13C00608E51 /* Pharmconnect2Uat */,
-				7088B1262B28C14C00608E51 /* Pharmconnect2Dev */,
 			);
 		};
 /* End PBXProject section */
@@ -577,6 +394,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				70E9170C2B45E201005A9196 /* rnuc.xcconfig in Resources */,
+				9433A2E72BB833CE00EF0D53 /* Contents.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -586,8 +404,6 @@
 			files = (
 				705AFC732A7B6F9600F2F906 /* Ionicons.ttf in Resources */,
 				705AFC7C2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf in Resources */,
-				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
-				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				0218A9DF6C104B42A246544D /* Poppins-Black.ttf in Resources */,
 				089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */,
 				705AFC702A7B6F9600F2F906 /* EvilIcons.ttf in Resources */,
@@ -617,144 +433,14 @@
 				CF23418825A94B9594435FDA /* Poppins-Regular.ttf in Resources */,
 				7913F805B7E940C6A40E3354 /* Poppins-SemiBold.ttf in Resources */,
 				705AFC782A7B6F9600F2F906 /* SimpleLineIcons.ttf in Resources */,
+				94198E342BBA7A5A0077B901 /* Images.xcassets in Resources */,
+				94198E302BBA7A440077B901 /* LaunchScreen.storyboard in Resources */,
 				4A08014F390F4A68B1F628FD /* Poppins-SemiBoldItalic.ttf in Resources */,
 				7F73E4E992CD4578A675EDF5 /* Poppins-Thin.ttf in Resources */,
 				705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */,
 				705AFC742A7B6F9600F2F906 /* Entypo.ttf in Resources */,
 				B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */,
 				1DF2CA25AD1340B18ADDD936 /* HelveticaNeue-Medium.ttf in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0C22B28C13200608E51 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B0C32B28C13200608E51 /* Ionicons.ttf in Resources */,
-				7088B0C42B28C13200608E51 /* MaterialCommunityIcons.ttf in Resources */,
-				7088B0C52B28C13200608E51 /* LaunchScreen.storyboard in Resources */,
-				7088B0C62B28C13200608E51 /* Images.xcassets in Resources */,
-				7088B0C72B28C13200608E51 /* Poppins-Black.ttf in Resources */,
-				7088B0C82B28C13200608E51 /* Poppins-BlackItalic.ttf in Resources */,
-				7088B0C92B28C13200608E51 /* EvilIcons.ttf in Resources */,
-				70E9170D2B45E201005A9196 /* rnuc.xcconfig in Resources */,
-				7088B0CA2B28C13200608E51 /* Poppins-Bold.ttf in Resources */,
-				7088B0CB2B28C13200608E51 /* FontAwesome.ttf in Resources */,
-				7088B0CC2B28C13200608E51 /* Zocial.ttf in Resources */,
-				7088B0CD2B28C13200608E51 /* Octicons.ttf in Resources */,
-				7088B0CE2B28C13200608E51 /* Poppins-BoldItalic.ttf in Resources */,
-				7088B0CF2B28C13200608E51 /* FontAwesome5_Brands.ttf in Resources */,
-				7088B0D02B28C13200608E51 /* Fontisto.ttf in Resources */,
-				7088B0D12B28C13200608E51 /* Poppins-ExtraBold.ttf in Resources */,
-				7088B0D22B28C13200608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
-				7088B0D32B28C13200608E51 /* Poppins-ExtraLight.ttf in Resources */,
-				7088B0D42B28C13200608E51 /* AntDesign.ttf in Resources */,
-				7088B0D52B28C13200608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
-				7088B0D62B28C13200608E51 /* MaterialIcons.ttf in Resources */,
-				7088B0D72B28C13200608E51 /* Poppins-Italic.ttf in Resources */,
-				7088B0D82B28C13200608E51 /* Feather.ttf in Resources */,
-				7088B0D92B28C13200608E51 /* Poppins-Light.ttf in Resources */,
-				7088B0DA2B28C13200608E51 /* Poppins-LightItalic.ttf in Resources */,
-				7088B0DB2B28C13200608E51 /* Poppins-Medium.ttf in Resources */,
-				7088B0DC2B28C13200608E51 /* Poppins-MediumItalic.ttf in Resources */,
-				7088B0DD2B28C13200608E51 /* FontAwesome5_Regular.ttf in Resources */,
-				7088B0DE2B28C13200608E51 /* FontAwesome5_Solid.ttf in Resources */,
-				7088B0DF2B28C13200608E51 /* Poppins-Regular.ttf in Resources */,
-				7088B0E02B28C13200608E51 /* Poppins-SemiBold.ttf in Resources */,
-				7088B0E12B28C13200608E51 /* SimpleLineIcons.ttf in Resources */,
-				7088B0E22B28C13200608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
-				7088B0E32B28C13200608E51 /* Poppins-Thin.ttf in Resources */,
-				7088B0E42B28C13200608E51 /* Foundation.ttf in Resources */,
-				7088B0E52B28C13200608E51 /* Entypo.ttf in Resources */,
-				7088B0E62B28C13200608E51 /* Poppins-ThinItalic.ttf in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0F82B28C13C00608E51 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B0F92B28C13C00608E51 /* Ionicons.ttf in Resources */,
-				7088B0FA2B28C13C00608E51 /* MaterialCommunityIcons.ttf in Resources */,
-				7088B0FB2B28C13C00608E51 /* LaunchScreen.storyboard in Resources */,
-				7088B0FC2B28C13C00608E51 /* Images.xcassets in Resources */,
-				7088B0FD2B28C13C00608E51 /* Poppins-Black.ttf in Resources */,
-				7088B0FE2B28C13C00608E51 /* Poppins-BlackItalic.ttf in Resources */,
-				7088B0FF2B28C13C00608E51 /* EvilIcons.ttf in Resources */,
-				70E9170E2B45E201005A9196 /* rnuc.xcconfig in Resources */,
-				7088B1002B28C13C00608E51 /* Poppins-Bold.ttf in Resources */,
-				7088B1012B28C13C00608E51 /* FontAwesome.ttf in Resources */,
-				7088B1022B28C13C00608E51 /* Zocial.ttf in Resources */,
-				7088B1032B28C13C00608E51 /* Octicons.ttf in Resources */,
-				7088B1042B28C13C00608E51 /* Poppins-BoldItalic.ttf in Resources */,
-				7088B1052B28C13C00608E51 /* FontAwesome5_Brands.ttf in Resources */,
-				7088B1062B28C13C00608E51 /* Fontisto.ttf in Resources */,
-				7088B1072B28C13C00608E51 /* Poppins-ExtraBold.ttf in Resources */,
-				7088B1082B28C13C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
-				7088B1092B28C13C00608E51 /* Poppins-ExtraLight.ttf in Resources */,
-				7088B10A2B28C13C00608E51 /* AntDesign.ttf in Resources */,
-				7088B10B2B28C13C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
-				7088B10C2B28C13C00608E51 /* MaterialIcons.ttf in Resources */,
-				7088B10D2B28C13C00608E51 /* Poppins-Italic.ttf in Resources */,
-				7088B10E2B28C13C00608E51 /* Feather.ttf in Resources */,
-				7088B10F2B28C13C00608E51 /* Poppins-Light.ttf in Resources */,
-				7088B1102B28C13C00608E51 /* Poppins-LightItalic.ttf in Resources */,
-				7088B1112B28C13C00608E51 /* Poppins-Medium.ttf in Resources */,
-				7088B1122B28C13C00608E51 /* Poppins-MediumItalic.ttf in Resources */,
-				7088B1132B28C13C00608E51 /* FontAwesome5_Regular.ttf in Resources */,
-				7088B1142B28C13C00608E51 /* FontAwesome5_Solid.ttf in Resources */,
-				7088B1152B28C13C00608E51 /* Poppins-Regular.ttf in Resources */,
-				7088B1162B28C13C00608E51 /* Poppins-SemiBold.ttf in Resources */,
-				7088B1172B28C13C00608E51 /* SimpleLineIcons.ttf in Resources */,
-				7088B1182B28C13C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
-				7088B1192B28C13C00608E51 /* Poppins-Thin.ttf in Resources */,
-				7088B11A2B28C13C00608E51 /* Foundation.ttf in Resources */,
-				7088B11B2B28C13C00608E51 /* Entypo.ttf in Resources */,
-				7088B11C2B28C13C00608E51 /* Poppins-ThinItalic.ttf in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B12E2B28C14C00608E51 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B12F2B28C14C00608E51 /* Ionicons.ttf in Resources */,
-				7088B1302B28C14C00608E51 /* MaterialCommunityIcons.ttf in Resources */,
-				7088B1312B28C14C00608E51 /* LaunchScreen.storyboard in Resources */,
-				7088B1322B28C14C00608E51 /* Images.xcassets in Resources */,
-				7088B1332B28C14C00608E51 /* Poppins-Black.ttf in Resources */,
-				7088B1342B28C14C00608E51 /* Poppins-BlackItalic.ttf in Resources */,
-				7088B1352B28C14C00608E51 /* EvilIcons.ttf in Resources */,
-				70E9170F2B45E201005A9196 /* rnuc.xcconfig in Resources */,
-				7088B1362B28C14C00608E51 /* Poppins-Bold.ttf in Resources */,
-				7088B1372B28C14C00608E51 /* FontAwesome.ttf in Resources */,
-				7088B1382B28C14C00608E51 /* Zocial.ttf in Resources */,
-				7088B1392B28C14C00608E51 /* Octicons.ttf in Resources */,
-				7088B13A2B28C14C00608E51 /* Poppins-BoldItalic.ttf in Resources */,
-				7088B13B2B28C14C00608E51 /* FontAwesome5_Brands.ttf in Resources */,
-				7088B13C2B28C14C00608E51 /* Fontisto.ttf in Resources */,
-				7088B13D2B28C14C00608E51 /* Poppins-ExtraBold.ttf in Resources */,
-				7088B13E2B28C14C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
-				7088B13F2B28C14C00608E51 /* Poppins-ExtraLight.ttf in Resources */,
-				7088B1402B28C14C00608E51 /* AntDesign.ttf in Resources */,
-				7088B1412B28C14C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
-				7088B1422B28C14C00608E51 /* MaterialIcons.ttf in Resources */,
-				7088B1432B28C14C00608E51 /* Poppins-Italic.ttf in Resources */,
-				7088B1442B28C14C00608E51 /* Feather.ttf in Resources */,
-				7088B1452B28C14C00608E51 /* Poppins-Light.ttf in Resources */,
-				7088B1462B28C14C00608E51 /* Poppins-LightItalic.ttf in Resources */,
-				7088B1472B28C14C00608E51 /* Poppins-Medium.ttf in Resources */,
-				7088B1482B28C14C00608E51 /* Poppins-MediumItalic.ttf in Resources */,
-				7088B1492B28C14C00608E51 /* FontAwesome5_Regular.ttf in Resources */,
-				7088B14A2B28C14C00608E51 /* FontAwesome5_Solid.ttf in Resources */,
-				7088B14B2B28C14C00608E51 /* Poppins-Regular.ttf in Resources */,
-				7088B14C2B28C14C00608E51 /* Poppins-SemiBold.ttf in Resources */,
-				7088B14D2B28C14C00608E51 /* SimpleLineIcons.ttf in Resources */,
-				7088B14E2B28C14C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
-				7088B14F2B28C14C00608E51 /* Poppins-Thin.ttf in Resources */,
-				7088B1502B28C14C00608E51 /* Foundation.ttf in Resources */,
-				7088B1512B28C14C00608E51 /* Entypo.ttf in Resources */,
-				7088B1522B28C14C00608E51 /* Poppins-ThinItalic.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -832,111 +518,6 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZoTok/Pods-ZoTok-resources.sh\"\n";
 			showEnvVarsInLog = 0;
-		};
-		7088B0BC2B28C13200608E51 /* Start Packager */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Start Packager";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B0E72B28C13200608E51 /* Bundle React Native code and images */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/.xcode.env",
-			);
-			name = "Bundle React Native code and images";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
-		};
-		7088B0F22B28C13C00608E51 /* Start Packager */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Start Packager";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B11D2B28C13C00608E51 /* Bundle React Native code and images */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/.xcode.env",
-			);
-			name = "Bundle React Native code and images";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
-		};
-		7088B1282B28C14C00608E51 /* Start Packager */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Start Packager";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B1532B28C14C00608E51 /* Bundle React Native code and images */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/.xcode.env",
-			);
-			name = "Bundle React Native code and images";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
 		76AD762D166F91A303F22455 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1041,35 +622,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
-				13B07FC11A68108700A75B9A /* main.m in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0BD2B28C13200608E51 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B0BE2B28C13200608E51 /* AppDelegate.mm in Sources */,
-				7088B0BF2B28C13200608E51 /* main.m in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B0F32B28C13C00608E51 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B0F42B28C13C00608E51 /* AppDelegate.mm in Sources */,
-				7088B0F52B28C13C00608E51 /* main.m in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7088B1292B28C14C00608E51 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7088B12A2B28C14C00608E51 /* AppDelegate.mm in Sources */,
-				7088B12B2B28C14C00608E51 /* main.m in Sources */,
+				94198E322BBA7A4C0077B901 /* main.m in Sources */,
+				94198E372BBA7A6F0077B901 /* AppDelegate.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1086,7 +640,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8E9665F0BCC13FCB948A1CEB /* Pods-ZoTok-ZoTokTests.debug.xcconfig */;
+			baseConfigurationReference = D7941E8120DF8A5F480289CE /* Pods-ZoTok-ZoTokTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				DEAD_CODE_STRIPPING = YES;
@@ -1094,7 +648,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = "ZoTokTests/Info.plist";
+				INFOPLIST_FILE = ZoTokTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1120,12 +674,12 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1D0A15DB90E2F02C33C2673D /* Pods-ZoTok-ZoTokTests.release.xcconfig */;
+			baseConfigurationReference = ADE6419999F0C0F5813E91A6 /* Pods-ZoTok-ZoTokTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
-				INFOPLIST_FILE = "ZoTokTests/Info.plist";
+				INFOPLIST_FILE = ZoTokTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1151,17 +705,18 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = ABA096989D2B8AD8F1677BE0 /* Pods-ZoTok.debug.xcconfig */;
+			baseConfigurationReference = 3FB266D44EA85269D060705C /* Pods-ZoTok.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "ZoTok/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Zötok";
+				INFOPLIST_FILE = ZoTok/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZoTok;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1179,7 +734,7 @@
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}";
-				PRODUCT_NAME = "Zötok";
+				PRODUCT_NAME = ZoTok;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -1188,16 +743,17 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AABC568E87A5475F68E1A63E /* Pods-ZoTok.release.xcconfig */;
+			baseConfigurationReference = 3D88C1AF29B1ECA175F78400 /* Pods-ZoTok.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
 				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "ZoTok/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Zötok";
+				INFOPLIST_FILE = ZoTok/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZoTok;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1215,217 +771,7 @@
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}";
-				PRODUCT_NAME = "Zötok";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Release;
-		};
-		7088B0EC2B28C13200608E51 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "ZoTok qa-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.qa;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Debug;
-		};
-		7088B0ED2B28C13200608E51 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "ZoTok qa-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.qa;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Release;
-		};
-		7088B1222B28C13C00608E51 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "ZoTok uat-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.uat;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Debug;
-		};
-		7088B1232B28C13C00608E51 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "ZoTok uat-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.uat;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Release;
-		};
-		7088B1582B28C14C00608E51 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "ZoTok dev-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.dev;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Debug;
-		};
-		7088B1592B28C14C00608E51 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = ZoTok/ZoTok.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "ZoTok dev-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LIBRARY_SEARCH_PATHS = (
-					"$(SDKROOT)/usr/lib/swift",
-					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
-					"$(inherited)",
-				);
-				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.dev;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = ZoTok;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -1605,33 +951,6 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		7088B0EB2B28C13200608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Qa" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7088B0EC2B28C13200608E51 /* Debug */,
-				7088B0ED2B28C13200608E51 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		7088B1212B28C13C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Uat" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7088B1222B28C13C00608E51 /* Debug */,
-				7088B1232B28C13C00608E51 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		7088B1572B28C14C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Dev" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7088B1582B28C14C00608E51 /* Debug */,
-				7088B1592B28C14C00608E51 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
