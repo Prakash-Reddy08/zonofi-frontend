@@ -89,6 +89,10 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     },
   });
 
+  const navigateToLoginScreen = () => {
+    navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
+  };
+
   React.useEffect(() => {
     if (channel === 'mobile' && storeOTP) {
       setOtp(storeOTP);
@@ -188,18 +192,32 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         >
           {displayTexts.sent_otp_on}
         </Text>
-        <Text
-          style={[
-            globalStyles.poppinRegular24,
-            globalStyles.mT4,
-            globalStyles.mB24,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {channel === 'mobile'
-            ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue}`
-            : displayTexts.inputValue}
-        </Text>
+        <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+          <Text
+            style={[
+              globalStyles.poppinRegular24,
+              globalStyles.mT4,
+              globalStyles.mB24,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {channel === 'mobile'
+              ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue}`
+              : displayTexts.inputValue}
+          </Text>
+
+          {error?.errorMessage && (
+            <Icon
+              name="edit-2"
+              color={colors['lightTheme'].grey87Opacity}
+              style={[globalStyles.mT8]}
+              size={18}
+              onPress={navigateToLoginScreen}
+              type="feather"
+            />
+          )}
+          
+        </View>
         <CodeField
           {...props}
           ref={ref}
