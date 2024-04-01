@@ -117,7 +117,7 @@ export const ZonoDistributorHomeScreen: React.FC<
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
       campaignsRes.data?.forEach((campaign) => {
-        const foundPrincipal = linkedWorkspaces.find(
+        const foundPrincipal = linkedWorkspaces?.find(
           (linkedPrincipal) =>
             linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
         );
@@ -139,7 +139,7 @@ export const ZonoDistributorHomeScreen: React.FC<
       console.log('productsRes => ', productsRes);
       let allProducts = [];
       productsRes.data?.principals.forEach((principal) => {
-        const foundPrincipal = linkedWorkspaces.find(
+        const foundPrincipal = linkedWorkspaces?.find(
           (linkedPrincipal) =>
             linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
         );
