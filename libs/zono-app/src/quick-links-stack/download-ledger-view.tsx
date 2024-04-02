@@ -34,6 +34,20 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
   const subText = `${Strings.STATEMEMT_FROM} ${moment(
     dateRange.startDate
   ).format('DD MMMM')} - ${moment(dateRange.endDate).format('DD MMMM')}`;
+  const params = {
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    inviteId: selectedPrincipal?.inviteId,
+    startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+    endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+    downloadContentType: 'csv',
+  };
+
+  const queryParamString = Object.keys(params)
+    .map((key) => key + '=' + encodeURIComponent(params[key]))
+    .join('&');
+
+  const apiEndPoint =
+    'invoiceservice/partyaccountbook/list/download?' + queryParamString;
 
   const onDownload = (type: string) => {
     downloadLedger({
@@ -100,6 +114,7 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
       <View style={[globalStyles.pH24, globalStyles.pV12]}>
         <DownloadItem
           displayText={Strings.X_FILE.replace('X', 'CSV')}
+          apiEndPoint={apiEndPoint}
           subText={subText}
           fileName={fileName}
           onDownload={() => {
@@ -112,6 +127,7 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
           }
           format="csv"
           isDownloadComplete={isDownloadComplete}
+          onClose={onClose}
         />
       </View>
     </View>
