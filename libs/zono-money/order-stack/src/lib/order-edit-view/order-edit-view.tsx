@@ -30,6 +30,8 @@ const mapDataForEdit = (orderlines: POLine[]): EditedPOLine[] => {
     deleted: false,
     isEdited: false,
     newQty: line.quantity || 0,
+    productVariantId:
+      line?.productVariant?.productVariantId || line?.productVariantId,
   }));
 };
 
