@@ -179,6 +179,7 @@ export interface PaymentMesssage {
     docNumber: string;
     id: string;
   }[];
+  note?: string;
 }
 
 export interface InvoiceMessage {
