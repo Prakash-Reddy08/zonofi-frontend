@@ -446,6 +446,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                 }}
                 width={20}
                 onClick={() => onDownload(invoice)}
+                color={theme.secondary}
               />
             )}
           </div>

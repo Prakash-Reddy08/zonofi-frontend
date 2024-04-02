@@ -10,6 +10,21 @@ import { orderCardImg } from './png';
 import { loggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
+interface OrderCardDataProps {
+  title?: string;
+  subTitle?: string;
+  subHeading?: JSX.Element;
+  image?: string;
+  infoSection1?: { key: string; value: string }[];
+  buttons?: {
+    id: string;
+    text: string;
+    onClick: () => void;
+    color?: string;
+    isLoading?: boolean;
+  }[];
+}
+
 export const OrderCardData = (
   theme: Theme,
   data: OrderMessage | InvoiceMessage | PaymentMesssage,
@@ -18,33 +33,14 @@ export const OrderCardData = (
   buttonIsLoading: {
     [key: string]: boolean;
   }
-): {
-  [key: string]: {
-    title?: string;
-    subTitle?: string;
-    subHeading?: JSX.Element;
-    image?: string;
-    infoSection1?: { key: string; value: string }[];
-    buttons?: {
-      id: string;
-      text: string;
-      onClick: () => void;
-      color?: string;
-      isLoading?: boolean;
-    }[];
-  };
-} => {
+): Record<string, OrderCardDataProps> => {
   const order = data as OrderMessage;
   const payment = data as PaymentMesssage;
   const invoice = data as InvoiceMessage;
 
-  const str = payment.text;
-
+  const str = order.text;
   // Split the string into an array using "/n" as the delimiter
   const parts = str?.split('/n');
-
-  // Join the array elements using newline character "\n"
-  const parsedString = parts?.join('\n');
 
   return {
     addingItems: {

@@ -17,15 +17,6 @@ import {
 import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 
-interface BotMessage {
-  type: string;
-  conversation: { id: string };
-  channelId: string;
-  inviteId: string;
-  workspaceId: string;
-  text: string;
-}
-
 const updateLatestMessageInChannelMetaData = async (
   pubnub: Pubnub,
   channelId: string,
@@ -149,7 +140,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
 
   const publishBotMessage = async (
     sellerWorkspaceId: string,
-    message: BotMessage,
+    message: any,
     onSuccess?: () => void
   ) => {
     const formData = new FormData();

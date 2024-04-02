@@ -159,7 +159,8 @@ export const useMessageListCore = () => {
       if (!message.type) return m;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
-      if (type === MessageType.MEDIA) return fetchFileUrl(m);
+      if (type === MessageType.MEDIA || message.media?.length > 0)
+        return fetchFileUrl(m);
       if (type === MessageType.FORWARD)
         return {
           ...m,

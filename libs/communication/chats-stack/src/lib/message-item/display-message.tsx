@@ -37,6 +37,7 @@ import {
   SchemeListMessage,
 } from '../list-message.tsx';
 import { WarningModal } from '@zonofi/comms-channels-stack';
+import { PaymentCard } from '../payment-card';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -392,6 +393,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         {warningModal}
         {rejectWarningModal}
       </>
+    ),
+    Payment: (
+      <PaymentCard
+        isOwn={isOwn}
+        data={data as PaymentMesssage}
+        media={media?.[0]}
+      />
     ),
     confirmPaymentReceived: (
       <OrderCard

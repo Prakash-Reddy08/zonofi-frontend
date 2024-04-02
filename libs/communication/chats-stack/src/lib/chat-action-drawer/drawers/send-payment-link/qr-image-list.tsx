@@ -12,6 +12,7 @@ import {
   RemoveFromS3,
   ThemeContext,
   UploadToS3,
+  colors,
   getDocumentAsync,
 } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -21,14 +22,19 @@ import { WarningModal } from '@zonofi/comms-channels-stack';
 
 interface QrImageListProps {
   isUpload: boolean;
+  selected: ChannelMedia;
+  setSelected: (vl: ChannelMedia) => void;
 }
 
-export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
+export const QrImageList: React.FC<QrImageListProps> = ({
+  isUpload,
+  selected,
+  setSelected,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   const [initialCard, setInitialCard] = useState(0);
   const [cardsToShow, setCardsToShow] = useState(3);
-  const [selected, setSelected] = useState<null | number>(null);
   const [file, setFile] = useState<FileUploadOutput>();
   const [qrCodes, setQrCodes] = useState<ChannelMedia[]>([]);
   const [warningModal, setWarningModal] = useState(false);
@@ -115,7 +121,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
     fetch({
       id: 'payment',
       destination: 'workspaces',
-      path: 'workspaces/09650635-c7d6-4a3c-af9b-4187449fb16e',
+      path: `workspaces/${workspaceId}`,
     });
   };
 
@@ -129,12 +135,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
     }
   }, [response]);
 
+  const onDeleteFile = async (presignedUrl: string) => {
+    await RemoveFromS3(presignedUrl);
+    fetchUploadedFiles();
+    setWarningModal(false);
+  };
+
   useEffect(() => {
     if (deleteResponse?.isSuccess && deleteResponse?.data) {
       const { url } = (deleteResponse?.data || [])[0];
-      if (url) RemoveFromS3(url);
-      fetchUploadedFiles();
-      setWarningModal(false);
+      if (url) onDeleteFile(url);
     }
   }, [deleteResponse]);
 
@@ -164,19 +174,26 @@ export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
   };
 
   const renderCards = () => {
-    let cards = qrCodes.map(({ file, filename }, index) => (
-      <QrCodeCard
-        key={index}
-        fileName={filename}
-        url={file}
-        selected={index === selected}
-        onSelect={() => setSelected(index)}
-        onDelete={() => {
-          setWarningModal(true);
-          setDeleteFileName(filename);
-        }}
-      />
-    ));
+    let cards = qrCodes.map((item, index) => {
+      const { file, filename } = item;
+      return (
+        <QrCodeCard
+          key={index}
+          fileName={filename}
+          url={file}
+          selected={file === selected?.file}
+          onSelect={() => {
+            if (selected?.file === item.file) {
+              setSelected(undefined);
+            } else setSelected(item);
+          }}
+          onDelete={() => {
+            setWarningModal(true);
+            setDeleteFileName(filename);
+          }}
+        />
+      );
+    });
     if (isUpload) {
       cards = [uploadCard(), ...cards];
     }
@@ -202,56 +219,79 @@ export const QrImageList: React.FC<QrImageListProps> = ({ isUpload }) => {
   const translateX = -initialCard * (cardWidth + 20);
 
   return (
-    <div className="qr-image-list">
-      {initialCard !== 0 && (
-        <div className="arrow left">
-          <Icon
-            type="antdesign"
-            name="leftcircleo"
-            size={24}
-            color={theme.secondary}
-            onPress={onLeft}
-          />
-        </div>
-      )}
-      <div className="card-container">
+    <div className="qr-list-container">
+      <div className="heading">
         <div
-          className="qr-card-wrapper"
           style={{
-            transform: `translateX(${translateX}px)`,
+            ...theme.fontConfig.semiBold,
+            fontSize: 14,
+            color: theme.text.primary,
           }}
         >
-          {renderCards()}
+          Your Payment QR
+        </div>
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: colors.gray.primary,
+          }}
+        >
+          Manage your UPI QR image. With this QR your will be able to collect
+          payment for the buyer.
         </div>
       </div>
-      {initialCard + cardsToShow <= cardCount && (
-        <div className="arrow right">
-          <Icon
-            type="antdesign"
-            name="rightcircleo"
-            size={24}
-            color={theme.secondary}
-            onPress={onRight}
-          />
+      <div className="qr-image-list">
+        {initialCard !== 0 && (
+          <div className="arrow left">
+            <Icon
+              type="antdesign"
+              name="leftcircleo"
+              size={24}
+              color={theme.secondary}
+              onPress={onLeft}
+            />
+          </div>
+        )}
+        <div className="card-container">
+          <div
+            className="qr-card-wrapper"
+            style={{
+              transform: `translateX(${translateX}px)`,
+            }}
+          >
+            {renderCards()}
+          </div>
         </div>
-      )}
-      <WarningModal
-        open={warningModal}
-        onClose={() => setWarningModal(false)}
-        heading="Delete QR Code"
-        content={
-          'Are you sure, you want to delete this qr code? This action cannot be undone.'
-        }
-        cancelButton={{
-          text: 'Cancel',
-          onPress: () => setWarningModal(false),
-        }}
-        primaryButton={{
-          text: 'Delete QR',
-          onPress: handleDelete,
-        }}
-        primaryButtonColors={['#C93532', '#C93532']}
-      />
+        {initialCard + cardsToShow <= cardCount && (
+          <div className="arrow right">
+            <Icon
+              type="antdesign"
+              name="rightcircleo"
+              size={24}
+              color={theme.secondary}
+              onPress={onRight}
+            />
+          </div>
+        )}
+        <WarningModal
+          open={warningModal}
+          onClose={() => setWarningModal(false)}
+          heading="Delete QR Code"
+          content={
+            'Are you sure, you want to delete this qr code? This action cannot be undone.'
+          }
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal(false),
+          }}
+          primaryButton={{
+            text: 'Delete QR',
+            onPress: handleDelete,
+          }}
+          primaryButtonColors={['#C93532', '#C93532']}
+        />
+      </div>
     </div>
   );
 };
