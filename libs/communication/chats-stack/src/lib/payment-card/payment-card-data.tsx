@@ -2,7 +2,7 @@
 import { PaymentMesssage } from '@zonofi/seller-rtk-store';
 import { Theme, getFormattedAmount } from '@zonofi/shared';
 import React from 'react';
-import { paymentCardImg } from './png';
+// import { paymentCardImg } from './png';
 
 interface PaymentCardDataProps {
   header?: string;
@@ -63,56 +63,56 @@ export const PaymentCardData = (
         ? [{ id: 'reviewInvoice', text: 'Review Invoices', onClick: () => {} }]
         : [],
     },
-    c: {
-      image: paymentCardImg.paymentReceived,
-      title: 'Your Payment Details',
-      content: (
-        <div
-          className="text comms-font-size-regular"
-          style={theme.fontConfig.regular}
-        >
-          Thanks for doing the payment! We will confirm the receipt in a short
-          while!
-        </div>
-      ),
-      infoSection: [
-        ...(data?.transactionDate
-          ? [
-              {
-                key: '🗓️ Date: ',
-                value: data?.transactionDate,
-              },
-            ]
-          : []),
-        {
-          key: '💲Amount Received: ',
-          value: getFormattedAmount(Number(data?.amountReceived) || 0),
-        },
-        ...(data?.bankTransactionId
-          ? [
-              {
-                key: '🏛️ Bank Transaction Id: ',
-                value: data?.bankTransactionId,
-              },
-            ]
-          : []),
-        ...(data?.upiId
-          ? [
-              {
-                key: '🆔 UPI ID: ',
-                value: data?.upiId,
-              },
-            ]
-          : []),
-        ...(data?.upiTransactionId
-          ? [
-              {
-                key: '🔁 UPI Transaction Id:',
-                value: data?.paymentRefCode,
-              },
-            ]
-          : []),
-      ],
-    },
+    // c: {
+    //   image: paymentCardImg.paymentReceived,
+    //   title: 'Your Payment Details',
+    //   content: (
+    //     <div
+    //       className="text comms-font-size-regular"
+    //       style={theme.fontConfig.regular}
+    //     >
+    //       Thanks for doing the payment! We will confirm the receipt in a short
+    //       while!
+    //     </div>
+    //   ),
+    //   infoSection: [
+    //     ...(data?.transactionDate
+    //       ? [
+    //           {
+    //             key: '🗓️ Date: ',
+    //             value: data?.transactionDate,
+    //           },
+    //         ]
+    //       : []),
+    //     {
+    //       key: '💲Amount Received: ',
+    //       value: getFormattedAmount(Number(data?.amountReceived) || 0),
+    //     },
+    //     ...(data?.bankTransactionId
+    //       ? [
+    //           {
+    //             key: '🏛️ Bank Transaction Id: ',
+    //             value: data?.bankTransactionId,
+    //           },
+    //         ]
+    //       : []),
+    //     ...(data?.upiId
+    //       ? [
+    //           {
+    //             key: '🆔 UPI ID: ',
+    //             value: data?.upiId,
+    //           },
+    //         ]
+    //       : []),
+    //     ...(data?.upiTransactionId
+    //       ? [
+    //           {
+    //             key: '🔁 UPI Transaction Id:',
+    //             value: data?.paymentRefCode,
+    //           },
+    //         ]
+    //       : []),
+    //   ],
+    // },
   };
 };
