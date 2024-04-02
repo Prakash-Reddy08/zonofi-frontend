@@ -221,8 +221,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           style={[
             {
               position: 'absolute',
-              bottom: 0,
+              bottom: 2,
               width: SCREEN_WIDTH * 0.95,
+              maxWidth: SCREEN_WIDTH * 0.95,
             },
             globalStyles.alignSelfCenter,
             globalStyles.p12,

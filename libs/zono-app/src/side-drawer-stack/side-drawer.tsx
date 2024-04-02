@@ -205,7 +205,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
           [
             globalStyles.flex1,
             {
-              height: ACTUAL_HEIGHT - (height + 82),
+              height: ACTUAL_HEIGHT - (height + 120),
               borderBottomRightRadius: 16,
             },
           ],

@@ -47,12 +47,16 @@ interface OrdersViewProps {
   navigate: (id: number) => void;
   dateRange: any;
   paddingTop?: number;
+  setDatesChanged?: (val: boolean) => void;
+  datesChanged?: boolean;
   headerTransparentOnScroll?: RNAnimated.Value;
 }
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
   navigate,
   dateRange,
+  datesChanged,
+  setDatesChanged,
   paddingTop = 0,
   headerTransparentOnScroll,
 }) => {
@@ -123,7 +127,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters]);
+  }, [appliedFilters, datesChanged]);
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
@@ -167,12 +171,25 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format()
+          .toString(),
+        endDate: dateRange?.endDate
+          ? moment(dateRange?.endDate?.toString())
+              .startOf('day')
+              .format()
+              .toString()
+          : moment(dateRange?.startDate?.toString())
+              .add(1, 'days')
+              .startOf('day')
+              .format()
+              .toString(),
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });
-  }, [appliedFilters, pageNo]);
+    setDatesChanged(false);
+  }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
 
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({

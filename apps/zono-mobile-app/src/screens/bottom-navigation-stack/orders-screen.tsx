@@ -26,7 +26,6 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   clearAppliedFilter,
   dispatch,
-  updateSortField,
   updateSearchKey,
   useAppSelector,
   getTabsCurrentIndex,
@@ -36,28 +35,13 @@ import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Config from 'react-native-ultimate-config';
-import {
-  SafeAreaView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-  Animated as RNAnimated,
-  StyleSheet,
-  Linking,
-} from 'react-native';
-import {
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import Icon from 'react-native-easy-icon';
-import { getDefaultHeaderHeight } from '@react-navigation/elements';
-import { BlurView } from '@react-native-community/blur';
+import { View, Animated as RNAnimated } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
+
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
@@ -80,6 +64,7 @@ export const OrdersScreen: React.FC<
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
+  const [datesChanged, setDatesChanged] = useState(false);
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -96,7 +81,11 @@ export const OrdersScreen: React.FC<
   const onConfirm = React.useCallback(
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
+      setDatesChanged(true);
+      setDateRange({
+        startDate: startDate,
+        endDate: endDate,
+      });
     },
     [setOpenDateRange, setDateRange]
   );
@@ -221,6 +210,8 @@ export const OrdersScreen: React.FC<
           <OrdersView
             navigate={navigateToOrderDetails}
             dateRange={dateRange}
+            datesChanged={datesChanged}
+            setDatesChanged={setDatesChanged}
             headerTransparentOnScroll={headerTransparentOnScroll}
           />
           <AppliedFilters
@@ -262,7 +253,11 @@ export const OrdersScreen: React.FC<
         visible={openDateRange}
         onDismiss={onDismiss}
         startDate={moment(dateRange.startDate).toDate()}
-        endDate={moment(dateRange.endDate).toDate()}
+        endDate={
+          dateRange.endDate
+            ? moment(dateRange.endDate).toDate()
+            : moment(dateRange.startDate).toDate()
+        }
         onConfirm={onConfirm}
         saveLabel="save"
         label="Select Range"

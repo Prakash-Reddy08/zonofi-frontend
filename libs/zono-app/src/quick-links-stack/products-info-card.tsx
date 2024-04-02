@@ -82,7 +82,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].textPrimary },
+                { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
               {getFormattedAmount(item?.PTR / 100)}
@@ -105,7 +105,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].textPrimary },
+                { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
               {item.packSize}
@@ -128,7 +128,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].textPrimary },
+                { color: colors['lightTheme'].lightPurple },
               ]}
             >
               {getFormattedAmount((item?.PTR - item?.price) / 100)}
