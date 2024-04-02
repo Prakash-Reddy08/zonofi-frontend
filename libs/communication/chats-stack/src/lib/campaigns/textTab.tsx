@@ -158,51 +158,6 @@ export const TextTab: React.FC<TextTabProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={[
-            styles.textArea,
-            { borderColor: theme.enableEdit ? theme.text.primary : '#bfc4c8' },
-          ]}
-          placeholder="Type something"
-          placeholderTextColor="grey"
-          numberOfLines={5}
-          multiline={true}
-          value={text}
-          onChangeText={changeEl}
-        />
-        <TouchableOpacity style={styles.addButton} onPress={addButton}>
-          <Text
-            style={[styles.addButtonText, { ...theme.fontConfig.semiBold }]}
-          >
-            Add
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <Text style={styles.title}>Default FontStyle</Text>
-      <View style={styles.buttonContainer}>
-        {TextStyle.map((eachButton, index) => (
-          <TouchableOpacity
-            key={index}
-            onPress={() => {
-              updateText(eachButton);
-            }}
-            style={[styles.button]}
-          >
-            <Text
-              //  @ts-ignore
-              style={{
-                fontFamily: eachButton.fontFamily,
-                fontStyle: eachButton.fontStyle,
-                fontSize: eachButton.fontSize,
-              }}
-            >
-              {eachButton.textValue}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
       <Hoverable>
         {({ hovered }) => (
           <View
@@ -372,28 +327,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     margin: 10,
+    marginHorizontal: 20,
+    marginBottom: 8
   },
   textArea: {
     flex: 1,
-    height: 100,
+    height: 80,
     borderColor: '#666',
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderRadius: 4,
-    
   },
   addButton: {
     marginLeft: 10,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    fontSize: 18,
+    marginHorizontal: 20,
+    marginBottom: 8,
   },
   buttonContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    marginHorizontal: 20,
   },
   button: {
     paddingHorizontal: 10,

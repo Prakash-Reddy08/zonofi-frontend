@@ -75,13 +75,11 @@ export const Texto: React.FC<TextoProps> = ({
             const node = shapeRef.current;
             const scaleX = node.scaleX();
             const scaleY = node.scaleY();
-            const newFontSize = shapeProps.fontSize * scaleY;
             // we will reset it back
             node.scaleX(1);
             node.scaleY(1);
             onChange({
               ...shapeProps,
-              fontSize: newFontSize,
               rotation: node.rotation(),
               x: node.x(),
               y: node.y(),

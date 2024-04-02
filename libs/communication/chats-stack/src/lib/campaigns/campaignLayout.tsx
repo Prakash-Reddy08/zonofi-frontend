@@ -86,8 +86,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
   const selectShape = (item, index = undefined) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
-      arrayObjectsLayer
-      [i].textEditVisible = false;
+      arrayObjectsLayer[i].textEditVisible = false;
     }
     setSelectedObject(item);
   };
@@ -173,12 +172,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         ref={stageRef}
         width={window.innerWidth}
         height={window.innerHeight}
-        style={{
-          position: 'absolute',
-          top: 103,
-          marginLeft: 50,
-          marginTop: 50,
+        onMouseDown={(e) => {
+          //deselect when clicking an empty area
+          const clickedOnEmpty = e.target === e.target.getStage();
+          if (clickedOnEmpty) {
+            setSelectedObject(null);
+          }
         }}
+        style={styles.stageContainer}
       >
         <Layer>
           <Rect
@@ -190,9 +191,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             onMouseDown={(e) => {
               //deselect when clicking an empty area
               const clickedOnEmpty = e.target === e.target.getStage();
-              if (clickedOnEmpty) {
-                setSelectedObject(null);
-              }
+
+              setSelectedObject(null);
             }}
           />
 
@@ -224,63 +224,59 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     setArrayObject(items);
                   }}
                 />
-              ) : null;
+              ) : item?.type === 'text' ? (
+                <Texto
+                  onSelect={() => {
+                    selectShape(item, index + 1);
+                  }}
+                  shapeProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  handleTextDblClick={(e) => handleTextDblClick(e, index)}
+                  index={index}
+                  canvasAreaLayout={canvasAreaLayout}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                  onChangeEvent={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObjectEvent(items);
+                  }}
+                />
+              ) :
+               null;
             })}
         </Layer>
 
-        {/* <Text
-            text=""
-            x={50}
-            htmlString={`<div>helloWorld</div>`}
-            y={50}
-            draggable
-
-            fill={'black'}
-            onChangeText={() => {}}
-            onDragStart={() => {
-              // this.setState({
-              //   isDragging: true,
-              // });
-            }}
-            onDragEnd={(e) => {
-              // this.setState({
-              //   isDragging: false,
-              //   x: e.target.x(),
-              //   y: e.target.y(),
-              // });
-            }}
-          /> */}
-        {arrayObjectsLayer &&
+        {/* {arrayObjectsLayer &&
           arrayObjectsLayer?.map((item, index) => {
             return item?.type === 'text' ? (
               <Layer>
                 <Texto
-                   onSelect={() => {
-                     selectShape(item, index + 1);
-                   }}
-                   shapeProps={item}
-                   isSelected={
-                     selectedObject && item.id === selectedObject.id
-                   }
-                   handleTextDblClick={e =>
-                     handleTextDblClick(e, index)
-                   }
-                   index={index}
-                   canvasAreaLayout={canvasAreaLayout}
-                   onChange={(newAttrs) => {
-                     const items = arrayObjectsLayer.slice();
-                     items[index] = newAttrs;
-                     setArrayObject(items);
-                   }}
-                   onChangeEvent={(newAttrs) => {
-                     const items = arrayObjectsLayer.slice();
-                     items[index] = newAttrs;
-                     setArrayObjectEvent(items);
-                   }}
+                  onSelect={() => {
+                    selectShape(item, index + 1);
+                  }}
+                  shapeProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  handleTextDblClick={(e) => handleTextDblClick(e, index)}
+                  index={index}
+                  canvasAreaLayout={canvasAreaLayout}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                  onChangeEvent={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObjectEvent(items);
+                  }}
                 />
               </Layer>
             ) : null;
-          })}
+          })} */}
       </Stage>
     </View>
   );
@@ -302,7 +298,7 @@ const styles = StyleSheet.create({
     maxHeight: 53,
     backgroundColor: '#fff',
     paddingHorizontal: 10,
-    width: '97%',
+    width: '100%',
   },
   headerIcons: {
     flexDirection: 'row',
@@ -311,9 +307,13 @@ const styles = StyleSheet.create({
   downloadButton: {
     backgroundColor: '#e1e1e1',
     borderRadius: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    height: 34,
+    width: 100,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginLeft: 10,
+    marginRight: 8,
   },
   downloadButtonText: {
     color: '#000',
@@ -323,15 +323,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   stageContainer: {
-    backgroundColor: '#ebedf1',
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 'auto',
-    height: 'auto',
-    padding: 30,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'scroll',
+    position: 'absolute',
+    top: 108,
+    marginTop: 50,
+    marginLeft: 108,
   },
   selectedText: {
     color: 'red',

@@ -23,7 +23,7 @@ interface CampaignHeaderProps {
   setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
-  handleStyleChange: (selectedObject: StylesObj) => void
+  handleStyleChange: (selectedObject: StylesObj) => void;
 }
 
 const alignments = ['left', 'right', 'center'];
@@ -38,13 +38,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setColorsSidebar,
   setTab,
   selectedStyles,
-  handleStyleChange
+  handleStyleChange,
 }) => {
   const [color, setColor] = useState('');
   const [fontSize, setFotSize] = useState(
-    Number(
-      selectedStyles?.fontSize?.slice(0, selectedStyles?.fontSize?.length - 2)
-    ) ?? 22
+    16
+    // Number(
+    //   selectedStyles?.fontSize?.slice(0, selectedStyles?.fontSize?.length - 2)
+    // ) ?? 22
   );
   const [alignment, setAlignment] = useState('left');
   const currentTheme = useContext(ThemeContext);
@@ -63,13 +64,14 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     );
   }
 
+  // let fontsizeData=18
+  // if (selectedObject && selectedObject.type==="text"){
+  //      fontsizeData=parseInt(selectedObject.fontSize)
+  // }
+
   useEffect(() => {
-    setFotSize(
-      Number(
-        selectedStyles?.fontSize?.slice(0, selectedStyles?.fontSize?.length - 2)
-      )
-    );
-  }, [selectedStyles]);
+    setFotSize(Number(selectedObject?.fontSize ?? 16));
+  }, [selectedStyles, selectedObject]);
 
   const removeItem = () => {
     if (selectedObject) {
@@ -98,17 +100,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   };
 
   const ChangeFontSize = (fontText: string, fontSize_?: number) => {
-    const prev = fontSize;
-  
-    if (prev > 6 && fontText === 'Decrement') {
-      setFotSize(prev - 2);
-      handleStyleChange({fontSize: prev - 2})
-    } else if (prev < 99 && fontText === 'Increment') {
-      setFotSize(prev + 2);
-      handleStyleChange({fontSize: prev + 2})
-    } else if (prev < 99 && fontText === 'Manual') {
-      setFotSize(fontSize_ ?? 3);
-      handleStyleChange({fontSize: fontSize_ ?? 3})
+    if (arrayObjectsLayer[index]) {
+      const updateObject = { ...arrayObjectsLayer[index] };
+      const prev = updateObject.fontSize ?? fontSize;
+      if (prev > 6 && fontText === 'Decrement') {
+        updateObject.fontSize = prev - 2;
+        setFotSize(prev - 2);
+        handleStyleChange({ fontSize: prev - 2 });
+      } else if (prev < 99 && fontText === 'Increment') {
+        updateObject.fontSize = prev + 2;
+        setFotSize(prev + 2);
+        handleStyleChange({ fontSize: prev + 2 });
+      } else if (prev < 99 && fontText === 'Manual') {
+        updateObject.fontSize = fontSize;
+        setFotSize(fontSize ?? 3);
+        handleStyleChange({ fontSize: fontSize_ ?? 3 });
+      }
+
+      setSelectedObject(updateObject);
+      arrayObjectsLayer[index] = updateObject;
+      setArrayObjectsLayer(arrayObjectsLayer);
+      setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
+      setindexHistory((prevIndex) => prevIndex + 1);
     }
   };
 
@@ -291,7 +304,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           </TouchableOpacity>
         )}
       </Hoverable>
-
 
       <View style={[styles.fontSizeContainer]}>
         {getToolTip(
@@ -546,9 +558,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         'Alignment'
       )}
 
-      {/* <TouchableOpacity>
-            <FontAwesomeIcon icon={faTrash} onClick={removeItem} />
-          </TouchableOpacity> */}
+      {getToolTip(
+        <div
+          style={{
+            ...styles.styleButton,
+            ...{
+              backgroundColor:
+                popup.id === 'Trash' && popup.active
+                  ? '#f3f2f5'
+                  : 'transparent',
+            },
+          }}
+          onClick={() => {
+            removeItem();
+          }}
+        >
+          <Image
+            source={{ uri: SHARED_SVGS.DeleteIcon }}
+            style={styles.iconImage}
+          />
+        </div>,
+        'Trash'
+      )}
     </View>
   );
 };

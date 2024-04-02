@@ -1,14 +1,13 @@
 import React, { useContext, useState } from 'react';
-import StickerImage from './stickerImages';
+import Images from './images';
 import { TextTab } from './textTab';
+import {Elements} from './elements'
 
-import { ImportImage } from './importImage';
 import { StylesObj, StylesObject, sidebarNav } from './campaigns';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-
 
 interface SideBarProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -20,7 +19,7 @@ interface SideBarProps {
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
-  Tab
+  Tab;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
@@ -33,7 +32,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   selectedStyles,
   handleStyleChange,
   setTab,
-  Tab
+  Tab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -88,19 +87,13 @@ export const SideBar: React.FC<SideBarProps> = ({
             </TouchableOpacity>
           ))}
         </View>
-        {Tab === 'STICKERS' && (
-          <StickerImage
-            setArrayObjectsLayer={setArrayObjectsLayer}
+
+        {Tab === 'IMAGES' && (
+          <Images
             setSelectedObject={setSelectedObject}
+            setArrayObjectsLayer={setArrayObjectsLayer}
             setHistory={setHistory}
-            // History={History}
             setindexHistory={setindexHistory}
-          />
-        )}
-        {Tab === 'IMAGE' && (
-          <ImportImage
-            setSelectedObject={setSelectedObject}
-            setArrayObjectsLayer={setArrayObjectsLayer}
           />
         )}
         {Tab === 'TEXT' && (
@@ -114,6 +107,19 @@ export const SideBar: React.FC<SideBarProps> = ({
             handleStyleChange={handleStyleChange}
           />
         )}
+        {
+          Tab === 'Elements' && (
+            <Elements 
+            setArrayObjectsLayer={setArrayObjectsLayer}
+            arrayObjectsLayer={arrayObjectsLayer}
+            setSelectedObject={setSelectedObject}
+            setHistory={setHistory}
+            setindexHistory={setindexHistory}
+            selectedObject={selectedObject}
+            handleStyleChange={handleStyleChange}
+            />
+          )
+        }
       </View>
     </View>
   );

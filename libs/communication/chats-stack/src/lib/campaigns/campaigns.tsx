@@ -30,12 +30,13 @@ export interface StylesObj {
   src?: string;
   textDecoration?: string;
   textAlign?: string;
+  backgroundColor?: string;
 }
 
 export const sidebarNav = [
-  { id: 'STICKERS', text: 'Stickers' },
+  { id: 'IMAGES', text: 'Images' },
   { id: 'TEXT', text: 'Font Styles' },
-  { id: 'IMAGE', text: 'Image' },
+  { id: 'Elements', text: 'Elements' },
 ];
 
 export interface StylesObject {
@@ -53,9 +54,10 @@ export const Campaigns: React.FC = () => {
   const [selectedObject, setSelectedObject] = useState<StylesObj>();
   const [indexHistory, setindexHistory] = useState(-1);
   const [History, setHistory] = useState<StylesObj[][]>([]);
-  const currentTheme = useContext(ThemeContext);
+
   const [showColorsSidebar, setColorsSidebar] = useState(false);
   const [Tab, setTab] = useState(sidebarNav[1].id);
+  const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
   const [selectedRange, setSelectedRange] = useState(null);
@@ -390,7 +392,7 @@ export const Campaigns: React.FC = () => {
   };
   return (
     <View style={styles.container}>
-      <View style={{ maxWidth: 359, width: 359 }}>
+      <View style={{ maxWidth: 260, width: 260 }}>
         {showColorsSidebar ? (
           <Colours
             setArrayObjectsLayer={setArrayObjectsLayer}

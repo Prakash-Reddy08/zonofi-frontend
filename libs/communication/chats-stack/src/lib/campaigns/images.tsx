@@ -6,16 +6,19 @@ import {
   StyleSheet,
   ScrollView,
   TextInput,
+  Text,
 } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { StylesObj } from './campaigns';
+import { pickImagesWeb } from '@zonofi/seller-utilities';
 import axios from 'axios';
 
 import { ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
+import { stickersData } from './stickerdata';
 
-interface StickerImageProps {
+interface ImagesProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
@@ -28,7 +31,7 @@ interface Sticker {
   alt: string;
 }
 
-const StickerImage: React.FC<StickerImageProps> = ({
+export const Images: React.FC<ImagesProps> = ({
   setArrayObjectsLayer,
   setSelectedObject,
   setHistory,
@@ -36,54 +39,69 @@ const StickerImage: React.FC<StickerImageProps> = ({
 }) => {
   const [stickers, setStickers] = useState<Sticker[]>();
   const [isSearchActive, setSearchActive] = useState(false);
-  const [searchText, setSearchText] = useState('e-commerce');
-  const API_KEY = '42852045-d8d24af352bcce4c7a2754614';
-  const BASE_URL = 'https://pixabay.com/api/';
+  const [searchText, setSearchText] = useState('');
+  // const API_KEY = '42852045-d8d24af352bcce4c7a2754614';
+  // const BASE_URL = 'https://pixabay.com/api/';
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const inputRef = useRef(null) as any;
 
-  const fetchStickers = async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}`, {
-        params: {
-          key: API_KEY,
-          q: searchText,
-          per_page: 40,
-          safesearch: true,
-          category: 'business',
-        },
-      });
+  const handleImageLoad = async () => {
+    const media = await pickImagesWeb();
 
-      const stickers = response?.data?.hits?.map((x) => ({
-        url: x?.previewURL,
-        width: 90,
-        alt: '-',
-      }));
-      setStickers(stickers);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching stickers:', error);
-      return [];
-    }
+    const newImage = {
+      x: 10,
+      y: 10,
+      image: media[0].path,
+      width: 200,
+      height: 200,
+      type: 'uploadImage',
+      id: `image_${media[0].path}`,
+    };
+
+    setArrayObjectsLayer((prevArray) => [...prevArray, newImage]);
+    setSelectedObject(newImage);
   };
 
-  useEffect(() => {
-    fetchStickers();
-  }, [searchText]);
-
   return (
-    <View style={styles.container1}>
-      <Hoverable>
+    <div style={styles.container1}>
+      <div style={styles.uploadImageContainer}>
+        <p
+          style={{
+            ...styles.text,
+            ...{ color: theme.text.primary, ...theme.fontConfig.semiBold },
+          }}
+        >
+          Do you want to upload your own images?
+        </p>
+        <div onClick={handleImageLoad} style={styles.button2}>
+          <p
+            style={{ ...styles.buttonText, ...{ ...theme.fontConfig.regular } }}
+          >
+            Upload Image
+          </p>
+        </div>
+      </div>
+
+      <p
+        style={{
+          ...styles.text,
+          ...{ color: theme.text.primary, ...theme.fontConfig.semiBold, marginLeft: 10, },
+        }}
+      >
+        Stickers
+      </p>
+      <Hoverable style={{marginHorizontal: 6}}>
         {({ hovered }) => (
           <View
             style={[
               styles.textInput,
               {
                 alignSelf: 'center',
-                margin: 10,
+                marginBottom: 10,
+                marginTop: -6,
                 backgroundColor: theme?.menu?.background,
                 borderColor: isSearchActive
                   ? '#b88bfe'
@@ -125,11 +143,11 @@ const StickerImage: React.FC<StickerImageProps> = ({
         )}
       </Hoverable>
       <ScrollView
-        style={{ height: 500 }}
+        style={{ height: 340 }}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={true}
       >
-        {stickers?.map((sticker) => (
+        {stickersData?.map((sticker) => (
           <TouchableOpacity
             key={sticker.url}
             style={styles.button}
@@ -175,12 +193,12 @@ const StickerImage: React.FC<StickerImageProps> = ({
           >
             <Image
               source={{ uri: sticker.url }}
-              style={{ width: 80, height: 80, marginRight: 2 }}
+              style={{ width: sticker.width, height: 80 }}
             />
           </TouchableOpacity>
         ))}
       </ScrollView>
-    </View>
+    </div>
   );
 };
 
@@ -191,16 +209,15 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginBottom: 10,
     width: '100%',
-    height: '100%',
     paddingHorizontal: 10,
   },
   container1: {
-    width: 359,
+    width: 258,
   },
   button: {
     width: 80,
     marginVertical: 5,
-    marginRight: 2,
+    marginHorizontal: 15,
   },
   textInput: {
     flexDirection: 'row',
@@ -213,6 +230,28 @@ const styles = StyleSheet.create({
     height: 40,
     paddingHorizontal: 4,
   },
+  text: {
+    fontSize: 16,
+  },
+  button2: {
+    backgroundColor: '#2196F3',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    width: 110,
+    height: 36,
+    cursor: 'pointer',
+    marginTop: -5,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  uploadImageContainer: {
+    margin: 10,
+    marginTop: -5,
+  },
 });
 
-export default StickerImage;
+export default Images;
