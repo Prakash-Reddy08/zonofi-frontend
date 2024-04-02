@@ -163,6 +163,17 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
     }
   };
 
+  const getApiEndPoint = (variant: string) => {
+    switch (variant) {
+      case 'order':
+        return `order/download/${selectedPrincipal.principalWorkspaceId}?orderId=${selectedId}&downloadContentType=CSV&customerId=${selectedPrincipal?.inviteId}`;
+      case 'po':
+        return `poFile/download/${selectedPrincipal?.principalWorkspaceId}?pofileId=${selectedId}`;
+      default:
+        return '';
+    }
+  };
+
   const onDownloadSuccess = (filename: string, fileData: any) => {
     downloadCSVFile(filename, fileData);
     dispatch(
@@ -281,6 +292,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
               data={invoices}
               renderItem={({ item }) => (
                 <DownloadItem
+                  apiEndPoint={getApiEndPoint(variant)}
                   fileName={item?.invoiceId}
                   displayText={item?.invoiceNumber}
                   onDownload={() => {
@@ -295,6 +307,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
                   disabled={downloadInvoiceReponse?.isLoading}
                   format="csv"
                   isDownloadComplete={isDownloadComplete}
+                  onClose={onClose}
                 />
               )}
               ItemSeparatorComponent={() => (
@@ -318,6 +331,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           </Text>
           <DownloadItem
             fileName={summaryFileName}
+            apiEndPoint={getApiEndPoint(variant)}
             displayText={orderNo || Strings.NOT_AVAILABLE}
             onDownload={downloadFile}
             isLoading={
@@ -328,6 +342,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             disabled={_.isEmpty(orderNo)}
             isDownloadComplete={isDownloadComplete}
             format={'csv'}
+            onClose={onClose}
           />
         </View>
       )}
