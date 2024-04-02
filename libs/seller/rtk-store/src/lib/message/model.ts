@@ -166,6 +166,7 @@ export interface PaymentMesssage {
   status: string;
   type?: string;
   date?: string;
+  paymentTransactionId?: string;
   amountReceived?: number;
   bankTransactionId?: string;
   upiId?: string;
