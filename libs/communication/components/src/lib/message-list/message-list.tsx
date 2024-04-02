@@ -157,6 +157,7 @@ export const useMessageListCore = () => {
       const { message } = m;
       if (!_.isString(message.text)) message.text = '';
       if (!message.type) return m;
+      message.type = _.camelCase(message.type) as MessageType;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
       if (type === MessageType.MEDIA || message.media?.length > 0)
@@ -192,15 +193,6 @@ export const useMessageListCore = () => {
         (response?.channels[channel] || []).map((m) => {
           if (!users?.[m.uuid] && m.message.user)
             requestMissingUser(m.message.user);
-          // const reactions = m.actions?.['reaction'];
-          // if (reactions) {
-          //   Object.values(reactions)
-          //     .flat()
-          //     .forEach((r) => {
-          //       if (!users?.[r.uuid])
-          //         requestMissingUser(r.uuid);
-          //     });
-          // }
           setMessageDelivered(pubnub, m);
           return updateMessage(m);
         }) as MessageEnvelope[]
@@ -221,7 +213,6 @@ export const useMessageListCore = () => {
     channel,
     messages,
     paginationEnd,
-
     pubnub,
     setMessages,
     setPaginationEnd,
