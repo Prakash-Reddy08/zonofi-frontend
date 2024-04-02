@@ -13,29 +13,55 @@ import {
 import { Avatar } from '../common';
 import {
   dispatch,
+  getuser,
   getUserData,
   getWorkspace,
   logOut,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import { camelCase, startCase } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName } from '../helpers';
+import { getFormattedName, useGetLoggedInUserType } from '../helpers';
 import { Divider } from 'react-native-paper';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
+import { LoggedInUserType } from '../types';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
-  const user = useAppSelector(getUserData);
-  const workspaceName = useAppSelector(getWorkspace)?.spaceName;
+  const user = getUserData(store.getState());
+  const workspaceName = getWorkspace(store.getState())?.spaceName;
   const [height, setHeight] = React.useState(50);
+  const loggedInUserType = useGetLoggedInUserType();
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
   };
+
+  const profilePicTag = React.useMemo(() => {
+    let tag = user?.workspaceRoles?.[0];
+
+    if (
+      user?.workspaceRoles?.length > 1 &&
+      loggedInUserType === LoggedInUserType.CFA
+    ) {
+      if (user.workspaceRoles[0] === Strings.ADM) {
+        tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
+      } else {
+        tag = user.workspaceRoles[1];
+      }
+    } else if (
+      user?.workspaceRoles?.length > 0 &&
+      user.workspaceRoles[0] === Strings.ADM
+    ) {
+      tag = Strings.ADMIN;
+    }
+
+    return tag;
+  }, [user, loggedInUserType]);
 
   const topItem = [
     {
@@ -112,15 +138,35 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold20,
-              globalStyles.lineHeight24,
-              { color: '#091E42' },
-            ]}
-          >
-            {getFormattedName(user?.firstName)}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold20,
+                globalStyles.lineHeight24,
+                { color: '#091E42' },
+              ]}
+            >
+              {getFormattedName(user?.firstName)}
+            </Text>
+            {profilePicTag && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight14,
+                  globalStyles.textAlignCenter,
+                  globalStyles.borderRd4,
+                  globalStyles.pV2,
+                  globalStyles.pH6,
+                  {
+                    color: '#2ABB7F',
+                    backgroundColor: '#CDFAE4',
+                  },
+                ]}
+              >
+                {profilePicTag}
+              </Text>
+            )}
+          </View>
           <Text
             style={[
               globalStyles.ttHovesRegular12,
@@ -159,7 +205,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
           [
             globalStyles.flex1,
             {
-              height: ACTUAL_HEIGHT - (height + 82),
+              height: ACTUAL_HEIGHT - (height + 120),
               borderBottomRightRadius: 16,
             },
           ],

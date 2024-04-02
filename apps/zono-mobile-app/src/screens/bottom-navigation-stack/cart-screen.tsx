@@ -25,39 +25,18 @@ import {
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-import Config from 'react-native-ultimate-config';
 import _ from 'lodash';
 import {
-  SafeAreaView,
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import {
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
   Animated as RNAnimated,
-  StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { BlurView } from '@react-native-community/blur';
 import UltimateConfig from 'react-native-ultimate-config';
-import { getDefaultHeaderHeight } from '@react-navigation/elements';
 
-const SAFE_MARGINS = 24;
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const frame = useSafeAreaFrame();
-  const insets = useSafeAreaInsets();
-
-  const headerHeight =
-    getDefaultHeaderHeight(frame, false, insets.top) + insets.top;
 
   const headerTransparentOnScroll = new RNAnimated.Value(0);
 

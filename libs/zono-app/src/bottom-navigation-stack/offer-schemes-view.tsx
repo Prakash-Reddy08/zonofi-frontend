@@ -3,7 +3,6 @@ import {
   getLinkedWorkspaces,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetCumulativeCampaignsQuery,
   store,
   dispatch,
   updateSelectedPrincipal,
@@ -12,7 +11,6 @@ import React from 'react';
 import { Image, ScrollView, TouchableOpacity } from 'react-native';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { PNGS } from '../assets';
 import { useNavigation } from '@react-navigation/native';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
@@ -22,7 +20,6 @@ interface Props {
 }
 
 export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
-  const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
@@ -46,12 +43,6 @@ export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
       },
     });
   };
-
-  React.useEffect(() => {
-    fetchCampaigns({
-      workspaceId,
-    });
-  }, []);
 
   return (
     <ScrollView

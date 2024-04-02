@@ -27,6 +27,8 @@ import { BlurView } from '@react-native-community/blur';
 import { ZonoDistributorHomeScreenHeader } from '../bottom-navigation-stack';
 import {
   getSelectedPrincipalAccount,
+  getUserData,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
@@ -108,6 +110,7 @@ export const TabView: React.FC<TabViewProps> = ({
   const { top } = useSafeAreaInsets();
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const userData = getUserData(store.getState());
 
   const handler = usePagerScrollHandler(
     {
@@ -220,7 +223,12 @@ export const TabView: React.FC<TabViewProps> = ({
             }
             onWhatsAppClick={
               headerProps?.showWhatsapp
-                ? () => Linking.openURL('whatsapp://send')
+                ? () =>
+                    Linking.openURL(
+                      `whatsapp://send?phone=${userData?.mobile?.slice(
+                        1
+                      )}&text=Hi`
+                    )
                 : false
             }
             tabBarConfig={tabBarConfig}

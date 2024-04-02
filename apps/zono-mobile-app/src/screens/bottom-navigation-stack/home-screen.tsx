@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Animated,
   ScrollView,
   Image,
   Pressable,
@@ -19,13 +18,11 @@ import {
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   PoweredBy,
-  HomeScreenHeader,
   Strings,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  OrderSummarySection,
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
@@ -33,24 +30,23 @@ import {
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
-  SVGS,
+  EmptyCard,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
   getSelectedPrincipalAccount,
+  getUserData,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
-import { BlurView } from '@react-native-community/blur';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import EmptyCard from 'libs/zono-app/src/bottom-navigation-stack/empty-card';
-// import Animated, { useSharedValue } from 'react-native-reanimated';
 
-const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
+import SummerSale from '../../assets/pngs/summer-sell-offer.png';
+
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 export const HomeScreen: React.FC<
@@ -59,6 +55,7 @@ export const HomeScreen: React.FC<
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const userData = getUserData(store?.getState());
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
@@ -93,6 +90,15 @@ export const HomeScreen: React.FC<
   const navigateToProducts = () => {
     navigation.navigate(ZONOAPPROUTES.PRODUCTS_SCREEN);
   };
+  const navigateToSchemes = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+      params: {
+        id: 1,
+      },
+    });
+  };
+
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
   };
@@ -189,7 +195,11 @@ export const HomeScreen: React.FC<
           navigation?.canGoBack && navigation?.goBack();
         }}
         onCartHandler={navigateToCart}
-        onWhatsAppClick={() => Linking.openURL('whatsapp://send')}
+        onWhatsAppClick={() =>
+          Linking.openURL(
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+          )
+        }
       />
       <ScrollView>
         <LinearGradient
@@ -208,20 +218,22 @@ export const HomeScreen: React.FC<
           <View style={[globalStyles.mT16]}>
             <LedgerInfoScroll />
           </View>
-          <Image
-            source={require('../zono-distributor-bottom-navigation-stack/assets/png/summer-sell-offer.png')}
-            style={[
-              globalStyles.mT16,
-              {
-                alignSelf: 'center',
-                width: IMAGE_WIDTH,
-                height: IMAGE_HEIGHT,
-                borderRadius: 12,
-                marginBottom: 20,
-              },
-            ]}
-            resizeMode="cover"
-          />
+          <Pressable onPress={navigateToSchemes}>
+            <Image
+              source={SummerSale}
+              style={[
+                globalStyles.mT16,
+                {
+                  alignSelf: 'center',
+                  width: IMAGE_WIDTH,
+                  height: IMAGE_HEIGHT,
+                  borderRadius: 12,
+                  marginBottom: 20,
+                },
+              ]}
+              resizeMode="cover"
+            />
+          </Pressable>
           <QuickLinksGroup navigation={navigation} />
           <View
             style={[

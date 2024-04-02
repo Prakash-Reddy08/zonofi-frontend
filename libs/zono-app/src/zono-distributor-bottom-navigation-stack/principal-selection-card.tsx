@@ -20,15 +20,15 @@ import { Strings } from '../constants';
 import {
   Principal,
   dispatch,
+  getUserData,
+  store,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
-
 import moment from 'moment';
-
-const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
-const waghmare = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/waghmareBg.png');
+import suruchi from '../../../../apps/zono-mobile-app/src/assets/pngs/SuruchiBg.png';
+import waghmare from '../../../../apps/zono-mobile-app/src/assets/pngs/waghmareBg.png';
 
 interface Props {
   workspaceName?: string;
@@ -70,6 +70,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
+  const userData = getUserData(store.getState());
 
   React.useEffect(() => {
     fetchLedgerDetails({
@@ -223,7 +224,12 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
-                { fontSize: 14, lineHeight: 14, color: '#758195', letterSpacing: -0.14 },
+                {
+                  fontSize: 14,
+                  lineHeight: 14,
+                  color: '#758195',
+                  letterSpacing: -0.14,
+                },
               ]}
             >
               {item.text}
@@ -285,7 +291,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         </View>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <TouchableOpacity
-            onPress={() => Linking.openURL(Strings.WHATSAPP_LINK)}
+            onPress={() =>
+              Linking.openURL(
+                `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+              )
+            }
           >
             <SVGS.WhatsAppIcon />
           </TouchableOpacity>

@@ -1,11 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  PermissionsAndroid,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import _ from 'lodash';
-
+import { getConfigValue } from '../helpers';
+import Share from 'react-native-share';
+import {
+  getSelectedPrincipalAccount,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;
@@ -15,6 +28,8 @@ interface DownloadItemProps {
   format: string;
   isDownloadComplete?: boolean;
   subText?: string;
+  apiEndPoint?: string;
+  onClose: () => void;
 }
 
 const mimeMap = {
@@ -31,28 +46,108 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   format,
   isDownloadComplete,
   subText = '',
+  apiEndPoint = '',
+  onClose,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
+  const [isDownloading, setIsDownloading] = React.useState(false);
   const filename = `${fileName?.replace(/\//g, '_')}.${format}`;
-  const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${filename}`;
-
-  const checkFileExists = async () => {
-    const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
-    setIsFileExists(fileExists);
+  const accessToken = useAppSelector(getUserData)?.token;
+  const setLoading = (state: boolean) => {
+    setIsDownloading(state);
+  };
+ 
+  const onPressViewDocument = async () => {
+    await shareFile(
+      fileName,
+      `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,
+      accessToken,
+      setLoading,
+      true,
+      format,
+      false
+    );
   };
 
-  const onPressViewDocument = () => {
-    if (isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
-    } else {
-      onDownload();
-      checkFileExists();
-    }
-  };
+  const shareFile = async (
+    fileName: string,
+    url: string,
+    accessToken: string,
+    setLoading: (state: boolean) => void,
+    download = false,
+    type = 'pdf',
+    isSignedUrl = false
+  ) => {
+    setLoading(true);
+    const dirs = ReactNativeBlobUtil.fs.dirs;
+    const getMimeType = (type: string) => {
+      switch (type) {
+        case 'csv':
+          return 'text/csv';
+        case 'pdf':
+          return 'application/pdf';
+        case 'image/jpeg':
+          return 'image/jpeg';
+        default:
+          return '**/**';
+      }
+    };
 
-  useEffect(() => {
-    checkFileExists();
-  }, [filename, isLoading, isDownloadComplete]);
+    const requestPermission = async () => {
+      if (Platform.OS === 'android') {
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
+        );
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
+        );
+      }
+    };
+
+    requestPermission();
+
+    ReactNativeBlobUtil.config({
+      fileCache: true,
+      appendExt: type,
+      path: `${dirs.DownloadDir}/${filename}`,
+      addAndroidDownloads: {
+        useDownloadManager: true,
+        notification: true,
+        mime: getMimeType(type),
+        path: `${dirs.DownloadDir}/${filename}`,
+      },
+    })
+      .fetch(
+        'GET',
+        url,
+        isSignedUrl
+          ? {
+              'Content-Type': getMimeType(type),
+            }
+          : {
+              Accept: getMimeType(type),
+              'Content-Type': getMimeType(type),
+              Authorization: `Bearer ${accessToken}`,
+            }
+      )
+      .then(async (res) => {
+        if (!download) {
+          const base64 = await res.base64();
+          const base64Data = `data:${getMimeType(type)};base64,` + base64;
+          //const base64Data = `data:application/pdf;base64,` + base64;
+          // To Do
+          // Share.open({ url: base64Data });
+        }
+        setLoading && setLoading(false);
+        onClose?.();
+      })
+      .catch((ex) => {
+        setLoading && setLoading(false);
+        console.log(ex, 'DOWLOAD ERROR');
+        onClose?.();
+        Alert.alert('Something went wrong, please try again');
+      });
+  };
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
@@ -87,7 +182,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         disabled={disabled || isLoading}
         style={[globalStyles.pH4]}
       >
-        {isLoading ? (
+        {isDownloading ? (
           <ActivityIndicator
             size={'small'}
             color={colors['lightTheme'].brandiesBlue}
