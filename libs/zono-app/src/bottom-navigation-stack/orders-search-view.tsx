@@ -29,8 +29,8 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
     direction: SortDirection.DESCENDING,
   };
   const dateSelectionRange = {
-    startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
-    endDate: moment().format('YYYY-MM-DD'),
+    startDate: moment().subtract(30, 'days').format().toString(),
+    endDate: moment().endOf('day').format().toString(),
   };
 
   React.useEffect(() => {
@@ -54,8 +54,12 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
           includeCFA: true,
           includeDivision: true,
           includeStatus: true,
-          startDate: dateSelectionRange?.startDate,
-          endDate: dateSelectionRange?.endDate,
+          startDate: moment(dateSelectionRange?.startDate?.toString())
+            .format()
+            .toString(),
+          endDate: moment(dateSelectionRange?.endDate?.toString())
+            .format()
+            .toString(),
           searchKeyword: searchTerm,
         },
         dispatchFilters: false,

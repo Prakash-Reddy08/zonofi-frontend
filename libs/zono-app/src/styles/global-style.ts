@@ -348,6 +348,7 @@ export const globalStyles = StyleSheet.create({
   mT8: {
     marginTop: 8,
   },
+  mT3: { marginTop: 3 },
   mT4: { marginTop: 4 },
   mT5: { marginTop: 5 },
   mT6: { marginTop: 6 },

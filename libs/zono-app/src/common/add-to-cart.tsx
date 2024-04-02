@@ -249,25 +249,19 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         onPress={() => changeQuantityToCart(CartAction.remove)}
         style={[
           globalStyles.padding7,
-          globalStyles.borderRd3,
           globalStyles.alignItemsCenter,
           styles(variant).deleteIcon,
           {
-            backgroundColor:
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? colors['lightTheme'].mistyRose
-                : colors['lightTheme'].davysGrey20Opacity,
+            borderWidth: 1,
+            borderRadius: 50,
+            borderColor: colors['lightTheme'].cherryRed,
           },
         ]}
       >
         <Icon
           type="feather"
           name="trash-2"
-          color={
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? colors['lightTheme'].cherryRed
-              : colors['lightTheme'].davysGrey
-          }
+          color={colors['lightTheme'].cherryRed}
           size={22}
         />
       </TouchableOpacity>
@@ -288,16 +282,18 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           globalStyles.pH12,
           styles(variant).addToCartButton,
           globalStyles.alignItemsCenter,
+          {
+            borderWidth: 2,
+            borderRadius: 50,
+            borderColor: 'black',
+          },
         ]}
-        gradientColor={[
-          colors['lightTheme'].cart.button.primary,
-          colors['lightTheme'].cart.button.primary,
-        ]}
+        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
         textStyle={[
           globalStyles.poppinSemiBold14,
           globalStyles.textAlignCenter,
           globalStyles.mT2,
-          { color: colors['lightTheme'].textTertiary },
+          { color: colors['lightTheme'].black },
         ]}
         disabled={isDisabled}
       />
@@ -320,14 +316,16 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         {isLoading && (
           <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
         )}
+        {variant !== AddToCartVariant.CART && <DeleteButton />}
         <View
           style={[
             styles(variant).alignment,
-            globalStyles.borderRd4,
-            globalStyles.borderSolid,
+            globalStyles.mL10,
             variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             {
-              borderColor: colors['lightTheme'].steelBlueOpacity20,
+              borderWidth: 2,
+              borderRadius: 50,
+              borderColor: colors['lightTheme'].black,
             },
           ]}
         >
@@ -339,7 +337,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           />
           <View
             style={[
-              globalStyles.pH13,
+              globalStyles.pH2,
               variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             ]}
           >
@@ -353,7 +351,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 isEdit ? quantity?.toString() : product?.quantity?.toString()
               }
               style={[
-                globalStyles.poppinBold14,
+                globalStyles.ttHovesDemiBold16,
                 globalStyles.padding0,
                 globalStyles.textAlignCenter,
                 {
@@ -377,7 +375,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           />
         </View>
       </View>
-      {variant !== AddToCartVariant.CART && <DeleteButton />}
     </View>
   );
 };
@@ -403,7 +400,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         <Icon
           name={type}
           type="antdesign"
-          color={colors['lightTheme'].white}
+          color={colors['lightTheme'].black}
           size={22}
         />
       }
@@ -411,12 +408,13 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         globalStyles.padding7,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
+        {
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].transparent,
+          borderRadius: 50,
+        },
       ]}
-      gradientColor={
-        isMoq
-          ? [colors['lightTheme'].spanishGray, colors['lightTheme'].spanishGray]
-          : [colors['lightTheme'].primary, colors['lightTheme'].primary]
-      }
+      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
       disabled={isLoading || isMoq}
     />
   );

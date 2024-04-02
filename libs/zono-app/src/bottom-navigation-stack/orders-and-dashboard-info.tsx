@@ -55,8 +55,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
 
   const dateRange: DateRange = {
-    startDate: fiscalYear.thisFiscalStart,
-    endDate: moment().format(DATE_FORMAT),
+    startDate: moment().subtract(30, 'days').format('YYYY-MM-DD').toString(),
+    endDate: moment().endOf('day').format('YYYY-MM-DD').toString(),
   };
 
   useEffect(() => {

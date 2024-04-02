@@ -43,9 +43,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <OrderLedgerDetails legderData={legderData} />
       </AccordionT>
-      <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
-      >
+      <View style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mT10]}>
         <View style={[globalStyles.flexRowAlCenter]}>
           {UltimateConfig.APP === AppName.PHARMCONNECT && (
             <Tag
@@ -57,14 +55,6 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             />
           )}
           <View style={[globalStyles.mL4]} />
-
-          <Tag
-            backgroundColor={getOrderStyle(status).backgroundColor}
-            textColor={getOrderStyle(status).text}
-            text={getOrderStatus(status)}
-            font={globalStyles.sfProMedium14}
-            containerStyle={[globalStyles.borderRd3]}
-          />
         </View>
         <AccordionTouchable
           animatedRef={animatedRef}
@@ -77,28 +67,20 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold12,
+              globalStyles.ttHovesDemiBold14,
               {
-                color:
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? colors['lightTheme'].brandiesBlue
-                    : colors['lightTheme'].primary,
+                color: colors['lightTheme'].brandiesBlue,
               },
-              globalStyles.mT2,
             ]}
           >
-            {more ? 'More' : 'Less'}
+            {more ? 'View More' : 'View Less'}
           </Text>
           <Icon
             name={more ? 'down' : 'up'}
             type="antdesign"
-            color={
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].primary
-            }
-            size={12}
-            style={{ ...globalStyles.pL4, ...globalStyles.mT2 }}
+            color={colors['lightTheme'].brandiesBlue}
+            size={18}
+            style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
           />
         </AccordionTouchable>
       </View>

@@ -15,6 +15,7 @@ const common = {
     secondColor: '#FFF1E2',
     thirdColor: '#FCF4FF',
   },
+  secondaryBlack: '#091E42',
   spanishGray: '#9E9E9E',
   americanGreen: '#3AA943',
   apple: '#6BBE4E',
@@ -124,6 +125,7 @@ const common = {
   lightseaBlue: '#EAF6FD',
   silverSand: '#BABCC8',
   darkYellow: '#FFAB00',
+  lightPurple: '#8C3CFF',
 };
 
 const zonoDigitalColors = {
