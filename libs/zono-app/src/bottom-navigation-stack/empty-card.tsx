@@ -8,7 +8,7 @@ interface Props {
   textStyles?: StyleProp<TextStyle>;
 }
 
-const EmptyCard: React.FC<Props> = (props) => {
+export const EmptyCard: React.FC<Props> = (props) => {
   return (
     <View
       style={[
@@ -32,5 +32,3 @@ const EmptyCard: React.FC<Props> = (props) => {
     </View>
   );
 };
-
-export default EmptyCard;

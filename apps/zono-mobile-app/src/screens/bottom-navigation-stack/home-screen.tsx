@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Animated,
   ScrollView,
   Image,
   Pressable,
@@ -19,13 +18,11 @@ import {
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   PoweredBy,
-  HomeScreenHeader,
   Strings,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  OrderSummarySection,
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
@@ -33,7 +30,7 @@ import {
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
-  SVGS,
+  EmptyCard,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -47,12 +44,9 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
-import { BlurView } from '@react-native-community/blur';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import EmptyCard from 'libs/zono-app/src/bottom-navigation-stack/empty-card';
-// import Animated, { useSharedValue } from 'react-native-reanimated';
 
-const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
+import SummerSale from '../../assets/pngs/summer-sell-offer.png';
+
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 export const HomeScreen: React.FC<
@@ -226,7 +220,7 @@ export const HomeScreen: React.FC<
           </View>
           <Pressable onPress={navigateToSchemes}>
             <Image
-              source={require('../zono-distributor-bottom-navigation-stack/assets/png/summer-sell-offer.png')}
+              source={SummerSale}
               style={[
                 globalStyles.mT16,
                 {
