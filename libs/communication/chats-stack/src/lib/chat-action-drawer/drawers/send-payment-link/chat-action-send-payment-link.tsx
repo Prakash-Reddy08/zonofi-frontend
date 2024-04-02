@@ -1,34 +1,112 @@
 import {
+  BotMessage,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { Theme, ThemeContext, colors } from '@zonofi/shared';
+import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
+import { sum } from 'lodash';
 
-export const ChatActionSendPaymentLink: React.FC = () => {
+interface SendPaymentRequestMessage extends BotMessage {
+  sendPaymentRequest: {
+    amount: number;
+    note?: string;
+    invoice?: { id: string; docNumber: string }[];
+  };
+  fileUrl: string;
+}
+
+interface ChatActionSendPaymentLinkProps {
+  onPublishMessage: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+}
+
+export const ChatActionSendPaymentLink: React.FC<
+  ChatActionSendPaymentLinkProps
+> = ({ onPublishMessage }) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { id, channelName, emojiId } = currentChannel || {};
   const { open } = actionDrawer;
+
+  const [openCard, setOpenCard] = useState(0);
+  const [mode, setMode] = useState<{
+    view: 'select' | 'review';
+    invoices: { id: string; docNumber: string }[];
+    amount: number;
+  }>({ view: 'select', invoices: [], amount: 0 });
+
+  const onContinue = (
+    invoices: { id: string; docNumber: string; invoiceAmount: number }[]
+  ) => {
+    setMode({
+      view: 'review',
+      invoices,
+      amount: sum(invoices.map((x) => x.invoiceAmount)),
+    });
+  };
+
+  const onBack = () => {
+    setMode({ ...mode, view: 'select' });
+    setOpenCard(1);
+  };
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
 
-  const [openCard, setOpenCard] = useState(0);
+  const publishMessage = (amount: number, url: string, note?: string) => {
+    const data: SendPaymentRequestMessage = {
+      type: 'order',
+      conversation: { id: currentChannel?.customerId },
+      channelId: currentChannel?.id,
+      inviteId: currentChannel?.customerId,
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: { amount: amount, note: note },
+      fileUrl: url,
+    };
+    if (mode.view === 'review' && mode.invoices.length !== 0) {
+      data.sendPaymentRequest.invoice = mode.invoices;
+    }
+    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+  };
+
+  const accordionData = [
+    {
+      title: 'Request Payment',
+      subtitle:
+        'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
+      component: (
+        <RequestPayment publishMessage={publishMessage} allowUpload={true} />
+      ),
+    },
+    {
+      title: 'Select Invoices',
+      subtitle: 'Select invoices and send the payment request.',
+      component: <PendingInvoiceList onContinue={onContinue} />,
+    },
+  ];
 
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
@@ -54,61 +132,66 @@ export const ChatActionSendPaymentLink: React.FC = () => {
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <div className="accordion-list">
-          <div
-            className="accordion-item"
-            onClick={() => setOpenCard(0)}
-            style={openCard === 0 ? styles.borderOpen : styles.border}
-          >
-            <div className="header-card">
-              <div className="title">
-                <div style={styles.accordionTitle}>Request Payment</div>
-                <div style={styles.accordionSubtitle}>
-                  Enter the invoice amount and send the payment request. You can
-                  also manage your QR code image from here to receive the
-                  payment.
-                </div>
+        {mode.view === 'select' ? (
+          <div className="accordion-list">
+            {accordionData.map(({ title, subtitle, component }, index) => {
+              return (
+                <>
+                  <div
+                    className="accordion-item"
+                    onClick={() => setOpenCard(index)}
+                    style={
+                      openCard === index ? styles.borderOpen : styles.border
+                    }
+                  >
+                    <div className="header-card">
+                      <div className="title">
+                        <div style={styles.accordionTitle}>{title}</div>
+                        <div style={styles.accordionSubtitle}>{subtitle}</div>
+                      </div>
+                      <Icon
+                        type="fontisto"
+                        name={index === openCard ? 'angle-up' : 'angle-down'}
+                        color={theme.secondary}
+                        size={20}
+                      />
+                    </div>
+                    {openCard === index && (
+                      <div className="panel">{component}</div>
+                    )}
+                  </div>
+                  {index !== accordionData.length - 1 && (
+                    <div style={styles.orText}>Or</div>
+                  )}
+                </>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="review-view">
+            <div style={styles.reviewHeader}>
+              <div
+                style={{ marginRight: 8, cursor: 'pointer' }}
+                onClick={onBack}
+              >
+                <Icon
+                  type="ionicon"
+                  name="chevron-back"
+                  color={theme.text.primary}
+                  size={20}
+                />
               </div>
-              <Icon
-                type="fontisto"
-                name={0 === openCard ? 'angle-up' : 'angle-down'}
-                color={theme.secondary}
-                size={20}
+              Payment request for pending {mode.invoices.length} invoices
+            </div>
+            <div className="panel">
+              <RequestPayment
+                publishMessage={publishMessage}
+                allowUpload={false}
+                amount={mode.amount}
               />
             </div>
-            {openCard === 0 && (
-              <div className="panel">
-                <RequestPayment />
-              </div>
-            )}
           </div>
-          <div style={styles.orText}>Or</div>
-          <div
-            className="accordion-item"
-            onClick={() => setOpenCard(1)}
-            style={openCard === 1 ? styles.borderOpen : styles.border}
-          >
-            <div className="header-card">
-              <div className="title">
-                <div style={styles.accordionTitle}>Select Invoices</div>
-                <div style={styles.accordionSubtitle}>
-                  Select invoices and send the payment request.
-                </div>
-              </div>
-              <Icon
-                type="fontisto"
-                name={1 === openCard ? 'angle-up' : 'angle-down'}
-                color={theme.secondary}
-                size={20}
-              />
-            </div>
-            {openCard === 1 && (
-              <div className="panel">
-                <PendingInvoiceList />
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </main>
     </DrawerWrapper>
   );
@@ -119,7 +202,8 @@ type styleKeys =
   | 'accordionSubtitle'
   | 'orText'
   | 'border'
-  | 'borderOpen';
+  | 'borderOpen'
+  | 'reviewHeader';
 
 const getStyles = (theme: Theme): Record<styleKeys, React.CSSProperties> => ({
   accordionTitle: {
@@ -145,5 +229,14 @@ const getStyles = (theme: Theme): Record<styleKeys, React.CSSProperties> => ({
   borderOpen: {
     border: `1px solid ${theme.secondary}`,
     boxShadow: '0px 3px 6px #00000029',
+  },
+  reviewHeader: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: theme.text.primary,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    display: 'flex',
   },
 });

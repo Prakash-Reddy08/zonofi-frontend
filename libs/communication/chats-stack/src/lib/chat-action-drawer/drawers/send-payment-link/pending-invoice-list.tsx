@@ -4,12 +4,14 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
+  LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,
   getFormattedAmount,
@@ -18,15 +20,38 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 
-interface PendingInvoiceListProps {}
+interface PendingInvoiceListProps {
+  onContinue: (
+    invoices: { id: string; docNumber: string; invoiceAmount: number }[]
+  ) => void;
+}
 
-export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = () => {
+export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
+  onContinue,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetInvoiceListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const [downloadInvoice, downloadInvoiceResponse] =
+    useDownloadOrderInvoiceMutation();
+
+  const onDownload = (invoiceId: string) => {
+    downloadInvoice({
+      workspaceId: workspaceId,
+      body: {
+        invoiceIds: [invoiceId],
+        downloadFormat: 'text/csv',
+        includePayment: true,
+        includeHeaders: true,
+        startDate: '',
+        endDate: '',
+        downloadType: 'AIOCD',
+      },
+    });
+  };
 
   useEffect(() => {
     fetch({ workspaceId, inviteId: channel.customerId, invoiceStatus: 'P' });
@@ -35,14 +60,14 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = () => {
   const tableConfig: Record<string, ColumnConfig> = {
     invoiceNumber: {
       name: 'Invoice',
-      field: 'checkboxNavigate',
+      field: 'checkboxText',
       isCheckboxField: true,
     },
     coNumber: { name: 'CO Number' },
     status: { name: 'Status', isComponent: true },
     dueDate: { name: 'Due Date' },
     invoiceAmount: { name: 'Invoice Amount', alignment: 'flex-end' },
-    actions: { name: '' },
+    actions: { name: '', alignment: 'center' },
   };
 
   const checkboxData = {
@@ -112,14 +137,78 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = () => {
         status: <PaymentStatusTag status={item?.invoiceStatus} />,
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
-        actions: '',
+        actions:
+          downloadInvoiceResponse.isLoading &&
+          downloadInvoiceResponse?.originalArgs?.body?.invoiceIds?.[0] ===
+            item?.id ? (
+            <LoadingSpinner color={theme.secondary} size={16} />
+          ) : (
+            <COMMS_SVGS.DownloadIconBlue
+              color={theme.secondary}
+              onClick={() => onDownload(item?.id)}
+              strokeWidth={1.5}
+            />
+          ),
       };
     });
 
+  useEffect(() => {
+    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
+      const blob = new Blob([downloadInvoiceResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${downloadInvoiceResponse?.originalArgs?.body?.invoiceIds?.[0]}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceResponse]);
+
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getRowCellDataMap(response?.data?.invoices || []) || []}
-    />
+    <div className="pending-invoice-list">
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(response?.data?.invoices || []) || []}
+        tableContainerStyles={{
+          height: selectedInvoices.length === 0 ? '100%' : '90%',
+        }}
+      />
+      {selectedInvoices.length !== 0 && (
+        <footer>
+          <div>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: theme.text.primary,
+              }}
+            >
+              Payment Request for {selectedInvoices?.length} Invoices
+            </span>
+          </div>
+
+          <button
+            className="send-payment-request"
+            style={{
+              ...theme.fontConfig.semiBold,
+              backgroundColor: theme.secondary,
+            }}
+            onClick={() =>
+              onContinue(
+                selectedInvoices.map(({ id, docNumber, invoiceAmount }) => ({
+                  id,
+                  docNumber,
+                  invoiceAmount,
+                }))
+              )
+            }
+          >
+            Continue
+          </button>
+        </footer>
+      )}
+    </div>
   );
 };

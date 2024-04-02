@@ -47,7 +47,8 @@ export const ChatActionDrawer: React.FC = () => {
     type: MessageType,
     data: any,
     text?: string,
-    isBot?: boolean
+    isBot?: boolean,
+    onSuccess?: () => void
   ) => {
     try {
       const messageId = uuid.v4() as string;
@@ -80,7 +81,7 @@ export const ChatActionDrawer: React.FC = () => {
             });
         });
       else {
-        await publishBotMessage(sellerWorkspaceId, data);
+        await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
     } catch (e) {
       console.error(e);
@@ -114,7 +115,7 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.ACCEPT_CUSTOMER:
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
-      return <ChatActionSendPaymentLink />;
+      return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
     default:
       return null;
   }
