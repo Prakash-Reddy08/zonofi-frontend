@@ -240,10 +240,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   return (
     <div
       style={{
-        backgroundImage: `url(${backgroundImage})`,
+        backgroundImage: _.isEmpty(channel) ? null : `url(${backgroundImage})`,
         // backgroundPosition: 'center',
         backgroundRepeat: 'repeat',
-        backgroundColor: '#FCF9F3',
+        backgroundColor: _.isEmpty(channel) ? '#fff' : '#FCF9F3',
         // backgroundSize: 'cover',
       }}
       className={`pn-msg-list`}
@@ -312,10 +312,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   );
 };
 
-const MessageListItem = MessageItem
-  // React.memo(MessageItem, (prev, next) => {
-  // if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
-  // if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
+const MessageListItem = MessageItem;
+// React.memo(MessageItem, (prev, next) => {
+// if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
+// if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
 
-  // return true;
+// return true;
 // });
