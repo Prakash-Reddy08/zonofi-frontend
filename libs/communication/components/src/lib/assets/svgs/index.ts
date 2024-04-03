@@ -70,6 +70,9 @@ import Active from './active.svg';
 import ComingSoon from './comming-soon.svg';
 import { ReactComponent as PaymentIcon } from './payment.svg';
 import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
+import { ReactComponent as TickCircle } from './tick-circle.svg';
+import { ReactComponent as Globe } from './globe.svg';
+import { ReactComponent as Redirect } from './redirect.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -147,4 +150,7 @@ export const COMMS_SVGS = {
   SpreadSheetIcon,
   ReplaceIcon,
   PaymentIcon,
+  TickCircle,
+  Globe,
+  Redirect,
 };

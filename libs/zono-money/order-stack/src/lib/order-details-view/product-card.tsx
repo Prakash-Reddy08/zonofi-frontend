@@ -15,9 +15,13 @@ import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface ProductCardProps {
   orderline: POLine;
+  showPrice: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({
+  orderline,
+  showPrice,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const taxInfoPopupRef = React.useRef<PopupActions>(null);
@@ -106,9 +110,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
           <div>{orderline.quantity}</div>
         </section>
       </section>
-      <section style={styles.greyText}>{`Price: ${getFormattedAmount(
-        Number(orderline.unitPrice ?? 0)
-      )} · MOQ: ${orderline.MOQ}`}</section>
+      <section style={styles.greyText}>{`${
+        showPrice
+          ? `Price: ${getFormattedAmount(Number(orderline.unitPrice ?? 0))} · `
+          : ''
+      }MOQ: ${orderline.MOQ}`}</section>
       <div style={styles.divider} />
       <footer
         style={{
@@ -123,9 +129,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ orderline }) => {
             gap: 2,
           }}
         >
-          <div style={styles.blackText12}>{`Total: ${getFormattedAmount(
-            Number(orderline.linePriceWithTax ?? 0)
-          )}`}</div>
+          {showPrice && (
+            <div style={styles.blackText12}>{`Total: ${getFormattedAmount(
+              Number(orderline.linePriceWithTax ?? 0)
+            )}`}</div>
+          )}
           {orderline?.quantity &&
             getTaxInfoPopup(
               orderline?.taxLines?.[0]?.taxCategory ?? '',

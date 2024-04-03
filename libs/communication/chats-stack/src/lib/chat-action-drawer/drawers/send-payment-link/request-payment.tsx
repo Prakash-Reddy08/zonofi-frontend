@@ -1,11 +1,38 @@
 import { InputAdornment, TextField } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
-import React from 'react';
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useMemo, useState } from 'react';
+import { QrImageList } from './qr-image-list';
+import { ChannelMedia } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
-interface RequestPaymentProps {}
+interface RequestPaymentProps {
+  publishMessage: (amount: number, url: string, note?: string) => void;
+  allowUpload: boolean;
+  amount?: number;
+}
 
-export const RequestPayment: React.FC<RequestPaymentProps> = () => {
+export const RequestPayment: React.FC<RequestPaymentProps> = ({
+  publishMessage,
+  allowUpload,
+  amount,
+}) => {
   const { theme } = React.useContext(ThemeContext);
+  const [value, setValue] = useState(amount ? amount.toString() : '');
+  const [note, setNote] = useState('');
+  const [selected, setSelected] = useState<ChannelMedia>();
+
+  const onBlur = (val: string) => {
+    if (!isNaN(Number(val))) {
+      setValue(val);
+    } else {
+      setValue('');
+    }
+  };
+
+  const disabled = useMemo(
+    () => _.isEmpty(value) || _.isUndefined(selected),
+    [value, selected]
+  );
 
   return (
     <div className="request-payment-view">
@@ -20,6 +47,9 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           Payment Details
         </div>
         <TextField
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={(e) => onBlur(e.target.value)}
           id="outlined-basic"
           label="Invoice Amount"
           variant="outlined"
@@ -41,10 +71,12 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           style={{
             flex: 1,
             ...theme.fontConfig.regular,
-            width: '80%',
+            width: '90%',
           }}
         />
         <TextField
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
           id="outlined-multiline-static"
           variant="outlined"
           label="Note"
@@ -63,10 +95,29 @@ export const RequestPayment: React.FC<RequestPaymentProps> = () => {
           style={{
             flex: 1,
             ...theme.fontConfig.regular,
-            width: '80%',
+            width: '90%',
           }}
         />
+        <button
+          className="send-payment-request"
+          disabled={disabled}
+          style={{
+            ...theme.fontConfig.semiBold,
+            backgroundColor: disabled
+              ? theme.disabledButton.background
+              : theme.secondary,
+            color: disabled ? theme.disabledButton.text : colors.white.color,
+          }}
+          onClick={() => publishMessage(Number(value), selected?.file, note)}
+        >
+          Send Payment Request
+        </button>
       </div>
+      <QrImageList
+        isUpload={allowUpload}
+        selected={selected}
+        setSelected={setSelected}
+      />
     </div>
   );
 };

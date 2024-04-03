@@ -181,6 +181,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: string;
   refOrderNumber?: string;
+  showPrice: boolean;
 }
 
 export interface POLine {
@@ -210,12 +211,7 @@ export interface POLine {
     perItemPrice: null;
     skuType: null;
   };
-  productVariant?: {
-    sku?: string;
-    translations?: {
-      name?: string;
-    }[];
-  };
+  productVariant?: OrderProduct;
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
   discounts?: never[];

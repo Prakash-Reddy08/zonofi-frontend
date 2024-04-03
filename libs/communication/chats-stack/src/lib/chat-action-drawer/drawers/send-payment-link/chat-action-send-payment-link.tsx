@@ -1,50 +1,110 @@
 import {
+  BotMessage,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
+  getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
+import { PendingInvoiceList } from './pending-invoice-list';
+import { sum } from 'lodash';
 
-interface Accordion {
-  title: string;
-  subTitle: string;
-  content: JSX.Element;
+interface SendPaymentRequestMessage extends BotMessage {
+  sendPaymentRequest: {
+    amount: number;
+    note?: string;
+    invoice?: { id: string; docNumber: string }[];
+  };
+  fileUrl: string;
 }
 
-export const ChatActionSendPaymentLink: React.FC = () => {
+interface ChatActionSendPaymentLinkProps {
+  onPublishMessage: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+}
+
+export const ChatActionSendPaymentLink: React.FC<
+  ChatActionSendPaymentLinkProps
+> = ({ onPublishMessage }) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
+  const styles = getStyles(theme);
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { id, channelName, emojiId } = currentChannel || {};
-  const { open, entityId } = actionDrawer;
+  const { open } = actionDrawer;
+
+  const [openCard, setOpenCard] = useState(0);
+  const [mode, setMode] = useState<{
+    view: 'select' | 'review';
+    invoices: { id: string; docNumber: string }[];
+    amount: number;
+  }>({ view: 'select', invoices: [], amount: 0 });
+
+  const onContinue = (
+    invoices: { id: string; docNumber: string; invoiceAmount: number }[]
+  ) => {
+    setMode({
+      view: 'review',
+      invoices,
+      amount: sum(invoices.map((x) => x.invoiceAmount)),
+    });
+  };
+
+  const onBack = () => {
+    setMode({ ...mode, view: 'select' });
+    setOpenCard(1);
+  };
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
 
-  const [openCard, setOpenCard] = useState(0);
+  const publishMessage = (amount: number, url: string, note?: string) => {
+    const data: SendPaymentRequestMessage = {
+      type: 'order',
+      conversation: { id: currentChannel?.customerId },
+      channelId: currentChannel?.id,
+      inviteId: currentChannel?.customerId,
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: { amount: amount, note: note },
+      fileUrl: url,
+    };
+    if (mode.view === 'review' && mode.invoices.length !== 0) {
+      data.sendPaymentRequest.invoice = mode.invoices;
+    }
+    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+  };
 
-  const accordionData: Accordion[] = [
+  const accordionData = [
     {
       title: 'Request Payment',
-      subTitle:
+      subtitle:
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
-      content: <RequestPayment />,
+      component: (
+        <RequestPayment publishMessage={publishMessage} allowUpload={true} />
+      ),
     },
     {
       title: 'Select Invoices',
-      subTitle: 'Select invoices and send the payment request.',
-      content: <div>Select Invoice</div>,
+      subtitle: 'Select invoices and send the payment request.',
+      component: <PendingInvoiceList onContinue={onContinue} />,
     },
   ];
 
@@ -72,43 +132,111 @@ export const ChatActionSendPaymentLink: React.FC = () => {
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <div className="accordion-list">
-          {accordionData.map(({ title, content, subTitle }, index) => (
-            <div className="accordion-item" onClick={() => setOpenCard(index)}>
-              <div className="header-card">
-                <div className="title">
+        {mode.view === 'select' ? (
+          <div className="accordion-list">
+            {accordionData.map(({ title, subtitle, component }, index) => {
+              return (
+                <>
                   <div
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color: theme.text.primary,
-                      fontSize: 16,
-                    }}
+                    className="accordion-item"
+                    onClick={() => setOpenCard(index)}
+                    style={
+                      openCard === index ? styles.borderOpen : styles.border
+                    }
                   >
-                    {title}
+                    <div className="header-card">
+                      <div className="title">
+                        <div style={styles.accordionTitle}>{title}</div>
+                        <div style={styles.accordionSubtitle}>{subtitle}</div>
+                      </div>
+                      <Icon
+                        type="fontisto"
+                        name={index === openCard ? 'angle-up' : 'angle-down'}
+                        color={theme.secondary}
+                        size={20}
+                      />
+                    </div>
+                    {openCard === index && (
+                      <div className="panel">{component}</div>
+                    )}
                   </div>
-                  <div
-                    style={{
-                      ...theme.fontConfig.regular,
-                      color: colors.gray.primary,
-                      fontSize: 12,
-                      letterSpacing: -0.12,
-                    }}
-                  >
-                    {subTitle}
-                  </div>
-                </div>
+                  {index !== accordionData.length - 1 && (
+                    <div style={styles.orText}>Or</div>
+                  )}
+                </>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="review-view">
+            <div style={styles.reviewHeader}>
+              <div
+                style={{ marginRight: 8, cursor: 'pointer' }}
+                onClick={onBack}
+              >
                 <Icon
-                  type="fontisto"
-                  name={index === openCard ? 'angle-up' : 'angle-down'}
-                  color={theme.secondary}
+                  type="ionicon"
+                  name="chevron-back"
+                  color={theme.text.primary}
                   size={20}
                 />
               </div>
-              {openCard === index && <div className="panel">{content}</div>}
+              Payment request for pending {mode.invoices.length} invoices
             </div>
-          ))}
-        </div>
+            <div className="panel">
+              <RequestPayment
+                publishMessage={publishMessage}
+                allowUpload={false}
+                amount={mode.amount}
+              />
+            </div>
+          </div>
+        )}
       </main>
     </DrawerWrapper>
   );
 };
+
+type styleKeys =
+  | 'accordionTitle'
+  | 'accordionSubtitle'
+  | 'orText'
+  | 'border'
+  | 'borderOpen'
+  | 'reviewHeader';
+
+const getStyles = (theme: Theme): Record<styleKeys, React.CSSProperties> => ({
+  accordionTitle: {
+    ...theme.fontConfig.semiBold,
+    color: theme.text.primary,
+    fontSize: 16,
+  },
+  accordionSubtitle: {
+    ...theme.fontConfig.regular,
+    color: colors.gray.primary,
+    fontSize: 12,
+    letterSpacing: -0.12,
+  },
+  orText: {
+    ...theme.fontConfig.semiBold,
+    color: theme.text.primary,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  border: {
+    border: '1px solid #dfe0e0',
+  },
+  borderOpen: {
+    border: `1px solid ${theme.secondary}`,
+    boxShadow: '0px 3px 6px #00000029',
+  },
+  reviewHeader: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: theme.text.primary,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    display: 'flex',
+  },
+});

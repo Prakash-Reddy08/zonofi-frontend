@@ -95,3 +95,4 @@ export * from './lib/excel-preview/excel.preview';
 export * from './lib/multi-toast/multi-toast';
 export * from './lib/return-status-text/return-status-text';
 export * from './lib/chat-skeleton/chat-skeleton';
+export * from './lib/payment-status-tag/payment-status-tag';

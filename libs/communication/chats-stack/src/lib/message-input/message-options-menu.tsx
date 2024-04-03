@@ -87,7 +87,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       },
       {
         text: 'Upload Media',
-        image: <COMMS_SVGS.UploadArrow className="image" />,
+        image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
         onPress: handleUpload,
       },
     ];
@@ -105,7 +105,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
       },
       {
         text: 'Upload Media',
-        image: <COMMS_SVGS.UploadArrow className="image" />,
+        image: <COMMS_SVGS.UploadArrow className="image" color="#808285" />,
         onPress: handleUpload,
       },
     ];
