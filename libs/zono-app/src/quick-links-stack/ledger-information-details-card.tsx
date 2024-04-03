@@ -1,19 +1,13 @@
-import { TouchableOpacity, View, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { LedgerDetailsResponse } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import { OrderLedgerAccordion } from './order-ledger-accordion';
-import {
-  CreateOrderResponse,
-  LedgerDetailsResponse,
-} from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import _ from 'lodash';
-import { getFormattedAmount, titleTruncate } from '../helpers';
-import { ImportSourceEnum } from '../types';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Strings } from '../constants';
+import { getFormattedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
 
 interface LedgerInformationDetailsCardProps {
   summary?: LedgerDetailsResponse;
@@ -66,26 +60,25 @@ export const LedgerInformationDetailsCard: React.FC<
         <Divider
           style={[globalStyles.divider, globalStyles.mT20, globalStyles.mB12]}
         />
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <View
+
+        <View
+          style={[
+            {
+              backgroundColor: colors['lightTheme'].lighterGrey,
+            },
+            globalStyles.p5,
+            globalStyles.borderRd6,
+            globalStyles.alignSelfFlexStart,
+          ]}
+        >
+          <Text
             style={[
-              {
-                backgroundColor: colors['lightTheme'].lighterGrey,
-              },
-              globalStyles.p5,
-              globalStyles.borderRd6,
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {`${Strings.DOC_TYPE} : ${Strings.PAYMENT_DONE}`}
-            </Text>
-          </View>
-          <View></View>
+            {`${Strings.DOC_TYPE} : ${Strings.PAYMENT_DONE}`}
+          </Text>
         </View>
       </View>
       {summary?.paymentInvoiceMap?.map((item) => {
