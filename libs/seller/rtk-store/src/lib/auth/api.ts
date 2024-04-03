@@ -146,6 +146,11 @@ export const userApi = Api.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_IN,
+          })
+        );
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -231,10 +236,25 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+
     logout: build.mutation<any, void>({
       query() {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_OUT,
+          })
+        );
         return { url: 'logout', method: 'PUT' };
       },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled.then((response) => {
+      //     dispatch(
+      //       userApi.endpoints.trackEvent.initiate({
+      //         eventType: TrackEventType.LOG_OUT,
+      //       })
+      //     );
+      //   });
+      // },
     }),
 
     getWorkspaceAuthDetails: build.query<
