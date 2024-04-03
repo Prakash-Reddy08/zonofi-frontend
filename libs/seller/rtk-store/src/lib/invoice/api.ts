@@ -3,7 +3,7 @@ import {
   getConfigValue,
   getQueryParams,
 } from '@zonofi/shared';
-import { Api, } from '../api/root-api';
+import { Api } from '../api/root-api';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -34,7 +34,6 @@ import {
   getOutstandingCustomerList,
 } from '../customers/slice';
 import { addListInputItems } from '../filter';
-import { dispatch as dispatchToStore } from '../root';
 
 let INVITE_ID: string;
 
@@ -95,6 +94,17 @@ export const invoiceApi = Api.injectEndpoints({
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
+      },
+    }),
+    getAllInvoice: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, body, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/all/${workspaceId}`,
+          method: 'POST',
+          body: body || {},
+          params: params,
+        };
       },
     }),
     getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
@@ -261,4 +271,5 @@ export const {
   useLazyGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceDailyReportsGraphDataQuery,
   useGetInvoiceDailyReportsGraphDataQuery,
+  useGetAllInvoiceMutation,
 } = invoiceApi;

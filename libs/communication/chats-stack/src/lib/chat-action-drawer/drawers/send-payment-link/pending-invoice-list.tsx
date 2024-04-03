@@ -5,7 +5,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
-  useLazyGetInvoiceListQuery,
+  useGetAllInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -14,6 +14,7 @@ import {
   LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -21,18 +22,22 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 
 interface PendingInvoiceListProps {
-  onContinue: (
+  onContinue?: (
     invoices: { id: string; docNumber: string; invoiceAmount: number }[]
   ) => void;
+  invoiceIds?: string[];
+  isReview?: boolean;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   onContinue,
+  invoiceIds,
+  isReview = false,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const channel = useAppSelector(getCurrentChannel);
-  const [fetch, response] = useLazyGetInvoiceListQuery();
+  const [fetch, response] = useGetAllInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const [downloadInvoice, downloadInvoiceResponse] =
@@ -54,14 +59,19 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   };
 
   useEffect(() => {
-    fetch({ workspaceId, inviteId: channel.customerId, invoiceStatus: 'P' });
+    fetch({
+      workspaceId,
+      inviteId: channel.customerId,
+      invoiceStatus: 'P',
+      body: { invoiceIds: invoiceIds },
+    });
   }, []);
 
   const tableConfig: Record<string, ColumnConfig> = {
     invoiceNumber: {
       name: 'Invoice',
       field: 'checkboxText',
-      isCheckboxField: true,
+      isCheckboxField: !isReview,
     },
     coNumber: { name: 'CO Number' },
     status: { name: 'Status', isComponent: true },
@@ -99,7 +109,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const onCheckBoxPress = (item: Invoice) => {
     const selected = selectedInvoices.map((x) => x.id);
     if (selected.includes(item.id)) {
-      const temp = selectedInvoices.filter((x) => x.id === item.id);
+      const temp = selectedInvoices.filter((x) => x.id !== item.id);
       setSelectedInvoices(temp);
     } else {
       setSelectedInvoices([...selectedInvoices, item]);
@@ -111,8 +121,29 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       const isSelected = selectedInvoices.map((x) => x.id).includes(item.id);
       return {
         invoiceNumber: {
-          title: item?.docNumber,
-          image: (
+          title: (
+            <div>
+              <div
+                className="comms-font-size-medium"
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+                }}
+              >
+                {item?.docNumber}
+              </div>
+              <div
+                className="comms-font-size-regular"
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.gray.primary,
+                }}
+              >
+                {moment(item?.invoiceDate).format('Do MMM, YYYY')}
+              </div>
+            </div>
+          ),
+          image: !isReview ? (
             <span
               onClick={() => onCheckBoxPress(item)}
               style={{
@@ -129,9 +160,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                 <COMMS_SVGS.CheckboxUnchecked />
               )}
             </span>
-          ),
-          isHyperLink: true,
-          textOverflowLimit: 50,
+          ) : null,
         },
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
         status: <PaymentStatusTag status={item?.invoiceStatus} />,
@@ -196,6 +225,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               backgroundColor: theme.secondary,
             }}
             onClick={() =>
+              onContinue &&
               onContinue(
                 selectedInvoices.map(({ id, docNumber, invoiceAmount }) => ({
                   id,
