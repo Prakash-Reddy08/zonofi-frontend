@@ -11,6 +11,7 @@ import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import {
   getSelectedPrincipalAccount,
+  getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles, fonts, colors } from '../styles';
@@ -18,8 +19,7 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { CartCountButton } from '../cart-stack';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
-
+import { AppName} from '../types';
 interface Props {
   navigateToFeeds?: (() => void) | false;
   headerText?: string;
@@ -72,7 +72,7 @@ export const TopHeader: React.FC<Props> = ({
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const getSubHeaderText = () =>
-    typeof headerText === 'string' ? (
+    typeof subHeaderText === 'string' ? (
       <Text
         style={[
           {

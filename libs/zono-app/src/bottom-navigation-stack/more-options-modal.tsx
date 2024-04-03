@@ -5,7 +5,8 @@ import { fonts, globalStyles } from '../styles';
 import Divider from '../common/divider';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { getUserData, store } from '@zonofi/seller-rtk-store';
+import { InviteUserType } from '../types';
 
 interface Props {
   isModalVisible?: boolean;
@@ -32,45 +33,71 @@ const NavigateToPromotions = (props) => {
 };
 
 const MoreOptionsPopup: React.FC<Props> = (props) => {
+  const isSalesRoleEnabled =
+    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+
+  const ViewComponent = isSalesRoleEnabled
+    ? MoreOptionsSalesView
+    : MoreOptionView;
+    
   return (
     <>
-      <View style={[styles.container]}>
+      {<ViewComponent {...props} />}
+      {!isSalesRoleEnabled && (
         <Pressable
-          style={[styles.eachView, globalStyles.flexRowAlCenter]}
-          onPress={() => {
-            props.handleClickBackdrop();
-            NavigateToPromotions(props);
-          }}
-        >
-          <View>
-            <SVGS.OfferLight />
-          </View>
-          <Text style={[styles.text, fonts.ttHovesMedium]}>
-            View Offers / Promotions
-          </Text>
-        </Pressable>
-        <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
-
-        <Pressable
-          style={[styles.eachView, globalStyles.flexRowAlCenter]}
-          onPress={() => {
-            props.handleClickBackdrop();
-            NavigateToPrincipalSelection(props);
-          }}
-        >
-          <View>
-            <SVGS.PlaceOrderLight />
-          </View>
-          <Text style={[styles.text, fonts.ttHovesMedium]}>Place Order</Text>
-        </Pressable>
-      </View>
-      <Pressable
-        style={[styles.backdrop]}
-        onPress={props.handleClickBackdrop}
-      />
+          style={[styles.backdrop]}
+          onPress={props.handleClickBackdrop}
+        />
+      )}
     </>
   );
 };
+
+const MoreOptionView: React.FC<Props> = (props) => (
+  <View style={[styles.container]}>
+    <Pressable
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
+      onPress={() => {
+        props.handleClickBackdrop();
+        NavigateToPromotions(props);
+      }}
+    >
+      <View>
+        <SVGS.OfferLight />
+      </View>
+      <Text style={[styles.text, fonts.ttHovesMedium]}>
+        View Offers / Promotions
+      </Text>
+    </Pressable>
+    <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
+
+    <Pressable
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
+      onPress={() => {
+        props.handleClickBackdrop();
+        NavigateToPrincipalSelection(props);
+      }}
+    >
+      <View>
+        <SVGS.PlaceOrderLight />
+      </View>
+      <Text style={[styles.text, fonts.ttHovesMedium]}>Place Order</Text>
+    </Pressable>
+  </View>
+);
+
+const MoreOptionsSalesView: React.FC<Props> = (props) => (
+  <View style={[styles.container]}>
+    {/* <Pressable
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
+      onPress={() => {
+        props.handleClickBackdrop();
+      }}
+    >
+      <Text style={[styles.text, fonts.ttHovesMedium]}>In Progress</Text>
+    </Pressable> */}
+  </View>
+);
 
 const styles = StyleSheet.create({
   mainContainer: {
@@ -90,7 +117,7 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH * 0.7,
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
-    margin: 55,
+    alignSelf: 'center',
     marginBottom: 0,
   },
   eachView: {

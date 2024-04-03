@@ -12,21 +12,32 @@ import {
   logOut,
   store,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName, useGetLoggedInUserType } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
-import { LoggedInUserType } from '../types';
+import { InviteUserType, LoggedInUserType } from '../types';
+import { Divider } from 'react-native-paper';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
   const user = getUserData(store.getState());
+  const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
   const workspaceName = getWorkspace(store.getState())?.spaceName;
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
+  const firmNameWithLabel = `${
+    isSalesRoleEnabled ? 'Sales Rep · ' : ''
+  }${getFormattedName(workspaceName || '')}`;
+
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
   };
@@ -128,12 +139,13 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+          <View style={[globalStyles.flexRow, globalStyles.gap6]}>
             <Text
               style={[
                 globalStyles.ttHovesDemiBold20,
-                globalStyles.lineHeight24,
-                { color: '#091E42' },
+                globalStyles.pV2,
+                globalStyles.lineHeight20,
+                { color: '#091E42', maxWidth: ACTUAL_WIDTH * 0.6 },
               ]}
             >
               {getFormattedName(user?.firstName)}
@@ -150,6 +162,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   {
                     color: '#2ABB7F',
                     backgroundColor: '#CDFAE4',
+                    alignSelf: 'flex-start',
                   },
                 ]}
               >
@@ -179,7 +192,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               },
             ]}
           >
-            {getFormattedName(workspaceName)}
+            {firmNameWithLabel}
           </Text>
         </View>
       </View>

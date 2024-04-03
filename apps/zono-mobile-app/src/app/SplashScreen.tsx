@@ -81,8 +81,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     if (animationFinished) {
       if (isAuthenticated) {
         if (isSalesRoleEnabled) {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
-            screen: ZONOAPPROUTES.SALES_REP_HOME_SCREEN,
+          navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+            screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
           });
         } else {
           checkNotificationPermission();
