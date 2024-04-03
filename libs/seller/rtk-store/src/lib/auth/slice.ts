@@ -131,11 +131,11 @@ export const userSlice = createSlice({
       }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
-      dispatch(
-        userApi.endpoints.trackEvent.initiate({
-          eventType: TrackEventType.LOG_IN,
-        })
-      );
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_IN,
+      //   })
+      // );
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -150,11 +150,11 @@ export const userSlice = createSlice({
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
       state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
-      dispatch(
-        userApi.endpoints.trackEvent.initiate({
-          eventType: TrackEventType.LOG_OUT,
-        })
-      );
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_OUT,
+      //   })
+      // );
     },
     switchUserDataToSupperUserData(state) {
       state.userData = state.tempSupportUserData;

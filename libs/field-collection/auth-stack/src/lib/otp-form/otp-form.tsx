@@ -37,6 +37,10 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {
+  TrackEventType,
+  useTrackEventMutation,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -56,6 +60,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
   const [createUser, userData] = useVerifyOTPMutation();
+  const [trackEventAPI] = useTrackEventMutation();
+
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getFieldAgentOTP);
@@ -105,6 +111,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             variantToContent(ErrorVariants.WARNING).headerText
           );
         } else {
+          dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
+
           navigateToHomeScreen();
         }
       } else if (
