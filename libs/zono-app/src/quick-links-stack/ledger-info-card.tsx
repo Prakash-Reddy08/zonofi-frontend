@@ -113,7 +113,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
                 fonts.ttHovesMedium,
               ]}
             >
-              View Details
+              {Strings.VIEW_DETS}
             </Text>
             <Icon
               type="antdesign"
