@@ -81,6 +81,11 @@
       letter-spacing: -0.14px;
     }
 
+    .dashed-line {
+      width: 100%;
+      border-bottom: 1px dashed var(--chat--light__border--6);
+    }
+
     .item {
       line-height: 24px;
       letter-spacing: -0.14px;
