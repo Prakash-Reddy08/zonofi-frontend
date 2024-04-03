@@ -117,10 +117,9 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.ACCEPT_CUSTOMER:
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
-      return <ChatActionSendPaymentLink />;
+      return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
-      return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
     default:
