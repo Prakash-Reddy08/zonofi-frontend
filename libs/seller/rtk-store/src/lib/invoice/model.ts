@@ -334,6 +334,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string;
   searchKey?: string;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 interface CustomerData {
   customerId: string;

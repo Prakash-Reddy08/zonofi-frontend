@@ -1,13 +1,15 @@
-import { ThemeContext } from '@zonofi/shared';
+import { ChatActionType, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
   Media,
   PaymentMesssage,
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -50,7 +52,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     [data?.status]
   );
   const currentChannel = useAppSelector(getCurrentChannel);
-  const channelName = currentChannel?.channelName;
+  const { channelName, customerId } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
@@ -70,6 +72,16 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
       case 'paymentNotReceived':
         setModalMode('reject');
         setWarningModal(true);
+        break;
+      case 'reviewInvoice':
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+            suggestions: data?.invoice?.map(({ id }) => id) || [],
+            customerId,
+          })
+        );
         break;
       default:
         break;
