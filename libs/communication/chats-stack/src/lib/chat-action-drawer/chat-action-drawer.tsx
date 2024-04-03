@@ -25,6 +25,7 @@ import {
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
+  ChatDrawerForSendTemplate,
 } from './drawers';
 import './chat-action-drawer.scss';
 
@@ -115,6 +116,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
       return <ChatActionSendPaymentLink />;
+    case ChatActionType.SEND_TEMPLATE:
+      return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     default:
       return null;
   }

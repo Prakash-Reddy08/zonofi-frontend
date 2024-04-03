@@ -648,4 +648,5 @@ export enum ChatActionType {
   PAYMENT_REJECTED = 'Payment Rejected',
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
+  SEND_TEMPLATE = 'Send Template',
 }
