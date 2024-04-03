@@ -1,5 +1,4 @@
 import { StatusBar, View, Animated as RNAnimated } from 'react-native';
-import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
   IconButtonGroup,
@@ -32,9 +31,10 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { OrderStackNavProps, QuickLinksStackNavProps } from '../../navigation';
 
 export const LedgerDetailsScreen: React.FC<
-  OrderStackNavProps<'LedgerDetailsScreen'>
+  QuickLinksStackNavProps<'LedgerDetailsScreen'>
 > = ({ route, navigation }) => {
   const id = route?.params?.id;
 
@@ -45,7 +45,7 @@ export const LedgerDetailsScreen: React.FC<
 
   React.useEffect(() => {
     fetch({
-      paymentId: id,
+      paymentId: String(id),
       includeSettlement: true,
       workspaceId: selectedPrincipal.workspaceId,
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,

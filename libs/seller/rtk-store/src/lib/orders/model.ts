@@ -55,7 +55,7 @@ export interface LedgerDetailsResponse {
   approvedBy?: string;
   createdBy?: string;
   paymentRefCode: string;
-  instrumentNumber?: number;
+  instrumentNumber?: string;
   instrumentDate?: string;
   bankName?: string;
   bankAccountNumber: string;

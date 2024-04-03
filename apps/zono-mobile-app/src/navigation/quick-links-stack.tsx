@@ -12,16 +12,11 @@ import {
   ProductDetailsScreen,
   ProductsScreen,
   ReturnsScreen,
+  LedgerDetailsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
 } from '../screens';
-import {
-  AppName,
-  Header,
-  LedgerDetailsScreen,
-  Strings,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
+import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
 import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
