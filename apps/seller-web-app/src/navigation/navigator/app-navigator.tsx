@@ -20,18 +20,22 @@ import {
   UploadedBulkFileView,
 } from '../../screens';
 import {
+  TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
+  getIsSessionStarted,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
+  updateIsSessionStarted,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -116,6 +120,8 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const globalKeydownHandler = useGlobalKeyboardEvents();
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const isSessionStarted = useAppSelector(getIsSessionStarted);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -167,6 +173,13 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     loggedInUserType,
     location
   );
+
+  React.useEffect(() => {
+    if (!isSessionStarted) {
+      trackEventAPI({ eventType: TrackEventType.SESSION_START });
+      dispatch(updateIsSessionStarted(true));
+    }
+  }, []);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);

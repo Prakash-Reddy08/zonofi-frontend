@@ -9,8 +9,9 @@ import {
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
+  TrackEventType,
 } from './model';
-import { RootState } from '../root';
+import { dispatch, RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -35,6 +36,7 @@ export interface UserAuthState {
   loginTime: number;
   tempSupportUserData: User;
   pushNotificationToken: string;
+  isSessionStarted: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -100,6 +102,7 @@ export const initialUserAuthState: UserAuthState = {
       workspaceId: '',
     },
   },
+  isSessionStarted: false,
 };
 
 export const userSlice = createSlice({
@@ -128,6 +131,11 @@ export const userSlice = createSlice({
       }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_IN,
+      //   })
+      // );
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -142,6 +150,11 @@ export const userSlice = createSlice({
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
       state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_OUT,
+      //   })
+      // );
     },
     switchUserDataToSupperUserData(state) {
       state.userData = state.tempSupportUserData;
@@ -209,6 +222,9 @@ export const userSlice = createSlice({
 
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
+    },
+    updateIsSessionStarted(state, action: any) {
+      state.isSessionStarted = action.payload;
     },
     updateUserPermissions(
       state,
@@ -327,6 +343,7 @@ export const {
   switchUserDataToSupperUserData,
   updatePushNotificationToken,
   updateUserProfile,
+  updateIsSessionStarted,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -410,4 +427,9 @@ export const getLoggedInOnBehalfWorkspaceId = createSelector(
 export const getPushNotificationToken = createSelector(
   getUserAuthState,
   (state) => state.pushNotificationToken
+);
+
+export const getIsSessionStarted = createSelector(
+  getUserAuthState,
+  (state) => state.isSessionStarted
 );

@@ -10,6 +10,8 @@ import {
   useLazyGetDocumentsQuery,
   useLogoutMutation,
   updateUserProfile,
+  useTrackEventMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import {
   HoverablePopUp,
@@ -48,6 +50,7 @@ export const LogoutMenu: React.FC<Props> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const [logout] = useLogoutMutation();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const fetchProfile = () => {
     getProfile({
@@ -274,6 +277,9 @@ export const LogoutMenu: React.FC<Props> = ({
                 if (!isLoggedInOnBehalf) {
                   logout();
                   dispatch(logOut());
+                  dispatch(
+                    trackEventAPI({ eventType: TrackEventType.LOG_OUT })
+                  );
                   navigate('/login');
                 } else {
                   dispatch(clearWorkspaceData());
