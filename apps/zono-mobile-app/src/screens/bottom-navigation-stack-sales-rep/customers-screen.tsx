@@ -56,7 +56,8 @@ export const CustomersScreen: React.FC<
             id: val.id,
             inviteId: val.id,
             dueAmount: val.DueAmount,
-            dueDate: '23/07/2024',
+            dueDate: val.DueDate,
+            address: Object.values(val.physicalAddress).join(','),
           };
         });
 
@@ -71,56 +72,7 @@ export const CustomersScreen: React.FC<
       inviteId: inviteId,
     });
   }, [workspaceId, inviteId]);
-
-  const data = [
-    {
-      id: 'c109f87a-6a6e-44f9-b7b7-0d4ab1d80287',
-      name: 'AKSHAYA ENTERPRISES',
-      profile: null,
-      DueAmount: 0,
-    },
-    {
-      id: '14fc03c9-9ced-45c5-aeea-6aa997fdbbbe',
-      name: 'ABHAY PHARMA',
-      profile: null,
-      DueAmount: 0,
-    },
-    {
-      id: 'ef69d940-ff9a-48fb-b306-9c150c1cb838',
-      name: 'a57',
-      DueAmount: 0,
-    },
-    {
-      id: '93812a46-d1ba-4c99-874e-2cbb0dbfd2ac',
-      name: 'AA',
-      DueAmount: 0,
-    },
-    {
-      id: '555b806f-1667-43c3-a37e-91ee09517f9a',
-      name: 'AKSHAYA ENTERPRISES',
-      profile: null,
-      DueAmount: 15000,
-    },
-    {
-      id: '5b633925-d5c7-4d08-886b-ae20ef0a61f7',
-      name: 'ABHAY PHARMA',
-      profile: null,
-      DueAmount: 0,
-    },
-    {
-      id: '66070d11-c001-49e3-9582-cdc2ad3070fb',
-      name: 'AAA Agencies',
-      profile: null,
-      DueAmount: 0,
-    },
-    {
-      id: '10c12f3c-3b9f-4421-83ec-593ac64c9692',
-      name: 'ABCD agencies',
-      profile: null,
-      DueAmount: 0,
-    },
-  ];
-
+ 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
 
   return (
