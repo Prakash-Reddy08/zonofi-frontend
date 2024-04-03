@@ -146,6 +146,11 @@ export const userApi = Api.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_IN,
+          })
+        );
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
