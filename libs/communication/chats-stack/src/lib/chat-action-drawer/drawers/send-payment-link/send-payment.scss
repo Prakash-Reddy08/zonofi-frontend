@@ -1,11 +1,11 @@
 main.send-payment {
-  overflow: auto;
-
   .accordion-list {
     display: flex;
     flex-direction: column;
     gap: 12px;
     margin: 0 16px 16px 16px;
+    flex: 1;
+    overflow: auto;
 
     .accordion-item {
       border-radius: 8px;

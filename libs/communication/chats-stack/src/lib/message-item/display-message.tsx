@@ -339,7 +339,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       URL.revokeObjectURL(url);
     }
   }, [downloadInvoiceAPIResponse]);
-  console.log(messageType, source, 'messageType source');
 
   switch (channelType) {
     case ChannelTypeEnum.APP:
