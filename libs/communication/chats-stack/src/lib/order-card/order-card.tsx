@@ -34,7 +34,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(() => {
-    return getOrderCardVariant(data?.status || '');
+    return type || getOrderCardVariant(data?.status || '');
   }, [data?.status]);
 
   const loggedInUserType = useGetLoggedInUserType();

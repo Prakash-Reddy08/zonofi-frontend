@@ -40,10 +40,10 @@ interface ChatActionSendPaymentLinkProps {
 export const ChatActionSendPaymentLink: React.FC<
   ChatActionSendPaymentLinkProps
 > = ({ onPublishMessage }) => {
-  const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
+  const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { id, channelName, emojiId } = currentChannel || {};
@@ -94,7 +94,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
   const accordionData = [
     {
-      title: 'Request Payment',
+      title: 'Send payment request',
       subtitle:
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
       component: (
@@ -102,7 +102,7 @@ export const ChatActionSendPaymentLink: React.FC<
       ),
     },
     {
-      title: 'Select Invoices',
+      title: 'Send payment request for the pending invoices',
       subtitle: 'Select invoices and send the payment request.',
       component: <PendingInvoiceList onContinue={onContinue} />,
     },

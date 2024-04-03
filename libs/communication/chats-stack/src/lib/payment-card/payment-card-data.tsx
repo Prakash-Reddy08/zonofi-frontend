@@ -42,6 +42,37 @@ export const PaymentCardData = (
             </span>
             .
           </div>
+          {data?.invoice && data?.invoice?.length > 0 && (
+            <>
+              <div
+                className="text comms-font-size-medium"
+                style={theme.fontConfig.semiBoldRegFW}
+              >
+                {`💳 Outstanding Details:`}
+              </div>
+              <div
+                className="text comms-font-size-medium"
+                style={theme.fontConfig.regular}
+              >
+                🆔 Invoice Number:
+                <span style={theme.fontConfig.semiBoldRegFW}>
+                  {` ${data.invoice
+                    ?.map(({ docNumber }) => docNumber)
+                    .slice(0, 2)
+                    .join(', ')}${data.invoice?.length > 2 ? ', ...' : ''}`}
+                </span>
+              </div>
+              <div
+                className="text comms-font-size-medium"
+                style={theme.fontConfig.regular}
+              >
+                💲 Amount Pending:{' '}
+                <span style={theme.fontConfig.semiBoldRegFW}>
+                  {getFormattedAmount(data?.amount)}
+                </span>
+              </div>
+            </>
+          )}
           <div
             className="text comms-font-size-medium"
             style={theme.fontConfig.regular}
