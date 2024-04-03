@@ -2,7 +2,7 @@ import { EntityType, getCampaigns, store } from '@zonofi/seller-rtk-store';
 import {
   OfferSchemesView,
   PromotionsView,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   colors,
   globalStyles,
   Strings,
@@ -68,7 +68,7 @@ export const OffersScreen: React.FC<
 
   return (
     <>
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.OFFERS}
         subHeaderText={`3 offers · ${campaigns?.length || 0} promotions`}
         onOpenMenuDrawer={() => {

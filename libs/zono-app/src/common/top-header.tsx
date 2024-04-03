@@ -7,8 +7,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SVGS } from './../assets';
-import { NofiticationBell } from './notification-bell';
+import { SVGS } from '../assets';
+import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -55,7 +55,7 @@ interface Props {
   };
 }
 
-export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
+export const TopHeader: React.FC<Props> = ({
   navigateToFeeds,
   headerText = 'Ankit Kumar',
   subHeaderText = 'Agri Tech Pvt Ltd.',

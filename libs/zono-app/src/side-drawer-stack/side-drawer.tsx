@@ -3,29 +3,19 @@ import {
   DrawerContentScrollView,
   DrawerItem,
 } from '@react-navigation/drawer';
-import {
-  LayoutChangeEvent,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { LayoutChangeEvent, Text, View } from 'react-native';
 import { Avatar } from '../common';
 import {
   dispatch,
-  getuser,
   getUserData,
   getWorkspace,
   logOut,
   store,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
-import { camelCase, startCase } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName, useGetLoggedInUserType } from '../helpers';
-import { Divider } from 'react-native-paper';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 import { LoggedInUserType } from '../types';

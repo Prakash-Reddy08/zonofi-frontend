@@ -15,7 +15,7 @@ import {
   NewProductCard,
   SVGS,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   colors,
   fonts,
   getFormattedName,
@@ -159,7 +159,7 @@ export const ZonoDistributorHomeScreen: React.FC<
 
   return (
     <>
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={userName}
         subHeaderText={getFormattedName(workspaceName)}
         onOpenMenuDrawer={() => {

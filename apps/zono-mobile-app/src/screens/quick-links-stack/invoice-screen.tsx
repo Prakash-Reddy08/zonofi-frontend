@@ -11,7 +11,7 @@ import {
   InvoiceSummary,
   InvoiceView,
   InvoiceScreenModalGroup,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
@@ -70,7 +70,7 @@ export const InvoiceScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.INVOICES}
         subHeaderText={selectedPrincipalAccount?.spaceName ?? '-'}
         goBack={() => {

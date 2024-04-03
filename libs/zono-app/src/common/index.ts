@@ -41,3 +41,4 @@ export * from './list-shimmer-loader';
 export * from './new-product-card';
 export * from './screen-in-progress';
 export * from './divider';
+export * from './top-header';

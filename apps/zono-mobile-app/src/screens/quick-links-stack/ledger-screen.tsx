@@ -13,7 +13,7 @@ import {
   globalStyles,
   ComingSoonPlaceholder,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
@@ -80,7 +80,7 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.LEDGER}
         subHeaderText={selectedPrincipalAccount?.spaceName}
         goBack={() => {

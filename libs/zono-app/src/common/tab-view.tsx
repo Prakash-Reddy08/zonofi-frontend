@@ -24,7 +24,6 @@ import { DrawerActions, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
-import { ZonoDistributorHomeScreenHeader } from '../bottom-navigation-stack';
 import {
   getSelectedPrincipalAccount,
   getUserData,
@@ -33,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import header from 'libs/seller/channels-stack/src/lib/createChannel/header';
+import { TopHeader } from './top-header';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -198,7 +198,7 @@ export const TabView: React.FC<TabViewProps> = ({
         ]}
       >
         {tabBarConfig?.showHeader && (
-          <ZonoDistributorHomeScreenHeader
+          <TopHeader
             headerText={headerProps?.headerText ?? ''}
             subHeaderText={selectedPrincipalAccount?.spaceName ?? ''}
             goBack={

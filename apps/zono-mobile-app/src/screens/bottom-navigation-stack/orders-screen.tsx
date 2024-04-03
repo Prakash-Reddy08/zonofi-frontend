@@ -17,7 +17,7 @@ import {
   TabView,
   TrackPOView,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   colors,
   globalStyles,
   titleTruncate,
@@ -191,7 +191,7 @@ export const OrdersScreen: React.FC<
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <ZonoDistributorHomeScreenHeader
+          <TopHeader
             headerText={Strings.ORDERS}
             subHeaderText={selectedPrincipalAccount.spaceName}
             goBack={() => {

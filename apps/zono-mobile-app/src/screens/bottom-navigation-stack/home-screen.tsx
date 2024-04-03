@@ -26,7 +26,7 @@ import {
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
@@ -188,7 +188,7 @@ export const HomeScreen: React.FC<
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={selectedPrincipalAccount.spaceName}
         subHeaderText={SubHeader}
         goBack={() => {
