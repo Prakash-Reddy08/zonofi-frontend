@@ -25,6 +25,7 @@ import {
   useLazyGetUserPermissionsQuery,
   useTrackEventMutation,
   useVerifyOTPMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
