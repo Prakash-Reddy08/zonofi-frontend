@@ -235,8 +235,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     }
   };
 
-  console.log(groupedMessages, messages, 'groupedMessages');
-
   return (
     <div
       style={{
