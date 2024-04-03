@@ -29,6 +29,7 @@ export const ZONOAPPROUTES = {
   PRODUCTS_SCREEN: 'ProductsScreen',
   PRODUCT_DETAILS_SCREEN: 'ProductDetailsScreen',
   SCHEME_DETAILS_SCREEN: 'SchemeDetailsScreen',
+  LEDGER_DETAILS_SCREEN: 'LedgerDetailsScreen',
   ORDER_DETAILS_SCREEN: 'OrderDetailsScreen',
   TRACKPO_DETAILS_SCREEN: 'TrackPODetailsScreen',
   LEDGER_SCREEN: 'LedgerScreen',

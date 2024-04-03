@@ -18,6 +18,8 @@ import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import { DateRange } from '../types';
+import { ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface LedgerViewProps {
   dateRange: DateRange;
@@ -39,6 +41,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
   const sortField = appliedFilters?.sortField;
+
+  const navigation = useNavigation();
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
 
@@ -89,8 +93,16 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
     }
   }, [response, config]);
 
+  const navigateToLedgerDetails = (id: string, docNumber: string) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.LEDGER_DETAILS_SCREEN,
+      params: { id: id, docNumber: docNumber },
+    });
+  };
+
   const renderItem = React.useCallback(({ item }) => {
-    return <LedgerInfoCard item={item} />;
+    return <LedgerInfoCard item={item} onPress={navigateToLedgerDetails} />;
   }, []);
 
   return ledgerList?.length === 0 && config.loading ? (
