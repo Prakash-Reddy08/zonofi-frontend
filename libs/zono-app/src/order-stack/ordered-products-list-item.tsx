@@ -71,7 +71,7 @@ export const OrderedProductsListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
-  const orderDetails = `${code} ${
+  const orderDetails = `${Strings.SKU_X.replace('X', '')} ${code} ${
     orderNumber
       ? `${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
           'X',

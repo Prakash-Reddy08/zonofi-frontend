@@ -1,22 +1,10 @@
+import { EntityType, getCampaigns, store } from '@zonofi/seller-rtk-store';
 import {
-  EntityType,
-  getCampaigns,
-  store,
-  getUserData,
-  getWorkspace,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetCumulativeCampaignsQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_WIDTH,
   OfferSchemesView,
   PromotionsView,
   ZonoDistributorHomeScreenHeader,
   colors,
-  getFormattedName,
   globalStyles,
-  PNGS,
   Strings,
   FeedsModal,
   ZONOAPPROUTES,
@@ -24,7 +12,6 @@ import {
 import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import { DrawerActions } from '@react-navigation/native';
 import {
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -39,6 +26,7 @@ import {
 } from 'react-native-tab-view';
 import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import SchemeOffer from '../../assets/pngs/scheme_offer.png';
 
 export const OffersScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'OffersScreen'>
@@ -64,11 +52,7 @@ export const OffersScreen: React.FC<
 
   const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
-  const SecondRoute = () => (
-    <OfferSchemesView
-      imgUrl={require('./assets/png/scheme_offer.png')}
-    />
-  );
+  const SecondRoute = () => <OfferSchemesView imgUrl={SchemeOffer} />;
 
   const renderScene = SceneMap({
     first: FirstRoute,

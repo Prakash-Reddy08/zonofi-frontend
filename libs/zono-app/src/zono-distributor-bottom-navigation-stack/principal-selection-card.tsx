@@ -26,11 +26,9 @@ import {
   useGetCustomerInvoicesMutation,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
-
 import moment from 'moment';
-
-const suruchi = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/SuruchiBg.png');
-const waghmare = require('../../../../apps/zono-mobile-app/src/screens/zono-distributor-bottom-navigation-stack/assets/png/waghmareBg.png');
+import suruchi from '../../../../apps/zono-mobile-app/src/assets/pngs/SuruchiBg.png';
+import waghmare from '../../../../apps/zono-mobile-app/src/assets/pngs/waghmareBg.png';
 
 interface Props {
   workspaceName?: string;
@@ -73,7 +71,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
   const userData = getUserData(store.getState());
-  
+
   React.useEffect(() => {
     fetchLedgerDetails({
       sellerWorkspaceId: item?.principalWorkspaceId,

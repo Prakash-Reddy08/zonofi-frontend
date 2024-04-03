@@ -8,8 +8,14 @@ import { OrderLedgerAccordion } from './order-ledger-accordion';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import { getFormattedAmount, titleTruncate } from '../helpers';
+import {
+  getFormattedAmount,
+  getOrderStatus,
+  getOrderStyle,
+  titleTruncate,
+} from '../helpers';
 import { ImportSourceEnum } from '../types';
+import { Tag } from '../common';
 
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
@@ -54,7 +60,7 @@ export const OrderInformationDetailsCard: React.FC<
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium12,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -62,8 +68,8 @@ export const OrderInformationDetailsCard: React.FC<
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].brandiesBlue },
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].black },
               ]}
             >
               {titleTruncate(
@@ -72,19 +78,12 @@ export const OrderInformationDetailsCard: React.FC<
                   '-',
                 17
               )}
-              <Icon
-                name="right"
-                type="antdesign"
-                size={10}
-                style={[globalStyles.mL2]}
-                color={colors['lightTheme'].brandiesBlue}
-              />
             </Text>
           </View>
         </View>
 
-        <View style={[globalStyles.flex1, globalStyles.alignSelfFlexStart]}>
-          <HeaderWithSub
+        <View style={[]}>
+          {/* <HeaderWithSub
             header={Strings.PO_NUMBER}
             sub={!_.isEmpty(poFile) && poFile?.poNumber ? poFile.poNumber : '-'}
             subFontStyle={globalStyles.poppinMedium16}
@@ -114,7 +113,14 @@ export const OrderInformationDetailsCard: React.FC<
                 />
               </Text>
             </TouchableOpacity>
-          )}
+          )} */}
+          <Tag
+            backgroundColor={getOrderStyle(summary?.status).backgroundColor}
+            textColor={getOrderStyle(summary?.status).text}
+            text={getOrderStatus(summary?.status)}
+            font={globalStyles.sfProMedium14}
+            containerStyle={[globalStyles.borderRd3]}
+          />
         </View>
       </View>
       <Divider
@@ -153,7 +159,7 @@ export const OrderInformationDetailsCard: React.FC<
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
           <HeaderWithSub
-            header={Strings.NET_ORDER_AMT}
+            header={Strings.NET_AMOUNT}
             sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
             subFontStyle={globalStyles.poppinMedium16}
             isAmount={true}

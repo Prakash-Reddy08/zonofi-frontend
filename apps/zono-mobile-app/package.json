@@ -86,6 +86,7 @@
     "react-native-ultimate-config": "*",
     "react-native-geolocation-service": "*",
     "@react-native-community/geolocation": "*",
-    "react-native-tab-view": "*"
+    "react-native-tab-view": "*",
+    "react-native-share": "*"
   }
 }

@@ -26,6 +26,7 @@ import { DownloadButton } from '../common';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -159,7 +160,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 globalStyles.pH8,
                 globalStyles.pV2,
                 globalStyles.borderRd4,
+                globalStyles.flexWrap,
                 {
+                  maxWidth: SCREEN_WIDTH * 0.3,
                   color: orderStyle.text,
                   backgroundColor: !isEmpty(orderItem?.status)
                     ? orderStyle.backgroundColor
