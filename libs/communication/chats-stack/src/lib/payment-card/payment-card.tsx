@@ -8,6 +8,7 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getWorkspace,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -22,6 +23,7 @@ import { Button } from '@mui/material';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -60,6 +62,20 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
   const [modalMode, setModalMode] = useState<ModalMode>();
   const [warningModal, setWarningModal] = useState(false);
+
+  const workspace = useAppSelector(getWorkspace);
+
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
 
@@ -148,6 +164,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             : {}
         }
       >
+        <span
+          style={{ ...theme.fontConfig.semiBoldRegFW }}
+          className="comms-font-size-medium"
+        >
+          🏠 {sellerName}
+        </span>
+        <div className="dashed-line" />
         {cardData?.title && (
           <div
             className="text comms-font-size-medium"
