@@ -241,15 +241,15 @@ export const userApi = Api.injectEndpoints({
         );
         return { url: 'logout', method: 'PUT' };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          dispatch(
-            userApi.endpoints.trackEvent.initiate({
-              eventType: TrackEventType.LOG_OUT,
-            })
-          );
-        });
-      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled.then((response) => {
+      //     dispatch(
+      //       userApi.endpoints.trackEvent.initiate({
+      //         eventType: TrackEventType.LOG_OUT,
+      //       })
+      //     );
+      //   });
+      // },
     }),
 
     getWorkspaceAuthDetails: build.query<
