@@ -211,12 +211,7 @@ export interface POLine {
     perItemPrice: null;
     skuType: null;
   };
-  productVariant?: {
-    sku?: string;
-    translations?: {
-      name?: string;
-    }[];
-  };
+  productVariant?: OrderProduct;
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
   discounts?: never[];

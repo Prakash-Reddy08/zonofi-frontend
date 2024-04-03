@@ -23,7 +23,9 @@ import {
   updateUserRoles,
   useAppSelector,
   useLazyGetUserPermissionsQuery,
+  useTrackEventMutation,
   useVerifyOTPMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -57,6 +59,8 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const otpFromStore = useAppSelector(getOtp);
 
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
+  const [trackEventAPI] = useTrackEventMutation();
+
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
@@ -109,6 +113,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
           getUserPermissions();
         }
         onMobileVerified(isLogin);
+        dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
       } else {
         onMobileVerified(false);
       }

@@ -5,7 +5,10 @@ import {
   InvoiceMessage,
   MessageAction,
   OrderMessage,
-  PaymentMesssage,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
@@ -14,7 +17,7 @@ import _ from 'lodash';
 import { Button } from '@mui/material';
 
 interface OrderCardProps {
-  data: OrderMessage | PaymentMesssage | InvoiceMessage;
+  data: OrderMessage | InvoiceMessage;
   onActionButton?: (type: ChatActionType) => void;
   type?: MessageType;
   isOwn: boolean;
@@ -35,13 +38,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(() => {
-    if (type === MessageType.PAYMENT && data.status === 'CNF') {
-      return 'confirmPaymentReceived';
-    }
     return type || getOrderCardVariant(data?.status || '');
-  }, [data?.status, type]);
+  }, [data?.status]);
+  const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const loggedInUserType = useGetLoggedInUserType();
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
   const cardData = OrderCardData(
     theme,
@@ -67,6 +79,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               : {}
           }
         >
+          <span
+            style={{ ...theme.fontConfig.semiBoldRegFW }}
+            className="comms-font-size-medium"
+          >
+            🏠 {sellerName}
+          </span>
+
+          <div className="dashed-line" />
+
           {cardData?.title && (
             <div
               className="text comms-font-size-medium"

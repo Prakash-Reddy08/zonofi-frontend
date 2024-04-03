@@ -592,10 +592,11 @@ export enum MessageType {
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
   PAYMENT = 'payment',
+  SENDPAYMENT = 'Payment',
   CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
-  CUSTOMER_NOT_FOUND = 'CustomerNotFound',
+  CUSTOMER_NOT_FOUND = 'customerNotFound',
   WHATSAPP_CAMPAIGN = 'wa-campaign',
 }
 
@@ -641,6 +642,7 @@ export enum ChatActionType {
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
   SEND_PAYMENT_REQUEST = 'Send Payment Request',
+  REVIEW_PAYMENT_INVOICE = 'Review Invoices',
   CREATE_INVOICE = 'Upload Invoice',
   VIEW_ORDER = 'View Order',
   DOWNLOAD_INVOICE = 'Download Invoice',

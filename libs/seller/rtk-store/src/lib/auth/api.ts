@@ -24,6 +24,8 @@ import {
   AddMFAChannelResponse,
   WorkspaceAutRequest,
   WorkspaceAutResponse,
+  TrackEventRequest,
+  TrackEventType,
 } from './model';
 import {
   updateOtpValue,
@@ -144,6 +146,11 @@ export const userApi = Api.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_IN,
+          })
+        );
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -229,10 +236,25 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+
     logout: build.mutation<any, void>({
       query() {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_OUT,
+          })
+        );
         return { url: 'logout', method: 'PUT' };
       },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled.then((response) => {
+      //     dispatch(
+      //       userApi.endpoints.trackEvent.initiate({
+      //         eventType: TrackEventType.LOG_OUT,
+      //       })
+      //     );
+      //   });
+      // },
     }),
 
     getWorkspaceAuthDetails: build.query<
@@ -254,6 +276,15 @@ export const userApi = Api.injectEndpoints({
           url: `admin/authkey/generate`,
           method: 'GET',
           params: arg,
+        };
+      },
+    }),
+    trackEvent: build.mutation<any, TrackEventRequest>({
+      query(arg) {
+        return {
+          url: `track`,
+          method: 'POST',
+          body: arg,
         };
       },
     }),
@@ -281,4 +312,5 @@ export const {
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,
   useLazyGenerateWorkspaceAuthQuery,
+  useTrackEventMutation,
 } = userApi;

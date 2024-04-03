@@ -1,5 +1,10 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  openFileInNewTab,
+  titleTruncate,
+} from '@zonofi/shared';
 import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -34,7 +39,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
             color: theme.text.primary,
           }}
         >
-          {fileName}
+          {titleTruncate(fileName, 20)}
         </span>
         <Popup
           trigger={
@@ -42,6 +47,8 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
               style={{
                 padding: 2,
                 borderRadius: 4,
+                cursor: 'pointer',
+                border: '1px solid transparent',
                 ...(hover && {
                   border: `1px solid ${theme.secondary}`,
                   background: `${theme.secondary}1A`,
@@ -66,7 +73,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
           <div className="img-options-menu">
             <div
               className="menu-item"
-              // onClick={() => closePopUpAndContinue(onPress)}
+              onClick={() => openFileInNewTab(url, fileName)}
             >
               <COMMS_SVGS.Eye width={20} />
               <span

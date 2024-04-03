@@ -20,7 +20,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { ChannelTypeEnum, PnGcmMessageType } from '@zonofi/shared';
+import { ChannelTypeEnum, MessageType, PnGcmMessageType } from '@zonofi/shared';
 import Pubnub, {
   BaseObjectsEvent,
   MessageActionEvent,
@@ -111,7 +111,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
           }
 
           if (!_.isString(msg.text)) msg.text = '';
-
+          msg.type = _.camelCase(msg.type) as MessageType;
           message.message = msg;
 
           if (!usersMeta?.[message.publisher] && message.message.user)
