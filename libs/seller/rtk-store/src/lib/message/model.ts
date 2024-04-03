@@ -28,6 +28,32 @@ export interface MessageAction {
   };
 }
 
+
+
+interface ImageParameter {
+  type: 'image';
+  image: {
+    link: string;
+  };
+}
+
+interface TextParameter {
+  type: 'text';
+  text: string;
+}
+
+type Parameter = ImageParameter | TextParameter;
+
+interface Component {
+  parameters: Parameter[];
+}
+
+export interface TemplateFormat {
+  name: string;
+  components: {
+    [componentName: string]: Component;
+  };
+}
 export interface MessagePayload {
   status?: string;
   text?: string;
@@ -92,6 +118,7 @@ export interface MessagePayload {
   system?: boolean;
   pn_gcm?: PnGcm;
   source?: string;
+  template?: TemplateFormat;
 }
 
 export interface Media {
