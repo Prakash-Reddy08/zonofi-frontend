@@ -19,11 +19,14 @@ import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
   Principal,
+  TeamMember,
+  UserType,
   dispatch,
   getUserData,
   store,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
+  useLazyFilterTeamMembersListQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -31,19 +34,13 @@ import suruchi from '../../../../apps/zono-mobile-app/src/assets/pngs/SuruchiBg.
 import waghmare from '../../../../apps/zono-mobile-app/src/assets/pngs/waghmareBg.png';
 
 interface Props {
-  workspaceName?: string;
-  workspaceId?: string;
-  purchaseBalance?: string;
-  outStandingBalance?: string;
-  creditLimt?: string;
-  principalName?: string;
-  profilePicUrl?: string;
   isFirstItem: boolean;
   isLastItem: boolean;
   item: Principal;
   onSelectPrincipal: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
   setSelectedPrincipal?: (principal: Principal | any) => void;
+  updateSelectedTeamMember: (teamMember: TeamMember) => void;
 }
 
 const defaultDateRange = {
@@ -52,45 +49,22 @@ const defaultDateRange = {
 };
 
 export const PrincipalSelectionCard: React.FC<Props> = ({
-  workspaceName = 'Suruchi Spices',
-  workspaceId = 'SSPL338482944',
-  purchaseBalance = '46000',
-  outStandingBalance = '46000',
-  creditLimt = '46000',
-  principalName = 'Jagadeesh',
-  profilePicUrl,
   isFirstItem,
   isLastItem,
   item,
   onSelectPrincipal,
   toggleBottomSheetModal,
   setSelectedPrincipal,
+  updateSelectedTeamMember,
 }) => {
+  const [teamMember, setTeamMember] = React.useState<TeamMember>();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
   const userData = getUserData(store.getState());
-
-  React.useEffect(() => {
-    fetchLedgerDetails({
-      sellerWorkspaceId: item?.principalWorkspaceId,
-      inviteId: item?.inviteId,
-      startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
-      includeOpeningBalance: true,
-      includeCredit: true,
-    });
-
-    fetchOrderSchemeSummary({
-      workspaceId: item?.principalWorkspaceId,
-      customerId: item?.inviteId,
-      body: {
-        sellerWorkspaceId: item?.principalWorkspaceId,
-        customerWorkspaceId: item?.clientWorkspaceId,
-      },
-    });
-  }, []);
+  const [fetchTeamMembers, teamMemberResponse] =
+    useLazyFilterTeamMembersListQuery();
 
   const ledgerClosingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
@@ -119,6 +93,45 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     ],
     [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
   );
+
+  React.useEffect(() => {
+    fetchLedgerDetails({
+      sellerWorkspaceId: item?.principalWorkspaceId,
+      inviteId: item?.inviteId,
+      startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
+      includeCredit: true,
+    });
+
+    fetchOrderSchemeSummary({
+      workspaceId: item?.principalWorkspaceId,
+      customerId: item?.inviteId,
+      body: {
+        sellerWorkspaceId: item?.principalWorkspaceId,
+        customerWorkspaceId: item?.clientWorkspaceId,
+      },
+    });
+
+    fetchTeamMembers({
+      workspaceId: item?.principalWorkspaceId,
+      includeInactive: true,
+      includePendingInvites: true,
+      includeTeamCustomersMapping: true,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (teamMemberResponse.isSuccess) {
+      const foundTeamMember = teamMemberResponse.data?.find(
+        (teamMember) => teamMember.userType === UserType.SALES
+      );
+      console.log('teamMember => ', teamMember);
+      if (foundTeamMember) {
+        setTeamMember(foundTeamMember);
+      }
+    }
+  }, [teamMemberResponse]);
 
   return (
     <View
@@ -182,20 +195,16 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        <View>
+        {item?.profilePic && (
           <Image
-            source={
-              item?.spaceName?.toLowerCase()?.includes('waghmare')
-                ? waghmare
-                : suruchi
-            }
+            source={{ uri: item.profilePic }}
             style={{
               width: 60,
               height: 60,
               resizeMode: 'contain',
             }}
           />
-        </View>
+        )}
       </View>
       <Divider
         style={[
@@ -247,58 +256,67 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pV16,
-          globalStyles.flexRowAlCenterJcSpaceBetn,
+          teamMember
+            ? globalStyles.flexRowAlCenterJcSpaceBetn
+            : globalStyles.flexRowAlCenterJcFlexEnd,
           globalStyles.pH6,
         ]}
       >
-        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <Avatar
-            title={item.spaceName}
-            profileUrl={profilePicUrl}
-            styles={[{ marginHorizontal: 0 }]}
-          />
-          <View style={[globalStyles.gap2]}>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
-              ]}
-            >
-              {principalName}
-            </Text>
-            <Pressable
-              onPress={() => {
-                dispatch(updatePrincipalDetailsModalOpen(true));
-                setSelectedPrincipal?.(item);
-                toggleBottomSheetModal?.();
-              }}
-            >
+        {teamMember && (
+          <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+            <Avatar
+              title={teamMember?.firstName}
+              profileUrl={teamMember?.profilePic}
+              styles={[{ marginHorizontal: 0 }]}
+            />
+            <View style={[globalStyles.gap2]}>
               <Text
                 style={[
                   fonts.ttHovesMedium,
-                  {
-                    fontSize: 14,
-                    color: '#33A7E8',
-                    lineHeight: 14,
-                    letterSpacing: -0.12,
-                  },
+                  { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
                 ]}
               >
-                View Details
+                {getFormattedName(teamMember?.firstName || '')}
               </Text>
-            </Pressable>
+              <Pressable
+                onPress={() => {
+                  updateSelectedTeamMember(teamMember);
+                  dispatch(updatePrincipalDetailsModalOpen(true));
+                  setSelectedPrincipal?.(item);
+                  toggleBottomSheetModal?.();
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.ttHovesMedium,
+                    {
+                      fontSize: 14,
+                      color: '#33A7E8',
+                      lineHeight: 14,
+                      letterSpacing: -0.12,
+                    },
+                  ]}
+                >
+                  View Details
+                </Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        )}
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <TouchableOpacity
-            onPress={() =>
-              Linking.openURL(
-                `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-              )
-            }
-          >
-            <SVGS.WhatsAppIcon />
-          </TouchableOpacity>
+          {teamMember?.mobile && (
+            <TouchableOpacity
+              onPress={() =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${teamMember?.mobile?.slice(
+                    1
+                  )}&text=Hi`
+                )
+              }
+            >
+              <SVGS.WhatsAppIcon />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={[
               globalStyles.pH16,
