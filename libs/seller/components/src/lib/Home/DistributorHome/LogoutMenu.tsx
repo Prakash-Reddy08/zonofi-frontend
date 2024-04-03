@@ -275,11 +275,12 @@ export const LogoutMenu: React.FC<Props> = ({
               text={'Logout'}
               onPress={() => {
                 if (!isLoggedInOnBehalf) {
-                  logout();
-                  dispatch(logOut());
                   dispatch(
                     trackEventAPI({ eventType: TrackEventType.LOG_OUT })
                   );
+                  logout();
+                  dispatch(logOut());
+
                   navigate('/login');
                 } else {
                   dispatch(clearWorkspaceData());
