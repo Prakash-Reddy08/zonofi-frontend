@@ -127,7 +127,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
           >
             {headerText}
           </Text>
-          {getSubHeaderText()}
+          {subHeaderText && getSubHeaderText()}
         </View>
       </View>
       {/* right section */}

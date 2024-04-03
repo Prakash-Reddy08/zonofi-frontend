@@ -15,7 +15,13 @@ import {
   SchemeDetailsScreen,
   ZonoMoneyScreen,
 } from '../screens';
-import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  AppName,
+  Header,
+  LedgerDetailsScreen,
+  Strings,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
 import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
@@ -50,6 +56,11 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.LEDGER_DETAILS_SCREEN}
+        component={LedgerDetailsScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
