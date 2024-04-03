@@ -267,7 +267,7 @@ export const OrderDetailsScreen: React.FC<
         <TopHeader
           headerText={Strings.ORDER_DETAILS}
           subHeaderText={selectedPrincipalAccount?.spaceName}
-          goBack={() => {
+          onGoBack={() => {
             navigation?.canGoBack && navigation?.goBack();
             dispatch(clearAppliedFilter());
           }}
