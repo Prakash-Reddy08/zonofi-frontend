@@ -40,7 +40,9 @@ export const LedgerInformationDetailsCard: React.FC<
             <HeaderWithSub
               header={Strings.DEBIT_ON_X.replace(
                 'X',
-                moment(summary?.paymentDate).format('D MMMM')
+                summary?.paymentDate
+                  ? moment(summary?.paymentDate).format('D MMMM')
+                  : '-'
               )}
               sub={summary?.paymentRefCode ?? '-'}
               subColor={colors['lightTheme'].black}
@@ -50,7 +52,11 @@ export const LedgerInformationDetailsCard: React.FC<
           <View>
             <HeaderWithSub
               header={Strings.DEBIT_AMOUNT}
-              sub={getFormattedAmount(summary?.amountPaid)}
+              sub={
+                summary?.amountPaid
+                  ? getFormattedAmount(summary?.amountPaid)
+                  : '-'
+              }
               subColor={colors['lightTheme'].cashyGreen}
               subFontStyle={globalStyles.ttHovesDemiBold16}
               subContainerStyle={{ alignSelf: 'flex-end' }}
@@ -64,10 +70,10 @@ export const LedgerInformationDetailsCard: React.FC<
           <View
             style={[
               {
-                backgroundColor: '#00000018',
-                padding: 5,
-                borderRadius: 5,
+                backgroundColor: colors['lightTheme'].lighterGrey,
               },
+              globalStyles.p5,
+              globalStyles.borderRd6,
             ]}
           >
             <Text
@@ -76,7 +82,7 @@ export const LedgerInformationDetailsCard: React.FC<
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >
-              {Strings.DOC_TYPE} : Payment Done
+              {`${Strings.DOC_TYPE} : ${Strings.PAYMENT_DONE}`}
             </Text>
           </View>
           <View></View>
@@ -107,7 +113,11 @@ export const LedgerInformationDetailsCard: React.FC<
               <View>
                 <HeaderWithSub
                   header={Strings.DUE_DATE}
-                  sub={moment(item?.invoice?.dueDate).format('D MMMM') ?? '-'}
+                  sub={
+                    item?.invoice?.dueDate
+                      ? moment(item?.invoice?.dueDate).format('D MMMM')
+                      : '-'
+                  }
                   subColor={colors['lightTheme'].black}
                   subFontStyle={globalStyles.ttHovesDemiBold16}
                   subContainerStyle={{ alignSelf: 'flex-end' }}
@@ -120,26 +130,32 @@ export const LedgerInformationDetailsCard: React.FC<
                   globalStyles.ttHovesMedium12,
                   {
                     color: colors['lightTheme'].textSecondary,
-                    paddingTop: 2,
                   },
+                  globalStyles.pT3,
                 ]}
               >
-                {`${Strings.INVOICE_DATE} ${moment(
+                {`${Strings.INVOICE_DATE} ${
                   item?.invoice?.invoiceDate
-                ).format('D MMMM')}`}
+                    ? moment(item?.invoice?.invoiceDate).format('D MMMM')
+                    : '-'
+                }`}
               </Text>
             </View>
 
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
-                { marginTop: 25 },
+                globalStyles.mT25,
               ]}
             >
               <View>
                 <HeaderWithSub
                   header={Strings.INVOICE_CN_AMOUNT}
-                  sub={getFormattedAmount(item?.invoice?.invoiceAmount)}
+                  sub={
+                    item?.invoice?.invoiceAmount
+                      ? getFormattedAmount(item?.invoice?.invoiceAmount)
+                      : '-'
+                  }
                   subColor={colors['lightTheme'].black}
                   subFontStyle={globalStyles.ttHovesDemiBold16}
                 />
@@ -147,12 +163,17 @@ export const LedgerInformationDetailsCard: React.FC<
               <View>
                 <HeaderWithSub
                   header={Strings.TOTAL_PENDING}
-                  sub={getFormattedAmount(
-                    item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
-                  )}
+                  sub={
+                    item?.invoice?.invoiceAmount
+                      ? getFormattedAmount(
+                          item?.invoice?.invoiceAmount -
+                            item?.invoice?.paidAmount
+                        )
+                      : '-'
+                  }
                   subColor={colors['lightTheme'].black}
                   subFontStyle={globalStyles.ttHovesDemiBold16}
-                  subContainerStyle={{ alignSelf: 'flex-end' }}
+                  subContainerStyle={[globalStyles.alignSelfFlexEnd]}
                 />
               </View>
             </View>
@@ -160,11 +181,11 @@ export const LedgerInformationDetailsCard: React.FC<
               style={[
                 {
                   backgroundColor: colors['lightTheme'].lightGreyOpacity50,
-                  borderRadius: 5,
                 },
                 globalStyles.flexRowAlCenterJcCenter,
                 globalStyles.mT20,
                 globalStyles.p12,
+                globalStyles.borderRd6,
               ]}
             >
               <View style={[globalStyles.flexRowAlCenterJcCenter]}>

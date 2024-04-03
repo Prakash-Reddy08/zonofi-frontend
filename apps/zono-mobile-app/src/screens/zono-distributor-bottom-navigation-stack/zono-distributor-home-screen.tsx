@@ -107,7 +107,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         customerCode: campaign?.customerCode,
       })
     );
-    
+
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
@@ -138,7 +138,7 @@ export const ZonoDistributorHomeScreen: React.FC<
     if (productsRes.isSuccess) {
       console.log('productsRes => ', productsRes);
       let allProducts = [];
-      productsRes.data?.principals.forEach((principal) => {
+      productsRes.data?.principals?.forEach((principal) => {
         const foundPrincipal = linkedWorkspaces.find(
           (linkedPrincipal) =>
             linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId

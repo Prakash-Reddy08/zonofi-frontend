@@ -7,6 +7,7 @@ import { getFormattedAmount } from '../helpers';
 import { Text } from 'react-native';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import { TransactionTypes } from '../types';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;
@@ -98,7 +99,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
         </Text>
       </View>
 
-      {item?.transactionType === 'PYMNT' && (
+      {item?.transactionType === TransactionTypes.PAYMENT && (
         <TouchableOpacity
           style={[globalStyles.alignSelfFlexEnd]}
           onPress={() => onPress(item?.paymentId, item?.docNumber)}
