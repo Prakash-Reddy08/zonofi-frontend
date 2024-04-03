@@ -19,7 +19,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
-  const invite_url = `${client_base_url}/wa-invite?wa=${wapp_platform_number}`;
+  const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+    wapp_platform_number
+  )}`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
@@ -146,7 +148,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     {invite_url}
                   </span>
                   {copied ? (
-                    <COMMS_SVGS.TickCircle />
+                    <COMMS_SVGS.TickCircle className="wapp-invite-modal-mobile-copy" />
                   ) : (
                     <COMMS_SVGS.CopyIcon
                       className="wapp-invite-modal-mobile-copy"

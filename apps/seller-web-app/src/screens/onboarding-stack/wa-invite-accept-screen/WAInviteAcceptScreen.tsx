@@ -9,6 +9,8 @@ export const WAInviteAcceptScreen: React.FC<any> = () => {
   const [searchParams] = useSearchParams();
   const waMobileNumber = searchParams.getAll('wa')[0];
 
+  console.log('waMobileNumber: ', waMobileNumber);
+
   const redirectToWhatsApp = () => {
     // Capture event and redirect
     if (waMobileNumber) {
