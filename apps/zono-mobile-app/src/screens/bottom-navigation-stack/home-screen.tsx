@@ -191,10 +191,10 @@ export const HomeScreen: React.FC<
       <TopHeader
         headerText={selectedPrincipalAccount.spaceName}
         subHeaderText={SubHeader}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartHandler={navigateToCart}
+        onCartClick={navigateToCart}
         onWhatsAppClick={() =>
           Linking.openURL(
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`

@@ -138,7 +138,7 @@ export const ZonoDistributorHomeScreen: React.FC<
     if (productsRes.isSuccess) {
       console.log('productsRes => ', productsRes);
       let allProducts = [];
-      productsRes.data?.principals.forEach((principal) => {
+      productsRes.data?.principals?.forEach((principal) => {
         const foundPrincipal = linkedWorkspaces?.find(
           (linkedPrincipal) =>
             linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
@@ -165,7 +165,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        navigateToFeeds={() => {
+        onNavigateToFeeds={() => {
           handlePresentModalPress();
         }}
       />

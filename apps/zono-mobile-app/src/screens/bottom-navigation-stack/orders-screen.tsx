@@ -194,15 +194,13 @@ export const OrdersScreen: React.FC<
           <TopHeader
             headerText={Strings.ORDERS}
             subHeaderText={selectedPrincipalAccount.spaceName}
-            goBack={() => {
+            onGoBack={() => {
               navigation?.canGoBack && navigation?.goBack();
             }}
-            tabBarConfig={{
-              handlePresentSearchModalPress: handlePresentSearchModalPress,
-              handlePresentModalPress: handlePresentModalPress,
-              handleDateRangePress: () => {
-                setOpenDateRange(true);
-              },
+            onSearchClick={handlePresentSearchModalPress}
+            onFilterClick={handlePresentModalPress}
+            onCalendarClick={() => {
+              setOpenDateRange(true);
             }}
             showSearch={true}
             showFilter={true}

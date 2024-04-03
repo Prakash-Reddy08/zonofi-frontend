@@ -73,13 +73,11 @@ export const InvoiceScreen: React.FC<
       <TopHeader
         headerText={Strings.INVOICES}
         subHeaderText={selectedPrincipalAccount?.spaceName ?? '-'}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        tabBarConfig={{
-          handlePresentSearchModalPress: showSearchModal,
-          handlePresentModalPress: showFilter,
-        }}
+        onSearchClick={showSearchModal}
+        onFilterClick={showFilter}
         showSearch={true}
         showFilter={true}
       />

@@ -74,7 +74,7 @@ export const OffersScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        navigateToFeeds={handlePresentModalPress}
+        onNavigateToFeeds={handlePresentModalPress}
       />
       <StatusBar backgroundColor={colors['lightTheme'].white} />
       <View

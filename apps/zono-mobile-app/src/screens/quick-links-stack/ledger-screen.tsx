@@ -83,14 +83,12 @@ export const LedgerScreen: React.FC<
       <TopHeader
         headerText={Strings.LEDGER}
         subHeaderText={selectedPrincipalAccount?.spaceName}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        tabBarConfig={{
-          showDownloadModal: showDownloadModal,
-          handlePresentModalPress: showFilter,
-          handlePresentSearchModalPress: showSearchModal,
-        }}
+        onDownloadClick={showDownloadModal}
+        onFilterClick={showFilter}
+        onSearchClick={showSearchModal}
         showSearch={true}
         showFilter={true}
       />

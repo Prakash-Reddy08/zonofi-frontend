@@ -72,11 +72,6 @@ export const CustomersScreen: React.FC<
     });
   }, [workspaceId, inviteId]);
 
-  // React.useEffect(() => {
-  //   console.log(JSON.stringify(response), 'resposnse');
-  // }, [response]);
-
-  // customers for all 59
   const data = [
     {
       id: 'c109f87a-6a6e-44f9-b7b7-0d4ab1d80287',
