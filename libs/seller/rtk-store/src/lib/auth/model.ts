@@ -271,7 +271,7 @@ export interface UserSubscriptionResponse {
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
-  purpose?: string; 
+  purpose?: string;
 }
 
 export interface SubscriptionRequest {
@@ -377,7 +377,7 @@ export interface PrincipalUser {
 
 export interface WorkspaceAutRequest {
   workspaceId: string;
-  purpose?: string; 
+  purpose?: string;
 }
 
 export enum TrackEventType {
@@ -385,12 +385,13 @@ export enum TrackEventType {
   LOG_OUT = 'log_out',
   SESSION_START = 'session_start',
   SESSION_END = 'session_end',
+  WAPP_INVITE_SHARED = 'wa_invite_shared',
+  WAPP_INVITE_CLICKED = 'wa_invite_clicked',
 }
+
 export interface TrackEventRequest {
   eventType: TrackEventType;
 }
-
-
 
 interface workspace {
   id: string;
@@ -420,7 +421,7 @@ interface workspacesDetails {
   updatedDate: string;
   isDisable: boolean;
   workspaceId: string;
-  workspace: workspace
+  workspace: workspace;
 }
 
 export interface WorkspaceAutResponse {

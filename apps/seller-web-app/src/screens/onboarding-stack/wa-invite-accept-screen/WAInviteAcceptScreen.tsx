@@ -1,15 +1,18 @@
-import React, { useContext } from 'react';
-import './WAInviteAcceptScreen.scss';
+import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner } from '@zonofi/shared';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
+import './WAInviteAcceptScreen.scss';
+import {
+  TrackEventType,
+  dispatch,
+  useTrackEventMutation,
+} from '@zonofi/seller-rtk-store';
 
 export const WAInviteAcceptScreen: React.FC<any> = () => {
-  const theme = useContext(ThemeContext).theme;
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
   const [searchParams] = useSearchParams();
   const waMobileNumber = searchParams.getAll('wa')[0];
-
-  console.log('waMobileNumber: ', waMobileNumber);
 
   const redirectToWhatsApp = () => {
     // Capture event and redirect
@@ -18,15 +21,22 @@ export const WAInviteAcceptScreen: React.FC<any> = () => {
     }
   };
 
+  useEffect(() => {
+    trackEventAPI({ eventType: TrackEventType.WAPP_INVITE_CLICKED });
+    redirectToWhatsApp();
+  }, []);
+
+  // useEffect(() => {
+  //   if (trackEventAPIResponse?.isSuccess) {
+  //     redirectToWhatsApp();
+  //   }
+  // }, [trackEventAPIResponse]);
+
+  console.log('trackEventAPIResponse: ', trackEventAPIResponse);
+
   return (
     <PatternedBackdrop>
-      <button
-        onClick={redirectToWhatsApp}
-        className="wa-invite-btn"
-        style={theme.fontConfig.regular}
-      >
-        Continue to Chat
-      </button>
+      <LoadingSpinner size={'large'} />
     </PatternedBackdrop>
   );
 };

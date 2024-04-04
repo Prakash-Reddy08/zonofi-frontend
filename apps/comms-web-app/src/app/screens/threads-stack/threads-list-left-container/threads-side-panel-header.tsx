@@ -9,13 +9,20 @@ import {
 } from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { dispatch, openZoeyDrawer } from '@zonofi/seller-rtk-store';
+import {
+  TrackEventType,
+  dispatch,
+  openZoeyDrawer,
+  useTrackEventMutation,
+} from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
   const client_base_url = getConfigValue('APP_ENDPOINT');
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
@@ -153,6 +160,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     <COMMS_SVGS.CopyIcon
                       className="wapp-invite-modal-mobile-copy"
                       onClick={() => {
+                        trackEventAPI({
+                          eventType: TrackEventType.WAPP_INVITE_SHARED,
+                        });
                         navigator.clipboard.writeText(invite_url || '');
                         setCopied(true);
                       }}
