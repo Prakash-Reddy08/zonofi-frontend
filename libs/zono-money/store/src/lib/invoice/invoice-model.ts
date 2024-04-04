@@ -468,3 +468,32 @@ export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
 }
+
+export interface InvoiceList {
+  invoices: Invoice[];
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+  customers: CustomerData[];
+}
+
+interface CustomerData {
+  customerId: string;
+  name: string;
+}
+
+export interface InvoiceRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
+}
