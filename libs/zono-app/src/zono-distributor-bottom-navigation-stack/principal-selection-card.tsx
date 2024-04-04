@@ -8,12 +8,8 @@ import {
 } from 'react-native';
 import React from 'react';
 import { colors, fonts, globalStyles } from '../styles';
-import { Colors, Divider } from 'react-native-paper';
-import {
-  getCalculatedAmount,
-  getFormattedAmount,
-  getFormattedName,
-} from '../helpers';
+import { Divider } from 'react-native-paper';
+import { getCalculatedAmount, getFormattedName } from '../helpers';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -22,17 +18,14 @@ import {
   TeamMember,
   UserType,
   dispatch,
-  getUserData,
-  store,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
   useLazyFilterTeamMembersListQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import suruchi from '../../../../apps/zono-mobile-app/src/assets/pngs/SuruchiBg.png';
-import waghmare from '../../../../apps/zono-mobile-app/src/assets/pngs/waghmareBg.png';
 
+const IMAGE_DIMENTION = 60;
 interface Props {
   isFirstItem: boolean;
   isLastItem: boolean;
@@ -62,7 +55,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
-  const userData = getUserData(store.getState());
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyFilterTeamMembersListQuery();
 
@@ -74,17 +66,18 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const ledgerInfo = React.useMemo(
     () => [
       {
-        text: 'Order Placed',
+        text: Strings.ORDER_PLACED,
         value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
         valueColor: '#172B4D',
       },
       {
-        text: ledgerClosingBalance < 0 ? 'To Receive' : 'Outstanding',
+        text:
+          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
         value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
         valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
       },
       {
-        text: 'Credit Limit',
+        text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
           String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
@@ -136,8 +129,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.pV3,
-        globalStyles.pH16,
+        globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.mH16,
         globalStyles.mB8,
@@ -156,14 +148,10 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           globalStyles.pH6,
           globalStyles.pV2,
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          //   globalStyles.borderSolidBottomWidth1,
-          //   { borderColor: '#F1F2F4' },
         ]}
       >
-        <View>
-          <Text
-            style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
-          >
+        <View style={[globalStyles.gap4]}>
+          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
             {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
@@ -171,22 +159,22 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <View style={[globalStyles.flexRow]}>
               <Text
                 style={[
-                  fonts.ttHovesMedium,
-                  { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.pT2,
+                  { color: '#B3B9C4' },
                 ]}
               >
                 {' '}
-                ID:{' '}
+                {Strings.ID}{' '}
               </Text>
               <Text
                 style={[
-                  fonts.ttHovesMedium,
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight14,
+                  globalStyles.pT2,
                   {
-                    fontSize: 12,
                     color: '#758195',
-                    lineHeight: 14,
                     letterSpacing: -0.12,
-                    paddingTop: 2,
                   },
                 ]}
               >
@@ -199,8 +187,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           <Image
             source={{ uri: item.profilePic }}
             style={{
-              width: 60,
-              height: 60,
+              width: IMAGE_DIMENTION,
+              height: IMAGE_DIMENTION,
               resizeMode: 'contain',
             }}
           />
@@ -224,8 +212,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           <View key={index} style={globalStyles.gap2}>
             <Text
               style={[
-                fonts.ttHovesDemiBold,
-                { fontSize: 18, color: item.valueColor, lineHeight: 22 },
+                globalStyles.ttHovesDemiBold18,
+                globalStyles.lineHeight22,
+                { color: item.valueColor },
               ]}
             >
               {item.value}
@@ -233,9 +222,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
+                globalStyles.ttHovesMedium14,
+                globalStyles.lineHeight14,
                 {
-                  fontSize: 14,
-                  lineHeight: 14,
                   color: '#758195',
                   letterSpacing: -0.14,
                 },
@@ -255,7 +244,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       />
       <View
         style={[
-          globalStyles.pV16,
+          globalStyles.pT16,
           teamMember
             ? globalStyles.flexRowAlCenterJcSpaceBetn
             : globalStyles.flexRowAlCenterJcFlexEnd,

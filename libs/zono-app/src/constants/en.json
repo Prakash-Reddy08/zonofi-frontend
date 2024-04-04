@@ -57,8 +57,10 @@
   "BATCH_CNT": "Batch Count",
   "RETURN_X": "Return To X",
   "CREDIT_LIMIT": "Credit Limit",
+  "ORDER_PLACED": "Order Placed",
   "TO_PAY": "To Pay",
   "OUTSTANDING_AMOUNT": "Outstanding Amount",
+  "OUTSTANDING": "Outstanding",
   "TO_RECEIVE": "To Receive",
   "OPEN_BALN": "Opening Balance",
   "CREDIT_AMT": "Credit Amount",
@@ -527,5 +529,6 @@
   "NO_PROMOTION_FOUND": "No Promotions found",
   "SUMMER_SALE": "Summer Sale",
   "SCHEME_OFFER_DETAIL": "Buy More & Get more. Minimum 10% off on 20k order value.",
-  "ORDER_NOW": "Order Now"
+  "ORDER_NOW": "Order Now",
+  "ID": "ID:"
 }

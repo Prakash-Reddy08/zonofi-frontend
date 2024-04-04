@@ -119,11 +119,10 @@ export interface GetBilledOrderLineCountByNumber {
 export interface CumulativeCampaignsReq {
   workspaceId: string;
 }
-
-export type CumulativeCampaignsRes = CumulativeCampaign[];
+// key will be sellerWorkspaceId
+export type CumulativeCampaignsRes = Record<string, CumulativeCampaign[]>;
 
 export interface CumulativeCampaign {
-  sellerWorkspaceId: string;
   spaceName: string;
   imageUrl: string;
   saleType: string;
