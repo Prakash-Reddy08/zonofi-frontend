@@ -1,46 +1,29 @@
+import { FlashList } from '@shopify/flash-list/src';
 import {
-  ListInputItemOptions,
-  OrderInvoice,
-  PoFile,
   VisitResponse,
-  getAppliedFilters,
-  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   getUserData,
   useAppSelector,
-  useLazyGetVisitsQuery,
-  useListPoOrdersMutation,
+  useLazyGetVisitsQuery
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import React, { useEffect, useState } from 'react';
-import { getSelectedFilterIds, usePagination } from '../helpers';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  View,
-  Animated as RNAnimated,
-} from 'react-native';
-import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
-import { TrackPOCard } from './track-po-card';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { InvoiceDownloadModal } from '../order-stack';
-import { SVGS } from '../assets';
+import moment from 'moment';
+import React from 'react';
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
-import { FlashList } from '@shopify/flash-list/src';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
-import { Text } from 'react-native';
+  Pressable,
+  Animated as RNAnimated,
+  RefreshControl,
+  Text,
+  View
+} from 'react-native';
 import { Divider } from 'react-native-paper';
+import { SVGS } from '../assets';
+import { EmptyStateView, ListShimmerLoader } from '../common';
+import {
+  Strings,
+  ZONOAPPROUTES
+} from '../constants';
+import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 
 interface CheckInsViewProps {

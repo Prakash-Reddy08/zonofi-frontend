@@ -4,7 +4,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
-  useLazyGetAllAssignedCustomersQuery
+  useLazyGetAllAssignedCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -12,10 +12,10 @@ import {
   CustomerCard,
   TopHeader,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -70,7 +70,13 @@ export const CustomersScreen: React.FC<
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
 
   return (
-    <>
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+      ]}
+    >
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
         subHeaderText={`${response.data?.data?.length || 0} Customers Assigned`}
@@ -86,6 +92,9 @@ export const CustomersScreen: React.FC<
         style={[
           globalStyles.flex1,
           globalStyles.pH24,
+          globalStyles.mH16,
+          globalStyles.borderRd16,
+          globalStyles.mV16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
@@ -110,6 +119,7 @@ export const CustomersScreen: React.FC<
             contentContainerStyle={{
               // paddingTop: 30,
               paddingBottom: route?.params?.bottomInsets,
+              paddingTop: 16,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
@@ -127,6 +137,6 @@ export const CustomersScreen: React.FC<
           />
         )}
       </SafeAreaView>
-    </>
+    </View>
   );
 };
