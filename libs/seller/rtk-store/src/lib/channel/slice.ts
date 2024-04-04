@@ -5,6 +5,7 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
+  GetWhatsappTemplateResponse,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -75,6 +76,7 @@ export interface CommsState {
   threadTabNavigationValue: ChannelTypeEnum;
   replyingToMessage: MessagePayload | undefined;
   selectedMessageData: SelectedMessageData;
+  whatsappTemplateData: GetWhatsappTemplateResponse[];
 }
 
 export const initialCommsState: CommsState = {
@@ -124,6 +126,7 @@ export const initialCommsState: CommsState = {
     actions: {},
     timetoken: '',
   },
+  whatsappTemplateData: [],
 };
 
 export const commsSlice = createSlice({
@@ -388,6 +391,12 @@ export const commsSlice = createSlice({
         commsSlice.caseReducers.removeChannel(state, payload);
       }
     );
+    builder.addMatcher(
+      communicationApi.endpoints.getWhatsappTemplates.matchFulfilled,
+      (state, action) => {
+        state.whatsappTemplateData = action.payload;
+      }
+    );
   },
 });
 
@@ -512,5 +521,10 @@ export const getReplyingToMessage = createSelector(
 export const getSelectedMessageData = createSelector(
   getCommsSliceState,
   (state) => state.selectedMessageData
+);
+
+export const getWhatsappTemplateData = createSelector(
+  getCommsSliceState,
+  (state) => state.whatsappTemplateData
 );
 

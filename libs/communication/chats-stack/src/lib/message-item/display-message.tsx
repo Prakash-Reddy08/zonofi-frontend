@@ -9,9 +9,11 @@ import {
   PaymentMesssage,
   PriceListMessageItem,
   SchemeListMessageItem,
+  TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
   getSelectedPrincipalAccount,
+  getWhatsappTemplateData,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -29,6 +31,7 @@ import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
+import TemplateMessage from './template-message';
 import {
   InvoiceListMessage,
   PriceListMessage,
@@ -70,7 +73,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
-  const { text: msgText, media: msgMedia, data, source } = message || {};
+  const {
+    text: msgText,
+    media: msgMedia,
+    data,
+    source,
+    template,
+  } = message || {};
+  const whatsappTemplateData = useAppSelector(getWhatsappTemplateData);
 
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
@@ -318,6 +328,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         channel={channel}
         timetoken={timetoken as string}
         actions={actions}
+      />
+    ),
+    waCampaign: (
+      <TemplateMessage
+        messageData={template as TemplateFormat}
+        templateData={whatsappTemplateData}
+        className={className}
       />
     ),
   };
