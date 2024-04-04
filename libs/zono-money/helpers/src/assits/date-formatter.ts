@@ -53,8 +53,13 @@ export const getOverDueDays = (inputDate: string) => {
 export const getDaysDifference = (date1?: string, date2?: string) => {
   if (date1 && date2) {
     const diffInMs = new Date(date1).getTime() - new Date(date2).getTime();
-    const dateDiff = diffInMs / divisors.days;
-    return dateDiff;
+    if (diffInMs < 0) {
+      const dateDiff = _.floor(Math.abs(diffInMs) / divisors.days);
+      return dateDiff * -1;
+    } else {
+      const dateDiff = _.floor(diffInMs / divisors.days);
+      return dateDiff;
+    }
   }
   return null;
 };

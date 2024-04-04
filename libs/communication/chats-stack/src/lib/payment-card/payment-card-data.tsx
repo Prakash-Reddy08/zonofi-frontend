@@ -4,6 +4,7 @@ import { Theme, getFormattedAmount } from '@zonofi/shared';
 import React from 'react';
 import { paymentCardImg } from './png';
 import moment from 'moment';
+import { min } from 'lodash';
 
 interface PaymentCardDataProps {
   header?: string;
@@ -60,6 +61,21 @@ export const PaymentCardData = (
                     ?.map(({ docNumber }) => docNumber)
                     .slice(0, 2)
                     .join(', ')}${data.invoice?.length > 2 ? ', ...' : ''}`}
+                </span>
+              </div>
+              <div
+                className="text comms-font-size-medium"
+                style={theme.fontConfig.regular}
+              >
+                🗓️ Invoice Date:
+                <span style={theme.fontConfig.semiBoldRegFW}>
+                  {` ${moment(
+                    min(
+                      data.invoice?.map(
+                        ({ invoiceDate }) => new Date(invoiceDate)
+                      )
+                    )
+                  ).format('Do MMM YYYY')}`}
                 </span>
               </div>
               <div

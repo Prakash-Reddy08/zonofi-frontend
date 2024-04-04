@@ -4,20 +4,24 @@ import {
   ReviewInvoiceSummary,
   UserDetails,
 } from '@zonofi/zono-money-whatsapp-stack';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../whatsapp-flow.scss';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getDaysDifference, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  Invoice,
   getCustomerInvite,
   useGetAllInvoiceMutation,
 } from '@zonofi/zono-money-store';
+import { useSearchParams } from 'react-router-dom';
 
 export const ReviewInvoicesScreen: React.FC = () => {
-  const docNumbers = ['7654654', '698987'];
+  const [searchParams] = useSearchParams();
+  const docNumbers = searchParams.getAll('docNumbers');
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [fetch, response] = useGetAllInvoiceMutation();
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
   useEffect(() => {
     fetch({
@@ -27,12 +31,25 @@ export const ReviewInvoicesScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      const data = response.data?.invoices?.map((invoice) => ({
+        ...invoice,
+        dueInDays: getDaysDifference(
+          new Date().toISOString(),
+          invoice?.dueDate
+        ),
+      }));
+      setInvoiceList(data);
+    }
+  }, [response]);
+
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
       <div className="container" style={{ height: '100%' }}>
         <UserDetails variant="invoice" />
-        <ReviewInvoiceSummary />
-        <InvoiceList invoices={response?.data?.invoices || []} />
+        <ReviewInvoiceSummary invoices={invoiceList || []} />
+        <InvoiceList invoices={invoiceList || []} />
       </div>
     </div>
   );

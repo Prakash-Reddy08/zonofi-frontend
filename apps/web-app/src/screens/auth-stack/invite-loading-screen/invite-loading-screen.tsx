@@ -15,6 +15,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
+  const docNumbers = searchParams.getAll('docNumber');
 
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();
@@ -31,12 +32,16 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [inviteId]);
 
-  console.log(orderId, inviteDetailsResponse);
-
   useEffect(() => {
     if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+      else if (docNumbers)
+        navigate(
+          `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+            .map((docNumber) => `docNumbers=${docNumber}`)
+            .join('&')}`
+        );
       else navigate(WEBROUTES.ERROR_SCREEN);
     }
   }, [inviteDetailsResponse, orderId]);
