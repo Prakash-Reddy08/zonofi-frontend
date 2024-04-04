@@ -1,5 +1,12 @@
 import * as React from 'react';
-import { Modal, SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  Modal,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+  getConfigValue,
+  globalStyles,
+} from '@zonofi/shared';
 import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { dispatch, openZoeyDrawer } from '@zonofi/seller-rtk-store';
@@ -8,10 +15,26 @@ import { Button } from '@mui/material';
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+
+  const client_base_url = getConfigValue('APP_ENDPOINT');
+  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
+  const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
+    wapp_platform_number
+  )}`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
   };
+
+  React.useEffect(() => {
+    if (copied) {
+      setTimeout(() => {
+        setCopied(false);
+      }, 1500);
+    }
+  }, [copied]);
+
   return (
     <div
       style={{
@@ -102,7 +125,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </div>
             <div className="threads-wapp-invite-modal-section-3">
               <div>
-                <img src={SHARED_SVGS.InviteLinkIcon} width={28} height={28} />
+                <img src={SHARED_SVGS.InviteLinkIcon} width={26} height={26} />
               </div>
               <div className="invite-modal-section-3-text">
                 <span
@@ -117,6 +140,25 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 >
                   Copy the link and share it with in your WhatsApp groups.
                 </span>
+                <div className="wapp-invite-modal-mobile-container">
+                  <span
+                    className="wapp-invite-modal-mobile comms-font-size-regular"
+                    style={{ ...theme.fontConfig.regular }}
+                  >
+                    {invite_url}
+                  </span>
+                  {copied ? (
+                    <COMMS_SVGS.TickCircle className="wapp-invite-modal-mobile-copy" />
+                  ) : (
+                    <COMMS_SVGS.CopyIcon
+                      className="wapp-invite-modal-mobile-copy"
+                      onClick={() => {
+                        navigator.clipboard.writeText(invite_url || '');
+                        setCopied(true);
+                      }}
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>

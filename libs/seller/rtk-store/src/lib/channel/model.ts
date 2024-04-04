@@ -209,3 +209,24 @@ export interface ChannelMedia {
   type: string;
   file: string;
 }
+
+export interface GetWhatsappTemplateRequest {
+  sellerWorkspaceId: string;
+}
+
+interface Component {
+  type: string;
+  text: string;
+  example?: {
+    body_text: string[][];
+  };
+}
+
+export interface GetWhatsappTemplateResponse {
+  name: string;
+  components: Component[];
+  language: string;
+  status: string;
+  category: string;
+  id: string;
+}

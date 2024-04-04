@@ -18,6 +18,11 @@
     aspect-ratio: 300 / 144;
   }
 
+  .dashed-line {
+    width: 100%;
+    border-bottom: 1px dashed var(--chat--light__border--6);
+  }
+
   .card-header {
     padding: 12px 16px;
     font-size: 14px;

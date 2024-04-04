@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
+  LoadingSpinner,
   RemoveFromS3,
   ThemeContext,
   UploadToS3,
@@ -19,6 +20,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
 import { WarningModal } from '@zonofi/comms-channels-stack';
+import jsQR from 'jsqr';
 
 interface QrImageListProps {
   selected: ChannelMedia;
@@ -37,6 +39,8 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const [qrCodes, setQrCodes] = useState<ChannelMedia[]>([]);
   const [warningModal, setWarningModal] = useState(false);
   const [deleteFileName, setDeleteFileName] = useState('');
+  const [isInvalidQR, setIsInvalidQR] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const cardWidth = 165;
 
@@ -69,18 +73,55 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     [response?.data?.length]
   );
 
+  const validateQRCode = async (file: File) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = (event) => {
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          ctx.drawImage(image, 0, 0, image.width, image.height);
+
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height);
+          if (code) {
+            // QR code detected
+            console.log('QR Code Data:', code.data);
+            // Perform validation on code.data as needed
+            resolve(true);
+          } else {
+            resolve(false);
+          }
+        };
+        image.src = event.target.result?.toString();
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleUpload = async () => {
     const result = await getDocumentAsync({
       type: 'image/*',
       multiple: false,
     });
     if (result) {
+      setIsUploading(true);
       const success = result.type === 'success';
       if (success && result?.output) {
         const files = result?.output;
         setFile(files[0]);
         const file = files[0].file;
-        if (file)
+        console.log('file: ', file);
+        const isQRValid = await validateQRCode(file);
+
+        console.log('isQRValid: ', isQRValid);
+
+        if (isQRValid) {
+          setIsInvalidQR(false);
           upload({
             workspaceId,
             documentType: 'payment',
@@ -88,6 +129,10 @@ export const QrImageList: React.FC<QrImageListProps> = ({
             mimeType: file.type,
             subType: 'qr_code',
           });
+        } else {
+          setIsInvalidQR(true);
+          setIsUploading(false);
+        }
       }
     }
   };
@@ -105,6 +150,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     const uploadFile = { type: file.file.type, uri: file.uri as string };
     await UploadToS3(presignedUrl, uploadFile);
     fetchUploadedFiles();
+    setIsUploading(false);
   };
 
   useEffect(() => {
@@ -155,17 +201,23 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         }}
         onClick={handleUpload}
       >
-        <COMMS_SVGS.UploadArrow color={theme.secondary} />
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: theme.secondary,
-            fontSize: 14,
-            textAlign: 'center',
-          }}
-        >
-          Upload QR Image
-        </span>
+        {isUploading ? (
+          <LoadingSpinner size={'small'} />
+        ) : (
+          <>
+            <COMMS_SVGS.UploadArrow color={theme.secondary} />
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: theme.secondary,
+                fontSize: 14,
+                textAlign: 'center',
+              }}
+            >
+              Upload QR Image
+            </span>
+          </>
+        )}
       </div>
     );
   };
@@ -235,6 +287,17 @@ export const QrImageList: React.FC<QrImageListProps> = ({
           Manage your UPI QR image. With this QR your will be able to collect
           payment for the buyer.
         </div>
+        {isInvalidQR && (
+          <span
+            className="comms-font-size-small"
+            style={{
+              color: colors.persianRed.color,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Invalid image uploaded. Please upload a QR code
+          </span>
+        )}
       </div>
       <div className="qr-image-list">
         {initialCard !== 0 && (

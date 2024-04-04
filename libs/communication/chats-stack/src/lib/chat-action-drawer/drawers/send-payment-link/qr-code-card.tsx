@@ -47,6 +47,8 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
               style={{
                 padding: 2,
                 borderRadius: 4,
+                cursor: 'pointer',
+                border: '1px solid transparent',
                 ...(hover && {
                   border: `1px solid ${theme.secondary}`,
                   background: `${theme.secondary}1A`,

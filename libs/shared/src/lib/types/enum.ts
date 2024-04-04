@@ -597,6 +597,7 @@ export enum MessageType {
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
+  WHATSAPP_CAMPAIGN = 'wa-campaign',
 }
 
 export enum AppId {
@@ -650,4 +651,5 @@ export enum ChatActionType {
   PAYMENT_REJECTED = 'Payment Rejected',
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
+  SEND_TEMPLATE = 'Send Template',
 }
