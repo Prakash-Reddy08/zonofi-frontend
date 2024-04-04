@@ -7,7 +7,8 @@ import {
   getZoeyDrawerIsOpen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZoeyFooter } from '@zonofi/communication-zoey-stack';
+import { ZoeyActionButton, ZoeyFooter } from '@zonofi/communication-zoey-stack';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 export const ZoeyDrawer: React.FC<any> = () => {
   const isOpen = useAppSelector(getZoeyDrawerIsOpen);
@@ -24,6 +25,12 @@ export const ZoeyDrawer: React.FC<any> = () => {
     >
       <div className="zoey-drawer-main">
         <div className="zoey-chat"></div>
+        <div>
+          {/* <ZoeyActionButton
+            btnText="View Invoices"
+            btnIcon={<COMMS_SVGS.Eye className={'zoey-input-reminder-eye'} />}
+          /> */}
+        </div>
         <ZoeyFooter />
       </div>
     </Drawer>
