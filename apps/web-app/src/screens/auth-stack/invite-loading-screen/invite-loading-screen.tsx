@@ -15,6 +15,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const params = useParams();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirectUrl');
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
@@ -34,15 +35,15 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [inviteId]);
 
-  console.log(orderId, inviteDetailsResponse);
-
   useEffect(() => {
-    if (inviteDetailsResponse?.isSuccess) {
+    if (redirectUrl) {
+      window.location.assign(redirectUrl);
+    } else if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
       else navigate(WEBROUTES.ERROR_SCREEN);
     }
-  }, [inviteDetailsResponse, orderId]);
+  }, [inviteDetailsResponse, invoiceId, orderId, redirectUrl]);
 
   return (
     <div
