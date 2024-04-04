@@ -374,6 +374,21 @@ export const ChatDrawerForSendTemplate: React.FC<
       },
     };
 
+    const textData = getTemplatesResponse?.data
+      ?.find((item) => item.name === selectedTemplate)
+      .components[0]?.text?.split(/(\{\{\d+\}\})/)
+      .map((part, index) => {
+        // Check if the part matches the pattern {{number}}
+        if (part.match(/\{\{\d+\}\}/)) {
+          // If it matches, render it as a separate component
+          const number = part.match(/\d+/)[0];
+          return inputValues[`${selectedTemplate}_${number}`];
+        } else {
+          // If it doesn't match, return it as a text
+          return part;
+        }
+      });
+
     const message: MessagePayload = {
       cId: channelId,
       sId: userId,
@@ -390,7 +405,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       chnType: channel?.channelType,
       _v: 2,
       template: templateData,
-      text: 'test',
+      text: textData.join(''),
     };
 
     publishMessage(channelId, message, userId).then(() => {

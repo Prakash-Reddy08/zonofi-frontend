@@ -335,6 +335,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         messageData={template as TemplateFormat}
         templateData={whatsappTemplateData}
         className={className}
+        text={initialText}
       />
     ),
   };
