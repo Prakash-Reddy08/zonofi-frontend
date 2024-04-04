@@ -1,8 +1,9 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
-import { StylesObj } from './campaigns';
+import { StylesObj, CanvasBackground } from './campaigns';
 import { v4 as uuidv4 } from 'uuid';
 import { defaultColorCodes } from './defaultColors';
+import { backgrounds } from './stickerdata';
 
 import {
   View,
@@ -20,11 +21,12 @@ import {
   colors,
   Button,
   fontConfig,
+  GradientButton,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { ChromePicker } from 'react-color';
-import './styles.scss';
+import './backgroundStyles.scss';
 
 interface BackgroundPalette {
   backgroundId: string;
@@ -38,7 +40,15 @@ interface BackgroundsProps {
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  handleStyleChange: (selectedObject: StylesObj) => void
+  handleStyleChange: (selectedObject: StylesObj) => void;
+  setBackgroundCanvasImage: React.Dispatch<
+    React.SetStateAction<CanvasBackground>
+  >;
+}
+
+interface Gradient {
+  direction: string;
+  colors: string[];
 }
 
 export const Backgrounds: React.FC<BackgroundsProps> = ({
@@ -49,21 +59,33 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   setHistory,
   setindexHistory,
   handleStyleChange,
+  setBackgroundCanvasImage,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [searchInput, setSearchInput] = useState('');
   const [isSearchActive, setSearchActive] = useState(false);
   const [colourPopup, setColourPopup] = useState(false);
-  const [color, setColor] = useState('#2D2F39B3');
-  const [colorId, setColorId] = useState('')
+  const [color, setColor] = useState('#4072D2');
+  const [colorId, setColorId] = useState('');
+  const [buttonVarient, setButtonVarient] = useState('Add');
 
-  const [colorPalettes, setColorPalettes] = useState<BackgroundPalette[]>([]);
+  const gradientDirections = [
+    'to bottom',
+    'to top',
+    'to right',
+    'to left',
+    '45deg',
+    '135deg',
+  ];
+  const [gradient, setGradient] = useState<Gradient>({
+    direction: gradientDirections[0],
+    colors: [],
+  });
 
-  const defaultBackGrounds: BackgroundPalette[] = defaultColorCodes?.map((x, index) => ({
-    backgroundId: `${index}`,
-    backgroundCode: x,
-  }));
+  const [backgroundPalettes, setBackgroundPalettes] = useState<
+    BackgroundPalette[]
+  >([]);
 
   const handleBackgroundChange = (backgroundCode: string) => {
     let index;
@@ -72,7 +94,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
         (item) => item.id === selectedObject.id
       );
     }
-    handleStyleChange({backgroundColor: backgroundCode})
+    handleStyleChange({ backgroundColor: backgroundCode });
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       updateObject.backgroundColor = backgroundCode;
@@ -85,21 +107,13 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   };
 
   useEffect(() => {
-    setColorPalettes([
-      {
-        backgroundId: uuidv4(),
-        backgroundCode: theme.text.primary,
-      },
-      {
-        backgroundIdd: uuidv4(),
-        backgroundCode: '#285376',
-      },
-      {
-        colorId: uuidv4(),
-        backgroundCode: '#4481B4',
-      },
+    const defaultBackgrounds = ['#FFFFFF', '#fe904d', '#7ed957', '#ca6de4'];
 
-    ]);
+    const backgroundPalettes = defaultBackgrounds?.map((x) => ({
+      backgroundId: uuidv4(),
+      backgroundCode: x,
+    }));
+    setBackgroundPalettes(backgroundPalettes);
   }, []);
 
   const [popup, setPopup] = useState({
@@ -114,7 +128,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       icon={content}
       arrow={true}
       color={'transparent'}
-      position={['bottom left']}
+      position={['top left']}
       event={'click'}
       boxShadow={false}
       onOpen={() => setColorId(id)}
@@ -126,20 +140,104 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       }}
       content={
         colourPopup && (
-          <View style={{ padding: 2 }}>
+          <div style={styles.chromePickerContainer}>
             <ChromePicker
               color={color}
               onChange={(val) => {
                 setColor(val.hex);
-                const updatedColorPalettes = colorPalettes?.map((x) =>
-                  x?.colorId === id ? { ...x, colorCode: val.hex } : x
+                const updatedBackgroundPalettes = backgroundPalettes?.map((x) =>
+                  x?.backgroundId === id ? { ...x, backgroundCode: val.hex } : x
                 );
-                setColorPalettes(updatedColorPalettes);
+                setBackgroundPalettes(updatedBackgroundPalettes);
               }}
               styles={customColorPickerStyles}
               className="chrome-picker"
             />
-          </View>
+            <div style={{ marginTop: -160 }}>
+              <p
+                style={{
+                  ...styles.text,
+                  ...{
+                    fontSize: 14,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                }}
+              >
+                Directions
+              </p>
+              <div
+                style={{ ...styles.directionContainer, ...{ marginTop: -19 } }}
+              >
+                {gradientDirections?.map((x) => (
+                  <p
+                    onClick={() => {
+                      setGradient({ ...gradient, direction: x });
+                    }}
+                    style={{
+                      ...styles.directionText,
+                      ...{
+                        backgroundColor:
+                          gradient?.direction === x ? '#70AEF8' : '#A3A7A9',
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    }}
+                  >
+                    {x}
+                  </p>
+                ))}
+              </div>
+
+              <p
+                style={{
+                  ...styles.text,
+                  ...{
+                    marginTop: 11,
+                    color: '#3A80C5',
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                  },
+                }}
+                onClick={() => {
+                  const colors = [...gradient.colors, color];
+                  setGradient({ ...gradient, colors });
+                }}
+              >
+                Add Color
+              </p>
+              <div style={styles.directionContainer}>
+                {gradient.colors?.map((colorCode: string) => (
+                  <div
+                    style={{
+                      ...styles.flexColumn,
+                      ...{ width: 48, marginRight: 4 },
+                    }}
+                  >
+                    <div
+                      style={styles.crossContainer}
+                      onClick={() => {
+                        const filteredColors = gradient.colors?.filter(
+                          (code) => code !== colorCode
+                        );
+                        setGradient({ ...gradient, colors: filteredColors });
+                      }}
+                    >
+                      <p style={styles.crossText}>✖</p>
+                    </div>
+
+                    <div
+                      style={{
+                        ...styles.colorContainer,
+                        ...{ backgroundColor: colorCode, marginTop: -4 },
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         )
       }
       padding={'0px'}
@@ -189,7 +287,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     />
   );
 
-  const isAddColorActive = popup.id === 'Add a new colour' && popup.active;
+  const isAddColorActive = popup.id === 'Add a new Gradient' && popup.active;
 
   const customColorPickerStyles = {
     saturation: {
@@ -200,9 +298,14 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     },
   };
 
-  const getColors = (colorPalettes: ColorPalette[], isDefault: boolean) =>
-    colorPalettes?.map((data) => {
-      const isColorActive = popup.id === data?.colorCode && popup.active;
+  const getColors = (
+    backgroundPalettes: BackgroundPalette[],
+    isDefault: boolean
+  ) =>
+    backgroundPalettes?.map((data) => {
+      const isColorActive =
+        (popup.id === data?.backgroundCode && popup.active) ||
+        data?.backgroundCode === '#FFFFFF';
       return (
         <View style={styles.colorContainer}>
           {getCustomPopup(
@@ -225,8 +328,12 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   },
                 }}
                 onClick={() => {
-          
-                  handleColorChange(data?.colorCode);
+                  setBackgroundCanvasImage({
+                    backgroundImage: '',
+                    backgroundColor: data?.backgroundCode,
+                    backgroundGradients: '',
+                  });
+                  handleBackgroundChange(data?.backgroundCode);
                   !isDefault && setColourPopup(!colourPopup);
                 }}
               >
@@ -235,7 +342,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     ...styles.colorPickerContainer,
                     ...{
                       backgroundImage: 'none',
-                      backgroundColor: data?.colorCode,
+                      backgroundColor: data?.backgroundCode,
                       width: isColorActive ? 36.5 : 44.5,
                       height: isColorActive ? 36.5 : 44.5,
                       borderRadius: isColorActive ? 0 : 5,
@@ -244,13 +351,34 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   }}
                 ></div>
               </div>,
-              data?.colorCode
+              data?.backgroundCode
             ),
-            data?.colorId
+            data?.backgroundId
           )}
         </View>
       );
     });
+
+  const getBackgrounds = () => {
+    return (
+      <div style={styles.backgroundContainer}>
+        {backgrounds?.map((src) => (
+          <img
+            src={src}
+            alt={src}
+            style={styles.backgroundStyles}
+            onClick={() =>
+              setBackgroundCanvasImage({
+                backgroundImage: src,
+                backgroundColor: '',
+                backgroundGradients: '',
+              })
+            }
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -321,12 +449,12 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                   }}
                 >
-                  Backgrounds
+                  Background colors
                 </Text>
               </View>
               <View style={styles.documentColorsContainer}>
-                <View style={styles.colorContainer}>
-                  {getCustomPopup(
+                {/* <View style={styles.colorContainer}> */}
+                {/* {getCustomPopup(
                     getToolTip(
                       <div
                         style={{
@@ -368,13 +496,71 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                       'Add a new colour'
                     ),
                     'custom'
-                  )}
-                </View>
+                  )} */}
+                {/* </View> */}
 
-                {getColors(colorPalettes, false)}
+                {getColors(backgroundPalettes, false)}
               </View>
               <View style={styles.separator} />
-              <View style={[styles.flexRow]}>
+
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                }}
+              >
+                Gradient colors
+              </Text>
+              <View style={[styles.documentColorsContainer]}>
+                <View style={styles.colorContainer}>
+                  {getCustomPopup(
+                    getToolTip(
+                      <div
+                        style={{
+                          ...styles.colorPicker,
+                          ...{
+                            borderWidth: isAddColorActive ? 2 : 0,
+                            borderStyle: isAddColorActive && 'solid',
+                            width: isAddColorActive ? 41.5 : 44.5,
+                            height: isAddColorActive ? 41.5 : 44.5,
+                            borderColor: colourPopup
+                              ? '#b88bfe'
+                              : isAddColorActive
+                              ? '#969ba0'
+                              : theme.enableEdit
+                              ? 'transparent'
+                              : '#bfc4c8',
+                            padding:
+                              popup.id === 'Add a new Gradient' && popup.active
+                                ? 0
+                                : 0,
+                          },
+                        }}
+                        onClick={() => setColourPopup(!colourPopup)}
+                      >
+                        <div
+                          style={{
+                            ...styles.colorPickerContainer,
+                            ...{
+                              width: isAddColorActive ? 36.5 : 44.5,
+                              height: isAddColorActive ? 36.5 : 44.5,
+                              borderRadius: isAddColorActive ? 0 : 5,
+                              transition: 'width 0.1s ease, height 0.1s ease',
+                            },
+                          }}
+                        >
+                          <div style={styles.addButtonStyles}>+</div>
+                        </div>
+                      </div>,
+                      'Add a new Gradient'
+                    ),
+                    'custom'
+                  )}
+                </View>
+              </View>
+
+              <View style={styles.separator} />
+              <View style={[styles.flexRow, { marginBottom: 10 }]}>
                 <Image
                   source={{ uri: SHARED_SVGS.DefaultColour }}
                   style={styles.imageStyles}
@@ -385,27 +571,16 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                   }}
                 >
-                  Default Colours
+                  Backgrounds
                 </Text>
               </View>
-              <Text
-                style={{
-                  color: colors.gray.color,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 12,
-                  marginTop: 8,
-                  marginBottom: -1,
-                }}
-              >
-                Solid Colours
-              </Text>
               <View style={styles.documentColorsContainer}>
-                {getColors(defaultColors, true)}
+                {getBackgrounds()}
               </View>
             </>
           )}
         </ScrollView>
-        {colourPopup &&  colorId === 'custom' && (
+        {colourPopup && colorId === 'custom' && (
           <View style={styles.button}>
             <Button
               variant={'gradient'}
@@ -413,15 +588,14 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
               onPress={
                 () => {
                   // if(colorPalettes?.every((x) => x?.colorCode !== color)) {
-                  setColorPalettes([
-                    ...colorPalettes,
+                  setBackgroundPalettes([
+                    ...backgroundPalettes,
                     {
-                      colorId: uuidv4(),
-                      colorCode: color,
+                      backgroundId: uuidv4(),
+                      backgroundCode: color,
                     },
                   ]);
                 }
-
                 //   }
               }
               disabled={false}
@@ -452,10 +626,14 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     backgroundColor: '#ccc',
-    marginVertical: 20,
+    marginVertical: 15,
   },
   colorsContainer: {
     flex: 1,
+  },
+  flexColumn: {
+    display: 'flex',
+    flexDirection: 'column',
   },
   textInput: {
     flexDirection: 'row',
@@ -484,6 +662,13 @@ const styles = StyleSheet.create({
     width: 24,
     marginRight: 5,
   },
+  backgroundStyles: {
+    width: 100,
+    height: 120,
+    marginBottom: 10,
+    borderRadius: 4,
+    cursor: 'pointer',
+  },
   colorPicker: {
     height: 44.5,
     width: 44.5,
@@ -496,8 +681,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   colorPickerContainer: {
-    backgroundImage:
-      `url(${SHARED_SVGS.ColorPicker})`,
+    backgroundImage: `url(${SHARED_SVGS.ColorPicker})`,
     backgroundSize: 'cover',
     height: 44.5,
     width: 44.5,
@@ -537,10 +721,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonContainer: {
-    borderRadius: 5,
+    borderRadius: 4,
     maxHeight: 40,
-    height: 40,
-    width: 314,
+    height: 36,
+    width: 234,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -552,6 +736,63 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
+  backgroundContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: '100%',
+    justifyContent: 'space-evenly',
+  },
+  directionContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: '100%',
+    height: 'auto',
+    paddingLeft: 10,
+    // alignItems: 'center',
+  },
+  directionText: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 12,
+    borderRadius: 4,
+    marginRight: 5,
+    marginBottom: -8,
+    height: 25,
+    width: 65,
+    color: '#fff',
+    cursor: 'pointer',
+  },
+  chromePickerContainer: {
+    borderRadius: 4,
+    width: 225,
+  },
+  text: {
+    marginTop: -13,
+    paddingLeft: 10,
+  },
+  crossText: {
+    fontSize: 10,
+    cursor: 'pointer',
+    color: '#fff',
+  },
+  crossContainer: {
+    alignSelf: 'flex-end',
+    backgroundColor: 'grey',
+    height: 15,
+    width: 15,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    cursor: 'pointer',
+    zIndex: 3232,
+    position: 'absolute',
+    marginTop: -8,
+  },
 });
 
-export default Colors;
+export default Backgrounds;

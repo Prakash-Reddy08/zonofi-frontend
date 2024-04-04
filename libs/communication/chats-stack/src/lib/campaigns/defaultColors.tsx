@@ -3,7 +3,7 @@ export const defaultColorCodes = [
     '#545454',
     '#727372',
     '#a7a6a7',
-    '#ffffff',
+    '#FFFFFF',
     '#d8d9d8',
     '#ff5657',
     '#ff67c4',

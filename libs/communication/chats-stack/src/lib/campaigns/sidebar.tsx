@@ -19,7 +19,7 @@ interface SideBarProps {
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
-  Tab;
+  Tab: string;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({

@@ -283,7 +283,7 @@ export const TextTab: React.FC<TextTabProps> = ({
                           color: theme.text.primary,
                           fontFamily: font,
                           fontSize: 16,
-                          width: 200,
+                          width: 145,
                         }}
                         onPress={() => {
                           changeFontFamily(font);

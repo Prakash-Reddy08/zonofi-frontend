@@ -1,10 +1,11 @@
 import { SideBar } from './sidebar';
 import { CampaignLayout } from './campaignLayout';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Colours from './colours';
 import ContentEditable from 'react-contenteditable';
+import { Backgrounds } from './backgrounds';
 import _ from 'lodash';
 
 export interface StylesObj {
@@ -31,6 +32,8 @@ export interface StylesObj {
   textDecoration?: string;
   textAlign?: string;
   backgroundColor?: string;
+  background?: boolean;
+  zIndex?: number;
 }
 
 export const sidebarNav = [
@@ -49,13 +52,20 @@ export interface StylesObject {
   color?: string;
 }
 
+export interface CanvasBackground {
+  backgroundImage?: string;
+  backgroundColor?: string;
+  backgroundGradients?: string;
+  styles?: StyleProp<ViewStyle>;
+}
+
 export const Campaigns: React.FC = () => {
   const [arrayObjectsLayer, setArrayObjectsLayer] = useState<StylesObj[]>([]);
   const [selectedObject, setSelectedObject] = useState<StylesObj>();
   const [indexHistory, setindexHistory] = useState(-1);
   const [History, setHistory] = useState<StylesObj[][]>([]);
 
-  const [showColorsSidebar, setColorsSidebar] = useState(false);
+  const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,6 +73,14 @@ export const Campaigns: React.FC = () => {
   const [selectedRange, setSelectedRange] = useState(null);
   const editableRef = useRef(null);
   const [updatedHtml, setUpdatedHtml] = useState([]);
+  const [backgroundCanvasImage, setBackgroundCanvasImage] =
+    useState<CanvasBackground>({
+      backgroundImage: '',
+      backgroundColor: '',
+      backgroundGradients: '',
+      styles: {}
+    });
+
   const [selectedStyles, setSelectedStyles] = useState<StylesObject>({
     textAlign: 'flex-start',
     fontStyle: 'normal',
@@ -393,7 +411,7 @@ export const Campaigns: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={{ maxWidth: 260, width: 260 }}>
-        {showColorsSidebar ? (
+        {selectedSidebar === 'colors' ? (
           <Colours
             setArrayObjectsLayer={setArrayObjectsLayer}
             setSelectedObject={setSelectedObject}
@@ -402,6 +420,17 @@ export const Campaigns: React.FC = () => {
             selectedObject={selectedObject}
             arrayObjectsLayer={arrayObjectsLayer}
             handleStyleChange={handleStyleChange}
+          />
+        ) : selectedSidebar === 'backgrounds' ? (
+          <Backgrounds
+            setArrayObjectsLayer={setArrayObjectsLayer}
+            setSelectedObject={setSelectedObject}
+            setHistory={setHistory}
+            setindexHistory={setindexHistory}
+            selectedObject={selectedObject}
+            arrayObjectsLayer={arrayObjectsLayer}
+            handleStyleChange={handleStyleChange}
+            setBackgroundCanvasImage={setBackgroundCanvasImage}
           />
         ) : (
           <SideBar
@@ -429,12 +458,14 @@ export const Campaigns: React.FC = () => {
           arrayObjectsLayer={arrayObjectsLayer}
           History={History}
           indexHistory={indexHistory}
-          setColorsSidebar={setColorsSidebar}
+          setSelectedSidebar={setSelectedSidebar}
           selectedObject={selectedObject}
           selectedStyles={selectedStyles}
           setTab={setTab}
+          backgroundCanvasImage={backgroundCanvasImage}
           canvasAreaLayout={canvasAreaLayout}
           handleStyleChange={handleStyleChange}
+          setBackgroundCanvasImage={setBackgroundCanvasImage}
         />
       </View>
     </View>

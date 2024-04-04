@@ -38,7 +38,7 @@ interface ColorsProps {
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  handleStyleChange: (selectedObject: StylesObj) => void
+  handleStyleChange: (selectedObject: StylesObj) => void;
 }
 
 export const Colors: React.FC<ColorsProps> = ({
@@ -55,8 +55,8 @@ export const Colors: React.FC<ColorsProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [isSearchActive, setSearchActive] = useState(false);
   const [colourPopup, setColourPopup] = useState(false);
-  const [color, setColor] = useState('#2D2F39B3');
-  const [colorId, setColorId] = useState('')
+  const [color, setColor] = useState('#4072D2');
+  const [colorId, setColorId] = useState('');
 
   const [colorPalettes, setColorPalettes] = useState<ColorPalette[]>([]);
 
@@ -73,8 +73,8 @@ export const Colors: React.FC<ColorsProps> = ({
       );
     }
     const selection = window.getSelection();
-    console.log('selection', selection?.toString())
-    handleStyleChange({fill: colorCode})
+    console.log('selection', selection?.toString());
+    handleStyleChange({ fill: colorCode });
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
       updateObject.fill = colorCode;
@@ -203,7 +203,9 @@ export const Colors: React.FC<ColorsProps> = ({
 
   const getColors = (colorPalettes: ColorPalette[], isDefault: boolean) =>
     colorPalettes?.map((data) => {
-      const isColorActive = popup.id === data?.colorCode && popup.active;
+      const isColorActive =
+        (popup.id === data?.colorCode && popup.active) ||
+        data?.colorCode === '#FFFFFF';
       return (
         <View style={styles.colorContainer}>
           {getCustomPopup(
@@ -226,7 +228,6 @@ export const Colors: React.FC<ColorsProps> = ({
                   },
                 }}
                 onClick={() => {
-          
                   handleColorChange(data?.colorCode);
                   !isDefault && setColourPopup(!colourPopup);
                 }}
@@ -406,7 +407,7 @@ export const Colors: React.FC<ColorsProps> = ({
             </>
           )}
         </ScrollView>
-        {colourPopup &&  colorId === 'custom' && (
+        {colourPopup && colorId === 'custom' && (
           <View style={styles.button}>
             <Button
               variant={'gradient'}
@@ -497,8 +498,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   colorPickerContainer: {
-    backgroundImage:
-      `url(${SHARED_SVGS.ColorPicker})`,
+    backgroundImage: `url(${SHARED_SVGS.ColorPicker})`,
     backgroundSize: 'cover',
     height: 44.5,
     width: 44.5,
@@ -538,10 +538,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonContainer: {
-    borderRadius: 5,
+    borderRadius: 4,
     maxHeight: 40,
-    height: 40,
-    width: 314,
+    height: 36,
+    width: 234,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

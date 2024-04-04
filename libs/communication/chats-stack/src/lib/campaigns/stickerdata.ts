@@ -11,6 +11,14 @@ import checkout from './Images/checkout.png'
 import order from './Images/order.png'
 import boxCheck from './Images/box-check.png'
 
+
+import background1 from './Images/background-1.png';
+import background2 from './Images/background-2.png';
+import background3 from './Images/background-3.png';
+import background4 from './Images/background-4.png';
+import background5 from './Images/background-5.png';
+import background6 from './Images/background-6.png';
+
 export const stickersData = [
     {
       url:box,
@@ -25,7 +33,7 @@ export const stickersData = [
       alt:"deliveryImage"
     },
     {
-      url:orderNow,
+      url: orderNow,
       width:90,
       alt:"orderNow"
     },
@@ -61,8 +69,14 @@ export const stickersData = [
       width:90,
       alt:"call"
     },
-    
-    
-    
   ];
   
+
+  export const backgrounds = [
+    background1,
+    background2,
+    background3,
+    background4,
+    background5,
+    background6
+  ]

@@ -20,7 +20,7 @@ interface CampaignHeaderProps {
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  setColorsSidebar: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedSidebar: React.Dispatch<React.SetStateAction<string>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
@@ -35,7 +35,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setSelectedObject,
   setHistory,
   setindexHistory,
-  setColorsSidebar,
+  setSelectedSidebar,
   setTab,
   selectedStyles,
   handleStyleChange,
@@ -50,6 +50,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const [alignment, setAlignment] = useState('left');
   const currentTheme = useContext(ThemeContext);
   const [colorsActive, setColorsActive] = useState(false);
+  const [backgroundsActive, setBackgroundsActive] = useState(false)
   const [fontFamilyActive, setFontFamilyActive] = useState(false);
 
   const { theme } = currentTheme;
@@ -286,7 +287,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             }}
             onPress={() => {
               setTab('TEXT');
-              setColorsSidebar(false);
+              setSelectedSidebar('');
               setColorsActive(false);
               setFontFamilyActive(!fontFamilyActive);
             }}
@@ -384,6 +385,48 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               ? styles.activeStyleButton
               : {
                   backgroundColor:
+                    popup.id === 'Backgrounds' && popup.active
+                      ? '#f3f2f5'
+                      : 'transparent',
+                }),
+            ...{ height: 25, width: 25 },
+          }}
+          onClick={() => {
+            setBackgroundsActive(!backgroundsActive);
+            setSelectedSidebar('backgrounds');
+            setColorsActive(false)
+            setFontFamilyActive(false);
+            // handleColorChange(color);
+          }}
+        >
+          <Icon
+            name="background-color"
+            type="foundation"
+            size={22}
+            color={theme.text.primary}
+            style={{marginTop: -7}}
+          />
+          <div
+              style={{
+                ...styles.colorContainer,
+                ...{
+                  background:
+                    'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
+                },
+              }}
+            />
+        </div>,
+        'Backgrounds'
+      )}
+
+      {getToolTip(
+        <div
+          style={{
+            ...styles.styleButton,
+            ...(colorsActive
+              ? styles.activeStyleButton
+              : {
+                  backgroundColor:
                     popup.id === 'Text Colour' && popup.active
                       ? '#f3f2f5'
                       : 'transparent',
@@ -392,7 +435,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           }}
           onClick={() => {
             setColorsActive(!colorsActive);
-            setColorsSidebar(!colorsActive);
+            setSelectedSidebar('colors');
             setFontFamilyActive(false);
             handleColorChange(color);
           }}
