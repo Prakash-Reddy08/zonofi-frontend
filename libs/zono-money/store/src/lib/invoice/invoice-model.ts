@@ -160,6 +160,7 @@ export interface Invoice {
   refOrderNumbers: string[];
   erpOrderNmber?: string;
   description?: string;
+  dueInDays?: number;
 }
 
 export interface InvoiceLine {
