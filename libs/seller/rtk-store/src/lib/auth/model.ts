@@ -387,7 +387,7 @@ export enum TrackEventType {
   SESSION_END = 'session_end',
   WAPP_INVITE_SHARED = 'wa_invite_shared',
   WAPP_INVITE_CLICKED = 'wa_invite_clicked',
-  SIGN_UP = '',
+  SIGN_UP = 'user_register',
 }
 
 export interface TrackEventRequest {
