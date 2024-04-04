@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   flex: 1;
-  border-radius: 25px;
+  border-radius: var(--zoey-ai-border-radius);
   border: 1px solid #dfe0e0;
   padding: 10px 20px;
   background-color: #ffffff;
