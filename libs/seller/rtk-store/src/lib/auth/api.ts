@@ -38,6 +38,7 @@ import {
   updateUser,
 } from './slice';
 import moment from 'moment';
+import { updateLogInTracked } from '../channel';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -281,6 +282,9 @@ export const userApi = Api.injectEndpoints({
     }),
     trackEvent: build.mutation<any, TrackEventRequest>({
       query(arg) {
+        if (arg.eventType === TrackEventType.LOG_IN) {
+          dispatch(updateLogInTracked(true));
+        }
         return {
           url: `track`,
           method: 'POST',

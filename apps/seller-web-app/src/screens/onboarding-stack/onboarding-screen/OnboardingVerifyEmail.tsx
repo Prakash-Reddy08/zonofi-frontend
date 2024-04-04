@@ -95,7 +95,6 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
     useEffect(() => {
       if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
         onContactsVerified(isLogin);
-        dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
       } else if (verifyEmailResponse?.isError) {
         onError((verifyEmailResponse?.error as any)?.data?.message);
       }

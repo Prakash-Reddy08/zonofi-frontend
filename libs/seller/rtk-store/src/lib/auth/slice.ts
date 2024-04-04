@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { userApi } from './api';
+import { userApi, useTrackEventMutation } from './api';
 import {
   SendOTPResponse,
   UserTokens,
@@ -36,7 +36,6 @@ export interface UserAuthState {
   loginTime: number;
   tempSupportUserData: User;
   pushNotificationToken: string;
-  isSessionStarted: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -102,7 +101,6 @@ export const initialUserAuthState: UserAuthState = {
       workspaceId: '',
     },
   },
-  isSessionStarted: false,
 };
 
 export const userSlice = createSlice({
@@ -118,6 +116,11 @@ export const userSlice = createSlice({
     onAuthSuccess(state, action: PayloadAction<User>) {
       console.log('auth success is happening on login on behalf', action);
       console.log(action);
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_IN,
+      //   })
+      // );
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -131,11 +134,6 @@ export const userSlice = createSlice({
       }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
-      // dispatch(
-      //   userApi.endpoints.trackEvent.initiate({
-      //     eventType: TrackEventType.LOG_IN,
-      //   })
-      // );
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -223,9 +221,7 @@ export const userSlice = createSlice({
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
-    updateIsSessionStarted(state, action: any) {
-      state.isSessionStarted = action.payload;
-    },
+
     updateUserPermissions(
       state,
       action: PayloadAction<UserPermissionsResponse[]>
@@ -283,12 +279,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-    // builder.addMatcher(
-    //   userApi.endpoints.getUser.matchFulfilled,
-    //   (state, action) => {
-    //     userSlice.caseReducers.onAuthSuccess(state, action);
-    //   }
-    // );
+    builder.addMatcher(
+      userApi.endpoints.trackEvent.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
     // builder.addMatcher(
     // userApi.endpoints.loginOnBehalf.matchFulfilled,
     // (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
@@ -343,7 +339,6 @@ export const {
   switchUserDataToSupperUserData,
   updatePushNotificationToken,
   updateUserProfile,
-  updateIsSessionStarted,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -429,7 +424,3 @@ export const getPushNotificationToken = createSelector(
   (state) => state.pushNotificationToken
 );
 
-export const getIsSessionStarted = createSelector(
-  getUserAuthState,
-  (state) => state.isSessionStarted
-);

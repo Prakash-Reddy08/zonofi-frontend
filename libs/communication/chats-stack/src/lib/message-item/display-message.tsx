@@ -330,7 +330,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         actions={actions}
       />
     ),
-    waCampaign: (
+    [MessageType.WHATSAPP_CAMPAIGN]: (
       <TemplateMessage
         messageData={template as TemplateFormat}
         templateData={whatsappTemplateData}
