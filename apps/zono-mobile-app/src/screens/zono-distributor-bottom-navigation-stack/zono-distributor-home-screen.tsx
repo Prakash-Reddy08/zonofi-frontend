@@ -117,13 +117,11 @@ export const ZonoDistributorHomeScreen: React.FC<
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
-      linkedWorkspaces.forEach((currWorkpace) => {
+      linkedWorkspaces?.forEach((currWorkpace) => {
         const foundCampaign =
-          campaignsRes.data[currWorkpace.principalWorkspaceId];
+          campaignsRes.data?.[currWorkpace.principalWorkspaceId];
         if (foundCampaign) {
-          const tempCampaigns = foundCampaign[
-            currWorkpace.principalWorkspaceId
-          ]?.map((campaign) => ({
+          const tempCampaigns = foundCampaign?.map((campaign) => ({
             imgUrl: campaign?.imageUrl,
             ...currWorkpace,
           }));
