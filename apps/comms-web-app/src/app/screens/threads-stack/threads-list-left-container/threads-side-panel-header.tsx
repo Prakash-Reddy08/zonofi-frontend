@@ -12,15 +12,21 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   TrackEventType,
   dispatch,
+  getToken,
   openZoeyDrawer,
+  useAppSelector,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+
+  const token = useAppSelector(getToken);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
 
@@ -28,7 +34,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const invite_url = `${client_base_url}/wa-invite?wa=${encodeURIComponent(
     wapp_platform_number
-  )}`;
+  )}&token=${token}`;
 
   const onClick = () => {
     dispatch(openZoeyDrawer());
@@ -62,12 +68,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           Zoey Ai
         </Button>
       </div>
-      <div
-        className="thread-left-wapp-container"
-        onClick={() => setOpenModal(true)}
-      >
-        <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
-      </div>
+      {loggedInUserType === 'principal' && (
+        <div
+          className="thread-left-wapp-container"
+          onClick={() => setOpenModal(true)}
+        >
+          <img src={SHARED_SVGS.WhatsAppIcon} width={27} height={27} />
+        </div>
+      )}
 
       <Modal
         open={openModal}
@@ -147,28 +155,34 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 >
                   Copy the link and share it with in your WhatsApp groups.
                 </span>
-                <div className="wapp-invite-modal-mobile-container">
-                  <span
+              </div>
+              <div className="wapp-invite-modal-copy-container">
+                {/* <span
                     className="wapp-invite-modal-mobile comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular }}
                   >
                     {invite_url}
-                  </span>
-                  {copied ? (
-                    <COMMS_SVGS.TickCircle className="wapp-invite-modal-mobile-copy" />
-                  ) : (
-                    <COMMS_SVGS.CopyIcon
-                      className="wapp-invite-modal-mobile-copy"
-                      onClick={() => {
-                        trackEventAPI({
-                          eventType: TrackEventType.WAPP_INVITE_SHARED,
-                        });
-                        navigator.clipboard.writeText(invite_url || '');
-                        setCopied(true);
-                      }}
-                    />
-                  )}
-                </div>
+                  </span> */}
+                {copied ? (
+                  <COMMS_SVGS.TickCircle
+                    width={30}
+                    height={30}
+                    className="wapp-invite-modal-mobile-copy"
+                  />
+                ) : (
+                  <COMMS_SVGS.CopyIcon
+                    width={30}
+                    height={30}
+                    className="wapp-invite-modal-link-copy"
+                    onClick={() => {
+                      trackEventAPI({
+                        eventType: TrackEventType.WAPP_INVITE_SHARED,
+                      });
+                      navigator.clipboard.writeText(invite_url || '');
+                      setCopied(true);
+                    }}
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -16,6 +16,8 @@ import {
   useAcceptPrincipalInviteMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
+  useTrackEventMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
@@ -59,6 +61,7 @@ export const OnboardingScreen: React.FC = () => {
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
@@ -66,11 +69,11 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      
+
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
     } else {
       getWorkspaceByGST({
@@ -104,13 +107,12 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      
+
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
-
     } else if (inviteDetails?.buyer?.email?.length > 0) {
       // Email exists
       sendOtpEmail({
@@ -139,9 +141,7 @@ export const OnboardingScreen: React.FC = () => {
       // Verify existing mobile
       setLoadingMessage('Sending OTP to existing mobile number');
       setScreen('loading');
-      setLoginMobileNumber(
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
-      );
+      setLoginMobileNumber(getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone);
       sendOtpMobileLogin({
         authChannel: 'mobile',
         mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
@@ -167,7 +167,7 @@ export const OnboardingScreen: React.FC = () => {
       acceptPrincipalInvite({
         inviteId: inviteDetails?.inviteId,
         workspaceId:
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
       });
     }
   };
@@ -225,6 +225,7 @@ export const OnboardingScreen: React.FC = () => {
         setScreen('mergeWorkspaces');
       } else {
         console.log('no workspace available');
+        trackEventAPI({ eventType: TrackEventType.SIGN_UP });
         navigate('/firmDetails');
       }
     } else if (getWorkspaceByGSTResponse?.isError) {
@@ -269,6 +270,7 @@ export const OnboardingScreen: React.FC = () => {
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!isEmpty(workspacesResponse.data)) {
+        trackEventAPI({ eventType: TrackEventType.SIGN_UP });
         dispatch(authenticate());
       }
     }

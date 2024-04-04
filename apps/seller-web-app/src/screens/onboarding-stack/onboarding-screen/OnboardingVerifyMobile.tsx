@@ -26,6 +26,7 @@ import {
   useTrackEventMutation,
   useVerifyOTPMutation,
   TrackEventType,
+  useLazyGetUserPermissionsSignUpQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -61,7 +62,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
   const [trackEventAPI] = useTrackEventMutation();
 
-  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsSignUpQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
