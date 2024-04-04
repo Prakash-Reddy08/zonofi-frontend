@@ -139,6 +139,11 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
+  flexRowAlBaselineJcStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'baseline',
+  },
   flexRowAlCenterJcSpaceEve: {
     alignItems: 'center',
     justifyContent: 'space-evenly',
@@ -901,6 +906,11 @@ export const globalStyles = StyleSheet.create({
   segoeUIBold8: {
     fontSize: 8,
     ...fonts.segoeUIBold,
+  },
+  textSecondaryGreyHmedium14: {
+    fontSize: 14,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
   },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
   HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
