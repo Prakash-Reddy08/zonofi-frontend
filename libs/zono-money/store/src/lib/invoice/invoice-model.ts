@@ -157,7 +157,7 @@ export interface Invoice {
   payments: InvPayment[];
   paymentDate?: string;
   outStandingAmount: number;
-  refOrderNumber: string[];
+  refOrderNumbers: string[];
   erpOrderNmber?: string;
   description?: string;
 }
@@ -467,4 +467,33 @@ export type InvoiceRootState = ReturnType<typeof store.getState>;
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
+}
+
+export interface InvoiceList {
+  invoices: Invoice[];
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+  customers: CustomerData[];
+}
+
+interface CustomerData {
+  customerId: string;
+  name: string;
+}
+
+export interface InvoiceRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }

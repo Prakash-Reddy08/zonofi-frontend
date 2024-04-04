@@ -1,7 +1,4 @@
-import {
-  LoadingComponent,
-  LoadingSpinner,
-} from '@zonofi/zono-money-design-system';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
   OnGuestUserAuthenticated,

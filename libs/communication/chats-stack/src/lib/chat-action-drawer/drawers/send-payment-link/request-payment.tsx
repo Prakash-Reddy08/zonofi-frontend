@@ -7,13 +7,11 @@ import _ from 'lodash';
 
 interface RequestPaymentProps {
   publishMessage: (amount: number, url: string, note?: string) => void;
-  allowUpload: boolean;
   amount?: number;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
   publishMessage,
-  allowUpload,
   amount,
 }) => {
   const { theme } = React.useContext(ThemeContext);
@@ -113,11 +111,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
           Send Payment Request
         </button>
       </div>
-      <QrImageList
-        isUpload={allowUpload}
-        selected={selected}
-        setSelected={setSelected}
-      />
+      <QrImageList selected={selected} setSelected={setSelected} />
     </div>
   );
 };
