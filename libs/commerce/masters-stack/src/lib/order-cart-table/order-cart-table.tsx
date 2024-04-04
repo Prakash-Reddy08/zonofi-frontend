@@ -33,6 +33,7 @@ type Row = Omit<RowData, 'original'> & {
     id: string;
     name: string;
     split: string;
+    creditLimit?: number;
     subRows: CartPOFileDisplayData[];
   };
 };
@@ -268,6 +269,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         segment={row.original.split}
         data={row.original.subRows}
         poFileId={poFileId}
+        creditLimit={row.original?.creditLimit}
         poFileImportSource={item.importSource}
       />
     );
