@@ -111,8 +111,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             variantToContent(ErrorVariants.WARNING).headerText
           );
         } else {
-          dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
-
           navigateToHomeScreen();
         }
       } else if (

@@ -77,6 +77,8 @@ export interface CommsState {
   replyingToMessage: MessagePayload | undefined;
   selectedMessageData: SelectedMessageData;
   whatsappTemplateData: GetWhatsappTemplateResponse[];
+  logInTracked: boolean;
+  isSessionStarted: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -127,6 +129,8 @@ export const initialCommsState: CommsState = {
     timetoken: '',
   },
   whatsappTemplateData: [],
+  logInTracked: false,
+  isSessionStarted: false,
 };
 
 export const commsSlice = createSlice({
@@ -227,6 +231,9 @@ export const commsSlice = createSlice({
       action: PayloadAction<ChannelTypeEnum>
     ) {
       state.threadTabNavigationValue = action.payload;
+    },
+    updateIsSessionStarted(state, action: any) {
+      state.isSessionStarted = action.payload;
     },
 
     upsertChannel(
@@ -350,6 +357,9 @@ export const commsSlice = createSlice({
     ) {
       state.selectedMessageData = action.payload;
     },
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.logInTracked = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -420,6 +430,8 @@ export const {
   updateThreadTabNavigationValue,
   updateReplyingToMessage,
   updateSelectedMessageData,
+  updateLogInTracked,
+  updateIsSessionStarted,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -528,3 +540,12 @@ export const getWhatsappTemplateData = createSelector(
   (state) => state.whatsappTemplateData
 );
 
+export const getLogInTracked = createSelector(
+  getCommsSliceState,
+  (state) => state.logInTracked
+);
+
+export const getIsSessionStarted = createSelector(
+  getCommsSliceState,
+  (state) => state.isSessionStarted
+);

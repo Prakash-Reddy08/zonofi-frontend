@@ -597,7 +597,7 @@ export enum MessageType {
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_CAMPAIGN = 'waCampaign',
+  WHATSAPP_CAMPAIGN = 'waCustomTemplate',
 }
 
 export enum AppId {

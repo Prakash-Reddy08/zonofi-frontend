@@ -113,7 +113,6 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
           getUserPermissions();
         }
         onMobileVerified(isLogin);
-        dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
       } else {
         onMobileVerified(false);
       }
