@@ -15,7 +15,7 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
   amount,
   firstSub,
   secondSub,
-  amountColor = colors['lightTheme'].textPrimary,
+  amountColor = colors['lightTheme'].primaryTextBlack,
   stock = false,
 }) => {
   const amountText = getFormattedAmount(Number(amount)).split('.');
@@ -23,34 +23,32 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
     <View style={[globalStyles.flexColumn]}>
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           globalStyles.mT2,
           {
-            color: stock
-              ? colors['lightTheme'].cashyGreen
-              : amountColor,
+            color: stock ? colors['lightTheme'].cashyGreen : amountColor,
           },
         ]}
       >
         {stock ? amount : amountText[0]}
         {!stock && (
-          <Text style={[globalStyles.poppinSemiBold12]}>
+          <Text style={[globalStyles.ttHovesDemiBold12]}>
             {amountText[1] ? `.${amountText[1]}` : Strings.DECIMAL}
           </Text>
         )}
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium10,
-          { color: colors['lightTheme'].grey },
+          globalStyles.ttHovesMedium12,
+          { color: colors['lightTheme'].textSecondary },
         ]}
       >
         {firstSub}
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium8,
-          { color: colors['lightTheme'].grey },
+          globalStyles.ttHovesMedium10,
+          { color: colors['lightTheme'].textSecondaryGRey },
         ]}
       >
         {secondSub}

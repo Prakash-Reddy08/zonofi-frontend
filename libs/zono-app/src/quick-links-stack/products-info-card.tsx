@@ -16,16 +16,22 @@ import _ from 'lodash';
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;
+  index?: number;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onPress,
+  index,
 }) => {
   return (
     <ThreeVerticalSectionsCard
       border={true}
       onPress={() => onPress(item?.id)}
-      containerStyles={[globalStyles.pV12, globalStyles.mV4]}
+      containerStyles={[
+        globalStyles.pV12,
+        globalStyles.mV6,
+        index === 0 && globalStyles.mT14,
+      ]}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>

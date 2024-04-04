@@ -34,7 +34,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
 
   return (
     <RNAnimated.ScrollView
-      style={[globalStyles.mH12, { overflow: 'visible' }]}
+      style={[globalStyles.mH12, { overflow: 'visible' }, globalStyles.mT10]}
       contentContainerStyle={{ paddingTop: absoluteHeaderHeight }}
       showsVerticalScrollIndicator={false}
       onScroll={RNAnimated.event(
@@ -56,23 +56,28 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         style={[
           globalStyles.flexColumn,
           globalStyles.pH12,
-          globalStyles.pV12,
+          globalStyles.pV8,
           globalStyles.borderRd8,
-          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
           <Text
             style={[
-              globalStyles.poppinMedium10,
               globalStyles.mT4,
-              {
-                color: colors['lightTheme'].grey,
-              },
+              globalStyles.textSecondaryGreyHmedium14,
+              { fontSize: 12 },
             ]}
           >
-            {`${Strings.SKU_X.replace('X', productDetails?.sku?.toString())}`}
+            {`${Strings.SKU_X.replace('X', '')}`}
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {productDetails?.sku?.toString()}
+            </Text>
           </Text>
           {productDetails?.collections?.includes(Strings.NEW.toLowerCase()) && (
             <NewTag />
@@ -89,9 +94,9 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         </View>
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
-            globalStyles.mV5,
-            { color: colors['lightTheme'].crayolaBlue },
+            globalStyles.ttHovesDemiBold16,
+            globalStyles.mV2,
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {_.startCase(_.camelCase(productDetails?.name))}
@@ -100,15 +105,15 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <ExpandableText text={productDetails?.shortDescription} />
         )}
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pR20]}
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pR20,
+            globalStyles.mT4,
+          ]}
         >
           <HeaderWithInfo
             amount={productDetails?.price / 100}
-            firstSub={
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.PTS
-                : Strings.PRICE
-            }
+            firstSub={Strings.PRICE}
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
               productDetails?.taxCategory.name?.includes('-')
@@ -142,14 +147,13 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           globalStyles.p12,
           globalStyles.borderRd8,
           globalStyles.mT6,
-          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {Strings.PROD_IDF_PRICN}
@@ -163,14 +167,14 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.UPC}
               sub={productDetails?.upcCode || '-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesMedium14}
             />
             <View>
               <Text
                 style={[
-                  globalStyles.poppinMedium10,
-                  { color: colors['lightTheme'].grey },
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textSecondary },
                 ]}
               >
                 {Strings.COLL}
@@ -188,8 +192,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.HSN_CODE}
               sub={productDetails?.hsnCode || '-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesRegular14}
             />
           </View>
           <View
@@ -202,8 +206,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
                   ? productDetails?.division[0]?.name
                   : '-'
               }
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesMedium14}
             />
           </View>
         </View>
@@ -221,8 +225,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.PTR}
               sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesMedium14}
               isAmount={true}
             />
           </View>
@@ -232,8 +236,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.MRP}
               sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
+              headerFontStyle={globalStyles.ttHovesMedium12}
+              subFontStyle={globalStyles.ttHovesMedium14}
               containerStyle={[]}
               isAmount={true}
             />
@@ -250,14 +254,14 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           style={[
             globalStyles.borderRd8,
             globalStyles.mT6,
-            globalStyles.shadowGrey90Effect,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               globalStyles.p12,
+              globalStyles.pB4,
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
@@ -287,7 +291,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             />
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium12,
                 globalStyles.mL8,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
@@ -302,15 +306,15 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         style={[
           globalStyles.borderRd8,
           globalStyles.mT6,
-          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
             globalStyles.p12,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.pB0,
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {Strings.BASE_UNIT_PACK_SIZE}
@@ -322,8 +326,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <HeaderWithSub
             header={Strings.BASE_UOM}
             sub={productDetails?.baseUom || '-'}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
+            headerFontStyle={globalStyles.ttHovesMedium12}
+            subFontStyle={globalStyles.ttHovesMedium14}
           />
           <HeaderWithSub
             header={Strings.PACK_SIZE.replace(':', '')}
@@ -331,8 +335,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               'X',
               productDetails?.packSize?.toString()
             )}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
+            headerFontStyle={globalStyles.ttHovesMedium12}
+            subFontStyle={globalStyles.ttHovesMedium14}
           />
           <HeaderWithSub
             header={Strings.BOX_QTY}
@@ -341,8 +345,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
                 ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
                 : '-'
             }
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
+            headerFontStyle={globalStyles.ttHovesMedium12}
+            subFontStyle={globalStyles.ttHovesMedium14}
           />
         </View>
       </View>

@@ -34,7 +34,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             globalStyles.mR8,
             { color: colors['lightTheme'].textPrimary },
           ]}
@@ -46,7 +46,6 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
           name="sale"
           color={colors['lightTheme'].burntUmber}
           size={15}
-          style={[globalStyles.mB4]}
         />
       </View>
       <View
@@ -59,7 +58,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
         <Text
           style={[
             globalStyles.mB3,
-            globalStyles.poppinBold10,
+            globalStyles.ttHovesDemiBold10,
             { color: color },
           ]}
         >
@@ -72,7 +71,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
         />
         <Text
           style={[
-            globalStyles.poppinMedium10,
+            globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
@@ -85,7 +84,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
         />
         <Text
           style={[
-            globalStyles.poppinMedium10,
+            globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
@@ -94,7 +93,8 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
       </View>
       <Text
         style={[
-          globalStyles.poppinRegular12,
+          globalStyles.ttHovesRegular12,
+          globalStyles.pB8,
           { color: colors['lightTheme'].textSecondary },
         ]}
       >
