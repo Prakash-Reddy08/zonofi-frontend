@@ -228,6 +228,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
               ...theme.fontConfig.bold,
               color: theme.text.primary,
               fontSize: 12,
+              marginRight: expanded ?  10 : 0,
             }}
           >
             {` | Credit Limit ${creditLimit}`}
