@@ -8,18 +8,17 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, ScrollView, TouchableOpacity } from 'react-native';
+import { Pressable, ScrollView, TouchableOpacity } from 'react-native';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
+import { CumulativeSchemeCard } from './cumulative-scheme-card';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {
-  imgUrl: any;
-}
+interface Props {}
 
-export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
+export const OfferSchemesView: React.FC<Props> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
@@ -71,21 +70,9 @@ export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
         : Array(3)
             .fill(0)
             .map((_, index) => (
-              <TouchableOpacity onPress={onPressScheme}>
-                <Image
-                  key={index}
-                  source={imgUrl}
-                  style={[
-                    {
-                      borderRadius: 4,
-                      width: IMAGE_DIMENTION,
-                      aspectRatio: 9 / 4,
-                      height: IMAGE_DIMENTION * 0.46,
-                    },
-                  ]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
+              <Pressable key={index} onPress={onPressScheme}>
+                <CumulativeSchemeCard onPress={onPressScheme} />
+              </Pressable>
             ))}
     </ScrollView>
   );

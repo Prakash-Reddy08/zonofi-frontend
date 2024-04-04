@@ -1,4 +1,4 @@
-import { Principal } from "../workspace";
+import { Principal } from '../workspace';
 
 export interface PrincipalLedgerRequestParams {
   partyWorkspaceId: string;
@@ -123,9 +123,11 @@ export interface CumulativeCampaignsReq {
 export type CumulativeCampaignsRes = CumulativeCampaign[];
 
 export interface CumulativeCampaign {
-  sellerworkspaceId: string;
+  sellerWorkspaceId: string;
   spaceName: string;
-  promotionUrls: string[];
+  imageUrl: string;
+  saleType: string;
+  description: string;
 }
 
 export interface CumulativeCampaignDetails extends Principal {

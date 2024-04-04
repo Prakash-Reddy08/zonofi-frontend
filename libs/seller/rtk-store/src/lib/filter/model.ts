@@ -1,3 +1,5 @@
+import { WorkspaceRoleEntry } from '../auth';
+
 export enum ListInputItemOptions {
   customers = 'customers',
   status = 'Status',
@@ -137,14 +139,51 @@ export interface ProductsDivisions {
   createdDate: string;
   updatedDate: string;
 }
+export interface TeamMemberRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  parentRoleId: any;
+}
+
+export enum UserType {
+  CFA = 'CFA',
+  SALES = 'Sales',
+  MEMBER = 'Member',
+}
+
+enum InviteStatus {
+  ACCEPT = 'A',
+  PENDING = 'P',
+  NOT_INVITED = 'N',
+}
+
+export interface TeamMembersRequest {
+  workspaceId: string;
+  includePendingInvites: boolean;
+  includeInactive: boolean;
+  includeTeamCustomersMapping?: boolean;
+}
 
 export interface TeamMember {
+  endDate?: string;
+  startDate?: string;
+  workspaceRole?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
+  workspace?: any;
+  firstName: string;
+  lastName: string;
+  userType: UserType;
   mobile: string;
   name: string;
   userId: string;
   userRole: string;
   id: string;
-  inviteStatus: string;
+  inviteStatus: InviteStatus;
   cityName?: any;
   profilePic?: any;
   address?: any;
@@ -153,7 +192,21 @@ export interface TeamMember {
   customerGroups?: CustomerGroup[];
   createdDate: Date;
   updatedDate: Date;
-  senderWorkspace?: any;
+  employeeCode: string;
+  isActive: boolean;
+  senderWorkspace?: {
+    id: string;
+    spaceName: string;
+    userName: string;
+    profilePic: null | string;
+    companyName: string;
+  };
+  teamMemberRole: TeamMemberRole[];
+  role: 'MEMBER' | 'ADMIN' | null;
+  cfas: Cfas[];
+  divisions: Division_[];
+  assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
 }
 
 interface CustomerGroup {
@@ -302,4 +355,40 @@ export enum SortDirection {
 export interface SortField {
   field: string;
   direction: SortDirection;
+}
+
+export interface Cfas {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isDefault: boolean;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  teamMemberId: string;
+  supplierName: string;
+  fulfillmentLocationId: string;
+}
+
+export interface Division_ {
+  name: string;
+  headDivisionId: string;
+  id: string;
+  createdDate: any;
+  updatedDate: any;
+  code: string;
+  stateId: null | any;
+  isDefault: boolean;
+  isActive: boolean;
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }
