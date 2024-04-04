@@ -279,6 +279,12 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setArrayObjectsLayer(results);
   }, []);
 
+  const linearGradient = {
+    start: { x: 0, y: 0 },
+    end: { x: window.innerWidth, y: 0 },
+    colors: ['#FFC0CB', '#ADD8E6'], // Example gradient colors
+  };
+
   const handleTextDblClick = (e, index) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
       arrayObjectsLayer[i].textEditVisible = false;
@@ -384,6 +390,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   ? backgroundCanvasImage?.backgroundColor
                   : reactElement?.fill ?? '#FFFFFF'
               }
+              // fillLinearGradientStartPoint={linearGradient.start}
+              // fillLinearGradientEndPoint={linearGradient.end}
+              // fillLinearGradientColorStops={linearGradient.colors}
               draggable
               class="canvas"
               onMouseDown={(e) => {

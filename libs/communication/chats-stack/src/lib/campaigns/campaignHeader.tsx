@@ -290,6 +290,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               setSelectedSidebar('');
               setColorsActive(false);
               setFontFamilyActive(!fontFamilyActive);
+              setBackgroundsActive(false);
             }}
           >
             <Text
@@ -381,7 +382,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         <div
           style={{
             ...styles.styleButton,
-            ...(colorsActive
+            ...(backgroundsActive
               ? styles.activeStyleButton
               : {
                   backgroundColor:
@@ -435,6 +436,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           }}
           onClick={() => {
             setColorsActive(!colorsActive);
+            setBackgroundsActive(false);
             setSelectedSidebar('colors');
             setFontFamilyActive(false);
             handleColorChange(color);

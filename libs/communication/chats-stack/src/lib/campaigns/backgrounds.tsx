@@ -68,7 +68,9 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [colourPopup, setColourPopup] = useState(false);
   const [color, setColor] = useState('#4072D2');
   const [colorId, setColorId] = useState('');
-  const [buttonVarient, setButtonVarient] = useState('Add');
+  const [loadedGradientColors, setLoadedGradientColor] = useState<Gradient[]>(
+    []
+  );
 
   const gradientDirections = [
     'to bottom',
@@ -122,6 +124,9 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   });
 
   const inputRef = useRef(null) as any;
+
+
+  console.log('loadedGradientColors', loadedGradientColors)
 
   const getCustomPopup = (content: JSX.Element, id: string) => (
     <CustomPopUp
@@ -359,6 +364,62 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       );
     });
 
+  const getGradientColors = (gradients: Gradient[]) => {
+    return gradients?.map((data) => {
+      const isColorActive =
+        popup.id === `${data?.colors?.join(',')}` && popup.active;
+      const gradientBackground = `linear-gradient(${
+        data?.direction
+      }, ${data?.colors?.join(', ')})`;
+      return (
+        <View style={styles.colorContainer}>
+          {getToolTip(
+            <div
+              style={{
+                ...styles.colorPicker,
+                ...{
+                  borderWidth: isColorActive ? 2 : 0,
+                  borderStyle: isColorActive && 'solid',
+                  width: isColorActive ? 41.5 : 44.5,
+                  height: isColorActive ? 41.5 : 44.5,
+                  borderColor: colourPopup
+                    ? '#b88bfe'
+                    : isColorActive
+                    ? '#969ba0'
+                    : theme.enableEdit
+                    ? 'transparent'
+                    : '#bfc4c8',
+                },
+              }}
+              onClick={() => {
+                setBackgroundCanvasImage({
+                  backgroundImage: '',
+                  backgroundColor: gradientBackground,
+                  backgroundGradients: '',
+                });
+                handleBackgroundChange(gradientBackground);
+              }}
+            >
+              <div
+                style={{
+                  ...styles.colorPickerContainer,
+                  ...{
+                    background: gradientBackground,
+                    width: isColorActive ? 36.5 : 44.5,
+                    height: isColorActive ? 36.5 : 44.5,
+                    borderRadius: isColorActive ? 0 : 5,
+                    transition: 'width 0.1s ease, height 0.1s ease',
+                  },
+                }}
+              ></div>
+            </div>,
+            `${data?.colors?.join(',')}`
+          )}
+        </View>
+      );
+    });
+  };
+
   const getBackgrounds = () => {
     return (
       <div style={styles.backgroundContainer}>
@@ -557,6 +618,8 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     'custom'
                   )}
                 </View>
+
+                {getGradientColors(loadedGradientColors)}
               </View>
 
               <View style={styles.separator} />
@@ -585,19 +648,13 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
             <Button
               variant={'gradient'}
               text={'Done'}
-              onPress={
-                () => {
-                  // if(colorPalettes?.every((x) => x?.colorCode !== color)) {
-                  setBackgroundPalettes([
-                    ...backgroundPalettes,
-                    {
-                      backgroundId: uuidv4(),
-                      backgroundCode: color,
-                    },
-                  ]);
-                }
-                //   }
-              }
+              onPress={() => {
+                setLoadedGradientColor([...loadedGradientColors, gradient]);
+                setGradient({
+                  direction: gradientDirections[0],
+                  colors: [],
+                })
+              }}
               disabled={false}
               style={styles.buttonContainer}
               gradientColors={Object.values(theme.gradientButton)}
