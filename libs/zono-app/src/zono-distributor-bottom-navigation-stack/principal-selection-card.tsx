@@ -33,7 +33,11 @@ interface Props {
   onSelectPrincipal: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
   setSelectedPrincipal?: (principal: Principal | any) => void;
-  updateSelectedTeamMember: (teamMember: TeamMember) => void;
+  updateSelectedTeamMember: (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => void;
 }
 
 const defaultDateRange = {
@@ -50,13 +54,10 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   setSelectedPrincipal,
   updateSelectedTeamMember,
 }) => {
-  const [teamMember, setTeamMember] = React.useState<TeamMember>();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
-  const [fetchTeamMembers, teamMemberResponse] =
-    useLazyFilterTeamMembersListQuery();
 
   const ledgerClosingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
@@ -105,27 +106,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         customerWorkspaceId: item?.clientWorkspaceId,
       },
     });
-
-    fetchTeamMembers({
-      workspaceId: item?.principalWorkspaceId,
-      includeInactive: true,
-      includePendingInvites: true,
-      includeTeamCustomersMapping: true,
-    });
   }, []);
-
-  React.useEffect(() => {
-    if (teamMemberResponse.isSuccess) {
-      const foundTeamMember = teamMemberResponse.data?.find(
-        (teamMember) => teamMember.userType === UserType.SALES
-      );
-      console.log('teamMember => ', teamMember);
-      if (foundTeamMember) {
-        setTeamMember(foundTeamMember);
-      }
-    }
-  }, [teamMemberResponse]);
-
   return (
     <View
       style={[
@@ -245,17 +226,17 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       <View
         style={[
           globalStyles.pT16,
-          teamMember
+          item?.teamMember
             ? globalStyles.flexRowAlCenterJcSpaceBetn
             : globalStyles.flexRowAlCenterJcFlexEnd,
           globalStyles.pH6,
         ]}
       >
-        {teamMember && (
+        {item?.teamMember && (
           <View style={[globalStyles.flexRow, globalStyles.gap12]}>
             <Avatar
-              title={teamMember?.firstName}
-              profileUrl={teamMember?.profilePic}
+              title={item?.teamMember?.name}
+              profileUrl={item?.teamMember?.profilePic}
               styles={[{ marginHorizontal: 0 }]}
             />
             <View style={[globalStyles.gap2]}>
@@ -265,11 +246,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
                 ]}
               >
-                {getFormattedName(teamMember?.firstName || '')}
+                {getFormattedName(item?.teamMember?.name || '')}
               </Text>
               <Pressable
                 onPress={() => {
-                  updateSelectedTeamMember(teamMember);
+                  updateSelectedTeamMember(item.teamMember);
                   dispatch(updatePrincipalDetailsModalOpen(true));
                   setSelectedPrincipal?.(item);
                   toggleBottomSheetModal?.();
@@ -293,11 +274,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           </View>
         )}
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          {teamMember?.mobile && (
+          {item?.teamMember?.mobile && (
             <TouchableOpacity
               onPress={() =>
                 Linking.openURL(
-                  `whatsapp://send?phone=${teamMember?.mobile?.slice(
+                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
                     1
                   )}&text=Hi`
                 )

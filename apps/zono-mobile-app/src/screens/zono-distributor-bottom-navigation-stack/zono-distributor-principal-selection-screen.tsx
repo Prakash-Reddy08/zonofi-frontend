@@ -1,7 +1,6 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   Principal,
-  TeamMember,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -28,11 +27,18 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [currentTeamMember, setCurrentTeamMember] =
-    React.useState<TeamMember>();
+  const [currentTeamMember, setCurrentTeamMember] = React.useState<{
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }>();
 
-  const updateSelectedTeamMember = (teamMember: TeamMember) => {
-    setCurrentTeamMember;
+  const updateSelectedTeamMember = (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => {
+    setCurrentTeamMember(teamMember);
   };
 
   const onSelectPrincipal = (principal: Principal) => {

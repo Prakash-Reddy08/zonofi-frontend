@@ -8,7 +8,9 @@ import { colors } from '../styles';
 import { CheckInModalView } from './check-in-modal-view';
 import { BottomSheetModalWrapper } from '../common';
 
-interface CheckInModalProps {}
+interface CheckInModalProps {
+  address: string;
+}
 
 export const CheckInModal = forwardRef(
   (props: CheckInModalProps, ref: MutableRefObject<BottomSheetModal>) => {
@@ -31,6 +33,7 @@ export const CheckInModal = forwardRef(
           close={() => {
             ref.current.close();
           }}
+          address={props.address}
           handleContentLayout={handleContentLayout}
         />
       </BottomSheetModalWrapper>

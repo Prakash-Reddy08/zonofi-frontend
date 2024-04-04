@@ -20,7 +20,7 @@ export type RootStackParamList = {
   OrderStack: undefined;
   ReturnsStack: undefined;
   AccountStack: undefined;
-  SalesRepPrincipalDetailsScreen: undefined;
+  SalesRepPrincipalDetailsScreen: { address: string };
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
 };

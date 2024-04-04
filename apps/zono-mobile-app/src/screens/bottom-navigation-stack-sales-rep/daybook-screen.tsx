@@ -33,6 +33,7 @@ import { BlurView } from '@react-native-community/blur';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { DrawerActions } from '@react-navigation/native';
 const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -69,6 +70,14 @@ export const DayBookScreen: React.FC<
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
+
+  const handlePresentModalPress = React.useCallback(() => {
+    filterModalRef.current?.present();
+  }, []);
+
+  const handlePresentSearchModalPress = () => {
+    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
+  };
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -137,57 +146,6 @@ export const DayBookScreen: React.FC<
     { key: 'second', title: Strings.CHECKINS },
   ];
 
-  const AboveTabBarComponent = () => {
-    return (
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mT30,
-          { paddingHorizontal: 25 },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.poppinSemiBold24,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          Day Book
-        </Text>
-
-        {currentTabIndex === 0 && (
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              onPress={() => {
-                ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-              }}
-            >
-              <Icon
-                name="search1"
-                type="antdesign"
-                color="#808285"
-                size={23}
-                style={[globalStyles.mR16]}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                filterModalRef?.current?.present();
-              }}
-            >
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                color="#808285"
-                size={23}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    );
-  };
   return (
     <View style={{ flex: 1, backgroundColor: 'red' }}>
       <TabView
@@ -197,17 +155,32 @@ export const DayBookScreen: React.FC<
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
-          tabsTextColor: colors['lightTheme'].textPrimary,
-          tabSliderTextColor: colors['lightTheme'].crayolaBlue,
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textPrimary,
-          tabViewBackgroundColor: '#f3f3f3',
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           internalItemPaddingHorizontal: 20,
           // tabSliderBackgroundColor: colors['lightTheme'].red,
           // belowTabBarComponent: belowTabBarComponent,
           // appliedFilterComponent: appliedFilterComponent,
-          aboveTabBarComponent: AboveTabBarComponent,
+          // aboveTabBarComponent: AboveTabBarComponent,
           // showBack: true,
+          showHeader: true,
+          handlePresentModalPress,
+          handlePresentSearchModalPress,
+        }}
+        headerProps={{
+          headerText: Strings.DAYBOOK,
+          showFilter: currentTabIndex == 0,
+          showSearch: currentTabIndex === 0,
+          showMenuDrawer: true,
         }}
         viewBackgroundColor={'white'}
         headerTransparentOnScroll={headerTransparentOnScroll}

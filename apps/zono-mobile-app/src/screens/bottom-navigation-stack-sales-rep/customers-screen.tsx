@@ -1,35 +1,26 @@
-import React from 'react';
-import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { DrawerActions } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
+import {
+  getSelectedPrincipalAccount,
+  getUserData,
+  useAppSelector,
+  useLazyGetAllAssignedCustomersQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  Avatar,
-  Strings,
+  CustomerCard,
   TopHeader,
-  ZONOAPPROUTES,
   colors,
-  fonts,
   globalStyles,
 } from '@zonofi/zono-app';
-import { FlashList } from '@shopify/flash-list/src';
-import moment from 'moment';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
-import {
-  dispatch,
-  getSelectedPrincipalAccount,
-  getUserData,
-  updateSelectedPrincipal,
-  useAppSelector,
-  useLazyGetAllAssignedCustomersQuery,
-  useLazyGetCustomerRoutesQuery,
-} from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import React from 'react';
+import { ScrollView, StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { DrawerActions } from '@react-navigation/native';
+import { Divider } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomersScreen: React.FC<
@@ -45,7 +36,8 @@ export const CustomersScreen: React.FC<
       id: string;
       inviteId: string;
       dueAmount: number;
-      dueDate: string;
+      dueDate: string | null;
+      address: string;
     }[]
   >([]);
 
@@ -59,7 +51,7 @@ export const CustomersScreen: React.FC<
             inviteId: val.id,
             dueAmount: val.DueAmount,
             dueDate: val.DueDate,
-            address: Object.values(val.physicalAddress).join(','),
+            address: Object.values(val.physicalAddress).join(', '),
           };
         });
 
@@ -78,7 +70,13 @@ export const CustomersScreen: React.FC<
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
 
   return (
-    <>
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+      ]}
+    >
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
         subHeaderText={`${response.data?.data?.length || 0} Customers Assigned`}
@@ -94,6 +92,9 @@ export const CustomersScreen: React.FC<
         style={[
           globalStyles.flex1,
           globalStyles.pH24,
+          globalStyles.mH16,
+          globalStyles.borderRd16,
+          globalStyles.mV16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
@@ -118,55 +119,11 @@ export const CustomersScreen: React.FC<
             contentContainerStyle={{
               // paddingTop: 30,
               paddingBottom: route?.params?.bottomInsets,
+              paddingTop: 16,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
-              <TouchableOpacity
-                onPress={() => {
-                  dispatch(
-                    updateSelectedPrincipal({
-                      ...selectedPrincipal,
-                      customerName: _.startCase(_.camelCase(item.name)),
-                      inviteId: item.id,
-                      principalWorkspaceId: workspaceId,
-                      // spaceName: _.startCase(_.camelCase(item.name)),
-                      workspaceId: workspaceId,
-                      referenceNumber: 0,
-                      profilePic: '',
-                      customerCode: '',
-                    })
-                  );
-                  navigation.navigate(
-                    ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN
-                  );
-                }}
-                style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
-              >
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <Avatar
-                    profileUrl=""
-                    title={item.name}
-                    styles={[globalStyles.mR12]}
-                  />
-                  <View style={[globalStyles.flexColumnAlFlexStart]}>
-                    <Text
-                      style={[
-                        globalStyles.poppinMedium16,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      {_.startCase(_.camelCase(item.name))}
-                    </Text>
-                    <Text
-                      style={[globalStyles.poppinMedium12]}
-                    >{`${Strings.RUPEE_X.replace(
-                      'X',
-                      item.dueAmount.toLocaleString()
-                    )}`}</Text>
-                  </View>
-                </View>
-                <Icon type="antdesign" name="right" color="#8896A8" size={20} />
-              </TouchableOpacity>
+              <CustomerCard key={index} {...item} />
             )}
             ItemSeparatorComponent={() => (
               <Divider style={[globalStyles.divider, globalStyles.mV16]} />
@@ -180,6 +137,6 @@ export const CustomersScreen: React.FC<
           />
         )}
       </SafeAreaView>
-    </>
+    </View>
   );
 };
