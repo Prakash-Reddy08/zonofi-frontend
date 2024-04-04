@@ -18,4 +18,4 @@ export * from './vendor-stack/payment-options-screen/payment-options-screen';
 export * from './vendor-stack/upi-qr-code-screen/upi-qr-code-screen';
 
 export * from './auth-stack/invite-loading-screen/invite-loading-screen';
-export * from './order-flow-stack';
+export * from './whatsapp-flow-stack';
