@@ -733,7 +733,12 @@ export interface CustomersDetails {
   id: string;
   name: string;
   DueAmount: number;
-  profile: string;
+  DueDate: string | null;
+  profile: string | null;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
 }
 
 export interface AllCustomersAssignedParams {

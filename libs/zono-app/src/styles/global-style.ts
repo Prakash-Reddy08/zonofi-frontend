@@ -992,6 +992,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     ...fonts.ttHovesDemiBold,
   },
+  ttHovesDemiBold24: {
+    fontSize: 24,
+    ...fonts.ttHovesDemiBold,
+  },
 
   /* --- Divider --- */
   divider: {

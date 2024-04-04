@@ -16,7 +16,7 @@ import Icon from 'react-native-easy-icon';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, TourGuideConfig } from '../constants';
 import { NofiticationBell } from './notification-bell';
 import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { AppName, InviteUserType } from '../types';
 
 interface HomeScreenHeaderProps {
   openDrawer: () => void;
@@ -30,9 +30,8 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled =
+    useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
 
   return (
     <SafeAreaView

@@ -1,78 +1,74 @@
-import React from 'react';
-import {
-  StyleProp,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { SVGS } from './../assets';
-import { NofiticationBell } from './notification-bell';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles, fonts, colors } from '../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
-import { CartCountButton } from '../cart-stack';
+import React from 'react';
+import {
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
+import { SVGS } from '../assets';
+import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
+import { CartCountButton } from '../cart-stack';
+import { ACTUAL_WIDTH } from '../constants';
+import { colors, fonts, globalStyles } from '../styles';
 import { AppName } from '../types';
 
-interface Props {
-  navigateToFeeds?: (() => void) | false;
+export interface TopHeaderProps {
+  // Navigation
+  onNavigateToFeeds?: (() => void) | false;
+  onGoBack?: (() => void) | false;
+
+  // Header content
   headerText?: string;
   subHeaderText?: string | React.JSX.Element;
-  goBack?: (() => void) | false;
+
+  // Menu and actions
   onOpenMenuDrawer?: (() => void) | false;
   onWhatsAppClick?: (() => void) | false;
-  onCartHandler?: (() => void) | false;
-  dateRangeFilter?: (() => void) | false;
+  onCartClick?: (() => void) | false;
+  onFilterClick?: (() => void) | false;
+  onSearchClick?: (() => void) | false;
+  onCalendarClick?: (() => void) | false;
+  onDownloadClick?: (() => void) | false;
+
+  // Display options
   showSearch?: boolean;
   showFilter?: boolean;
+
+  // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
-  tabBarConfig?: {
-    height?: number;
-    safeMargins?: number;
-    tabsTextColor?: string;
-    tabSliderBackgroundColor?: string;
-    tabSliderTextColor?: string;
-    tabViewBackgroundColor?: string;
-    tabViewTextColor?: string;
-    tabContainerStyle?: StyleProp<ViewStyle>;
-    tabItemInternalPadding?: number;
-    internalItemPaddingHorizontal?: number;
-    belowTabBarComponent?: () => React.ReactNode;
-    aboveTabBarComponent?: () => React.ReactNode;
-    appliedFilterComponent?: () => React.ReactNode;
-    handlePresentModalPress?: () => void;
-    handlePresentSearchModalPress?: () => void;
-    handleDateRangePress?: () => void;
-    showBack?: boolean;
-    textStyle?: StyleProp<TextStyle>;
-    showDownloadModal?: (() => void) | false;
-  };
 }
 
-export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
-  navigateToFeeds,
-  headerText = 'Ankit Kumar',
-  subHeaderText = 'Agri Tech Pvt Ltd.',
-  goBack,
-  onOpenMenuDrawer = false,
-  onWhatsAppClick = false,
-  onCartHandler,
-  containerStyles,
-  tabBarConfig,
+export const TopHeader: React.FC<TopHeaderProps> = ({
+  onNavigateToFeeds,
+  onGoBack,
+  headerText,
+  subHeaderText,
+
+  onOpenMenuDrawer,
+  onWhatsAppClick,
+  onCartClick,
+  onFilterClick,
+  onSearchClick,
+  onCalendarClick,
+  onDownloadClick,
+
   showFilter = false,
   showSearch = false,
-  dateRangeFilter = false,
+
+  containerStyles,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
-  const getSubHeaderText = () =>
-    typeof headerText === 'string' ? (
+  const getSubHeaderText = () => {
+    if (!subHeaderText) return;
+    return typeof subHeaderText === 'string' ? (
       <Text
         style={[
           {
@@ -81,7 +77,6 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
             color: colors['lightTheme'].grey,
             letterSpacing: -0.12,
           },
-          containerStyles,
         ]}
       >
         {subHeaderText}
@@ -89,6 +84,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
     ) : (
       subHeaderText
     );
+  };
 
   return (
     <View
@@ -109,8 +105,8 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
             <SVGS.MenuDrawerIcon />
           </TouchableOpacity>
         )}
-        {goBack && (
-          <TouchableOpacity onPress={() => goBack?.()}>
+        {onGoBack && (
+          <TouchableOpacity onPress={() => onGoBack?.()}>
             <SVGS.BackIcon />
           </TouchableOpacity>
         )}
@@ -138,9 +134,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
           </TouchableOpacity>
         )}
         {showSearch && (
-          <TouchableOpacity
-            onPress={tabBarConfig?.handlePresentSearchModalPress}
-          >
+          <TouchableOpacity onPress={() => onSearchClick && onSearchClick?.()}>
             <Icon
               type="evilicon"
               name="search"
@@ -150,8 +144,8 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
             />
           </TouchableOpacity>
         )}
-        {tabBarConfig?.handleDateRangePress && (
-          <TouchableOpacity onPress={tabBarConfig?.handleDateRangePress}>
+        {onCalendarClick && (
+          <TouchableOpacity onPress={onCalendarClick}>
             <Icon
               name="calendar"
               type="antdesign"
@@ -161,7 +155,7 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
           </TouchableOpacity>
         )}
         {showFilter && (
-          <TouchableOpacity onPress={tabBarConfig?.handlePresentModalPress}>
+          <TouchableOpacity onPress={() => onFilterClick && onFilterClick?.()}>
             <Icon
               name="sliders"
               type="font-awesome"
@@ -175,9 +169,9 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
             />
           </TouchableOpacity>
         )}
-        {onCartHandler && <CartCountButton onCartPress={onCartHandler} />}
-        {tabBarConfig?.showDownloadModal && (
-          <TouchableOpacity onPress={tabBarConfig?.showDownloadModal}>
+        {onCartClick && <CartCountButton onCartPress={() => onCartClick?.()} />}
+        {onDownloadClick && (
+          <TouchableOpacity onPress={onDownloadClick}>
             <Icon
               name="download"
               type="feather"
@@ -186,9 +180,9 @@ export const ZonoDistributorHomeScreenHeader: React.FC<Props> = ({
             />
           </TouchableOpacity>
         )}
-        {navigateToFeeds && (
+        {onNavigateToFeeds && (
           <NofiticationBell
-            onPress={() => navigateToFeeds?.()}
+            onPress={() => onNavigateToFeeds?.()}
             selectedPrincipalAccount={selectedPrincipalAccount}
           />
         )}

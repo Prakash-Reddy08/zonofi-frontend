@@ -26,7 +26,7 @@ import {
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
@@ -198,13 +198,13 @@ export const HomeScreen: React.FC<
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={selectedPrincipalAccount.spaceName}
         subHeaderText={SubHeader}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartHandler={navigateToCart}
+        onCartClick={navigateToCart}
         onWhatsAppClick={() =>
           Linking.openURL(
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`

@@ -15,7 +15,7 @@ import {
   PrincipalDetailsBottomSheetModal,
   PrincipalSelectionCard,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { BackHandler, ScrollView } from 'react-native';
@@ -104,9 +104,9 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           },
         ]}
       >
-        <ZonoDistributorHomeScreenHeader
+        <TopHeader
           headerText="Buy"
-          subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+          subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
           onOpenMenuDrawer={() => {
             navigation?.dispatch(DrawerActions?.toggleDrawer());
           }}
@@ -117,7 +117,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           renderItem={({ item, index }) => (
             <PrincipalSelectionCard
               isLastItem={index === 0}
-              isFirstItem={index === linkedWorkSpaces.length - 1}
+              isFirstItem={index === linkedWorkSpaces?.length - 1}
               item={item}
               onSelectPrincipal={onSelectPrincipal}
               toggleBottomSheetModal={toggleBottomSheetModal}

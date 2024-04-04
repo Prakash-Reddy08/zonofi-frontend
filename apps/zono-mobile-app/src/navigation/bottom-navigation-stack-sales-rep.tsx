@@ -14,6 +14,7 @@ import {
 } from '../screens';
 import {
   SVGS,
+  ScreenProgressView,
   Strings,
   TabBar,
   ZONOAPPROUTES,
@@ -73,6 +74,15 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
+        name={ZONOAPPROUTES.MORE_OPTIONS_SCREEN}
+        component={MoreOptionsScreen}
+        options={{
+          headerShown: false,
+          tabBarLabel: Strings.ACTIONS,
+          tabBarIcon: ({ focused }) => <SVGS.PlusIcon />,
+        }}
+      />
+      <Tab.Screen
         name={ZONOAPPROUTES.DAYBOOK_SCREEN}
         component={DayBookScreen}
         initialParams={{ bottomInsets: bottomInsets }}
@@ -82,14 +92,15 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
-        name={ZONOAPPROUTES.ACCOUNT_SCREEN}
-        component={AccountScreen}
+        name={ZONOAPPROUTES.THREAD_SCREEN}
+        component={ScreenProgressView}
         initialParams={{
           bottomInsets: bottomInsets,
         }}
         options={{
           headerShown: false,
-          tabBarLabel: Strings.ACCOUNT,
+          tabBarLabel: Strings.THREADS,
+          tabBarIcon: ({ focused }) => <SVGS.Threads />,
         }}
       />
     </Tab.Navigator>

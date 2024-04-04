@@ -180,13 +180,19 @@ export type BottomNavigationSalesRepStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
+  OldSalesRepHomeScreen: {
+    bottomInsets: number;
+    onPressFeeds?: () => void;
+    onPressPrincipalItem?: () => void;
+  };
+  MoreOptionsScreen: undefined;
   CustomersScreen: {
     bottomInsets: number;
   };
   DayBookScreen: {
     bottomInsets: number;
   };
-  AccountScreen: {
+  ThreadsScreen: {
     bottomInsets: number;
   };
 };
@@ -569,6 +575,7 @@ export type SideDrawerStackParamList = {
   AccountScreen: undefined;
   ZonoDistributorHomeScreen: undefined;
   ZonoDistributorBottomNavigationStack: undefined;
+  BottomNavigationSalesRepStack: undefined;
 };
 
 /**

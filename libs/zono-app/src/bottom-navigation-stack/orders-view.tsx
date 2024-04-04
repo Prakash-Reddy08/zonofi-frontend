@@ -188,7 +188,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });
-    setDatesChanged(false);
+    setDatesChanged?.(false);
   }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
 
   const onOrderDownload = (item: OrderData) => {

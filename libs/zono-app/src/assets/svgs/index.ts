@@ -153,6 +153,9 @@ import PhoneLight from './phoneLight.svg';
 import ThreadsWhite from './threadsWhite.svg';
 import Edit from './edit.svg';
 import FirmBlack from './firm_black.svg';
+import LightGreySend from './light_grey_send.svg';
+import AmountCollected from './amount_collected.svg';
+import OrdersPlaced from './orders_placed.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -301,4 +304,7 @@ export const SVGS = {
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
+  LightGreySend: LightGreySend,
+  OrdersPlaced: OrdersPlaced,
+  AmountCollected: AmountCollected,
 };
