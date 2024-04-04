@@ -1,3 +1,4 @@
+import { Product } from '../products';
 import { Principal } from '../workspace';
 
 export interface PrincipalLedgerRequestParams {
@@ -119,6 +120,7 @@ export interface GetBilledOrderLineCountByNumber {
 export interface CumulativeCampaignsReq {
   workspaceId: string;
 }
+
 // key will be sellerWorkspaceId
 export type CumulativeCampaignsRes = Record<string, CumulativeCampaign[]>;
 
@@ -133,14 +135,49 @@ export interface CumulativeCampaignDetails extends Principal {
   imgUrl: string;
 }
 
-export interface CumulativeProductsRes {
-  principals: CumulativePrincipal[];
+export interface AllProductsRes {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product[];
+  status: string;
+  statusCode: number;
+  input: Input;
 }
 
-export interface CumulativeProductsReq {
+export interface Input {
+  skip: number;
+  sort: Sort;
+  take: string;
+  term: string;
+}
+
+export interface Sort {
+  productId: string;
+}
+
+export interface AllProductsReq {
   workspaceId: string;
+  params?: {
+    pageNo?: number;
+    pageSize?: number;
+  };
+  body: AllProductBody;
 }
 
+interface AllProductBody {
+  searchKey?: string;
+  skuCode?: string;
+  sortDirection: string;
+  sortBy?: string;
+  inventoryFilter?: string;
+  stockFilter?: string;
+  divisionIds?: string[];
+  cfaIds?: string[];
+  statusFilter?: string;
+  collectionIds?: string[];
+  excludeSummary: boolean;
+}
 export interface CumulativePrincipal {
   spaceName: string;
   customerInviteId: string;
@@ -158,4 +195,39 @@ export interface CumulativeProduct {
   margin: number;
   MOQ: number;
   principalName?: string;
+}
+
+export interface CumulativeSchemesReq {
+  workspaceId: string;
+  body: {};
+}
+
+export type CumulativeSchemesRes = CumulativeScheme[];
+
+export interface CumulativeScheme {
+  type: string;
+  allConditions: any;
+  allActions: any;
+  promotionType: string;
+  startsAt: string;
+  endsAt: string;
+  couponCode: any;
+  promotionCode: string;
+  enabled: boolean;
+  id: number;
+  promotionMetaData: PromotionMetaData;
+  divisionCFAPromotion: any[];
+}
+
+export interface PromotionMetaData {
+  id: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  discountASC: string;
+  promotionMetaDataLine: PromotionMetaDataLine[];
+}
+
+export interface PromotionMetaDataLine {
+  stateCode: string;
+  customerCode: string;
 }

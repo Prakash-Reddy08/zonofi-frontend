@@ -58,13 +58,6 @@ export const OffersScreen: React.FC<
     second: SecondRoute,
   });
 
-  // React.useEffect(() => {
-  //   fetchCampaigns({
-  //     workspaceId,
-  //   });
-  //   console.log('fetchCampaigns');
-  // }, []);
-
   return (
     <>
       <TopHeader

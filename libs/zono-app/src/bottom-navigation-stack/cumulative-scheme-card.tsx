@@ -1,14 +1,17 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { start } from 'repl';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
+import {
+  CumulativeScheme,
+} from '@zonofi/seller-rtk-store';
 
 interface Props {
   onPress: () => void;
+  scheme: CumulativeScheme;
 }
 
-export const CumulativeSchemeCard: React.FC<Props> = ({ onPress }) => {
+export const CumulativeSchemeCard: React.FC<Props> = ({ scheme, onPress }) => {
   return (
     <LinearGradient
       colors={['#965BFF', '#35A9FF', '#0AECAF']}

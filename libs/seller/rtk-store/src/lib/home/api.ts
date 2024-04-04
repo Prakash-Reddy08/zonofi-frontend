@@ -8,8 +8,10 @@ import {
   OrderRequest,
   CumulativeCampaignsReq,
   CumulativeCampaignsRes,
-  CumulativeProductsRes,
-  CumulativeProductsReq,
+  AllProductsRes,
+  AllProductsReq,
+  CumulativeSchemesRes,
+  CumulativeSchemesReq,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -52,17 +54,28 @@ export const homeApi = Api.injectEndpoints({
         };
       },
     }),
-    getCumulativeProducts: builder.query<
-      CumulativeProductsRes,
-      CumulativeProductsReq
-    >({
-      query(arg: CumulativeProductsReq) {
+    getAllProducts: builder.mutation<AllProductsRes, AllProductsReq>({
+      query(arg: AllProductsReq) {
         return {
-          url: `commerce-v2/product/cumulative/${arg.workspaceId}`,
-          method: 'GET',
-          headers: {
-            defaultbypass: true,
-          },
+          url: `commerce-v2/allProducts/search/${arg.workspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          // headers: {
+          //   defaultbypass: true,
+          // },
+        };
+      },
+    }),
+    getCumulativeSchemes: builder.mutation<
+      CumulativeSchemesRes,
+      CumulativeSchemesReq
+    >({
+      query(arg: CumulativeSchemesReq) {
+        return {
+          url: `commerce-v2/scheme/cumulative/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body
         };
       },
     }),
@@ -73,5 +86,6 @@ export const {
   useLazyGetPrincipalLedgerBalanceQuery,
   useLazyGetLatestClaimQuery,
   useLazyGetCumulativeCampaignsQuery,
-  useLazyGetCumulativeProductsQuery,
+  useGetAllProductsMutation,
+  useGetCumulativeSchemesMutation,
 } = homeApi;
