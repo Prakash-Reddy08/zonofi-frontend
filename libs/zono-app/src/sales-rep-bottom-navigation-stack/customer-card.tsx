@@ -44,11 +44,10 @@ export const CustomerCard: React.FC<Props> = (props) => {
             customerCode: '',
           })
         );
-        
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
-          screen: ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN,
+
+        navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN, {
           params: {
-            address: startCase(camelCase(props.address || 0)),
+            address: startCase(camelCase(props.address || '')),
           },
         });
       }}

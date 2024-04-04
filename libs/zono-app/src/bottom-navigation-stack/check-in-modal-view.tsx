@@ -38,11 +38,13 @@ interface CheckInModalViewProps {
     };
   }) => void;
   close?: () => void;
+  address: string;
 }
 
 export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   handleContentLayout,
   close,
+  address,
 }) => {
   const [post, response] = useRecordVisitMutation();
 
@@ -239,13 +241,13 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           globalStyles.mH16,
           globalStyles.mT30,
         ]}
-        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
         text="Yes, Check In"
         isLoading={isLoading}
       />
 
       <TouchableOpacity onPress={close} style={[globalStyles.mV25]}>
-        <Text style={[globalStyles.poppinBold16, { color: '#004DBF' }]}>
+        <Text style={[globalStyles.poppinBold16, { color: colors['lightTheme'].lynxBlue }]}>
           {Strings.CANCEL}
         </Text>
       </TouchableOpacity>
@@ -334,7 +336,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           globalStyles.mH16,
           globalStyles.mT30,
         ]}
-        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
         text="Done"
       />
     </View>
@@ -371,7 +373,7 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({ closeModal }) => {
           globalStyles.mH16,
           globalStyles.mT30,
         ]}
-        gradientColor={['#183FCD', '#1439BB', '#1231A6']}
+        gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
         text="Please try again"
       />
     </View>
