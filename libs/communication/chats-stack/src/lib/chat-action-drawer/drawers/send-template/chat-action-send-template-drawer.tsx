@@ -368,6 +368,9 @@ export const ChatDrawerForSendTemplate: React.FC<
         body: {
           parameters: parameterData,
         },
+        header: {
+          parameters: [],
+        },
       },
     };
 
@@ -398,6 +401,7 @@ export const ChatDrawerForSendTemplate: React.FC<
           action: { type: type, value: messageId },
         });
     });
+    onCloseDrawer();
   };
 
   const setInputValue = (val, name, number) => {
