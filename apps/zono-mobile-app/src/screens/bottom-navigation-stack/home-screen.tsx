@@ -35,6 +35,7 @@ import {
 import {
   EntityType,
   getBottomTabBarHeight,
+  getCampaigns,
   getSelectedPrincipalAccount,
   getUserData,
   store,
@@ -45,10 +46,8 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 
-import SummerSale from '../../assets/pngs/summer-sell-offer.png';
+const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
-const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
@@ -66,6 +65,17 @@ export const HomeScreen: React.FC<
   }, []);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const { goToNth } = useCopilot();
+  const allCampaigns = getCampaigns(store.getState());
+
+  const filteredCampaigns = React.useMemo(
+    () =>
+      allCampaigns.filter(
+        (campaign) =>
+          campaign.principalWorkspaceId ===
+          selectedPrincipalAccount.principalWorkspaceId
+      ),
+    [allCampaigns, selectedPrincipalAccount]
+  );
 
   React.useEffect(() => {
     getData();
@@ -218,22 +228,39 @@ export const HomeScreen: React.FC<
           <View style={[globalStyles.mT16]}>
             <LedgerInfoScroll />
           </View>
-          <Pressable onPress={navigateToSchemes}>
-            <Image
-              source={SummerSale}
-              style={[
-                globalStyles.mT16,
-                {
-                  alignSelf: 'center',
-                  width: IMAGE_WIDTH,
-                  height: IMAGE_HEIGHT,
-                  borderRadius: 12,
-                  marginBottom: 20,
-                },
+          {filteredCampaigns?.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[globalStyles.mT16, globalStyles.pH16]}
+              contentContainerStyle={[
+                globalStyles.pR20,
+                globalStyles.alignItemsCenter,
+                globalStyles.gap12,
               ]}
-              resizeMode="cover"
-            />
-          </Pressable>
+            >
+              {filteredCampaigns?.map((campaign, index) => (
+                <Pressable
+                  onPress={() => {
+                    navigateToSchemes();
+                  }}
+                >
+                  <Image
+                    key={index}
+                    source={{ uri: campaign.imgUrl }}
+                    style={[
+                      {
+                        borderRadius: 4,
+                        width: IMAGE_DIMENTION,
+                        aspectRatio: 3 / 1.6,
+                      },
+                    ]}
+                    resizeMode="stretch"
+                  />
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
           <QuickLinksGroup navigation={navigation} />
           <View
             style={[

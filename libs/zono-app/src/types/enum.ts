@@ -54,6 +54,13 @@ export enum Operator {
   greater_than = 'gt',
 }
 
+export enum TransactionTypes {
+  INVOICE = 'INV',
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+  DEBIT_NOTE = 'DN',
+}
+
 export enum OrderStatusEnum {
   CONFIRMED = 'CONFIRMED',
   SUBMITTED_BY_SALES = 'SUBMITTEDBYSALES',

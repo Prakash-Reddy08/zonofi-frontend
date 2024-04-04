@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   Principal,
+  TeamMember,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -27,6 +28,12 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [currentTeamMember, setCurrentTeamMember] =
+    React.useState<TeamMember>();
+
+  const updateSelectedTeamMember = (teamMember: TeamMember) => {
+    setCurrentTeamMember;
+  };
 
   const onSelectPrincipal = (principal: Principal) => {
     if (principal.id !== selectedPrincipalAccount?.id) {
@@ -115,6 +122,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
               onSelectPrincipal={onSelectPrincipal}
               toggleBottomSheetModal={toggleBottomSheetModal}
               setSelectedPrincipal={setSelectedPrincipal}
+              updateSelectedTeamMember={updateSelectedTeamMember}
             />
           )}
           estimatedItemSize={10}
@@ -124,6 +132,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         onChange={(index) => {
           setBottomSheetIndex(index);
         }}
+        teamMember={currentTeamMember}
         activeIndex={bottomSheetIndex}
         selectedPrincipal={selectedPrincipal}
         ref={bottomSheetModalRef}
