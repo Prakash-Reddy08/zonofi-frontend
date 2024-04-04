@@ -297,6 +297,7 @@ export const userApi = Api.injectEndpoints({
           url: `track`,
           method: 'POST',
           body: arg,
+          keepalive: true,
         };
       },
     }),

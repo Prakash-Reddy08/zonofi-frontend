@@ -324,6 +324,7 @@ export const ChatDrawerForSendTemplate: React.FC<
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setInputvalues({});
   };
   const pubnub = usePubNub();
 
@@ -358,10 +359,15 @@ export const ChatDrawerForSendTemplate: React.FC<
   const createPayload = () => {
     const messageId = uuid.v4() as string;
     const parameterData = [];
-    Object.keys(inputValues).map((nameNumberKey) => {
-      if (nameNumberKey.includes(selectedTemplate))
-        parameterData.push({ type: 'text', text: inputValues[nameNumberKey] });
-    });
+    Object.keys(inputValues)
+      .sort()
+      .map((nameNumberKey) => {
+        if (nameNumberKey.includes(selectedTemplate))
+          parameterData.push({
+            type: 'text',
+            text: inputValues[nameNumberKey],
+          });
+      });
     const templateData: TemplateFormat = {
       name: selectedTemplate,
       components: {
