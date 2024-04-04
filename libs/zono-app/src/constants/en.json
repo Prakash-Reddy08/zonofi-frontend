@@ -516,5 +516,10 @@
   "VIEW_ALL": "View All",
   "POWERED_BY_ZOTOK": "Powered by Zotok • v2.0",
   "CONFIG_SETTINGS": "Config Settings",
-  "PROMOTIONS": "Promotions"
+  "PROMOTIONS": "Promotions",
+  "NO_PROMOTION_FOUND": "No Promotions found",
+  "SUMMER_SALE": "Summer Sale",
+  "SCHEME_OFFER_DETAIL": "Buy More & Get more. Minimum 10% off on 20k order value.",
+  "ORDER_NOW": "Order Now",
+  "NO_SCHEME_FOUND": "No Scheme Found"
 }

@@ -26,7 +26,6 @@ import {
 } from 'react-native-tab-view';
 import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import SchemeOffer from '../../assets/pngs/scheme_offer.png';
 
 export const OffersScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'OffersScreen'>
@@ -52,19 +51,12 @@ export const OffersScreen: React.FC<
 
   const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
-  const SecondRoute = () => <OfferSchemesView imgUrl={SchemeOffer} />;
+  const SecondRoute = () => <OfferSchemesView />;
 
   const renderScene = SceneMap({
     first: FirstRoute,
     second: SecondRoute,
   });
-
-  // React.useEffect(() => {
-  //   fetchCampaigns({
-  //     workspaceId,
-  //   });
-  //   console.log('fetchCampaigns');
-  // }, []);
 
   return (
     <>

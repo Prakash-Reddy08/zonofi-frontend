@@ -6,23 +6,26 @@ import {
   store,
   dispatch,
   updateSelectedPrincipal,
+  useGetCumulativeSchemesMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, ScrollView, TouchableOpacity } from 'react-native';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { ScrollView, Text, View } from 'react-native';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
+import { CumulativeSchemeCard } from './cumulative-scheme-card';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {
-  imgUrl: any;
-}
+interface Props {}
 
-export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
+export const OfferSchemesView: React.FC<Props> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
+  const [fetchCumulativeSchemes, cumulativeSchemeRes] =
+    useGetCumulativeSchemesMutation();
+
   const onPressScheme = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -44,12 +47,31 @@ export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
     });
   };
 
-  return (
+  React.useEffect(() => {
+    fetchCumulativeSchemes({
+      workspaceId,
+      body: {},
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (cumulativeSchemeRes.isSuccess) {
+    }
+  }, [cumulativeSchemeRes]);
+
+  const isShowSchemes = React.useMemo(
+    () =>
+      cumulativeSchemeRes.isLoading ||
+      (cumulativeSchemeRes.isSuccess && cumulativeSchemeRes.data.length > 0),
+    [cumulativeSchemeRes]
+  );
+
+  return isShowSchemes || cumulativeSchemeRes.data?.length > 0 ? (
     <ScrollView
       style={[globalStyles.mT16]}
       contentContainerStyle={{ gap: 12, alignItems: 'center' }}
     >
-      {false
+      {cumulativeSchemeRes.isLoading
         ? Array(2)
             .fill(0)
             .map((_, index) => (
@@ -68,25 +90,24 @@ export const OfferSchemesView: React.FC<Props> = ({ imgUrl }) => {
                 }}
               />
             ))
-        : Array(3)
-            .fill(0)
-            .map((_, index) => (
-              <TouchableOpacity onPress={onPressScheme}>
-                <Image
-                  key={index}
-                  source={imgUrl}
-                  style={[
-                    {
-                      borderRadius: 4,
-                      width: IMAGE_DIMENTION,
-                      aspectRatio: 9 / 4,
-                      height: IMAGE_DIMENTION * 0.46,
-                    },
-                  ]}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-            ))}
+        : cumulativeSchemeRes.data?.map((scheme, index) => (
+            <CumulativeSchemeCard
+              key={index}
+              onPress={onPressScheme}
+              scheme={scheme}
+            />
+          ))}
     </ScrollView>
+  ) : (
+    <View style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {Strings.NO_SCHEME_FOUND}
+      </Text>
+    </View>
   );
 };

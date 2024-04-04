@@ -32,10 +32,11 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCumulativeCampaignsQuery,
-  useLazyGetCumulativeProductsQuery,
   getCampaigns,
   updateCampaigns,
   CumulativeCampaignDetails,
+  Product,
+  useGetAllProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -49,9 +50,10 @@ export const ZonoDistributorHomeScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ZonoDistributorHomeScreen'>
 > = ({ navigation, route }) => {
   const [fetchCampaigns, campaignsRes] = useLazyGetCumulativeCampaignsQuery();
-  const [fetchProducts, productsRes] = useLazyGetCumulativeProductsQuery();
+  const [fetchAllProducts, allProductsRes] = useGetAllProductsMutation();
+
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [products, setProducts] = React.useState<CumulativeProductDetails[]>();
+  const [products, setProducts] = React.useState<Product[]>();
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
@@ -73,9 +75,9 @@ export const ZonoDistributorHomeScreen: React.FC<
 
   const isShowProducts = React.useMemo(
     () =>
-      campaignsRes.isFetching ||
-      (productsRes.isSuccess && products?.length > 0),
-    [productsRes, products]
+      allProductsRes.isLoading ||
+      (allProductsRes.isSuccess && allProductsRes.data?.products?.length > 0),
+    [allProductsRes, products]
   );
 
   const handleImageLayout = (event: LayoutChangeEvent) => {
@@ -89,8 +91,25 @@ export const ZonoDistributorHomeScreen: React.FC<
       workspaceId,
     });
 
-    fetchProducts({
+    fetchAllProducts({
       workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+      },
+      body: {
+        searchKey: '',
+        skuCode: '',
+        sortDirection: 'ASC',
+        sortBy: '',
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        cfaIds: [],
+        statusFilter: '',
+        collectionIds: [],
+        excludeSummary: true,
+      },
     });
   }, []);
 
@@ -107,7 +126,7 @@ export const ZonoDistributorHomeScreen: React.FC<
         customerCode: campaign?.customerCode,
       })
     );
-    
+
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
@@ -116,16 +135,13 @@ export const ZonoDistributorHomeScreen: React.FC<
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
-      campaignsRes.data?.forEach((campaign) => {
-        const foundPrincipal = linkedWorkspaces.find(
-          (linkedPrincipal) =>
-            linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
-        );
-
-        if (foundPrincipal) {
-          const tempCampaigns = campaign.promotionUrls.map((url) => ({
-            imgUrl: url,
-            ...foundPrincipal,
+      linkedWorkspaces?.forEach((currWorkpace) => {
+        const foundCampaign =
+          campaignsRes.data?.[currWorkpace.principalWorkspaceId];
+        if (foundCampaign) {
+          const tempCampaigns = foundCampaign?.map((campaign) => ({
+            imgUrl: campaign?.imageUrl,
+            ...currWorkpace,
           }));
           allCampaigns.push(...tempCampaigns);
         }
@@ -133,29 +149,6 @@ export const ZonoDistributorHomeScreen: React.FC<
       dispatch(updateCampaigns(allCampaigns));
     }
   }, [campaignsRes]);
-
-  React.useEffect(() => {
-    if (productsRes.isSuccess) {
-      console.log('productsRes => ', productsRes);
-      let allProducts = [];
-      productsRes.data?.principals.forEach((principal) => {
-        const foundPrincipal = linkedWorkspaces.find(
-          (linkedPrincipal) =>
-            linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
-        );
-
-        if (foundPrincipal) {
-          const tempProducts = principal.products.map((product) => ({
-            ...product,
-            ...foundPrincipal,
-          }));
-          allProducts.push(...tempProducts);
-        }
-      });
-
-      setProducts(allProducts);
-    }
-  }, [productsRes]);
 
   return (
     <>
@@ -260,7 +253,7 @@ export const ZonoDistributorHomeScreen: React.FC<
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12, paddingRight: 25 }}
             >
-              {productsRes.isFetching
+              {allProductsRes.isLoading
                 ? Array(5)
                     .fill(0)
                     .map((_, index) => (
@@ -279,8 +272,8 @@ export const ZonoDistributorHomeScreen: React.FC<
                         }}
                       />
                     ))
-                : products?.map((product, index) => (
-                    <NewProductCard key={index} {...product} />
+                : allProductsRes.data?.products?.map((product, index) => (
+                    <NewProductCard key={index} product={product?.[0]} />
                   ))}
             </ScrollView>
           </>
