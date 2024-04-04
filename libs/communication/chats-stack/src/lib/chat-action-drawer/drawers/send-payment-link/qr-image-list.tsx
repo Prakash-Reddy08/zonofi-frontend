@@ -21,13 +21,11 @@ import { QrCodeCard } from './qr-code-card';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 
 interface QrImageListProps {
-  isUpload: boolean;
   selected: ChannelMedia;
   setSelected: (vl: ChannelMedia) => void;
 }
 
 export const QrImageList: React.FC<QrImageListProps> = ({
-  isUpload,
   selected,
   setSelected,
 }) => {
@@ -66,11 +64,10 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     };
   }, []);
 
-  const cardCount = useMemo(() => {
-    const count = response?.data?.length || 0;
-    if (isUpload) return count + 1;
-    return count;
-  }, [isUpload, response?.data?.length]);
+  const cardCount = useMemo(
+    () => (response?.data?.length || 0) + 1,
+    [response?.data?.length]
+  );
 
   const handleUpload = async () => {
     const result = await getDocumentAsync({
@@ -194,9 +191,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         />
       );
     });
-    if (isUpload) {
-      cards = [uploadCard(), ...cards];
-    }
+    cards = [uploadCard(), ...cards];
     return cards;
   };
 
@@ -263,7 +258,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
             {renderCards()}
           </div>
         </div>
-        {initialCard + cardsToShow <= cardCount && (
+        {initialCard + cardsToShow < cardCount && (
           <div className="arrow right">
             <Icon
               type="antdesign"

@@ -60,6 +60,7 @@ main.send-payment {
         flex-direction: column;
         gap: 24px;
         margin: 0 8px;
+        overflow: hidden;
 
         .heading {
           display: flex;
@@ -75,7 +76,6 @@ main.send-payment {
           align-items: center;
           overflow: hidden;
           padding: 0 8px;
-          width: 100%;
 
           .arrow {
             position: absolute;
@@ -113,6 +113,7 @@ main.send-payment {
                 border-radius: 8px;
                 flex-shrink: 0;
                 border: 1px solid #bfc0c2;
+                position: relative;
 
                 &.upload {
                   display: flex;
@@ -122,6 +123,7 @@ main.send-payment {
                   gap: 12px;
                   cursor: pointer;
                   min-height: 200px;
+                  width: 165px;
                 }
 
                 &.selected {

@@ -73,6 +73,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setMode({ view: 'select', invoices: [], amount: 0 });
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
@@ -97,9 +98,7 @@ export const ChatActionSendPaymentLink: React.FC<
       title: 'Send payment request',
       subtitle:
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
-      component: (
-        <RequestPayment publishMessage={publishMessage} allowUpload={true} />
-      ),
+      component: <RequestPayment publishMessage={publishMessage} />,
     },
     {
       title: 'Send payment request for the pending invoices',
@@ -186,7 +185,6 @@ export const ChatActionSendPaymentLink: React.FC<
             <div className="panel">
               <RequestPayment
                 publishMessage={publishMessage}
-                allowUpload={false}
                 amount={mode.amount}
               />
             </div>
