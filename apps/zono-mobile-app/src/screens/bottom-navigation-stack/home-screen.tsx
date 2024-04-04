@@ -46,11 +46,8 @@ import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 
-import SummerSale from '../../assets/pngs/summer-sell-offer.png';
+const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
-const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
-const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
@@ -233,8 +230,14 @@ export const HomeScreen: React.FC<
           </View>
           {filteredCampaigns?.length > 0 && (
             <ScrollView
-              style={[globalStyles.mT16]}
-              contentContainerStyle={{ gap: 12, alignItems: 'center' }}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[globalStyles.mT16, globalStyles.pH16]}
+              contentContainerStyle={[
+                globalStyles.pR20,
+                globalStyles.alignItemsCenter,
+                globalStyles.gap12,
+              ]}
             >
               {filteredCampaigns?.map((campaign, index) => (
                 <Pressable
@@ -249,10 +252,10 @@ export const HomeScreen: React.FC<
                       {
                         borderRadius: 4,
                         width: IMAGE_DIMENTION,
-                        aspectRatio: 17 / 14,
+                        aspectRatio: 3 / 1.6,
                       },
                     ]}
-                    resizeMode="contain"
+                    resizeMode="stretch"
                   />
                 </Pressable>
               ))}

@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
 
@@ -43,10 +43,12 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
       {campaigns?.length > 0 ? (
         <ScrollView
           style={[globalStyles.mT16]}
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={{ gap: 12, alignItems: 'center' }}
         >
           {campaigns?.map((campaign, index) => (
             <TouchableOpacity
+              key={index}
               activeOpacity={1}
               onPress={() => {
                 handleCampaign(campaign);
@@ -59,10 +61,10 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
                   {
                     borderRadius: 4,
                     width: IMAGE_DIMENTION,
-                    aspectRatio: 17 / 14,
+                    aspectRatio: 3 / 2,
                   },
                 ]}
-                resizeMode="contain"
+                resizeMode="stretch"
               />
             </TouchableOpacity>
           ))}
@@ -77,7 +79,7 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            No Campaign Found
+            {Strings.NO_PROMOTION_FOUND}
           </Text>
         </View>
       )}

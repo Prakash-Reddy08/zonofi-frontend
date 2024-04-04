@@ -119,15 +119,15 @@ export const ZonoDistributorHomeScreen: React.FC<
       campaignsRes.data?.forEach((campaign) => {
         const foundPrincipal = linkedWorkspaces?.find(
           (linkedPrincipal) =>
-            linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
+            linkedPrincipal.principalWorkspaceId === campaign.sellerWorkspaceId
         );
 
         if (foundPrincipal) {
-          const tempCampaigns = campaign.promotionUrls.map((url) => ({
-            imgUrl: url,
+          const tempCampaign = {
+            imgUrl: campaign.imageUrl,
             ...foundPrincipal,
-          }));
-          allCampaigns.push(...tempCampaigns);
+          };
+          allCampaigns.push(tempCampaign);
         }
       });
       dispatch(updateCampaigns(allCampaigns));

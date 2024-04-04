@@ -1,12 +1,14 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { start } from 'repl';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 
-interface Props {}
+interface Props {
+  onPress: () => void;
+}
 
-export const CumulativeSchemeCard: React.FC<Props> = () => {
+export const CumulativeSchemeCard: React.FC<Props> = ({ onPress }) => {
   return (
     <LinearGradient
       colors={['#965BFF', '#35A9FF', '#0AECAF']}
@@ -17,7 +19,7 @@ export const CumulativeSchemeCard: React.FC<Props> = () => {
         globalStyles.p20,
         globalStyles.flexColJcSpaceBetn,
         {
-          width: ACTUAL_WIDTH * 0.9,
+          width: ACTUAL_WIDTH * 0.94,
           height: ACTUAL_HEIGHT * 0.2,
         },
       ]}
@@ -29,7 +31,7 @@ export const CumulativeSchemeCard: React.FC<Props> = () => {
             { color: colors['lightTheme'].white },
           ]}
         >
-          Summer Sale
+          {Strings.SUMMER_SALE}
         </Text>
         <Text
           style={[
@@ -37,10 +39,10 @@ export const CumulativeSchemeCard: React.FC<Props> = () => {
             { color: colors['lightTheme'].white, maxWidth: ACTUAL_WIDTH * 0.5 },
           ]}
         >
-          Buy More & Get more. Minimum 10% off on 20k order value.
+          {Strings.SCHEME_OFFER_DETAIL}
         </Text>
       </View>
-      <TouchableOpacity>
+      <TouchableOpacity onPress={onPress}>
         <Text
           style={[
             globalStyles.ttHovesMedium14,
@@ -55,7 +57,7 @@ export const CumulativeSchemeCard: React.FC<Props> = () => {
           ]}
         >
           {' '}
-          Order Now
+          {Strings.ORDER_NOW}
         </Text>
       </TouchableOpacity>
     </LinearGradient>
