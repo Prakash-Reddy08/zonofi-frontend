@@ -1,5 +1,5 @@
 import { colors } from '@zonofi/shared';
-import { UserDetails } from '@zonofi/zono-money-order-stack';
+import { UserDetails } from '@zonofi/zono-money-whatsapp-stack';
 import React, { useEffect } from 'react';
 import '../whatsapp-flow.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';

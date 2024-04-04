@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import {
   OrderDetailsView,
   OrderEditView,
-} from '@zonofi/zono-money-order-stack';
+} from '@zonofi/zono-money-whatsapp-stack';
 import {
   PoOrderDetailsResponse,
   getCustomerInvite,
