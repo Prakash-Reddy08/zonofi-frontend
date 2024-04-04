@@ -84,8 +84,9 @@ import {
   chatActionSendLedgerConfig,
   chatActionSendInvoicesConfig,
   chatActionSendSchemesConfig,
+  chatActionViewInvoiceConfig,
+  zoeyPendingInvoiceConfig,
 } from './configs';
-import { chatActionViewInvoiceConfig } from './configs/chat-actions/view-invoice-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -178,6 +179,7 @@ export const initialTableConfigState: TableConfig = {
     workspace: workspaceConfig,
     chatActionSendLedger: chatActionSendLedgerConfig,
     chatActionViewInvoice: chatActionViewInvoiceConfig,
+    zoeyPendingInvoice: zoeyPendingInvoiceConfig,
   },
 };
 
