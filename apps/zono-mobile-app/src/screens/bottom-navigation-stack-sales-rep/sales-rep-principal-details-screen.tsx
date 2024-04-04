@@ -67,7 +67,7 @@ import moment from 'moment';
 
 export const SalesRepPrincipalDetailsScreen: React.FC<
   RootStackNavProps<'SalesRepPrincipalDetailsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const [post, response] = useRecordVisitMutation();
@@ -230,7 +230,7 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
                 { color: colors['lightTheme'].slategray80Opacity },
               ]}
             >
-              {'Nagole, Hyderabad'}
+              {route.params?.address || ''}
             </Text>
 
             <TouchableOpacity

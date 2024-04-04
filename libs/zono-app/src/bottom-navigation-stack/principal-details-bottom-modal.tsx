@@ -22,7 +22,7 @@ interface PrincipalDetailsBottomSheetModalProps {
   backdrop?: boolean;
   onBackDropClick?: () => void;
   selectedPrincipal?: any;
-  teamMember: TeamMember;
+  teamMember: { name: string; mobile: string; profilePic: string };
 }
 
 export const PrincipalDetailsBottomSheetModal = forwardRef(
@@ -86,8 +86,8 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
               style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mB10]}
             >
               <Avatar
-                title={'Jagadeesh'}
-                profileUrl={selectedPrincipal?.profilePic ?? ''}
+                title={teamMember?.name || ''}
+                profileUrl={teamMember?.profilePic ?? ''}
                 styles={[
                   {
                     marginHorizontal: 0,
@@ -106,7 +106,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   { color: '#091E42', fontSize: 20 },
                 ]}
               >
-                {getFormattedName(teamMember?.firstName || '')}
+                {getFormattedName(teamMember?.name || '')}
               </Text>
             </View>
             <View
@@ -118,7 +118,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   { color: '#626F86', fontSize: 14 },
                 ]}
               >
-                {`Sales Rep · ${getFormattedName(teamMember?.firstName || '')}`}
+                {`Sales Rep · ${getFormattedName(teamMember?.name || '')}`}
               </Text>
             </View>
             <View
