@@ -14,8 +14,8 @@ export const getPromotionDetails = (
   let description = '';
   switch (type) {
     case SchemeTypes.PRODUCTDISCOUNT:
-      backgroundColor = colors['lightTheme'].champagnePink;
-      textColor = colors['lightTheme'].burntUmber;
+      backgroundColor = colors['lightTheme'].lightCyan;
+      textColor = colors['lightTheme'].darkCyan;
       text = Strings.BUY_X_GET_Y_PERCENT_OFF.replace(
         'X',
         baseQty.toString()
@@ -28,8 +28,8 @@ export const getPromotionDetails = (
         .replace('Z', maxQty.toString());
       break;
     case SchemeTypes.BUYXGETY:
-      backgroundColor = colors['lightTheme'].classicRose;
-      textColor = colors['lightTheme'].boysenBerry;
+      backgroundColor = colors['lightTheme'].classicPurple;
+      textColor = colors['lightTheme'].lightPurple;
       text = Strings.BUY_X_GET_Y_FREE.replace('X', baseQty.toString()).replace(
         'Y',
         offer.toString()

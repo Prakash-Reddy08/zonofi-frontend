@@ -20,6 +20,7 @@ import {
   getSchemeStartEndDates,
   AddToCartVariant,
   AppName,
+  Status,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -146,42 +147,62 @@ export const SchemeDetailsScreen: React.FC<
           <View style={[globalStyles.flexRowAlCenter, globalStyles.flexWrap]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
                 globalStyles.mT4,
-                { color: colors['lightTheme'].grey },
+                globalStyles.textSecondaryGreyHmedium14,
+                { fontSize: 12 },
               ]}
             >
-              {`${Strings.SKU_X.replace('X', schemeDetails?.sku?.toString())}`}
+              {`${Strings.SKU_X.replace('X', '')}`}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {schemeDetails?.sku?.toString()}
+              </Text>
             </Text>
             <NewTag
               textFontStyle={globalStyles.segoeUIBold8}
-              containerStyle={[globalStyles.pV4]}
+              containerStyle={[globalStyles.pV2]}
             />
-            <Tag
-              containerStyle={[globalStyles.mH4]}
-              text={statusText}
-              backgroundColor={statusBackgroundColor}
-              textColor={statusColor}
-              variant="small"
-            />
+            {Status.ACTIVE === statusText ? (
+              <Icon
+                type="material-community"
+                name="check-decagram"
+                size={16}
+                style={[
+                  { color: colors['lightTheme'].checkGreen },
+                  globalStyles.mH4,
+                ]}
+              />
+            ) : (
+              <Icon
+                type="entypo"
+                name="back-in-time"
+                size={16}
+                style={[{ color: colors['lightTheme'].danger }]}
+              />
+            )}
             <PromotionTag
               promotionType={schemeDetails?.promotionType}
               baseQty={Number(schemeDetails?.minimumQty)}
               freeQty={Number(schemeDetails?.qtyY)}
               discount={Number(schemeDetails?.discountPercentage)}
+              containerStyle={[globalStyles.borderRd4]}
             />
           </View>
           <Text
             style={[
               globalStyles.poppinSemiBold16,
               globalStyles.mV5,
-              { color: colors['lightTheme'].crayolaBlue },
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {_.startCase(_.camelCase(schemeDetails?.name))}
           </Text>
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT2]}
           >
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts) / 100}
@@ -222,10 +243,10 @@ export const SchemeDetailsScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               globalStyles.pT12,
               globalStyles.pH12,
-              { color: colors['lightTheme'].textPrimary },
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {Strings.SCHEMES}
@@ -234,7 +255,7 @@ export const SchemeDetailsScreen: React.FC<
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.p8,
-              globalStyles.mV16,
+              globalStyles.mV12,
               { backgroundColor: colors['lightTheme'].lightGoldernRod },
             ]}
           >
@@ -246,7 +267,7 @@ export const SchemeDetailsScreen: React.FC<
             />
             <Text
               style={[
-                globalStyles.poppinMedium10,
+                globalStyles.ttHovesMedium12,
                 globalStyles.mL8,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
@@ -283,8 +304,8 @@ export const SchemeDetailsScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {Strings.PROD_IDF_PRICN}
@@ -302,14 +323,12 @@ export const SchemeDetailsScreen: React.FC<
               <HeaderWithSub
                 header={Strings.UPC}
                 sub={productDetails?.upcCode || '-'}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
               />
               <View>
                 <Text
                   style={[
-                    globalStyles.poppinMedium10,
-                    { color: colors['lightTheme'].grey },
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
                   {Strings.COLL}
@@ -327,19 +346,12 @@ export const SchemeDetailsScreen: React.FC<
               <HeaderWithSub
                 header={Strings.HSN_CODE}
                 sub={productDetails?.hsnCode || '-'}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
               />
             </View>
             <View
               style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
             >
-              <HeaderWithSub
-                header={Strings.DIVSN}
-                sub={division}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
-              />
+              <HeaderWithSub header={Strings.DIVSN} sub={division} />
             </View>
           </View>
           <Divider style={[globalStyles.divider, globalStyles.mT12]} />
@@ -349,16 +361,12 @@ export const SchemeDetailsScreen: React.FC<
             <HeaderWithSub
               header={Strings.PTR}
               sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />
             <HeaderWithSub
               header={Strings.MRP}
               sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
               containerStyle={[globalStyles.flex1]}
               isAmount={true}
             />
@@ -381,9 +389,10 @@ export const SchemeDetailsScreen: React.FC<
         >
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
               globalStyles.p12,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.pB0,
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {Strings.BASE_UNIT_PACK_SIZE}
@@ -395,8 +404,6 @@ export const SchemeDetailsScreen: React.FC<
             <HeaderWithSub
               header={Strings.BASE_UOM}
               sub={productDetails?.baseUom || '-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
             />
             <HeaderWithSub
               header={Strings.PACK_SIZE.replace(':', '')}
@@ -408,8 +415,6 @@ export const SchemeDetailsScreen: React.FC<
                     )
                   : '-'
               }
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
             />
             <HeaderWithSub
               header={Strings.BOX_QTY}
@@ -418,8 +423,6 @@ export const SchemeDetailsScreen: React.FC<
                   ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
                   : '-'
               }
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
             />
           </View>
         </View>

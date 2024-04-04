@@ -19,6 +19,7 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;
@@ -56,7 +57,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const setLoading = (state: boolean) => {
     setIsDownloading(state);
   };
- 
+
   const onPressViewDocument = async () => {
     await shareFile(
       fileName,
@@ -159,6 +160,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               color: disabled
                 ? colors['lightTheme'].textSecondary
                 : colors['lightTheme'].textPrimary,
+              maxWidth: SCREEN_WIDTH * 0.8,
             },
           ]}
         >
@@ -170,6 +172,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               globalStyles.poppinMedium12,
               {
                 color: colors['lightTheme'].textSecondary,
+                maxWidth: SCREEN_WIDTH * 0.8,
               },
             ]}
           >

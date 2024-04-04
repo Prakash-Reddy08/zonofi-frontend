@@ -9,6 +9,7 @@ const common = {
   navajoWhite: '#FFDEA8',
   lemonCurry: '#D39024',
   grannyApple: '#BDE0CB',
+  grass: '#A26D02',
   oxley: '#5E9A75',
   pinkPeachGradient: {
     firstColor: '#FFF7EF',
@@ -49,6 +50,7 @@ const common = {
   mediumAquamarineOpacity10: '#64E6BA1A',
   munsellGreen: '#00C17F',
   darkGreen: '#689C49',
+  checkGreen: '#2ABB7F',
   lightMint: '#E1F9DC',
   navyBlue: '#244091',
   blue10Opacity: '#D4DEF6',
@@ -101,6 +103,7 @@ const common = {
   paleLavender: '#DBD1F5',
   boysenBerry: '#853071',
   classicRose: '#EED3E9',
+  classicPurple: '#E8D6FE',
   middleGreen: '#4F9E52',
   champagnePink: '#F6DDD4',
   milkChocolate: '#8D532F',
@@ -137,6 +140,8 @@ const common = {
   limeGreen: '#2ABB7F',
   frenchPassBlue: '#BEEBFC',
   lightPurple: '#8C3CFF',
+  lightCyan: '#CAFAF9',
+  darkCyan: '#098B9B',
 };
 
 const zonoDigitalColors = {

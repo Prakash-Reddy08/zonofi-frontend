@@ -47,7 +47,7 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
       </Text>
       <Text
         style={[
-          globalStyles.ttHovesMedium10,
+          globalStyles.ttHovesMedium12,
           { color: colors['lightTheme'].textSecondaryGRey },
         ]}
       >

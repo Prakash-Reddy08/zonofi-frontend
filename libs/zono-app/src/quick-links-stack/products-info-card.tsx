@@ -145,7 +145,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold16,
+                globalStyles.poppinSemiBold18,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].textPrimary },
               ]}

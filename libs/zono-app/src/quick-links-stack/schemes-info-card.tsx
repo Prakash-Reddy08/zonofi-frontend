@@ -5,8 +5,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName, SchemeTypes } from '../types';
+import { SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
 import { AddToCart, Tag } from '../common';
 import moment from 'moment';
@@ -63,26 +62,42 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
+                globalStyles.textSecondaryGreyHmedium14,
+                { fontSize: 12 },
               ]}
             >
-              {`${Strings.SKU_X.replace(
-                'X',
-                isBuyXGetY
+              {`${Strings.SKU_X.replace('X', '')}`}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
                   : isProductDiscount
                   ? schemeItem?.sku?.toString()
-                  : '-'
-              )}`}
+                  : '-'}
+              </Text>
             </Text>
-            <Tag
-              containerStyle={[globalStyles.mH4]}
-              text={statusText}
-              backgroundColor={statusBackgroundColor}
-              textColor={statusColor}
-              variant="small"
-            />
+            {Status.ACTIVE === statusText ? (
+              <Icon
+                type="material-community"
+                name="check-decagram"
+                size={14}
+                style={[
+                  { color: colors['lightTheme'].checkGreen },
+                  globalStyles.mH4,
+                ]}
+              />
+            ) : (
+              <Icon
+                type="entypo"
+                name="back-in-time"
+                size={14}
+                style={[{ color: colors['lightTheme'].danger }]}
+              />
+            )}
             <PromotionTag
               promotionType={schemeItem?.promotionType}
               baseQty={Number(schemeItem?.minimumQty)}
@@ -93,7 +108,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
           <Text
             style={[
               globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].crayolaBlue },
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {_.startCase(_.camelCase(schemeItem?.title))}
@@ -101,23 +116,23 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
         </View>
       }
       secondSection={
-        <View style={[globalStyles.flexColumn, globalStyles.mT10]}>
+        <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <View style={[globalStyles.flexRowAlCenter]}>
               <SVGS.SchemeCode />
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium14,
                   globalStyles.mH4,
-                  { color: colors['lightTheme'].grey },
+                  { color: colors['lightTheme'].textSecondaryGRey },
                 ]}
               >
-                {Strings.SCHEME_CODE}
+                {Strings.CODE}
               </Text>
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].textPrimary },
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
                 {schemeItem?.id}
@@ -128,30 +143,39 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
               <SVGS.MinQty />
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
+                  globalStyles.ttHovesMedium14,
                   globalStyles.mH4,
-                  { color: colors['lightTheme'].grey },
+                  { color: colors['lightTheme'].textSecondaryGRey },
                 ]}
               >
-                {Strings.MIN_QTY}
+                {Strings.MOQ}
               </Text>
               <Text
                 style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].textPrimary },
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].grass },
                 ]}
               >
                 {schemeItem?.minimumQty}
               </Text>
             </View>
           </View>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
             <SVGS.Calendar />
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium14,
                 globalStyles.mH4,
-                { color: colors['lightTheme'].textPrimary },
+                { color: colors['lightTheme'].textSecondaryGRey },
+              ]}
+            >
+              {Strings.VALID}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
               {dates}
@@ -163,20 +187,18 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].textSecondaryGRey },
               ]}
             >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.PTS
-                : Strings.PRICE}
+              {Strings.PTS}
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold16,
+                globalStyles.poppinSemiBold18,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].textPrimary },
               ]}

@@ -192,8 +192,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.HSN_CODE}
               sub={productDetails?.hsnCode || '-'}
-              headerFontStyle={globalStyles.ttHovesMedium12}
-              subFontStyle={globalStyles.ttHovesRegular14}
             />
           </View>
           <View
@@ -206,8 +204,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
                   ? productDetails?.division[0]?.name
                   : '-'
               }
-              headerFontStyle={globalStyles.ttHovesMedium12}
-              subFontStyle={globalStyles.ttHovesMedium14}
             />
           </View>
         </View>
@@ -225,8 +221,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.PTR}
               sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
-              headerFontStyle={globalStyles.ttHovesMedium12}
-              subFontStyle={globalStyles.ttHovesMedium14}
               isAmount={true}
             />
           </View>
@@ -236,8 +230,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.MRP}
               sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
-              headerFontStyle={globalStyles.ttHovesMedium12}
-              subFontStyle={globalStyles.ttHovesMedium14}
               containerStyle={[]}
               isAmount={true}
             />
@@ -280,6 +272,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.p8,
+              globalStyles.mB10,
               { backgroundColor: colors['lightTheme'].lightGoldernRod },
             ]}
           >
