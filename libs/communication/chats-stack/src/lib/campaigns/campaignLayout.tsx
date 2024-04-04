@@ -109,17 +109,19 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const handleExport = async () => {
     await setSelectedObject(null);
     const stage = stageRef.current.getStage();
-
-    const data = stage.toJSON();
     const dataURL = stage.toDataURL();
-    console.log('data_', data);
     const link = document.createElement('a');
     link.download = 'canvas_image.png';
     link.href = dataURL;
-
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+
+
+    const data = stage.toJSON();
+
+    console.log('data_', data);
+
   };
 
   const results: StylesObj[] = [];
