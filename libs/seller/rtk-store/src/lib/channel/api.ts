@@ -17,6 +17,8 @@ import {
   RemoveChannelMemberRequest,
   ChannelMedia,
   AllMediaRequest,
+  GetWhatsappTemplateRequest,
+  GetWhatsappTemplateResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
@@ -360,6 +362,19 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getWhatsappTemplates: builder.mutation<
+      GetWhatsappTemplateResponse[],
+      GetWhatsappTemplateRequest
+    >({
+      query: (arg) => {
+        const { ...params } = arg;
+        return {
+          url: `hub/communication-v2/api/communicate/wa-templates`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -382,4 +397,5 @@ export const {
   useLazyGetAllMediaQuery,
   usePublishMessageMutation,
   usePublishToBotMutation,
+  useGetWhatsappTemplatesMutation,
 } = communicationApi;
