@@ -21,6 +21,7 @@ interface HeaderWithSubProps {
   subFontStyle?: StyleProp<TextStyle>;
   amountFontStyle?: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
+  subContainerStyle?: StyleProp<ViewStyle>;
   isToolTip?: boolean;
   toolTipContent?: JSX.Element;
   toolTipIcon?: React.ReactNode;
@@ -31,15 +32,16 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   sub,
   headerColor = colors['lightTheme'].textSecondary,
   subColor = colors['lightTheme'].textPrimary,
-  headerFontStyle = globalStyles.poppinMedium12,
-  subFontStyle = globalStyles.poppinMedium16,
+  headerFontStyle = globalStyles.ttHovesMedium12,
+  subFontStyle = globalStyles.ttHovesMedium16,
   containerStyle,
   toolTipIcon,
   toolTipContent,
+  subContainerStyle,
   isToolTip,
   alignContents = 'flex-start',
   isAmount = false,
-  amountFontStyle = globalStyles.poppinMedium12,
+  amountFontStyle = globalStyles.ttHovesMedium12,
 }) => {
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
 
@@ -64,7 +66,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
       >
         {header}
       </Text>
-      <View style={[globalStyles.flexRowAlCenter]}>
+      <View style={[globalStyles.flexRowAlCenter, subContainerStyle]}>
         <Text
           style={[
             subFontStyle,

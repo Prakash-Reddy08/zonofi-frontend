@@ -1,17 +1,23 @@
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { TouchableOpacity, View } from 'react-native';
+import { colors, fonts, globalStyles } from '../styles';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 import { Text } from 'react-native';
 import moment from 'moment';
+import Icon from 'react-native-easy-icon';
+import { TransactionTypes } from '../types';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;
+  onPress: (id: string, docNumber: string) => void;
 }
 
-const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({ item }) => {
+const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
+  item,
+  onPress,
+}) => {
   const formattedTransaction = useMemo(() => {
     const isCredit = item.debitAmount === 0;
     const isDebit = item.creditAmount === 0;
@@ -92,6 +98,32 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({ item }) => {
           {getFormattedAmount(formattedTransaction.amount)}
         </Text>
       </View>
+
+      {item?.transactionType === TransactionTypes.PAYMENT && (
+        <TouchableOpacity
+          style={[globalStyles.alignSelfFlexEnd]}
+          onPress={() => onPress(item?.paymentId, item?.docNumber)}
+        >
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
+          >
+            <Text
+              style={[
+                { color: colors['lightTheme'].black },
+                fonts.ttHovesMedium,
+              ]}
+            >
+              {Strings.VIEW_DETS}
+            </Text>
+            <Icon
+              type="antdesign"
+              name="right"
+              size={15}
+              style={{ color: colors['lightTheme'].black }}
+            />
+          </View>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

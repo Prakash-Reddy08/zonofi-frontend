@@ -385,6 +385,7 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
 export type QuickLinksStackParamList = {
   ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
+  LedgerDetailsScreen: { id: number; docNumber: string };
   ChannelsScreen: undefined;
   ProductsScreen: { id: number };
   ProductDetailsScreen: { id: number };
