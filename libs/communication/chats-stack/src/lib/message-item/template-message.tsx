@@ -15,21 +15,22 @@ import {
 
 interface TemplateMessageProps {
   messageData: TemplateFormat;
+
   className: string;
   templateData: GetWhatsappTemplateResponse[];
+  text: string;
 }
 
 const TemplateMessage: React.FC<TemplateMessageProps> = ({
   messageData,
   className,
   templateData,
+  text,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const currentTemplateName = messageData.name;
-  const str =
-    templateData.find((item) => item.name === currentTemplateName)
-      ?.components[0]?.text ?? '';
+  const str = text;
 
   // Split the string into lines and handle components enclosed within double curly braces
   const parts = str.split('\n').map((line, index) => {
