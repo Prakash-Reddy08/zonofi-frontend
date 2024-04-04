@@ -24,6 +24,47 @@ main.send-payment {
           flex-direction: column;
           gap: 4px;
         }
+
+        .container {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 8px;
+          justify-content: flex-end;
+
+          .search_bar {
+            display: flex;
+            background: #ffffff;
+            border: 1px solid #d5dae3;
+            border-radius: 6px;
+            padding: 4px 10px;
+            align-items: center;
+            width: 75%;
+
+            .icon {
+              margin-right: 8px;
+            }
+
+            .close-icon {
+              width: 15px;
+              height: 15px;
+              opacity: 0.5;
+              cursor: pointer;
+            }
+
+            input {
+              font-size: 14px;
+              padding-block: 4px;
+              border: none;
+              flex: 1;
+
+              &::placeholder {
+                color: '#BFC0C2';
+                font-size: 14px;
+              }
+            }
+          }
+        }
       }
     }
   }

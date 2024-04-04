@@ -15,7 +15,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
-  const docNumbers = searchParams.getAll('docNumbers');
+  const docNumbers = searchParams.getAll('docNumber');
 
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();

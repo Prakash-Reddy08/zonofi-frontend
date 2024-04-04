@@ -1,7 +1,9 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Invoice,
+  InvoiceRequest,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
@@ -23,29 +25,37 @@ import React, { useEffect, useState } from 'react';
 
 interface PendingInvoiceListProps {
   onContinue?: (
-    invoices: { id: string; docNumber: string; invoiceAmount: number }[]
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceAmount: number;
+      invoiceDate: string;
+    }[]
   ) => void;
   invoiceIds?: string[];
   isReview?: boolean;
+  searchKey?: string;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   onContinue,
   invoiceIds,
   isReview = false,
+  searchKey = '',
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useGetAllInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
 
   const onDownload = (invoiceId: string) => {
     downloadInvoice({
-      workspaceId: workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         invoiceIds: [invoiceId],
         downloadFormat: 'text/csv',
@@ -59,13 +69,15 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   };
 
   useEffect(() => {
-    fetch({
-      workspaceId,
+    const payload: InvoiceRequest = {
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: channel.customerId,
       invoiceStatus: 'P',
       body: { invoiceIds: invoiceIds },
-    });
-  }, []);
+    };
+    if (searchKey) payload.searchKey = searchKey;
+    fetch(payload);
+  }, [searchKey]);
 
   const tableConfig: Record<string, ColumnConfig> = {
     invoiceNumber: {
@@ -227,11 +239,14 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
             onClick={() =>
               onContinue &&
               onContinue(
-                selectedInvoices.map(({ id, docNumber, invoiceAmount }) => ({
-                  id,
-                  docNumber,
-                  invoiceAmount,
-                }))
+                selectedInvoices.map(
+                  ({ id, docNumber, invoiceAmount, invoiceDate }) => ({
+                    id,
+                    docNumber,
+                    invoiceAmount,
+                    invoiceDate,
+                  })
+                )
               )
             }
           >

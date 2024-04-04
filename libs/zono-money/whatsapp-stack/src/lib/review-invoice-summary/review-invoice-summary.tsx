@@ -3,7 +3,7 @@ import './review-invoice.scss';
 import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
 import { DetailsItem } from '../common';
 import { Invoice } from '@zonofi/zono-money-store';
-import { min, sum } from 'lodash';
+import { max, sum } from 'lodash';
 
 interface ReviewInvoiceSummaryProps {
   invoices: Invoice[];
@@ -25,8 +25,10 @@ export const ReviewInvoiceSummary: React.FC<ReviewInvoiceSummaryProps> = ({
     )
   );
 
-  const dueCount = min(invoices?.map(({ dueInDays }) => dueInDays)) || 0;
-  const dueInDays = `${dueCount < 10 ? `0${dueCount}` : dueCount} Days`;
+  const dueCount = max(invoices?.map(({ dueInDays }) => dueInDays)) || 0;
+  const dueInDays = `${
+    Math.abs(dueCount) < 10 ? `0${Math.abs(dueCount)}` : Math.abs(dueCount)
+  } Days`;
 
   return (
     <div className="review-summary" style={{ background: theme.primary }}>
