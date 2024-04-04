@@ -13,7 +13,7 @@ import {
   globalStyles,
   ComingSoonPlaceholder,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
@@ -80,17 +80,15 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.LEDGER}
         subHeaderText={selectedPrincipalAccount?.spaceName}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        tabBarConfig={{
-          showDownloadModal: showDownloadModal,
-          handlePresentModalPress: showFilter,
-          handlePresentSearchModalPress: showSearchModal,
-        }}
+        onDownloadClick={showDownloadModal}
+        onFilterClick={showFilter}
+        onSearchClick={showSearchModal}
         showSearch={true}
         showFilter={true}
       />

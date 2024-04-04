@@ -975,6 +975,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     ...fonts.ttHovesDemiBold,
   },
+  ttHovesDemiBold24: {
+    fontSize: 24,
+    ...fonts.ttHovesDemiBold,
+  },
 
   /* --- Divider --- */
   divider: {
@@ -1125,5 +1129,6 @@ export const globalStyles = StyleSheet.create({
   lineHeight16: { lineHeight: 16 },
   lineHeight18: { lineHeight: 18 },
   lineHeight20: { lineHeight: 20 },
+  lineHeight22: { lineHeight: 22 },
   lineHeight24: { lineHeight: 24 },
 });

@@ -11,6 +11,7 @@ import {
   ACTUAL_WIDTH,
   AppName,
   AsyncStorageKeys,
+  InviteUserType,
   LOTTIE,
   PoweredBy,
   SVGS,
@@ -36,9 +37,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [animationFinished, setAnimationFinished] = React.useState(false);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const workspace = getWorkspace(store.getState());
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled =
+    getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
+
   React.useEffect(() => {
     getData();
   }, []);
@@ -80,8 +81,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     if (animationFinished) {
       if (isAuthenticated) {
         if (isSalesRoleEnabled) {
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
-            screen: ZONOAPPROUTES.SALES_REP_HOME_SCREEN,
+          navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
+            screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP,
           });
         } else {
           checkNotificationPermission();

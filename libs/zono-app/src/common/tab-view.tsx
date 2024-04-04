@@ -24,7 +24,6 @@ import { DrawerActions, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
-import { ZonoDistributorHomeScreenHeader } from '../bottom-navigation-stack';
 import {
   getSelectedPrincipalAccount,
   getUserData,
@@ -33,6 +32,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../constants';
 import header from 'libs/seller/channels-stack/src/lib/createChannel/header';
+import { TopHeader, TopHeaderProps } from './top-header';
+import { managePanProps } from 'react-native-gesture-handler/lib/typescript/handlers/PanGestureHandler';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -153,6 +154,35 @@ export const TabView: React.FC<TabViewProps> = ({
     navigation?.canGoBack() && navigation?.goBack();
   };
 
+  const topHeaderProps: TopHeaderProps = {
+    headerText: headerProps?.headerText ?? '',
+    subHeaderText: selectedPrincipalAccount?.spaceName ?? '',
+    onGoBack: headerProps?.showNavigator
+      ? () => {
+          navigation?.canGoBack && navigation?.goBack();
+        }
+      : false,
+    onCartClick: headerProps?.showCart ? navigateToCart : false,
+    containerStyles: {
+      ...globalStyles.pB2,
+    },
+    showFilter: headerProps?.showFilter,
+    showSearch: headerProps?.showSearch,
+    onOpenMenuDrawer: headerProps?.showMenuDrawer
+      ? () => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }
+      : false,
+    onWhatsAppClick: headerProps?.showWhatsapp
+      ? () =>
+          Linking.openURL(
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+          )
+      : false,
+    onFilterClick: tabBarConfig?.handlePresentModalPress,
+    onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -197,43 +227,7 @@ export const TabView: React.FC<TabViewProps> = ({
           },
         ]}
       >
-        {tabBarConfig?.showHeader && (
-          <ZonoDistributorHomeScreenHeader
-            headerText={headerProps?.headerText ?? ''}
-            subHeaderText={selectedPrincipalAccount?.spaceName ?? ''}
-            goBack={
-              headerProps?.showNavigator
-                ? () => {
-                    navigation?.canGoBack && navigation?.goBack();
-                  }
-                : false
-            }
-            onCartHandler={headerProps?.showCart ? navigateToCart : false}
-            containerStyles={{
-              ...globalStyles.pB2,
-            }}
-            showFilter={headerProps?.showFilter}
-            showSearch={headerProps?.showSearch}
-            onOpenMenuDrawer={
-              headerProps?.showMenuDrawer
-                ? () => {
-                    navigation?.dispatch(DrawerActions?.toggleDrawer());
-                  }
-                : false
-            }
-            onWhatsAppClick={
-              headerProps?.showWhatsapp
-                ? () =>
-                    Linking.openURL(
-                      `whatsapp://send?phone=${userData?.mobile?.slice(
-                        1
-                      )}&text=Hi`
-                    )
-                : false
-            }
-            tabBarConfig={tabBarConfig}
-          />
-        )}
+        {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View
           style={[
             {

@@ -24,7 +24,7 @@ import {
   OrderVariants,
   ZONOAPPROUTES,
   Header,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -264,10 +264,10 @@ export const OrderDetailsScreen: React.FC<
         </View>
       </RNAnimated.ScrollView>
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
-        <ZonoDistributorHomeScreenHeader
+        <TopHeader
           headerText={Strings.ORDER_DETAILS}
           subHeaderText={selectedPrincipalAccount?.spaceName}
-          goBack={() => {
+          onGoBack={() => {
             navigation?.canGoBack && navigation?.goBack();
             dispatch(clearAppliedFilter());
           }}

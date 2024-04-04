@@ -1,7 +1,6 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   Principal,
-  TeamMember,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -15,7 +14,7 @@ import {
   PrincipalDetailsBottomSheetModal,
   PrincipalSelectionCard,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { BackHandler, ScrollView } from 'react-native';
@@ -28,11 +27,18 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [currentTeamMember, setCurrentTeamMember] =
-    React.useState<TeamMember>();
+  const [currentTeamMember, setCurrentTeamMember] = React.useState<{
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }>();
 
-  const updateSelectedTeamMember = (teamMember: TeamMember) => {
-    setCurrentTeamMember;
+  const updateSelectedTeamMember = (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => {
+    setCurrentTeamMember(teamMember);
   };
 
   const onSelectPrincipal = (principal: Principal) => {
@@ -104,9 +110,9 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           },
         ]}
       >
-        <ZonoDistributorHomeScreenHeader
+        <TopHeader
           headerText="Buy"
-          subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
+          subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
           onOpenMenuDrawer={() => {
             navigation?.dispatch(DrawerActions?.toggleDrawer());
           }}
@@ -117,7 +123,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
           renderItem={({ item, index }) => (
             <PrincipalSelectionCard
               isLastItem={index === 0}
-              isFirstItem={index === linkedWorkSpaces.length - 1}
+              isFirstItem={index === linkedWorkSpaces?.length - 1}
               item={item}
               onSelectPrincipal={onSelectPrincipal}
               toggleBottomSheetModal={toggleBottomSheetModal}

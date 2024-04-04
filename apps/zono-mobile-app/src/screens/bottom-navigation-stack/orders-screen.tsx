@@ -17,7 +17,7 @@ import {
   TabView,
   TrackPOView,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   colors,
   globalStyles,
   titleTruncate,
@@ -191,18 +191,16 @@ export const OrdersScreen: React.FC<
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <ZonoDistributorHomeScreenHeader
+          <TopHeader
             headerText={Strings.ORDERS}
             subHeaderText={selectedPrincipalAccount.spaceName}
-            goBack={() => {
+            onGoBack={() => {
               navigation?.canGoBack && navigation?.goBack();
             }}
-            tabBarConfig={{
-              handlePresentSearchModalPress: handlePresentSearchModalPress,
-              handlePresentModalPress: handlePresentModalPress,
-              handleDateRangePress: () => {
-                setOpenDateRange(true);
-              },
+            onSearchClick={handlePresentSearchModalPress}
+            onFilterClick={handlePresentModalPress}
+            onCalendarClick={() => {
+              setOpenDateRange(true);
             }}
             showSearch={true}
             showFilter={true}
