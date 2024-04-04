@@ -139,6 +139,11 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
+  flexRowAlBaselineJcStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'baseline',
+  },
   flexRowAlCenterJcSpaceEve: {
     alignItems: 'center',
     justifyContent: 'space-evenly',
@@ -468,6 +473,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV4: {
     paddingVertical: 4,
+  },
+  pV5: {
+    paddingVertical: 5,
   },
   pV8: {
     paddingVertical: 8,
@@ -908,6 +916,11 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.segoeUIBold,
   },
+  textSecondaryGreyHmedium14: {
+    fontSize: 14,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
+  },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
   HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
   HelveticaNeueMedium12: { fontSize: 12, ...fonts.HelveticaNeueMedium },
@@ -921,6 +934,10 @@ export const globalStyles = StyleSheet.create({
   // TTHoves
   ttHovesRegular12: {
     fontSize: 12,
+    ...fonts.ttHovesRegular,
+  },
+  ttHovesRegular14: {
+    fontSize: 14,
     ...fonts.ttHovesRegular,
   },
   ttHovesRegular16: {

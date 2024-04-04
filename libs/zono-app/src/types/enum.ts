@@ -61,6 +61,11 @@ export enum TransactionTypes {
   DEBIT_NOTE = 'DN',
 }
 
+export enum Status {
+  ACTIVE = 'Active',
+  INACTIVE = 'Inactive',
+}
+
 export enum OrderStatusEnum {
   CONFIRMED = 'CONFIRMED',
   SUBMITTED_BY_SALES = 'SUBMITTEDBYSALES',
