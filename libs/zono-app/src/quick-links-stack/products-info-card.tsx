@@ -87,7 +87,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
@@ -106,7 +106,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].lightPurple },
               ]}
             >
@@ -126,7 +126,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium14,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
@@ -145,7 +145,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold18,
+                globalStyles.ttHovesDemiBold18,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].textPrimary },
               ]}

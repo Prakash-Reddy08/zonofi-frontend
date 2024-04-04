@@ -166,7 +166,7 @@ export const SchemeDetailsScreen: React.FC<
               textFontStyle={globalStyles.segoeUIBold8}
               containerStyle={[globalStyles.pV2]}
             />
-            {Status.ACTIVE === statusText ? (
+            {statusText === Status.ACTIVE ? (
               <Icon
                 type="material-community"
                 name="check-decagram"

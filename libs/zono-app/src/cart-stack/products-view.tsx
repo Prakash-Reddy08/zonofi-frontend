@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
@@ -280,7 +280,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     globalStyles.ttHovesDemiBold16,
                   ]}
                 >
-                  View Cart
+                  {Strings.VIEW_CART}
                 </Text>
                 <Icon
                   type="antdesign"

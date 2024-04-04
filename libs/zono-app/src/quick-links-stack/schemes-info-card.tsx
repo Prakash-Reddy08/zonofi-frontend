@@ -107,7 +107,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
           </View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.ttHovesDemiBold16,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -198,7 +198,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold18,
+                globalStyles.ttHovesDemiBold18,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].textPrimary },
               ]}
