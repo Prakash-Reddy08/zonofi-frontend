@@ -3,18 +3,17 @@ import { View, Text } from 'react-native';
 import { Tag } from './tag';
 import {
   ACTUAL_WIDTH,
-  CumulativeProductDetails,
   Strings,
-  ZONOAPPROUTES,
   colors,
   fonts,
   getFormattedAmount,
-  getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import {
+  Product,
+  ProductVariants,
   dispatch,
   getUserData,
   updateSelectedPrincipal,
@@ -24,27 +23,31 @@ import { useNavigation } from '@react-navigation/native';
 
 const IMAGE_SIZE = 50;
 
-export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
+interface Props {
+  product: ProductVariants;
+}
+
+export const NewProductCard: React.FC<Props> = ({ product }) => {
   const userName = useAppSelector(getUserData)?.firstName;
   const navigation = useNavigation();
-  const viewDetailsHandler = () => {
-    dispatch(
-      updateSelectedPrincipal({
-        customerName: props.spaceName,
-        id: props?.id,
-        inviteId: props?.inviteId,
-        principalWorkspaceId: props?.principalWorkspaceId,
-        spaceName: props?.spaceName,
-        workspaceId: props?.clientWorkspaceId,
-        profilePic: props?.profilePic,
-        customerCode: props?.customerCode,
-      })
-    );
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-      params: { id: props.productVariantId },
-    });
-  };
+  // const viewDetailsHandler = () => {
+  //   dispatch(
+  //     updateSelectedPrincipal({
+  //       customerName: props.spaceName,
+  //       id: props?.id,
+  //       inviteId: props?.inviteId,
+  //       principalWorkspaceId: props?.principalWorkspaceId,
+  //       spaceName: props?.spaceName,
+  //       workspaceId: props?.clientWorkspaceId,
+  //       profilePic: props?.profilePic,
+  //       customerCode: props?.customerCode,
+  //     })
+  //   );
+  //   navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+  //     screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+  //     params: { id: props.productVariantId },
+  //   });
+  // };
 
   return (
     <View
@@ -63,14 +66,14 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        <Image
+        {/* <Image
           source={{ uri: props.imageUrl }}
           style={{
             width: IMAGE_SIZE,
             height: IMAGE_SIZE,
             resizeMode: 'contain',
           }}
-        />
+        /> */}
         <Tag
           backgroundColor="#E7FFAF"
           text="New"
@@ -84,11 +87,11 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
         />
       </View>
       <View style={[globalStyles.gap16]}>
-        <Text
+        {/* <Text
           style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
         >
           {props.spaceName}
-        </Text>
+        </Text> */}
         <Text
           numberOfLines={2}
           style={[
@@ -96,14 +99,15 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
             { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
           ]}
         >
-          {`${props.productName} ${props.qnty}`}
+          {/* {`${props.productName} ${props.qnty}`} */}
+          {`${product.name || ''} ${product.minOrderQty}`}
         </Text>
 
         <View>
           <Text
             style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
           >
-            {getFormattedAmount(props.price)}
+            {getFormattedAmount(product.price)}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -121,7 +125,7 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
                 { fontSize: 12, lineHeight: 18, color: '#8590A2' },
               ]}
             >
-              {getFormattedAmount(props.ptr)}
+              {getFormattedAmount(product.PTR)}
             </Text>
             <Text
               style={[
@@ -148,7 +152,7 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
                 { fontSize: 12, lineHeight: 18, color: '#5100C6' },
               ]}
             >
-              {getFormattedAmount(props.margin)}
+              {product?.margin || ''}
             </Text>
           </View>
         </View>
@@ -162,7 +166,7 @@ export const NewProductCard: React.FC<CumulativeProductDetails> = (props) => {
             backgroundColor: colors['lightTheme'].black,
           },
         ]}
-        onPress={viewDetailsHandler}
+        // onPress={viewDetailsHandler}
       >
         <Text
           style={[

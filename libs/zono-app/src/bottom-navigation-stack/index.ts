@@ -36,3 +36,4 @@ export * from './more-options-modal';
 export * from './principal-details-bottom-modal';
 export * from './promotions-view';
 export * from './offer-schemes-view';
+export * from './cumulative-scheme-card';
