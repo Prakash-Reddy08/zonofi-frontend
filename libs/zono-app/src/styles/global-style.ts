@@ -561,6 +561,9 @@ export const globalStyles = StyleSheet.create({
   pV3: {
     paddingVertical: 3,
   },
+  pT2: {
+    paddingTop: 2,
+  },
   pT3: {
     paddingTop: 3,
   },
@@ -654,6 +657,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap2: {
     gap: 2,
+  },
+  gap4: {
+    gap: 4,
   },
   gap6: {
     gap: 6,
@@ -976,6 +982,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold16: {
     fontSize: 16,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold18: {
+    fontSize: 18,
     ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold20: {

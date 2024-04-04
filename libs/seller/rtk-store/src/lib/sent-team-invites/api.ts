@@ -1,4 +1,5 @@
 import { Api } from '../api';
+import { TeamMember, TeamMembersRequest } from '../filter';
 import {
   ReinviteRequest,
   RevokeRequest,
@@ -18,6 +19,13 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
           args.workspaceId
         }?includeCustomerGroups=${true}&&includePendingInvites=${true}`,
         method: 'GET',
+      }),
+    }),
+    filterTeamMembersList: builder.query<TeamMember[], TeamMembersRequest>({
+      query: (args) => ({
+        url: `teams/list/${args.workspaceId}?includeCustomerGroups=${true}`,
+        method: 'GET',
+        params: args,
       }),
     }),
     sendTeamMemberInvite: builder.mutation<
@@ -83,4 +91,5 @@ export const {
   useReinviteTeamMemberMutation,
   useRevokeTeamMemberMutation,
   useUpdateTeamMemberRoleMutation,
+  useLazyFilterTeamMembersListQuery,
 } = sentTeamsInvitesApi;

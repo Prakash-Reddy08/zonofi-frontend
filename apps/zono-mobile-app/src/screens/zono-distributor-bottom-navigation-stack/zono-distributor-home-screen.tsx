@@ -42,6 +42,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import { shuffle } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 
@@ -116,16 +117,13 @@ export const ZonoDistributorHomeScreen: React.FC<
   React.useEffect(() => {
     if (campaignsRes.isSuccess) {
       const allCampaigns = [];
-      campaignsRes.data?.forEach((campaign) => {
-        const foundPrincipal = linkedWorkspaces.find(
-          (linkedPrincipal) =>
-            linkedPrincipal.principalWorkspaceId === campaign.sellerworkspaceId
-        );
-
-        if (foundPrincipal) {
-          const tempCampaigns = campaign.promotionUrls.map((url) => ({
-            imgUrl: url,
-            ...foundPrincipal,
+      linkedWorkspaces?.forEach((currWorkpace) => {
+        const foundCampaign =
+          campaignsRes.data?.[currWorkpace.principalWorkspaceId];
+        if (foundCampaign) {
+          const tempCampaigns = foundCampaign?.map((campaign) => ({
+            imgUrl: campaign?.imageUrl,
+            ...currWorkpace,
           }));
           allCampaigns.push(...tempCampaigns);
         }
@@ -139,7 +137,7 @@ export const ZonoDistributorHomeScreen: React.FC<
       console.log('productsRes => ', productsRes);
       let allProducts = [];
       productsRes.data?.principals?.forEach((principal) => {
-        const foundPrincipal = linkedWorkspaces.find(
+        const foundPrincipal = linkedWorkspaces?.find(
           (linkedPrincipal) =>
             linkedPrincipal.principalWorkspaceId === principal.sellerworkspaceId
         );

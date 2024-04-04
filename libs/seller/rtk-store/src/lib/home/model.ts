@@ -1,4 +1,4 @@
-import { Principal } from "../workspace";
+import { Principal } from '../workspace';
 
 export interface PrincipalLedgerRequestParams {
   partyWorkspaceId: string;
@@ -119,13 +119,14 @@ export interface GetBilledOrderLineCountByNumber {
 export interface CumulativeCampaignsReq {
   workspaceId: string;
 }
-
-export type CumulativeCampaignsRes = CumulativeCampaign[];
+// key will be sellerWorkspaceId
+export type CumulativeCampaignsRes = Record<string, CumulativeCampaign[]>;
 
 export interface CumulativeCampaign {
-  sellerworkspaceId: string;
   spaceName: string;
-  promotionUrls: string[];
+  imageUrl: string;
+  saleType: string;
+  description: string;
 }
 
 export interface CumulativeCampaignDetails extends Principal {
