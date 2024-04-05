@@ -34,7 +34,7 @@ export const InvoiceSearchModal = forwardRef(
       >
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].primary },
+            { backgroundColor: colors['lightTheme'].black },
             globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}

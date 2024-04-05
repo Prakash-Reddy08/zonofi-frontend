@@ -135,13 +135,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         )}
         {showSearch && (
           <TouchableOpacity onPress={() => onSearchClick && onSearchClick?.()}>
-            <Icon
-              type="evilicon"
-              name="search"
-              size={30}
-              color={'black'}
-              style={[globalStyles.pB2]}
-            />
+            <SVGS.SearchIconBold />
           </TouchableOpacity>
         )}
         {onCalendarClick && (
@@ -156,17 +150,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         )}
         {showFilter && (
           <TouchableOpacity onPress={() => onFilterClick && onFilterClick?.()}>
-            <Icon
-              name="sliders"
-              type="font-awesome"
-              size={25}
-              color={
-                UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? colors['lightTheme'].secondary
-                  : colors['lightTheme'].black
-              }
-              style={[globalStyles.pB2]}
-            />
+            <SVGS.FilterIconBold />
           </TouchableOpacity>
         )}
         {onCartClick && <CartCountButton onCartPress={() => onCartClick?.()} />}

@@ -1,11 +1,12 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React, { useCallback } from 'react';
-import { SVGS } from '../assets';
 import { useFocusEffect } from '@react-navigation/native';
+import { Strings } from '../constants';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 interface SearchBarProps {
   placeholder: string;
@@ -15,17 +16,19 @@ interface SearchBarProps {
   onCrossIconPress?: () => void;
   onChangeText?: (text: string) => void;
   value?: string;
+  onCancel?: () => void;
 }
 
 const ICON_SIZE = 16;
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  placeHolderStyle = [globalStyles.poppinMedium14],
+  placeHolderStyle = [globalStyles.ttHovesMedium14],
   containerStyle = [],
   crossIcon = false,
   onCrossIconPress,
   onChangeText,
   value,
+  onCancel,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -42,54 +45,70 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.borderRd8,
-        { backgroundColor: colors['lightTheme'].secondary },
-        ...containerStyle,
-      ]}
-    >
-      <View style={[globalStyles.flexRowAlCenter]}>
-        <View style={[globalStyles.mL12, globalStyles.mR8]}>
-          <SVGS.SearchIcon />
-        </View>
-        <TextInput
-          numberOfLines={1}
-          ref={textInputRef}
-          defaultValue={value}
-          placeholder={placeholder}
-          style={[
-            placeHolderStyle,
-            globalStyles.flex1,
-            globalStyles.mT2,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-          onChangeText={(text) => {
-            dispatch(updateSearchKey(text));
-            if (!_.isUndefined(onChangeText)) {
-              onChangeText(text);
-            }
-          }}
-        />
-        {crossIcon && (
-          <TouchableOpacity
-            onPress={() => {
-              onCrossIconPress();
-              textInputRef?.current?.clear();
+    <>
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.borderRd8,
+          globalStyles.mH12,
+          {
+            backgroundColor: colors['lightTheme'].secondary,
+            maxWidth: SCREEN_WIDTH * 0.75,
+          },
+          ...containerStyle,
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.pH10]}>
+          <TextInput
+            numberOfLines={1}
+            ref={textInputRef}
+            defaultValue={value}
+            placeholder={placeholder}
+            style={[
+              placeHolderStyle,
+              globalStyles.flex1,
+              { color: colors['lightTheme'].black },
+            ]}
+            onChangeText={(text) => {
+              dispatch(updateSearchKey(text));
+              if (!_.isUndefined(onChangeText)) {
+                onChangeText(text);
+              }
             }}
-          >
-            <Icon
-              type="antdesign"
-              name="closecircle"
-              color={colors['lightTheme'].grey50Opacity}
-              size={ICON_SIZE}
-              style={[globalStyles.mL4, globalStyles.mR8]}
-            />
-          </TouchableOpacity>
-        )}
+          />
+          {crossIcon && value && (
+            <TouchableOpacity
+              onPress={() => {
+                onCrossIconPress?.();
+                textInputRef?.current?.clear();
+              }}
+            >
+              <Icon
+                type="antdesign"
+                name="closecircle"
+                color={colors['lightTheme'].black}
+                size={ICON_SIZE}
+                style={[globalStyles.mL4, globalStyles.mR8]}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
-    </View>
+      <TouchableOpacity
+        style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mR4]}
+        onPress={onCancel}
+      >
+        <Text
+          style={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.pR4,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.CANCEL}
+        </Text>
+      </TouchableOpacity>
+    </>
   );
 };

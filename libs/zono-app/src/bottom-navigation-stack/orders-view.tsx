@@ -14,20 +14,12 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
-  getOrderStatus,
   getSelectedFilterIds,
   usePagination,
 } from '../helpers';
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  Animated as RNAnimated,
-  View,
-} from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { RefreshControl, Animated as RNAnimated } from 'react-native';
+import { globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
@@ -36,12 +28,6 @@ import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { Strings } from '../constants';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
-import { HeaderWithSub } from './header-with-sub';
 
 interface OrdersViewProps {
   navigate: (id: number) => void;
@@ -77,10 +63,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortField;
   const pageSize = 20;
-  const dateSelectionRange = {
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  };
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
   const [selectedOrder, setSelectedOrder] = React.useState<{

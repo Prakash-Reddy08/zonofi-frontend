@@ -48,9 +48,9 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
         <View key={index}>
           <Text
             style={[
-              globalStyles.poppinMedium14,
+              globalStyles.ttHovesDemiBold10,
               globalStyles.mT12,
-              { color: colors['lightTheme'].grey },
+              { color: colors['lightTheme'].textPrimary },
             ]}
           >
             {filter?.name}

@@ -116,7 +116,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
         </View>
       }
       secondSection={
-        <View style={[globalStyles.flexColumn]}>
+        <View style={[globalStyles.flexColumn, globalStyles.mT8]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <View style={[globalStyles.flexRowAlCenter]}>
               <SVGS.SchemeCode />
@@ -160,7 +160,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
               </Text>
             </View>
           </View>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT3]}>
             <SVGS.Calendar />
             <Text
               style={[

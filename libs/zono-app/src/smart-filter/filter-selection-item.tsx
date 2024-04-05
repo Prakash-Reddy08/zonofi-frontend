@@ -35,21 +35,19 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
         {
           backgroundColor:
             selectedFilter === (hideSort ? index : index + 1)
-              ? UltimateConfig.APP === AppName.PHARMCONNECT
-                ? colors['lightTheme'].crayolaBlueOpacity10
-                : colors['lightTheme'].lightseaBlue
+              ? colors['lightTheme'].selectedFilterGrey
               : 'transparent',
         },
       ]}
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
+          globalStyles.ttHovesDemiBold16,
           {
             color:
               selectedFilter === (hideSort ? index : index + 1)
-                ? colors['lightTheme'].filter.selected
-                : colors['lightTheme'].grey,
+                ? colors['lightTheme'].black
+                : colors['lightTheme'].textPrimaryGrey,
           },
         ]}
       >

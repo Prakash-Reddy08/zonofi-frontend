@@ -156,6 +156,8 @@ import FirmBlack from './firm_black.svg';
 import LightGreySend from './light_grey_send.svg';
 import AmountCollected from './amount_collected.svg';
 import OrdersPlaced from './orders_placed.svg';
+import SearchIconBold from './searchIconBold.svg';
+import FilterIconBold from './filterIconBold.svg';
 import Valid from './valid.svg';
 import MOQ from './moq.svg';
 
@@ -309,6 +311,8 @@ export const SVGS = {
   LightGreySend: LightGreySend,
   OrdersPlaced: OrdersPlaced,
   AmountCollected: AmountCollected,
+  SearchIconBold: SearchIconBold,
+  FilterIconBold: FilterIconBold,
   Valid: Valid,
   MOQ: MOQ,
 };

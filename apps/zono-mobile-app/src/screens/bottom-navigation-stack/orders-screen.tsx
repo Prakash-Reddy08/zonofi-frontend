@@ -60,7 +60,7 @@ export const OrdersScreen: React.FC<
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);

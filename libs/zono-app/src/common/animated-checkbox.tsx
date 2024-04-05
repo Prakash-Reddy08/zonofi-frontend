@@ -19,8 +19,8 @@ export const AnimatedCheckbox: React.FC<AnimatedCheckboxProps> = memo(
   ({
     checked,
     checkMarkColor = colors['lightTheme'].secondary,
-    checkedBackgroundColor = colors['lightTheme'].primary,
-    checkedBorderColor = colors['lightTheme'].primary,
+    checkedBackgroundColor = colors['lightTheme'].black,
+    checkedBorderColor = colors['lightTheme'].black,
     height = 22,
     uncheckedBackgroundColor = colors['lightTheme'].secondary,
     uncheckedBorderColor = colors['lightTheme'].grey25Opacity,
