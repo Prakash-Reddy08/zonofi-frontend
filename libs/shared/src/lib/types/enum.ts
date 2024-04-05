@@ -653,3 +653,7 @@ export enum ChatActionType {
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
 }
+
+export enum ZoeyMessageType {
+  PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+}
