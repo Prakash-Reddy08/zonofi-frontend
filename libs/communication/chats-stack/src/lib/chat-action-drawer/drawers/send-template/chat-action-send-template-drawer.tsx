@@ -120,6 +120,7 @@ function AccordionNonExpandDefault(
                   content={item.components[0]?.text}
                   underline={false}
                   postScript={''}
+                  disableHoverText={true}
                 />
               </div>
             </div>
@@ -261,6 +262,7 @@ function AccordionExpandDefault(
                   content={item.components[0]?.text}
                   underline={false}
                   postScript={''}
+                  disableHoverText={true}
                 />
               </div>
             </div>
