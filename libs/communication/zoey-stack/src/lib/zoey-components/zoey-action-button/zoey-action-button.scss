@@ -1,7 +1,7 @@
 .zoey-action-btn-container {
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: 8px;
   width: fit-content;
   padding: 8px 15px;
   border: 1px solid var(--zoey-ai-primary-color);
@@ -12,9 +12,19 @@
 .zoey-action-btn-icon {
   width: 15px;
   height: auto;
+  display: flex;
   flex: 1;
 }
 
 .zoey-action-btn-text {
   color: var(--zoey-ai-primary-color);
+}
+
+.zoey-action-btn-icon svg {
+  width: inherit;
+  height: inherit;
+}
+
+.zoey-action-btn-icon path {
+  fill: var(--zoey-ai-primary-color);
 }

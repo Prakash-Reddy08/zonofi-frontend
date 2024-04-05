@@ -655,5 +655,8 @@ export enum ChatActionType {
 }
 
 export enum ZoeyMessageType {
+  TEXT = 'text',
+  CUSTOM_COMPONENT = 'any',
   PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+  CONFIRM_ORDER = 'confirm_order',
 }
