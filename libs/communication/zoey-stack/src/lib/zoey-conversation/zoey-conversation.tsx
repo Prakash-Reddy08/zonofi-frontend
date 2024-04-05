@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  ZoeyMessageBubble,
-  ZoeyPaymentRequestReminder,
-} from '../zoey-components';
+import { ZoeyMessageBubble, ZoeyReminderCard } from '../zoey-components';
 import { ZoeyMessageType, getFormattedAmount } from '@zonofi/shared';
 import './zoey-conversation.scss';
 
@@ -37,23 +34,14 @@ export const ZoeyConversation: React.FC<any> = () => {
     {
       messageType: ZoeyMessageType.PAYMENT_REQUEST_REMINDER,
       message: (
-        <ZoeyPaymentRequestReminder
-          todaysDues="10"
-          pastDues="25"
-          todayDueAmount={getFormattedAmount(15000)}
-          pastDueAmount={getFormattedAmount(120000)}
-        />
-      ),
-      author: 'zoey',
-    },
-    {
-      messageType: ZoeyMessageType.CONFIRM_ORDER,
-      message: (
-        <ZoeyPaymentRequestReminder
-          todaysDues="10"
-          pastDues="25"
-          todayDueAmount={getFormattedAmount(15000)}
-          pastDueAmount={getFormattedAmount(120000)}
+        <ZoeyReminderCard
+          type={ZoeyMessageType.PAYMENT_REQUEST_REMINDER}
+          data={{
+            todaysDues: '10',
+            pastDues: '25',
+            todayDueAmount: getFormattedAmount(15000),
+            pastDueAmount: getFormattedAmount(120000),
+          }}
         />
       ),
       author: 'zoey',
