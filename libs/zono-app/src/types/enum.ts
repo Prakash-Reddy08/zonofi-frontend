@@ -272,3 +272,8 @@ export enum InviteUserType {
   CFA = 'CFA',
   SALES = 'Sales',
 }
+
+export enum PromotionType {
+  FREE_PRODUCT = 'buy_x_get_y_free',
+  PRODUCT_DISCOUNT = 'product_discount',
+}

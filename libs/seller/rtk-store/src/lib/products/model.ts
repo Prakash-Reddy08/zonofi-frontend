@@ -80,6 +80,7 @@ export interface ProductVariants {
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
+  priceWithTax?: number;
   sku: string;
   sortOrder: number;
   stockOnHand: number;
