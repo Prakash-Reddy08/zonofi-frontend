@@ -255,3 +255,8 @@ export enum AppName {
   ZONO_DIGITAL = 'zono-digital',
   SALES_REP = 'sales-rep',
 }
+
+export enum PromotionType {
+  FREE_PRODUCT = 'buy_x_get_y_free',
+  PRODUCT_DISCOUNT = 'product_discount',
+}

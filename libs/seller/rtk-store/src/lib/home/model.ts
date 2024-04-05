@@ -1,4 +1,4 @@
-import { Product } from '../products';
+import { Product, ProductVariants } from '../products';
 import { Principal } from '../workspace';
 
 export interface PrincipalLedgerRequestParams {
@@ -214,6 +214,7 @@ export interface CumulativeScheme {
   promotionCode: string;
   enabled: boolean;
   id: number;
+  name: string;
   promotionMetaData: PromotionMetaData;
   divisionCFAPromotion: any[];
   workspaceId: string;
@@ -224,6 +225,7 @@ export interface PromotionMetaData {
   minQtyASC: number;
   freeQtyASC: number;
   discountASC: string;
+  productVariant: ProductVariants;
   promotionMetaDataLine: PromotionMetaDataLine[];
 }
 

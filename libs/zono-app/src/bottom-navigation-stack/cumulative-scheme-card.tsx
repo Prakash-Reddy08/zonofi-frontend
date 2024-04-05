@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ACTUAL_HEIGHT,
@@ -15,6 +15,13 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { camelCase, startCase } from 'lodash';
+import { PromotionTag } from '../cart-stack';
+import moment from 'moment';
+import { SVGS } from '../assets';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '../helpers';
 
 interface Props {
   scheme: CumulativeScheme;
@@ -50,58 +57,126 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
       });
     }
   };
-  
+
+  const startMoment = moment(scheme.startsAt);
+  const endMoment = moment(scheme.endsAt);
+
+  const formattedStartDate = startMoment.format('Do MMMM');
+  const formattedEndDate = endMoment.format('Do MMMM');
+
+  const formattedDateRange = `${formattedStartDate} to ${formattedEndDate}`;
   return (
-    <LinearGradient
-      colors={['#965BFF', '#35A9FF', '#0AECAF']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+    <Pressable
       style={[
+        globalStyles.p16,
         globalStyles.borderRd16,
-        globalStyles.p20,
-        globalStyles.flexColJcSpaceBetn,
         {
-          width: ACTUAL_WIDTH * 0.94,
-          height: ACTUAL_HEIGHT * 0.2,
+          backgroundColor: colors['lightTheme'].white,
+          borderWidth: 1,
+          borderColor: '#F1F2F4',
+          width: ACTUAL_WIDTH * 0.9,
         },
       ]}
+      onPress={onPress}
     >
-      <View style={[globalStyles.gap8]}>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold20,
-            { color: colors['lightTheme'].white },
-          ]}
-        >
-          {Strings.SUMMER_SALE}
+      <View>
+        <View style={[globalStyles.gap8]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+            <Icon
+              type={'material-community'}
+              name={'check-decagram'}
+              size={14}
+              color="#2ABB7F"
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: '#626F86', letterSpacing: -0.12 },
+              ]}
+            >
+              {' '}
+              {startCase(camelCase(foundPrincipal?.spaceName || ''))}
+            </Text>
+            <PromotionTag
+              promotionType={scheme?.promotionType}
+              baseQty={Number(scheme?.promotionMetaData?.minQtyASC)}
+              freeQty={Number(scheme?.promotionMetaData?.freeQtyASC)}
+              discount={Number(scheme?.promotionMetaData?.discountASC)}
+            />
+          </View>
+
+          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
+            {scheme?.name || ''}
+          </Text>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+              <SVGS.Valid />
+              <Text
+                style={
+                  (globalStyles.ttHovesMedium14,
+                  globalStyles.lineHeight22,
+                  { color: '#B3B9C4' })
+                }
+              >
+                {Strings.VALID}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.lineHeight14,
+                  { color: '#091E42' },
+                ]}
+              >
+                {formattedDateRange}
+              </Text>
+            </View>
+            <Text style={[globalStyles.ttHovesMedium14, { color: '#091E42' }]}>
+              {Strings.DOT}
+            </Text>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+              <SVGS.MOQ />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.lineHeight22,
+                  { color: '#B3B9C4' },
+                ]}
+              >
+                {Strings.MOQ_COLON}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.lineHeight22,
+                  { color: '#A26D02' },
+                ]}
+              >
+                {' '}
+                {scheme.promotionMetaData?.minQtyASC}
+              </Text>
+            </View>
+          </View>
+        </View>
+        <Image source={{ uri: '' }} />
+      </View>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.mH4,
+          globalStyles.mV4,
+          { backgroundColor: '#F1F2F4' },
+        ]}
+      />
+      <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+        <Text style={[globalStyles.ttHovesMedium14, globalStyles.lineHeight22]}>
+          {Strings.PTR}
         </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].white, maxWidth: ACTUAL_WIDTH * 0.5 },
-          ]}
-        >
-          {Strings.SCHEME_OFFER_DETAIL}
+        <Text style={[globalStyles.ttHovesDemiBold18, { color: '#091E42' }]}>
+          {getFormattedAmount(
+            scheme?.promotionMetaData?.productVariant?.priceWithTax || 0
+          )}
         </Text>
       </View>
-      <TouchableOpacity onPress={onPress}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.borderRd16,
-            globalStyles.borderSolid,
-            globalStyles.alignSelfFlexStart,
-            globalStyles.p6,
-            {
-              color: colors['lightTheme'].white,
-              borderColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          {' '}
-          {Strings.ORDER_NOW}
-        </Text>
-      </TouchableOpacity>
-    </LinearGradient>
+    </Pressable>
   );
 };

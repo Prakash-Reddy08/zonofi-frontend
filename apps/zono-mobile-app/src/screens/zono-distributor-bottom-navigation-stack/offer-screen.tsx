@@ -43,12 +43,6 @@ export const OffersScreen: React.FC<
     { key: 'second', title: 'Offers' },
   ]);
 
-  const onHandlePress = () => {
-    navigation.navigate(
-      ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN
-    );
-  };
-
   const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
   const SecondRoute = () => <OfferSchemesView />;

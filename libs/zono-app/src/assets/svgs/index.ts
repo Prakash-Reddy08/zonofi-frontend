@@ -153,6 +153,8 @@ import PhoneLight from './phoneLight.svg';
 import ThreadsWhite from './threadsWhite.svg';
 import Edit from './edit.svg';
 import FirmBlack from './firm_black.svg';
+import Valid from './valid.svg';
+import MOQ from './moq.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -301,4 +303,6 @@ export const SVGS = {
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
+  Valid: Valid,
+  MOQ: MOQ,
 };
