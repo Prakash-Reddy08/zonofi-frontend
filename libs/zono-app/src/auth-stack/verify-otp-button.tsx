@@ -152,7 +152,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
-        const isSalesGuy = verifyUserResponse.data.inviteUserType === 'Sales'
+        const isSalesGuy = verifyUserResponse.data.workspaceRoles.some(
+          (val) => val === 'sales'
+        );
 
         if ((isCfa || isPrincipal) && !isSalesGuy) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
