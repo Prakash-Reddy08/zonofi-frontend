@@ -84,7 +84,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
   const publishMessage = (amount: number, url: string, note?: string) => {
     const data: SendPaymentRequestMessage = {
-      type: 'order',
+      type: MessageType.SENDPAYMENT,
       conversation: { id: currentChannel?.customerId },
       channelId: currentChannel?.id,
       inviteId: currentChannel?.customerId,

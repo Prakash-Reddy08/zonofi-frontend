@@ -82,7 +82,7 @@ export const ChatActionDrawer: React.FC = () => {
             [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
             [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
             [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
-            [MessageType.SENDPAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
           };
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
@@ -96,6 +96,16 @@ export const ChatActionDrawer: React.FC = () => {
             });
         });
       else {
+        const messageTypeEventTypeConfig = {
+          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+        };
+        const trackEventType = messageTypeEventTypeConfig[type];
+        if (trackEventType) {
+          trackEventAPI({ eventType: trackEventType });
+        }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
     } catch (e) {
