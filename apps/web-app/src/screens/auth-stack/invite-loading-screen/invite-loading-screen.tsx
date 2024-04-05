@@ -1,18 +1,21 @@
-import {
-  LoadingComponent,
-  LoadingSpinner,
-} from '@zonofi/zono-money-design-system';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
   OnGuestUserAuthenticated,
   useLazyGetCustomerInviteDetailsQuery,
 } from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
   const navigate = useNavigate();
   const params = useParams();
+  const location = useLocation();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
@@ -37,7 +40,9 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     if (redirectUrl) {
-      window.location.assign(redirectUrl);
+      const index = location.search.indexOf(redirectUrl);
+      const url = location.search.slice(index);
+      window.location.assign(url);
     } else if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
