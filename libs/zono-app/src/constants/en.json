@@ -521,5 +521,8 @@
   "SUMMER_SALE": "Summer Sale",
   "SCHEME_OFFER_DETAIL": "Buy More & Get more. Minimum 10% off on 20k order value.",
   "ORDER_NOW": "Order Now",
-  "NO_SCHEME_FOUND": "No Scheme Found"
+  "NO_SCHEME_FOUND": "No Scheme Found",
+  "VALID": "Valid:",
+  "MOQ_COLON": "MOQ:",
+  "DOT": "·"
 }

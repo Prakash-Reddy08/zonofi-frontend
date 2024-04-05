@@ -37,6 +37,7 @@ import {
   CumulativeCampaignDetails,
   Product,
   useGetAllProductsMutation,
+  store,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -55,6 +56,7 @@ export const ZonoDistributorHomeScreen: React.FC<
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [products, setProducts] = React.useState<Product[]>();
   const workspaceName = useAppSelector(getWorkspace)?.spaceName || '';
+  const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const userName = useAppSelector(getUserData)?.firstName;
   const campaigns = useAppSelector(getCampaigns);
@@ -92,7 +94,7 @@ export const ZonoDistributorHomeScreen: React.FC<
     });
 
     fetchAllProducts({
-      workspaceId,
+      workspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       params: {
         pageNo: 1,
         pageSize: 20,
@@ -273,7 +275,10 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                    <NewProductCard key={index} product={product?.[0]} />
+                    <NewProductCard
+                      key={index}
+                      product={product.productVariants?.[0]}
+                    />
                   ))}
             </ScrollView>
           </>
