@@ -5,6 +5,7 @@ import {
   OrderStatusEnum,
   PnGcmMessageType,
 } from '@zonofi/shared';
+import { OrderLine } from '../orders';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -186,6 +187,7 @@ export interface OrderMessage {
   totalWithTax?: number;
   tax?: number;
   text?: string;
+  orderLines?: OrderLine[];
 }
 export interface PaymentMesssage {
   status: string;

@@ -190,6 +190,15 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             ))}
           </div>
         )}
+        {cardData?.footerText && (
+          <div
+            className="text comms-font-size-regular"
+            style={theme.fontConfig.regular}
+          >
+            <br />
+            {cardData?.footerText}
+          </div>
+        )}
       </div>
       {cardData?.buttons?.length !== 0 && (
         <div className="button-container">
