@@ -36,7 +36,7 @@ export const InviteLoadingScreen: React.FC = () => {
     if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-      else if (docNumbers)
+      else if (docNumbers.length > 0)
         navigate(
           `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
             .map((docNumber) => `docNumbers=${docNumber}`)
