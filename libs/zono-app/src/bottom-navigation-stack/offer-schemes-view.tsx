@@ -49,7 +49,7 @@ export const OfferSchemesView: React.FC<Props> = () => {
 
   React.useEffect(() => {
     fetchCumulativeSchemes({
-      workspaceId,
+      workspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
       body: {},
     });
   }, []);
@@ -93,7 +93,6 @@ export const OfferSchemesView: React.FC<Props> = () => {
         : cumulativeSchemeRes.data?.map((scheme, index) => (
             <CumulativeSchemeCard
               key={index}
-              onPress={onPressScheme}
               scheme={scheme}
             />
           ))}

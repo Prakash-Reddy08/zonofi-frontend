@@ -1,17 +1,56 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { colors, globalStyles } from '../styles';
 import {
   CumulativeScheme,
+  dispatch,
+  getLinkedWorkspaces,
+  store,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 interface Props {
-  onPress: () => void;
   scheme: CumulativeScheme;
 }
 
-export const CumulativeSchemeCard: React.FC<Props> = ({ scheme, onPress }) => {
+export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
+  const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
+  const foundPrincipal = linkedWorkSpaces.find(
+    (linkedWorkSpace) =>
+      linkedWorkSpace.principalWorkspaceId === scheme.workspaceId
+  );
+  const navigation = useNavigation();
+
+  const onPress = () => {
+    if (foundPrincipal) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces?.[0].spaceName,
+          id: linkedWorkSpaces?.[0]?.id,
+          inviteId: linkedWorkSpaces?.[0]?.inviteId,
+          principalWorkspaceId: linkedWorkSpaces?.[0]?.principalWorkspaceId,
+          spaceName: linkedWorkSpaces?.[0]?.spaceName,
+          workspaceId: linkedWorkSpaces?.[0]?.clientWorkspaceId,
+          profilePic: linkedWorkSpaces?.[0]?.profilePic,
+          customerCode: linkedWorkSpaces?.[0]?.customerCode,
+        })
+      );
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+        params: {
+          id: 1,
+        },
+      });
+    }
+  };
+  
   return (
     <LinearGradient
       colors={['#965BFF', '#35A9FF', '#0AECAF']}

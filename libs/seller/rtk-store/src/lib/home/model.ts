@@ -216,6 +216,7 @@ export interface CumulativeScheme {
   id: number;
   promotionMetaData: PromotionMetaData;
   divisionCFAPromotion: any[];
+  workspaceId: string;
 }
 
 export interface PromotionMetaData {

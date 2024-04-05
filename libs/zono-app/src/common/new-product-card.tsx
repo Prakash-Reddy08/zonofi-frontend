@@ -100,14 +100,14 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           ]}
         >
           {/* {`${props.productName} ${props.qnty}`} */}
-          {`${product.name || ''} ${product.minOrderQty}`}
+          {`${product?.name || ''} ${product?.minOrderQty}`}
         </Text>
 
         <View>
           <Text
             style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
           >
-            {getFormattedAmount(product.price)}
+            {getFormattedAmount(product?.price)}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -125,7 +125,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { fontSize: 12, lineHeight: 18, color: '#8590A2' },
               ]}
             >
-              {getFormattedAmount(product.PTR)}
+              {getFormattedAmount(product?.PTR)}
             </Text>
             <Text
               style={[
