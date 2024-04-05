@@ -10,6 +10,7 @@ export const sideBar = (
   connectedPOD: string
 ) => {
   const sidebarMap: Record<loggedInUserType, Array<any>> = {
+    sales: cfaSideBarList,
     cfa: cfaSideBarList,
     distributor: customerSideBarList(connectedPOD),
     principal: principalSideBarList,

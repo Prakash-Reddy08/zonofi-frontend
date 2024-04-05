@@ -18,6 +18,7 @@ import {
   POLineData,
   useCartSummaryMutation,
   getCartSummary,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -45,6 +46,7 @@ import {
   ProductSearchCard,
   ProductsList,
 } from '@zonofi/commerce-masters-stack';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -54,7 +56,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const cfaView = selectedPrincipal.isCfa;
+  const cfaView =
+    selectedPrincipal.isCfa || useGetLoggedInUserType() === 'sales';
 
   let [post, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -66,6 +69,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     useGetCfaProductsListMutation();
   const [cfaproductSearchEnter, cfaProductSearchEnterResponse] =
     useGetCfaProductsListMutation();
+
+  const [listCart] = useLazyListCartQuery();
 
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -391,6 +396,17 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     setIsOpen(false);
     setSelectedId(0);
   };
+
+  useEffect(() => {
+    listCart({
+      workspaceId: principalWorkspaceDetails?.sellerId,
+      body: {
+        customerId: principalWorkspaceDetails.inviteId || selectedCustomer?.id,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  }, []);
 
   return (
     <>

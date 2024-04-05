@@ -128,10 +128,10 @@ export const ordersSlice = createSlice({
         variantId: number[];
       }>
     ) {
-      const activeOrder: PoListOrderResponse = JSON.parse(
+      let activeOrder: PoListOrderResponse = JSON.parse(
         JSON.stringify(state.activePOOrder)
       );
-      if (action.payload && action.payload.response.orders && activeOrder) {
+      if (action.payload && action.payload.response.orders) {
         action.payload.response.orders.forEach((order) => {
           const updatedLines: POLineData[] = order.orderLine.map((line) => ({
             id: line.id?.toString(),
@@ -170,12 +170,11 @@ export const ordersSlice = createSlice({
             schemeType: '',
             discountedUnitPrice: Number(line.proratedLinePrice) / line.quantity,
           }));
-
-          const matchingFileIndex = activeOrder.files.findIndex(
+          const matchingFileIndex = activeOrder?.files?.findIndex(
             (file) => file.id === order.pofileId
           );
           if (matchingFileIndex > -1) {
-            activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
+            activeOrder?.files[matchingFileIndex].lines?.forEach((oldLine) => {
               if (oldLine.orderId) {
                 if (String(oldLine?.orderId) !== String(order?.id)) {
                   updatedLines.push(oldLine);
@@ -235,8 +234,13 @@ export const ordersSlice = createSlice({
               status: '',
               proratedPriceWithTax: 0,
             };
-
-            activeOrder.files.push(newFile);
+            let updatedActiveOrder = {
+              ...activeOrder,
+              files: activeOrder?.files
+                ? [...activeOrder?.files, newFile]
+                : [newFile],
+            };
+            activeOrder = updatedActiveOrder;
           }
         });
       }
@@ -345,18 +349,23 @@ export const ordersSlice = createSlice({
             promotionId: eventData?.promotionId,
             unitPrice: eventData?.orderLine?.unitPrice,
             discountedUnitPrice: eventData?.orderLine?.discountedUnitPrice,
-            linePriceWithTax: eventData?.orderLine?.linePriceWithTax?.toString(),
+            linePriceWithTax:
+              eventData?.orderLine?.linePriceWithTax?.toString(),
             linePrice: eventData?.orderLine?.linePrice?.toString(),
-            proratedLinePriceWithTax: eventData?.orderLine?.proratedLinePriceWithTax?.toString(),
-            proratedLinePrice: eventData?.orderLine?.proratedLinePrice?.toString(),
-            discountedLinePrice: eventData?.orderLine?.discountedLinePrice?.toString(),
-            discountedLinePriceWithTax: eventData?.orderLine?.discountedLinePriceWithTax?.toString(),
+            proratedLinePriceWithTax:
+              eventData?.orderLine?.proratedLinePriceWithTax?.toString(),
+            proratedLinePrice:
+              eventData?.orderLine?.proratedLinePrice?.toString(),
+            discountedLinePrice:
+              eventData?.orderLine?.discountedLinePrice?.toString(),
+            discountedLinePriceWithTax:
+              eventData?.orderLine?.discountedLinePriceWithTax?.toString(),
             CFAId: eventData?.orderLine?.CFAId,
             CFA: eventData?.orderLine?.CFA,
             orderId: eventData?.orderLine?.orderId,
             product: {
               name: '',
-              dtProductName:  eventData?.distributorProductName,
+              dtProductName: eventData?.distributorProductName,
               description: eventData?.distributorProductName,
               sku: eventData?.principalErpSku,
               MOQ: eventData?.moq,

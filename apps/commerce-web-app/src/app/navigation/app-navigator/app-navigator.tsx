@@ -199,7 +199,9 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-            loggedInUserType === 'cfa' ? CfaOrderScreen : OrderScreen
+            loggedInUserType === 'cfa' || loggedInUserType === 'sales'
+              ? CfaOrderScreen
+              : OrderScreen
           ),
         }))
       )}
