@@ -84,8 +84,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const spinnerRef = useRef<HTMLDivElement>(null);
 
-  const [lastScrollPosition, setLastScrollPosition] = useState(0);
-
   const isSpinnerVisible = useIntersectionObserver(spinnerRef)?.isIntersecting;
   const wasSpinnerVisible = usePrevious(isSpinnerVisible);
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
@@ -99,10 +97,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   /* Commands
   */
   const scrollToBottom = useCallback(() => {
-    if (!listRef.current) return;
+    if (!listRef.current || !listRef.current.scroll) return;
     setScrolledBottom(true);
-    listRef.current.scrollTop = listRef.current.scrollHeight;
-    setLastScrollPosition(0);
+    listRef.current.scroll({ top: listRef.current.scrollHeight });
   }, [setScrolledBottom]);
 
   /**
@@ -124,16 +121,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
     async function fetchMoreHistory() {
       const firstMessage = listRef.current?.querySelector(
-        '.dateSeparator' || '.pn-msg'
+        '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
-      if (listRef.current?.scroll)
-        if (firstMessage) {
-          listRef.current.scrollTop =
-            listRef.current.scrollHeight - lastScrollPosition;
-        }
+      if (firstMessage && listRef.current?.scroll)
+        listRef.current?.scroll({ top: firstMessage.offsetTop });
     }
   }, [
+    fetchHistory,
     isSpinnerVisible,
     wasSpinnerVisible,
     initMessagesLoaded,
@@ -170,21 +165,25 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
   useEffect(() => {
     if (!_.isEmpty(channel)) {
-      if (isBottomVisible) {
-        setUnreadMessages(0);
-      }
+      if (isBottomVisible) setUnreadMessages(0);
       messages.length > 0 && updateMetaData();
-      setScrolledBottom(isBottomVisible);
     }
-  }, [isBottomVisible, messages, channel]);
+    setScrolledBottom(isBottomVisible);
+  }, [
+    channel,
+    isBottomVisible,
+    messages.length,
+    setScrolledBottom,
+    setUnreadMessages,
+  ]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
-  }, [mutationEntry, scrolledBottom]);
+  }, [mutationEntry, scrollToBottom, scrolledBottom]);
 
   useEffect(() => {
     if (scrolledBottom && resizeEntry) scrollToBottom();
-  }, [resizeEntry, scrolledBottom]);
+  }, [resizeEntry, scrollToBottom, scrolledBottom]);
 
   useEffect(() => {
     if (newMessageSent) {
@@ -202,11 +201,12 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   }, [
     channel,
     lastMessageUniqueReactions.length,
-    messages,
+    messages?.length,
     newMessageSent,
     prevChannel,
     prevLastMessageUniqueReactions?.length,
     prevMessages?.length,
+    scrollToBottom,
     scrolledBottom,
   ]);
 
@@ -227,13 +227,13 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const handleScroll = () => {
-    if (listRef.current) {
-      setLastScrollPosition(
-        listRef.current.scrollHeight - listRef.current.scrollTop
-      );
-    }
-  };
+  // const handleScroll = () => {
+  //   if (listRef.current) {
+  //     setLastScrollPosition(
+  //       listRef.current.scrollHeight - listRef.current.scrollTop
+  //     );
+  //   }
+  // };
 
   return (
     <div
@@ -255,14 +255,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
       <div
         className="pn-msg-list-scroller"
-        onScroll={handleScroll}
+        // onScroll={handleScroll}
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!_.isEmpty(channel) && !paginationEnd && fetchingMessages && (
-            // <COMMS_SVGS.SpinnerIcon />
-            <ChatSkeleton />
-          )}
+          {!_.isEmpty(channel) &&
+            !paginationEnd && ( // <COMMS_SVGS.SpinnerIcon />
+              <ChatSkeleton />
+            )}
         </span>
         {_.isEmpty(channel) ? (
           <div

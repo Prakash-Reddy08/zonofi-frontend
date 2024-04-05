@@ -61,7 +61,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     const selectedLine = data?.lines?.filter((line) => {
       return line?.poFileLineId === selectedPoLineId;
     })?.[0];
-    let body: any = {
+    const body = {
       customerId: customerId,
       lines: [
         {
@@ -71,8 +71,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           orderLineId: selectedLine?.orderLineId,
         },
       ],
-      orderId: selectedLine?.orderId,
-      poFileLineId: selectedPoLineId,
+      orderId: selectedLine?.orderId?.toString(),
+      poFileId: data?.poFileId,
     };
 
     replaceOrderLine({
