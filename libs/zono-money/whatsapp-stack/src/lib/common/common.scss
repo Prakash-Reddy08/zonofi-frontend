@@ -33,3 +33,12 @@
     border-color: #34a7e8;
   }
 }
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+}

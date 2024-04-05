@@ -28,8 +28,6 @@ export interface MessageAction {
   };
 }
 
-
-
 interface ImageParameter {
   type: 'image';
   image: {
@@ -206,6 +204,7 @@ export interface PaymentMesssage {
   invoice?: {
     docNumber: string;
     id: string;
+    invoiceDate: string;
   }[];
   note?: string;
 }

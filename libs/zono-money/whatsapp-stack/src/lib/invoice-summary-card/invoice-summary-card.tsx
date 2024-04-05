@@ -9,6 +9,7 @@ import {
 import { Invoice } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { DetailsItem } from '../common';
 
 /* eslint-disable-next-line */
 export interface InvoiceSummaryCardProps {
@@ -31,32 +32,35 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
     >
       <div className="row">
         <div className="column">
-          <Item
+          <DetailsItem
             heading="Invoiced On"
             value={moment(invoiceData?.invoiceDate).format(
               'D MMM YYYY, hh:mm A'
             )}
           />
-          <Item
+          <DetailsItem
             heading="Invoice Amount"
             bold={true}
             value={getFormattedAmount(invoiceData?.invoiceAmount)}
           />
         </div>
         <div className="column">
-          <Item heading="Invoice Number" value={invoiceData?.docNumber} />
-          <Item
+          <DetailsItem
+            heading="Invoice Number"
+            value={invoiceData?.docNumber}
+          />
+          <DetailsItem
             heading="Due Date"
             value={moment(invoiceData?.dueDate).format('D MMM YYYY, hh:mm A')}
           />
         </div>
       </div>
       <div className="column">
-        <Item
+        <DetailsItem
           heading="Invoiced Orders"
-          value={invoiceData?.refOrderNumber?.join(', ') || '-'}
+          value={invoiceData?.refOrderNumbers?.join(', ') || '-'}
         />
-        <Item heading="Note" value={invoiceData?.description || '-'} />
+        <DetailsItem heading="Note" value={invoiceData?.description || '-'} />
         {media?.length !== 0 && (
           <div className="item">
             <div
@@ -89,30 +93,6 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
             })}
           </div>
         )}
-      </div>
-    </div>
-  );
-};
-
-const Item: React.FC<{
-  heading: string;
-  value: string;
-  bold?: boolean;
-}> = ({ heading, value, bold = false }) => {
-  const { theme } = useContext(ThemeContext);
-
-  return (
-    <div className="item">
-      <div style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}>
-        {heading}
-      </div>
-      <div
-        style={{
-          ...(bold ? theme.fontConfig.semiBold : theme.fontConfig.regular),
-          color: theme.text.primary,
-        }}
-      >
-        {value}
       </div>
     </div>
   );

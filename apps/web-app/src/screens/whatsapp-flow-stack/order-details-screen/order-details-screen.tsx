@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import {
   OrderDetailsView,
   OrderEditView,
-} from '@zonofi/zono-money-order-stack';
+} from '@zonofi/zono-money-whatsapp-stack';
 import {
   PoOrderDetailsResponse,
   getCustomerInvite,
@@ -13,7 +13,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { StyleSheet } from 'react-native';
-import '../order-flow.scss';
+import '../whatsapp-flow.scss';
 
 export const OrderDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);

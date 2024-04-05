@@ -1,23 +1,22 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { colors } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   InvoiceLinesList,
   UserDetails,
   InvoiceSummaryCard,
-} from '@zonofi/zono-money-order-stack';
+} from '@zonofi/zono-money-whatsapp-stack';
 import {
   Invoice,
   getCustomerInvite,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import '../order-flow.scss';
+import '../whatsapp-flow.scss';
 import { StyleSheet } from 'react-native';
 
 export const ViewInvoiceScreen: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const { invoiceId } = useParams();
 
   const [fetch, response] = useLazyGetInvoiceDetailsQuery();
@@ -58,7 +57,7 @@ export const ViewInvoiceScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      <div className="container" style={{ height: '94%' }}>
+      <div className="container" style={{ height: '100%' }}>
         <UserDetails variant="invoice" />
         <InvoiceSummaryCard invoiceData={invoiceData} media={invoiceMedia} />
         {invoiceData?.lines?.length !== 0 && (

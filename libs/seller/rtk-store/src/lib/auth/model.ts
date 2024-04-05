@@ -271,7 +271,7 @@ export interface UserSubscriptionResponse {
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
-  purpose?: string; 
+  purpose?: string;
 }
 
 export interface SubscriptionRequest {
@@ -377,7 +377,7 @@ export interface PrincipalUser {
 
 export interface WorkspaceAutRequest {
   workspaceId: string;
-  purpose?: string; 
+  purpose?: string;
 }
 
 export enum TrackEventType {
@@ -389,12 +389,14 @@ export enum TrackEventType {
   SEND_INVOICES = 'send_invoices',
   SEND_SCHEMES = 'send_schemes',
   SEND_PAYMENT_REQUEST = 'send_payment_request',
+  WAPP_INVITE_SHARED = 'wa_invite_shared',
+  WAPP_INVITE_CLICKED = 'wa_invite_clicked',
+  SIGN_UP = 'user_register',
 }
+
 export interface TrackEventRequest {
   eventType: TrackEventType;
 }
-
-
 
 interface workspace {
   id: string;
@@ -424,7 +426,7 @@ interface workspacesDetails {
   updatedDate: string;
   isDisable: boolean;
   workspaceId: string;
-  workspace: workspace
+  workspace: workspace;
 }
 
 export interface WorkspaceAutResponse {

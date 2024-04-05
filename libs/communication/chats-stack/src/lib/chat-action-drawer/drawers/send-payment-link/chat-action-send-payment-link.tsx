@@ -52,12 +52,18 @@ export const ChatActionSendPaymentLink: React.FC<
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
-    invoices: { id: string; docNumber: string }[];
+    invoices: { id: string; docNumber: string; invoiceDate: string }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
+  const [searchKey, setSearchKey] = useState<string>('');
 
   const onContinue = (
-    invoices: { id: string; docNumber: string; invoiceAmount: number }[]
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceAmount: number;
+      invoiceDate: string;
+    }[]
   ) => {
     setMode({
       view: 'review',
@@ -73,6 +79,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setMode({ view: 'select', invoices: [], amount: 0 });
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
@@ -97,14 +104,16 @@ export const ChatActionSendPaymentLink: React.FC<
       title: 'Send payment request',
       subtitle:
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
-      component: (
-        <RequestPayment publishMessage={publishMessage} allowUpload={true} />
-      ),
+      component: <RequestPayment publishMessage={publishMessage} />,
+      showSearch: false,
     },
     {
       title: 'Send payment request for the pending invoices',
       subtitle: 'Select invoices and send the payment request.',
-      component: <PendingInvoiceList onContinue={onContinue} />,
+      component: (
+        <PendingInvoiceList onContinue={onContinue} searchKey={searchKey} />
+      ),
+      showSearch: true,
     },
   ];
 
@@ -134,38 +143,66 @@ export const ChatActionSendPaymentLink: React.FC<
         </div>
         {mode.view === 'select' ? (
           <div className="accordion-list">
-            {accordionData.map(({ title, subtitle, component }, index) => {
-              return (
-                <>
-                  <div
-                    className="accordion-item"
-                    onClick={() => setOpenCard(index)}
-                    style={
-                      openCard === index ? styles.borderOpen : styles.border
-                    }
-                  >
-                    <div className="header-card">
-                      <div className="title">
-                        <div style={styles.accordionTitle}>{title}</div>
-                        <div style={styles.accordionSubtitle}>{subtitle}</div>
+            {accordionData.map(
+              ({ title, subtitle, component, showSearch }, index) => {
+                return (
+                  <>
+                    <div
+                      className="accordion-item"
+                      onClick={() => setOpenCard(index)}
+                      style={
+                        openCard === index ? styles.borderOpen : styles.border
+                      }
+                    >
+                      <div className="header-card">
+                        <div className="title">
+                          <div style={styles.accordionTitle}>{title}</div>
+                          <div style={styles.accordionSubtitle}>{subtitle}</div>
+                        </div>
+                        <div
+                          className="container"
+                          style={{ width: showSearch ? '50%' : '20%' }}
+                        >
+                          {showSearch && openCard === index && (
+                            <div className="search_bar">
+                              <COMMS_SVGS.Search className="icon" />
+                              <input
+                                onChange={(e) => {
+                                  setSearchKey(e.target.value);
+                                }}
+                                placeholder={'Search with invoice number'}
+                                style={theme.fontConfig.regular}
+                                value={searchKey}
+                              />
+                              {searchKey?.length !== 0 && (
+                                <COMMS_SVGS.CloseCross
+                                  className="close-icon"
+                                  onClick={() => setSearchKey('')}
+                                />
+                              )}
+                            </div>
+                          )}
+                          <Icon
+                            type="fontisto"
+                            name={
+                              index === openCard ? 'angle-up' : 'angle-down'
+                            }
+                            color={theme.secondary}
+                            size={20}
+                          />
+                        </div>
                       </div>
-                      <Icon
-                        type="fontisto"
-                        name={index === openCard ? 'angle-up' : 'angle-down'}
-                        color={theme.secondary}
-                        size={20}
-                      />
+                      {openCard === index && (
+                        <div className="panel">{component}</div>
+                      )}
                     </div>
-                    {openCard === index && (
-                      <div className="panel">{component}</div>
+                    {index !== accordionData.length - 1 && (
+                      <div style={styles.orText}>Or</div>
                     )}
-                  </div>
-                  {index !== accordionData.length - 1 && (
-                    <div style={styles.orText}>Or</div>
-                  )}
-                </>
-              );
-            })}
+                  </>
+                );
+              }
+            )}
           </div>
         ) : (
           <div className="review-view">
@@ -186,7 +223,6 @@ export const ChatActionSendPaymentLink: React.FC<
             <div className="panel">
               <RequestPayment
                 publishMessage={publishMessage}
-                allowUpload={false}
                 amount={mode.amount}
               />
             </div>

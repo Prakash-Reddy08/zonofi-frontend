@@ -34,3 +34,4 @@ export * from './principal-user-config';
 export * from './ledger-outstanding';
 export * from './workspace-config';
 export * from './chat-actions';
+export * from './zoey-ai';

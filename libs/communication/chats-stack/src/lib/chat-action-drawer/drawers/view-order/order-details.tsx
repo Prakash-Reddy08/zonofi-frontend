@@ -109,13 +109,31 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
-    if (value === '') setProductsList([]);
-    else {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        params: { pageNo: 1, pageSize: 10, customerId: customerId },
-        body: { searchKey: value },
-      });
+    if (allowEdit) {
+      if (value === '') setProductsList([]);
+      else {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          params: { pageNo: 1, pageSize: 10, customerId: customerId },
+          body: { searchKey: value },
+        });
+      }
+    } else {
+      if (value === '') setFilteredData(data?.lines);
+      else {
+        const matches = filteredData.filter(
+          (item) =>
+            item?.title
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', '')) ||
+            item?.skuCode
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', ''))
+        );
+        setFilteredData(matches);
+      }
     }
   };
 

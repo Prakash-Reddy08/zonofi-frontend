@@ -23,7 +23,13 @@ export type ColumnKey =
   | CustomerTrackPODetailsColumnKey
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
-  | ChatActionSendPricesEditColumnKey;
+  | ChatActionSendPricesEditColumnKey
+  | ZoeyPendingInvoiceColumnKey;
+
+export type ZoeyPendingInvoiceColumnKey =
+  | 'customerName'
+  | 'totalInvoices'
+  | 'outstandingAmt';
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
@@ -923,7 +929,8 @@ export type TableKey =
   | 'customerInvoice'
   | 'ledgerOutstanding'
   | 'workspace'
-  | 'chatActionViewInvoice';
+  | 'chatActionViewInvoice'
+  | 'zoeyPendingInvoice';
 
 export type BankAccountColumnKey =
   | 'bankName'

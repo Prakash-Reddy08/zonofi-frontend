@@ -1,7 +1,7 @@
 {
-  "name": "zono-money-order-stack",
+  "name": "zono-money-whatsapp-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/zono-money/order-stack/src",
+  "sourceRoot": "libs/zono-money/whatsapp-stack/src",
   "projectType": "library",
   "tags": [],
   "targets": {
@@ -9,14 +9,16 @@
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["libs/zono-money/order-stack/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": [
+          "libs/zono-money/whatsapp-stack/**/*.{ts,tsx,js,jsx}"
+        ]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/zono-money/order-stack/jest.config.ts",
+        "jestConfig": "libs/zono-money/whatsapp-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }
