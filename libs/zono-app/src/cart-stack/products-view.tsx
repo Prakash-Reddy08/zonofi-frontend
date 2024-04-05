@@ -15,8 +15,10 @@ import {
   dispatch,
   getActivePoOrderFiles,
   getSelectedPrincipalAccount,
+  getUserData,
   store,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyCollectionListQuery,
@@ -32,7 +34,7 @@ import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, InviteUserType } from '../types';
 
 interface ProductsViewProps {
   navigation: any;
@@ -57,13 +59,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
+    useGetCfaProductsListMutation();
+
   const [fetchCart] = useLazyListCartQuery();
   const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
+  const isSalesRoleEnabled =
+    getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
@@ -77,10 +83,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
+  const FetchProducts = isSalesRoleEnabled
+    ? fetchProductsByTeamMember
+    : fetchProducts;
+  const FetchProductsResponse = isSalesRoleEnabled
+    ? productsByTeamMemberResponse
+    : fetchProductsResponse;
 
   const { productsData } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
+    fetchProducts: FetchProducts,
+    fetchProductsResponse: FetchProductsResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
   });
@@ -120,7 +132,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (!_.isEmpty(fetchProductsResponse?.data?.products)) {
+    if (!_.isEmpty(FetchProductsResponse?.data?.products)) {
       nextPage();
     }
   };
@@ -129,7 +141,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      fetchProductsResponse?.data
+      FetchProductsResponse?.data
     ) {
       if (pageNo === 1) {
         setProductsList(productsData);
@@ -141,11 +153,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   useEffect(() => {
     paginate(
-      fetchProductsResponse,
-      fetchProductsResponse?.data?.products,
+      FetchProductsResponse,
+      FetchProductsResponse?.data?.products,
       () => {}
     );
-  }, [fetchProductsResponse]);
+  }, [FetchProductsResponse]);
 
   const renderItem = React.useCallback(
     ({ item, index }) => (

@@ -74,6 +74,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             resizeMode: 'contain',
           }}
         /> */}
+        <View></View>
         <Tag
           backgroundColor="#E7FFAF"
           text="New"
@@ -93,7 +94,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           {props.spaceName}
         </Text> */}
         <Text
-          numberOfLines={2}
+          // numberOfLines={2}
           style={[
             fonts.ttHovesMedium,
             { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
