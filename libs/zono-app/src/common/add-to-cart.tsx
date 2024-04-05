@@ -283,7 +283,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           styles(variant).addToCartButton,
           globalStyles.alignItemsCenter,
           {
-            borderWidth: 2,
+            borderWidth: 1.5,
+            borderBottomWidth: 3,
             borderRadius: 50,
             borderColor: 'black',
           },
@@ -317,13 +318,15 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
         )}
         {variant !== AddToCartVariant.CART && <DeleteButton />}
+
         <View
           style={[
             styles(variant).alignment,
             globalStyles.mL10,
             variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             {
-              borderWidth: 2,
+              borderWidth: 1.5,
+              borderBottomWidth: 3,
               borderRadius: 50,
               borderColor: colors['lightTheme'].black,
             },

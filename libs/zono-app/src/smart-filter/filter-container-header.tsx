@@ -16,23 +16,31 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
   initialSortField,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mH16]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.p12,
+        globalStyles.pB20,
+      ]}
+    >
       <TouchableOpacity onPress={handleCloseModalPress}>
-        <Icon
-          type="feather"
-          name="x"
-          color={colors['lightTheme'].grey}
-          size={30}
-        />
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].filter.clearAll },
+          ]}
+        >
+          {Strings.CLOSE}
+        </Text>
       </TouchableOpacity>
 
       <Text
         style={[
-          globalStyles.poppinSemiBold18,
+          globalStyles.ttHovesDemiBold18,
           {
             color: colors['lightTheme'].textPrimary,
-            marginLeft: hideSort ? 28 : 0,
           },
+          hideSort ? globalStyles.mL22 : globalStyles.mL16,
         ]}
       >
         {hideSort ? Strings.FILTER : Strings.FILTERS_SORT}
@@ -44,7 +52,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             { color: colors['lightTheme'].filter.clearAll },
           ]}
         >

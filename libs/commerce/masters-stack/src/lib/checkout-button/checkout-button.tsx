@@ -10,6 +10,8 @@ import {
   toggleExtendedCartModal,
   closeExtendedCartModal,
   closeCartModal,
+  useLazyGetEventsQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -23,6 +25,7 @@ import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
 import { useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -108,6 +111,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [post, response] = useCheckoutOrdersMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchEvents] = useLazyGetEventsQuery();
 
   const checkout = () => {
     if (selectedPrincipal) {
@@ -125,6 +130,13 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (response.isSuccess && response.data) {
       setOpenConfirmationModal(false);
       setOpenSuccessModal(true);
+      fetchEvents({
+        workspaceId: workspaceId,
+        params: {
+          startDate: moment().format('MM-DD-YYYY'),
+          pageNo: 1,
+        },
+      });
     }
   }, [response]);
 

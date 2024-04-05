@@ -24,10 +24,8 @@ export const FilterSelectionSortItem: React.FC<
         {
           backgroundColor:
             selectedFilter === 0
-              ? UltimateConfig.APP === AppName.PHARMCONNECT
-                ? colors['lightTheme'].brandiesBlue10PercentOpacity
-                : colors['lightTheme'].lightseaBlue
-              : 'transparent',
+              ? colors['lightTheme'].selectedFilterGrey
+              : colors['lightTheme'].transparent,
         },
       ]}
       onPress={() => {
@@ -39,23 +37,39 @@ export const FilterSelectionSortItem: React.FC<
     >
       <Text
         style={[
-          globalStyles.poppinSemiBold16,
-          { color: colors['lightTheme'].grey },
+          globalStyles.ttHovesDemiBold16,
+          globalStyles.pH4,
+          {
+            color:
+              selectedFilter === 0
+                ? colors['lightTheme'].black
+                : colors['lightTheme'].textPrimaryGrey,
+          },
         ]}
       >
         {Strings.SORT}
       </Text>
-      {sortField.field && <View style={styles.dot} />}
+      {sortField.field && (
+        <View style={[styles.dot, globalStyles.flexRowAlCenterJcCenter]}>
+          <Text
+            style={[
+              { color: colors['lightTheme'].white },
+              globalStyles.ttHovesDemiBold10,
+            ]}
+          >
+            1
+          </Text>
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   dot: {
-    height: 10,
-    width: 10,
-    borderRadius: 5,
+    height: 20,
+    width: 20,
+    borderRadius: 50,
     backgroundColor: colors['lightTheme'].red,
-    marginRight: 10,
   },
 });

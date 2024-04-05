@@ -29,6 +29,7 @@ const common = {
   azureishGreenTingeWhite: '#DAF5EB',
   transparent: 'transparent',
   aliceBlue: '#EDF1FF',
+  selectedFilterGrey: '#e1e4e8',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -59,7 +60,7 @@ const common = {
   deepSaffron: '#FBAA2F',
   davysGrey: '#595959',
   midGrey: '#B3B9C4',
-  grey50Opacity: '#DCDFE4',
+  grey50Opacity: '#dcdfe4',
   lighterGrey: '#00000018',
   davysGrey50Opacity: 'rgba(89, 89, 89, 0.5)',
   davysGrey20Opacity: 'rgba(89, 89, 89, 0.2)',
@@ -142,6 +143,7 @@ const common = {
   lightPurple: '#8C3CFF',
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',
+  greySortOption: '#00000052',
 };
 
 const zonoDigitalColors = {

@@ -88,7 +88,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
         }}
         text={buttonText}
         disabled={!isFiltersActive}
-        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+        gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       />
     </View>
   );

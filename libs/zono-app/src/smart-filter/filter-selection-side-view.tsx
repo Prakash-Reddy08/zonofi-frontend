@@ -79,10 +79,10 @@ export const FilterSelectionSideView: React.FC<
       )}
       <Text
         style={[
-          globalStyles.poppinSemiBold12,
+          globalStyles.ttHovesDemiBold10,
           globalStyles.mT24,
-          globalStyles.pH16,
-          { color: colors['lightTheme'].textSecondary },
+          globalStyles.pH18,
+          { color: colors['lightTheme'].textPrimary },
         ]}
       >
         {Strings.FILTERS}
