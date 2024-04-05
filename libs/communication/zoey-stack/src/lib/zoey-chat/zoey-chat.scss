@@ -1,0 +1,14 @@
+.zoey-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.zoey-input-reminder-eye {
+  width: inherit;
+  height: inherit;
+}
+
+.zoey-input-reminder-eye path {
+  fill: var(--zoey-ai-primary-color);
+}

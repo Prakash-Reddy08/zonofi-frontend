@@ -1,14 +1,13 @@
 import React from 'react';
 import { Drawer } from '@mui/material';
-import './zoey-drawer.scss';
 import {
   closeZoeyDrawer,
   dispatch,
   getZoeyDrawerIsOpen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZoeyActionButton, ZoeyFooter } from '@zonofi/communication-zoey-stack';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { ZoeyChat } from '@zonofi/communication-zoey-stack';
+import './zoey-drawer.scss';
 
 export const ZoeyDrawer: React.FC<any> = () => {
   const isOpen = useAppSelector(getZoeyDrawerIsOpen);
@@ -24,14 +23,7 @@ export const ZoeyDrawer: React.FC<any> = () => {
       id="zoey-drawer-root"
     >
       <div className="zoey-drawer-main">
-        <div className="zoey-chat"></div>
-        <div>
-          {/* <ZoeyActionButton
-            btnText="View Invoices"
-            btnIcon={<COMMS_SVGS.Eye className={'zoey-input-reminder-eye'} />}
-          /> */}
-        </div>
-        <ZoeyFooter />
+        <ZoeyChat />
       </div>
     </Drawer>
   );
