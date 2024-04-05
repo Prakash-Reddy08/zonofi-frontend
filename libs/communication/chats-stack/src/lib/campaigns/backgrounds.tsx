@@ -89,6 +89,59 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     BackgroundPalette[]
   >([]);
 
+  const getStartEnd = (direction: string) => {
+    switch (direction) {
+      case 'to bottom':
+        return {
+          start: { x: 0, y: window.innerHeight },
+          end: { x: 0, y: 0 },
+        };
+      case 'to top':
+        return {
+          start: { x: 0, y: 0 },
+          end: { x: 0, y: window.innerHeight },
+        };
+      case 'to right':
+        return {
+          start: { x: 0, y: 0 },
+          end: { x: window.innerWidth, y: 0 },
+        };
+      case 'to left':
+        return {
+          start: { x: window.innerWidth, y: 0 },
+          end: { x: 0, y: 0 },
+        };
+      case '45deg':
+        return {
+          start: { x: 0, y: 0 },
+          end: { x: window.innerWidth, y: window.innerHeight },
+        };
+      case '135deg':
+        return {
+          start: { x: window.innerWidth, y: 0 },
+          end: { x: 0, y: window.innerHeight },
+        };
+      default:
+        return {
+          start: { x: 0, y: 0 },
+          end: { x: 0, y: 0 },
+        };
+    }
+  };
+
+  const getColorsList = (colors: string[], length) => {
+    switch (length) {
+      case 2:
+        return [0, colors[0], 1, colors[1]];
+      case 3:
+        return [0, colors[0], 0.5, colors[1], 1, colors[2]];
+      case 4:
+        return [0, colors[0], 0.33, colors[1], 0.66, colors[2], 1, colors[3]];
+      default:
+        return [];
+    }
+  };
+
   const handleBackgroundChange = (backgroundCode: string) => {
     let index;
     if (selectedObject) {
@@ -124,9 +177,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   });
 
   const inputRef = useRef(null) as any;
-
-
-  console.log('loadedGradientColors', loadedGradientColors)
 
   const getCustomPopup = (content: JSX.Element, id: string) => (
     <CustomPopUp
@@ -198,16 +248,17 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   ...styles.text,
                   ...{
                     marginTop: 11,
-                    color: '#3A80C5',
+                    color: gradient.colors?.length < 4 ? '#3A80C5' : '#626262',
                     fontSize: 14,
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    cursor: 'pointer',
+                    cursor: gradient.colors?.length < 4 ? 'pointer' : 'text',
                     textDecoration: 'underline',
                   },
                 }}
                 onClick={() => {
                   const colors = [...gradient.colors, color];
-                  setGradient({ ...gradient, colors });
+                  gradient.colors?.length < 4 &&
+                    setGradient({ ...gradient, colors });
                 }}
               >
                 Add Color
@@ -336,7 +387,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   setBackgroundCanvasImage({
                     backgroundImage: '',
                     backgroundColor: data?.backgroundCode,
-                    backgroundGradients: '',
                   });
                   handleBackgroundChange(data?.backgroundCode);
                   !isDefault && setColourPopup(!colourPopup);
@@ -371,6 +421,14 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       const gradientBackground = `linear-gradient(${
         data?.direction
       }, ${data?.colors?.join(', ')})`;
+
+      const startEnd = getStartEnd(data?.direction);
+      const colors = getColorsList(data?.colors, data?.colors?.length);
+
+      const linearGradient = {
+        ...startEnd,
+        colors,
+      };
       return (
         <View style={styles.colorContainer}>
           {getToolTip(
@@ -394,8 +452,13 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
               onClick={() => {
                 setBackgroundCanvasImage({
                   backgroundImage: '',
-                  backgroundColor: gradientBackground,
-                  backgroundGradients: '',
+                  backgroundColor: '',
+                  backgroundGradients: {
+                    fillLinearGradientStartPoint: linearGradient.start,
+                    fillLinearGradientEndPoint: linearGradient.end,
+                    fillLinearGradientColorStops: linearGradient.colors,
+                    fillPriority: 'linear-gradient',
+                  },
                 });
                 handleBackgroundChange(gradientBackground);
               }}
@@ -432,7 +495,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
               setBackgroundCanvasImage({
                 backgroundImage: src,
                 backgroundColor: '',
-                backgroundGradients: '',
               })
             }
           />
@@ -653,11 +715,15 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 setGradient({
                   direction: gradientDirections[0],
                   colors: [],
-                })
+                });
               }}
-              disabled={false}
+              disabled={gradient.colors?.length > 1 ? false : true}
               style={styles.buttonContainer}
-              gradientColors={Object.values(theme.gradientButton)}
+              gradientColors={
+                gradient.colors?.length > 1
+                  ? Object.values(theme.gradientButton)
+                  : ['#999', '#999']
+              }
               textStyle={[
                 styles.buttonText,
                 { fontFamily: theme.fontConfig.regular.fontFamily },

@@ -117,11 +117,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     link.click();
     document.body.removeChild(link);
 
-
     const data = stage.toJSON();
 
     console.log('data_', data);
-
   };
 
   const results: StylesObj[] = [];
@@ -276,10 +274,30 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       },
     ],
   };
+
+  const linearGradient = {
+    start: { x: 0, y: 0 },
+    end: { x: window.innerWidth, y: 0 },
+    colors: [0,
+      "rgba(165, 142, 251, 1)",
+      0.33,
+      "rgb(233, 191, 248)", 0.66, '#BD0F71', 1, '#34BD0F'],
+  };
+
+
   useEffect(() => {
     extractAttributes(canvasData);
     setArrayObjectsLayer(results);
   }, []);
+  const linearGradientColorProps = {
+    fillLinearGradientStartPoint: linearGradient.start,
+    fillLinearGradientEndPoint: linearGradient.end,
+    fillLinearGradientColorStops: linearGradient.colors,
+    fillPriority: 'linear-gradient',
+  };
+
+
+  console.log('compare', backgroundCanvasImage?.backgroundGradients, '-------------',linearGradientColorProps)
 
   const handleTextDblClick = (e, index) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
@@ -367,6 +385,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
+              l
               width={(55 / 100) * window.innerWidth}
               height={window.innerHeight}
               draggable={true}
@@ -386,9 +405,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   ? backgroundCanvasImage?.backgroundColor
                   : reactElement?.fill ?? '#FFFFFF'
               }
-              // fillLinearGradientStartPoint={linearGradient.start}
-              // fillLinearGradientEndPoint={linearGradient.end}
-              // fillLinearGradientColorStops={linearGradient.colors}
+              {...(!_.isEmpty(backgroundCanvasImage?.backgroundGradients?.fillLinearGradientColorStops)
+                ? { ...backgroundCanvasImage?.backgroundGradients }
+                : {})}
               draggable
               class="canvas"
               onMouseDown={(e) => {

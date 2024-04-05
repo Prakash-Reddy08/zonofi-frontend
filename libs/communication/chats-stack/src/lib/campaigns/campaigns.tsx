@@ -52,10 +52,23 @@ export interface StylesObject {
   color?: string;
 }
 
+interface linearGradientColorProps {
+  fillLinearGradientStartPoint: {
+    x: number;
+    y: number;
+  };
+  fillLinearGradientEndPoint: {
+    x: number;
+    y: number;
+  };
+  fillLinearGradientColorStops: (string | number)[];
+  fillPriority: string;
+}
+
 export interface CanvasBackground {
   backgroundImage?: string;
   backgroundColor?: string;
-  backgroundGradients?: string;
+  backgroundGradients?: linearGradientColorProps;
   styles?: StyleProp<ViewStyle>;
 }
 
@@ -77,8 +90,16 @@ export const Campaigns: React.FC = () => {
     useState<CanvasBackground>({
       backgroundImage: '',
       backgroundColor: '',
-      backgroundGradients: '',
-      styles: {}
+      backgroundGradients: {
+        fillLinearGradientStartPoint: {
+          x: 0,
+          y: 0,
+        },
+        fillLinearGradientEndPoint: { x: window.innerWidth, y: 0 },
+        fillLinearGradientColorStops: [],
+        fillPriority: '',
+      },
+      styles: {},
     });
 
   const [selectedStyles, setSelectedStyles] = useState<StylesObject>({
