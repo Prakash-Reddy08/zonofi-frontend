@@ -470,6 +470,20 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/invoices`,
     permissions: ['invoice_read'],
   },
+  PAYMENTS_LIST: {
+    path: '/admin/principal/:principal/payments',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/payments`,
+    permissions: ['payments_read'],
+  },
+  PAYMENTS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/payment/details',
+    method: (id: string, inviteId: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/payment/details?id=${id}&inviteId=${inviteId}`,
+    permissions: ['payments_read'],
+  },
   INVOICES_VIEW_DETAILS: {
     path: '/admin/principal/:principal/invoices/details',
     method: (id: string, inviteId: string, principalName: string) =>
@@ -508,7 +522,9 @@ export const PERMISSIONS_LIST = {
   THREADS: {
     permissions: [],
   },
-
+  PAYMENTS: {
+    permissions: ['payments_read'],
+  }
   // PRINCIPAL SETTINGS CASES
 };
 

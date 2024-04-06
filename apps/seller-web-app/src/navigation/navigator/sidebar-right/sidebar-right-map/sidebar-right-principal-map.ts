@@ -60,6 +60,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.PAYMENTS_LIST,
+    displayText: 'Payments',
+    icon: SVGS.PaymentsIcon,
+    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
     displayText: 'Ledger',
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
