@@ -173,6 +173,7 @@ export interface PaymentsRequest {
   sellerWorkspaceId: string;
   includeSettlement?: boolean;
   inviteIds?: string;
+  searchKey?: string;
 }
 export interface PaymentsResponse {
   payments: PaymentList[];

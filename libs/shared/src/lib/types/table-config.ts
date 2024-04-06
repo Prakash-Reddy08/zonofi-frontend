@@ -626,6 +626,19 @@ export type UploadOrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
+
+export type CustomerPaymentsColumnKey = 
+  | 'createdDate'
+  | 'paymentId'
+  | 'typeOfPayment'
+  | 'amount'
+  | 'status'
+
+export type CfaPaymentsColumnKey = 
+CustomerPaymentsColumnKey | 'customerName'
+
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey
+
 export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
   | 'skuCode'
@@ -930,7 +943,11 @@ export type TableKey =
   | 'ledgerOutstanding'
   | 'workspace'
   | 'chatActionViewInvoice'
-  | 'zoeyPendingInvoice';
+  | 'zoeyPendingInvoice'
+  | 'principalPayments'
+  | 'cfaPayments'
+  | 'customerPayments'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'

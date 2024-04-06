@@ -1,11 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {} from '@zonofi/commerce-masters-stack';
+import {
+  PaymentPaymentSummaryStatus,
+  PaymentsList,
+  PaymentSummaryCardGroup,
+} from '@zonofi/commerce-masters-stack';
 
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
@@ -29,6 +32,10 @@ import {
   useAppSelector,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
+  useGetCustomerPaymentsMutation,
+  getWorkspaceId,
+  PaymentList,
+  useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -36,15 +43,28 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
-
-export const InvoicesScreen: React.FC = () => {
-
+export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const { theme } = currentTheme;
+  const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
+  const [searchPayments, searchPaymentsResponse] =
+    useGetCustomerPaymentsMutation();
+  const [enterPayments, enterPaymentsResponse] =
+    useGetCustomerPaymentsMutation();
+
+  const [fetchPaymentsSummaryData, paymentsSummaryDataResponse] =
+    useLazyGetPaymentDetailsQuery();
+
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [openCalender, setOpenCalender] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [pageSize, setPageSize] = useState(20);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
@@ -54,13 +74,13 @@ export const InvoicesScreen: React.FC = () => {
       ? 'cfa'
       : 'customer';
 
-//   useEffect(() => {
-//     if (true) {
-//       setStartRecord('');
-//       setEndRecord('');
-//       setTotalCount('');
-//     }
-//   }, []);
+  //   useEffect(() => {
+  //     if (true) {
+  //       setStartRecord('');
+  //       setEndRecord('');
+  //       setTotalCount('');
+  //     }
+  //   }, []);
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('createdDate');
   const searchText = useAppSelector(getSearchKey);
@@ -73,9 +93,7 @@ export const InvoicesScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [sortDirection, setSortDirection] = useState('DESC');
-  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: ''; docNumber: '' }[]
-  >([]);
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
@@ -94,23 +112,74 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const columnConfig = UseTableConfigSelector('Invoice');
+  const columnConfig = UseTableConfigSelector('Payments');
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'
       : `${loggedInUserType}Invoice`;
 
-//   const renderSearchCard = (item: Invoice, searchKey: string) => {
-//     return (
+  const renderSearchCard = (item: PaymentList, searchKey: string) => {
+    return null;
+  };
 
-//    null
-//     );
-//   };
-//   const invoiceStatus = getSelectedIds(ListInputItemOptions.invoiceStatus)[0];
-//   const inviteId = getSelectedIds(
-//     ListInputItemOptions.cfaPrincipalCustomers
-//   )[0];
+  const inviteId = getSelectedIds(
+    ListInputItemOptions.cfaPrincipalCustomers
+  )[0];
 
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  useEffect(() => {
+    if (enterPaymentsResponse?.data && enterPaymentsResponse?.isSuccess) {
+      setIsSearchShow(true);
+    }
+  }, [enterPaymentsResponse]);
+
+  const getPaymentsData = async (action: string) => {
+    const requestObject = {
+      endDate: `${dateSelectionRange?.endDate} 23:59:59`,
+      startDate: `${dateSelectionRange?.startDate} 00:00:00`,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      ...(inviteId ? { inviteId } : []),
+      includeSettlement: true,
+    };
+    if (action === 'fetch') {
+      fetchPayments(requestObject);
+      fetchPaymentsSummaryData(requestObject);
+    } else if (action === 'search') {
+      searchPayments({
+        ...requestObject,
+        searchKey: searchText,
+      });
+    } else if (action === 'keyEnter') {
+      enterPayments({
+        ...requestObject,
+        searchKey: searchText,
+      });
+    }
+  };
+
+  useEffect(() => {
+    getPaymentsData('fetch');
+  }, []);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getPaymentsData('keyEnter');
+  };
+
+  useEffect(() => {
+    if (searchText?.length > 2) {
+      getPaymentsData('search');
+    } else if (searchText?.length === 0) {
+      getPaymentsData('fetch');
+      setIsSearchShow(false);
+    }
+  }, [searchText]);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
@@ -121,14 +190,37 @@ export const InvoicesScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
-
   const navigateDetailPage = (id: string) => {
-   //
+    //
   };
+
+  const summaryData = [
+    {
+      id: PaymentPaymentSummaryStatus.Total_Succesfull_Payments,
+      amount:
+        String(paymentsSummaryDataResponse?.data?.successfulPaymentAmount) ??
+        '0',
+    },
+    {
+      id: PaymentPaymentSummaryStatus.Total_Pending_Payments,
+      amount:
+        String(paymentsSummaryDataResponse?.data?.pendingPaymentAmount) ?? '0',
+    },
+    {
+      id: PaymentPaymentSummaryStatus.Total_Failed_Payment,
+      amount:
+        String(paymentsSummaryDataResponse?.data?.failedPaymentAmount) ?? '0',
+    },
+  ];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
+  const listData =
+    isSearchShow && enterPaymentsResponse?.isSuccess
+      ? enterPaymentsResponse?.data?.payments
+      : paymentsResponse?.data?.payments;
 
   return (
     <LinearGradient
@@ -159,7 +251,7 @@ export const InvoicesScreen: React.FC = () => {
         >
           Payments
         </Text>
-          {/* summary */}
+        <PaymentSummaryCardGroup summaryData={summaryData} />
       </View>
       <LinearGradient
         colors={[
@@ -192,8 +284,8 @@ export const InvoicesScreen: React.FC = () => {
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
-            //   open: openCalender,
-            //   setOpen: setOpenCalender,
+              open: openCalender,
+              setOpen: setOpenCalender,
             }}
             pagination={{
               startRecord: startRecord,
@@ -201,16 +293,16 @@ export const InvoicesScreen: React.FC = () => {
               totalRecords: totalCount,
               setPageNo: setPageNo,
               pageNo: pageNo,
-            //   lastPage: Math.ceil(totalCount / pageSize),
-            //   pageSize: pageSize,
-            //   setPageSize: onSelectPage,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
             }}
             search={{
               renderSearchCard: renderSearchCard,
-            //   handleKeyEnter: handleKeyEnter,
-            //   showSearchCard: showSearchCard,
-            //   searchData: searchResponse?.data?.invoices ?? [],
-            //   isLoading: searchResponse?.isLoading,
+              handleKeyEnter: handleKeyEnter,
+              showSearchCard: showSearchCard,
+              searchData: searchPaymentsResponse?.data?.payments ?? [],
+              isLoading: searchPaymentsResponse?.isLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by customer name, Invoice Number',
             }}
@@ -219,7 +311,7 @@ export const InvoicesScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: `${loginType}Invoice`,
+                    key: `${loginType}Payments`,
                     toggleColumn: val.key,
                   })
                 );
@@ -236,24 +328,31 @@ export const InvoicesScreen: React.FC = () => {
             height: '79%',
           }}
         >
-        
-            {/* <View style={{ height: '72vh' }}>
+          {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
+            <View style={{ height: '72vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
             </View>
-     */}
-       
-            {/* <EmptyView
+          ) : paymentsResponse?.data?.payments?.length > 0 ? (
+            <PaymentsList
+              paymentsList={listData}
+              columnConfig={columnConfig}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              handleNavigate={navigateDetailPage}
+            />
+          ) : (
+            <EmptyView
               image={SVGS.NoSchemeIcon}
               header={'No Payments available.'}
               subHeader={''}
               minHeight={'75vh'}
-            /> */}
-       
+            />
+          )}
         </View>
-
       </LinearGradient>
     </LinearGradient>
   );
@@ -400,4 +499,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default InvoicesScreen;
+export default PaymentsScreen;
