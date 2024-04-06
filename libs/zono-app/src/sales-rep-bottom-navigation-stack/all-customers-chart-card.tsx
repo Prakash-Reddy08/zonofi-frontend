@@ -1,0 +1,177 @@
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { SalesChartHeader } from './sales-chart-header';
+import React from 'react';
+import moment from 'moment';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
+import {
+  TabView,
+  SceneMap,
+  SceneRendererProps,
+  NavigationState,
+} from 'react-native-tab-view';
+import { OrdersBarChart } from './charts';
+
+interface Props {}
+
+export const AllCustomersChartCard: React.FC<Props> = () => {
+  const [openDateRange, setOpenDateRange] = React.useState(false);
+  const [dateRange, setDateRange] = React.useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().startOf('day').toString(),
+    endDate: moment().endOf('day').toString(),
+  });
+  const [index, setIndex] = React.useState(0);
+  const [routes] = React.useState([
+    { key: 'first', title: 'Promotions' },
+    { key: 'second', title: 'Offers' },
+    { key: 'third', title: 'Payments' },
+  ]);
+
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
+
+  const FirstRoute = () => <OrdersBarChart key="first" />;
+  const SecondRoute = () => <OrdersBarChart key="second" />;
+  const ThirdRoute = () => <OrdersBarChart key="third" />;
+
+  const renderScene = SceneMap({
+    first: FirstRoute,
+    second: SecondRoute,
+    third: ThirdRoute,
+  });
+
+  return (
+    <View
+      style={[
+        globalStyles.p16,
+        globalStyles.borderRd16,
+        globalStyles.gap16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      <SalesChartHeader
+        headerText={Strings.ALL_CUSTOMERS}
+        datePicker={{
+          startDate: dateRange.startDate,
+          endDate: dateRange.endDate,
+          openDateRange,
+          onConfirm,
+          onDismiss,
+        }}
+      />
+      <View
+        style={[
+          globalStyles.flex1,
+          {
+            height: ACTUAL_HEIGHT * 0.48,
+          },
+        ]}
+      >
+        <TabView
+          renderTabBar={(props) => <TabBar {...props} />}
+          navigationState={{ index, routes }}
+          renderScene={renderScene}
+          onIndexChange={setIndex}
+          // initialLayout={{ width: layout.width, height: 600 }}
+        />
+      </View>
+    </View>
+  );
+};
+
+type TabBarProps = SceneRendererProps & {
+  navigationState: NavigationState<any>;
+};
+
+const TabBar: React.FC<TabBarProps> = (props) => {
+  const tabBarData = [
+    {
+      headerText: Strings.ORDERS,
+      route: 'first',
+    },
+    {
+      headerText: Strings.PAYMENTS,
+      route: 'second',
+    },
+    {
+      headerText: Strings.INVOICES,
+      route: 'third',
+    },
+  ];
+
+  return (
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcFlexStart,
+        {
+          backgroundColor: colors['lightTheme'].white,
+        },
+      ]}
+    >
+      {tabBarData.map((item, index) => (
+        <Text
+          key={item.route}
+          style={[
+            globalStyles.ttHovesMedium14,
+            globalStyles.lineHeight18,
+            index === 0 && styles.borderLeftRadius,
+            index === 1 && styles.borderRightRadius,
+            props.navigationState.index === index
+              ? styles.selectedTab
+              : styles.tab,
+          ]}
+          onPress={() => props.jumpTo(item.route)}
+        >
+          {item.headerText}
+        </Text>
+      ))}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'green',
+  },
+  labels: {
+    color: '#8590A2',
+  },
+  selectedTab: {
+    backgroundColor: '#000000',
+    color: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    borderRadius: 6,
+    textAlign: 'center',
+    alignSelf: 'center',
+  },
+  tab: {
+    color: colors['lightTheme'].textPrimaryGrey,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    backgroundColor: colors['lightTheme'].background,
+  },
+  borderLeftRadius: {
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
+  },
+  borderRightRadius: {
+    borderTopRightRadius: 6,
+    borderBottomRightRadius: 6,
+  },
+});

@@ -1,4 +1,5 @@
 {
+  "ALL_CUSTOMERS": "All Customers",
   "LOGIN": "Login",
   "HOME": "Home",
   "CART": "Cart",
@@ -543,5 +544,7 @@
   "ORDER_NOW": "Order Now",
   "ID": "ID:",
   "NO_SCHEME_FOUND": "No Scheme Found",
-  "DOT": "·"
+  "DOT": "·",
+  "YOUR_ORDERS": "Your Orders",
+  "CUSTOMER_ORDERS": "Customer Orders"
 }

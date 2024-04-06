@@ -84,7 +84,6 @@ const common = {
   grey25Opacity: '#DFE0E0',
   grey97Opacity: '#F7F7F7',
   lightGreyOpacity50: '#DFE0E080',
-  grey50Opacity: '#BFC0C2',
   grey75Opacity: '#9295A5',
   grey87Opacity: '#808285DE',
   grey90Opacity: 'rgba(128, 130, 133, 0.9)',
