@@ -5,6 +5,7 @@ import {
   PaymentPaymentSummaryStatus,
   PaymentsList,
   PaymentSummaryCardGroup,
+  PaymentsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 
 import moment from 'moment-timezone';
@@ -74,13 +75,13 @@ export const PaymentsScreen: React.FC = () => {
       ? 'cfa'
       : 'customer';
 
-  //   useEffect(() => {
-  //     if (true) {
-  //       setStartRecord('');
-  //       setEndRecord('');
-  //       setTotalCount('');
-  //     }
-  //   }, []);
+  useEffect(() => {
+    if (paymentsResponse?.data && paymentsResponse?.isSuccess) {
+      setStartRecord(paymentsResponse?.data?.startRecord);
+      setEndRecord(paymentsResponse?.data?.endRecord);
+      setTotalCount(paymentsResponse?.data?.total);
+    }
+  }, [paymentsResponse]);
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('createdDate');
   const searchText = useAppSelector(getSearchKey);
@@ -113,13 +114,19 @@ export const PaymentsScreen: React.FC = () => {
   ).format('YYYY-MM-DD')} 00:00:00`;
 
   const columnConfig = UseTableConfigSelector('Payments');
-  const columnKey =
-    loggedInUserType === 'distributor'
-      ? 'customerInvoice'
-      : `${loggedInUserType}Invoice`;
 
   const renderSearchCard = (item: PaymentList, searchKey: string) => {
-    return null;
+    return (
+      <PaymentsSearchCard
+        id={item?.id}
+        date={item?.createdDate}
+        paymentId={item?.paymentRefCode}
+        status={item?.status}
+        customerName={item?.customerName}
+        amount={String(item?.amountPaid)}
+        paymentType={item?.paymentType}
+      />
+    );
   };
 
   const inviteId = getSelectedIds(
@@ -173,7 +180,14 @@ export const PaymentsScreen: React.FC = () => {
 
   useEffect(() => {
     getPaymentsData('fetch');
-  }, []);
+  }, [
+    pageNo,
+    sortBy,
+    sortDirection,
+    pageSize,
+    selectedPrincipal.sellerId,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);

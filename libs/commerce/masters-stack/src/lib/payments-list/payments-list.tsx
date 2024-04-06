@@ -49,7 +49,7 @@ import React, {
   );
   
   
-   const getStatus = (status: string, theme: any) => {
+   export const getPaymentStatus = (status: string, theme: any) => {
     switch (status) {
       case PaymentStatusCode.CREATED:
         return getTag(
@@ -124,7 +124,7 @@ import React, {
           },
           typeOfPayment: item?.paymentType ?? '-',
           amount: item?.amountPaid,
-          status: getStatus(item?.status, theme),
+          status: getPaymentStatus(item?.status, theme),
         };
       });
     };
