@@ -72,8 +72,8 @@ export const PaymentsScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (paymentsResponse?.data && paymentsResponse?.isSuccess) {
@@ -148,13 +148,13 @@ export const PaymentsScreen: React.FC = () => {
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+          'YYYY-MM-DD'
+        )} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+          'YYYY-MM-DD'
+        )} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -315,7 +315,7 @@ export const PaymentsScreen: React.FC = () => {
               totalRecords: totalCount,
               setPageNo: setPageNo,
               pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
+            lastPage: Math.ceil(totalCount / pageSize),
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}
@@ -381,125 +381,9 @@ export const PaymentsScreen: React.FC = () => {
 };
 
 const styles = EStyleSheet.create({
-  iconView: {
-    width: '52rem',
-    height: '52rem',
-    borderRadius: '26rem',
-    backgroundColor: '#eb7554',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'absolute',
-    bottom: '25rem',
-    right: '15rem',
-    zIndex: 9999,
-  },
-  iconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#fff',
-    fontSize: '36rem',
-  },
-  wrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#ce4837',
-    bottom: 22,
-    left: 24,
-    borderRadius: 4,
-    width: '452rem',
-    height: '79rem',
-    position: 'absolute',
-  },
-  textView: {
-    flexBasis: '65%',
-  },
-  title: {
-    marginLeft: 10,
-    marginTop: 12,
-    color: 'white',
-    fontSize: 12,
-    fontFamily: Platform.select({
-      ios: 'FiraSans-SemiBold',
-      android: 'FiraSans-SemiBold',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '600',
-    }),
-  },
-  message: {
-    fontSize: 14,
-    marginTop: 5,
-    color: 'white',
-    marginLeft: 10,
-    marginBottom: 11,
-    fontFamily: Platform.select({
-      ios: 'FiraSans-Regular',
-      android: 'FiraSans-Regular',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '500',
-    }),
-  },
-  dismissView: {
-    marginLeft: 'auto',
-    marginRight: 14,
-    justifyContent: 'center',
-    flexBasis: '20%',
-  },
-  dismissText: {
-    color: 'white',
-    textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'FiraSans-SemiBold',
-      android: 'FiraSans-SemiBold',
-      web: 'Fira Sans, sans-serif',
-    }),
-    fontWeight: Platform.select({
-      web: '600',
-    }),
-  },
-  modalBackground: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#24252ee3',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modal: {
-    width: '412px',
-    margin: 'auto',
-    borderRadius: 12,
-    backgroundColor: '#21222b',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  loginButton: {
-    width: '280rem',
-    height: '56rem',
-    borderRadius: '6rem',
-    border: 'none',
-    marginHorizontal: '15rem',
-    marginVertical: '25rem',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
   linearGradient: {
     borderRadius: '5rem',
     marginTop: '62rem',
-  },
-  modalUploadHistory: {
-    width: '80%',
-    height: '90%',
-    borderRadius: 12,
-    backgroundColor: '#21222b',
-  },
-  invoiceHeader: {
-    height: '8.75%',
-    flexDirection: 'row',
   },
   summaryCard: {
     flexDirection: 'row',
@@ -507,17 +391,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 20,
-  },
-  invoiceTable: {
-    height: '100%',
-    overflow: 'hidden',
-    borderRadius: 4,
-    zIndex: -3,
-  },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
   },
 });
 

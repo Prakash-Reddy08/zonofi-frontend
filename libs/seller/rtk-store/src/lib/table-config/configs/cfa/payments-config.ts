@@ -1,11 +1,13 @@
 import { ColumnConfig, CfaPaymentsColumnKey } from '@zonofi/shared';
 
 export const cfaPaymentsConfig: Record<CfaPaymentsColumnKey, ColumnConfig> = {
-  createdDate: {
-    name: 'Created Date',
-  },
   paymentId: {
     name: 'Payment Id',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  createdDate: {
+    name: 'Created Date',
   },
   customerName: {
     name: 'Customer Name',

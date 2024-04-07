@@ -1,185 +1,190 @@
 import React, {
-    useContext,
-    useState,
-    Dispatch,
-    SetStateAction,
-    useRef,
-  } from 'react';
-  import { View, Text, StyleSheet} from 'react-native';
-  import {
-    ThemeContext,
-    AllInclusiveTable,
-    ColumnKey,
-    ColumnConfig,
-    colors,
-    fontConfig,
-    getMapOfPaymentsModeCode,
-    PaymentStatusCode,
-  } from '@zonofi/shared';
-  import { SVGS, ToastType } from '@zonofi/commerce-design-system';
-  import { useReactTableCell } from '@zonofi/seller-utilities';
-  import { PaymentList } from '@zonofi/seller-rtk-store';
-  import moment from 'moment';
-  import _ from 'lodash';
-  import Popup from 'reactjs-popup';
+  useContext,
+  useState,
+  Dispatch,
+  SetStateAction,
+  useRef,
+} from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import {
+  ThemeContext,
+  AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
+  colors,
+  fontConfig,
+  getMapOfPaymentsModeCode,
+  PaymentStatusCode,
+} from '@zonofi/shared';
+import { SVGS, ToastType } from '@zonofi/commerce-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { PaymentList } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
+import Popup from 'reactjs-popup';
 
-  interface PaymentsListProps {
-    paymentsList: PaymentList[];
-    columnConfig: Record<ColumnKey, ColumnConfig>;
-    setSortBy: (value: string) => void;
-    sortDirection: string;
-    setSortDirection: (value: string) => void;
-    handleNavigate: (id: string) => void;
+interface PaymentsListProps {
+  paymentsList: PaymentList[];
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  handleNavigate: (id: string) => void;
+}
+
+const getTag = (mainText: string, background: string, color: string) => (
+  <View
+    style={[
+      {
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+      },
+      styles.tagContainer,
+    ]}
+  >
+    <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
+  </View>
+);
+
+export const getPaymentStatus = (status: string, theme: any) => {
+  switch (status) {
+    case PaymentStatusCode.CREATED:
+      return getTag(
+        'Created',
+        theme.orderStatusTags.submitted.backgroundColor,
+        theme.orderStatusTags.submitted.text
+      );
+
+    case PaymentStatusCode.Cancelled:
+      return getTag(
+        'CANCELLED',
+        theme.orderStatusTags.cancelled.backgroundColor,
+        theme.orderStatusTags.cancelled.text
+      );
+    case PaymentStatusCode.Settlment_Initiated:
+      return getTag(
+        'Settlment Initiated',
+        theme.orderStatusTags.waiting.backgroundColor,
+        theme.orderStatusTags.waiting.text
+      );
+    case PaymentStatusCode.PAID:
+    case PaymentStatusCode.Settled:
+    case PaymentStatusCode.CONFIRMED:
+      return getTag(
+        'PAID',
+        theme.orderStatusTags.submitted.backgroundColor,
+        theme.orderStatusTags.submitted.text
+      );
+    case PaymentStatusCode.FAILED:
+      return getTag(
+        'FAILED',
+        theme.orderStatusTags.waiting.backgroundColor,
+        theme.orderStatusTags.waiting.text
+      );
+    default:
+      return null;
   }
-  
+};
 
-  const getTag = (mainText: string, background: string, color: string) => (
-    <View
-      style={[
-        {
-          backgroundColor: background,
-          borderColor: 'transparent',
-          borderRadius: 5,
-        },
-        styles.tagContainer,
-      ]}
-    >
-      <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-    </View>
-  );
-  
-  
-   export const getPaymentStatus = (status: string, theme: any) => {
-    switch (status) {
-      case PaymentStatusCode.CREATED:
-        return getTag(
-          'Created',
-          theme.orderStatusTags.submitted.backgroundColor,
-          theme.orderStatusTags.submitted.text
-        );
+export const PaymentsList: React.FC<PaymentsListProps> = ({
+  paymentsList,
+  columnConfig,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  handleNavigate,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [toast, setToast] = useState(false);
 
-      case PaymentStatusCode.Cancelled:
-        return getTag(
-          'CANCELLED',
-          theme.orderStatusTags.cancelled.backgroundColor,
-          theme.orderStatusTags.cancelled.text
-        );
-      case PaymentStatusCode.Settlment_Initiated:
-        return getTag(
-          'Settlment Initiated',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
-        );
-      case PaymentStatusCode.PAID:
-      case PaymentStatusCode.Settled:
-        case PaymentStatusCode.CONFIRMED:
-        return getTag(
-          'PAID',
-          theme.orderStatusTags.submitted.backgroundColor,
-          theme.orderStatusTags.submitted.text
-        );
-      case PaymentStatusCode.FAILED:
-        return getTag(
-          'FAILED',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
-        );
-      default:
-        return null;
+  React.useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
     }
+  }, [toast]);
+
+  // getMapOfPaymentsModeCode(item?.paymentMode)
+  const getRowCellDataMap = (PaymentsList: PaymentList[]) => {
+    return PaymentsList.map((item: PaymentList) => {
+      return {
+        paymentId: {
+          title: item?.paymentRefCode || '<Not Available>',
+          image: null,
+          isHyperLink: true,
+          navigate: () =>
+            handleNavigate(
+              item?.id
+              // item?.paymentRefCode
+            ),
+        },
+        createdDate: moment(item?.createdDate).format('Do MMM, YYYY'),
+        customerName: {
+          companyName: item?.customerName,
+          profilePic: '',
+          status: '',
+          isHyperLink: false,
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        typeOfPayment: item?.paymentType ?? '-',
+        amount: item?.amountPaid,
+        status: getPaymentStatus(item?.status, theme),
+      };
+    });
   };
-  
-  export const PaymentsList: React.FC<PaymentsListProps> = ({
-    paymentsList,
+
+  const columns = useReactTableCell(
     columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
-    handleNavigate,
-  }) => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
-    const [toast, setToast] = useState(false);
+    SVGS.SortIcon,
+    handleNavigate
+  );
 
-  
-    React.useEffect(() => {
-      if (toast) {
-        setTimeout(() => setToast(false), 5000);
-      }
-    }, [toast]);
-  
-    // getMapOfPaymentsModeCode(item?.paymentMode)
-    const getRowCellDataMap = (PaymentsList: PaymentList[]) => {
-      return PaymentsList.map((item: PaymentList) => {
-        return {
-          createdDate: moment(item?.createdDate).format('Do MMM, YYYY'),
-          paymentId: item?.paymentRefCode ?? '-',
-          customerName: {
-            companyName: item?.customerName,
-            profilePic: '',
-            status: '',
-            isHyperLink: false,
-            onClick: () => {},
-            textOverflowLimit: 25,
-          },
-          typeOfPayment: item?.paymentType ?? '-',
-          amount: item?.amountPaid,
-          status: getPaymentStatus(item?.status, theme),
-        };
-      });
-    };
-  
-    const columns = useReactTableCell(
-      columnConfig,
-      setSortBy,
-      sortDirection,
-      setSortDirection,
-      SVGS.SortIcon,
-      handleNavigate,
-    );
-  
-    return (
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(paymentsList ?? []) ?? []}
-        wrapperClassName="fixActionColumn"
-        minHeight={'76vh'}
-        maxHeight={'76vh'}
-      />
-    );
-  };
-  
-  const styles = StyleSheet.create({
-    tagContainer: {
-      borderRadius: 3,
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      height: 17,
-    },
-    flexColumn: {
-      flexDirection: 'column',
-      justifyContent: 'flex-start',
-    },
-    flexRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-    },
-    title: {
-      marginRight: 4,
-      fontSize: 16,
-    },
-    tagText: {
-      fontSize: 12,
-      lineHeight: 25,
-      ...fontConfig.default.regular,
-    },
-    extraValue: {
-      color: colors.white.color,
-      fontSize: 13,
-      padding: 3,
-      ...fontConfig.default.regular,
-    },
-  });
-  
+  return (
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(paymentsList ?? []) ?? []}
+      wrapperClassName="fixActionColumn"
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  tagContainer: {
+    borderRadius: 3,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 17,
+  },
+  flexColumn: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+  },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  title: {
+    marginRight: 4,
+    fontSize: 16,
+  },
+  tagText: {
+    fontSize: 12,
+    lineHeight: 25,
+    ...fontConfig.default.regular,
+  },
+  extraValue: {
+    color: colors.white.color,
+    fontSize: 13,
+    padding: 3,
+    ...fontConfig.default.regular,
+  },
+});

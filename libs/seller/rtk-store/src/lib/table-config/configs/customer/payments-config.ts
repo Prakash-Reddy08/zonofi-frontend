@@ -5,11 +5,13 @@ export const customerPaymentsConfig: Record<
 CustomerPaymentsColumnKey,
   ColumnConfig
 > = {
+  paymentId: {
+    name: 'Payment Id',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
   createdDate: { 
   name: 'Created Date'
-  },
-  paymentId: {
-    name: 'Payment Id'
   },
   typeOfPayment: {
     name: 'Type Of Payment'
