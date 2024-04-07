@@ -9,7 +9,7 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 import moment from 'moment-timezone';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
@@ -67,13 +67,17 @@ export const PaymentsScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const [showSearchCard, setShowSearchCard] = useState(true);
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
+
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-        ? 'cfa'
-        : 'customer';
+      ? 'cfa'
+      : 'customer';
 
   useEffect(() => {
     if (paymentsResponse?.data && paymentsResponse?.isSuccess) {
@@ -148,13 +152,13 @@ export const PaymentsScreen: React.FC = () => {
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )} 23:59:59`
+            'YYYY-MM-DD'
+          )} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )} 00:00:00`
+            'YYYY-MM-DD'
+          )} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -213,7 +217,21 @@ export const PaymentsScreen: React.FC = () => {
   }, [appliedFilters?.calendarInputItem]);
 
   const navigateDetailPage = (id: string) => {
-    //
+    const path =
+      loggedInUserType === 'distributor'
+        ? CUSTOMER_COMMERCE_APP_ROUTES?.PAYMENTS_VIEW_DETAILS.method(
+            id,
+            selectedPrincipalName
+          )
+        : CFA_COMMERCE_ROUTES_VARIABLES.PAYMENT_VIEW_DETAILS(id);
+    navigate(path, {
+      state: {
+        paymentId: id,
+        pageSize,
+        pageNo,
+        dateSelectionRange,
+      },
+    });
   };
 
   const summaryData = [
@@ -315,7 +333,7 @@ export const PaymentsScreen: React.FC = () => {
               totalRecords: totalCount,
               setPageNo: setPageNo,
               pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
+              lastPage: Math.ceil(totalCount / pageSize),
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}

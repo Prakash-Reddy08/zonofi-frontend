@@ -478,10 +478,10 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   },
   PAYMENTS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/payment/details',
-    method: (id: string, inviteId: string, principalName: string) =>
+    method: (id: string, principalName: string) =>
       `/admin/principal/${principalName
         .split(' ')
-        .join('-')}/payment/details?id=${id}&inviteId=${inviteId}`,
+        .join('-')}/payment/details?id=${id}`,
     permissions: ['payments_read'],
   },
   INVOICES_VIEW_DETAILS: {

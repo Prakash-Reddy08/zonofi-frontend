@@ -30,12 +30,13 @@ import { View } from 'react-native';
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
+  
   const navigate = useNavigate();
   const location = useLocation();
   const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
   const [sortDirection, setSortDirection] = useState('DESC');
-  const paymentId = params.paymentId ?? '';
+  const paymentId = params.paymentId ?? location?.state?.paymentId;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
