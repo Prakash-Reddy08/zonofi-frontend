@@ -32,11 +32,16 @@ export const OffersScreen: React.FC<
 > = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const layout = useWindowDimensions();
+  const [offersCount, setOffersCount] = React.useState(0);
   const campaigns = getCampaigns(store.getState());
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const updateOffersCount = (count: number) => {
+    setOffersCount(count);
+  };
 
   const [routes] = React.useState([
     { key: 'first', title: 'Promotions' },
@@ -45,7 +50,9 @@ export const OffersScreen: React.FC<
 
   const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
-  const SecondRoute = () => <OfferSchemesView />;
+  const SecondRoute = () => (
+    <OfferSchemesView updateOffersCount={updateOffersCount} />
+  );
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -56,7 +63,9 @@ export const OffersScreen: React.FC<
     <>
       <TopHeader
         headerText={Strings.OFFERS}
-        subHeaderText={`3 offers · ${campaigns?.length || 0} promotions`}
+        subHeaderText={`${
+          campaigns?.length || 0
+        } promotions  · ${offersCount} offers`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
