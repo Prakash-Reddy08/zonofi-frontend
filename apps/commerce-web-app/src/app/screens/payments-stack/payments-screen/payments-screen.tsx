@@ -69,7 +69,6 @@ export const PaymentsScreen: React.FC = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
 
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
@@ -227,6 +226,7 @@ export const PaymentsScreen: React.FC = () => {
     navigate(path, {
       state: {
         paymentId: id,
+        pathName: location.pathname,
         pageSize,
         pageNo,
         dateSelectionRange,

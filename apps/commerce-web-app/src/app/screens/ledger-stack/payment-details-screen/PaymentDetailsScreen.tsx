@@ -33,7 +33,7 @@ export const PaymentDetailsScreen: React.FC = () => {
   
   const navigate = useNavigate();
   const location = useLocation();
-  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
+  const goBackPath =  location?.state?.pathName ?? location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
   const [sortDirection, setSortDirection] = useState('DESC');
   const paymentId = params.paymentId ?? location?.state?.paymentId;
