@@ -1,15 +1,12 @@
 import React from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 import { SalesChartHeader } from './sales-chart-header';
 import moment from 'moment';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { getCalculatedAmount, getFormattedAmount } from '../helpers';
-import { Avatar } from '../common';
-import { SVGS } from '../assets';
+import { getCalculatedAmount } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { Touchable } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 
 interface Props {
@@ -199,6 +196,72 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     return bottomCustomersData;
   };
 
+  const getTreeChart = () => {
+    const customerData = getCustomersData();
+    const treeData = [];
+    let i = 0;
+    let j = 1;
+
+    while (i < customerData.length || j < 5) {
+      const tempArray = [];
+      const tempIndex = j + i;
+      for (; i < Math.min(tempIndex, customerData.length); i++) {
+        tempArray.push(customerData[i]);
+      }
+      treeData.push(tempArray);
+      j++;
+    }
+
+    const parentHeight = ACTUAL_HEIGHT * 0.12;
+
+    return (
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.gap2,
+          { height: parentHeight },
+        ]}
+      >
+        {treeData.map((item, treeIndex) => (
+          <View style={[globalStyles.flex1, globalStyles.gap2]}>
+            {item.map((data, index) => (
+              <View
+                style={[
+                  globalStyles.pH16,
+                  globalStyles.pV2,
+                  globalStyles.borderRd4,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.flexColAlCenterJcCenter,
+                  {
+                    backgroundColor:
+                      chartType === 'top'
+                        ? tableChips[treeIndex + index].backGroundColor
+                        : tableBottomChips[treeIndex + index].backGroundColor,
+                    height: parentHeight / item.length,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color:
+                        chartType === 'top'
+                          ? tableChips[index].textColor
+                          : tableBottomChips[index].textColor,
+                    },
+                  ]}
+                >
+                  {data.purchaseValue}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   const [isViewAll, setIsViewAll] = React.useState(false);
   return (
     <View
@@ -223,6 +286,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           onDismiss,
         }}
       />
+
+      {chartType === 'top' && getTreeChart()}
       <View>
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
           <Text

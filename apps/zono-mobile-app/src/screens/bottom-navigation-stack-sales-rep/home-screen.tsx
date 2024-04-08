@@ -1,4 +1,4 @@
-import { SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
+import {  ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
@@ -6,7 +6,6 @@ import {
   FeedsModal,
   MetricsCard,
   SalesLeaderBoard,
-  TopCustomersByOrderValueCard,
   TopHeader,
   colors,
   getFormattedName,
