@@ -655,7 +655,12 @@ export enum ChatActionType {
 }
 
 export enum ZoeyMessageType {
+  TEXT = 'text',
+  CUSTOM_COMPONENT = 'any',
   PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+  CONFIRM_ORDER_REMINDER = 'confirm_order_reminder',
+  CREATE_INVOICE_REMINDER = 'create_invoice_reminder',
+  COMPLETE_ORDER_REMINDER = 'complete_order_reminder',
 }
 
 export enum PaymentModeCode {
@@ -685,7 +690,6 @@ export enum PaymentMode {
   CreditNote = 'Credit Note',
 }
 
-
 export enum PaymentStatusCode {
   PAID = 'P',
   FAILED = 'F',
@@ -695,7 +699,6 @@ export enum PaymentStatusCode {
   Settled = 'SS',
   Settlment_Initiated = 'SSI',
 }
-
 
 export enum PaymentStatus {
   Paid = 'PAID',
