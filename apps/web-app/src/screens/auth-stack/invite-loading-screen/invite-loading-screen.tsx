@@ -40,8 +40,8 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     if (redirectUrl) {
-      const index = location.search.indexOf(redirectUrl);
-      const url = location.search.slice(index);
+      const index = location.search.indexOf('redirectUrl=');
+      const url = decodeURIComponent(location.search.slice(index + 12));
       window.location.assign(url);
     } else if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
