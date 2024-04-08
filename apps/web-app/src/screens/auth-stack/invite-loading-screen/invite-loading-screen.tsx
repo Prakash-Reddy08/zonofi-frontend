@@ -1,3 +1,4 @@
+import { getQueryParams } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -22,6 +23,10 @@ export const InviteLoadingScreen: React.FC = () => {
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
+  const docNumbers = [
+    ...searchParams.getAll('docNumbers'),
+    ...searchParams.getAll('docNumber'),
+  ];
 
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();
@@ -38,11 +43,31 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [inviteId]);
 
+  const getRedirectUrl = () => {
+    const allParams = decodeURIComponent(location.search);
+    const index = allParams.indexOf(redirectUrl);
+    let url = allParams.slice(index);
+    let reqParam = {};
+
+    if (orderId) {
+      reqParam = { poFileId: orderId };
+    } else if (invoiceId) {
+      reqParam = { invoiceId };
+    } else if (docNumbers.length > 0) {
+      reqParam = { docNumbers };
+    }
+
+    if (url.indexOf(Object.keys(reqParam)[0]) === -1) {
+      const urlParams = getQueryParams(reqParam);
+      url = `${url}&${urlParams}`;
+    }
+
+    window.location.assign(url);
+  };
+
   useEffect(() => {
     if (redirectUrl) {
-      const index = location.search.indexOf('redirectUrl=');
-      const url = decodeURIComponent(location.search.slice(index + 12));
-      window.location.assign(url);
+      getRedirectUrl();
     } else if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
