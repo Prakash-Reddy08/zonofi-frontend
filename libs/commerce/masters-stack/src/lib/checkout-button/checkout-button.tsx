@@ -25,6 +25,7 @@ import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { Text } from 'react-native';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -41,6 +42,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderData,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const orderLinesCount = useMemo(
     () =>
@@ -102,7 +104,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const checkout = () => {
     if (selectedPrincipal) {
       const { sellerId, isCfa, inviteId } = selectedPrincipal;
-      const customerId = isCfa ? selectedCustomer?.id : inviteId;
+      const customerId =
+        isCfa || loggedInUserType === 'sales' ? selectedCustomer?.id : inviteId;
       post({
         sellerWorkspaceId: sellerId,
         customerId,

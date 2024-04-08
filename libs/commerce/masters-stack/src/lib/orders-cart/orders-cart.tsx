@@ -24,6 +24,7 @@ import {
   updatePrincipalWorkspaceDetails,
   getLinkedWorkspaces,
   getWorkspaceId,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -60,6 +61,9 @@ export const OrdersCart: React.FC = () => {
   );
   const loggedInUserType = useGetLoggedInUserType();
 
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const [fetch] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const activePOOrder = useAppSelector(getActivePOOrder);
@@ -114,7 +118,10 @@ export const OrdersCart: React.FC = () => {
     const customerId = getCustomerId();
     if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
-        workspaceId: selectedPrincipal.principalWorkspaceId || '',
+        workspaceId:
+          principalWorkspaceDetails?.sellerId ||
+          selectedPrincipal.principalWorkspaceId ||
+          '',
         body: createFetchBody(customerId),
       });
     }

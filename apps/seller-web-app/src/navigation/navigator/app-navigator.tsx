@@ -539,7 +539,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))

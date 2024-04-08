@@ -45,8 +45,6 @@ export interface CommonMessageListProps {
   /** Option to provide a custom file renderer to change how images and other files are shown. */
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
-  isThread?: boolean;
-  channel?: string;
 }
 
 /**
@@ -184,7 +182,7 @@ export const useMessageListCore = () => {
         count: 25,
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
-        includeMeta: true,
+        // includeMeta: true,
       };
       const response = (await pubnub.fetchMessages(
         options
@@ -226,7 +224,7 @@ export const useMessageListCore = () => {
   ) => {
     try {
       await pubnub.addMessageAction({
-        channel: channel,
+        channel,
         messageTimetoken: String(messageTimetoken),
         action: {
           type: 'reaction',
@@ -245,7 +243,7 @@ export const useMessageListCore = () => {
   ) => {
     try {
       await pubnub.removeMessageAction({
-        channel: channel,
+        channel,
         messageTimetoken,
         actionTimetoken,
       });
