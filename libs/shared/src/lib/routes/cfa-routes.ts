@@ -37,7 +37,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
   PAYMENTS_LIST: '/admin/payments',
-  PAYMENTS_VIEW_DETAILS: '/admin/payment/details/:id',
+  PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
   CUSTOMER_BULK_FILE_UPLOAD: '/admin/customer/bulk/upload',
   PRODUCTS_BULK_FILE_UPLOAD: '/admin/product/bulk/upload',
   DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
@@ -62,5 +62,5 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,
-  PAYMENT_VIEW_DETAILS: (id: string) => `/admin/payment/details/${id}`,
+  PAYMENT_VIEW_DETAILS: (id: string) => `/admin/payments/details/${id}`,
 };
