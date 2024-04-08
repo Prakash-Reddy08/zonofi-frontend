@@ -92,7 +92,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     replaceProduct({
       inviteId: customerId,
       body: {
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         POLines: [
           {
             POFileId: data?.poFileId,

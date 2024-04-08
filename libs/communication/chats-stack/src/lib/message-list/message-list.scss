@@ -96,13 +96,12 @@
 
 .pn-msg-list {
   background: var(--msg-list__background);
-
   height: 100%;
-  overflow: auto;
-  flex: 1;
+  overflow: hidden;
   padding: var(--msg-list__padding);
   position: relative;
   width: 100%;
+  flex-grow: 1;
 
   &-scroller {
     display: flex;
@@ -158,7 +157,6 @@
 
   &__spacer {
     flex: 1 1 auto;
-    z-index: 99;
   }
 
   &__emoji-picker {

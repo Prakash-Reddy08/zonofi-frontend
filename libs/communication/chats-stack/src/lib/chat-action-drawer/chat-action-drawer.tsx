@@ -4,12 +4,14 @@ import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import {
   MessagePayload,
+  TrackEventType,
   getChatActionDrawer,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
   useAppSelector,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -43,6 +45,7 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
 
   const onPublishMessage = async (
@@ -75,6 +78,16 @@ export const ChatActionDrawer: React.FC = () => {
       };
       if (!isBot)
         await publishMessage(channelId, message, userId).then(() => {
+          const messageTypeEventTypeConfig = {
+            [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+            [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+            [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          };
+          const trackEventType = messageTypeEventTypeConfig[type];
+          if (trackEventType) {
+            trackEventAPI({ eventType: trackEventType });
+          }
           if (timetoken)
             pubnub.addMessageAction({
               channel: channelId,
@@ -83,6 +96,16 @@ export const ChatActionDrawer: React.FC = () => {
             });
         });
       else {
+        const messageTypeEventTypeConfig = {
+          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+        };
+        const trackEventType = messageTypeEventTypeConfig[type];
+        if (trackEventType) {
+          trackEventAPI({ eventType: trackEventType });
+        }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
     } catch (e) {

@@ -1,9 +1,18 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
-import React from 'react';
-import { InvoiceMessage, OrderMessage } from '@zonofi/seller-rtk-store';
+import React, { useMemo } from 'react';
+import {
+  InvoiceMessage,
+  OrderMessage,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import { loggedInUserType } from '@zonofi/seller-utilities';
+import {
+  loggedInUserType,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface OrderCardDataProps {
@@ -12,6 +21,7 @@ interface OrderCardDataProps {
   subHeading?: JSX.Element;
   image?: string;
   infoSection1?: { key: string; value: string }[];
+  footerText?: string;
   buttons?: {
     id: string;
     text: string;
@@ -36,6 +46,20 @@ export const OrderCardData = (
   const str = order.text;
   // Split the string into an array using "/n" as the delimiter
   const parts = str?.split('/n');
+  const orderLines = order?.orderLines;
+
+  const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
   return {
     addingItems: {
@@ -47,35 +71,76 @@ export const OrderCardData = (
           style={theme.fontConfig.regular}
         >
           Your order is ready for submission. Please review and submit
+          <br />
+          <br />
+          <div>
+            <span
+              className="text comms-font-size-medium"
+              style={theme.fontConfig.semiBoldRegFW}
+            >
+              {`Your requirement is
+          
+          `}
+            </span>
+            <br></br>
+            <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
+              {orderLines?.map((line) => (
+                <>
+                  {`${line?.skuName}-${line?.quantity}`}
+                  <br />
+                </>
+              ))}
+            </div>
+          </div>
         </div>
       ),
       infoSection1: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
+      footerText: `Team ${sellerName}`,
     },
     submitted: {
-      title: '🛒 Order Received 🎉',
+      title: '📋Order Estimate',
       image: orderCardImg.orderSubmitted,
       subHeading: (
         <div
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          We have received your order, we will send you the final estimate as
-          soon as possible.
+          Thanks for your confirmation! Your order estimate is
         </div>
       ),
       infoSection1: [
         {
-          key: '🛍️ Order No: ',
+          key: '🛍️ Order Id: ',
           value: order?.refOrderNumber || '',
         },
 
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
+            Number(order?.orderSaving)
+              ? `| Discount: ${getFormattedAmount(
+                  Number(order?.orderSaving) / 100 || 0
+                )}`
+              : ''
+          } ${
+            Number(order?.tax)
+              ? ` | Tax: ${getFormattedAmount(Number(order?.tax) || 0)}`
+              : ''
+          }`,
+        },
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(Number(order?.netAmount) || 0),
+        },
       ],
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
+      footerText: `Team ${sellerName}`,
     },
+
     approved: {
       title: '✅ Final Order Estimate',
       image: orderCardImg.orderConfirmed,
@@ -84,7 +149,7 @@ export const OrderCardData = (
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          Your order has been confirmed!. Now you can invoice the order.
+          Your order is confirmed!
         </div>
       ),
       infoSection1: [
@@ -119,6 +184,7 @@ export const OrderCardData = (
         onActionButton,
         buttonIsLoading
       ),
+      footerText: `Team ${sellerName}`,
     },
     invoice: {
       title: '💵 Invoice Details',
@@ -128,13 +194,17 @@ export const OrderCardData = (
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          A new invoice has been raised for you!
+          A new invoice is created!
           <br />
-          Order No:{' '}
-          <span className="link">{invoice?.refOrderNumber ?? '-'}</span>
+          {/* Order No:{' '}
+          <span className="link">{invoice?.refOrderNumber ?? '-'}</span> */}
         </div>
       ),
       infoSection1: [
+        {
+          key: '🛍️ Order Id: ',
+          value: order?.refOrderNumber || '',
+        },
         { key: '📄 Invoice No. : ', value: invoice?.invoiceNumber || '-' },
         {
           key: '💸 Total Invoiced Value: ',
@@ -158,6 +228,7 @@ export const OrderCardData = (
         onActionButton,
         buttonIsLoading
       ),
+      footerText: `Team ${sellerName}`,
     },
     requirement: {
       title: '',

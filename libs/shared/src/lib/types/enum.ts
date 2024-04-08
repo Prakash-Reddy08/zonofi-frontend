@@ -654,6 +654,10 @@ export enum ChatActionType {
   SEND_TEMPLATE = 'Send Template',
 }
 
+export enum ZoeyMessageType {
+  PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+}
+
 export enum PaymentModeCode {
   OfflineCash = 'CASH',
   OfflineCheque = 'CHQ',
