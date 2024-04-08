@@ -4,6 +4,7 @@ import {
   AllCustomersChartCard,
   FeedsModal,
   MetricsCard,
+  SalesLeaderBoard,
   TopHeader,
   colors,
   getFormattedName,
@@ -67,6 +68,7 @@ export const SalesRepHomeScreen: React.FC<
         contentContainerStyle={[globalStyles.gap16]}
       >
         <MetricsCard />
+        <SalesLeaderBoard />
         <AllCustomersChartCard />
       </ScrollView>
       <FeedsModal

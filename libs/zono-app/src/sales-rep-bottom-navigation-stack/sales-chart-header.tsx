@@ -22,7 +22,7 @@ export const SalesChartHeader: React.FC<Props> = ({
           style={[
             globalStyles.ttHovesDemiBold14,
             {
-              color: '#2C3E5D',
+              color: colors['lightTheme'].primaryTextBlack,
             },
           ]}
         >
