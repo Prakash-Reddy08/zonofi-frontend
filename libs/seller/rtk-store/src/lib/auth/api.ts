@@ -38,6 +38,7 @@ import {
   updateUser,
 } from './slice';
 import moment from 'moment';
+import { updateLogInTracked } from '../channel';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -151,6 +152,14 @@ export const userApi = Api.injectEndpoints({
             eventType: TrackEventType.LOG_IN,
           })
         );
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+        };
+      },
+    }),
+    getUserPermissionsSignUp: build.query<UserPermissionsResponse[], void>({
+      query: () => {
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -281,10 +290,14 @@ export const userApi = Api.injectEndpoints({
     }),
     trackEvent: build.mutation<any, TrackEventRequest>({
       query(arg) {
+        if (arg.eventType === TrackEventType.LOG_IN) {
+          dispatch(updateLogInTracked(true));
+        }
         return {
           url: `track`,
           method: 'POST',
           body: arg,
+          keepalive: true,
         };
       },
     }),
@@ -308,6 +321,7 @@ export const {
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useLazyGetUserPermissionsQuery,
+  useLazyGetUserPermissionsSignUpQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,

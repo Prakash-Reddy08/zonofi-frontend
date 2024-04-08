@@ -73,6 +73,7 @@ import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
 import { ReactComponent as TickCircle } from './tick-circle.svg';
 import { ReactComponent as Globe } from './globe.svg';
 import { ReactComponent as Redirect } from './redirect.svg';
+import { ReactComponent as ZoeyAvatarIcon } from './zoey-avatar-icon.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -153,4 +154,5 @@ export const COMMS_SVGS = {
   TickCircle,
   Globe,
   Redirect,
+  ZoeyAvatarIcon,
 };

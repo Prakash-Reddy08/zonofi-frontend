@@ -1,17 +1,25 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
-import { PaymentMesssage } from '@zonofi/seller-rtk-store';
+import {
+  PaymentMesssage,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Theme, getFormattedAmount } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { paymentCardImg } from './png';
 import moment from 'moment';
 import { min } from 'lodash';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface PaymentCardDataProps {
   header?: string;
   image: string;
   title?: string;
   content: JSX.Element;
-  infoSection?: { key: string; value: string }[];
+  footerText?: string;
+  infoSection?: { key: string; value: string | JSX.Element }[];
   buttons?: {
     id: string;
     text: string;
@@ -26,6 +34,19 @@ export const PaymentCardData = (
   data: PaymentMesssage,
   imageUrl: string
 ): Record<string, PaymentCardDataProps> => {
+  const workspace = useAppSelector(getWorkspace);
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
   return {
     sendPaymentRequest: {
       header: 'Sent Payment Request',
@@ -118,8 +139,7 @@ export const PaymentCardData = (
             className="text comms-font-size-regular"
             style={theme.fontConfig.regular}
           >
-            Thanks for doing the payment! We will confirm the receipt in a short
-            while!
+            Thanks for making the payment! We'll confirm the receipt shortly!
           </div>
           <div
             className="text comms-font-size-medium"
@@ -150,19 +170,24 @@ export const PaymentCardData = (
               },
             ]
           : []),
-        ...(data?.upiId
+        ...(true
           ? [
               {
                 key: '🆔 UPI ID: ',
-                value: data?.upiId,
+                value: data?.upiId || '-',
               },
             ]
           : []),
-        ...(data?.upiTransactionId
+        ...(true
           ? [
               {
                 key: '🔁 UPI Transaction Id:',
-                value: data?.paymentRefCode,
+                value: (
+                  <CustomEllipsis
+                    maxLength={10}
+                    content={data?.paymentRefCode || '-'}
+                  />
+                ),
               },
             ]
           : []),
@@ -178,6 +203,7 @@ export const PaymentCardData = (
           color: '#EA0500',
         },
       ],
+      footerText: `Team ${sellerName}`,
     },
     cnf: {
       image: paymentCardImg.paymentConfirmation,
@@ -187,7 +213,8 @@ export const PaymentCardData = (
             className="text comms-font-size-regular"
             style={theme.fontConfig.regular}
           >
-            Your payment is confirmed! We will update your ledger accordingly.
+            Your payment has been received and confirmedd! We'll update your
+            ledger accordingly.
           </div>
           <div
             className="text comms-font-size-medium"
@@ -197,6 +224,7 @@ export const PaymentCardData = (
           </div>
         </>
       ),
+      footerText: `Team ${sellerName}`,
       infoSection: [
         ...(data?.paymentDate
           ? [
@@ -221,19 +249,24 @@ export const PaymentCardData = (
               },
             ]
           : []),
-        ...(data?.date
+        ...(true
           ? [
               {
                 key: '🆔 UPI ID: ',
-                value: data?.upiId,
+                value: data?.upiId || '-',
               },
             ]
           : []),
-        ...(data?.date
+        ...(true
           ? [
               {
                 key: '🔁 UPI Transaction Id:',
-                value: data?.paymentRefCode,
+                value: (
+                  <CustomEllipsis
+                    maxLength={10}
+                    content={data?.paymentRefCode || '-'}
+                  />
+                ),
               },
             ]
           : []),

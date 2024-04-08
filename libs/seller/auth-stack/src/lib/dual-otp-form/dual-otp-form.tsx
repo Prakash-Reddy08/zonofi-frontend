@@ -319,7 +319,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
             getUserPermissions();
           }
           fetchWorkspaces();
-          dispatch(trackEventAPI({ eventType: TrackEventType.LOG_IN }));
         }
       }
     } else if (

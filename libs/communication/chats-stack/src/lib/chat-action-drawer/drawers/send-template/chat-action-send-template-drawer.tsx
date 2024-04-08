@@ -120,6 +120,7 @@ function AccordionNonExpandDefault(
                   content={item.components[0]?.text}
                   underline={false}
                   postScript={''}
+                  disableHoverText={true}
                 />
               </div>
             </div>
@@ -261,6 +262,7 @@ function AccordionExpandDefault(
                   content={item.components[0]?.text}
                   underline={false}
                   postScript={''}
+                  disableHoverText={true}
                 />
               </div>
             </div>
@@ -324,6 +326,7 @@ export const ChatDrawerForSendTemplate: React.FC<
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setInputvalues({});
   };
   const pubnub = usePubNub();
 
@@ -358,18 +361,41 @@ export const ChatDrawerForSendTemplate: React.FC<
   const createPayload = () => {
     const messageId = uuid.v4() as string;
     const parameterData = [];
-    Object.keys(inputValues).map((nameNumberKey) => {
-      if (nameNumberKey.includes(selectedTemplate))
-        parameterData.push({ type: 'text', text: inputValues[nameNumberKey] });
-    });
+    Object.keys(inputValues)
+      .sort()
+      .map((nameNumberKey) => {
+        if (nameNumberKey.includes(selectedTemplate))
+          parameterData.push({
+            type: 'text',
+            text: inputValues[nameNumberKey],
+          });
+      });
     const templateData: TemplateFormat = {
       name: selectedTemplate,
       components: {
         body: {
           parameters: parameterData,
         },
+        header: {
+          parameters: [],
+        },
       },
     };
+
+    const textData = getTemplatesResponse?.data
+      ?.find((item) => item.name === selectedTemplate)
+      .components[0]?.text?.split(/(\{\{\d+\}\})/)
+      .map((part, index) => {
+        // Check if the part matches the pattern {{number}}
+        if (part.match(/\{\{\d+\}\}/)) {
+          // If it matches, render it as a separate component
+          const number = part.match(/\d+/)[0];
+          return inputValues[`${selectedTemplate}_${number}`];
+        } else {
+          // If it doesn't match, return it as a text
+          return part;
+        }
+      });
 
     const message: MessagePayload = {
       cId: channelId,
@@ -387,7 +413,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       chnType: channel?.channelType,
       _v: 2,
       template: templateData,
-      text: 'test',
+      text: textData.join(''),
     };
 
     publishMessage(channelId, message, userId).then(() => {
@@ -398,6 +424,7 @@ export const ChatDrawerForSendTemplate: React.FC<
           action: { type: type, value: messageId },
         });
     });
+    onCloseDrawer();
   };
 
   const setInputValue = (val, name, number) => {

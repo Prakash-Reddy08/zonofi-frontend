@@ -26,12 +26,14 @@ import {
   getIsLoggedInOnBehalf,
   getIsSessionStarted,
   getLinkedWorkspaces,
+  getLogInTracked,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
   updateIsSessionStarted,
+  updateLogInTracked,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
@@ -71,6 +73,7 @@ const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
   const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (userId) {
@@ -122,6 +125,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
   const isSessionStarted = useAppSelector(getIsSessionStarted);
+  const loginTracked = useAppSelector(getLogInTracked);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -173,13 +177,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     loggedInUserType,
     location
   );
-
-  React.useEffect(() => {
-    if (!isSessionStarted) {
-      trackEventAPI({ eventType: TrackEventType.SESSION_START });
-      dispatch(updateIsSessionStarted(true));
-    }
-  }, []);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
@@ -542,7 +539,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))

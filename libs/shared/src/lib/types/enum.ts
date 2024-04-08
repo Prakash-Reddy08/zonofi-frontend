@@ -597,7 +597,7 @@ export enum MessageType {
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_CAMPAIGN = 'wa-campaign',
+  WHATSAPP_CAMPAIGN = 'waCustomTemplate',
 }
 
 export enum AppId {
@@ -652,4 +652,71 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+}
+
+export enum ZoeyMessageType {
+  TEXT = 'text',
+  CUSTOM_COMPONENT = 'any',
+  PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+  CONFIRM_ORDER_REMINDER = 'confirm_order_reminder',
+  CREATE_INVOICE_REMINDER = 'create_invoice_reminder',
+  COMPLETE_ORDER_REMINDER = 'complete_order_reminder',
+}
+
+export enum PaymentModeCode {
+  OfflineCash = 'CASH',
+  OfflineCheque = 'CHQ',
+  Online = 'ONLINE',
+  offlineDD = 'DD',
+  OfflineBankTransfer = 'BNTR',
+  UPI = 'UPI',
+  Wallet = 'WALLET',
+  NetBanking = 'NET_BANKING',
+  Card = 'CARD',
+  creditCard = 'CREDIT_CARD',
+  CreditNote = 'CN',
+}
+
+export enum PaymentMode {
+  OfflineCash = 'Cash',
+  OfflineCheque = 'Cheque',
+  Online = 'Online',
+  offlineDD = 'Demand Draft',
+  OfflineBankTransfer = 'Bank Transfer',
+  Upi = 'UPI',
+  Wallet = 'Wallet',
+  NetBanking = 'Net Banking',
+  creditCard = 'Credit Card',
+  CreditNote = 'Credit Note',
+}
+
+export enum PaymentStatusCode {
+  PAID = 'P',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  Cancelled = 'N',
+  Settled = 'SS',
+  Settlment_Initiated = 'SSI',
+}
+
+export enum PaymentStatus {
+  Paid = 'PAID',
+  UnPaid = 'UNPAID',
+  OverDue = 'OVER_DUE',
+}
+
+export enum PaymentSummaryStatus {
+  All_Payments = 'All payments',
+  OverDue = 'Over due',
+  UnPaid = 'Unpaid',
+  Paid = 'Paid',
+  Default = '-',
+}
+
+export enum PaymentSummaryParamCode {
+  All_Payments = '',
+  OverDue = 'O',
+  UnPaid = 'U',
+  Paid = 'P',
 }

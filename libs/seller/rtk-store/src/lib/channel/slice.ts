@@ -5,6 +5,7 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
+  GetWhatsappTemplateResponse,
 } from './model';
 import { communicationApi } from './api';
 import {
@@ -75,6 +76,9 @@ export interface CommsState {
   threadTabNavigationValue: ChannelTypeEnum;
   replyingToMessage: MessagePayload | undefined;
   selectedMessageData: SelectedMessageData;
+  whatsappTemplateData: GetWhatsappTemplateResponse[];
+  logInTracked: boolean;
+  isSessionStarted: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -124,6 +128,9 @@ export const initialCommsState: CommsState = {
     actions: {},
     timetoken: '',
   },
+  whatsappTemplateData: [],
+  logInTracked: false,
+  isSessionStarted: false,
 };
 
 export const commsSlice = createSlice({
@@ -224,6 +231,9 @@ export const commsSlice = createSlice({
       action: PayloadAction<ChannelTypeEnum>
     ) {
       state.threadTabNavigationValue = action.payload;
+    },
+    updateIsSessionStarted(state, action: any) {
+      state.isSessionStarted = action.payload;
     },
 
     upsertChannel(
@@ -347,6 +357,9 @@ export const commsSlice = createSlice({
     ) {
       state.selectedMessageData = action.payload;
     },
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.logInTracked = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -388,6 +401,12 @@ export const commsSlice = createSlice({
         commsSlice.caseReducers.removeChannel(state, payload);
       }
     );
+    builder.addMatcher(
+      communicationApi.endpoints.getWhatsappTemplates.matchFulfilled,
+      (state, action) => {
+        state.whatsappTemplateData = action.payload;
+      }
+    );
   },
 });
 
@@ -411,6 +430,8 @@ export const {
   updateThreadTabNavigationValue,
   updateReplyingToMessage,
   updateSelectedMessageData,
+  updateLogInTracked,
+  updateIsSessionStarted,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -514,3 +535,17 @@ export const getSelectedMessageData = createSelector(
   (state) => state.selectedMessageData
 );
 
+export const getWhatsappTemplateData = createSelector(
+  getCommsSliceState,
+  (state) => state.whatsappTemplateData
+);
+
+export const getLogInTracked = createSelector(
+  getCommsSliceState,
+  (state) => state.logInTracked
+);
+
+export const getIsSessionStarted = createSelector(
+  getCommsSliceState,
+  (state) => state.isSessionStarted
+);

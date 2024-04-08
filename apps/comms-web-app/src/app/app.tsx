@@ -8,6 +8,7 @@ import {
   updateUnreadMessageCount,
   upsertChannel,
   useAppSelector,
+  useGetWhatsappTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
 import { usePubNub } from 'pubnub-react';
@@ -42,6 +43,11 @@ function App(): JSX.Element {
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
+
+  const [getTemplatesAPI] = useGetWhatsappTemplatesMutation();
+  useEffect(() => {
+    getTemplatesAPI({ sellerWorkspaceId: sellerWorkspaceId || workspaceId });
+  }, []);
 
   return (
     <div
