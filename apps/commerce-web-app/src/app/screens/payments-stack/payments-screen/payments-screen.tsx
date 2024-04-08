@@ -70,6 +70,11 @@ export const PaymentsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const  defaultDateRange =  {
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  }
+
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
     loggedInUserType === 'principal'
@@ -92,10 +97,9 @@ export const PaymentsScreen: React.FC = () => {
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
 
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  const [dateSelectionRange, setDateSelectionRange] = useState(
+    location.state?.dateSelectionRange ?? defaultDateRange
+   );
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
