@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import React from 'react';
 import moment from 'moment';
-import { VictoryBar, VictoryChart, VictoryAxis } from 'victory-native';
+import { VictoryBar, VictoryChart, VictoryAxis, VictoryGroup } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
 import { Strings } from '../../constants';
@@ -133,32 +133,33 @@ export const OrdersBarChart: React.FC<Props> = () => {
             },
           }}
         />
-
-        <VictoryBar
-          data={mockData}
-          x="x"
-          y="yourOrders"
-          barWidth={15}
-          style={{
-            data: { fill: colors['lightTheme'].brandiesBlue },
-          }}
-          cornerRadius={{
-            top: 6,
-          }}
-        />
-        <VictoryBar
-          data={mockData}
-          x="x"
-          y="customerOrders"
-          barWidth={15}
-          style={{
-            data: { fill: colors['lightTheme'].limeGreen },
-          }}
-          cornerRadius={{
-            top: 6,
-          }}
-          alignment="start"
-        />
+        <VictoryGroup offset={8}>
+          <VictoryBar
+            data={mockData}
+            x="x"
+            y="yourOrders"
+            barWidth={15}
+            style={{
+              data: { fill: colors['lightTheme'].brandiesBlue },
+            }}
+            cornerRadius={{
+              top: 6,
+            }}
+          />
+          <VictoryBar
+            data={mockData}
+            x="x"
+            y="customerOrders"
+            barWidth={15}
+            style={{
+              data: { fill: colors['lightTheme'].limeGreen },
+            }}
+            cornerRadius={{
+              top: 6,
+            }}
+            alignment="start"
+          />
+        </VictoryGroup>
       </VictoryChart>
       <ChartLegend data={chartLegendData} />
     </View>

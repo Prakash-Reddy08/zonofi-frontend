@@ -65,6 +65,8 @@ export interface Product {
   productAsset?: any;
   source?: string;
   preview?: string;
+  channelId: number;
+  workspaceId?: string;
 }
 
 export interface ProductSKUsRequest {

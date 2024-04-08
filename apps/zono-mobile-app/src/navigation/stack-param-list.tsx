@@ -473,7 +473,7 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  * @docsCategory StackParamList
  */
 export type OrderStackParamList = {
-  OrderDetailsScreen: { id: number };
+  OrderDetailsScreen: { id: number; customerId?: string };
   TrackPODetailsScreen: { id: string };
 };
 
