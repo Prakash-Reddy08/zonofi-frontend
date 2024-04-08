@@ -152,6 +152,7 @@ export const PaymentsScreen: React.FC = () => {
   }, [enterPaymentsResponse]);
 
   const getPaymentsData = async (action: string) => {
+    const status =  getSelectedIds(ListInputItemOptions.paymentStatus)[0];
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
@@ -166,6 +167,7 @@ export const PaymentsScreen: React.FC = () => {
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: selectedPrincipal.sellerId,
+      ...(status ? { status } : []),
       ...(inviteId ? { inviteId } : []),
       includeSettlement: true,
     };
@@ -321,7 +323,7 @@ export const PaymentsScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions: [ListInputItemOptions.paymentStatus],
               stringInputItemOptions: [],
             }}
             calendar={{
