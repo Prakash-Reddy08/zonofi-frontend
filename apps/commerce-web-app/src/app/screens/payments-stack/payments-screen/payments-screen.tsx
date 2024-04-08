@@ -242,18 +242,17 @@ export const PaymentsScreen: React.FC = () => {
     {
       id: PaymentPaymentSummaryStatus.Total_Succesfull_Payments,
       amount:
-        String(paymentsSummaryDataResponse?.data?.successfulPaymentAmount) ??
-        '0',
+        String(paymentsSummaryDataResponse?.data?.successfulPaymentAmount ?? 0)
     },
     {
       id: PaymentPaymentSummaryStatus.Total_Pending_Payments,
       amount:
-        String(paymentsSummaryDataResponse?.data?.pendingPaymentAmount) ?? '0',
+        String(paymentsSummaryDataResponse?.data?.pendingPaymentAmount ?? 0) 
     },
     {
       id: PaymentPaymentSummaryStatus.Total_Failed_Payment,
       amount:
-        String(paymentsSummaryDataResponse?.data?.failedPaymentAmount) ?? '0',
+        String(paymentsSummaryDataResponse?.data?.failedPaymentAmount ?? 0)
     },
   ];
 
