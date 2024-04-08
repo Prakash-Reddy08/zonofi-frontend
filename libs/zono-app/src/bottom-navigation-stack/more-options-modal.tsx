@@ -98,12 +98,18 @@ const MoreOptionView: React.FC<Props> = (props) => (
 const MoreOptionsSalesView: React.FC<Props> = (props) => (
   <View style={[styles.container]}>
     <Pressable
-      style={[styles.eachView, globalStyles.flexRowAlCenter, {backgroundColor: colors['lightTheme'].white}]}
+      style={[
+        styles.eachView,
+        globalStyles.flexRowAlCenter,
+      ]}
       onPress={() => {
         props.handleClickBackdrop();
         navigateToPendingInvoices(props);
       }}
     >
+      <View>
+        <SVGS.PlaceOrderLight />
+      </View>
       <Text style={[styles.text, fonts.ttHovesMedium]}>
         {Strings.VIEW_PENDING_INVOICES}
       </Text>
