@@ -4,6 +4,7 @@ import './payment-card.scss';
 import {
   BotMessage,
   Media,
+  MessageAction,
   PaymentMesssage,
   dispatch,
   getCurrentChannel,
@@ -31,6 +32,7 @@ interface PaymentRequestCardProps {
   media?: Media;
   messageId: string;
   messageTimetoken: string;
+  actions?: MessageAction;
 }
 
 interface PaymentActionMessage extends BotMessage {
@@ -43,6 +45,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   media,
   messageId,
   messageTimetoken,
+  actions,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage(pubnub);
@@ -140,7 +143,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     media?.cUrl || media?.path || ''
   )[variant];
 
-  return (
+  return cardData ? (
     <div className={`payment-request ${isOwn ? 'payment-request__isOwn' : ''}`}>
       {cardData?.header && (
         <div
@@ -168,7 +171,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           style={{ ...theme.fontConfig.semiBoldRegFW }}
           className="comms-font-size-medium"
         >
-          🏠 {sellerName}
+          {`🏠 ${sellerName}`}
         </span>
         <div className="dashed-line" />
         {cardData?.title && (
@@ -203,10 +206,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
                   color,
                   borderBottomWidth:
                     index === cardData?.buttons?.length - 1 ? 0 : 1,
+                  ...(Object.keys(actions).includes(id)
+                    ? { color: theme.disabledButton.text }
+                    : {}),
                 }}
                 onClick={() => onButtonClick(id)}
                 className="comms-font-size-regular"
-                disabled={isLoading}
+                disabled={isLoading || Object.keys(actions).includes(id)}
               >
                 {isLoading ? 'Please Wait...' : text}
               </Button>
@@ -230,5 +236,5 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         primaryButtonColors={['#C93532', '#C93532']}
       />
     </div>
-  );
+  ) : null;
 };

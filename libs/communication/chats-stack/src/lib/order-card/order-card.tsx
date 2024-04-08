@@ -5,7 +5,6 @@ import {
   InvoiceMessage,
   MessageAction,
   OrderMessage,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
@@ -39,7 +38,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(() => {
     return type || getOrderCardVariant(data?.status || '');
-  }, [data?.status]);
+  }, [data?.status, type]);
   const workspace = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -83,7 +82,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             style={{ ...theme.fontConfig.semiBoldRegFW }}
             className="comms-font-size-medium"
           >
-            🏠 {sellerName}
+            {`🏠 ${sellerName}`}
           </span>
 
           <div className="dashed-line" />

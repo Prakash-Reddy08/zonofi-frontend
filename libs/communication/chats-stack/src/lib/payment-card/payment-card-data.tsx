@@ -169,11 +169,11 @@ export const PaymentCardData = (
       ],
       buttons: [
         {
-          id: 'confirmPaymentReceived',
+          id: 'confirmPayment',
           text: 'Confirm Payment Received',
         },
         {
-          id: 'paymentNotReceived',
+          id: 'rejectPayment',
           text: 'Payment Not Received',
           color: '#EA0500',
         },
