@@ -4,5 +4,6 @@ export * from './customer-card';
 export * from './metrics-card';
 export * from './sales-chart-header';
 export * from './sales-leaderboard';
+export * from './customers-by-order-value-card';
 
 

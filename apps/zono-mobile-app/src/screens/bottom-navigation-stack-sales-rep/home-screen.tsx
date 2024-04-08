@@ -2,9 +2,11 @@ import { SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
+  CustomersByOrderValueCard,
   FeedsModal,
   MetricsCard,
   SalesLeaderBoard,
+  TopCustomersByOrderValueCard,
   TopHeader,
   colors,
   getFormattedName,
@@ -70,6 +72,8 @@ export const SalesRepHomeScreen: React.FC<
         <MetricsCard />
         <SalesLeaderBoard />
         <AllCustomersChartCard />
+        <CustomersByOrderValueCard chartType={'top'} />
+        <CustomersByOrderValueCard chartType={'bottom'} />
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}
