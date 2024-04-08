@@ -18,7 +18,10 @@ export const ZoeyDrawer: React.FC<any> = () => {
       onClose={() => dispatch(closeZoeyDrawer())}
       anchor="right"
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '80%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+      style={{
+        backdropFilter: 'blur(8px)',
       }}
       id="zoey-drawer-root"
     >

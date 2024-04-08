@@ -8,6 +8,8 @@
   border-radius: var(--zoey-ai-border-radius) !important;
   background-color: var(--zoey-ai-btn-bg-color) !important;
   cursor: pointer;
+
+  text-transform: capitalize !important;
 }
 
 .zoey-action-btn-container:hover {
