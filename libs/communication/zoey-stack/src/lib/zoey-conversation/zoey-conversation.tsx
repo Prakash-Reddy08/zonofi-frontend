@@ -46,6 +46,45 @@ export const ZoeyConversation: React.FC<any> = () => {
       ),
       author: 'zoey',
     },
+    {
+      messageType: ZoeyMessageType.CONFIRM_ORDER_REMINDER,
+      message: (
+        <ZoeyReminderCard
+          type={ZoeyMessageType.CONFIRM_ORDER_REMINDER}
+          data={{
+            todayPendingOrderToBeConfirmed: '10',
+            pastPendingOrdersToBeConfirmed: '60',
+          }}
+        />
+      ),
+      author: 'zoey',
+    },
+    {
+      messageType: ZoeyMessageType.CREATE_INVOICE_REMINDER,
+      message: (
+        <ZoeyReminderCard
+          type={ZoeyMessageType.CREATE_INVOICE_REMINDER}
+          data={{
+            todayPendingOrdersToBeInvoiced: '10',
+            pastPendingOrdersToBeInvoiced: '60',
+          }}
+        />
+      ),
+      author: 'zoey',
+    },
+    {
+      messageType: ZoeyMessageType.COMPLETE_ORDER_REMINDER,
+      message: (
+        <ZoeyReminderCard
+          type={ZoeyMessageType.COMPLETE_ORDER_REMINDER}
+          data={{
+            todayIncompleteOrders: '10',
+            pastIncompleteOrders: '60',
+          }}
+        />
+      ),
+      author: 'zoey',
+    },
   ];
 
   return (
@@ -53,9 +92,9 @@ export const ZoeyConversation: React.FC<any> = () => {
       {messages?.map((message) => {
         return (
           <ZoeyMessageBubble
-            messageType={message.messageType}
-            message={message.message}
-            author={message.author}
+            messageType={message?.messageType}
+            message={message?.message}
+            author={message?.author}
           />
         );
       })}
