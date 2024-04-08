@@ -770,5 +770,7 @@
   "ZONO_DIGITAL_CONTACT": "+91 7893301518",
   "PCONNECT_URL": "https://pconnect@pharmarack.com",
   "ZONO_DIGITAL": "Zono Digital 2.0",
-  "NOTIFICATION_PERMISSION_REQUEST": "Stay up-to-date with your latest order! Allow notifications to receive real-time updates on your order status."
+  "NOTIFICATION_PERMISSION_REQUEST": "Stay up-to-date with your latest order! Allow notifications to receive real-time updates on your order status.",
+  "ZOEY_WELCOME_HEADING": "Hi! I am Zö",
+  "ZOEY_WELCOME_MESSAGE": "I can help with placing a new order, get latest orders, claim status, Invoice and ledgers. Find and manage your vendors and retailers."
 }

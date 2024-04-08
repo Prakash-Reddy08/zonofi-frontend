@@ -57,6 +57,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       }}
     >
       <ThreadsSidePanelSearch />
+      {/* {location?.origin?.includes('localhost') ? ( */}
       <div className="thread-left-panel-zoey-btn-container">
         <Button
           className="thread-left-panel-zoey-btn comms-font-size-regular"
@@ -68,6 +69,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           Zoey Ai
         </Button>
       </div>
+      {/* ) : null} */}
+
       {loggedInUserType === 'principal' && (
         <div
           className="thread-left-wapp-container"

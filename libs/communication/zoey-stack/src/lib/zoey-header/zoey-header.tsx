@@ -12,13 +12,13 @@ export const ZoeyHeader: React.FC<any> = () => {
       <div className="zoey-header-name">
         <COMMS_SVGS.ZoeyIcon className="zoey-header-zoey-icon" />
         <span
-          style={{ ...theme.fontConfig.regular }}
-          className=" comms-font-size-sub-heading"
+          style={{ ...theme.fontConfig.semiBoldRegFW }}
+          className=" comms-font-size-heading"
         >
           Zo.ai
         </span>
       </div>
-      <Button className='zoey-header-close'>
+      <Button className="zoey-header-close">
         <img
           src={SHARED_SVGS.CloseIconOutline}
           onClick={() => {
