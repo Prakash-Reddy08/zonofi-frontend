@@ -45,7 +45,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   media,
   messageId,
   messageTimetoken,
-  actions,
+  actions = {},
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage(pubnub);
