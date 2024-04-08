@@ -23,8 +23,6 @@ export const InviteLoadingScreen: React.FC = () => {
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
 
-  console.log(redirectUrl);
-
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();
 
