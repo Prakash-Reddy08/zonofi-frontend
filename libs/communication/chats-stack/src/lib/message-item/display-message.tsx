@@ -263,6 +263,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         media={media?.[0]}
         messageId={message._id}
         messageTimetoken={timetoken}
+        actions={actions}
       />
     ),
     invoice: (
