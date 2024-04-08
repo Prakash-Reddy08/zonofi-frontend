@@ -44,7 +44,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import { Skeleton } from '@rneui/themed';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { shuffle } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.8;
 

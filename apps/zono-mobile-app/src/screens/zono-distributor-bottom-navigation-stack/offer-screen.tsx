@@ -109,8 +109,10 @@ const TabBar: React.FC<TabBarProps> = (props) => {
         globalStyles.flexRow,
         globalStyles.pL16,
         globalStyles.gap16,
+        globalStyles.borderSolidBottomWidth1,
         {
           backgroundColor: colors['lightTheme'].white,
+          borderBottomColor: '#F1F2F4BF',
         },
       ]}
     >

@@ -9,9 +9,10 @@ import {
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
-import { useAppSelector } from '../../root';
+import {  useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
+import { getUserData } from '../../auth';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -31,7 +32,9 @@ export const useGetProductsList = ({
   const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-
+  const isSalesRoleEnabled =
+    useAppSelector(getUserData).inviteUserType === 'Sales';
+    
   const getData = (
     filter: {
       inventoryFilter: string;
@@ -49,7 +52,9 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        customerId: selectedPrincipal.inviteId || '',
+        ...(!isSalesRoleEnabled
+          ? { customerId: selectedPrincipal.inviteId || '' }
+          : {}),
       },
       body: {
         searchKey: searchKey,
@@ -58,6 +63,9 @@ export const useGetProductsList = ({
         includeCfas: true,
         sortDirection: selectedSortField.direction,
         sortBy: selectedSortField.field,
+        ...(isSalesRoleEnabled
+          ? { customerId: selectedPrincipal.inviteId || '' }
+          : {}),
         ...filter,
       },
       dispatchFilter:
@@ -71,7 +79,9 @@ export const useGetProductsList = ({
       params: {
         pageNo: pageNo,
         pageSize: 20,
-        customerId: selectedPrincipal.inviteId || '',
+        ...(!isSalesRoleEnabled
+          ? { customerId: selectedPrincipal.inviteId || '' }
+          : {}),
       },
       body: {
         searchKey: searchKey,
@@ -81,6 +91,9 @@ export const useGetProductsList = ({
         sortBy: '',
         sortDirection: SortDirection.ASCENDING,
         skuCode: '',
+        ...(isSalesRoleEnabled
+          ? { customerId: selectedPrincipal.inviteId || '' }
+          : {}),
       },
       dispatchFilter: false,
     });
