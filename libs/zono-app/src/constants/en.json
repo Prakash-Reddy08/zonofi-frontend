@@ -33,6 +33,8 @@
   "X_RECORDS_FOUND": "X Y found",
   "LATEST_INVOICE": "LATEST INVOICE",
   "VIEW_ALL_INVOICES": "View all Invoices",
+  "VIEW_PENDING_INVOICES": "View Pending Invoices",
+  "VIEW_OFFERS_PROMOTIONS": "View Offers / Promotions",
   "INVOICE_NUMBER": "Invoice Number",
   "INVOICE_QTY": "Invoiced Qty",
   "ORDER_NUMBER": "Order Number",
@@ -539,7 +541,7 @@
   "ORDERS_PLACED": "Orders\nPlaced",
   "AMOUNT_COLLECTED": "Amount\nCollected",
   "SALES_LEADERBOARD": "Sales Leaderboard",
-  "TOP_10_CUSTOMERS_BY_ORDER": "Top 10 Order Value Customers" ,
+  "TOP_10_CUSTOMERS_BY_ORDER": "Top 10 Order Value Customers",
   "BOTTOM_10_CUSTOMERS_BY_ORDER": "Bottom 10 No Orders Customers",
   "NO_PROMOTION_FOUND": "No Promotions found",
   "SUMMER_SALE": "Summer Sale",
@@ -549,5 +551,6 @@
   "NO_SCHEME_FOUND": "No Scheme Found",
   "DOT": "·",
   "YOUR_ORDERS": "Your Orders",
-  "CUSTOMER_ORDERS": "Customer Orders"
+  "CUSTOMER_ORDERS": "Customer Orders",
+  "PLACE_ORDER": "Place Order"
 }

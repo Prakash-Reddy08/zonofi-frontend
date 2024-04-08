@@ -10,7 +10,7 @@ import {
   useGetInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
@@ -89,7 +89,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
     return <InvoiceInfoCard item={item} />;
   }, []);
 
-  return invoiceList?.length === 0 && config.loading ? (
+  return isEmpty(invoiceList) && config.loading ? (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <ActivityIndicator size={'large'} />
     </View>

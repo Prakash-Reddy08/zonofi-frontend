@@ -1,24 +1,4 @@
-import { StatusBar, View, Animated as RNAnimated } from 'react-native';
-import {
-  AppliedFilters,
-  IconButtonGroup,
-  ListInputItemOptions,
-  LedgerInformationDetailsCard,
-  OrderedProductsListItem,
-  Strings,
-  Toast,
-  colors,
-  getSelectedFilterIds,
-  globalStyles,
-  OrderDetailsModalGroup,
-  OrderDetailsModalGroupRefObject,
-  OrderVariants,
-  ZONOAPPROUTES,
-  Header,
-  ZonoDistributorHomeScreenHeader,
-} from '@zonofi/zono-app';
-import React from 'react';
-import _ from 'lodash';
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
 import {
   clearAppliedFilter,
   dispatch,
@@ -26,12 +6,19 @@ import {
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { getDefaultHeaderHeight } from '@react-navigation/elements';
+import {
+  LedgerInformationDetailsCard,
+  TopHeader,
+  colors,
+  globalStyles
+} from '@zonofi/zono-app';
+import React from 'react';
+import { Animated as RNAnimated, StatusBar, View } from 'react-native';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { OrderStackNavProps, QuickLinksStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '../../navigation';
 
 export const LedgerDetailsScreen: React.FC<
   QuickLinksStackNavProps<'LedgerDetailsScreen'>
@@ -79,10 +66,10 @@ export const LedgerDetailsScreen: React.FC<
         />
       </RNAnimated.ScrollView>
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
-        <ZonoDistributorHomeScreenHeader
+        <TopHeader
           headerText={docNumber ?? '-'}
           subHeaderText={''}
-          goBack={() => {
+          onGoBack={() => {
             navigation?.canGoBack && navigation?.goBack();
             dispatch(clearAppliedFilter());
           }}
