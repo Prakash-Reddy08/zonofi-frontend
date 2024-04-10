@@ -49,21 +49,6 @@ export const ZoeyConversation: React.FC<any> = () => {
       author: 'me',
     },
     {
-      messageType: ZoeyMessageType.PAYMENT_REQUEST_REMINDER,
-      message: (
-        <ZoeyReminderCard
-          type={ZoeyMessageType.PAYMENT_REQUEST_REMINDER}
-          data={{
-            todaysDues: '10',
-            pastDues: '25',
-            todayDueAmount: getFormattedAmount(15000),
-            pastDueAmount: getFormattedAmount(120000),
-          }}
-        />
-      ),
-      author: 'zoey',
-    },
-    {
       messageType: ZoeyMessageType.CONFIRM_ORDER_REMINDER,
       message: (
         <ZoeyReminderCard
@@ -97,6 +82,21 @@ export const ZoeyConversation: React.FC<any> = () => {
           data={{
             todayIncompleteOrders: '10',
             pastIncompleteOrders: '60',
+          }}
+        />
+      ),
+      author: 'zoey',
+    },
+    {
+      messageType: ZoeyMessageType.PAYMENT_REQUEST_REMINDER,
+      message: (
+        <ZoeyReminderCard
+          type={ZoeyMessageType.PAYMENT_REQUEST_REMINDER}
+          data={{
+            todaysDues: '10',
+            pastDues: '25',
+            todayDueAmount: getFormattedAmount(15000),
+            pastDueAmount: getFormattedAmount(120000),
           }}
         />
       ),
@@ -139,7 +139,14 @@ export const ZoeyConversation: React.FC<any> = () => {
   }, [conversationRef, zoeyMessages, zoeyCurrentScreen]);
 
   return (
-    <div className="zoey-conversation" ref={conversationRef}>
+    <div
+      className={`zoey-conversation ${
+        zoeyCurrentScreen === 'chat' || zoeyCurrentScreen === 'welcome'
+          ? 'zoey-conversation-chat-bg'
+          : 'zoey-conversation-page-bg'
+      }`}
+      ref={conversationRef}
+    >
       {renderConversation()}
     </div>
   );
