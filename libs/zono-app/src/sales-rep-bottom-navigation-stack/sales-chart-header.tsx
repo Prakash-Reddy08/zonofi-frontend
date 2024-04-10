@@ -4,6 +4,7 @@ import { DatePickerState } from '../types';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import Icon from 'react-native-easy-icon';
 
 interface Props {
   datePicker: DatePickerState;
@@ -21,15 +22,28 @@ export const SalesChartHeader: React.FC<Props> = ({
           style={[
             globalStyles.ttHovesDemiBold14,
             {
-              color: '#2C3E5D',
+              color: colors['lightTheme'].primaryTextBlack,
             },
           ]}
         >
           {headerText}
         </Text>
-        <Text style={[globalStyles.ttHovesMedium14, { color: '#000000' }]}>
-          {Strings.THIS_WEEK}
-        </Text>
+        <View style={[globalStyles.flexRowJcCenter]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.THIS_WEEK}
+          </Text>
+          <Icon
+            type="entypo"
+            name="chevron-down"
+            size={18}
+            color={colors['lightTheme'].black}
+          />
+        </View>
       </View>
       <DatePickerModal
         locale="en"

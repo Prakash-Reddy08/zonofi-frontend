@@ -396,7 +396,7 @@ export type QuickLinksStackParamList = {
   ProductsScreen: { id: number };
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
-  InvoiceScreen: undefined;
+  InvoiceScreen: { isPending?: boolean };
   HelpScreen: undefined;
   FAQScreen: undefined;
 };
@@ -473,7 +473,7 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  * @docsCategory StackParamList
  */
 export type OrderStackParamList = {
-  OrderDetailsScreen: { id: number };
+  OrderDetailsScreen: { id: number; customerId?: string };
   TrackPODetailsScreen: { id: string };
 };
 

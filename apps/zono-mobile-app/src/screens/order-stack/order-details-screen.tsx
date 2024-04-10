@@ -35,6 +35,7 @@ import {
   dispatch,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   updateSearchKey,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -52,7 +53,7 @@ export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
-
+  const customerId = route?.params?.customerId;
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   // ref
@@ -88,8 +89,9 @@ export const OrderDetailsScreen: React.FC<
 
   const [fetch, response] = useGetOrderDetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = selectedPrincipal?.principalWorkspaceId;
+  const principalWorkspaceId = selectedPrincipal?.principalWorkspaceId;
 
   React.useEffect(() => {
     const selectedScheme = getSelectedFilterIds(
@@ -119,11 +121,11 @@ export const OrderDetailsScreen: React.FC<
       includePromotions: true,
       sortBy: 'pts',
       sortDirection: 'DESC',
-      customerId: selectedPrincipal?.inviteId,
+      customerId: selectedPrincipal?.inviteId || customerId,
     };
 
     fetch({
-      workspaceId,
+      workspaceId: principalWorkspaceId || workspaceId,
       orderId,
       dispatchFilters: Object.values(filter)?.length === 0,
       body,

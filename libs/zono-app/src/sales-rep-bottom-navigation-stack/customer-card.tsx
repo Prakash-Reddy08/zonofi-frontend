@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { Avatar } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
@@ -89,7 +89,7 @@ export const CustomerCard: React.FC<Props> = (props) => {
           )}
         </View>
       </View>
-      <Icon type="antdesign" name="right" color="#0059A4" size={20} />
+      <Icon type="antdesign" name="right" color={colors['lightTheme'].brandiesBlue} size={20} />
     </TouchableOpacity>
   );
 };

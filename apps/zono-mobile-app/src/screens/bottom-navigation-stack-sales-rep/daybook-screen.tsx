@@ -55,7 +55,7 @@ export const DayBookScreen: React.FC<
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().toString(),
+    endDate: moment().endOf('day').toString(),
   });
 
   console.log(JSON.stringify(dateRange), 'ADAFETW');
@@ -100,11 +100,11 @@ export const DayBookScreen: React.FC<
   //   }, [])
   // );
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (id: number, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: { id: id, customerId: customerId },
     });
   };
 
@@ -182,7 +182,7 @@ export const DayBookScreen: React.FC<
           showSearch: currentTabIndex === 0,
           showMenuDrawer: true,
         }}
-        viewBackgroundColor={'white'}
+        viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />

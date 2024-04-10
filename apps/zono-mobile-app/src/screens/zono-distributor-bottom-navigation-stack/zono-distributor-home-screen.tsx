@@ -278,7 +278,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                 : allProductsRes.data?.products?.map((product, index) => (
                     <NewProductCard
                       key={index}
-                      product={product.productVariants?.[0]}
+                      product={product}
                     />
                   ))}
             </ScrollView>

@@ -31,7 +31,7 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   isLatest: boolean;
-  onPress?: (id: number) => void;
+  onPress?: (id: number, customerId?: string) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
@@ -56,7 +56,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-
+  
   return isLoading ? (
     <View
       style={[
@@ -75,7 +75,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     <ThreeVerticalSectionsCard
       containerStyles={containerStyles}
       showShadow={true}
-      onPress={() => onPress(orderItem?.id)}
+      onPress={() => onPress(orderItem?.id, orderItem?.customerId)}
       isShowDefaultContainerStyle={false}
       firstSection={
         <>

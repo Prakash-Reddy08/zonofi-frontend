@@ -2,7 +2,6 @@ import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  ActionsHeader,
   ScreenHeaderModalGroupRefObject,
   Strings,
   Toast,
@@ -21,12 +20,14 @@ import {
   dispatch,
   getSelectedPrincipalAccount,
   useAppSelector,
+  ListInputItemOptions,
+  updateListInputItem,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
 
   const showSearchModal = () => ref?.current?.showSearchModal();
@@ -54,6 +55,52 @@ export const InvoiceScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
+
+  React.useEffect(() => {
+    if (route.params?.isPending) {
+      const invoiceStatusFilterList = [
+        { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+        {
+          id: 'P',
+          value: 'Pending',
+          // need to update this if isPending is true
+          selected: true,
+          eitherOr: true,
+        },
+        {
+          id: 'PP',
+          value: 'Partially paid',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'C',
+          value: 'Cancelled',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'OD',
+          value: 'Over due',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'UD',
+          value: 'Un Paid',
+          selected: false,
+          eitherOr: true,
+        },
+      ];
+
+      dispatch(
+        updateListInputItem({
+          value: invoiceStatusFilterList,
+          key: ListInputItemOptions.invoiceStatus,
+        })
+      );
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -99,17 +146,17 @@ export const InvoiceScreen: React.FC<
           {Strings.DATE_RANGE_X.replace(
             'X',
             `\n${
-              moment(dateRange.startDate).format('DD MMMM').split(' ')[0] +
+              moment(dateRange.startDate).format('DD MMM').split(' ')[0] +
               ' ' +
               moment(dateRange.startDate)
-                .format('DD MMMM')
+                .format('DD MMM')
                 .split(' ')[1]
                 ?.slice(0, 4)
             }-${
-              moment(dateRange.endDate).format('DD MMMM').split(' ')[0] +
+              moment(dateRange.endDate).format('DD MMM').split(' ')[0] +
               ' ' +
               moment(dateRange.endDate)
-                .format('DD MMMM')
+                .format('DD MMM')
                 .split(' ')[1]
                 ?.slice(0, 4)
             }`

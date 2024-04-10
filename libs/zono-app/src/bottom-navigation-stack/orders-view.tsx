@@ -30,7 +30,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import { Strings } from '../constants';
 
 interface OrdersViewProps {
-  navigate: (id: number) => void;
+  navigate: (id: number, customerId?: string) => void;
   dateRange: any;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
@@ -140,7 +140,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       },
       body: {
-        workspaceId: selectedPrincipal.principalWorkspaceId,
+        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
         customerId: selectedPrincipal.inviteId,
         pageNo: pageNo,
         pageSize: pageSize,

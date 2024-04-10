@@ -160,6 +160,10 @@ import SearchIconBold from './searchIconBold.svg';
 import FilterIconBold from './filterIconBold.svg';
 import Valid from './valid.svg';
 import MOQ from './moq.svg';
+import Star1 from './1_star.svg';
+import Star2 from './2_star.svg';
+import Star3 from './3_star.svg';
+import StarBlank from './blank_star.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -315,4 +319,8 @@ export const SVGS = {
   FilterIconBold: FilterIconBold,
   Valid: Valid,
   MOQ: MOQ,
+  Star1: Star1,
+  Star2: Star2,
+  Star3: Star3,
+  StarBlank: StarBlank,
 };
