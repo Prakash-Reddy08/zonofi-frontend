@@ -201,11 +201,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             <React.Fragment key={date}>
               {groupedMessages[date].map((message, index) => (
                 <React.Fragment key={message.timetoken}>
-                  <MessageItem
-                    envelope={message}
-                    scrollToBottom={scrollToBottom}
-                    allowActions={true}
-                  />
+                  <MessageItem envelope={message} allowActions={true} />
                   {index === groupedMessages[date].length - 1 && (
                     <div className="dateSeparator">
                       <div className="dateSeparator__line" />

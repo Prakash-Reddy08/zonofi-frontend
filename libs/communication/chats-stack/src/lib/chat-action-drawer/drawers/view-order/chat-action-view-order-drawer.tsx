@@ -200,10 +200,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   };
 
-  const updateLines = (lines: OrderDataLine[]) => {
-    setData({ ...data, lines: lines });
-  };
-
   const getUpdatedNonUpdatedAndNewObjects = (
     oldArray: OrderDataLine[],
     updatedArray: OrderDataLine[]
@@ -381,7 +377,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             customerId={customerId}
             allowEdit={allowEdit}
             isPO={isPoFile}
-            updateLines={updateLines}
             editLineId={editLineId}
             setEditLineId={setEditLineId}
             onSave={onSaveChanges}

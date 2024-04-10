@@ -30,7 +30,6 @@ interface OrderDetailsProps {
     replaceData?: ManualProductMappingResponse,
     selectedPoLineId?: string
   ) => any;
-  updateLines: (lines: OrderDataLine[]) => void;
   editLineId: number;
   setEditLineId: (val: number) => any;
   onDelete: () => any;
@@ -49,7 +48,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   allowEdit,
   isPO,
   onSave,
-  updateLines,
   editLineId,
   setEditLineId,
   onDelete,
@@ -118,22 +116,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           body: { searchKey: value },
         });
       }
-    } else {
-      if (value === '') setFilteredData(data?.lines);
-      else {
-        const matches = filteredData.filter(
-          (item) =>
-            item?.title
-              ?.toLowerCase()
-              .replace(' ', '')
-              .includes(searchKey.toLowerCase().replace(' ', '')) ||
-            item?.skuCode
-              ?.toLowerCase()
-              .replace(' ', '')
-              .includes(searchKey.toLowerCase().replace(' ', ''))
-        );
-        setFilteredData(matches);
-      }
     }
   };
 
@@ -165,9 +147,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const { action, ...rest } = columnConfigOrder;
   const viewConfig = { ...rest };
-
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
-  // const columnConfig = isEdit ? editConfig : viewConfig;
 
   const tabData: Record<string, JSX.Element> = {
     products: (
@@ -176,7 +156,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         data={filteredData || []}
         setData={(val) => {
           keyboardHandler('blur', activeRowInput);
-          updateLines(val);
+          setFilteredData(val);
         }}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
@@ -208,6 +188,25 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [data]);
 
+  useEffect(() => {
+    if (!allowEdit) {
+      if (searchKey.length > 0) {
+        const matches = [...(data?.lines || [])].filter(
+          (item) =>
+            item?.title
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', '')) ||
+            item?.skuCode
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', ''))
+        );
+        setFilteredData(matches);
+      } else setFilteredData(data?.lines);
+    }
+  }, [allowEdit, data, searchKey]);
+
   const tabs = isPO ? ['products', 'orderData'] : ['products'];
 
   useEffect(() => {
@@ -222,7 +221,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   useEffect(() => {
     if (replaceProductResponse?.isSuccess) {
       const updatedLineData = replaceProductResponse?.data;
-
       onReplace(updatedLineData, selectedPoLineId);
     }
   }, [replaceProductResponse]);
