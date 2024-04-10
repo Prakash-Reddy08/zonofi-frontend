@@ -72,7 +72,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      {response?.isLoading ? (
+      {response?.isUninitialized || response?.isLoading ? (
         <LoadingSpinner />
       ) : orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
         <OrderEditView
