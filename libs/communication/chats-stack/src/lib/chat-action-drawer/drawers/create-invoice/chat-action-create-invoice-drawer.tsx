@@ -262,8 +262,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             lineDiscount: 0,
             ptrDiscAmt: Number(line?.discountedUnitPrice),
             productTitle: line?.productVariant?.translations?.[0]?.name,
-            MRP: line?.listPrice,
-            PTR: line?.listPrice,
+            MRP: Number(line?.unitPrice),
+            PTR: Number(line?.unitPrice),
             freeQuantity: 0,
           });
         }
