@@ -170,27 +170,19 @@ export const PaymentCardData = (
               },
             ]
           : []),
-        ...(true
-          ? [
-              {
-                key: '🆔 UPI ID: ',
-                value: data?.upiId || '-',
-              },
-            ]
-          : []),
-        ...(true
-          ? [
-              {
-                key: '🔁 UPI Transaction Id:',
-                value: (
-                  <CustomEllipsis
-                    maxLength={10}
-                    content={data?.paymentRefCode || '-'}
-                  />
-                ),
-              },
-            ]
-          : []),
+        {
+          key: '🆔 UPI ID: ',
+          value: data?.upiId || '-',
+        },
+        {
+          key: '🔁 UPI Transaction Id:',
+          value: (
+            <CustomEllipsis
+              maxLength={10}
+              content={data?.paymentRefCode || '-'}
+            />
+          ),
+        },
       ],
       buttons: [
         {
@@ -249,27 +241,19 @@ export const PaymentCardData = (
               },
             ]
           : []),
-        ...(true
-          ? [
-              {
-                key: '🆔 UPI ID: ',
-                value: data?.upiId || '-',
-              },
-            ]
-          : []),
-        ...(true
-          ? [
-              {
-                key: '🔁 UPI Transaction Id:',
-                value: (
-                  <CustomEllipsis
-                    maxLength={10}
-                    content={data?.paymentRefCode || '-'}
-                  />
-                ),
-              },
-            ]
-          : []),
+        {
+          key: '🆔 UPI ID: ',
+          value: data?.upiId || '-',
+        },
+        {
+          key: '🔁 UPI Transaction Id:',
+          value: (
+            <CustomEllipsis
+              maxLength={10}
+              content={data?.paymentRefCode || '-'}
+            />
+          ),
+        },
       ],
     },
   };

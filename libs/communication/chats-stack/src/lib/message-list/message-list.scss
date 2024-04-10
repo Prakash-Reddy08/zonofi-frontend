@@ -106,23 +106,24 @@
     flex-direction: column-reverse;
     overflow: scroll;
     height: 100%;
-    &__unread {
-      background: var(--msg-list__unread__background);
-      border-radius: var(--msg-list__unread__borderRadius);
-      color: var(--msg-list__unread__color);
-      cursor: pointer;
-      font-size: var(--msg-list__unread__fontSize);
-      font-weight: var(--msg-list__unread__fontWeight);
-      left: 50%;
-      padding: var(--msg-list__unread__padding);
-      position: absolute;
-      top: var(--msg-list__unread__offset);
-      transform: translateX(-50%);
-      z-index: 5;
+  }
 
-      svg {
-        vertical-align: bottom;
-      }
+  &__unread {
+    background: var(--msg-list__unread__background);
+    border-radius: var(--msg-list__unread__borderRadius);
+    color: var(--msg-list__unread__color);
+    cursor: pointer;
+    font-size: var(--msg-list__unread__fontSize);
+    font-weight: var(--msg-list__unread__fontWeight);
+    align-self: center;
+    padding: var(--msg-list__unread__padding);
+    position: absolute;
+    top: var(--msg-list__unread__offset);
+    transform: translateX(-50%);
+    z-index: 5;
+
+    svg {
+      vertical-align: bottom;
     }
   }
 
