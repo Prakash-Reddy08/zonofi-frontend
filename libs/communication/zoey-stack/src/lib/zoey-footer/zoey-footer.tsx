@@ -51,7 +51,7 @@ export const ZoeyFooter: React.FC<any> = () => {
   }, [value]);
   return (
     <div className="zoey-footer">
-      <COMMS_SVGS.ZoeyMic className="zoey-mic-icon" />
+      {/* <COMMS_SVGS.ZoeyMic className="zoey-mic-icon" /> */}
       <div className="zoey-input-box">
         <COMMS_SVGS.ZoeyIcon className="zoey-input-zoey-icon" />
         <textarea

@@ -1,10 +1,27 @@
-import React from 'react';
-import { ZoeyMessageBubble, ZoeyReminderCard } from '../zoey-components';
+import React, { useEffect, useRef } from 'react';
+import {
+  ZoeyEmptyChat,
+  ZoeyMessageBubble,
+  ZoeyReminderCard,
+} from '../zoey-components';
 import { ZoeyMessageType, getFormattedAmount } from '@zonofi/shared';
 import './zoey-conversation.scss';
+import {
+  dispatch,
+  getZoeyActiveScreen,
+  getZoeyMessages,
+  updateZoeyMessages,
+  updateZoeyScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { PendingInvoices } from '../zoey-pages';
 
 export const ZoeyConversation: React.FC<any> = () => {
-  const messages: {
+  const conversationRef = useRef<HTMLDivElement>(null);
+  const zoeyCurrentScreen = useAppSelector(getZoeyActiveScreen);
+  const zoeyMessages = useAppSelector(getZoeyMessages);
+
+  const dummyMessages: {
     messageType: ZoeyMessageType;
     message: any;
     author: 'zoey' | 'me';
@@ -87,17 +104,43 @@ export const ZoeyConversation: React.FC<any> = () => {
     },
   ];
 
+  const renderConversation = () => {
+    switch (zoeyCurrentScreen) {
+      case 'welcome':
+        return <ZoeyEmptyChat />;
+      case 'chat':
+        return zoeyMessages?.map((message) => {
+          return (
+            <ZoeyMessageBubble
+              messageType={message?.messageType}
+              message={message?.message}
+              author={message?.author}
+            />
+          );
+        });
+      case 'pendingInvoices':
+        return <PendingInvoices />;
+      default:
+        return null;
+    }
+  };
+
+  useEffect(() => {
+    setTimeout(() => {
+      dispatch(updateZoeyMessages({ messages: dummyMessages }));
+      dispatch(updateZoeyScreen('chat'));
+    }, 2000);
+  }, []);
+
+  useEffect(() => {
+    if (conversationRef.current) {
+      conversationRef.current.scrollTop = conversationRef.current.scrollHeight;
+    }
+  }, [conversationRef, zoeyMessages, zoeyCurrentScreen]);
+
   return (
-    <div className="zoey-conversation">
-      {messages?.map((message) => {
-        return (
-          <ZoeyMessageBubble
-            messageType={message?.messageType}
-            message={message?.message}
-            author={message?.author}
-          />
-        );
-      })}
+    <div className="zoey-conversation" ref={conversationRef}>
+      {renderConversation()}
     </div>
   );
 };

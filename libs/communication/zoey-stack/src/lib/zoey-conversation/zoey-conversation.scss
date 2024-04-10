@@ -7,4 +7,16 @@
   gap: 18px;
 
   overflow: auto;
+  background-image: radial-gradient(
+      circle 250px at left 200px top 200px,
+      rgba(252, 110, 245, 0.103),
+      rgba(245, 153, 211, 0.11),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 250px at bottom 200px right 200px,
+      rgb(52 167 232 / 10%),
+      rgb(119 196 240 / 15%),
+      transparent 70%
+    );
 }
