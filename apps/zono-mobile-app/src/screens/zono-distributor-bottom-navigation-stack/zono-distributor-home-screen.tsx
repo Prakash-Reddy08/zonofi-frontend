@@ -164,7 +164,7 @@ export const ZonoDistributorHomeScreen: React.FC<
           handlePresentModalPress();
         }}
       />
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
+      <StatusBar translucent backgroundColor={'transparent'} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -172,6 +172,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             marginBottom: route?.params?.bottomInsets
               ? route?.params?.bottomInsets + 10
               : 80,
+            backgroundColor: colors['lightTheme'].background,
           },
         ]}
       >

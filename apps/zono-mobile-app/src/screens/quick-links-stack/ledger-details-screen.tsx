@@ -59,8 +59,8 @@ export const LedgerDetailsScreen: React.FC<
   return (
     <React.Fragment>
       <StatusBar
-        backgroundColor={colors['lightTheme'].header}
-        barStyle="dark-content"
+        translucent
+        backgroundColor={colors['lightTheme'].transparent}
       />
 
       <RNAnimated.ScrollView

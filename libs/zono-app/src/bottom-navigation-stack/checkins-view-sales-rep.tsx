@@ -4,7 +4,7 @@ import {
   getTabsCurrentIndex,
   getUserData,
   useAppSelector,
-  useLazyGetVisitsQuery
+  useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -14,15 +14,12 @@ import {
   Animated as RNAnimated,
   RefreshControl,
   Text,
-  View
+  View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import {
-  Strings,
-  ZONOAPPROUTES
-} from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 
@@ -80,6 +77,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       onScroll={RNAnimated.event(
         [
@@ -117,6 +115,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       renderItem={({ item }) => <VisitListItem item={item} />}
       ListEmptyComponent={() =>

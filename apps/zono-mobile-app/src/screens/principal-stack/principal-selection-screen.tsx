@@ -143,11 +143,7 @@ export const PrincipalSelectionScreen: React.FC<
 
   return (
     <SafeAreaView style={[globalStyles.flex1]}>
-      <StatusBar
-        backgroundColor={
-          colors['lightTheme'].principalSelectionScreen.statusBackground
-        }
-      />
+      <StatusBar translucent backgroundColor={'transparent'} />
 
       <LinearGradient
         colors={Object.values(

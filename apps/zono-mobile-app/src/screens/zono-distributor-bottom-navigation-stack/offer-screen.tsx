@@ -71,7 +71,10 @@ export const OffersScreen: React.FC<
         }}
         onNavigateToFeeds={handlePresentModalPress}
       />
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
+      <StatusBar
+        translucent
+        backgroundColor={colors['lightTheme'].transparent}
+      />
       <View
         style={[
           globalStyles.flex1,
@@ -79,6 +82,7 @@ export const OffersScreen: React.FC<
             marginBottom: route?.params?.bottomInsets
               ? route?.params?.bottomInsets + 10
               : 80,
+            backgroundColor: colors['lightTheme'].transparent,
           },
         ]}
       >
@@ -88,6 +92,7 @@ export const OffersScreen: React.FC<
           renderScene={renderScene}
           onIndexChange={setIndex}
           initialLayout={{ width: layout.width }}
+          style={[{ backgroundColor: colors['lightTheme'].background }]}
         />
       </View>
       <FeedsModal
@@ -111,7 +116,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
         globalStyles.gap16,
         globalStyles.borderSolidBottomWidth1,
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor: colors['lightTheme'].transparent,
           borderBottomColor: '#F1F2F4BF',
         },
       ]}

@@ -4,6 +4,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
+  ImageBackground,
+  StatusBar,
   StyleProp,
   Text,
   TouchableOpacity,
@@ -11,13 +13,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import UltimateConfig from 'react-native-ultimate-config';
 import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
-import { AppName } from '../types';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
 
 export interface TopHeaderProps {
   // Navigation
@@ -36,7 +37,7 @@ export interface TopHeaderProps {
   onSearchClick?: (() => void) | false;
   onCalendarClick?: (() => void) | false;
   onDownloadClick?: (() => void) | false;
-
+  blurryBackground?: boolean;
   // Display options
   showSearch?: boolean;
   showFilter?: boolean;
@@ -50,7 +51,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onGoBack,
   headerText,
   subHeaderText,
-
+  blurryBackground = true,
   onOpenMenuDrawer,
   onWhatsAppClick,
   onCartClick,
@@ -87,90 +88,103 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
-        globalStyles.pV20,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
-        containerStyles,
-      ]}
+    <ImageBackground
+      source={blurryBackground ? PNGS.HeaderBackgroundSmall : ''}
+      resizeMode="stretch"
     >
-      {/* left section */}
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
-        {onOpenMenuDrawer && (
-          <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
-            <SVGS.MenuDrawerIcon />
-          </TouchableOpacity>
-        )}
-        {onGoBack && (
-          <TouchableOpacity onPress={() => onGoBack?.()}>
-            <SVGS.BackIcon />
-          </TouchableOpacity>
-        )}
-        <View>
-          <Text
-            style={[
-              {
-                ...fonts.ttHovesDemiBold,
-                fontSize: 20,
-                color: colors['lightTheme'].textPrimary,
-                maxWidth: ACTUAL_WIDTH * 0.7,
-              },
-            ]}
-          >
-            {headerText}
-          </Text>
-          {getSubHeaderText()}
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH16,
+          globalStyles.pV20,
+          blurryBackground && globalStyles.pT50,
+          {
+            backgroundColor: colors['lightTheme'].transparent,
+          },
+          containerStyles,
+        ]}
+      >
+        {/* left section */}
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          {onOpenMenuDrawer && (
+            <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
+              <SVGS.MenuDrawerIcon />
+            </TouchableOpacity>
+          )}
+          {onGoBack && (
+            <TouchableOpacity onPress={() => onGoBack?.()}>
+              <SVGS.BackIcon />
+            </TouchableOpacity>
+          )}
+          <View>
+            <Text
+              style={[
+                {
+                  ...fonts.ttHovesDemiBold,
+                  fontSize: 20,
+                  color: colors['lightTheme'].textPrimary,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
+              ]}
+            >
+              {headerText}
+            </Text>
+            {getSubHeaderText()}
+          </View>
+        </View>
+        {/* right section */}
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {onWhatsAppClick && (
+            <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
+              <SVGS.WhatsAppIcon />
+            </TouchableOpacity>
+          )}
+          {showSearch && (
+            <TouchableOpacity
+              onPress={() => onSearchClick && onSearchClick?.()}
+            >
+              <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {onCalendarClick && (
+            <TouchableOpacity onPress={onCalendarClick}>
+              <Icon
+                name="calendar"
+                type="antdesign"
+                size={25}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {showFilter && (
+            <TouchableOpacity
+              onPress={() => onFilterClick && onFilterClick?.()}
+            >
+              <SVGS.FilterIconBold />
+            </TouchableOpacity>
+          )}
+          {onCartClick && (
+            <CartCountButton onCartPress={() => onCartClick?.()} />
+          )}
+          {onDownloadClick && (
+            <TouchableOpacity onPress={onDownloadClick}>
+              <Icon
+                name="download"
+                type="feather"
+                size={28}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {onNavigateToFeeds && (
+            <NofiticationBell
+              onPress={() => onNavigateToFeeds?.()}
+              selectedPrincipalAccount={selectedPrincipalAccount}
+            />
+          )}
         </View>
       </View>
-      {/* right section */}
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-        {onWhatsAppClick && (
-          <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
-            <SVGS.WhatsAppIcon />
-          </TouchableOpacity>
-        )}
-        {showSearch && (
-          <TouchableOpacity onPress={() => onSearchClick && onSearchClick?.()}>
-            <SVGS.SearchIconBold />
-          </TouchableOpacity>
-        )}
-        {onCalendarClick && (
-          <TouchableOpacity onPress={onCalendarClick}>
-            <Icon
-              name="calendar"
-              type="antdesign"
-              size={25}
-              color={colors['lightTheme'].black}
-            />
-          </TouchableOpacity>
-        )}
-        {showFilter && (
-          <TouchableOpacity onPress={() => onFilterClick && onFilterClick?.()}>
-            <SVGS.FilterIconBold />
-          </TouchableOpacity>
-        )}
-        {onCartClick && <CartCountButton onCartPress={() => onCartClick?.()} />}
-        {onDownloadClick && (
-          <TouchableOpacity onPress={onDownloadClick}>
-            <Icon
-              name="download"
-              type="feather"
-              size={28}
-              color={colors['lightTheme'].black}
-            />
-          </TouchableOpacity>
-        )}
-        {onNavigateToFeeds && (
-          <NofiticationBell
-            onPress={() => onNavigateToFeeds?.()}
-            selectedPrincipalAccount={selectedPrincipalAccount}
-          />
-        )}
-      </View>
-    </View>
+    </ImageBackground>
   );
 };
