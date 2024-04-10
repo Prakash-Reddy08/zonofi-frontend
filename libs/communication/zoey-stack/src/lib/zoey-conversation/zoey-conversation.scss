@@ -12,14 +12,14 @@
 .zoey-conversation-chat-bg {
   background-image: radial-gradient(
       circle 250px at left 200px top 200px,
-      rgba(252, 110, 245, 0.103),
-      rgba(245, 153, 211, 0.11),
+      rgb(255 0 242 / 10%),
+      rgb(255 50 179 / 11%),
       transparent 70%
     ),
     radial-gradient(
       circle 250px at bottom 200px right 200px,
-      rgb(52 167 232 / 10%),
-      rgb(119 196 240 / 15%),
+      rgba(52, 167, 232, 0.1),
+      rgba(119, 196, 240, 0.15),
       transparent 70%
     );
 }
