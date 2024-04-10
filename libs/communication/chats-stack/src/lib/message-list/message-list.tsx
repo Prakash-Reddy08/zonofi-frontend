@@ -184,7 +184,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           <WelcomeMessage addCustomerModal={addCustomerModal} />
         )
       )}
-      {!_.isEmpty(channel) && !paginationEnd && loadMore && <ChatSkeleton />}
+      {/* {!_.isEmpty(channel) && !paginationEnd && loadMore && <ChatSkeleton />} */}
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
