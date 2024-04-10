@@ -52,7 +52,7 @@ export const Toast: React.FC<ToastProps> = ({
       dispatch(hideToast());
     }, 2000);
 
-    clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [canDisplay]);
 
   const { backgroundColor, icon } = ToastVariantConfig[toast.type];
