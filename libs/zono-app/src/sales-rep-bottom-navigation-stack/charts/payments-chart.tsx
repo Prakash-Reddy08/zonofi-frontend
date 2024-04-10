@@ -160,11 +160,12 @@ export const PaymentBarChart: React.FC<Props> = () => {
         </View>
       </View>
       <VictoryChart
-        domainPadding={{ x: [0, 10] }}
+        domainPadding={{ x: [10, 0] }}
         width={ACTUAL_WIDTH * 0.9}
         height={300}
         domain={{ y: [0, maxPayment] }}
         style={{ background: { fill: 'white' } }} // Set background to transparent
+        // animate={{ duration: 500 }}
       >
         <VictoryAxis
           tickValues={paymentResponse.data.map((item) => item.date)}
