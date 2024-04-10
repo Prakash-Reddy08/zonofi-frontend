@@ -15,6 +15,7 @@ import {
   PrincipalSelectionCard,
   ZONOAPPROUTES,
   TopHeader,
+  colors,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { BackHandler, ScrollView } from 'react-native';
@@ -102,21 +103,21 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
 
   return (
     <>
+      <TopHeader
+        headerText="Buy"
+        subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }}
+      />
       <ScrollView
         style={[
           {
-            backgroundColor: '#F1F2F4',
+            backgroundColor: colors['lightTheme'].background,
             marginBottom: route?.params?.bottomInsets || 0,
           },
         ]}
       >
-        <TopHeader
-          headerText="Buy"
-          subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-        />
         <FlashList
           data={linkedWorkSpaces}
           showsVerticalScrollIndicator={false}

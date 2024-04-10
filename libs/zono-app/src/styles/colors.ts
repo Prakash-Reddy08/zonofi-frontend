@@ -150,7 +150,7 @@ const zonoDigitalColors = {
   primary: '#34A7E8',
   header: '#F8F8F8',
   headerSecondary: common.white,
-  background: '#F1F2F4',
+  background: '#F4F5F7',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
   iconPrimary: common.white,
@@ -193,11 +193,11 @@ const zonoDigitalColors = {
   },
   homeScreen: {
     backgroundGradient: {
-      first: '#F1F2F4',
-      second: '#F1F2F4',
+      first: '#F4F5F7',
+      second: '#F4F5F7',
     },
     header: '#FFFFFF',
-    backgroundColor: '#F1F2F4',
+    backgroundColor: '#F4F5F7',
   },
   screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,

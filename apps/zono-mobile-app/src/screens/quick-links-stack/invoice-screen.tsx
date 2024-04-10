@@ -114,7 +114,7 @@ export const InvoiceScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <TopHeader

@@ -31,7 +31,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
         globalStyles.pV12,
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].header} />
+      <StatusBar backgroundColor={colors['lightTheme'].grey25Opacity} />
       <View style={[globalStyles.flexRowAlFlexStart]}>
         {!_.isUndefined(goBack) && (
           <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>
