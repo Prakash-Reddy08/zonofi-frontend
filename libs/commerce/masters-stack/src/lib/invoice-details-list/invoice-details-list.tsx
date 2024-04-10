@@ -109,14 +109,13 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {!_.isNull(item?.expiryDate) &&
-              !_.isUndefined(item?.expiryDate)
+              {!_.isNull(item?.expiryDate) && !_.isUndefined(item?.expiryDate)
                 ? formatDate(item?.expiryDate)
                 : '-'}
             </Text>
           </View>
         ),
-        
+
         pts: getFormattedAmount(item?.listPrice) ?? '-',
         orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
@@ -124,10 +123,10 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         taxAmount: item?.taxApplied ?? '-',
         invoicedAmount: getFormattedAmount(item?.lineTotalWithTax) ?? '-',
         orderId: item?.refOrderNumber ?? '-',
-        ptr: item?.InvoicePTR ?? '-',
+        ptr: getFormattedAmount(item?.InvoicePTR) ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
-        mrp: item?.InvoiceMRP ?? '-',
+        mrp: getFormattedAmount(item?.InvoiceMRP) ?? '-',
         freeQuantity: item?.freeQuantity ?? '-',
         bouncedQuantity: item?.bouncedQuantity ?? '-',
       };
