@@ -525,6 +525,9 @@ export const globalStyles = StyleSheet.create({
   pH24: {
     paddingHorizontal: 24,
   },
+  pH28: {
+    paddingHorizontal: 28,
+  },
   pH30: {
     paddingHorizontal: 30,
   },

@@ -40,7 +40,7 @@ interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: 10,
+    top: 30,
     bottom: 0,
   },
 }) => {
@@ -52,7 +52,7 @@ export const Toast: React.FC<ToastProps> = ({
       dispatch(hideToast());
     }, 2000);
 
-    return () => clearTimeout(timer);
+    clearTimeout(timer);
   }, [canDisplay]);
 
   const { backgroundColor, icon } = ToastVariantConfig[toast.type];

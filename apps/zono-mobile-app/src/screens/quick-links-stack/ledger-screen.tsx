@@ -118,7 +118,7 @@ export const LedgerScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].brandiesBlue },
+              { color: colors['lightTheme'].textFour },
             ]}
           >
             {Strings.CHANGE_DATE}

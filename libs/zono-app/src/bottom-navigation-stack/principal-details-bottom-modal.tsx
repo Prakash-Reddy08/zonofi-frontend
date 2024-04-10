@@ -51,7 +51,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
     }, [backdrop]);
 
     const openDailPaid = () => {
-      Linking.openURL(`tel:${teamMember?.mobile || ''}`);
+      Linking.openURL(`tel:${teamMember?.mobile?.slice(3) || ''}`);
     };
 
     const openWhatsApp = () => {
@@ -150,19 +150,46 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 style={[
                   globalStyles.flexRowAlCenterJcCenter,
                   {
-                    borderRadius: 20,
                     backgroundColor: colors.lightTheme.black,
-                    padding: 7,
-                    paddingHorizontal: 28,
-                    marginLeft: 10,
                   },
+                  globalStyles.mL10,
+                  globalStyles.pH28,
+                  globalStyles.p7,
+                  globalStyles.borderRd20,
                 ]}
-                onPress={openWhatsApp}
+                onPress={() => null}
               >
+                <View
+                  style={[
+                    {
+                      backgroundColor: colors['lightTheme'].grey25Opacity,
+                      position: 'absolute',
+                      top: 0.1,
+                      right: 9,
+                    },
+                    globalStyles.borderRd10,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.padding1,
+                      globalStyles.pH2,
+                      {
+                        fontSize: 8,
+                        ...fonts.ttHovesDemiBold,
+                        color: '#172B4D',
+                      },
+                    ]}
+                  >
+                    COMING SOON
+                  </Text>
+                </View>
                 <View>
                   <SVGS.ThreadsWhite />
                 </View>
-                <Text style={{ color: colors.lightTheme.white }}>Message</Text>
+                <Text style={{ color: colors.lightTheme.white, paddingTop: 2 }}>
+                  Message
+                </Text>
               </Pressable>
             </View>
           </View>

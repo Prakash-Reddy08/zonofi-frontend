@@ -137,7 +137,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             {getFormattedName(item?.spaceName)}
           </Text>
           {item?.customerCode && (
-            <View style={[globalStyles.flexRow]}>
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,

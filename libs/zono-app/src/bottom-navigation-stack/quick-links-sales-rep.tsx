@@ -8,6 +8,7 @@ import { SVGS } from '../assets';
 import _ from 'lodash';
 import { AppName } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 interface QuickLinksGroupSalesRepProps {
   navigation: any;
@@ -76,42 +77,12 @@ export const QuickLinksGroupSalesRep: React.FC<
     textStyle?: StyleProp<TextStyle>;
   }[] = [
     {
-      name: Strings.RETURNS,
-      iconName: 'Returns',
-
-      onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.RETURNS_SCREEN,
-        });
-      },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
-    },
-    {
       name: Strings.INVOICES,
       iconName: 'Invoices',
 
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
           screen: ZONOAPPROUTES.INVOICE_SCREEN,
-        });
-      },
-      alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
-      textStyle:
-        UltimateConfig.APP === AppName.PHARMCONNECT
-          ? undefined
-          : [globalStyles.poppinMedium10, { marginTop: -10 }],
-    },
-    {
-      name: Strings.ACCOUNT,
-      iconName: 'MyAccount',
-
-      onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.ACCOUNT_SCREEN,
         });
       },
       alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
@@ -157,11 +128,11 @@ export const QuickLinksGroupSalesRep: React.FC<
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.flexRowAlCenterJcSpaceEve,
+          globalStyles.flexRowAlCenterJcFlexStart,
           globalStyles.mL4,
           globalStyles.mR8,
-          globalStyles.gap8,
           globalStyles.mV10,
+          { width: SCREEN_WIDTH * 0.31 },
         ]}
       >
         {quickLinksNextRow.map((val) => {

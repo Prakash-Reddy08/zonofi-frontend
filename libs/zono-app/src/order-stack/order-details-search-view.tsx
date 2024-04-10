@@ -61,7 +61,7 @@ export const OrderDetailsSearchView: React.FC<OrderDetailsSearchViewProps> = ({
     <React.Fragment>
       <View
         style={[
-          { backgroundColor: colors['lightTheme'].primary },
+          { backgroundColor: colors['lightTheme'].white },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
         ]}
