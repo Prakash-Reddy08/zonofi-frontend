@@ -62,6 +62,7 @@ function AccordionNonExpandDefault(
   const config = {
     welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
     festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
+    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
   };
   const str = item.components[0]?.text;
 
@@ -224,6 +225,7 @@ function AccordionExpandDefault(
   const config = {
     welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
     festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
+    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
   };
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
