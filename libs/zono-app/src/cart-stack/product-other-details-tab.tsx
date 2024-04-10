@@ -20,7 +20,13 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
 }) => {
   return (
     <RNAnimated.ScrollView
-      style={[globalStyles.mH12, { overflow: 'visible' }]}
+      style={[
+        globalStyles.mH12,
+        {
+          overflow: 'visible',
+          backgroundColor: colors['lightTheme'].background,
+        },
+      ]}
       contentContainerStyle={{ paddingTop: absoluteHeaderHeight }}
       showsVerticalScrollIndicator={false}
       onScroll={RNAnimated.event(

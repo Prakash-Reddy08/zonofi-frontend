@@ -2,11 +2,12 @@ import {
   StyleProp,
   StyleSheet,
   TextStyle,
-  TouchableOpacity,
   View,
   ViewStyle,
   Animated as RNAnimated,
   Linking,
+  StatusBar,
+  ImageBackground,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
@@ -30,10 +31,9 @@ import {
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
-import header from 'libs/seller/channels-stack/src/lib/createChannel/header';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { managePanProps } from 'react-native-gesture-handler/lib/typescript/handlers/PanGestureHandler';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -95,7 +95,7 @@ export const TabView: React.FC<TabViewProps> = ({
   renderScene,
   bottomInsets = 0,
   currScreenName,
-  tabBarBackgroundColor = colors['lightTheme'].header,
+  tabBarBackgroundColor = colors['lightTheme'].transparent,
   headerTransparentOnScroll,
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
@@ -181,6 +181,7 @@ export const TabView: React.FC<TabViewProps> = ({
       : false,
     onFilterClick: tabBarConfig?.handlePresentModalPress,
     onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
+    blurryBackground: false,
   };
 
   return (
@@ -222,11 +223,21 @@ export const TabView: React.FC<TabViewProps> = ({
           globalStyles.posAbsolute,
           globalStyles.width100,
           {
-            backgroundColor: colors['lightTheme'].white,
+            backgroundColor: colors['lightTheme'].transparent,
             top: top,
           },
         ]}
       >
+        <ImageBackground
+          source={PNGS.HeaderBackgroundSmall}
+          resizeMode="stretch"
+          style={{
+            height: tabBarConfig?.height + 120,
+            width: ACTUAL_WIDTH,
+            position: 'absolute',
+            top: -StatusBar.currentHeight,
+          }}
+        ></ImageBackground>
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View
           style={[
@@ -237,6 +248,7 @@ export const TabView: React.FC<TabViewProps> = ({
                   : colors['lightTheme'].transparent,
             },
             globalStyles.bottomBorderR12,
+            globalStyles.mT5,
           ]}
         >
           <AboveTabBarComponent />

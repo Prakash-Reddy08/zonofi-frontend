@@ -124,7 +124,7 @@ export const SchemeDetailsScreen: React.FC<
         globalStyles.flex1,
         globalStyles.flexColJcSpaceBetn,
         {
-          backgroundColor: colors['lightTheme'].tertiary,
+          backgroundColor: colors['lightTheme'].background,
         },
       ]}
     >

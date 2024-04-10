@@ -32,11 +32,16 @@ export const OffersScreen: React.FC<
 > = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const layout = useWindowDimensions();
+  const [offersCount, setOffersCount] = React.useState(0);
   const campaigns = getCampaigns(store.getState());
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const updateOffersCount = (count: number) => {
+    setOffersCount(count);
+  };
 
   const [routes] = React.useState([
     { key: 'first', title: 'Promotions' },
@@ -45,7 +50,9 @@ export const OffersScreen: React.FC<
 
   const FirstRoute = () => <PromotionsView campaigns={campaigns} />;
 
-  const SecondRoute = () => <OfferSchemesView />;
+  const SecondRoute = () => (
+    <OfferSchemesView updateOffersCount={updateOffersCount} />
+  );
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -56,13 +63,18 @@ export const OffersScreen: React.FC<
     <>
       <TopHeader
         headerText={Strings.OFFERS}
-        subHeaderText={`3 offers · ${campaigns?.length || 0} promotions`}
+        subHeaderText={`${
+          campaigns?.length || 0
+        } promotions  · ${offersCount} offers`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
         onNavigateToFeeds={handlePresentModalPress}
       />
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
+      <StatusBar
+        translucent
+        backgroundColor={colors['lightTheme'].transparent}
+      />
       <View
         style={[
           globalStyles.flex1,
@@ -70,6 +82,7 @@ export const OffersScreen: React.FC<
             marginBottom: route?.params?.bottomInsets
               ? route?.params?.bottomInsets + 10
               : 80,
+            backgroundColor: colors['lightTheme'].transparent,
           },
         ]}
       >
@@ -79,6 +92,7 @@ export const OffersScreen: React.FC<
           renderScene={renderScene}
           onIndexChange={setIndex}
           initialLayout={{ width: layout.width }}
+          style={[{ backgroundColor: colors['lightTheme'].background }]}
         />
       </View>
       <FeedsModal
@@ -102,7 +116,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
         globalStyles.gap16,
         globalStyles.borderSolidBottomWidth1,
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor: colors['lightTheme'].transparent,
           borderBottomColor: '#F1F2F4BF',
         },
       ]}

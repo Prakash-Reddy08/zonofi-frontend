@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import React from 'react';
+import { ACTUAL_HEIGHT } from '../constants';
 
 interface EmptyStateProps {
   headerText: string;
@@ -22,9 +23,11 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
         globalStyles.borderRd8,
         globalStyles.pH30,
         globalStyles.pV20,
-        globalStyles.flexColAlCenterJcCenter,
-        globalStyles.height100,
-        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.flexColAlCenterJcFlexStart,
+        {
+          backgroundColor: colors['lightTheme'].background,
+          height: ACTUAL_HEIGHT,
+        },
       ]}
     >
       <View style={[globalStyles.pV16]}>{icon}</View>

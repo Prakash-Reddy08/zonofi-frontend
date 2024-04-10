@@ -194,10 +194,10 @@ export const HomeScreen: React.FC<
         globalStyles.flex1,
         // globalStyles.mT24,
         // globalStyles.mB24,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
+      <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount.spaceName}
         subHeaderText={SubHeader}

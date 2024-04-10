@@ -34,6 +34,7 @@ import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
 
 interface ProductsViewProps {
@@ -187,6 +188,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <>
+      <StatusBar translucent backgroundColor={'transparent'} />
+
       <AnimatedFlashList
         data={productsList}
         onScroll={RNAnimated.event(
@@ -208,6 +211,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           paddingBottom: globalStyles.pB100.paddingBottom,
+          backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
         renderItem={renderItem}

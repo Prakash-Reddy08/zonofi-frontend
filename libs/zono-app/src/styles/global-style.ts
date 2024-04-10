@@ -567,6 +567,9 @@ export const globalStyles = StyleSheet.create({
   pV30: {
     paddingVertical: 30,
   },
+  pV35: {
+    paddingVertical: 35,
+  },
   pV3: {
     paddingVertical: 3,
   },
@@ -590,6 +593,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT10: {
     paddingTop: 10,
+  },
+  pT40: {
+    paddingTop: 40,
   },
   pT50: {
     paddingTop: 50,
@@ -659,6 +665,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV24: {
     paddingVertical: 24,
+  },
+  pV26: {
+    paddingVertical: 26,
   },
   /* --- Gap --- */
   gap0: {
