@@ -17,9 +17,11 @@ import { CumulativeSchemeCard } from './cumulative-scheme-card';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
-interface Props {}
+interface Props {
+  updateOffersCount: (count: number) => void;
+}
 
-export const OfferSchemesView: React.FC<Props> = () => {
+export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
   const [fetchCumulativeSchemes, cumulativeSchemeRes] =
@@ -34,6 +36,7 @@ export const OfferSchemesView: React.FC<Props> = () => {
 
   React.useEffect(() => {
     if (cumulativeSchemeRes.isSuccess) {
+      updateOffersCount(cumulativeSchemeRes?.data?.length || 0);
     }
   }, [cumulativeSchemeRes]);
 
@@ -69,10 +72,7 @@ export const OfferSchemesView: React.FC<Props> = () => {
               />
             ))
         : cumulativeSchemeRes.data?.map((scheme, index) => (
-            <CumulativeSchemeCard
-              key={index}
-              scheme={scheme}
-            />
+            <CumulativeSchemeCard key={index} scheme={scheme} />
           ))}
     </ScrollView>
   ) : (

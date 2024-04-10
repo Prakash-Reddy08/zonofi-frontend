@@ -19,7 +19,7 @@ import {
   usePagination,
 } from '../helpers';
 import { RefreshControl, Animated as RNAnimated } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
@@ -322,6 +322,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingTop: paddingTop,
+            backgroundColor: colors['lightTheme'].background,
           }}
           onScroll={RNAnimated.event(
             [
@@ -361,6 +362,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingTop: paddingTop,
+            backgroundColor: colors['lightTheme'].background,
           }}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}

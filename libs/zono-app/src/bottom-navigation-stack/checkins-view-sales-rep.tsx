@@ -81,6 +81,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       onScroll={RNAnimated.event(
         [
@@ -118,6 +119,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       renderItem={({ item }) => <VisitListItem item={item} />}
       ListEmptyComponent={() =>

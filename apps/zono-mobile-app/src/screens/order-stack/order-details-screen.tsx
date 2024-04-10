@@ -147,10 +147,7 @@ export const OrderDetailsScreen: React.FC<
 
   return (
     <React.Fragment>
-      <StatusBar
-        backgroundColor={colors['lightTheme'].header}
-        barStyle="dark-content"
-      />
+      <StatusBar translucent backgroundColor={'transparent'} />
 
       <AppliedFilters openFilters={showFilterModal} />
       <RNAnimated.ScrollView
