@@ -47,6 +47,19 @@ const getTag = (mainText: string, background: string, color: string) => (
   </View>
 );
 
+const getStatusName = (status: string) => {
+  switch (status) {
+    case PaymentStatusCode.PAID:
+      return 'PAID'
+    case PaymentStatusCode.Settled:
+      return 'SETTLED'
+    case PaymentStatusCode.CONFIRMED:
+    return 'CONFIRMED'
+    default:
+      return '';
+  }
+}
+
 export const getPaymentStatus = (status: string, theme: any) => {
   switch (status) {
     case PaymentStatusCode.CREATED:
@@ -72,7 +85,7 @@ export const getPaymentStatus = (status: string, theme: any) => {
     case PaymentStatusCode.Settled:
     case PaymentStatusCode.CONFIRMED:
       return getTag(
-        'PAID',
+        getStatusName(status),
         theme.orderStatusTags.submitted.backgroundColor,
         theme.orderStatusTags.submitted.text
       );

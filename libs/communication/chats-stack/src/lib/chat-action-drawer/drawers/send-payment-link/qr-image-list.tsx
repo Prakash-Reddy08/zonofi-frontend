@@ -21,6 +21,7 @@ import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import jsQR from 'jsqr';
+import _ from 'lodash';
 
 interface QrImageListProps {
   selected: ChannelMedia;
@@ -243,9 +244,15 @@ export const QrImageList: React.FC<QrImageListProps> = ({
         />
       );
     });
-    cards = [uploadCard(), ...cards];
+    cards = [...cards, uploadCard()];
     return cards;
   };
+
+  useEffect(() => {
+    if (qrCodes.length > 0 && _.isUndefined(selected)) {
+      setSelected(qrCodes[0]);
+    }
+  }, [qrCodes]);
 
   const onLeft = () => {
     let nextInitialCard = initialCard - 1;
