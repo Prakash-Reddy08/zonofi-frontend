@@ -244,9 +244,9 @@ export const OrderCardData = (
           `}
           <br></br>
           <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-            {parts?.map((line) => (
+            {parts?.map((line, index) => (
               <>
-                {line}
+                `{index + 1}. {line}
                 <br />
               </>
             ))}

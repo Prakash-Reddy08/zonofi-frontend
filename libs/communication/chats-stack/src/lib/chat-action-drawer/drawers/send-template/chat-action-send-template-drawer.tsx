@@ -57,6 +57,28 @@ function AccordionNonExpandDefault(
   selectedTemplate
 ) {
   const { theme } = useContext(ThemeContext);
+
+  const previewArray = [];
+  const config = {
+    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
+    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
+  };
+  const str = item.components[0]?.text;
+
+  const preview = str.split('\n').map((line, index) => {
+    line.split(/(\{\{\d+\}\})/).map((part, index) => {
+      // Check if the part matches the pattern {{number}}
+      if (part.match(/\{\{\d+\}\}/)) {
+        // If it matches, render it as a separate component
+        const number = Number(part.match(/\d+/)[0]);
+
+        config[item.name][number - 1] &&
+          previewArray.push(config[item.name][number - 1]);
+      } else {
+        previewArray.push(part);
+      }
+    });
+  });
   return (
     <div style={{ marginBottom: 16 }}>
       <Accordion
@@ -117,7 +139,7 @@ function AccordionNonExpandDefault(
                 }}
               >
                 <CustomEllipsis
-                  content={item.components[0]?.text}
+                  content={previewArray.join('')}
                   underline={false}
                   postScript={''}
                   disableHoverText={true}
@@ -198,6 +220,25 @@ function AccordionExpandDefault(
       </React.Fragment>
     );
   });
+  const previewArray = [];
+  const config = {
+    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
+    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
+  };
+  const preview = str.split('\n').map((line, index) => {
+    line.split(/(\{\{\d+\}\})/).map((part, index) => {
+      // Check if the part matches the pattern {{number}}
+      if (part.match(/\{\{\d+\}\}/)) {
+        // If it matches, render it as a separate component
+        const number = part.match(/\d+/)[0];
+
+        config[item.name][number - 1] &&
+          previewArray.push(config[item.name][number - 1]);
+      } else {
+        previewArray.push(part);
+      }
+    });
+  });
 
   return (
     <div style={{ marginBottom: 16 }}>
@@ -256,10 +297,11 @@ function AccordionExpandDefault(
                   fontSize: 12,
                   color: '#676769',
                   ...theme.fontConfig.regular,
+                  // visibility: 'hidden',
                 }}
               >
                 <CustomEllipsis
-                  content={item.components[0]?.text}
+                  content={previewArray.join('')}
                   underline={false}
                   postScript={''}
                   disableHoverText={true}
