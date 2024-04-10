@@ -201,7 +201,7 @@ const zonoDigitalColors = {
   },
   screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
-    tabSliderTextColor: common.white,
+    tabSliderTextColor: common.black,
     tabViewBackgroundColor: common.brightGrayOpacity70,
     tabSliderBackgroundColor: '#000000',
     tabViewTextColor: common.grey,
