@@ -1,10 +1,27 @@
+.zoey-pending-invoices {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .zoey-pending-invoices-header {
   display: flex;
+  padding: 15px;
+  border-bottom: 1px solid #dfe0e0;
+}
+
+.zoey-pending-invoices-header-action {
+  display: flex;
   align-items: center;
+  color: #4481b4;
   gap: 10px;
   cursor: pointer;
 
   .arrow {
     rotate: 180deg;
   }
+}
+
+.pending-invoice-tag {
+  border-radius: 3px;
 }

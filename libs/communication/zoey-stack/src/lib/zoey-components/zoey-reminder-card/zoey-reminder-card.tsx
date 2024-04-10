@@ -55,7 +55,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
           <br />
           <div className="zoey-reminder-card-btns">
             <ZoeyActionButton
-              btnText="Send Payment Request"
+              btnText="View Invoices"
               btnIcon={<COMMS_SVGS.Airplane />}
               onClick={() => {
                 dispatch(updateZoeyScreen('pendingInvoices'));
@@ -88,10 +88,9 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
             <ZoeyActionButton
               btnText="View Orders"
               btnIcon={<COMMS_SVGS.Airplane />}
-            />
-            <ZoeyActionButton
-              btnText="Send Reminder"
-              btnIcon={<COMMS_SVGS.Airplane />}
+              onClick={() => {
+                dispatch(updateZoeyScreen('pendingSubmittedOrders'));
+              }}
             />
           </div>
         </div>
@@ -116,10 +115,6 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
           <div className="zoey-reminder-card-btns">
             <ZoeyActionButton
               btnText="View Orders"
-              btnIcon={<COMMS_SVGS.Airplane />}
-            />
-            <ZoeyActionButton
-              btnText="Send Reminder"
               btnIcon={<COMMS_SVGS.Airplane />}
             />
           </div>

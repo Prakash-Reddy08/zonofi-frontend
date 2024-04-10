@@ -14,7 +14,7 @@ import {
   updateZoeyScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { PendingInvoices } from '../zoey-pages';
+import { PendingInvoices, PendingSubmittedOrders } from '../zoey-pages';
 
 export const ZoeyConversation: React.FC<any> = () => {
   const conversationRef = useRef<HTMLDivElement>(null);
@@ -47,21 +47,6 @@ export const ZoeyConversation: React.FC<any> = () => {
       message:
         "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).",
       author: 'me',
-    },
-    {
-      messageType: ZoeyMessageType.PAYMENT_REQUEST_REMINDER,
-      message: (
-        <ZoeyReminderCard
-          type={ZoeyMessageType.PAYMENT_REQUEST_REMINDER}
-          data={{
-            todaysDues: '10',
-            pastDues: '25',
-            todayDueAmount: getFormattedAmount(15000),
-            pastDueAmount: getFormattedAmount(120000),
-          }}
-        />
-      ),
-      author: 'zoey',
     },
     {
       messageType: ZoeyMessageType.CONFIRM_ORDER_REMINDER,
@@ -102,6 +87,21 @@ export const ZoeyConversation: React.FC<any> = () => {
       ),
       author: 'zoey',
     },
+    {
+      messageType: ZoeyMessageType.PAYMENT_REQUEST_REMINDER,
+      message: (
+        <ZoeyReminderCard
+          type={ZoeyMessageType.PAYMENT_REQUEST_REMINDER}
+          data={{
+            todaysDues: '10',
+            pastDues: '25',
+            todayDueAmount: getFormattedAmount(15000),
+            pastDueAmount: getFormattedAmount(120000),
+          }}
+        />
+      ),
+      author: 'zoey',
+    },
   ];
 
   const renderConversation = () => {
@@ -120,6 +120,8 @@ export const ZoeyConversation: React.FC<any> = () => {
         });
       case 'pendingInvoices':
         return <PendingInvoices />;
+      case 'pendingSubmittedOrders':
+        return <PendingSubmittedOrders />;
       default:
         return null;
     }
@@ -139,7 +141,14 @@ export const ZoeyConversation: React.FC<any> = () => {
   }, [conversationRef, zoeyMessages, zoeyCurrentScreen]);
 
   return (
-    <div className="zoey-conversation" ref={conversationRef}>
+    <div
+      className={`zoey-conversation ${
+        zoeyCurrentScreen === 'chat' || zoeyCurrentScreen === 'welcome'
+          ? 'zoey-conversation-chat-bg'
+          : 'zoey-conversation-page-bg'
+      }`}
+      ref={conversationRef}
+    >
       {renderConversation()}
     </div>
   );
