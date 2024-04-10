@@ -1,8 +1,11 @@
-import { SafeAreaView, StatusBar, View } from 'react-native';
+import {  ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
+  AllCustomersChartCard,
+  CustomersByOrderValueCard,
   FeedsModal,
   MetricsCard,
+  SalesLeaderBoard,
   TopHeader,
   colors,
   getFormattedName,
@@ -20,7 +23,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const SalesRepHomeScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'SalesRepHomeScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const userData = getUserData(store.getState());
   const userName = getFormattedName(userData?.firstName || '');
   const workspace = getWorkspace(store.getState());
@@ -37,6 +40,11 @@ export const SalesRepHomeScreen: React.FC<
       style={[
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        {
+          marginBottom: route?.params?.bottomInsets
+            ? route?.params?.bottomInsets + 10
+            : 80,
+        },
       ]}
     >
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
@@ -50,16 +58,22 @@ export const SalesRepHomeScreen: React.FC<
           handlePresentModalPress();
         }}
       />
-      <SafeAreaView
+      <ScrollView
+        showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
           globalStyles.m16,
           globalStyles.gap16,
-          { backgroundColor: colors['lightTheme'].grey97Opacity },
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
+        contentContainerStyle={[globalStyles.gap16]}
       >
         <MetricsCard />
-      </SafeAreaView>
+        <SalesLeaderBoard />
+        <AllCustomersChartCard />
+        <CustomersByOrderValueCard chartType={'top'} />
+        <CustomersByOrderValueCard chartType={'bottom'} />
+      </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}
         entityTypes={[EntityType.Order, EntityType.Claim]}

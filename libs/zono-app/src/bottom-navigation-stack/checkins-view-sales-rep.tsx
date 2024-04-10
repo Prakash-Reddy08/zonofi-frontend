@@ -3,8 +3,9 @@ import {
   VisitResponse,
   getTabsCurrentIndex,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
-  useLazyGetVisitsQuery
+  useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -14,15 +15,12 @@ import {
   Animated as RNAnimated,
   RefreshControl,
   Text,
-  View
+  View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import {
-  Strings,
-  ZONOAPPROUTES
-} from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 
@@ -43,7 +41,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const { id } = useAppSelector(getUserData);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -59,9 +57,12 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   React.useEffect(() => {
     if (id) {
       fetchVisits({
-        startDate: moment().subtract(30, 'days').toString(),
-        endDate: moment().toString(),
-        userId: id,
+        startDate: moment()
+          .subtract(30, 'days')
+          .format('YYYY-MM-DDTHH:mm:ssZ')
+          .toString(),
+        endDate: moment().format('YYYY-MM-DDTHH:mm:ssZ').toString(),
+        userId: workspaceId,
       });
     }
   }, [id]);
