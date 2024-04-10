@@ -552,5 +552,9 @@
   "DOT": "·",
   "YOUR_ORDERS": "Your Orders",
   "CUSTOMER_ORDERS": "Customer Orders",
-  "PLACE_ORDER": "Place Order"
+  "PLACE_ORDER": "Place Order",
+  "CASH": "Cash",
+  "CHEQUE": "Cheque",
+  "UPI": "UPI",
+  "PAYMENTS_MAID": "Payments Maid"
 }

@@ -133,6 +133,7 @@ const common = {
   denim: '#3179B6',
   lightGrassGreen: '#ADD219',
   lynxBlue: '#34A7E8',
+  skyBlue: '#33A7E8',
   deepSeaBlue: '#1231A6',
   lightseaBlue: '#EAF6FD',
   silverSand: '#BABCC8',

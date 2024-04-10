@@ -261,7 +261,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                     fonts.ttHovesMedium,
                     {
                       fontSize: 14,
-                      color: '#33A7E8',
+                      color: colors['lightTheme'].skyBlue,
                       lineHeight: 14,
                       letterSpacing: -0.12,
                     },
