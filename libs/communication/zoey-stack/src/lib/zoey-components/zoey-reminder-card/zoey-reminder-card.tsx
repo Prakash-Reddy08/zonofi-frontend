@@ -3,6 +3,7 @@ import { ThemeContext, ZoeyMessageType } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
+import { dispatch, updateZoeyScreen } from '@zonofi/seller-rtk-store';
 
 interface ZoeyReminderCardData {
   todaysDues?: string;
@@ -54,12 +55,11 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
           <br />
           <div className="zoey-reminder-card-btns">
             <ZoeyActionButton
-              btnText="View Invoices"
+              btnText="Send Payment Request"
               btnIcon={<COMMS_SVGS.Airplane />}
-            />
-            <ZoeyActionButton
-              btnText="Send Reminder"
-              btnIcon={<COMMS_SVGS.Airplane />}
+              onClick={() => {
+                dispatch(updateZoeyScreen('pendingInvoices'));
+              }}
             />
           </div>
         </div>

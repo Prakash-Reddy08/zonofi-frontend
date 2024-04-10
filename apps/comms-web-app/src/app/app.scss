@@ -12,7 +12,7 @@ li {
   --zoey-ai-primary-color: #4500ff;
   --zoey-ai-border-radius: 25px;
   --zoey-ai-btn-bg-color: #f4f0ff;
-  --zoey-ai-btn-bg-color-hover: #e5dbff;
+  --zoey-ai-btn-bg-color-hover: #e5dbffd8;
   --zoey-ai-message-bubble-border-color: #e2e2e2;
 }
 
@@ -63,6 +63,9 @@ li {
   .comms-message-bubble-text {
     font-size: 10px !important;
   }
+  .zoey-empty-chat-heading {
+    font-size: 25px !important;
+  }
 }
 
 @media screen and (min-width: 1367px) and (max-width: 1440px) {
@@ -112,6 +115,9 @@ li {
   .comms-message-bubble-text {
     font-size: 12px !important;
   }
+  .zoey-empty-chat-heading {
+    font-size: 28px !important;
+  }
 }
 
 @media screen and (min-width: 1441px) {
@@ -155,6 +161,9 @@ li {
   }
   .comms-message-bubble-text {
     font-size: 14px !important;
+  }
+  .zoey-empty-chat-heading {
+    font-size: 33px !important;
   }
 }
 

@@ -1,0 +1,10 @@
+.zoey-pending-invoices-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+
+  .arrow {
+    rotate: 180deg;
+  }
+}
