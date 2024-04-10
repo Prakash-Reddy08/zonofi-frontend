@@ -161,7 +161,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         lines: [
           {
             quantity: '0',
-            productVariantId: selectedLine?.productVariantId,
+            poFileLineId: selectedLine?.poFileLineId,
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
