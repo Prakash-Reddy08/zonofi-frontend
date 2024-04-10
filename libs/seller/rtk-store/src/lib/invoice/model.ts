@@ -643,4 +643,5 @@ export interface ItemList {
   MRP?: number;
   PTR?: number;
   productTitle?: string;
+  freeQuantity?: number;
 }
