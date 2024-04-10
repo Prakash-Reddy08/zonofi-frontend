@@ -10,7 +10,7 @@ import {
   SceneRendererProps,
   NavigationState,
 } from 'react-native-tab-view';
-import { OrdersBarChart, PaymentBarChart } from './charts';
+import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 
 interface Props {}
 
@@ -44,7 +44,7 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
 
   const FirstRoute = () => <OrdersBarChart key="first" />;
   const SecondRoute = () => <PaymentBarChart key="second" />;
-  const ThirdRoute = () => <OrdersBarChart key="third" />;
+  const ThirdRoute = () => <InvoicesBarChart key="third" />;
 
   const renderScene = SceneMap({
     first: FirstRoute,

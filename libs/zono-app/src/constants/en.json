@@ -556,5 +556,6 @@
   "CASH": "Cash",
   "CHEQUE": "Cheque",
   "UPI": "UPI",
-  "PAYMENTS_MAID": "Payments Maid"
+  "PAYMENTS_MAID": "Payments Maid",
+  "INVOICES_RAISED": "Invoices Raised"
 }
