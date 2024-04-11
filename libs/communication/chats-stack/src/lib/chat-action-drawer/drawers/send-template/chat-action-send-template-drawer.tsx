@@ -59,22 +59,19 @@ function AccordionNonExpandDefault(
   const { theme } = useContext(ThemeContext);
 
   const previewArray = [];
-  const config = {
-    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
-    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-  };
+
   const str = item.components[0]?.text;
+  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
 
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
-        const number = Number(part.match(/\d+/)[0]);
+        const number = Number(part.match(/\d+/)?.[0]);
 
-        config[item.name][number - 1] &&
-          previewArray.push(config[item.name][number - 1]);
+        placeHolderArray[number - 1] &&
+          previewArray.push(placeHolderArray[number - 1]);
       } else {
         previewArray.push(part);
       }
@@ -160,16 +157,9 @@ function AccordionNonExpandDefault(
             borderLeft: '2px #6BBE4E solid',
           }}
         >
-          <div style={{ background: '#ECF0F4', padding: 24, borderRadius: 8 }}>
-            {`Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua. Nulla
-            facilisi cras fermentum odio eu feugiat. Iaculis urna id volutpat
-            lacus laoreet non curabitur. Fames ac turpis egestas sed tempus urna
-            et pharetra. Donec et odio pellentesque diam. Egestas erat imperdiet
-            sed euismod nisi porta lorem mollis. Amet est placerat in egestas.
-            Massa sed elementum tempus egestas sed. Augue ut lectus arcu
-            bibendum at varius.`}
-          </div>
+          <div
+            style={{ background: '#ECF0F4', padding: 24, borderRadius: 8 }}
+          ></div>
         </AccordionDetails>
       </Accordion>
     </div>
@@ -194,7 +184,7 @@ function AccordionExpandDefault(
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
-        const number = part.match(/\d+/)[0];
+        const number = part.match(/\d+/)?.[0];
         return (
           <>
             <input
@@ -222,11 +212,8 @@ function AccordionExpandDefault(
     );
   });
   const previewArray = [];
-  const config = {
-    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
-    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-  };
+  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
+
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
       // Check if the part matches the pattern {{number}}
@@ -234,8 +221,8 @@ function AccordionExpandDefault(
         // If it matches, render it as a separate component
         const number = part.match(/\d+/)[0];
 
-        config[item.name][number - 1] &&
-          previewArray.push(config[item.name][number - 1]);
+        placeHolderArray[number - 1] &&
+          previewArray.push(placeHolderArray[number - 1]);
       } else {
         previewArray.push(part);
       }
@@ -496,24 +483,26 @@ export const ChatDrawerForSendTemplate: React.FC<
         </div>
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.data?.map((item) => {
-            if (selectedTemplate === item.name) {
-              return AccordionExpandDefault(
-                item,
-                setSelectedTemplate,
-                selectedTemplate,
-                createPayload,
-                setInputValue,
-                inputValues
-              );
-            } else {
-              return AccordionNonExpandDefault(
-                item,
-                setSelectedTemplate,
-                selectedTemplate
-              );
-            }
-          })}
+          {getTemplatesResponse?.data
+            ?.filter((i) => i.name.includes('custom'))
+            .map((item) => {
+              if (selectedTemplate === item.name) {
+                return AccordionExpandDefault(
+                  item,
+                  setSelectedTemplate,
+                  selectedTemplate,
+                  createPayload,
+                  setInputValue,
+                  inputValues
+                );
+              } else {
+                return AccordionNonExpandDefault(
+                  item,
+                  setSelectedTemplate,
+                  selectedTemplate
+                );
+              }
+            })}
         </div>
       </div>
     </DrawerWrapper>
