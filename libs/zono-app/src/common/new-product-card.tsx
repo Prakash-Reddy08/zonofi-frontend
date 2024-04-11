@@ -171,7 +171,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { fontSize: 12, lineHeight: 18, color: '#5100C6' },
               ]}
             >
-              {productVariant?.margin || ''}
+              {productVariant?.margin || 0}
             </Text>
           </View>
         </View>

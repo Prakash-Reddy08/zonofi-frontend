@@ -5,7 +5,7 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { Strings } from '../constants';
 import moment from 'moment';
-import { getFormattedAmount } from '../helpers';
+import { getCalculatedAmount } from '../helpers';
 
 interface Props {}
 
@@ -34,19 +34,19 @@ export const MetricsCard: React.FC<Props> = () => {
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: 17,
+      value: '17',
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: 8,
+      value: '08',
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
     },
     {
       label: Strings.AMOUNT_COLLECTED,
-      value: getFormattedAmount(57900),
+      value: getCalculatedAmount('57900'),
       textColor: colors['lightTheme'].limeGreen,
       icon: <SVGS.AmountCollected />,
     },
@@ -83,7 +83,13 @@ export const MetricsCard: React.FC<Props> = () => {
             >
               {data.value}
             </Text>
-            <View style={[globalStyles.flexRow, globalStyles.gap6]}>
+            <View
+              style={[
+                globalStyles.flexRow,
+                globalStyles.gap6,
+                globalStyles.flexRowAlCenterJcCenter,
+              ]}
+            >
               {data.icon}
               <Text
                 numberOfLines={2}

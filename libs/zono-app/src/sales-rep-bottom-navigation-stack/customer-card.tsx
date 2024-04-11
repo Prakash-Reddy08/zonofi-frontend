@@ -51,7 +51,7 @@ export const CustomerCard: React.FC<Props> = (props) => {
           },
         });
       }}
-      style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
+      style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH24]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
         <Avatar profileUrl="" title={props.name} styles={[globalStyles.mR12]} />
@@ -89,7 +89,12 @@ export const CustomerCard: React.FC<Props> = (props) => {
           )}
         </View>
       </View>
-      <Icon type="antdesign" name="right" color={colors['lightTheme'].brandiesBlue} size={20} />
+      <Icon
+        type="entypo"
+        name="chevron-thin-right"
+        size={20}
+        color={colors['lightTheme'].textFour}
+      />
     </TouchableOpacity>
   );
 };

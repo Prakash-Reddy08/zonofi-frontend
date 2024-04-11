@@ -91,7 +91,6 @@ export const CustomersScreen: React.FC<
       <SafeAreaView
         style={[
           globalStyles.flex1,
-          globalStyles.pH24,
           globalStyles.mH16,
           globalStyles.borderRd16,
           globalStyles.mV16,
