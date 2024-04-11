@@ -1,1 +1,5 @@
-export type ZoeyScreens = 'welcome' | 'chat' | 'pendingInvoices';
+export type ZoeyScreens =
+  | 'welcome'
+  | 'chat'
+  | 'pendingInvoices'
+  | 'pendingSubmittedOrders';

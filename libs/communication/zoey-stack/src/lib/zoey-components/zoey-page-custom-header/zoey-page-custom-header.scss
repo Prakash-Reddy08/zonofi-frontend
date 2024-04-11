@@ -1,0 +1,16 @@
+.zoey-page-custom-header {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 13px 15px;
+  // border-bottom: 1px solid #dfe0e0;
+}
+
+.zoey-page-custom-header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.zoey-page-custom-header-left-subheading {
+  color: #676769;
+}
