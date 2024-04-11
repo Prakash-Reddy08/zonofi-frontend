@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
@@ -6,10 +6,24 @@ import { SalesChartHeader } from './sales-chart-header';
 import { Strings } from '../constants';
 import moment from 'moment';
 import { getCalculatedAmount } from '../helpers';
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  getUserData,
+  store,
+  useAppSelector,
+  useGetOrdersPlacedBySalesManMutation,
+  useLazyGetAmountCollectedBySalesManQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface Props {}
 
 export const MetricsCard: React.FC<Props> = () => {
+  const customerId = useAppSelector(getUserData)?.inviteId;
+
+  const [fetchAmountCollected, amountCollectedRes] =
+    useLazyGetAmountCollectedBySalesManQuery();
+  const [fetchOrdersPlaced, ordersPlacedRes] =
+    useGetOrdersPlacedBySalesManMutation();
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -31,22 +45,44 @@ export const MetricsCard: React.FC<Props> = () => {
     [setOpenDateRange, setDateRange]
   );
 
+  const onOpenDatePicker = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, [setOpenDateRange]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchAmountCollected({
+        customerId: customerId,
+        startDate: moment(dateRange.startDate).format().toString(),
+        endDate: moment(dateRange.endDate).format().toString(),
+      });
+
+      fetchOrdersPlaced({
+        teamMemberId: customerId,
+        startDate: moment(dateRange.startDate).format().toString(),
+        endDate: moment(dateRange.endDate).format().toString(),
+      });
+    }, [dateRange])
+  );
+
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: '17',
+      value: '0',
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: '08',
+      value: ordersPlacedRes.data?.[0]?.ordersPlaced ?? 0,
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
     },
     {
       label: Strings.AMOUNT_COLLECTED,
-      value: getCalculatedAmount('57900'),
+      value: getCalculatedAmount(
+        String(amountCollectedRes.data?.AmountCollected ?? 0)
+      ),
       textColor: colors['lightTheme'].limeGreen,
       icon: <SVGS.AmountCollected />,
     },
@@ -66,6 +102,7 @@ export const MetricsCard: React.FC<Props> = () => {
         datePicker={{
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
+          onOpenDatePicker,
           openDateRange,
           onConfirm,
           onDismiss,
@@ -74,7 +111,7 @@ export const MetricsCard: React.FC<Props> = () => {
 
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         {salesMatrics.map((data, index) => (
-          <View style={globalStyles.gap12}>
+          <View key={index} style={globalStyles.gap12}>
             <Text
               style={[
                 globalStyles.ttHovesDemiBold24,

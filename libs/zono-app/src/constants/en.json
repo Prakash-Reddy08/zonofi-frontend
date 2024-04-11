@@ -557,5 +557,6 @@
   "CHEQUE": "Cheque",
   "UPI": "UPI",
   "PAYMENTS_MAID": "Payments Maid",
-  "INVOICES_RAISED": "Invoices Raised"
+  "INVOICES_RAISED": "Invoices Raised",
+  "NO_DATA_FOUND": "No Data Found!"
 }

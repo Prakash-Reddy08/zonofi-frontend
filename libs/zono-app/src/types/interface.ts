@@ -231,4 +231,5 @@ export interface DatePickerState {
   onConfirm: RangeChange;
   startDate: string;
   endDate: string;
+  onOpenDatePicker: () => void;
 }

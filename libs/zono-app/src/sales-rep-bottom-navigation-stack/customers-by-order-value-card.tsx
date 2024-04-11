@@ -1,25 +1,168 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { SalesChartHeader } from './sales-chart-header';
 import moment from 'moment';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { getCalculatedAmount } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import {
+  SortDirection,
+  getUserData,
+  getWorkspaceId,
+  store,
+  useAppSelector,
+  useGetCustomersByOrderValueMutation,
+} from '@zonofi/seller-rtk-store';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import { get } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
 }
 
+const topCustomersData = [
+  {
+    name: 'Vijay Sharan',
+    purchaseValue: getCalculatedAmount('656000'),
+    orders: 1057,
+    color: '#08150F',
+  },
+  {
+    name: 'Abhay Khanna',
+    purchaseValue: getCalculatedAmount('594000'),
+    orders: 1057,
+    color: '#1D3D2B',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 1057,
+    color: '#32664A',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 1057,
+    color: '#489067',
+  },
+  {
+    name: 'Vijay Sharan',
+    purchaseValue: getCalculatedAmount('656000'),
+    orders: 1057,
+    color: '#5DB884',
+  },
+  {
+    name: 'Abhay Khanna',
+    purchaseValue: getCalculatedAmount('594000'),
+    orders: 1057,
+    color: '#71D29D',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 1057,
+    color: '#8BDBB2',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 1057,
+    color: '#A9E6C8',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 1057,
+    color: '#CBF0DE',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 1057,
+    color: '#ECFAF4',
+  },
+];
+
+const bottomCustomersData = [
+  {
+    name: 'Vijay Sharan',
+    purchaseValue: getCalculatedAmount('656000'),
+    orders: 0,
+    color: '#08150F',
+  },
+  {
+    name: 'Abhay Khanna',
+    purchaseValue: getCalculatedAmount('594000'),
+    orders: 0,
+    color: '#1D3D2B',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 0,
+    color: '#32664A',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 0,
+    color: '#489067',
+  },
+  {
+    name: 'Vijay Sharan',
+    purchaseValue: getCalculatedAmount('656000'),
+    orders: 0,
+    color: '#5DB884',
+  },
+  {
+    name: 'Abhay Khanna',
+    purchaseValue: getCalculatedAmount('594000'),
+    orders: 1,
+    color: '#71D29D',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 1,
+    color: '#8BDBB2',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 2,
+    color: '#A9E6C8',
+  },
+  {
+    name: 'Bablu Mehta',
+    purchaseValue: getCalculatedAmount('576000'),
+    orders: 2,
+    color: '#CBF0DE',
+  },
+  {
+    name: 'Dinesh Goyal',
+    purchaseValue: getCalculatedAmount('238000'),
+    orders: 3,
+    color: '#ECFAF4',
+  },
+];
+
 export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
+  const [customerByOrderValue, customerByOrderValueRes] =
+    useGetCustomersByOrderValueMutation();
+  const workspaceId = getWorkspaceId(store.getState());
+  const customerId = useAppSelector(getUserData)?.inviteId;
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
   }>({
-    startDate: moment().startOf('day').toString(),
+    startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
 
@@ -34,6 +177,10 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     },
     [setOpenDateRange, setDateRange]
   );
+
+  const onOpenDatePicker = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, [setOpenDateRange]);
 
   const handleViewAll = () => {
     setIsViewAll((prev) => !prev);
@@ -65,139 +212,39 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     { backGroundColor: '#FFFFFF', textColor: colors['lightTheme'].black },
   ];
 
-  const topCustomersData = [
-    {
-      name: 'Vijay Sharan',
-      purchaseValue: getCalculatedAmount('656000'),
-      orders: 1057,
-      color: '#08150F',
-    },
-    {
-      name: 'Abhay Khanna',
-      purchaseValue: getCalculatedAmount('594000'),
-      orders: 1057,
-      color: '#1D3D2B',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 1057,
-      color: '#32664A',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 1057,
-      color: '#489067',
-    },
-    {
-      name: 'Vijay Sharan',
-      purchaseValue: getCalculatedAmount('656000'),
-      orders: 1057,
-      color: '#5DB884',
-    },
-    {
-      name: 'Abhay Khanna',
-      purchaseValue: getCalculatedAmount('594000'),
-      orders: 1057,
-      color: '#71D29D',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 1057,
-      color: '#8BDBB2',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 1057,
-      color: '#A9E6C8',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 1057,
-      color: '#CBF0DE',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 1057,
-      color: '#ECFAF4',
-    },
-  ];
-
-  const bottomCustomersData = [
-    {
-      name: 'Vijay Sharan',
-      purchaseValue: getCalculatedAmount('656000'),
-      orders: 0,
-      color: '#08150F',
-    },
-    {
-      name: 'Abhay Khanna',
-      purchaseValue: getCalculatedAmount('594000'),
-      orders: 0,
-      color: '#1D3D2B',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 0,
-      color: '#32664A',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 0,
-      color: '#489067',
-    },
-    {
-      name: 'Vijay Sharan',
-      purchaseValue: getCalculatedAmount('656000'),
-      orders: 0,
-      color: '#5DB884',
-    },
-    {
-      name: 'Abhay Khanna',
-      purchaseValue: getCalculatedAmount('594000'),
-      orders: 1,
-      color: '#71D29D',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 1,
-      color: '#8BDBB2',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 2,
-      color: '#A9E6C8',
-    },
-    {
-      name: 'Bablu Mehta',
-      purchaseValue: getCalculatedAmount('576000'),
-      orders: 2,
-      color: '#CBF0DE',
-    },
-    {
-      name: 'Dinesh Goyal',
-      purchaseValue: getCalculatedAmount('238000'),
-      orders: 3,
-      color: '#ECFAF4',
-    },
-  ];
-
   const getCustomersData = () => {
-    if (chartType === 'top') return topCustomersData;
-    return bottomCustomersData;
+    return customerByOrderValueRes?.data ?? [];
   };
 
+  // React.useEffect(() => {
+  //   customerByOrderValue({
+  //     customerIds: [workspaceId],
+  //     startDate: moment(dateRange.startDate).toString(),
+  //     endDate: dateRange.startDate.toString(),
+  //     sortBy: 'purchaseValue',
+  //     sortDirection:
+  //       chartType === 'top' ? SortDirection.ASCENDING : SortDirection.ASCENDING,
+  //     limit: 10,
+  //   });
+  // }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      customerByOrderValue({
+        customerIds: [customerId],
+        startDate: moment(dateRange.startDate).format().toString(),
+        endDate: moment(dateRange.endDate).format().toString(),
+        sortBy: 'purchaseValue',
+        sortDirection:
+          chartType === 'top'
+            ? SortDirection.ASCENDING
+            : SortDirection.ASCENDING,
+        limit: 10,
+      });
+    }, [dateRange])
+  );
   const getTreeChart = () => {
-    const customerData = getCustomersData();
+    const customerData = customerByOrderValueRes.data ?? [];
     const treeData = [];
     let i = 0;
     let j = 1;
@@ -215,50 +262,63 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     const parentHeight = ACTUAL_HEIGHT * 0.12;
 
     return (
-      <View
-        style={[
-          globalStyles.flexRow,
-          globalStyles.gap2,
-          { height: parentHeight },
-        ]}
-      >
-        {treeData.map((item, treeIndex) => (
-          <View style={[globalStyles.flex1, globalStyles.gap2]}>
-            {item.map((data, index) => (
-              <View
-                style={[
-                  globalStyles.pH16,
-                  globalStyles.pV2,
-                  globalStyles.borderRd4,
-                  globalStyles.alignItemsCenter,
-                  globalStyles.flexColAlCenterJcCenter,
-                  {
-                    backgroundColor:
-                      chartType === 'top'
-                        ? tableChips[treeIndex + index].backGroundColor
-                        : tableBottomChips[treeIndex + index].backGroundColor,
-                    height: parentHeight / item.length,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color:
-                        chartType === 'top'
-                          ? tableChips[index].textColor
-                          : tableBottomChips[index].textColor,
-                    },
-                  ]}
-                >
-                  {data.purchaseValue}
-                </Text>
+      <>
+        {customerByOrderValueRes.isLoading ||
+        customerByOrderValueRes.isError ? (
+          <ShimmerView
+            height={ACTUAL_HEIGHT * 0.1}
+            width={ACTUAL_WIDTH * 0.84}
+            visible={false}
+            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
+          />
+        ) : (
+          <View
+            style={[
+              globalStyles.flexRow,
+              globalStyles.gap2,
+              { height: parentHeight },
+            ]}
+          >
+            {treeData.map((item, treeIndex) => (
+              <View style={[globalStyles.flex1, globalStyles.gap2]}>
+                {item.map((data, index) => (
+                  <View
+                    style={[
+                      globalStyles.pH16,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      globalStyles.alignItemsCenter,
+                      globalStyles.flexColAlCenterJcCenter,
+                      {
+                        backgroundColor:
+                          chartType === 'top'
+                            ? tableChips[treeIndex + index].backGroundColor
+                            : tableBottomChips[treeIndex + index]
+                                .backGroundColor,
+                        height: parentHeight / item.length,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color:
+                            chartType === 'top'
+                              ? tableChips[index].textColor
+                              : tableBottomChips[index].textColor,
+                        },
+                      ]}
+                    >
+                      {data.purchaseValue}
+                    </Text>
+                  </View>
+                ))}
               </View>
             ))}
           </View>
-        ))}
-      </View>
+        )}
+      </>
     );
   };
 
@@ -279,6 +339,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
         }
         datePicker={{
+          onOpenDatePicker,
           openDateRange,
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
@@ -287,7 +348,12 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
         }}
       />
 
-      {chartType === 'top' && getTreeChart()}
+      {chartType === 'top' &&
+        (customerByOrderValueRes.isLoading ||
+          customerByOrderValueRes.isError ||
+          (customerByOrderValueRes.isSuccess &&
+            customerByOrderValueRes.data?.length > 0 &&
+            getTreeChart()))}
       <View>
         <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
           <Text
@@ -322,91 +388,121 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           ]}
         />
       </View>
-      {getCustomersData()
-        .slice(0, isViewAll ? getCustomersData().length : 5)
-        .map((customer, index) => (
-          <View key={index}>
-            <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {customer.name}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
-                ]}
-              >
-                {customer.orders}
-              </Text>
-              <View
-                style={[
-                  globalStyles.pH16,
-                  globalStyles.pV2,
-                  globalStyles.borderRd4,
-                  globalStyles.alignItemsCenter,
-                  {
-                    backgroundColor:
-                      chartType === 'top'
-                        ? tableChips[index].backGroundColor
-                        : tableBottomChips[index].backGroundColor,
-                  },
-                ]}
-              >
+      {customerByOrderValueRes.isLoading || customerByOrderValueRes.isError ? (
+        <ShimmerView
+          height={ACTUAL_HEIGHT * 0.2}
+          width={ACTUAL_WIDTH * 0.84}
+          visible={false}
+          shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
+        />
+      ) : getCustomersData().length === 0 ? (
+        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.pV24]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {Strings.NO_DATA_FOUND}
+          </Text>
+        </View>
+      ) : (
+        getCustomersData()
+          .slice(
+            0,
+            isViewAll
+              ? getCustomersData().length
+              : getCustomersData().length > 5
+              ? 5
+              : getCustomersData().length
+          )
+          .map((data, index) => (
+            <View key={index}>
+              <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {data?.customerName}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textPrimaryGrey },
+                  ]}
+                >
+                  {data?.ordersPlaced}
+                </Text>
+                <View
+                  style={[
+                    globalStyles.pH16,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    globalStyles.alignItemsCenter,
                     {
-                      color:
+                      backgroundColor:
                         chartType === 'top'
-                          ? tableChips[index].textColor
-                          : tableBottomChips[index].textColor,
+                          ? tableChips[index].backGroundColor
+                          : tableBottomChips[index].backGroundColor,
                     },
                   ]}
                 >
-                  {customer.purchaseValue}
-                </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color:
+                          chartType === 'top'
+                            ? tableChips[index].textColor
+                            : tableBottomChips[index].textColor,
+                      },
+                    ]}
+                  >
+                    {data?.purchasedValue}
+                  </Text>
+                </View>
               </View>
+              <Divider
+                style={[
+                  globalStyles.mT4,
+                  { backgroundColor: colors['lightTheme'].grey25Opacity },
+                ]}
+              />
             </View>
-            <Divider
-              style={[
-                globalStyles.mT4,
-                { backgroundColor: colors['lightTheme'].grey25Opacity },
-              ]}
-            />
-          </View>
-        ))}
-      <View
-        style={[
-          globalStyles.pV2,
-          globalStyles.bottomBorderR16,
-          globalStyles.alignItemsCenter,
-        ]}
-      >
-        <TouchableOpacity
-          style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
-          onPress={handleViewAll}
-        >
-          <Text
+          ))
+      )}
+      {customerByOrderValueRes.isSuccess &&
+        customerByOrderValueRes.data.length > 5 && (
+          <View
             style={[
-              globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].primary },
+              globalStyles.pV2,
+              globalStyles.bottomBorderR16,
+              globalStyles.alignItemsCenter,
             ]}
           >
-            {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
-          </Text>
-          <Icon
-            type="entypo"
-            name={`chevron-${isViewAll ? 'up' : 'down'}`}
-            size={18}
-            color={colors['lightTheme'].primary}
-          />
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}
+              onPress={handleViewAll}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].primary },
+                ]}
+              >
+                {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
+              </Text>
+              <Icon
+                type="entypo"
+                name={`chevron-${isViewAll ? 'up' : 'down'}`}
+                size={18}
+                color={colors['lightTheme'].primary}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
     </View>
   );
 };

@@ -42,6 +42,10 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     [setOpenDateRange, setDateRange]
   );
 
+  const onOpenDatePicker = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, [setOpenDateRange]);
+
   const FirstRoute = () => <OrdersBarChart key="first" />;
   const SecondRoute = () => <PaymentBarChart key="second" />;
   const ThirdRoute = () => <InvoicesBarChart key="third" />;
@@ -66,6 +70,7 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         datePicker={{
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
+          onOpenDatePicker,
           openDateRange,
           onConfirm,
           onDismiss,
