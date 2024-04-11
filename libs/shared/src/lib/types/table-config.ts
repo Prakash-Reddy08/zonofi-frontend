@@ -29,11 +29,20 @@ export type ColumnKey =
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
   | 'status'
-  // | 'orderNo'
   | 'dueDate'
   | 'invoiceAmt'
   | 'customerName'
   | 'action';
+
+export type ZoeyOrderListColumnKey =
+  | 'orderNo'
+  | 'poNumber'
+  | 'orderDate'
+  | 'skuCount'
+  | 'customerName'
+  | 'netOrderValue'
+  | 'invoiceNo'
+  | 'invoiceValue';
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
@@ -948,7 +957,8 @@ export type TableKey =
   | 'zoeyPendingInvoice'
   | 'principalPayments'
   | 'cfaPayments'
-  | 'customerPayments';
+  | 'customerPayments'
+  | 'zoeyOrderList';
 
 export type BankAccountColumnKey =
   | 'bankName'

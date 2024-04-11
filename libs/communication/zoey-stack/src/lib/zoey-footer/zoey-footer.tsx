@@ -7,14 +7,63 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { MessageType, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './zoey-footer.scss';
+import uuid from 'react-native-uuid';
+import {
+  MessagePayload,
+  getUserData,
+  getZoeyChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import { usePubNub } from 'pubnub-react';
 
-export const ZoeyFooter: React.FC<any> = () => {
+export const ZoeyFooter: React.FC = () => {
+  const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState('');
+  const [loader, setLoader] = useState(false);
+
+  const userDetails = useAppSelector(getUserData);
+  const zoeyChannel = useAppSelector(getZoeyChannel);
+  const { publishMessage } = usePublishMessage(pubnub);
+
+  const sendMessage = async () => {
+    if (loader || sendBtnDisabled) return;
+    try {
+      const messageId = uuid.v4() as string;
+      const message = {
+        _id: messageId,
+        text: value,
+        type: MessageType.TEXT,
+        sId: userDetails.id,
+        cId: zoeyChannel,
+        cAt: moment().valueOf(),
+        user: {
+          name: userDetails?.firstName,
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: 'zo.ai',
+        _v: 2,
+      } as MessagePayload;
+      setLoader(true);
+
+      publishMessage(zoeyChannel, message, userDetails?.id);
+    } catch (e) {
+      console.error('ERROR: ', e);
+    } finally {
+      setLoader(false);
+      setValue('');
+    }
+  };
 
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     try {
@@ -31,6 +80,7 @@ export const ZoeyFooter: React.FC<any> = () => {
     try {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
+        sendMessage();
         inputRef.current?.setAttribute('rows', String(1));
       }
     } catch (e) {
@@ -67,13 +117,19 @@ export const ZoeyFooter: React.FC<any> = () => {
             alignItems: inputRef?.current?.rows === 1 ? 'center' : 'flex-start',
           }}
         />
-        <COMMS_SVGS.Airplane
+        <button
+          aria-label="Send"
           className={
             sendBtnDisabled
               ? 'zoey-input-send-icon-disabled'
               : 'zoey-input-send-icon'
           }
-        />
+          disabled={sendBtnDisabled}
+          onClick={sendMessage}
+          title="Send"
+        >
+          {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+        </button>
       </div>
     </div>
   );

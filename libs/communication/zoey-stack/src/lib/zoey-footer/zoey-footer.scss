@@ -40,3 +40,13 @@
 .zoey-input-send-icon-disabled path {
   fill: #808285;
 }
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
+}

@@ -32,7 +32,7 @@ enum PaymentCodes {
   UnPaid = 'UD',
 }
 
-export const PendingInvoices: React.FC<any> = () => {
+export const PendingInvoices: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
 
   const workspaceId = useAppSelector(getWorkspaceId);

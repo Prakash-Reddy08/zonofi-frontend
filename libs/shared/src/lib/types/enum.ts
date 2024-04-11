@@ -597,6 +597,8 @@ export enum MessageType {
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
   WHATSAPP_CAMPAIGN = 'waCustomTemplate',
+  ZOEY_ORDER_REPORT = 'orderReport',
+  ZOEY_INVOICE_REPORT = 'invoiceReport',
 }
 
 export enum AppId {

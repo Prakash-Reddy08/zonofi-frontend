@@ -33,7 +33,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     fetchHistory,
     fetchingMessages,
     messages,
-    paginationEnd,
     prevChannel,
     prevMessages,
     pubnub,
@@ -43,7 +42,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     unreadMessages,
     initMessagesLoaded,
     isThread,
-  } = useMessageListCore();
+  } = useMessageListCore({ isZoey: false });
 
   const location = useLocation();
   const { theme } = React.useContext(ThemeContext);
@@ -109,30 +108,30 @@ export const MessageList: React.FC<MessageListProps> = ({
   };
 
   const updateMetaData = async () => {
-    try {
-      const response = await pubnub.objects.getMemberships({
-        uuid: pubnub.getUUID(),
-        filter: `channel.id == "${channel}"`,
-        include: { customFields: true },
-      });
+    if (!_.isEmpty(undefined) && !_.isEmpty(channel))
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: pubnub.getUUID(),
+          filter: `channel.id == "${channel}"`,
+          include: { customFields: true },
+        });
 
-      const currentMetadata = response.data[0];
+        const currentMetadata = response.data[0];
+        currentMetadata.custom = currentMetadata?.custom || {};
+        currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
 
-      currentMetadata.custom = currentMetadata.custom || {};
-      currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
-
-      pubnub.objects.setMemberships({
-        uuid: pubnub.getUUID(),
-        channels: [
-          {
-            id: channel,
-            custom: currentMetadata.custom,
-          },
-        ],
-      });
-    } catch (error) {
-      console.error(error);
-    }
+        pubnub.objects.setMemberships({
+          uuid: pubnub.getUUID(),
+          channels: [
+            {
+              id: channel,
+              custom: currentMetadata.custom,
+            },
+          ],
+        });
+      } catch (error) {
+        console.error(error);
+      }
   };
 
   useEffect(() => {

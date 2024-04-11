@@ -9,10 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import {
-  loggedInUserType,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { loggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface OrderCardDataProps {
@@ -87,13 +84,16 @@ export const OrderCardData = (
           `}
             </span>
             <br></br>
-            <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-              {orderLines?.map((line) => (
-                <>
-                  {`${line?.skuName}-${line?.quantity}`}
-                  <br />
-                </>
-              ))}
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                marginTop: 16,
+                whiteSpace: 'pre-line',
+              }}
+            >
+              {orderLines?.map(
+                (line) => `${line?.skuName} - ${line?.quantity}\n`
+              )}
             </div>
           </div>
         </div>
@@ -247,13 +247,14 @@ export const OrderCardData = (
           
           `}
           <br></br>
-          <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-            {parts?.map((line, index) => (
-              <>
-                `{index + 1}. {line}
-                <br />
-              </>
-            ))}
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              marginTop: 16,
+              whiteSpace: 'pre-line',
+            }}
+          >
+            {parts?.map((line, index) => `${index + 1}. ${line}\n`)}
           </div>
         </div>
       ),

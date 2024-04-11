@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ZoeyMessageType } from '@zonofi/shared';
+import { OrderStatusEnum } from '@zonofi/shared';
 import { ZoeyScreens } from './model';
 
 export const ZOEY_FEATURE_KEY = 'zoey';
@@ -8,17 +8,12 @@ export const ZOEY_FEATURE_KEY = 'zoey';
 interface initialZoeyState {
   zoeyDrawerIsOpen: boolean;
   currentActiveScreen: ZoeyScreens;
-  messages: {
-    messageType: ZoeyMessageType;
-    message: any;
-    author: 'zoey' | 'me';
-  }[];
+  zoeyOrderStatus?: OrderStatusEnum;
 }
 
 export const initialZoeyState: initialZoeyState = {
   zoeyDrawerIsOpen: false,
   currentActiveScreen: 'welcome',
-  messages: [],
 };
 
 export const zoeySlice = createSlice({
@@ -31,20 +26,14 @@ export const zoeySlice = createSlice({
     closeZoeyDrawer(state) {
       state.zoeyDrawerIsOpen = false;
     },
-    updateZoeyMessages(
-      state,
-      action: PayloadAction<{
-        messages: {
-          messageType: ZoeyMessageType;
-          message: any;
-          author: 'zoey' | 'me';
-        }[];
-      }>
-    ) {
-      state.messages = action?.payload?.messages;
-    },
     updateZoeyScreen(state, action: PayloadAction<ZoeyScreens>) {
       state.currentActiveScreen = action?.payload;
+    },
+    updateZoeyOrderStatus(
+      state,
+      action: PayloadAction<OrderStatusEnum | undefined>
+    ) {
+      state.zoeyOrderStatus = action.payload;
     },
   },
 });
@@ -52,8 +41,8 @@ export const zoeySlice = createSlice({
 export const {
   openZoeyDrawer,
   closeZoeyDrawer,
-  updateZoeyMessages,
   updateZoeyScreen,
+  updateZoeyOrderStatus,
 } = zoeySlice.actions;
 
 export const getZoeySliceState = (rootState: RootState): initialZoeyState =>
@@ -64,12 +53,12 @@ export const getZoeyDrawerIsOpen = createSelector(
   (state) => state.zoeyDrawerIsOpen
 );
 
-export const getZoeyMessages = createSelector(
-  getZoeySliceState,
-  (state) => state.messages
-);
-
 export const getZoeyActiveScreen = createSelector(
   getZoeySliceState,
   (state) => state.currentActiveScreen
+);
+
+export const getZoeyOrderStatus = createSelector(
+  getZoeySliceState,
+  (state) => state.zoeyOrderStatus
 );
