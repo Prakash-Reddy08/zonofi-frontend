@@ -12,8 +12,7 @@ import {
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
-import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -24,12 +23,12 @@ interface ViewOrderTableProps {
     actionType: string,
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
-  ) => any;
+  ) => void;
   onReplace: (val: string, poFileLineId: string) => void;
-  onSave: (id: number) => any;
-  editLineId: number;
-  setEditLineId: (val: number) => any;
-  onDelete: () => any;
+  onSave: (id: number) => void;
+  editLineId: string | number;
+  setEditLineId: (val: string | number) => void;
+  onDelete: () => void;
   saveLoading: boolean;
 }
 
@@ -89,7 +88,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
       ?.map((item, index) => {
-        const isEdit = editLineId === item?.productVariantId;
+        const isEdit =
+          editLineId === item?.productVariantId ||
+          editLineId === item?.poFileLineId;
         const isLoading = saveLoading && isEdit;
         let discount = false;
         if (item?.price !== item?.discountedPrice) {
@@ -211,7 +212,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ) : (
             <div style={{ display: 'flex', justifyContent: 'end' }}>
               <COMMS_SVGS.EditIcon
-                onClick={() => setEditLineId(item?.productVariantId)}
+                onClick={() =>
+                  setEditLineId(
+                    item?.productVariantId || item?.poFileLineId || ''
+                  )
+                }
                 width={24}
                 height={24}
                 style={{ cursor: 'pointer' }}
@@ -219,7 +224,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               />
             </div>
           ),
-          deleted: item.deleted,
+          deleted: item?.deleted,
         };
       })
       ?.filter((item) => {

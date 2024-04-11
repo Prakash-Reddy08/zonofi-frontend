@@ -1,6 +1,5 @@
 import {
   CreateOrderResponse,
-  ManualProductMappingResponse,
   PoOrderDetailsResponse,
   ProductVariants,
   closeChatActionDrawer,
@@ -38,8 +37,9 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
 
   const [data, setData] = useState<OrderData>();
-  const [editLineId, setEditLineId] = useState<number>(-1);
+  const [editLineId, setEditLineId] = useState<number | string>(-1);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -54,24 +54,26 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   const isPoFile = _.isNaN(Number(orderId));
 
-  const onReplace = (
-    replacedProductInfo?: ManualProductMappingResponse,
-    selectedPoLineId?: string
-  ) => {
-    const selectedLine = data?.lines?.filter((line) => {
-      return line?.poFileLineId === selectedPoLineId;
+  const onReplace = (product: ProductVariants) => {
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
     })?.[0];
     const body = {
       customerId: customerId,
       lines: [
         {
-          productVariantId: replacedProductInfo?.records?.[0]?.productVariantId,
-          poFileLineId: selectedPoLineId,
-          quantity: replacedProductInfo?.records?.[0]?.unitQuantity?.toString(),
+          productVariantId: product?.id,
+          poFileLineId: selectedLine?.poFileLineId,
+          quantity: product?.minOrderQty?.toString(),
           orderLineId: selectedLine?.orderLineId,
         },
       ],
-      orderId: selectedLine?.orderId?.toString(),
+      orderId:
+        selectedLine?.orderId?.toString() ||
+        filteredData?.find((x) => x.orderId)?.orderId?.toString(),
       poFileId: data?.poFileId,
     };
 
@@ -82,7 +84,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const onIncrementDecrement = () => {
-    const selectedLine = data?.lines?.filter((line) => {
+    const selectedLine = filteredData?.filter((line) => {
       return line?.productVariantId === editLineId;
     })?.[0];
 
@@ -114,7 +116,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     if (isPoFile) {
       body = {
         ...body,
-        orderId: data?.lines?.find((line) => line?.orderId)?.orderId,
+        orderId: filteredData?.find((line) => line?.orderId)?.orderId,
       };
     } else {
       body = { ...body, orderId: orderId };
@@ -126,7 +128,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const onSaveChanges = (id: number) => {
-    const selectedLine = data?.lines?.filter((line) => {
+    const selectedLine = filteredData?.filter((line) => {
       return line?.productVariantId === id;
     })?.[0];
 
@@ -150,8 +152,11 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   };
 
   const onConfirmDelete = () => {
-    const selectedLine = data?.lines?.filter((line) => {
-      return line?.productVariantId === editLineId;
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
     })?.[0];
 
     editOrder({
@@ -161,10 +166,12 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         lines: [
           {
             quantity: '0',
+            productVariantId: selectedLine?.productVariantId,
             poFileLineId: selectedLine?.poFileLineId,
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        poFileId: data?.poFileId,
       },
     });
   };
@@ -205,26 +212,26 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     updatedArray: OrderDataLine[]
   ) => {
     const updatedObjects = updatedArray
-      .filter((updatedObj) => {
-        return oldArray.some(
+      ?.filter((updatedObj) => {
+        return oldArray?.some(
           (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
         );
       })
-      .map((updatedObj) => {
-        const oldObj = oldArray.find(
+      ?.map((updatedObj) => {
+        const oldObj = oldArray?.find(
           (old) => old.productVariantId === updatedObj.productVariantId
         );
         return { ...updatedObj, moq: oldObj?.moq };
       });
 
-    const newObjects = updatedArray.filter((updatedObj) => {
-      return !oldArray.some(
+    const newObjects = updatedArray?.filter((updatedObj) => {
+      return !oldArray?.some(
         (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
       );
     });
 
-    let nonUpdatedObjects = oldArray.filter((oldObj) => {
-      return !updatedArray.some(
+    let nonUpdatedObjects = oldArray?.filter((oldObj) => {
+      return !updatedArray?.some(
         (updatedObj) =>
           updatedObj?.productVariantId === oldObj?.productVariantId
       );
@@ -262,13 +269,14 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
       const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
-      const result = getUpdatedNonUpdatedAndNewObjects(
-        data?.lines,
-        newResponse?.lines
+      let result: OrderDataLine[] = [];
+      result = getUpdatedNonUpdatedAndNewObjects(
+        filteredData,
+        newResponse?.lines || []
       );
       setData({
         ...data,
-        ...newResponse,
+        ...(newResponse || {}),
         lines: [...result],
       });
       setEditLineId(-1);
@@ -278,7 +286,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     if (replaceOrderLineResponse?.isSuccess) {
-      const updatedLine = replaceOrderLineResponse?.data?.order?.lines?.[0];
+      const updatedLine = {
+        ...replaceOrderLineResponse?.data?.order?.lines?.[0],
+        ...replaceOrderLineResponse?.data?.orderLines?.[0],
+      };
       setData((prevState) => {
         return {
           ...prevState,
@@ -301,7 +312,6 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                 isEdited: false,
                 uploadedName: updatedLine?.uploadedProductName,
                 uploadedQty: updatedLine?.uploadedQty,
-
                 discountedPrice: Number(updatedLine?.discountedUnitPrice),
                 discountedTotal: Number(
                   updatedLine?.discountedLinePriceWithTax
@@ -357,6 +367,12 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return editOrderResponse?.isLoading || replaceOrderLineResponse?.isLoading;
   }, [editOrderResponse, replaceOrderLineResponse]);
 
+  useEffect(() => {
+    if (data?.lines?.length !== 0) {
+      setFilteredData(data?.lines || []);
+    }
+  }, [data]);
+
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
@@ -385,6 +401,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             onIncrementDecrement={onIncrementDecrement}
             saveLoading={saveLoading}
             onReplace={onReplace}
+            filteredData={filteredData}
+            setFilteredData={setFilteredData}
           />
         )}
         {shouldApproveBeRendered && (
@@ -410,6 +428,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 };
 
 const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skucount,
     discount,
@@ -435,7 +454,6 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       linePriceWithTax,
       id: orderLineId,
       poFileLineId,
-
       discountedUnitPrice,
       discountedLinePriceWithTax,
       promotionIds,
@@ -454,7 +472,6 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
-
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -482,6 +499,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
 };
 
 const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skuCount,
     discount,

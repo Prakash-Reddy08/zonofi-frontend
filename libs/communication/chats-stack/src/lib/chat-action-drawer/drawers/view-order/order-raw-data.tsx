@@ -7,6 +7,7 @@ import {
 import {
   AllInclusiveTable,
   ColumnConfig,
+  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -151,12 +152,16 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
           )}
         </div>
       )}
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(lines) || []}
-        customStyles={{ borderTop: 'none' }}
-        tableContainerStyles={{ overflow: 'hidden' }}
-      />
+      {response?.isLoading ? (
+        <TableSkeleton columnCount={3} />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(lines) || []}
+          customStyles={{ borderTop: 'none' }}
+          tableContainerStyles={{ overflow: 'hidden' }}
+        />
+      )}{' '}
     </div>
   );
 };

@@ -29,17 +29,16 @@ interface OrderDetailsProps {
     replace?: boolean,
     replaceData?: ManualProductMappingResponse,
     selectedPoLineId?: string
-  ) => any;
-  editLineId: number;
-  setEditLineId: (val: number) => any;
-  onDelete: () => any;
-  onAddNewProduct: (product: ProductVariants) => any;
-  onIncrementDecrement: () => any;
+  ) => void;
+  editLineId: string | number;
+  setEditLineId: (val: string | number) => void;
+  onDelete: () => void;
+  onAddNewProduct: (product: ProductVariants) => void;
+  onIncrementDecrement: () => void;
   saveLoading: boolean;
-  onReplace: (
-    replacedProductInfo: ManualProductMappingResponse,
-    selectedPoLineId: string
-  ) => any;
+  onReplace: (product: ProductVariants) => void;
+  filteredData: OrderDataLine[];
+  setFilteredData: (val: OrderDataLine[]) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -55,13 +54,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   onIncrementDecrement,
   saveLoading,
   onReplace,
+  filteredData,
+  setFilteredData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
   const [selectedTab, setSelectedTab] = useState('products');
   const [activeRowInput, setActiveRowInput] = useState<number>();
-  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
@@ -83,27 +83,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         : [fetchCfaProducts, fetchCfaProductsResponse],
     [loggedInUser, fetchCustomerProductsResponse, fetchCfaProductsResponse]
   );
-  const [replaceProduct, replaceProductResponse] =
-    useManualProductMappingMutation();
-
-  const onReplaceProduct = (selectedProduct: ProductVariants) => {
-    replaceProduct({
-      inviteId: customerId,
-      body: {
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        POLines: [
-          {
-            POFileId: data?.poFileId,
-            POLineId: selectedPoLineId,
-            principleProductName: selectedProduct?.name,
-            productVariantId: selectedProduct?.productVariantId,
-            principalErpSku: selectedProduct?.sku,
-            isOrderSubmitted: true,
-          },
-        ],
-      },
-    });
-  };
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
@@ -137,7 +116,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       setActiveRowInput(nextIndex);
     } else if (event.key === 'Tab') {
       event.preventDefault();
-      if (itemIndex === data?.lines?.length - 1) {
+      if (itemIndex === filteredData?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
@@ -183,12 +162,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   };
 
   useEffect(() => {
-    if (data?.lines?.length !== 0) {
-      setFilteredData(data?.lines || []);
-    }
-  }, [data]);
-
-  useEffect(() => {
     if (!allowEdit) {
       if (searchKey.length > 0) {
         const matches = [...(data?.lines || [])].filter(
@@ -217,13 +190,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       setProductsList(data);
     }
   }, [fetchProductsResponse]);
-
-  useEffect(() => {
-    if (replaceProductResponse?.isSuccess) {
-      const updatedLineData = replaceProductResponse?.data;
-      onReplace(updatedLineData, selectedPoLineId);
-    }
-  }, [replaceProductResponse]);
 
   return (
     <section className="main-section">
@@ -298,7 +264,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                   }}
                   isLoading={saveLoading && editLineId === x?.id}
                   onReplace={() => {
-                    onReplaceProduct(x);
+                    onReplace(x);
                     setEditLineId(x?.id);
                   }}
                 />
