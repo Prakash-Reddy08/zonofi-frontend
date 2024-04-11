@@ -4,7 +4,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyDeleteDocumentQuery,
-  useLazyGetAllMediaQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -21,23 +20,27 @@ import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import jsQR from 'jsqr';
-import _ from 'lodash';
+
+type ImageSelection = ChannelMedia & { id: string };
 
 interface QrImageListProps {
-  selected: ChannelMedia;
-  setSelected: (vl: ChannelMedia) => void;
+  selected: ImageSelection;
+  setSelected: (vl: ImageSelection) => void;
+  qrCodes: ImageSelection[];
+  fetchUploadedFiles: () => void;
 }
 
 export const QrImageList: React.FC<QrImageListProps> = ({
   selected,
   setSelected,
+  qrCodes,
+  fetchUploadedFiles,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const [initialCard, setInitialCard] = useState(0);
   const [cardsToShow, setCardsToShow] = useState(3);
   const [file, setFile] = useState<FileUploadOutput>();
-  const [qrCodes, setQrCodes] = useState<ChannelMedia[]>([]);
   const [warningModal, setWarningModal] = useState(false);
   const [deleteFileName, setDeleteFileName] = useState('');
   const [isInvalidQR, setIsInvalidQR] = useState(false);
@@ -46,7 +49,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const cardWidth = 165;
 
   const [upload, uploadResponse] = useUploadWorkspaceDocumentsMutation();
-  const [fetch, response] = useLazyGetAllMediaQuery();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -70,8 +72,8 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   }, []);
 
   const cardCount = useMemo(
-    () => (response?.data?.length || 0) + 1,
-    [response?.data?.length]
+    () => (qrCodes?.length || 0) + 1,
+    [qrCodes?.length]
   );
 
   const validateQRCode = async (file: File) => {
@@ -161,24 +163,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     }
   }, [uploadResponse]);
 
-  const fetchUploadedFiles = () => {
-    fetch({
-      id: 'payment',
-      destination: 'workspaces',
-      path: `workspaces/${workspaceId}`,
-    });
-  };
-
-  useEffect(() => {
-    fetchUploadedFiles();
-  }, []);
-
-  useEffect(() => {
-    if (response?.isSuccess && response?.data) {
-      setQrCodes(response?.data || []);
-    }
-  }, [response]);
-
   const onDeleteFile = async (presignedUrl: string) => {
     await RemoveFromS3(presignedUrl);
     fetchUploadedFiles();
@@ -225,18 +209,14 @@ export const QrImageList: React.FC<QrImageListProps> = ({
 
   const renderCards = () => {
     let cards = qrCodes.map((item, index) => {
-      const { file, filename } = item;
+      const { file, filename, id } = item;
       return (
         <QrCodeCard
           key={index}
           fileName={filename}
           url={file}
-          selected={file === selected?.file}
-          onSelect={() => {
-            if (selected?.file === item.file) {
-              setSelected(undefined);
-            } else setSelected(item);
-          }}
+          selected={id === selected?.id}
+          onSelect={() => setSelected(item)}
           onDelete={() => {
             setWarningModal(true);
             setDeleteFileName(filename);
@@ -247,12 +227,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     cards = [...cards, uploadCard()];
     return cards;
   };
-
-  useEffect(() => {
-    if (qrCodes.length > 0 && _.isUndefined(selected)) {
-      setSelected(qrCodes[0]);
-    }
-  }, [qrCodes]);
 
   const onLeft = () => {
     let nextInitialCard = initialCard - 1;
