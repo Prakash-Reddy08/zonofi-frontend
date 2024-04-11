@@ -1,23 +1,37 @@
 import { InputAdornment, TextField } from '@mui/material';
 import { ThemeContext, colors } from '@zonofi/shared';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { QrImageList } from './qr-image-list';
-import { ChannelMedia } from '@zonofi/seller-rtk-store';
+import {
+  ChannelMedia,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllMediaQuery,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+
+type ImageSelection = ChannelMedia & { id: string };
 
 interface RequestPaymentProps {
   publishMessage: (amount: number, url: string, note?: string) => void;
   amount?: number;
+  selected: ImageSelection;
+  setSelected: (vl: ImageSelection) => void;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
   publishMessage,
   amount,
+  selected,
+  setSelected,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState(amount ? amount.toString() : '');
   const [note, setNote] = useState('');
-  const [selected, setSelected] = useState<ChannelMedia>();
+  const [qrCodes, setQrCodes] = useState<ImageSelection[]>([]);
+
+  const [fetch, response] = useLazyGetAllMediaQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const onBlur = (val: string) => {
     if (!isNaN(Number(val))) {
@@ -31,6 +45,29 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
     () => _.isEmpty(value) || _.isUndefined(selected),
     [value, selected]
   );
+
+  const fetchUploadedFiles = () => {
+    fetch({
+      id: 'payment',
+      destination: 'workspaces',
+      path: `workspaces/${workspaceId}`,
+    });
+  };
+
+  useEffect(() => {
+    fetchUploadedFiles();
+  }, []);
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      const qrFiles = response?.data?.map((item, index) => ({
+        ...item,
+        id: index.toString(),
+      }));
+      setQrCodes(qrFiles);
+      if (_.isUndefined(selected)) setSelected(qrFiles?.[0]);
+    }
+  }, [response]);
 
   return (
     <div className="request-payment-view">
@@ -111,7 +148,12 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
           Send Payment Request
         </button>
       </div>
-      <QrImageList selected={selected} setSelected={setSelected} />
+      <QrImageList
+        selected={selected}
+        setSelected={setSelected}
+        qrCodes={qrCodes}
+        fetchUploadedFiles={fetchUploadedFiles}
+      />
     </div>
   );
 };

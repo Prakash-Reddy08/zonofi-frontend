@@ -1,5 +1,6 @@
 import {
   BotMessage,
+  ChannelMedia,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -37,6 +38,8 @@ interface ChatActionSendPaymentLinkProps {
   ) => void;
 }
 
+type ImageSelection = ChannelMedia & { id: string };
+
 export const ChatActionSendPaymentLink: React.FC<
   ChatActionSendPaymentLinkProps
 > = ({ onPublishMessage }) => {
@@ -55,6 +58,7 @@ export const ChatActionSendPaymentLink: React.FC<
     invoices: { id: string; docNumber: string; invoiceDate: string }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
+  const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
 
   const onContinue = (
@@ -79,6 +83,7 @@ export const ChatActionSendPaymentLink: React.FC<
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
   };
 
@@ -104,7 +109,13 @@ export const ChatActionSendPaymentLink: React.FC<
       title: 'Send payment request',
       subtitle:
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
-      component: <RequestPayment publishMessage={publishMessage} />,
+      component: (
+        <RequestPayment
+          publishMessage={publishMessage}
+          selected={selected}
+          setSelected={setSelected}
+        />
+      ),
       showSearch: false,
     },
     {
@@ -224,6 +235,8 @@ export const ChatActionSendPaymentLink: React.FC<
               <RequestPayment
                 publishMessage={publishMessage}
                 amount={mode.amount}
+                selected={selected}
+                setSelected={setSelected}
               />
             </div>
           </div>
