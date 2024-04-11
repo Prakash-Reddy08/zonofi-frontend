@@ -1,36 +1,49 @@
 import React, { useContext, useMemo } from 'react';
 import './zoey-message-bubble.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ThemeContext, ZoeyMessageType } from '@zonofi/shared';
+import { MessageType, ThemeContext } from '@zonofi/shared';
+import { MessagePayload } from '@zonofi/seller-rtk-store';
+import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
+import _ from 'lodash';
 
 interface ZoeyMessageBubbleProps {
-  message: any;
-  messageType: ZoeyMessageType;
-  author: 'zoey' | 'me';
+  message: MessagePayload;
 }
 
 export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
   message,
-  messageType,
-  author,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
+  const { type: messageType, sId, text, data } = message;
+
+  const author = sId === 'zo.ai' ? 'zoey' : 'me';
+
   const renderMessage = useMemo(() => {
-    if (messageType === ZoeyMessageType.TEXT) {
+    if (
+      [MessageType.ZOEY_INVOICE_REPORT, MessageType.ZOEY_ORDER_REPORT].includes(
+        messageType
+      )
+    ) {
       return (
-        <>
-          <span
-            className=" comms-message-bubble-text"
-            style={theme.fontConfig.regular}
-          >
-            {message}
-          </span>
-        </>
+        <ZoeyReminderCard
+          type={messageType}
+          messageText={text || ''}
+          data={data}
+        />
       );
     }
-    return message;
-  }, [messageType]);
+    return (
+      <div
+        className="comms-message-bubble-text"
+        style={theme.fontConfig.regular}
+      >
+        {text}
+      </div>
+    );
+  }, [message]);
+
+  if (_.isUndefined(text) || _.isEmpty(text)) return null;
 
   return (
     <div

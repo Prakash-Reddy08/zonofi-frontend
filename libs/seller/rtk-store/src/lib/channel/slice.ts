@@ -553,3 +553,8 @@ export const getIsSessionStarted = createSelector(
   getCommsSliceState,
   (state) => state.isSessionStarted
 );
+
+export const getZoeyChannel = createSelector(
+  getCommsSliceState,
+  (state) => Object.keys(state.zoai)?.[0]
+);

@@ -5,7 +5,7 @@ import { ZoeyHeader } from '../zoey-header/zoey-header';
 import './zoey-chat.scss';
 import { getZoeyActiveScreen, useAppSelector } from '@zonofi/seller-rtk-store';
 
-export const ZoeyChat: React.FC<any> = () => {
+export const ZoeyChat: React.FC = () => {
   const zoeyActiveScreen = useAppSelector(getZoeyActiveScreen);
 
   return (
