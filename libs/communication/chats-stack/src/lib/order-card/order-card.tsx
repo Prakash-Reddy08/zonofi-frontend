@@ -45,7 +45,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
 
   const sellerName = useMemo(() => {
-    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+    if (
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'cfa' ||
+      loggedInUserType === 'sales'
+    ) {
       return workspace?.spaceName;
     }
     if (loggedInUserType === 'distributor') {

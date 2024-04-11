@@ -52,7 +52,11 @@ export const OrderCardData = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const sellerName = useMemo(() => {
-    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+    if (
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'cfa' ||
+      loggedInUserType === 'sales'
+    ) {
       return workspace?.spaceName;
     }
     if (loggedInUserType === 'distributor') {
