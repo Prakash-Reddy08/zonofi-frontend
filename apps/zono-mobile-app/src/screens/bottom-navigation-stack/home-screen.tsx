@@ -110,7 +110,9 @@ export const HomeScreen: React.FC<
   };
 
   const navigateToOrders = () => {
-    navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+    });
   };
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
