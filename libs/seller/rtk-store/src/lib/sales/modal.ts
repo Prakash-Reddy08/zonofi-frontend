@@ -55,3 +55,25 @@ export interface OrdersPlacedbySalesmanReq {
   endDate: string;
   teamMemberId: string;
 }
+
+export interface SalesOrdersReportReq {
+  startDate: string;
+  endDate: string;
+  teamMemberId: string;
+}
+
+export interface SalesOrdersReportRes {
+  summary: SalesOrdersSummary;
+  data: SalesOrdersData[];
+}
+
+export interface SalesOrdersSummary {
+  totalOrdersBySalesman: number;
+  totalOrderByCustomer: number;
+}
+
+interface SalesOrdersData {
+  noOfOrders: number;
+  TotalCustomerOrders: number;
+  orderDate: string;
+}

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import React from 'react';
+import React, { useCallback } from 'react';
 import moment from 'moment';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
@@ -11,10 +11,19 @@ import {
   NavigationState,
 } from 'react-native-tab-view';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
+import {
+  getUserData,
+  useAppSelector,
+  useGetSalesOrdersReportMutation,
+} from '@zonofi/seller-rtk-store';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface Props {}
 
 export const AllCustomersChartCard: React.FC<Props> = () => {
+  const [fetchSalesOrderReport, salesOrdersReportRes] =
+    useGetSalesOrdersReportMutation();
+  const customerId = useAppSelector(getUserData)?.inviteId;
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -46,7 +55,13 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     setOpenDateRange(true);
   }, [setOpenDateRange]);
 
-  const FirstRoute = () => <OrdersBarChart key="first" />;
+  const FirstRoute = () => (
+    <OrdersBarChart
+      key="first"
+      isLoading={salesOrdersReportRes.isLoading || salesOrdersReportRes.isError}
+      data={salesOrdersReportRes?.data}
+    />
+  );
   const SecondRoute = () => <PaymentBarChart key="second" />;
   const ThirdRoute = () => <InvoicesBarChart key="third" />;
 
@@ -55,6 +70,16 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     second: SecondRoute,
     third: ThirdRoute,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchSalesOrderReport({
+        startDate: moment(dateRange.startDate).format().toString(),
+        endDate: moment(dateRange.endDate).format().toString(),
+        teamMemberId: customerId,
+      });
+    }, [dateRange])
+  );
 
   return (
     <View

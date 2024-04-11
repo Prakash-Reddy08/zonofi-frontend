@@ -1,17 +1,24 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import React from 'react';
 import moment from 'moment';
-import { VictoryBar, VictoryChart, VictoryAxis, VictoryGroup } from 'victory-native';
+import {
+  VictoryBar,
+  VictoryChart,
+  VictoryAxis,
+  VictoryGroup,
+} from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
-import { Strings } from '../../constants';
-
-interface Props {}
-
-const headingData = [
-  { label: 'Total Your Orders', value: 60 },
-  { label: 'Total Customer Orders', value: 246 },
-];
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import { getFormattedDate } from '../../helpers';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+interface Props {
+  isLoading: boolean;
+  data: SalesOrdersReportRes;
+}
 
 const mockData = [
   {
@@ -51,10 +58,25 @@ const mockData = [
   },
 ];
 
-export const OrdersBarChart: React.FC<Props> = () => {
-  const maxOrders = Math.max(
-    ...mockData.map((item) => Math.max(item.yourOrders, item.customerOrders))
-  );
+export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
+  const chartData = React.useMemo(() => data?.data ?? [], [data]);
+  const maxOrders =
+    Math.max(
+      ...(chartData.map((item) =>
+        Math.max(item.noOfOrders, item.TotalCustomerOrders)
+      ) || [])
+    ) || 0;
+
+  const headingData = [
+    {
+      label: 'Total Your Orders',
+      value: data?.summary?.totalOrdersBySalesman || 0,
+    },
+    {
+      label: 'Total Customer Orders',
+      value: data?.summary?.totalOrderByCustomer || 0,
+    },
+  ];
 
   const chartLegendData = [
     {
@@ -99,69 +121,80 @@ export const OrdersBarChart: React.FC<Props> = () => {
           </View>
         ))}
       </View>
-      <VictoryChart
-        domainPadding={{ x: 10 }}
-        width={400}
-        height={300}
-        domain={{ y: [0, maxOrders] }}
-        style={{ background: { fill: 'white' } }} // Set background to transparent
-      >
-        <VictoryAxis
-          tickValues={mockData.map((item) => item.x)}
-          style={{
-            axis: { stroke: colors['lightTheme'].background },
-            tickLabels: {
-              ...globalStyles.ttHovesMedium12,
-              fill: styles.labels.color,
-            },
-          }}
+      {isLoading ? (
+        <ShimmerView
+          height={ACTUAL_HEIGHT * 0.1}
+          width={ACTUAL_WIDTH * 0.84}
+          visible={false}
+          shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
         />
+      ) : (
+        <VictoryChart
+          domainPadding={{ x: 10 }}
+          width={400}
+          height={300}
+          domain={{ y: [0, maxOrders] }}
+          style={{ background: { fill: 'white' } }} // Set background to transparent
+        >
+          <VictoryAxis
+            tickValues={chartData.map((item) =>
+              getFormattedDate(item.orderDate, 'short-simple')
+            )}
+            style={{
+              axis: { stroke: colors['lightTheme'].background },
+              tickLabels: {
+                ...globalStyles.ttHovesMedium12,
+                fill: styles.labels.color,
+              },
+            }}
+          />
 
-        <VictoryAxis
-          dependentAxis
-          tickFormat={(t) => `${t}`}
-          style={{
-            grid: {
-              stroke: colors['lightTheme'].background,
-              strokeWidth: 1,
-            },
-            axis: { stroke: 'transparent' },
-            ticks: { stroke: 'transparent' },
-            tickLabels: {
-              fill: styles.labels.color,
-              ...globalStyles.ttHovesMedium12,
-            },
-          }}
-        />
-        <VictoryGroup offset={8}>
-          <VictoryBar
-            data={mockData}
-            x="x"
-            y="yourOrders"
-            barWidth={15}
+          <VictoryAxis
+            dependentAxis
+            tickFormat={(t) => `${t}`}
             style={{
-              data: { fill: colors['lightTheme'].brandiesBlue },
-            }}
-            cornerRadius={{
-              top: 6,
+              grid: {
+                stroke: colors['lightTheme'].background,
+                strokeWidth: 1,
+              },
+              axis: { stroke: 'transparent' },
+              ticks: { stroke: 'transparent' },
+              tickLabels: {
+                fill: styles.labels.color,
+                ...globalStyles.ttHovesMedium12,
+              },
             }}
           />
-          <VictoryBar
-            data={mockData}
-            x="x"
-            y="customerOrders"
-            barWidth={15}
-            style={{
-              data: { fill: colors['lightTheme'].limeGreen },
-            }}
-            cornerRadius={{
-              top: 6,
-            }}
-            alignment="start"
-          />
-        </VictoryGroup>
-      </VictoryChart>
-      <ChartLegend data={chartLegendData} />
+          <VictoryGroup offset={8}>
+            <VictoryBar
+              data={chartData}
+              x="x"
+              y="yourOrders"
+              barWidth={15}
+              style={{
+                data: { fill: colors['lightTheme'].brandiesBlue },
+              }}
+              cornerRadius={{
+                top: 6,
+              }}
+            />
+            <VictoryBar
+              data={chartData}
+              x="x"
+              y="customerOrders"
+              barWidth={15}
+              style={{
+                data: { fill: colors['lightTheme'].limeGreen },
+              }}
+              cornerRadius={{
+                top: 6,
+              }}
+              alignment="start"
+            />
+          </VictoryGroup>
+        </VictoryChart>
+      )}
+      {!isLoading && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };
