@@ -632,6 +632,7 @@ export enum ChannelTypeEnum {
   THREAD = 'TH',
   CUSTOMERTHREAD = 'CTH',
   ISSUETHREAD = 'ITH',
+  ZOAI = 'zo.ai',
 }
 
 export enum ChatActionType {

@@ -15,6 +15,7 @@ import {
   ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
+  TableSkeleton,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -210,13 +211,17 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 
   return (
     <div className="pending-invoice-list">
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(response?.data?.invoices || []) || []}
-        tableContainerStyles={{
-          height: selectedInvoices.length === 0 ? '100%' : '90%',
-        }}
-      />
+      {response.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(response?.data?.invoices || []) || []}
+          tableContainerStyles={{
+            height: selectedInvoices.length === 0 ? '100%' : '90%',
+          }}
+        />
+      )}{' '}
       {selectedInvoices.length !== 0 && (
         <footer>
           <div>

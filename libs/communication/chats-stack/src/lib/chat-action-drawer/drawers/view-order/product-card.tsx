@@ -16,11 +16,11 @@ interface ProductCardProps {
   product: ProductVariants;
   lines: OrderDataLine[];
   poFileLineId?: string;
-  onAddNewProduct: () => any;
-  onDelete: () => any;
-  onIncrementDecrement: () => any;
+  onAddNewProduct: () => void;
+  onDelete: () => void;
+  onIncrementDecrement: () => void;
   isLoading: boolean;
-  onReplace: () => any;
+  onReplace: () => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -38,8 +38,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const orderline: OrderDataLine = useMemo(
     () =>
       lines
-        .filter((x) => !x.deleted)
-        .find((x) => x.productVariantId === product.id) || {
+        .filter((x) => !x?.deleted)
+        .find((x) => x?.productVariantId === product.id) || {
         deleted: false,
         isEdited: true,
         moq: product.minOrderQty,
@@ -51,7 +51,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         title: product.name,
         total: 0,
         poFileLineId: poFileLineId,
-
         discountedPrice: product.price / 100,
         discountedTotal: 0,
         promotionIds: [],
@@ -131,7 +130,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="sub-text"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
-          {`PTS: ${getFormattedAmount(product?.price)} | MOQ: ${
+          {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
             product?.minOrderQty
           } | SKU Code: ${product?.sku}`}
         </div>
