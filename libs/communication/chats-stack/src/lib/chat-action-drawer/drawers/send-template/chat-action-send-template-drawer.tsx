@@ -59,22 +59,19 @@ function AccordionNonExpandDefault(
   const { theme } = useContext(ThemeContext);
 
   const previewArray = [];
-  const config = {
-    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
-    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-  };
+
   const str = item.components[0]?.text;
+  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
 
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
-        const number = Number(part.match(/\d+/)[0]);
+        const number = Number(part.match(/\d+/)?.[0]);
 
-        config[item.name][number - 1] &&
-          previewArray.push(config[item.name][number - 1]);
+        placeHolderArray[number - 1] &&
+          previewArray.push(placeHolderArray[number - 1]);
       } else {
         previewArray.push(part);
       }
@@ -194,7 +191,7 @@ function AccordionExpandDefault(
       // Check if the part matches the pattern {{number}}
       if (part.match(/\{\{\d+\}\}/)) {
         // If it matches, render it as a separate component
-        const number = part.match(/\d+/)[0];
+        const number = part.match(/\d+/)?.[0];
         return (
           <>
             <input
@@ -222,11 +219,8 @@ function AccordionExpandDefault(
     );
   });
   const previewArray = [];
-  const config = {
-    welcome_message_template: ['[Buyer Name]', '[Seller Name]'],
-    festive_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-    festive_2_message: ['[Buyer Name]', '[Festival]', '[Seller Name]'],
-  };
+  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
+
   const preview = str.split('\n').map((line, index) => {
     line.split(/(\{\{\d+\}\})/).map((part, index) => {
       // Check if the part matches the pattern {{number}}
@@ -234,8 +228,8 @@ function AccordionExpandDefault(
         // If it matches, render it as a separate component
         const number = part.match(/\d+/)[0];
 
-        config[item.name][number - 1] &&
-          previewArray.push(config[item.name][number - 1]);
+        placeHolderArray[number - 1] &&
+          previewArray.push(placeHolderArray[number - 1]);
       } else {
         previewArray.push(part);
       }
@@ -496,24 +490,26 @@ export const ChatDrawerForSendTemplate: React.FC<
         </div>
         <div style={headerStyle}>Select a template from below</div>
         <div className="contents">
-          {getTemplatesResponse?.data?.map((item) => {
-            if (selectedTemplate === item.name) {
-              return AccordionExpandDefault(
-                item,
-                setSelectedTemplate,
-                selectedTemplate,
-                createPayload,
-                setInputValue,
-                inputValues
-              );
-            } else {
-              return AccordionNonExpandDefault(
-                item,
-                setSelectedTemplate,
-                selectedTemplate
-              );
-            }
-          })}
+          {getTemplatesResponse?.data
+            ?.filter((i) => i.name.includes('custom'))
+            .map((item) => {
+              if (selectedTemplate === item.name) {
+                return AccordionExpandDefault(
+                  item,
+                  setSelectedTemplate,
+                  selectedTemplate,
+                  createPayload,
+                  setInputValue,
+                  inputValues
+                );
+              } else {
+                return AccordionNonExpandDefault(
+                  item,
+                  setSelectedTemplate,
+                  selectedTemplate
+                );
+              }
+            })}
         </div>
       </div>
     </DrawerWrapper>
