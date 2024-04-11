@@ -20,7 +20,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { ChannelTypeEnum, PnGcmMessageType } from '@zonofi/shared';
+import { ChannelTypeEnum, MessageType, PnGcmMessageType } from '@zonofi/shared';
 import Pubnub, {
   BaseObjectsEvent,
   MessageActionEvent,
@@ -111,7 +111,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
           }
 
           if (!_.isString(msg.text)) msg.text = '';
-
+          msg.type = _.camelCase(msg.type) as MessageType;
           message.message = msg;
 
           if (!usersMeta?.[message.publisher] && message.message.user)
@@ -226,9 +226,23 @@ export const usePubnubListener = (pubnub: Pubnub) => {
 
   const handleObjectsEvent = useCallback((event: BaseObjectsEvent) => {
     try {
-      if (event.message.type === 'membership') console.log(event);
-      if (event.message.type === 'channel') console.log(event);
-      if (event.message.type === 'uuid') console.log(event);
+      const { channel, message } = event;
+      const { data, type } = message;
+      if (type === 'channel') {
+        const { latestMessage, latestMessageTimeToken } =
+          data?.['custom'] || {};
+        dispatch(
+          upsertChannel({
+            [channel]: {
+              id: channel,
+              latestMessage,
+              latestMessageTimeToken,
+            },
+          })
+        );
+      }
+      if (type === 'membership') console.log(event);
+      if (type === 'uuid') console.log(event);
     } catch (e) {
       console.error(e);
     }

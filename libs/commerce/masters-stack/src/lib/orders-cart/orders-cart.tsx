@@ -3,7 +3,6 @@ import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
   useLazyListCartQuery,
@@ -25,6 +24,7 @@ import {
   updatePrincipalWorkspaceDetails,
   getLinkedWorkspaces,
   getWorkspaceId,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -61,6 +61,9 @@ export const OrdersCart: React.FC = () => {
   );
   const loggedInUserType = useGetLoggedInUserType();
 
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const [fetch] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const activePOOrder = useAppSelector(getActivePOOrder);
@@ -115,7 +118,10 @@ export const OrdersCart: React.FC = () => {
     const customerId = getCustomerId();
     if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
-        workspaceId: selectedPrincipal.principalWorkspaceId || '',
+        workspaceId:
+          principalWorkspaceDetails?.sellerId ||
+          selectedPrincipal.principalWorkspaceId ||
+          '',
         body: createFetchBody(customerId),
       });
     }
@@ -189,12 +195,8 @@ export const OrdersCart: React.FC = () => {
       );
       const discount =
         Number(line?.linePrice) - Number(line.discountedLinePrice);
-      // const POlines: POLineData[] =
-      //   cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines ||
-      //   [];
-      // const POFile = cartResponse?.data?.files.find(
-      //   (obj) => obj.id === poFileId
-      // );
+
+      const productName = line?.product?.name || line?.product?.description;
 
       const isTicketResolved = (item: POLineData) =>
         item?.status !== OrderStatusEnum.MAPPING_FAILED &&
@@ -222,8 +224,7 @@ export const OrdersCart: React.FC = () => {
             ),
         },
         productTitle: [
-          line?.product?.description &&
-          !_.isEmpty(line?.product?.description) ? (
+          productName && !_.isEmpty(productName) ? (
             cartType === 'mini' ? (
               <Text
                 style={{
@@ -232,10 +233,10 @@ export const OrdersCart: React.FC = () => {
                   marginBottom: 3,
                 }}
               >
-                {line?.product?.description}
+                {productName}
               </Text>
-            ) : line?.product?.description?.length < 20 ? (
-              line?.product?.description
+            ) : productName?.length < 20 ? (
+              productName
             ) : (
               <CustomPopUp
                 icon={
@@ -248,7 +249,7 @@ export const OrdersCart: React.FC = () => {
                       marginBottom: 3,
                     }}
                   >
-                    {titleTruncate(line?.product?.description ?? '-', 20)}
+                    {titleTruncate(productName ?? '-', 20)}
                   </p>
                 }
                 arrow={true}
@@ -261,13 +262,11 @@ export const OrdersCart: React.FC = () => {
                       ...theme.fontConfig.regular,
                     }}
                   >
-                    {line?.product?.description}
+                    {productName}
                   </span>
                 }
                 padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
+                border={{ borderRadius: 3 }}
               />
             )
           ) : (

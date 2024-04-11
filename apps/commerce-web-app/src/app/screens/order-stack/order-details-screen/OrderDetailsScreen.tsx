@@ -18,6 +18,8 @@ import {
   MultiToastType,
   MultiToast,
   ListInputItemOptions,
+  CfaOrderDetailsDefaultColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -90,6 +92,7 @@ import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
 import {
   UseTableConfigSelector,
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
@@ -152,10 +155,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -329,6 +334,14 @@ export const OrderDetailsScreen: React.FC = () => {
         ? manualDefaultConfig
         : manualOrderConfig
       : uploadOrderConfig;
+  if (!isUserPermittedToCreateOrder) {
+    columnConfig.skuCode = {
+      name: 'SKU Code',
+      field: 'checkboxNavigate',
+      isCheckboxField: false,
+    };
+  } 
+
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -800,6 +813,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
+
     if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       setFilteredData(
         response?.data?.lines?.filter((item) => {
@@ -814,7 +828,8 @@ export const OrderDetailsScreen: React.FC = () => {
         })
       );
     } else {
-      setFilteredData(response?.data?.lines);
+      const lines = saveChangesResponse?.data?.order?.lines ?? [];
+      setFilteredData(filteredData);
     }
   }, [searchTerm]);
 
@@ -973,6 +988,7 @@ export const OrderDetailsScreen: React.FC = () => {
     newLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => {
+
     setUpdatedData({
       productVariantId: productVariantId,
       updatedLine: updatedLineData,
@@ -1381,6 +1397,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     return temp;
   }, [response, response?.data]);
+
+
 
   return (
     <LinearGradient

@@ -31,9 +31,8 @@ export const initialMsgState: MsgState = {
     open: false,
     type: ChatActionType.SEND_PRICES,
     suggestions: [],
-    orderId: undefined,
+    entityId: undefined,
     customerId: '',
-    invoiceId: undefined,
   },
   scrollToBottom: false,
 };
@@ -79,48 +78,58 @@ export const msgSlice = createSlice({
     },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
       const message = action.payload;
-      if (typeof message.channel !== 'undefined') {
-        const msgChnl = message.channel;
-        const existingChannel = state.messages[msgChnl];
-        if (existingChannel) {
-          if (typeof message.message?._id !== 'undefined') {
-            const existingMessages = Object.fromEntries(
-              existingChannel?.map((x) => [x.message._id, x])
-            );
-            const oldMessage = existingMessages[message.message._id];
-            if (oldMessage) {
-              const oldMedia = Object.fromEntries(
-                oldMessage?.message?.media?.map((x, index) => [
-                  x?._id || index.toString(),
-                  x,
-                ]) || []
-              );
-              const media: Media[] =
-                message.message?.media?.map((item, index) => ({
-                  ...oldMedia?.[item?._id || index.toString()],
-                  ...item,
-                })) || [];
-              if (media.length) {
-                message.message.media = media;
-              }
-              existingMessages[message.message._id] = {
-                ...oldMessage,
-                ...message,
-              };
-            } else {
-              existingMessages[message.message._id] =
-                message as MessageEnvelope;
-            }
-            state.messages[msgChnl] = Object.values(existingMessages);
-          } else if (message.message) {
-            message.message._id = uuid.v4() as string;
-            existingChannel.push(message as MessageEnvelope);
-            state.messages[msgChnl] = existingChannel;
-          }
-        } else {
-          state.messages[msgChnl] = [message as MessageEnvelope];
-        }
+      if (!message || !message.channel || !message.message) {
+        return;
       }
+      const { channel, message: messagePayload } = message;
+
+      const existingChannel = [...(state.messages[channel] || [])];
+
+      if (messagePayload._id) {
+        // Update existing message
+        const existingMessageIndex = existingChannel.findIndex((msg) => {
+          const curr = { ...msg.message };
+          return curr._id === messagePayload._id;
+        });
+        if (existingMessageIndex !== -1) {
+          const oldMessage = {
+            ...existingChannel[existingMessageIndex],
+          };
+          const oldMedia = Object.fromEntries(
+            oldMessage?.message?.media?.map((x, index) => {
+              const media = { ...x };
+              return [media?._id || index.toString(), media];
+            }) || []
+          );
+          const media: Media[] =
+            message.message?.media?.map((item, index) => ({
+              ...oldMedia?.[item?._id || index.toString()],
+              ...item,
+            })) || [];
+          if (media.length) {
+            message.message.media = media;
+          }
+          existingChannel[existingMessageIndex] = {
+            ...oldMessage,
+            ...message,
+          };
+        } else {
+          // Insert new message
+          existingChannel.push(message as MessageEnvelope);
+        }
+      } else {
+        // Insert new message without _id
+        const newMessage = {
+          ...message,
+          message: { ...messagePayload, _id: uuid.v4() },
+        } as MessageEnvelope;
+        existingChannel.push(newMessage);
+      }
+
+      // Sort messages based on timetoken
+      existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
+
+      state.messages[channel] = existingChannel;
     },
     updateUnreadMessageCount(
       state,
@@ -166,6 +175,10 @@ export const msgSlice = createSlice({
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
       state.chatActionDrawer = { ...action?.payload };
     },
+    closeChatActionDrawer(state) {
+      state.chatActionDrawer.open = false;
+      state.chatActionDrawer.entityId = undefined;
+    },
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
     },
@@ -184,6 +197,7 @@ export const {
   clearUnreadData,
   updateChatActionDrawer,
   updateScrollToBottom,
+  closeChatActionDrawer,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>

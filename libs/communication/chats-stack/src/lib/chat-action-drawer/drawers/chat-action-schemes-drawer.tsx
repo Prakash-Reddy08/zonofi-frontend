@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionType,
   ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
@@ -17,19 +16,19 @@ import {
   Scheme,
   useGetAllSchemesMutation,
   dispatch,
-  updateChatActionDrawer,
   getChatActionDrawer,
   getCurrentChannel,
   getPaginationKey,
   updatePaginationKey,
   getConfigByTableKey,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (
@@ -260,16 +259,7 @@ export const ChatActionSchemesDrawer: React.FC<
 
   const onCloseSchemeDrawer = () => {
     setSelectedOptions([]);
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        orderId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const getRowCellDataMap = (data: Scheme[]) => {
@@ -363,15 +353,7 @@ export const ChatActionSchemesDrawer: React.FC<
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseSchemeDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseSchemeDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -396,7 +378,7 @@ export const ChatActionSchemesDrawer: React.FC<
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 

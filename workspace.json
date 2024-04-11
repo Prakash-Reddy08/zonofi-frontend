@@ -19,6 +19,7 @@
     "communication-web-app-e2e": "apps/communication-web-app-e2e",
     "communication-web-app-old": "apps/communication-web-app-old",
     "communication-web-app-old-e2e": "apps/communication-web-app-old-e2e",
+    "communication-zoey-stack": "libs/communication/zoey-stack",
     "field-collection": "libs/field-collection",
     "field-collection-auth-stack": "libs/field-collection/auth-stack",
     "field-collection-collection-stack": "libs/field-collection/collection-stack",
@@ -70,12 +71,12 @@
     "zono-money-helpers": "libs/zono-money/helpers",
     "zono-money-home-stack": "libs/zono-money/home-stack",
     "zono-money-onboarding-stack": "libs/zono-money/onboarding-stack",
-    "zono-money-order-stack": "libs/zono-money/order-stack",
     "zono-money-payment-stack": "libs/zono-money/payment-stack",
     "zono-money-profile-stack": "libs/zono-money/profile-stack",
     "zono-money-reward-stack": "libs/zono-money/reward-stack",
     "zono-money-store": "libs/zono-money/store",
-    "zono-money-vendor-stack": "libs/zono-money/vendor-stack"
+    "zono-money-vendor-stack": "libs/zono-money/vendor-stack",
+    "zono-money-whatsapp-stack": "libs/zono-money/whatsapp-stack"
   },
   "$schema": "./node_modules/nx/schemas/workspace-schema.json"
 }

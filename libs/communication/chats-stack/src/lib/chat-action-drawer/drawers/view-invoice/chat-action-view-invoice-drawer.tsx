@@ -1,24 +1,21 @@
-import { Drawer, Skeleton } from '@mui/material';
+import { Skeleton } from '@mui/material';
 import {
   InvoiceLine,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  AllInclusiveTable,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  ChatActionType,
   SHARED_SVGS,
-  TableSkeleton,
   ThemeContext,
   colors,
   downloadFile,
@@ -28,7 +25,6 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -38,6 +34,7 @@ import moment from 'moment';
 import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
 import './chat-action-view-invoice.scss';
 import { useNavigate } from 'react-router-dom';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;
@@ -77,16 +74,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   };
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        orderId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const columnConfig = useAppSelector(
@@ -468,30 +456,22 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   };
 
   useEffect(() => {
-    if (actionDrawer?.invoiceId) {
+    if (actionDrawer?.entityId) {
       fetchInvoiceDetails({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        inviteId: actionDrawer?.invoiceId,
+        inviteId: actionDrawer?.entityId,
       });
       getUploadedMedia({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         documentType: 'invoice',
-        entityId: actionDrawer?.invoiceId,
+        entityId: actionDrawer?.entityId,
         subType: 'invoice_copy',
       });
     }
   }, []);
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -518,6 +498,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
           <div className="invoice-list-container">{renderInvoiceDetails()}</div>
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

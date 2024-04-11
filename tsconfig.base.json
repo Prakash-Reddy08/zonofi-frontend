@@ -52,6 +52,9 @@
       "@zonofi/communication-components": [
         "libs/communication/components/src/index.ts"
       ],
+      "@zonofi/communication-zoey-stack": [
+        "libs/communication/zoey-stack/src/index.ts"
+      ],
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [
         "libs/field-collection/auth-stack/src/index.ts"
@@ -133,9 +136,6 @@
       "@zonofi/zono-money-onboarding-stack": [
         "libs/zono-money/onboarding-stack/src/index.ts"
       ],
-      "@zonofi/zono-money-order-stack": [
-        "libs/zono-money/order-stack/src/index.ts"
-      ],
       "@zonofi/zono-money-payment-stack": [
         "libs/zono-money/payment-stack/src/index.ts"
       ],
@@ -148,6 +148,9 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-vendor-stack": [
         "libs/zono-money/vendor-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-whatsapp-stack": [
+        "libs/zono-money/whatsapp-stack/src/index.ts"
       ]
     }
   },

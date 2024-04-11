@@ -21,6 +21,7 @@ import {
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
+import { createUUID } from '@zonofi/seller-utilities';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;
@@ -235,7 +236,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             flexDirection: 'column',
             marginTop: 12,
             minHeight: 144,
-            backgroundColor: colors.white.color,
+            backgroundColor: '#ecf0f4',
           },
         }}
         onClick={() => {
@@ -310,7 +311,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
             'activity',
             JSON.stringify({
               type: 'order',
-              conversation: { id: currentChannel?.customerId },
+              conversation: { id: createUUID() },
               channelId: currentChannel?.id,
               inviteId: currentChannel?.customerId,
               workspaceId: sellerWorkspaceId,

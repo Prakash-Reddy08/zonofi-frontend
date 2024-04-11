@@ -1,7 +1,7 @@
 import { FormControl, Input, InputAdornment } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-import './styles.css';
+import './styles.scss';
 import {
   dispatch,
   getThreadListSearchQuery,
@@ -29,8 +29,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
   return (
     <FormControl
       style={{
-        borderBottom: '1px solid #BFC0C2',
-        height: 60,
+        flex: 1,
       }}
     >
       <Input
@@ -42,7 +41,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           width: 'auto',
           background: '#ECF0F4',
           margin: 10,
-          borderRadius: 4,
+          borderRadius: 20,
         }}
         className="comms-font-size-regular"
         disableUnderline={true}
@@ -50,17 +49,27 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
         onChange={(e) => {
           dispatch(updateThreadListSearchQuery(e.target.value));
         }}
-        sx={{ ...theme.fontConfig.medium, color: '#808285' }}
-        placeholder="Search or start new thread"
+        sx={{ ...theme.fontConfig.regular, color: '#808285' }}
+        placeholder="Search"
         startAdornment={
+          <InputAdornment
+            position="end"
+            style={{ marginLeft: 10, marginRight: 10, cursor: 'pointer' }}
+          >
+            <COMMS_SVGS.Search color="#808285" />
+          </InputAdornment>
+        }
+        endAdornment={
           <InputAdornment
             onClick={() => {
               dispatch(updateThreadListSearchQuery(''));
             }}
             position="end"
-            style={{ marginRight: 10, cursor: 'pointer' }}
+            style={{ marginLeft: 10, marginRight: 15, cursor: 'pointer' }}
           >
-            <COMMS_SVGS.Search />
+            {threadListSearchQuery?.length !== 0 ? (
+              <COMMS_SVGS.CloseCross color="#808285" width={13} height={13} />
+            ) : null}
           </InputAdornment>
         }
       />

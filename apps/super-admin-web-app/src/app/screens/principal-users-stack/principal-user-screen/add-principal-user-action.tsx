@@ -13,6 +13,7 @@ import {
   emailValidate,
   gstinValidate,
   mobileNumberValidate,
+  validateGSTNumber,
   valueRequired,
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
@@ -236,7 +237,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     {
       label: 'GST Number*  ',
       key: 'gstin',
-      validationRules: [valueRequired],
+      validationRules: [valueRequired, validateGSTNumber],
     },
   ];
 

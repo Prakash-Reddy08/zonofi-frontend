@@ -10,3 +10,4 @@ export * from './dual-otp-screen/DualOtpScreen';
 export * from './add-auth-channel-screen/AddAuthChannelScreen';
 export * from './onboarding-screen/OnboardingScreen';
 export * from './whatsapp-onboarding-screen/WhatsAppOnboardingScreen';
+export * from './wa-invite-accept-screen/WAInviteAcceptScreen';

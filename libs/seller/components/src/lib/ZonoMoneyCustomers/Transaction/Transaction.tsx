@@ -38,6 +38,7 @@ const Transaction = () => {
 
   const getPaymentsData = async () => {
     const requestObject = {
+
       endDate: `${dates?.endDate} 23:59:59`,
       startDate: `${dates?.startDate} 00:00:00`,
       pageNo: pageNo,
@@ -50,6 +51,7 @@ const Transaction = () => {
       ...requestObject,
       searchKey: searchPaymentId,
     };
+    
     await fetchPaymentsTableList(
       searchPaymentId.length > 2 ? payloadObj : requestObject
     );

@@ -30,6 +30,7 @@ import {
   InviteLoadingScreen,
   OrderDetailsScreen,
   ViewInvoiceScreen,
+  ReviewInvoicesScreen,
 } from '../../screens';
 import {
   getIsAuthenticated,
@@ -108,6 +109,10 @@ export const AppNavigator = () => {
           <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
             <Route path=":orderId" element={<OrderDetailsScreen />} />
           </Route>
+          <Route
+            path={WEBROUTES.REVIEW_INVOICES}
+            element={<ReviewInvoicesScreen />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

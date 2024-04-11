@@ -319,6 +319,7 @@ export const ChatActionInvoiceCard: React.FC<ChatActionInvoiceCardProps> = ({
               }}
               width={18}
               onClick={() => onDownload(invoice)}
+              color={theme.secondary}
             />
           )}
           {isReview && (

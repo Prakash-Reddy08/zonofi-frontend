@@ -1,7 +1,4 @@
-import {
-  LoadingComponent,
-  LoadingSpinner,
-} from '@zonofi/zono-money-design-system';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
   OnGuestUserAuthenticated,
@@ -18,6 +15,10 @@ export const InviteLoadingScreen: React.FC = () => {
   const token = searchParams.get('token');
   const orderId = searchParams.get('poFileId');
   const invoiceId = searchParams.get('invoiceId');
+  const docNumbers = [
+    ...searchParams.getAll('docNumbers'),
+    ...searchParams.getAll('docNumber'),
+  ];
 
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetCustomerInviteDetailsQuery();
@@ -34,12 +35,16 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [inviteId]);
 
-  console.log(orderId, inviteDetailsResponse);
-
   useEffect(() => {
     if (inviteDetailsResponse?.isSuccess) {
       if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
       else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+      else if (docNumbers.length > 0)
+        navigate(
+          `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+            .map((docNumber) => `docNumbers=${docNumber}`)
+            .join('&')}`
+        );
       else navigate(WEBROUTES.ERROR_SCREEN);
     }
   }, [inviteDetailsResponse, orderId]);

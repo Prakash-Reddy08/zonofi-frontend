@@ -23,7 +23,17 @@ export type ColumnKey =
   | CustomerTrackPODetailsColumnKey
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
-  | ChatActionSendPricesEditColumnKey;
+  | ChatActionSendPricesEditColumnKey
+  | ZoeyPendingInvoiceColumnKey;
+
+export type ZoeyPendingInvoiceColumnKey =
+  | 'invoice'
+  | 'status'
+  // | 'orderNo'
+  | 'dueDate'
+  | 'invoiceAmt'
+  | 'customerName'
+  | 'action';
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
@@ -75,7 +85,8 @@ export type ChatActionViewOrderColumnKey =
   | 'moq'
   | 'price'
   | 'quantity'
-  | 'total';
+  | 'total'
+  | 'action';
 
 export type ChatActionViewOrderEditColumnKey =
   | 'skuCode'
@@ -619,6 +630,17 @@ export type UploadOrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
+export type CustomerPaymentsColumnKey =
+  | 'createdDate'
+  | 'paymentId'
+  | 'typeOfPayment'
+  | 'amount'
+  | 'status';
+
+export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
+
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
+
 export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
   | 'skuCode'
@@ -922,7 +944,11 @@ export type TableKey =
   | 'customerInvoice'
   | 'ledgerOutstanding'
   | 'workspace'
-  | 'chatActionViewInvoice';
+  | 'chatActionViewInvoice'
+  | 'zoeyPendingInvoice'
+  | 'principalPayments'
+  | 'cfaPayments'
+  | 'customerPayments';
 
 export type BankAccountColumnKey =
   | 'bankName'

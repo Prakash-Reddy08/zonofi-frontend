@@ -7,15 +7,16 @@ import {
 } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { getStatus } from '../invoices-list/invoices-list';
+import {getPaymentStatus} from '../payments-list/payments-list'
 import { useSearchParams } from 'react-router-dom';
+
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsHeaderProps {
   title?: string;
-  goBack: () => void;
+  goBack: () => void; 
   status?: string;
-  totalRecords?: number;
+  totalRecords?: string;
 }
 
 export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
@@ -49,7 +50,7 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
           {title}
         </Text>
         {status && (
-          <View style={{ marginLeft: 20 }}>{getStatus(status, theme)}</View>
+          <View style={{ marginLeft: 10,  marginTop: 6}}>{getPaymentStatus(status, theme)}</View>
         )}
         {totalRecords && (
           <div

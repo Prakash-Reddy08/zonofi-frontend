@@ -1,49 +1,65 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   InvoiceMessage,
   OrderMessage,
-  PaymentMesssage,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import { loggedInUserType } from '@zonofi/seller-utilities';
+import {
+  loggedInUserType,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
+
+interface OrderCardDataProps {
+  title?: string;
+  subTitle?: string;
+  subHeading?: JSX.Element;
+  image?: string;
+  infoSection1?: { key: string; value: string }[];
+  footerText?: string;
+  buttons?: {
+    id: string;
+    text: string;
+    onClick: () => void;
+    color?: string;
+    isLoading?: boolean;
+  }[];
+}
 
 export const OrderCardData = (
   theme: Theme,
-  data: OrderMessage | InvoiceMessage | PaymentMesssage,
+  data: OrderMessage | InvoiceMessage,
   onActionButton: (type: ChatActionType) => void,
   loggedInUserType: loggedInUserType,
   buttonIsLoading: {
     [key: string]: boolean;
   }
-): {
-  [key: string]: {
-    title?: string;
-    subTitle?: string;
-    subHeading?: JSX.Element;
-    image?: string;
-    infoSection1?: { key: string; value: string }[];
-    buttons?: {
-      text: string;
-      onClick: () => void;
-      color?: string;
-      isLoading?: boolean;
-    }[];
-  };
-} => {
+): Record<string, OrderCardDataProps> => {
   const order = data as OrderMessage;
-  const payment = data as PaymentMesssage;
   const invoice = data as InvoiceMessage;
 
-  const str = payment.text;
-
+  const str = order.text;
   // Split the string into an array using "/n" as the delimiter
   const parts = str?.split('/n');
+  const orderLines = order?.orderLines;
 
-  // Join the array elements using newline character "\n"
-  const parsedString = parts?.join('\n');
+  const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
   return {
     addingItems: {
@@ -55,121 +71,76 @@ export const OrderCardData = (
           style={theme.fontConfig.regular}
         >
           Your order is ready for submission. Please review and submit
+          <br />
+          <br />
+          <div>
+            <span
+              className="text comms-font-size-medium"
+              style={theme.fontConfig.semiBoldRegFW}
+            >
+              {`Your requirement is
+          
+          `}
+            </span>
+            <br></br>
+            <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
+              {orderLines?.map((line) => (
+                <>
+                  {`${line?.skuName}-${line?.quantity}`}
+                  <br />
+                </>
+              ))}
+            </div>
+          </div>
         </div>
       ),
       infoSection1: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
+      footerText: `Team ${sellerName}`,
     },
     submitted: {
-      title: '🛒 Order Received 🎉',
+      title: '📋Order Estimate',
       image: orderCardImg.orderSubmitted,
       subHeading: (
         <div
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          We have received your order, we will send you the final estimate as
-          soon as possible.
+          Thanks for your confirmation! Your order estimate is
         </div>
       ),
       infoSection1: [
         {
-          key: '🛍️ Order No: ',
+          key: '🛍️ Order Id: ',
           value: order?.refOrderNumber || '',
         },
 
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
+            Number(order?.orderSaving)
+              ? `| Discount: ${getFormattedAmount(
+                  Number(order?.orderSaving) / 100 || 0
+                )}`
+              : ''
+          } ${
+            Number(order?.tax)
+              ? ` | Tax: ${getFormattedAmount(Number(order?.tax) || 0)}`
+              : ''
+          }`,
+        },
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(Number(order?.netAmount) || 0),
+        },
       ],
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
+      footerText: `Team ${sellerName}`,
     },
-    approvedOld: {
-      title: '✅ Order Approved',
-      subHeading: (
-        <div
-          className="text comms-font-size-regular"
-          style={theme.fontConfig.regular}
-        >
-          You have approved the{' '}
-          <span style={theme.fontConfig.semiBold}>
-            Order 🛍️ {order?.orderId?.toString()}
-          </span>
-          , and now you can invoice the order.
-        </div>
-      ),
-      infoSection1: [
-        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
-        {
-          key: '💰 Total Order Value: ',
-          value: getFormattedAmount(Number(order?.orderValue) || 0),
-        },
-        ...(Number(order?.orderSaving)
-          ? [
-              {
-                key: '💸 Discount: ',
-                value: getFormattedAmount(Number(order?.orderSaving) || 0),
-              },
-            ]
-          : []),
-        ...(Number(order?.tax)
-          ? [
-              {
-                key: '🧾 Tax: ',
-                value: getFormattedAmount(Number(order?.tax) || 0),
-              },
-            ]
-          : []),
-        {
-          key: '💳 Net Order Value: ',
-          value: getFormattedAmount(order?.orderValue || 0),
-        },
-      ],
-      buttons: getButtons(
-        loggedInUserType !== 'distributor'
-          ? ['createInvoice', 'viewOrder']
-          : ['viewOrder'],
-        onActionButton,
-        buttonIsLoading
-      ),
-    },
-    waitingForCNF: {
-      title: 'Order Waiting for Confirmation',
-      infoSection1: [
-        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
-        {
-          key: '💰 Total Order Value: ',
-          value: getFormattedAmount(Number(order?.orderValue) || 0),
-        },
-        ...(Number(order?.orderSaving)
-          ? [
-              {
-                key: '💸 Discount: ',
-                value: getFormattedAmount(Number(order?.orderSaving) || 0),
-              },
-            ]
-          : []),
-        ...(Number(order?.tax)
-          ? [
-              {
-                key: '🧾 Tax: ',
-                value: getFormattedAmount(Number(order?.tax) || 0),
-              },
-            ]
-          : []),
-        {
-          key: '💳 Net Order Value: ',
-          value: getFormattedAmount(order?.orderValue || 0),
-        },
-      ],
-      buttons: getButtons(
-        loggedInUserType !== 'distributor'
-          ? ['createInvoice', 'viewOrder']
-          : ['viewOrder'],
-        onActionButton,
-        buttonIsLoading
-      ),
-    },
+
     approved: {
       title: '✅ Final Order Estimate',
       image: orderCardImg.orderConfirmed,
@@ -178,7 +149,7 @@ export const OrderCardData = (
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          Your order has been confirmed!. Now you can invoice the order.
+          Your order is confirmed!
         </div>
       ),
       infoSection1: [
@@ -192,7 +163,7 @@ export const OrderCardData = (
           value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
             Number(order?.orderSaving)
               ? `| Discount: ${getFormattedAmount(
-                  Number(order?.orderSaving) || 0
+                  Number(order?.orderSaving) / 100 || 0
                 )}`
               : ''
           } ${
@@ -213,6 +184,7 @@ export const OrderCardData = (
         onActionButton,
         buttonIsLoading
       ),
+      footerText: `Team ${sellerName}`,
     },
     invoice: {
       title: '💵 Invoice Details',
@@ -222,13 +194,17 @@ export const OrderCardData = (
           className="text comms-font-size-regular"
           style={theme.fontConfig.regular}
         >
-          A new invoice has been raised for you!
+          A new invoice is created!
           <br />
-          Order No:{' '}
-          <span className="link">{invoice?.refOrderNumber ?? '-'}</span>
+          {/* Order No:{' '}
+          <span className="link">{invoice?.refOrderNumber ?? '-'}</span> */}
         </div>
       ),
       infoSection1: [
+        {
+          key: '🛍️ Order Id: ',
+          value: order?.refOrderNumber || '',
+        },
         { key: '📄 Invoice No. : ', value: invoice?.invoiceNumber || '-' },
         {
           key: '💸 Total Invoiced Value: ',
@@ -252,120 +228,11 @@ export const OrderCardData = (
         onActionButton,
         buttonIsLoading
       ),
-    },
-    confirmPaymentReceived: {
-      subTitle: 'Payment Details Confirmed',
-      image: orderCardImg.paymentConfirmation,
-      subHeading: (
-        <div
-          className="text comms-font-size-regular"
-          style={theme.fontConfig.regular}
-        >
-          Your payment is confirmed! We will update your ledger accordingly.
-        </div>
-      ),
-      infoSection1: [
-        ...(payment?.paymentDate
-          ? [
-              {
-                key: '🗓️ Date: ',
-                value: moment(payment?.paymentDate)
-                  .add(-5, 'hours')
-                  .add(-30, 'minutes')
-                  .format('DD/MM/YYYY, , h:mm a'),
-              },
-            ]
-          : []),
-        {
-          key: '💲Amount Received: ',
-          value: getFormattedAmount(payment?.amountReceived || 0),
-        },
-        ...(payment?.date
-          ? [
-              {
-                key: '🏛️ Bank Transaction Id ',
-                value: payment?.bankTransactionId,
-              },
-            ]
-          : []),
-        ...(payment?.date
-          ? [
-              {
-                key: '🆔 UPI ID: ',
-                value: payment?.upiId,
-              },
-            ]
-          : []),
-        ...(payment?.date
-          ? [
-              {
-                key: '🔁 UPI Transaction Id:',
-                value: payment?.paymentRefCode,
-              },
-            ]
-          : []),
-      ],
-    },
-    payment: {
-      subTitle: 'Your Payment Details',
-      image: orderCardImg.paymentReceived,
-      subHeading: (
-        <div
-          className="text comms-font-size-regular"
-          style={theme.fontConfig.regular}
-        >
-          Thanks for doing the payment! We will confirm the receipt in a short
-          while!
-        </div>
-      ),
-      infoSection1: [
-        ...(payment?.transactionDate
-          ? [
-              {
-                key: '🗓️ Date: ',
-                value: payment?.transactionDate,
-              },
-            ]
-          : []),
-        {
-          key: '💲Amount Received: ',
-          value: getFormattedAmount(Number(payment?.amountReceived) || 0),
-        },
-        ...(payment?.bankTransactionId
-          ? [
-              {
-                key: '🏛️ Bank Transaction Id: ',
-                value: payment?.bankTransactionId,
-              },
-            ]
-          : []),
-        ...(payment?.upiId
-          ? [
-              {
-                key: '🆔 UPI ID: ',
-                value: payment?.upiId,
-              },
-            ]
-          : []),
-        ...(payment?.upiTransactionId
-          ? [
-              {
-                key: '🔁 UPI Transaction Id:',
-                value: payment?.paymentRefCode,
-              },
-            ]
-          : []),
-      ],
-      buttons: getButtons(
-        ['confirmPaymentReceived', 'paymentNotReceived'],
-        onActionButton,
-        buttonIsLoading
-      ),
+      footerText: `Team ${sellerName}`,
     },
     requirement: {
       title: '',
       image: orderCardImg.requiremt,
-
       infoSection1: [],
       subHeading: (
         <div
@@ -377,16 +244,12 @@ export const OrderCardData = (
           `}
           <br></br>
           <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-            {parts?.map((line) => (
+            {parts?.map((line, index) => (
               <>
-                {line}
+                `{index + 1}. {line}
                 <br />
               </>
             ))}
-          </div>
-          <div style={{ ...theme.fontConfig.semiBold, marginTop: 16 }}>
-            Note: Copy and send this message to get instant estimate. order
-            would be created after your confirmation.
           </div>
         </div>
       ),
@@ -424,15 +287,6 @@ const actionsButtons = (
     text: 'Upload Invoice',
     onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
   },
-  confirmPaymentReceived: {
-    text: 'Confirm Payment Received',
-    onClick: () => onActionButton(ChatActionType.PAYMENT_RECEIVED),
-  },
-  paymentNotReceived: {
-    text: 'Payment Not Received',
-    onClick: () => onActionButton(ChatActionType.PAYMENT_REJECTED),
-    color: '#EA0500',
-  },
 });
 
 const getButtons = (
@@ -442,6 +296,7 @@ const getButtons = (
     [key: string]: boolean;
   }
 ) =>
-  buttons.map(
-    (buttonKey) => actionsButtons(buttonIsLoading, onActionButton)[buttonKey]
-  );
+  buttons.map((buttonKey) => ({
+    ...actionsButtons(buttonIsLoading, onActionButton)[buttonKey],
+    id: buttonKey,
+  }));

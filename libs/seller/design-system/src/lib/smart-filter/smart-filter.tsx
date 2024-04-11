@@ -144,6 +144,52 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 includePendingInvites: true,
               });
             break;
+          case ListInputItemOptions.ledgerTransactionType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.ledgerTransactionType,
+                inputItems: [
+                  { id: 'INV', value: 'Purchase Invoice', selected: false },
+                  {
+                    id: 'PYMNT',
+                    value: 'Payment Transaction',
+                    selected: false,
+                  },
+                  {
+                    id: 'CN',
+                    value: 'Credit Note',
+                    selected: false,
+                  },
+                  {
+                    id: 'DN',
+                    value: 'Debit Note',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.outstandingTransactionType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.outstandingTransactionType,
+                inputItems: [
+                  { id: 'INV', value: 'Purchase Invoice', selected: false },
+                  {
+                    id: 'CN',
+                    value: 'Credit Note',
+                    selected: false,
+                  },
+                  {
+                    id: 'DN',
+                    value: 'Debit Note',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
+
           case ListInputItemOptions.multiMapping:
             dispatch(
               addListInputItems({
@@ -508,6 +554,42 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                   },
                   { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.paymentStatus:
+            
+          // PAID = 'P',
+          // FAILED = 'F',
+          // CREATED = 'C',
+          // CONFIRMED = 'CNF',
+          // Cancelled = 'N',
+          // Settled = 'SS',
+          // Settlment_Initiated = 'SSI'
+
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.paymentStatus,
+                inputItems: [
+                  { id: 'P', value: 'Paid', selected: false },
+                  { id: 'F', value: 'Failed', selected: false },
+
+                  {
+                    id: 'C',
+                    value: 'Created',
+                    selected: false,
+                  },
+                  {
+                    id: 'CNF',
+                    value: 'Confirmed',
+                    selected: false,
+                  },
+                  {
+                    id: 'N',
+                    value: 'Cancelled',
+                    selected: false,
+                  },
                 ],
               })
             );

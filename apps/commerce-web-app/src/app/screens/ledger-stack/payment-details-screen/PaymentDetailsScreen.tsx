@@ -30,12 +30,15 @@ import { View } from 'react-native';
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
+
   const navigate = useNavigate();
   const location = useLocation();
-  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
+  const goBackPath =
+    location?.state?.pathName ??
+    location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
   const [sortDirection, setSortDirection] = useState('DESC');
-  const paymentId = params.paymentId ?? '';
+  const paymentId = params.paymentId ?? location?.state?.paymentId;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -52,7 +55,8 @@ export const PaymentDetailsScreen: React.FC = () => {
     fetch({
       paymentId: paymentId,
       includeSettlement: true,
-      workspaceId: selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
+      workspaceId:
+        selectedCustomerDetails.id || principalWorkspaceDetails.customerId,
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
   }, []);
@@ -108,7 +112,8 @@ export const PaymentDetailsScreen: React.FC = () => {
           goBack={() => {
             navigate(goBackPath, { state: location.state });
           }}
-          totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
+          status={location?.state?.paymentId ? response?.data?.status ?? '' : undefined}
+          totalRecords={String(response?.data?.paymentInvoiceMap?.length) ?? '0'}
         />
         <PaymentDetailsSummary paymentDetails={response?.data} />
       </View>

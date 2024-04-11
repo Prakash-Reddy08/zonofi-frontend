@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { KeyboardEvent, useContext, useState } from 'react';
 import {
   AllInclusiveTable,
   ThemeContext,
@@ -11,13 +11,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { ChatActionCreateInvoiceInput } from './chat-action-create-invoice-input';
+
+interface InvoiceLine extends LineData {
+  editedQty?: number;
+  editedAmt?: number;
+}
 
 export const ChatActionCreateInvoiceEdit: React.FC<{
-  lines: LineData[];
+  lines: InvoiceLine[];
   updateView: () => any;
   onChangeInvoiceQty: (orderId: number, newQty: number) => any;
 }> = ({ lines, updateView, onChangeInvoiceQty }) => {
   const theme = useContext(ThemeContext).theme;
+  // const [focusedInput, setFocusedInput] = useState<number>();
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('chatActionCreateInvoice')
@@ -27,6 +34,31 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
     onChangeInvoiceQty(orderId, Number(newVal));
   };
 
+  // const moveToNext = (currentIndex: number) => {
+  //   const newIndex = currentIndex + 1;
+  //   if (newIndex !== lines?.length) {
+  //     setFocusedInput(newIndex);
+  //   }
+  // };
+  // const moveToPrevious = (currentIndex: number) => {
+  //   const newIndex = currentIndex - 1;
+  //   if (newIndex !== -1) {
+  //     setFocusedInput(newIndex);
+  //   }
+  // };
+
+  // const keyHandler = (
+  //   event: KeyboardEvent<HTMLInputElement>,
+  //   index: number
+  // ) => {
+  //   if (event.shiftKey && event.key === 'Tab') {
+  //     event.preventDefault();
+  //     moveToPrevious(index);
+  //   } else if (event.key === 'Tab') {
+  //     moveToNext(index);
+  //   }
+  // };
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -35,8 +67,13 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
     null
   );
 
-  const getRowCellDataMap = (data: LineData[]) => {
+  const getRowCellDataMap = (data: InvoiceLine[]) => {
     return data.map((line, index) => {
+      let discount = false;
+      const discountedPrice = Number(line?.discountedUnitPrice);
+      if (Number(line?.unitPrice) !== discountedPrice) {
+        discount = true;
+      }
       return {
         skuCode: line?.productVariant?.sku,
         title: {
@@ -44,21 +81,38 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
           promotionId: Number(line?.promotionIds?.[0]) || 0,
           textOverflowLimit: 40,
         },
-        pts: getFormattedAmount(Number(line?.unitPrice)),
+        pts: discount ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+            }}
+          >
+            <span>{getFormattedAmount(discountedPrice || 0)}</span>
+            <span style={{ textDecorationLine: 'line-through', opacity: 0.7 }}>
+              {getFormattedAmount(Number(line?.unitPrice) || 0)}
+            </span>
+          </div>
+        ) : (
+          <span>{getFormattedAmount(Number(line?.unitPrice) || 0)}</span>
+        ),
         orderedQty: line?.quantity,
         invoicedQty: (
-          <InputField
-            initialVal={line?.invoiceLineSummary?.totalQty}
+          <ChatActionCreateInvoiceInput
+            key={index}
+            initialVal={line?.editedQty?.toString()}
+            maxVal={line?.quantity?.toString()}
+            focused={false}
+            // focused={focusedInput === index}
             onChange={(newVal) => {
               onChange(newVal, line?.id);
             }}
-            maxVal={line?.quantity}
-            key={index}
           />
         ),
-        invoicedAmt: getFormattedAmount(
-          Number(line?.invoiceLineSummary?.totalAmount)
-        ),
+        invoicedAmt:
+          (line?.editedAmt && getFormattedAmount(Number(line?.editedAmt))) ||
+          '0',
       };
     });
   };
@@ -80,39 +134,5 @@ export const ChatActionCreateInvoiceEdit: React.FC<{
         data={getRowCellDataMap(lines ?? [])}
       />
     </>
-  );
-};
-
-const InputField = ({ initialVal, onChange, maxVal }) => {
-  const [val, setVal] = useState(initialVal);
-
-  return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-      }}
-    >
-      <input
-        style={{
-          padding: 10,
-          width: 60,
-          borderRadius: 6,
-          borderStyle: 'solid',
-          borderWidth: 1,
-          borderColor: '#4481B480',
-          textAlign: 'center',
-        }}
-        onChange={(e) => setVal(e?.target.value)}
-        onBlur={() => {
-          if (Number(val) <= maxVal) {
-            onChange(val);
-          } else {
-            setVal(maxVal);
-          }
-        }}
-        value={val}
-      />
-    </div>
   );
 };

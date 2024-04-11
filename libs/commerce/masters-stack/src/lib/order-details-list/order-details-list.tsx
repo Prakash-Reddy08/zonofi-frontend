@@ -125,7 +125,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
     id: 0,
@@ -304,6 +304,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     };
 
     const lineData = orderItems.map((item) => {
+      let discount = false;
+      const discountedPrice = Number(item?.discountedUnitPrice);
+      if (Number(item?.unitPrice) !== discountedPrice) {
+        discount = true;
+      }
+
       const orderLine: EditLineData = {
         ...getFilteredObj(item),
         newQty:
@@ -350,7 +356,22 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             textOverflowLimit={17}
           />
         ),
-        pts: getFormattedAmount(Number(item?.unitPrice)),
+        pts: discount ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+            }}
+          >
+            <span>{getFormattedAmount(discountedPrice || 0)}</span>
+            <span style={{ textDecorationLine: 'line-through', opacity: 0.7 }}>
+              {getFormattedAmount(Number(item?.unitPrice) || 0)}
+            </span>
+          </div>
+        ) : (
+          <span>{getFormattedAmount(Number(item?.unitPrice) || 0)}</span>
+        ),
         tax: (
           <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
             <Text
@@ -390,7 +411,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             productVariantId: number,
             updatedLineData?: EditLineData
           ) => {
-   
             if (actionType === 'deleteLine') {
               if (data?.length > 1) {
                 updateEditableData(
@@ -592,14 +612,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     },
   };
 
-  if (!isUserPermittedToCreateOrder) {
-    const newColumnConfigKeyValue: ColumnConfig = {
-      ...columnConfig.skuCode,
-      isCheckboxField: false,
-    };
-    const columnKey: CfaOrderDetailsDefaultColumnKey = 'skuCode';
-    columnConfig[columnKey] = newColumnConfigKeyValue;
-  }
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,

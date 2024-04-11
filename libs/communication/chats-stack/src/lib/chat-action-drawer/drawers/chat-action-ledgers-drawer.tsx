@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionType,
   MessageType,
   TableSkeleton,
   ThemeContext,
@@ -11,20 +10,20 @@ import {
 import {
   useAppSelector,
   dispatch,
-  updateChatActionDrawer,
   getChatActionDrawer,
   useGetCustomerLedgerMutation,
   getWorkspaceId,
   getCurrentChannel,
   PartyAccountBook,
   getConfigByTableKey,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (type: MessageType, data: any[], text?: string) => void;
@@ -224,28 +223,11 @@ export const ChatActionsLedgersDrawer: React.FC<
   const onCloseLedgerDrawer = () => {
     setSelectedOptions([]);
     setNote('');
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        orderId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseLedgerDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 4200 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseLedgerDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -275,6 +257,6 @@ export const ChatActionsLedgersDrawer: React.FC<
           {listOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

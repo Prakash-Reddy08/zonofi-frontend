@@ -1,35 +1,21 @@
-import React, {
-  ChangeEvent,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
+  FileUploadOutput,
   LoadingSpinner,
-  MessageType,
   OrderStatusEnum,
-  RadioButton,
   SHARED_SVGS,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import {
-  Autocomplete,
-  InputAdornment,
-  TextField,
-  TextareaAutosize,
-} from '@mui/material';
-import { MediaPreview } from '../../../media-preview';
+import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   CreateOrderResponse,
-  OrderData,
   getChatActionDrawer,
   getWorkspaceId,
   useAppSelector,
@@ -53,15 +39,15 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     dueDate: string;
     disableAmount: boolean;
     note: string;
-    uploadType: 'image' | 'file';
+    // uploadType: 'image' | 'file';
   };
   onChange: (val: string | any[], name: string) => any;
   errorInput: string;
   onUpload: () => any;
-  uploadedFiles: any[];
+  uploadedFiles: FileUploadOutput[];
   handleRemoveFile: (index: number) => any;
-  areFilesValid: boolean;
   currentOrder: CreateOrderResponse;
+  uploadError: string;
 }> = ({
   invoiceDetails,
   onChange,
@@ -69,8 +55,8 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   onUpload,
   uploadedFiles,
   handleRemoveFile,
-  areFilesValid,
   currentOrder,
+  uploadError,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -81,6 +67,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
 
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
 
+  console.log('uploadedFiles: ', uploadedFiles);
   const getOrders = () => {
     fetchOrders({
       params: {
@@ -508,7 +495,31 @@ export const ChatActionCreateInvoiceForm: React.FC<{
       >
         Upload Invoice*
       </span>
-      <div
+      {errorInput === 'uploadInvoice' && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          Please upload an invoice
+        </span>
+      )}
+      {uploadError?.length !== 0 && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          {uploadError}
+        </span>
+      )}
+      {/* <div
         style={{
           display: 'flex',
           width: 130,
@@ -528,10 +539,11 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           text="File"
           size={18}
         />
-      </div>
+      </div> */}
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
         }}
       >
         <div
@@ -539,15 +551,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            border: '1px dashed #29346280',
-            borderRadius: 4,
+            border: '1px dashed #BFC0C2',
+            borderRadius: 5,
             background: '#f7f9fd',
-            width: 60,
-            height: 60,
             marginTop: 10,
             marginRight: 10,
             cursor: 'pointer',
           }}
+          className="invoice-media-preview"
           onClick={onUpload}
         >
           <img
@@ -557,36 +568,118 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             height={30}
           />
         </div>
-        <MediaPreview
+        {MediaPreview({
+          files: uploadedFiles,
+          theme: theme,
+          handleRemoveFile: handleRemoveFile,
+        })}
+        {/* <MediaPreview
           type={MessageType.MEDIA}
           files={uploadedFiles}
           handleRemoveFile={handleRemoveFile}
-        />
+        /> */}
       </div>
-      {errorInput === 'uploadInvoice' && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-small"
-        >
-          Please upload an invoice
-        </span>
-      )}
-      {!areFilesValid && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-small"
-        >
-          Invalid File Type
-        </span>
-      )}
     </div>
   );
+};
+
+const MediaPreview = ({
+  files,
+  theme,
+  handleRemoveFile,
+}: {
+  files: FileUploadOutput[];
+  theme: any;
+  handleRemoveFile: (index: number) => any;
+}) => {
+  return files?.map((file, index) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          borderRadius: 5,
+          marginTop: 10,
+          marginRight: 10,
+        }}
+        className="invoice-media-preview"
+      >
+        <COMMS_SVGS.XCircleIcon
+          className="invoice-media-remove"
+          onClick={() => handleRemoveFile(index)}
+        />
+        {file?.file?.type.startsWith('image') ? (
+          <img
+            src={file?.uri as string}
+            alt={file?.name}
+            width={'100%'}
+            height={'100%'}
+            style={{
+              borderRadius: 5,
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <COMMS_SVGS.FileBlue className="invoice-media-preview-file" />
+          </div>
+        )}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: 10,
+            display: 'flex',
+            background: colors.white.color,
+            borderTop: '1px solid #BFC0C2',
+            borderBottomLeftRadius: 5,
+            borderBottomRightRadius: 5,
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ paddingRight: 5 }}>
+            <COMMS_SVGS.FileBlue />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span
+              className="comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.medium,
+              }}
+            >
+              {file?.name?.length > 10
+                ? file?.name?.substring(0, 13) + '...'
+                : file?.name}
+            </span>
+            <span
+              className="comms-font-size-small"
+              style={{
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {file?.file?.type ===
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                ? 'Excel'
+                : file?.file?.type?.replace(/(.*)\//g, '')?.toUpperCase()}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  });
 };

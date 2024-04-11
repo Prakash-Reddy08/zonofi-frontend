@@ -1,99 +1,188 @@
-import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
-  UpdatedLine,
+  ProductVariants,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
-  getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateActionToastData,
-  updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useUpdateOrderByCfaMutation,
-  useUpdateOrderMutation,
-  useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChatActionType,
-  ThemeContext,
-  getFormattedAmount,
-  colors,
   OrderStatusEnum,
-  actionToastContent,
-  MultiToastType,
+  TableSkeleton,
+  ThemeContext,
+  WarningModal,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import moment from 'moment';
-import { OrderDataLine, ViewOrderTable } from './view-order-table';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { Avatar } from '../../../avatar';
-
-interface OrderData {
-  skuCount: string;
-  discount: number;
-  tax: number;
-  total: number;
-  totalWithTax: number;
-  invoiceNumber: string;
-  invoiceValue: number;
-  createdDate: string;
-  lines: OrderDataLine[];
-  importSource: string;
-  poFileId: string;
-  status: string;
-  orderNumber?: string;
-  customerId: string;
-  customerName: string;
-}
+import { ApproveFooter } from './approve-footer';
+import { OrderData, OrderDataLine } from './interface';
+import { DetailsHeader } from './details-header';
+import { SummarySection } from './summary-section';
+import { OrderDetails } from './order-details';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
+  const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
-  const [isEdit, setIsEdit] = useState(false);
   const [data, setData] = useState<OrderData>();
+  const [editLineId, setEditLineId] = useState<number | string>(-1);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { open, entityId: orderId, customerId } = actionDrawer;
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchOrder] = useGetOrderDetailsMutation();
-  const [fetchPoFile] = useGetTrackPODetailsMutation();
-  const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
-  const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
+  const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
   const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
-  const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
-  const editConfig = useAppSelector(
-    getConfigByTableKey('chatActionViewOrderEdit')
-  );
+  const [replaceOrderLine, replaceOrderLineResponse] =
+    useUpdateOrderByCfaMutation();
 
-  const { open, orderId, customerId } = actionDrawer;
+  const isPoFile = _.isNaN(Number(orderId));
+
+  const onReplace = (product: ProductVariants) => {
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
+    })?.[0];
+    const body = {
+      customerId: customerId,
+      lines: [
+        {
+          productVariantId: product?.id,
+          poFileLineId: selectedLine?.poFileLineId,
+          quantity: product?.minOrderQty?.toString(),
+          orderLineId: selectedLine?.orderLineId,
+        },
+      ],
+      orderId:
+        selectedLine?.orderId?.toString() ||
+        filteredData?.find((x) => x.orderId)?.orderId?.toString(),
+      poFileId: data?.poFileId,
+    };
+
+    replaceOrderLine({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
+
+  const onIncrementDecrement = () => {
+    const selectedLine = filteredData?.filter((line) => {
+      return line?.productVariantId === editLineId;
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onAddNewProduct = (selectedProduct: ProductVariants) => {
+    let body: any = {
+      customerId: customerId,
+      lines: [
+        {
+          quantity: selectedProduct?.minOrderQty,
+          productVariantId: selectedProduct?.productVariantId,
+        },
+      ],
+    };
+    if (isPoFile) {
+      body = {
+        ...body,
+        orderId: filteredData?.find((line) => line?.orderId)?.orderId,
+      };
+    } else {
+      body = { ...body, orderId: orderId };
+    }
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
+
+  const onSaveChanges = (id: number) => {
+    const selectedLine = filteredData?.filter((line) => {
+      return line?.productVariantId === id;
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDelete = () => {
+    setShowWarningModal(true);
+  };
+
+  const onConfirmDelete = () => {
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: selectedLine?.productVariantId,
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+        poFileId: data?.poFileId,
+      },
+    });
+  };
 
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.VIEW_ORDER,
-        suggestions: [],
-        orderId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
     setData(undefined);
   };
 
   const getOrder = async () => {
-    if (_.isNaN(Number(orderId))) {
+    if (isPoFile) {
       await fetchPoFile({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
@@ -101,12 +190,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includeTax: true,
           pofileId: String(orderId),
         },
-      })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromPO(response);
-          setData(data);
-        });
+      });
     } else {
       fetchOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -119,141 +203,129 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includePromotions: true,
           customerId,
         },
+      });
+    }
+  };
+
+  const getUpdatedNonUpdatedAndNewObjects = (
+    oldArray: OrderDataLine[],
+    updatedArray: OrderDataLine[]
+  ) => {
+    const updatedObjects = updatedArray
+      ?.filter((updatedObj) => {
+        return oldArray?.some(
+          (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+        );
       })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromOrder(response);
-          setData(data);
-        });
-    }
-  };
-
-  const onEditOrder = (orderId: string, lines: OrderDataLine[]) => {
-    const updatedLines: UpdatedLine[] = lines?.map((line) => {
-      const { productVariantId, newQty, poFileLineId } = line;
-      const lineData: UpdatedLine = {
-        productVariantId,
-        quantity: newQty?.toString(),
-      };
-      if (poFileLineId) lineData.poFileLineId = poFileLineId;
-      return lineData;
-    });
-    editOrder({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      body: {
-        orderId: orderId,
-        customerId: customerId,
-        lines: updatedLines,
-      },
-    });
-  };
-
-  const onSaveChanges = async () => {
-    const groupedOrders: Record<string, OrderDataLine[]> = {};
-    const updatedLines = data?.lines?.filter(
-      (item) => item?.newQty !== item?.quantity
-    );
-    updatedLines.forEach((orderDataLine) => {
-      const orderId = orderDataLine.orderId?.toString();
-      if (groupedOrders[orderId]) {
-        groupedOrders[orderId].push(orderDataLine);
-      } else {
-        groupedOrders[orderId] = [orderDataLine];
-      }
-    });
-
-    await Promise.all(
-      Object.entries(groupedOrders).map(([orderId, lines]) =>
-        onEditOrder(orderId, lines)
-      )
-    );
-
-    setIsEdit(false);
-  };
-
-  const summaryData = [
-    { header: 'SKU Count', value: data?.skuCount || '0' },
-    {
-      header: 'Total Order Value',
-      value: getFormattedAmount(data?.total - data?.discount),
-    },
-    {
-      header: '(-) Scheme Savings',
-      value: getFormattedAmount(data?.discount),
-      color: '#6BBE4E',
-    },
-    {
-      header: '(+) Tax',
-      value: getFormattedAmount(data?.tax || 0),
-      color: '#EA0500',
-    },
-    {
-      header: '(=) Net Order Value',
-      value: getFormattedAmount(data?.totalWithTax),
-      color: '#E6A000',
-    },
-    {
-      header: 'Invoice Value',
-      value: getFormattedAmount(data?.invoiceValue),
-    },
-  ];
-
-  const columnConfig = isEdit ? editConfig : viewConfig;
-
-  React.useEffect(() => {
-    if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
-      const actionToastContentData = actionToastContent({
-        actionPerformed: 'approved',
-        entity: 'order',
+      ?.map((updatedObj) => {
+        const oldObj = oldArray?.find(
+          (old) => old.productVariantId === updatedObj.productVariantId
+        );
+        return { ...updatedObj, moq: oldObj?.moq };
       });
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: actionToastContentData.description,
-          type: MultiToastType.SUCCESS,
-        })
+
+    const newObjects = updatedArray?.filter((updatedObj) => {
+      return !oldArray?.some(
+        (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
       );
-      onCloseActionDrawer();
-    }
-  }, [approveOrderResponse, approvePoResponse]);
+    });
 
-  const handleApprove = () => {
-    if (_.isNaN(Number(orderId))) {
-      approvePo({
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        customerId: customerId,
-        poFileId: orderId?.toString(),
-        status: 'Approved',
-      });
-    } else {
-      approveOrder({
-        workspaceId: workspaceId,
-        body: [
-          {
-            orderId: Number(orderId),
-            status: OrderStatusEnum.APPROVED,
-          },
-        ],
+    let nonUpdatedObjects = oldArray?.filter((oldObj) => {
+      return !updatedArray?.some(
+        (updatedObj) =>
+          updatedObj?.productVariantId === oldObj?.productVariantId
+      );
+    });
+
+    // Delete line case
+    if (updatedArray?.length === 0) {
+      nonUpdatedObjects = nonUpdatedObjects?.filter((oldObj) => {
+        return oldObj?.productVariantId !== editLineId;
       });
     }
+
+    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
   };
 
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
-  }, [orderId, open, isEdit]);
+  }, [orderId, open]);
 
   useEffect(() => {
-    if (
-      editOrderResponse?.isSuccess ||
-      approvePoResponse?.isSuccess ||
-      approveOrderResponse?.isSuccess
-    ) {
-      getOrder();
+    if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
+      const data = extractDataFromOrder(fetchOrderResponse?.data);
+      setData(data);
     }
-  }, [approveOrderResponse, approvePoResponse, editOrderResponse]);
+  }, [fetchOrderResponse]);
+
+  useEffect(() => {
+    if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
+      const data = extractDataFromPO(fetchPoFileResponse?.data);
+      setData(data);
+    }
+  }, [fetchPoFileResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
+      let result: OrderDataLine[] = [];
+      result = getUpdatedNonUpdatedAndNewObjects(
+        filteredData,
+        newResponse?.lines || []
+      );
+      setData({
+        ...data,
+        ...(newResponse || {}),
+        lines: [...result],
+      });
+      setEditLineId(-1);
+      setShowWarningModal(false);
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (replaceOrderLineResponse?.isSuccess) {
+      const updatedLine = {
+        ...replaceOrderLineResponse?.data?.order?.lines?.[0],
+        ...replaceOrderLineResponse?.data?.orderLines?.[0],
+      };
+      setData((prevState) => {
+        return {
+          ...prevState,
+          lines: prevState?.lines?.map((line) => {
+            if (line?.poFileLineId === updatedLine?.poFileLineId) {
+              return {
+                skuCode: updatedLine?.productVariant?.sku || '-',
+                title:
+                  updatedLine?.productVariant?.translations?.[0]?.name || '',
+                moq: updatedLine?.minOrderQty || 1,
+                price: Number(updatedLine?.unitPrice),
+                quantity: updatedLine?.quantity,
+                total: Number(updatedLine?.linePriceWithTax),
+                orderId: Number(updatedLine?.orderId),
+                orderLineId: updatedLine?.id,
+                poFileLineId: updatedLine?.poFileLineId,
+                newQty: updatedLine?.quantity,
+                productVariantId: updatedLine?.productVariant?.id,
+                deleted: false,
+                isEdited: false,
+                uploadedName: updatedLine?.uploadedProductName,
+                uploadedQty: updatedLine?.uploadedQty,
+                discountedPrice: Number(updatedLine?.discountedUnitPrice),
+                discountedTotal: Number(
+                  updatedLine?.discountedLinePriceWithTax
+                ),
+                promotionIds: updatedLine?.promotionIds,
+              };
+            }
+            return line;
+          }),
+        };
+      });
+      setEditLineId(-1);
+    }
+  }, [replaceOrderLineResponse]);
 
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -273,169 +345,90 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       return isCFAPermittedToCreateOrder;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [
+    loggedInUser,
+    data?.status,
+    isCustomerPermittedToCreateOrder,
+    isCFAPermittedToCreateOrder,
+  ]);
 
   const shouldApproveBeRendered = useMemo(() => {
     if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
       return isCFAPermittedToCreateOrder;
     }
     return false;
-  }, [loggedInUser, data]);
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder]);
+
+  const isLoading = useMemo(() => {
+    return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
+  }, [fetchOrderResponse, fetchPoFileResponse]);
+
+  const saveLoading = useMemo(() => {
+    return editOrderResponse?.isLoading || replaceOrderLineResponse?.isLoading;
+  }, [editOrderResponse, replaceOrderLineResponse]);
+
+  useEffect(() => {
+    if (data?.lines?.length !== 0) {
+      setFilteredData(data?.lines || []);
+    }
+  }, [data]);
 
   return (
-    <Drawer
-      open={open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
-      <main>
-        <section className="header-section">
-          <div className="header-content">
-            <div className="title" style={theme.fontConfig.regular}>
-              Order Details of{' '}
-              {data?.customerName && (
-                <span className="customer">
-                  <Avatar
-                    id={data?.customerId}
-                    size={'x_mini'}
-                    title={data?.customerName}
-                  />
-                  <span
-                    style={{
-                      ...theme.fontConfig.regular,
-                      color: theme.text.primary,
-                      marginLeft: -4,
-                    }}
-                  >
-                    {data?.customerName}
-                  </span>
-                </span>
-              )}
-            </div>
-            <div
-              className="sub-title"
-              style={{
-                ...theme.fontConfig.semiBold,
-                color: theme.text.primary,
-              }}
-            >
-              <div className="sub-title-item">
-                <COMMS_SVGS.DateSkyBg />
-                {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
-              </div>
-              <div className="sub-title-item">
-                <COMMS_SVGS.ThreadOrangeBg />
-                {data?.orderNumber && (
-                  <div style={theme.fontConfig.semiBold}>
-                    {`Order No: ${data?.orderNumber || '-'}`}
-                  </div>
-                )}
-              </div>
-              {data?.status && (
-                <div className="tag" style={theme.fontConfig.bold}>
-                  {data.status}
-                </div>
-              )}
-            </div>
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ cursor: 'pointer' }}
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+      <main className="order-container">
+        <DetailsHeader data={data} onClose={onCloseActionDrawer} />
+        <SummarySection data={data} />
+        {isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : fetchOrderResponse?.isError ? (
+          <span
+            className="comms-font-size-medium"
+            style={{ ...theme.fontConfig.regular, padding: 16 }}
+          >
+            Something went wrong!
+          </span>
+        ) : (
+          <OrderDetails
+            data={data}
+            customerId={customerId}
+            allowEdit={allowEdit}
+            isPO={isPoFile}
+            editLineId={editLineId}
+            setEditLineId={setEditLineId}
+            onSave={onSaveChanges}
+            onDelete={onDelete}
+            onAddNewProduct={onAddNewProduct}
+            onIncrementDecrement={onIncrementDecrement}
+            saveLoading={saveLoading}
+            onReplace={onReplace}
+            filteredData={filteredData}
+            setFilteredData={setFilteredData}
           />
-        </section>
-        <section className="summary-section">
-          {summaryData.map(({ header, value, color }, index) => (
-            <div style={{ display: 'flex', flex: 1 }}>
-              <div className="item">
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: colors.gray.primary,
-                    fontSize: 12,
-                    lineHeight: '20px',
-                  }}
-                >
-                  {header}
-                </div>
-                <div
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontWeight: 600,
-                    lineHeight: '20px',
-                    color: color || theme.text.primary,
-                  }}
-                >
-                  {value}
-                </div>
-              </div>
-              {index !== summaryData.length - 1 && (
-                <div
-                  style={{
-                    width: '2px',
-                    backgroundColor: colors.gray.opacity20,
-                  }}
-                />
-              )}
-            </div>
-          ))}
-        </section>
-        <ViewOrderTable
-          columnConfig={columnConfig}
-          data={data?.lines || []}
-          setData={(val) => setData((prev) => ({ ...prev, lines: val }))}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-          onSaveChanges={onSaveChanges}
-          allowEdit={allowEdit}
-        />
+        )}
         {shouldApproveBeRendered && (
-          <footer>
-            <div>
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  color: theme.text.primary,
-                  ...grandientText,
-                }}
-              >
-                {data?.skuCount || 0}
-              </span>
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  color: theme.text.primary,
-                }}
-              >
-                {'  '}
-                {`Product${Number(data?.skuCount || 0) > 1 ? 's' : ''}`}
-              </span>
-            </div>
-            <div className="button-container">
-              {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
-                <COMMS_SVGS.CloseCross />
-                Reject
-              </button> */}
-              <button
-                style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
-                onClick={handleApprove}
-              >
-                <COMMS_SVGS.DoneTick />
-                Approve
-              </button>
-            </div>
-          </footer>
+          <ApproveFooter
+            skuCount={Number(data?.skuCount || 0)}
+            customerId={customerId}
+            orderId={orderId}
+            onClose={onCloseActionDrawer}
+          />
         )}
       </main>
-    </Drawer>
+      <WarningModal
+        show={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        description={'Are you sure, you want to delete this product?'}
+        btnLeftText={editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove'}
+        btnLeftOnClick={onConfirmDelete}
+        btnRightText={'Cancel'}
+        btnRightOnClick={() => setShowWarningModal(false)}
+      />
+    </DrawerWrapper>
   );
 };
 
 const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skucount,
     discount,
@@ -461,6 +454,9 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       linePriceWithTax,
       id: orderLineId,
       poFileLineId,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -475,6 +471,10 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       newQty: quantity,
       productVariantId: productVariant?.id,
       deleted: false,
+      isEdited: false,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 
@@ -499,6 +499,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
 };
 
 const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skuCount,
     discount,
@@ -525,15 +526,15 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderId,
       orderLineId,
       poFileLineId,
-      productVariantId,
       distributorProductName,
+      uploadedQty,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
-      title:
-        productVariant?.translations?.[0]?.name ||
-        distributorProductName ||
-        '-',
+      title: productVariant?.translations?.[0]?.name || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
       quantity,
@@ -542,8 +543,14 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderLineId,
       poFileLineId,
       newQty: quantity,
-      productVariantId,
+      productVariantId: productVariant?.productVariantId,
       deleted: false,
+      isEdited: false,
+      uploadedName: distributorProductName,
+      uploadedQty,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 
@@ -567,17 +574,4 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerName: orderedBy,
     total: Number(total),
   };
-};
-
-const grandientText: React.CSSProperties = {
-  fontSize: 28,
-  backgroundClip: 'text',
-  WebkitBackgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-  MozBackgroundClip: 'text',
-  lineHeight: '0.8',
-  background: 'linear-gradient(76deg, #cc3334, #8546db, #2b9ad9)',
-  // @ts-ignore
-  '-webkit-background-clip': 'text',
-  '-webkit-text-fill-color': 'transparent',
 };

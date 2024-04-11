@@ -1,6 +1,5 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext } from 'react';
 import { Skeleton } from '@mui/material';
-import { ColumnConfig } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface TableSkeletonProps {

@@ -32,7 +32,7 @@ export const useGetUnreadMessageCount = (
         const exceptInbound = `channel.id != "${uuidRef?.current}_inbound_v1"`;
         const filter = `${
           workspaceId ? `custom.sid == "${workspaceId}" && ` : ''
-        }${exceptInbound}`;
+        }${exceptInbound}  && channel.custom.title != ''`;
         while (hasNextPage) {
           const response = await pubnub.objects.getMemberships({
             uuid: uuidRef.current,

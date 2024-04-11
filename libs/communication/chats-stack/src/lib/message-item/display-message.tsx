@@ -9,15 +9,15 @@ import {
   PaymentMesssage,
   PriceListMessageItem,
   SchemeListMessageItem,
+  TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
+  getWhatsappTemplateData,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
@@ -31,12 +31,13 @@ import { ProductAppMsg } from './product-app-msg';
 import { OrderCard } from '../order-card';
 import TextMessage from './text-message';
 import MediaMessage from './media-message';
+import TemplateMessage from './template-message';
 import {
   InvoiceListMessage,
   PriceListMessage,
   SchemeListMessage,
 } from '../list-message.tsx';
-import { WarningModal } from '@zonofi/comms-channels-stack';
+import { PaymentCard } from '../payment-card';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -72,7 +73,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
-  const { text: msgText, media: msgMedia, data, source } = message || {};
+  const {
+    text: msgText,
+    media: msgMedia,
+    data,
+    source,
+    template,
+  } = message || {};
+  const whatsappTemplateData = useAppSelector(getWhatsappTemplateData);
 
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
@@ -97,313 +105,241 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     });
   };
 
-  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
-
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
-  const [warningModalOpen, setWarningModalOpen] = React.useState(false);
-    const [rejectWarningModalOpen, setRejectWarningModal] =
-      React.useState(false);
-
-    const onEditMessage = async (text: string) => {
-      try {
-        if (text !== initialText) {
-          if (editedText) {
-            await pubnub.removeMessageAction({
-              channel: channel || '',
-              messageTimetoken: String(timetoken),
-              actionTimetoken: String(editTimeToken),
-            });
-          }
-          await pubnub.addMessageAction({
+  const onEditMessage = async (text: string) => {
+    try {
+      if (text !== initialText) {
+        if (editedText) {
+          await pubnub.removeMessageAction({
             channel: channel || '',
             messageTimetoken: String(timetoken),
-            action: { type: 'updated', value: text },
+            actionTimetoken: String(editTimeToken),
           });
         }
-        if (mediaIds.length !== initialMediaIds.length) {
-          await Promise.all(
-            mediaIds
-              .filter((id) => !initialMediaIds.includes(id))
-              .map(deleteMedia)
-          );
-        }
-        onCloseEdit && onCloseEdit();
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const onCancelEdit = () => {
-      setMediaIds(initialMediaIds);
-      onCloseEdit && onCloseEdit();
-    };
-
-    const openActionDrawer = (
-      type: ChatActionType,
-      suggestions?: string[],
-      timetoken?: string,
-      orderId?: string,
-      customerId?: string,
-      invoiceId?: string
-    ) => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type,
-          suggestions,
-          timetoken,
-          orderId,
-          customerId,
-          invoiceId,
-        })
-      );
-    };
-
-    const onOrderActionButton = (type: ChatActionType) => {
-      if (type === ChatActionType.DOWNLOAD_INVOICE) {
-        downloadInvoiceAPI({
-          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          body: {
-            invoiceIds: [data?.invoiceId],
-            downloadFormat: 'text/csv',
-            includePayment: true,
-            includeHeaders: true,
-            startDate: '',
-            endDate: '',
-            downloadType: 'AIOCD',
-          },
+        await pubnub.addMessageAction({
+          channel: channel || '',
+          messageTimetoken: String(timetoken),
+          action: { type: 'updated', value: text },
         });
-        return;
       }
-      if (type === ChatActionType.PAYMENT_RECEIVED) {
-        setWarningModalOpen(true);
-        return;
+      if (mediaIds.length !== initialMediaIds.length) {
+        await Promise.all(
+          mediaIds
+            .filter((id) => !initialMediaIds.includes(id))
+            .map(deleteMedia)
+        );
       }
-      if (type === ChatActionType.PAYMENT_REJECTED) {
-        setRejectWarningModal(true);
-        return;
-      }
-      const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
-        data || {};
+      onCloseEdit && onCloseEdit();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-      const reqId =
-        type === ChatActionType?.VIEW_ORDER &&
-        orderType !== OrderImportSourceEnum.MANUAL
-          ? poFileId || poNumber
-          : String(orderId);
-      openActionDrawer(type, [], '', reqId, inviteId, invoiceId);
-    };
+  const onCancelEdit = () => {
+    setMediaIds(initialMediaIds);
+    onCloseEdit && onCloseEdit();
+  };
 
-    const buttonIsLoading = useMemo(() => {
-      return {
-        downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
-      };
-    }, [downloadInvoiceAPIResponse]);
-
-    const warningModal = (
-      <WarningModal
-        open={warningModalOpen}
-        onClose={() => {
-          setWarningModalOpen(false);
-        }}
-        heading="Confirm Payment"
-        content={
-          'Are you sure, you want to confirm payment? This action cannot be undone.'
-        }
-        cancelButton={{
-          text: 'Cancel',
-          onPress: () => {
-            setWarningModalOpen(false);
-          },
-        }}
-        primaryButton={{
-          text: 'Confirm Payment',
-          onPress: () => {
-            const formData = new FormData();
-
-            formData.append(
-              'activity',
-              JSON.stringify({
-                type: 'confirmPaymentReceived',
-                conversation: { id: currentChannel?.customerId },
-                channelId: currentChannel?.id,
-                inviteId: currentChannel?.customerId,
-                workspaceId: sellerWorkspaceId,
-                text: 'Confirm Payment',
-                paymentId: data?.paymentTransactionId,
-              })
-            );
-            postBotMessage({
-              body: { formData, sellerWorkspaceId },
-            });
-            setWarningModalOpen(false);
-          },
-        }}
-        primaryButtonColors={['#C93532', '#C93532']}
-      />
+  const openActionDrawer = (
+    type: ChatActionType,
+    suggestions?: string[],
+    timetoken?: string,
+    entityId?: string,
+    customerId?: string
+  ) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type,
+        suggestions,
+        timetoken,
+        entityId,
+        customerId,
+      })
     );
+  };
 
-    const rejectWarningModal = (
-      <WarningModal
-        open={rejectWarningModalOpen}
-        onClose={() => {
-          setRejectWarningModal(false);
-        }}
-        heading="Reject Payment"
-        content={
-          'Are you sure, you want to reject payment? This action cannot be undone.'
-        }
-        cancelButton={{
-          text: 'Cancel',
-          onPress: () => {
-            setRejectWarningModal(false);
-          },
-        }}
-        primaryButton={{
-          text: 'Reject Payment',
-          onPress: () => {
-            const formData = new FormData();
-            formData.append(
-              'activity',
-              JSON.stringify({
-                type: '',
-                conversation: { id: currentChannel?.customerId },
-                channelId: currentChannel?.id,
-                inviteId: currentChannel?.customerId,
-                workspaceId: sellerWorkspaceId,
-                text: 'Reject Payment',
-                paymentId: data?.paymentTransactionId,
-              })
-            );
-            postBotMessage({
-              body: { formData, sellerWorkspaceId },
-            });
-            setRejectWarningModal(false);
-          },
-        }}
-        primaryButtonColors={['#C93532', '#C93532']}
-      />
+  const onOrderActionButton = (type: ChatActionType) => {
+    if (type === ChatActionType.DOWNLOAD_INVOICE) {
+      downloadInvoiceAPI({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        body: {
+          invoiceIds: [data?.invoiceId],
+          downloadFormat: 'text/csv',
+          includePayment: true,
+          includeHeaders: true,
+          startDate: '',
+          endDate: '',
+          downloadType: 'AIOCD',
+        },
+      });
+      return;
+    }
+    const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
+      data || {};
+    if (type === ChatActionType.VIEW_INVOICE) {
+      openActionDrawer(type, [], '', invoiceId, inviteId);
+      return;
+    }
+    const reqId =
+      type === ChatActionType?.VIEW_ORDER &&
+      orderType !== OrderImportSourceEnum.MANUAL
+        ? poFileId || poNumber
+        : String(orderId);
+    openActionDrawer(type, [], '', reqId, inviteId);
+  };
+
+  const onProductDetails = (id: string) => {
+    openActionDrawer(
+      ChatActionType.PRODUCT_DETAILS,
+      [],
+      '',
+      id,
+      currentChannel?.customerId
     );
+  };
 
-    const MessageTemplates: { [key: string]: JSX.Element } = {
-      orderApp: (
-        <OrderAppMsg
-          messageData={data as OrderMessage}
-          appId={appId as AppId}
-        />
-      ),
-      productApp: <ProductAppMsg />,
-      nonEditableText: (
-        <TextMessage text={initialText} className={className} isEdit={false} />
-      ),
-      actionText: (
-        <TextMessage
-          text={initialText}
-          className={className}
-          isEdit={false}
-          action={messageType}
-          onActionButton={(type: ChatActionType) =>
-            openActionDrawer(type, data as string[], timetoken)
-          }
-        />
-      ),
-      priceList: (
-        <PriceListMessage
-          data={data as PriceListMessageItem[]}
-          text={msgText}
-        />
-      ),
-      schemeList: (
-        <SchemeListMessage
-          data={data as SchemeListMessageItem[]}
-          text={msgText}
-        />
-      ),
-      requirement: (
-        <OrderCard
-          data={{ ...data, text: msgText } as OrderMessage}
-          onActionButton={onOrderActionButton}
-          isOwn={isOwn}
-          type={MessageType.REQUIREMENT}
-          buttonIsLoading={buttonIsLoading}
-        />
-      ),
-      order: (
-        <OrderCard
-          data={data as OrderMessage}
-          onActionButton={onOrderActionButton}
-          isOwn={isOwn}
-          buttonIsLoading={buttonIsLoading}
-        />
-      ),
-      payment: (
-        <>
-          <OrderCard
-            data={data as PaymentMesssage}
-            onActionButton={onOrderActionButton}
-            type={MessageType.PAYMENT}
-            isOwn={isOwn}
-            buttonIsLoading={buttonIsLoading}
-          />
-          {warningModal}
-          {rejectWarningModal}
-        </>
-      ),
-      confirmPaymentReceived: (
-        <OrderCard
-          data={data as PaymentMesssage}
-          onActionButton={onOrderActionButton}
-          type={MessageType.CONFIRM_PAYMENT_RECEIVED}
-          isOwn={isOwn}
-          buttonIsLoading={buttonIsLoading}
-        />
-      ),
-      invoice: (
-        <OrderCard
-          data={data as InvoiceMessage}
-          onActionButton={onOrderActionButton}
-          type={MessageType.INVOICE}
-          isOwn={isOwn}
-          buttonIsLoading={buttonIsLoading}
-        />
-      ),
-      media: (
-        <MediaMessage
-          text={initialText}
-          media={media}
-          scrollToBottom={scrollToBottom}
-          className={className}
-          allowActions={allowActions}
-          isEdit={isEdit}
-          onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
-          onConfirm={onEditMessage}
-          onCancel={onCancelEdit}
-        />
-      ),
-      nonEditableMedia: (
-        <MediaMessage
-          text={initialText}
-          media={media}
-          scrollToBottom={scrollToBottom}
-          className={className}
-          isEdit={false}
-          allowActions={allowActions}
-        />
-      ),
-      text: (
-        <TextMessage
-          text={initialText}
-          className={className}
-          isEdit={isEdit}
-          onConfirm={onEditMessage}
-          onCancel={onCancelEdit}
-        />
-      ),
-      invoiceList: (
-        <InvoiceListMessage data={data as InvoiceListMessageItem[]} />
-      ),
+  const buttonIsLoading = useMemo(() => {
+    return {
+      downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
     };
+  }, [downloadInvoiceAPIResponse]);
+
+  const MessageTemplates: { [key: string]: JSX.Element } = {
+    orderApp: (
+      <OrderAppMsg messageData={data as OrderMessage} appId={appId as AppId} />
+    ),
+    productApp: <ProductAppMsg />,
+    nonEditableText: (
+      <TextMessage text={initialText} className={className} isEdit={false} />
+    ),
+    actionText: (
+      <TextMessage
+        text={initialText}
+        className={className}
+        isEdit={false}
+        action={messageType}
+        onActionButton={(type: ChatActionType) =>
+          openActionDrawer(type, data as string[], timetoken)
+        }
+      />
+    ),
+    priceList: (
+      <PriceListMessage
+        data={data as PriceListMessageItem[]}
+        text={msgText}
+        isOwn={isOwn}
+        onProductDetails={onProductDetails}
+      />
+    ),
+    schemeList: (
+      <SchemeListMessage
+        data={data as SchemeListMessageItem[]}
+        text={msgText}
+        isOwn={isOwn}
+        onProductDetails={onProductDetails}
+      />
+    ),
+    requirement: (
+      <OrderCard
+        data={{ ...data, text: msgText } as OrderMessage}
+        onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        type={MessageType.REQUIREMENT}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    order: (
+      <OrderCard
+        data={data as OrderMessage}
+        onActionButton={onOrderActionButton}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    payment: (
+      <PaymentCard
+        isOwn={isOwn}
+        data={data as PaymentMesssage}
+        media={media?.[0]}
+        messageId={message._id}
+        messageTimetoken={timetoken}
+        actions={actions}
+      />
+    ),
+    invoice: (
+      <OrderCard
+        data={data as InvoiceMessage}
+        onActionButton={onOrderActionButton}
+        type={MessageType.INVOICE}
+        isOwn={isOwn}
+        buttonIsLoading={buttonIsLoading}
+      />
+    ),
+    media: (
+      <MediaMessage
+        text={initialText}
+        media={media}
+        scrollToBottom={scrollToBottom}
+        className={className}
+        allowActions={allowActions}
+        isEdit={isEdit}
+        onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
+        onConfirm={onEditMessage}
+        onCancel={onCancelEdit}
+      />
+    ),
+    nonEditableMedia: (
+      <MediaMessage
+        text={initialText}
+        media={media}
+        scrollToBottom={scrollToBottom}
+        className={className}
+        isEdit={false}
+        allowActions={allowActions}
+      />
+    ),
+    text: (
+      <TextMessage
+        text={initialText}
+        className={className}
+        isEdit={isEdit}
+        onConfirm={onEditMessage}
+        onCancel={onCancelEdit}
+      />
+    ),
+    invoiceList: (
+      <InvoiceListMessage
+        data={data as InvoiceListMessageItem[]}
+        isOwn={isOwn}
+      />
+    ),
+    customerNotFound: (
+      <TextMessage
+        customStyle={{ width: 350 }}
+        text={
+          'Looks like a new customer is trying to place an order. Please create a customer to start accepting the orders.'
+        }
+        className={className}
+        isEdit={false}
+        action={MessageType.CUSTOMER_NOT_FOUND}
+        onActionButton={(type: ChatActionType) => {
+          openActionDrawer(type, data as string[], timetoken);
+        }}
+        message={message}
+        channel={channel}
+        timetoken={timetoken as string}
+        actions={actions}
+      />
+    ),
+    [MessageType.WHATSAPP_CAMPAIGN]: (
+      <TemplateMessage
+        messageData={template as TemplateFormat}
+        templateData={whatsappTemplateData}
+        className={className}
+        text={initialText}
+      />
+    ),
+  };
 
   useEffect(() => {
     if (

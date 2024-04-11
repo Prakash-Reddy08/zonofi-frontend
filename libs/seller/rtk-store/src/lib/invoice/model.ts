@@ -334,6 +334,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string;
   searchKey?: string;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 interface CustomerData {
   customerId: string;
@@ -620,6 +621,8 @@ export interface ItemList {
   UnitPrice?: number;
   lineTotal?: number;
   lineTotalWithTax?: number;
+  lineDiscount?: number;
+  ptrDiscAmt?: number;
   Discount?: number;
   AssAmt?: number;
   GstRt?: number;
@@ -640,4 +643,5 @@ export interface ItemList {
   MRP?: number;
   PTR?: number;
   productTitle?: string;
+  freeQuantity?: number;
 }
