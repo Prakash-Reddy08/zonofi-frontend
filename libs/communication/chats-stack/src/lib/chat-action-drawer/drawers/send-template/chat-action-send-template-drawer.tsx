@@ -157,16 +157,9 @@ function AccordionNonExpandDefault(
             borderLeft: '2px #6BBE4E solid',
           }}
         >
-          <div style={{ background: '#ECF0F4', padding: 24, borderRadius: 8 }}>
-            {`Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua. Nulla
-            facilisi cras fermentum odio eu feugiat. Iaculis urna id volutpat
-            lacus laoreet non curabitur. Fames ac turpis egestas sed tempus urna
-            et pharetra. Donec et odio pellentesque diam. Egestas erat imperdiet
-            sed euismod nisi porta lorem mollis. Amet est placerat in egestas.
-            Massa sed elementum tempus egestas sed. Augue ut lectus arcu
-            bibendum at varius.`}
-          </div>
+          <div
+            style={{ background: '#ECF0F4', padding: 24, borderRadius: 8 }}
+          ></div>
         </AccordionDetails>
       </Accordion>
     </div>
