@@ -15,7 +15,7 @@ export const ZoeyHeader: React.FC<any> = () => {
           style={{ ...theme.fontConfig.semiBoldRegFW }}
           className=" comms-font-size-heading"
         >
-          Zo.ai
+          Zoey Ai
         </span>
       </div>
       <Button className="zoey-header-close">

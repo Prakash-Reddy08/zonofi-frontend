@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
@@ -17,6 +17,7 @@ import {
   AllInclusiveTable,
   LoadingSpinner,
   OrderStatusEnum,
+  OrderStatusTags,
   TableSkeleton,
   ThemeContext,
   getFormattedAmount,
@@ -29,7 +30,6 @@ import _ from 'lodash';
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
 
-  const listRef = useRef<any>(null);
   const status = useAppSelector(getZoeyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
   const columnConfig = useAppSelector(getConfigByTableKey('zoeyOrderList'));
@@ -45,28 +45,15 @@ export const PendingSubmittedOrders: React.FC = () => {
     status !== OrderStatusEnum.BILLED ? rest : columnConfig
   );
 
-  const onScroll = () => {
-    console.log('scrolling');
-    if (listRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = listRef.current;
-      const isNearBottom = scrollTop + clientHeight >= scrollHeight;
-
-      if (
-        isNearBottom &&
-        response?.data?.totalRecords &&
-        orderList?.length < response?.data?.totalRecords
-      ) {
-        console.log('Reached bottom');
-        setPageNo((prevState) => prevState + 1);
-      }
-    }
-  };
-
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {
       return {
         orderNo: order?.orderMetaData?.refOrderNumber || '-',
         poNumber: order?.poFile?.poNumber || '-',
+        status: OrderStatusTags({
+          orderStatus: order?.status,
+          inList: true,
+        }),
         orderDate: moment(order.documentDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: order?.skucount,
         customerName: {
@@ -84,7 +71,7 @@ export const PendingSubmittedOrders: React.FC = () => {
   };
 
   useEffect(() => {
-    if (status)
+    if (status) {
       fetch({
         params: { workspaceId },
         body: {
@@ -110,21 +97,8 @@ export const PendingSubmittedOrders: React.FC = () => {
           searchKeyword: '',
         },
       });
-  }, [status, pageNo]);
-
-  useEffect(() => {
-    const listRefElement = listRef.current;
-
-    if (listRefElement) {
-      listRefElement.addEventListener('scroll', onScroll);
-
-      // Clean-up
-      return () => {
-        listRefElement.removeEventListener('scroll', onScroll);
-      };
     }
-    return;
-  }, [listRef?.current]);
+  }, [status, pageNo]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
@@ -133,8 +107,6 @@ export const PendingSubmittedOrders: React.FC = () => {
       });
     }
   }, [response]);
-
-  console.log('listRef.current: ', listRef.current);
 
   return (
     <ZoeyPageContainer>
@@ -179,11 +151,26 @@ export const PendingSubmittedOrders: React.FC = () => {
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(orderList || [])}
-            containerRef={listRef}
+            onScrollList={(event: any) => {
+              const { scrollTop, clientHeight, scrollHeight } =
+                event.currentTarget;
+              console.log(scrollHeight - scrollTop === clientHeight);
+              if (
+                scrollHeight - scrollTop === clientHeight &&
+                response?.data?.totalRecords &&
+                orderList?.length < response?.data?.totalRecords &&
+                !response?.isLoading
+              ) {
+                console.log('Reached bottom');
+                setPageNo((prevState) => prevState + 1);
+              }
+            }}
           />
         )}
         {response?.isLoading && pageNo !== 1 ? (
-          <LoadingSpinner size={'small'} />
+          <div className="zoey-empty-page">
+            <LoadingSpinner size={'small'} />
+          </div>
         ) : null}
       </div>
     </ZoeyPageContainer>

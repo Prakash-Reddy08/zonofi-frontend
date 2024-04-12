@@ -57,19 +57,19 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       }}
     >
       <ThreadsSidePanelSearch />
-      {/* {location?.origin?.includes('localhost') ? ( */}
-      <div className="thread-left-panel-zoey-btn-container">
-        <Button
-          className="thread-left-panel-zoey-btn comms-font-size-regular"
-          variant="contained"
-          onClick={onClick}
-          style={{ ...theme.fontConfig.medium }}
-        >
-          <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-          Zoey Ai
-        </Button>
-      </div>
-      {/* ) : null} */}
+      {loggedInUserType === 'principal' || loggedInUserType === 'cfa' ? (
+        <div className="thread-left-panel-zoey-btn-container">
+          <Button
+            className="thread-left-panel-zoey-btn comms-font-size-regular"
+            variant="contained"
+            onClick={onClick}
+            style={{ ...theme.fontConfig.medium }}
+          >
+            <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+            Zoey Ai
+          </Button>
+        </div>
+      ) : null}
 
       {loggedInUserType === 'principal' && (
         <div
