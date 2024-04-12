@@ -40,7 +40,7 @@ interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: 10,
+    top: 30,
     bottom: 0,
   },
 }) => {

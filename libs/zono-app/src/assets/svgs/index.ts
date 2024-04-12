@@ -173,6 +173,7 @@ import WhatsappOrder from './whatsappOrder.svg';
 import EmailOrder from './emailOrder.svg';
 import SalesmanOrder from './salesmanOrder.svg';
 import ManualOrder from './manualOrder.svg';
+import CheckIn from './CheckIn.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -341,4 +342,5 @@ export const SVGS = {
   EmailOrder: EmailOrder,
   SalesmanOrder: SalesmanOrder,
   ManualOrder: ManualOrder,
+  CheckIn: CheckIn,
 };

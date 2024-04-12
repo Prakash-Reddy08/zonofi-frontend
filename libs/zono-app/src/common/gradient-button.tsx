@@ -37,7 +37,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
     globalStyles.pV16,
   ],
   textStyle = [
-    globalStyles.poppinBold16,
+    globalStyles.ttHovesDemiBold16,
     { color: colors['lightTheme'].textTertiary },
   ],
 }) => {

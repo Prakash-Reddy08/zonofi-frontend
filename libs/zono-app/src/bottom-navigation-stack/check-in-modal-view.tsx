@@ -112,7 +112,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
         : PERMISSIONS['IOS'].LOCATION_WHEN_IN_USE
     );
-
     switch (result) {
       case RESULTS.UNAVAILABLE:
         Alert.alert('Feature is unavailable');
@@ -165,7 +164,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         ref={pagerViewRef}
         initialPage={0}
         scrollEnabled={false}
-        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.7 }]}
+        style={[{ width: '100%', height: ACTUAL_HEIGHT * 0.6 }]}
       >
         <RequestCheckInView
           key={1}
@@ -219,19 +218,39 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
 }) => {
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
-      <SVGS.MapPin />
-      <Text
-        style={[globalStyles.poppinBold20, globalStyles.mB8, globalStyles.mT30]}
+      <View
+        style={[globalStyles.flexColAlCenterJcFlexStart, globalStyles.flex1]}
       >
-        {Strings.CHECKIN}
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold20,
+            globalStyles.mB8,
+            globalStyles.mT10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.CHECKIN}
+        </Text>
+      </View>
+      <SVGS.CheckIn />
+      <Text
+        style={[
+          globalStyles.ttHovesRegular16,
+          globalStyles.flexWrap,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {Strings.YOU_SURE_CHECK_IN_X.replace('X', '')}
       </Text>
-      <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
-        {Strings.YOU_SURE_CHECK_IN_X.replace(
-          'X',
-          selectedPrincipalAccount.customerName
-        )}
+      <Text
+        style={[
+          globalStyles.ttHovesDemiBold18,
+          globalStyles.flexWrap,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {selectedPrincipalAccount.customerName}
       </Text>
-
       <GradientButton
         onPress={getLatLngAndRecordCheckIn}
         containerStyle={[
@@ -242,12 +261,17 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           globalStyles.mT30,
         ]}
         gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
-        text="Yes, Check In"
+        text="Yes, Check-in"
         isLoading={isLoading}
       />
 
       <TouchableOpacity onPress={close} style={[globalStyles.mV25]}>
-        <Text style={[globalStyles.poppinBold16, { color: colors['lightTheme'].lynxBlue }]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].lynxBlue },
+          ]}
+        >
           {Strings.CANCEL}
         </Text>
       </TouchableOpacity>
@@ -266,7 +290,6 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
   selectedPrincipalAccount,
   close,
 }) => {
-
   const onHandleClose = () => {
     close?.();
   };
