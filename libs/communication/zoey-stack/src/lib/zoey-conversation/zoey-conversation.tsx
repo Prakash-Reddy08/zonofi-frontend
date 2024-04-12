@@ -35,11 +35,6 @@ export const ZoeyConversation: React.FC = () => {
     setLoadMore(false);
   }
 
-  useEffect(() => {
-    if (!loadMore || !initMessagesLoaded?.[channel]) return;
-    fetchMoreHistory();
-  }, [initMessagesLoaded, channel, loadMore]);
-
   const scrollToBottom = () => {
     if (!conversationRef.current || !conversationRef.current.scroll) return;
     setScrolledBottom(true);
@@ -47,23 +42,6 @@ export const ZoeyConversation: React.FC = () => {
       top: conversationRef.current.scrollHeight,
     });
   };
-
-  useEffect(() => {
-    if (newMessageSent) {
-      scrollToBottom();
-      dispatch(updateScrollToBottom(false));
-    }
-    if (!scrolledBottom) return;
-    if (prevMessages?.length !== messages.length) scrollToBottom();
-    if (prevChannel !== channel) scrollToBottom();
-  }, [
-    channel,
-    messages.length,
-    newMessageSent,
-    prevChannel,
-    prevMessages?.length,
-    scrolledBottom,
-  ]);
 
   const renderConversation = () => {
     switch (zoeyCurrentScreen) {
@@ -83,13 +61,6 @@ export const ZoeyConversation: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
-      setTimeout(() => {
-        dispatch(updateZoeyScreen('chat'));
-      }, 200);
-  }, [messages.length]);
-
   const handleScroll = () => {
     if (conversationRef.current) {
       const { scrollTop } = conversationRef.current;
@@ -98,6 +69,41 @@ export const ZoeyConversation: React.FC = () => {
       }
     }
   };
+
+  useEffect(() => {
+    if (newMessageSent) {
+      scrollToBottom();
+      dispatch(updateScrollToBottom(false));
+    }
+    if (!scrolledBottom) return;
+    if (prevMessages?.length !== messages.length) scrollToBottom();
+    if (prevChannel !== channel) scrollToBottom();
+  }, [
+    channel,
+    messages.length,
+    newMessageSent,
+    prevChannel,
+    prevMessages?.length,
+    scrolledBottom,
+  ]);
+
+  useEffect(() => {
+    if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
+      setTimeout(() => {
+        dispatch(updateZoeyScreen('chat'));
+      }, 200);
+  }, [messages.length]);
+
+  useEffect(() => {
+    if (!loadMore || !initMessagesLoaded?.[channel]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channel, loadMore]);
+
+  useEffect(() => {
+    if (conversationRef.current && zoeyCurrentScreen === 'chat') {
+      scrollToBottom();
+    }
+  }, [zoeyCurrentScreen]);
 
   return (
     <div

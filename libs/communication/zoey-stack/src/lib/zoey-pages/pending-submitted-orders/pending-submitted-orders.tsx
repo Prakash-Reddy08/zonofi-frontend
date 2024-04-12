@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
@@ -15,7 +15,9 @@ import {
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
+  LoadingSpinner,
   OrderStatusEnum,
+  OrderStatusTags,
   TableSkeleton,
   ThemeContext,
   getFormattedAmount,
@@ -27,14 +29,49 @@ import _ from 'lodash';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const status = useAppSelector(getZoeyOrderStatus);
 
+  const status = useAppSelector(getZoeyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetch, response] = useListOrdersMutation();
   const columnConfig = useAppSelector(getConfigByTableKey('zoeyOrderList'));
 
+  const [pageNo, setPageNo] = useState(1);
+  const [orderList, setOrderList] = useState<OrderData[]>([]);
+
+  const [fetch, response] = useListOrdersMutation();
+
+  const { invoiceNo, invoiceValue, ...rest } = columnConfig || {};
+
+  const columns = useReactTableCell(
+    status !== OrderStatusEnum.BILLED ? rest : columnConfig
+  );
+
+  const getRowCellDataMap = (data: OrderData[]) => {
+    return data?.map((order) => {
+      return {
+        orderNo: order?.orderMetaData?.refOrderNumber || '-',
+        poNumber: order?.poFile?.poNumber || '-',
+        status: OrderStatusTags({
+          orderStatus: order?.status,
+          inList: true,
+        }),
+        orderDate: moment(order.documentDate).format('DD/MM/YYYY HH:mm:ss'),
+        skuCount: order?.skucount,
+        customerName: {
+          companyName: order?.customerName,
+          profilePic: '',
+          status: '',
+          onClick: () => {},
+          textOverflowLimit: 100,
+        },
+        netOrderValue: getFormattedAmount(Number(order?.totalWithTax)),
+        invoiceNo: order?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
+        invoiceValue: getFormattedAmount(Number(order?.invoice?.totalAmount)),
+      };
+    });
+  };
+
   useEffect(() => {
-    if (status)
+    if (status) {
       fetch({
         params: { workspaceId },
         body: {
@@ -53,41 +90,23 @@ export const PendingSubmittedOrders: React.FC = () => {
           includeStatus: true,
           includeSummary: true,
           skip: 1,
-          pageNo: 1,
+          pageNo: pageNo,
           pageSize: 20,
           startDate: moment().subtract(7, 'days').format().toString(),
           endDate: moment().format().toString(),
           searchKeyword: '',
         },
       });
-  }, [status]);
+    }
+  }, [status, pageNo]);
 
-  const { invoiceNo, invoiceValue, ...rest } = columnConfig || {};
-
-  const columns = useReactTableCell(
-    status !== OrderStatusEnum.BILLED ? rest : columnConfig
-  );
-
-  const getRowCellDataMap = (data: OrderData[]) => {
-    return data?.map((order) => {
-      return {
-        orderNo: order?.orderMetaData?.refOrderNumber || '-',
-        poNumber: order?.poFile?.poNumber || '-',
-        orderDate: moment(order.documentDate).format('DD/MM/YYYY HH:mm:ss'),
-        skuCount: order?.skucount,
-        customerName: {
-          companyName: order?.customerName,
-          profilePic: '',
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 100,
-        },
-        netOrderValue: getFormattedAmount(Number(order?.totalWithTax)),
-        invoiceNo: order?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        invoiceValue: getFormattedAmount(Number(order?.invoice?.totalAmount)),
-      };
-    });
-  };
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setOrderList((prevState) => {
+        return [...prevState, ...response?.data?.order];
+      });
+    }
+  }, [response]);
 
   return (
     <ZoeyPageContainer>
@@ -120,16 +139,39 @@ export const PendingSubmittedOrders: React.FC = () => {
           )} Orders`}
           subheading=""
         />
-        {response?.isLoading ? (
+        {response?.isLoading && pageNo === 1 ? (
           <TableSkeleton
             columnCount={status !== OrderStatusEnum.BILLED ? 6 : 8}
           />
+        ) : orderList?.length === 0 ? (
+          <div className="zoey-empty-page">
+            <span style={theme.fontConfig.regular}>No Orders Found</span>
+          </div>
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(response?.data?.order || [])}
+            data={getRowCellDataMap(orderList || [])}
+            onScrollList={(event: any) => {
+              const { scrollTop, clientHeight, scrollHeight } =
+                event.currentTarget;
+              console.log(scrollHeight - scrollTop === clientHeight);
+              if (
+                scrollHeight - scrollTop === clientHeight &&
+                response?.data?.totalRecords &&
+                orderList?.length < response?.data?.totalRecords &&
+                !response?.isLoading
+              ) {
+                console.log('Reached bottom');
+                setPageNo((prevState) => prevState + 1);
+              }
+            }}
           />
         )}
+        {response?.isLoading && pageNo !== 1 ? (
+          <div className="zoey-empty-page">
+            <LoadingSpinner size={'small'} />
+          </div>
+        ) : null}
       </div>
     </ZoeyPageContainer>
   );
