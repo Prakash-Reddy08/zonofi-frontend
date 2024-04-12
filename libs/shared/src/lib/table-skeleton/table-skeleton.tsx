@@ -4,10 +4,12 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface TableSkeletonProps {
   columnCount: number;
+  rowCount?: number;
 }
 
 export const TableSkeleton: React.FC<TableSkeletonProps> = ({
   columnCount,
+  rowCount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -70,7 +72,7 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
         </tr>
       </thead>
       <tbody>
-        {Array.from(Array(10).keys()).map((row, index) => (
+        {Array.from(Array(rowCount || 10).keys()).map((row, index) => (
           <tr
             style={{
               backgroundColor:

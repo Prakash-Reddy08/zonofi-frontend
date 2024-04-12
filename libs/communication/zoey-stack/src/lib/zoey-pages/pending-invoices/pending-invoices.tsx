@@ -108,10 +108,14 @@ export const PendingInvoices: React.FC = () => {
         </div>
         <ZoeyPageCustomHeader
           heading="Send payment request for the pending invoices"
-          subheading="Select invoices and send the payment request."
+          subheading="Below is the list of pending invoices"
         />
         {invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching ? (
           <TableSkeleton columnCount={5} />
+        ) : invoiceAPIResponse?.data?.invoices?.length === 0 ? (
+          <div className="zoey-empty-page">
+            <span style={theme.fontConfig.regular}>No Invoices Found</span>
+          </div>
         ) : (
           <AllInclusiveTable
             columns={columns}

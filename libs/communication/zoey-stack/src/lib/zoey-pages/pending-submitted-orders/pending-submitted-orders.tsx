@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import './pending-submitted-orders.scss';
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
@@ -15,6 +15,7 @@ import {
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
+  LoadingSpinner,
   OrderStatusEnum,
   TableSkeleton,
   ThemeContext,
@@ -27,46 +28,39 @@ import _ from 'lodash';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const status = useAppSelector(getZoeyOrderStatus);
 
+  const listRef = useRef<any>(null);
+  const status = useAppSelector(getZoeyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetch, response] = useListOrdersMutation();
   const columnConfig = useAppSelector(getConfigByTableKey('zoeyOrderList'));
 
-  useEffect(() => {
-    if (status)
-      fetch({
-        params: { workspaceId },
-        body: {
-          workspaceId,
-          customerId: '',
-          sortBy: 'orderDate',
-          sortDirection: 'DESC',
-          filterModel: {
-            status: [status],
-          },
-          includeCFA: true,
-          includeCustomer: true,
-          includeDivision: true,
-          includeInvoice: true,
-          includeProductInfo: true,
-          includeStatus: true,
-          includeSummary: true,
-          skip: 1,
-          pageNo: 1,
-          pageSize: 20,
-          startDate: moment().subtract(7, 'days').format().toString(),
-          endDate: moment().format().toString(),
-          searchKeyword: '',
-        },
-      });
-  }, [status]);
+  const [pageNo, setPageNo] = useState(1);
+  const [orderList, setOrderList] = useState<OrderData[]>([]);
+
+  const [fetch, response] = useListOrdersMutation();
 
   const { invoiceNo, invoiceValue, ...rest } = columnConfig || {};
 
   const columns = useReactTableCell(
     status !== OrderStatusEnum.BILLED ? rest : columnConfig
   );
+
+  const onScroll = () => {
+    console.log('scrolling');
+    if (listRef.current) {
+      const { scrollTop, scrollHeight, clientHeight } = listRef.current;
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight;
+
+      if (
+        isNearBottom &&
+        response?.data?.totalRecords &&
+        orderList?.length < response?.data?.totalRecords
+      ) {
+        console.log('Reached bottom');
+        setPageNo((prevState) => prevState + 1);
+      }
+    }
+  };
 
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {
@@ -88,6 +82,59 @@ export const PendingSubmittedOrders: React.FC = () => {
       };
     });
   };
+
+  useEffect(() => {
+    if (status)
+      fetch({
+        params: { workspaceId },
+        body: {
+          workspaceId,
+          customerId: '',
+          sortBy: 'orderDate',
+          sortDirection: 'DESC',
+          filterModel: {
+            status: [status],
+          },
+          includeCFA: true,
+          includeCustomer: true,
+          includeDivision: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeStatus: true,
+          includeSummary: true,
+          skip: 1,
+          pageNo: pageNo,
+          pageSize: 20,
+          startDate: moment().subtract(7, 'days').format().toString(),
+          endDate: moment().format().toString(),
+          searchKeyword: '',
+        },
+      });
+  }, [status, pageNo]);
+
+  useEffect(() => {
+    const listRefElement = listRef.current;
+
+    if (listRefElement) {
+      listRefElement.addEventListener('scroll', onScroll);
+
+      // Clean-up
+      return () => {
+        listRefElement.removeEventListener('scroll', onScroll);
+      };
+    }
+    return;
+  }, [listRef?.current]);
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setOrderList((prevState) => {
+        return [...prevState, ...response?.data?.order];
+      });
+    }
+  }, [response]);
+
+  console.log('listRef.current: ', listRef.current);
 
   return (
     <ZoeyPageContainer>
@@ -120,16 +167,24 @@ export const PendingSubmittedOrders: React.FC = () => {
           )} Orders`}
           subheading=""
         />
-        {response?.isLoading ? (
+        {response?.isLoading && pageNo === 1 ? (
           <TableSkeleton
             columnCount={status !== OrderStatusEnum.BILLED ? 6 : 8}
           />
+        ) : orderList?.length === 0 ? (
+          <div className="zoey-empty-page">
+            <span style={theme.fontConfig.regular}>No Orders Found</span>
+          </div>
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(response?.data?.order || [])}
+            data={getRowCellDataMap(orderList || [])}
+            containerRef={listRef}
           />
         )}
+        {response?.isLoading && pageNo !== 1 ? (
+          <LoadingSpinner size={'small'} />
+        ) : null}
       </div>
     </ZoeyPageContainer>
   );
