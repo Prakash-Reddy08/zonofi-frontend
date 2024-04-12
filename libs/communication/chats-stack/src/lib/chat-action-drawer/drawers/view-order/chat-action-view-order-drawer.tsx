@@ -180,6 +180,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
     setData(undefined);
+    setEditLineId(-1);
   };
 
   const getOrder = async () => {
@@ -338,12 +339,15 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   const allowEdit = useMemo(() => {
     if (
-      loggedInUser === 'distributor' &&
+      ['distributor', 'sales'].includes(loggedInUser) &&
       data?.status === OrderStatusEnum.ADDING_ITEMS
     ) {
       return isCustomerPermittedToCreateOrder;
     }
-    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      data?.status === 'Submitted'
+    ) {
       return isCFAPermittedToCreateOrder;
     }
     return false;
@@ -355,11 +359,14 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   ]);
 
   const shouldApproveBeRendered = useMemo(() => {
-    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
-      return isCFAPermittedToCreateOrder;
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      data?.status === 'Submitted'
+    ) {
+      return isCFAPermittedToCreateOrder && editLineId === -1;
     }
     return false;
-  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder]);
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
   const isLoading = useMemo(() => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
