@@ -23,7 +23,8 @@ interface Props {}
 export const AllCustomersChartCard: React.FC<Props> = () => {
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
-  const customerId = useAppSelector(getUserData)?.inviteId;
+  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
+    useAppSelector(getUserData);
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -76,7 +77,8 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
       fetchSalesOrderReport({
         startDate: moment(dateRange.startDate).format().toString(),
         endDate: moment(dateRange.endDate).format().toString(),
-        teamMemberId: customerId,
+        teamMemberId,
+        sellerWorkspaceId,
       });
     }, [dateRange])
   );

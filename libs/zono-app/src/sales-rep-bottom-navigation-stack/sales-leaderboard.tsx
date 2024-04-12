@@ -81,6 +81,8 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         endDate: moment(dateRange.endDate).format().toString(),
         teamMemberId: customerId,
         sellerWorkspaceId,
+        pageNo: 1,
+        pageSize: 3,
       });
     }, [dateRange])
   );

@@ -8,6 +8,7 @@ import {
   getOtp,
   store,
   useAppSelector,
+  useLazyGetAllAssignedCustomersQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -40,6 +41,8 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const { channel, inputValue, firstVerified, otp } = authState;
 
   const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
+  const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
+
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const customerInvite = useAppSelector(getCustomerInvite);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -156,6 +159,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         const isSalesGuy =
           verifyUserResponse.data.inviteUserType === InviteUserType.SALES;
 
+        if (isSalesGuy) {
+          // to store data related to sale's assigned cutomers in redux for home screen charts
+          fetchAllAssignedCustomer({
+            inviteId: verifyUserResponse.data.inviteId,
+            workspaceId: verifyUserResponse.data.workspaceId,
+          });
+        }
+
         if ((isCfa || isPrincipal) && !isSalesGuy) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
             errorState: {
@@ -172,7 +183,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       }
     }
   }, [workspaces]);
-
   return (
     <GradientButton
       onPress={onSubmit}

@@ -18,7 +18,7 @@ import {
 interface Props {}
 
 export const MetricsCard: React.FC<Props> = () => {
-  const customerId = useAppSelector(getUserData)?.inviteId;
+  const { inviteId: customerId, workspaceId } = useAppSelector(getUserData);
 
   const [fetchAmountCollected, amountCollectedRes] =
     useLazyGetAmountCollectedBySalesManQuery();
@@ -59,6 +59,7 @@ export const MetricsCard: React.FC<Props> = () => {
 
       fetchOrdersPlaced({
         teamMemberId: customerId,
+        sellerWorkspaceId: workspaceId,
         startDate: moment(dateRange.startDate).format().toString(),
         endDate: moment(dateRange.endDate).format().toString(),
       });

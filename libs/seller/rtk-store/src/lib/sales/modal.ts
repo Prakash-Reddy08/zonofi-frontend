@@ -11,6 +11,7 @@ export type CustomerByOrderValueRes = CustomerByOrderValue[];
 
 export interface CustomerByOrderValueReq {
   customerIds: string[];
+  sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
   sortBy: string;
@@ -23,6 +24,8 @@ export interface SalesLeaderBoardReq {
   startDate: string;
   endDate: string;
   teamMemberId: string;
+  pageNo: number;
+  pageSize: number;
 }
 
 export interface SalesLeaderBoardRes {
@@ -54,12 +57,14 @@ export interface OrdersPlacedbySalesmanReq {
   startDate: string;
   endDate: string;
   teamMemberId: string;
+  sellerWorkspaceId: string;
 }
 
 export interface SalesOrdersReportReq {
   startDate: string;
   endDate: string;
   teamMemberId: string;
+  sellerWorkspaceId: string;
 }
 
 export interface SalesOrdersReportRes {

@@ -10,6 +10,7 @@ import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import {
   SortDirection,
+  getAllAssignedCustomers,
   getUserData,
   getWorkspaceId,
   store,
@@ -18,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { get } from 'lodash';
+import { camelCase, get, startCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -156,6 +157,12 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
   const [customerByOrderValue, customerByOrderValueRes] =
     useGetCustomersByOrderValueMutation();
   const workspaceId = getWorkspaceId(store.getState());
+  const allAssignedCustomers = getAllAssignedCustomers(store.getState());
+  const allAssignedCustomersIds = React.useMemo(
+    () => allAssignedCustomers.map((customer) => customer.id),
+    [allAssignedCustomers]
+  );
+
   const customerId = useAppSelector(getUserData)?.inviteId;
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
@@ -216,33 +223,23 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     return customerByOrderValueRes?.data ?? [];
   };
 
-  // React.useEffect(() => {
-  //   customerByOrderValue({
-  //     customerIds: [workspaceId],
-  //     startDate: moment(dateRange.startDate).toString(),
-  //     endDate: dateRange.startDate.toString(),
-  //     sortBy: 'purchaseValue',
-  //     sortDirection:
-  //       chartType === 'top' ? SortDirection.ASCENDING : SortDirection.ASCENDING,
-  //     limit: 10,
-  //   });
-  // }, []);
-
   useFocusEffect(
     useCallback(() => {
       customerByOrderValue({
-        customerIds: [customerId],
+        customerIds: allAssignedCustomersIds,
+        sellerWorkspaceId: workspaceId,
         startDate: moment(dateRange.startDate).format().toString(),
         endDate: moment(dateRange.endDate).format().toString(),
         sortBy: 'purchaseValue',
         sortDirection:
           chartType === 'top'
-            ? SortDirection.ASCENDING
+            ? SortDirection.DESCENDING
             : SortDirection.ASCENDING,
         limit: 10,
       });
     }, [dateRange])
   );
+
   const getTreeChart = () => {
     const customerData = customerByOrderValueRes.data ?? [];
     const treeData = [];
@@ -295,7 +292,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                             ? tableChips[treeIndex + index].backGroundColor
                             : tableBottomChips[treeIndex + index]
                                 .backGroundColor,
-                        height: parentHeight / item.length,
+                        height: parentHeight / (treeIndex + 1),
                       },
                     ]}
                   >
@@ -310,7 +307,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                         },
                       ]}
                     >
-                      {data.purchaseValue}
+                      {getCalculatedAmount(data?.purchasedValue)}
                     </Text>
                   </View>
                 ))}
@@ -425,7 +422,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {data?.customerName}
+                  {startCase(camelCase(data?.customerName))}
                 </Text>
                 <Text
                   style={[
@@ -460,7 +457,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                       },
                     ]}
                   >
-                    {data?.purchasedValue}
+                    {getCalculatedAmount(data?.purchasedValue)}
                   </Text>
                 </View>
               </View>

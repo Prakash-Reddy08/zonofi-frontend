@@ -17,7 +17,7 @@ export const salesApi = Api.injectEndpoints({
       CustomerByOrderValueReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/order-report/customers/by-order-value',
+        url: 'hub/reports/api/v1/order-report/customers/by-order-value',
         method: 'POST',
         body: arg,
       }),
@@ -27,7 +27,7 @@ export const salesApi = Api.injectEndpoints({
       SalesLeaderBoardReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-order-report/leader-board',
+        url: 'hub/reports/api/v1/sales-order-report/leader-board',
         method: 'POST',
         body: arg,
       }),
@@ -37,7 +37,7 @@ export const salesApi = Api.injectEndpoints({
       OrdersPlacedbySalesmanReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-order-report/orders/placed',
+        url: 'hub/reports/api/v1/sales-order-report/orders/placed',
         method: 'POST',
         body: arg,
       }),
@@ -47,7 +47,7 @@ export const salesApi = Api.injectEndpoints({
       SalesOrdersReportReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-order-report/customers/orders',
+        url: 'hub/reports/api/v1/sales-order-report/customers/orders',
         method: 'POST',
         body: arg,
       }),
