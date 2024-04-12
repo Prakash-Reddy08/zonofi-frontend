@@ -7,9 +7,10 @@ import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
 import { CheckInModalView } from './check-in-modal-view';
 import { BottomSheetModalWrapper } from '../common';
+import { CheckinModalType } from '../types';
 
 interface CheckInModalProps {
-  address: string;
+  type: CheckinModalType;
 }
 
 export const CheckInModal = forwardRef(
@@ -30,10 +31,10 @@ export const CheckInModal = forwardRef(
         contentHeight={animatedContentHeight}
       >
         <CheckInModalView
+          type={props.type}
           close={() => {
             ref.current.close();
           }}
-          address={props.address}
           handleContentLayout={handleContentLayout}
         />
       </BottomSheetModalWrapper>

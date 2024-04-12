@@ -3,6 +3,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import {
   CustomerAssignedDetail,
   getAllAssignedCustomers,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
@@ -11,6 +12,8 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  CheckInModal,
+  CheckinModalType,
   CustomerCard,
   EmptyStateView,
   SVGS,
@@ -26,6 +29,7 @@ import { Divider } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomersScreen: React.FC<
@@ -38,6 +42,12 @@ export const CustomersScreen: React.FC<
   const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const [DATA, setDATA] = React.useState<CustomerAssignedDetail[]>([]);
+  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+
+  const onCheckInModalPress = () => {
+    checkinBottomSheetModalRef?.current?.present();
+  };
 
   const updateRefresh = (val: boolean) => {
     setRefreshing(val);
@@ -83,10 +93,10 @@ export const CustomersScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        onSearchClick={() => {}}
-        onFilterClick={() => {}}
-        showSearch={true}
-        showFilter={true}
+        // onSearchClick={() => {}}
+        // onFilterClick={() => {}}
+        // showSearch={true}
+        // showFilter={true}
       />
       <SafeAreaView
         style={[
@@ -105,7 +115,7 @@ export const CustomersScreen: React.FC<
             {numbersArray.map((val) => (
               <ShimmerView
                 height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.95}
+                width={ACTUAL_WIDTH * 0.84}
                 visible={false}
                 shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
               />
@@ -122,7 +132,11 @@ export const CustomersScreen: React.FC<
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
-              <CustomerCard key={index} data={item} />
+              <CustomerCard
+                key={index}
+                data={item}
+                onOpenCheckInModal={onCheckInModalPress}
+              />
             )}
             ItemSeparatorComponent={() => (
               <Divider style={[globalStyles.divider, globalStyles.mV16]} />
@@ -142,6 +156,10 @@ export const CustomersScreen: React.FC<
           />
         )}
       </SafeAreaView>
+      <CheckInModal
+        type={CheckinModalType.CUTOMER_SCREEN}
+        ref={checkinBottomSheetModalRef}
+      />
     </View>
   );
 };

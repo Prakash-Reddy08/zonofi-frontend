@@ -1,11 +1,16 @@
 import {
   CustomerAssignedDetail,
   dispatch,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  getVisitedCustomer,
+  getVisitedCustomers,
   store,
+  updateSelectedAssignedCustomer,
   updateSelectedCustomerDetails,
   updateSelectedPrincipal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -18,32 +23,41 @@ import { useNavigation } from '@react-navigation/native';
 
 interface Props {
   data: CustomerAssignedDetail;
+  onOpenCheckInModal: () => void;
 }
 
-export const CustomerCard: React.FC<Props> = ({ data }) => {
+export const CustomerCard: React.FC<Props> = ({ data, onOpenCheckInModal }) => {
   const { workspaceId } = getUserData(store.getState());
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const visitedCustomers = useAppSelector(getVisitedCustomers);
+  const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
+    (visitedCustomer) => visitedCustomer.userId === data.id
+  );
   return (
     <TouchableOpacity
       onPress={() => {
+        dispatch(updateSelectedAssignedCustomer(data));
         dispatch(
           updateSelectedPrincipal({
             ...selectedPrincipal,
             customerName: startCase(camelCase(data.name)),
             inviteId: data.id,
             principalWorkspaceId: workspaceId,
-            // spaceName: _.startCase(_.camelCase(props.name)),
+            spaceName: startCase(camelCase(data.name)),
             workspaceId: workspaceId,
             referenceNumber: 0,
             profilePic: '',
             customerCode: '',
           })
         );
-
-        dispatch(updateSelectedCustomerDetails(data));
+        // if (foundCurrentCustomerInVisitedCustomersList) {
         navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
+        // } else {
+        //   onOpenCheckInModal();
+        // }
       }}
       style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH24]}
     >
