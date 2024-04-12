@@ -30,7 +30,7 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     startDate: string;
     endDate: string;
   }>({
-    startDate: moment().startOf('day').toString(),
+    startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
   const [index, setIndex] = React.useState(0);

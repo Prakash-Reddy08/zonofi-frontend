@@ -237,7 +237,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             : SortDirection.ASCENDING,
         limit: 10,
       });
-    }, [dateRange])
+    }, [dateRange, allAssignedCustomersIds])
   );
 
   const getTreeChart = () => {

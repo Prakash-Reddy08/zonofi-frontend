@@ -31,11 +31,14 @@ import {
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
+  CheckInModal,
+  InviteUserType,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
   getCampaigns,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
   store,
@@ -45,6 +48,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
+import { camelCase, startCase } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
@@ -55,15 +59,19 @@ export const HomeScreen: React.FC<
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+  
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
+  const selectedAssignedCustomer = getSelectedAssignedCustomer(store.getState);
   const { goToNth } = useCopilot();
   const allCampaigns = getCampaigns(store.getState());
 
@@ -395,6 +403,16 @@ export const HomeScreen: React.FC<
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+          />
+          <CheckInModal
+            address={startCase(
+              camelCase(
+                Object.values(
+                  selectedAssignedCustomer?.physicalAddress || ''
+                ).join('')
+              )
+            )}
+            ref={checkinBottomSheetModalRef}
           />
         </LinearGradient>
       </ScrollView>

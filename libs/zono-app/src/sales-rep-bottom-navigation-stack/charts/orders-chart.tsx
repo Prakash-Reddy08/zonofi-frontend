@@ -20,46 +20,56 @@ interface Props {
   data: SalesOrdersReportRes;
 }
 
-const mockData = [
-  {
-    x: 'Sun',
-    yourOrders: 15,
-    customerOrders: 32,
-  },
-  {
-    x: 'Mon',
-    yourOrders: 22,
-    customerOrders: 24,
-  },
-  {
-    x: 'Tues',
-    yourOrders: 20,
-    customerOrders: 15,
-  },
-  {
-    x: 'Wed',
-    yourOrders: 5,
-    customerOrders: 35,
-  },
-  {
-    x: 'Thur',
-    yourOrders: 0,
-    customerOrders: 0,
-  },
-  {
-    x: 'Frid',
-    yourOrders: 0,
-    customerOrders: 0,
-  },
-  {
-    x: 'Sat',
-    yourOrders: 0,
-    customerOrders: 0,
-  },
-];
+const mockData = {
+  summary: { totalOrdersBySalesman: 20, totalOrderByCustomer: 30 },
+  data: [
+    {
+      orderDate: 'Sun',
+      noOfOrders: 15,
+      TotalCustomerOrders: 32,
+    },
+    {
+      orderDate: 'Mon',
+      noOfOrders: 22,
+      TotalCustomerOrders: 24,
+    },
+    {
+      orderDate: 'Tues',
+      noOfOrders: 20,
+      TotalCustomerOrders: 15,
+    },
+    {
+      orderDate: 'Wed',
+      noOfOrders: 5,
+      TotalCustomerOrders: 35,
+    },
+    {
+      orderDate: 'Thur',
+      noOfOrders: 0,
+      TotalCustomerOrders: 0,
+    },
+    {
+      orderDate: 'Frid',
+      noOfOrders: 0,
+      TotalCustomerOrders: 0,
+    },
+    {
+      orderDate: 'Sat',
+      yourOrders: 0,
+      TotalCustomerOrders: 0,
+    },
+  ],
+};
 
 export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
-  const chartData = React.useMemo(() => data?.data ?? [], [data]);
+  const chartData = React.useMemo(
+    () =>
+      data?.data?.map((item) => ({
+        ...item,
+        orderDate: getFormattedDate(item.orderDate, 'short-simple'),
+      })) || [],
+    [data]
+  );
   const maxOrders =
     Math.max(
       ...(chartData.map((item) =>
@@ -70,11 +80,11 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
   const headingData = [
     {
       label: 'Total Your Orders',
-      value: data?.summary?.totalOrdersBySalesman || 0,
+      value: mockData?.summary?.totalOrdersBySalesman || 0,
     },
     {
       label: 'Total Customer Orders',
-      value: data?.summary?.totalOrderByCustomer || 0,
+      value: mockData?.summary?.totalOrderByCustomer || 0,
     },
   ];
 
@@ -137,9 +147,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
           <VictoryAxis
-            tickValues={chartData.map((item) =>
-              getFormattedDate(item.orderDate, 'short-simple')
-            )}
+            tickValues={chartData.map((item) => item.orderDate)}
             style={{
               axis: { stroke: colors['lightTheme'].background },
               tickLabels: {
@@ -168,8 +176,8 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           <VictoryGroup offset={8}>
             <VictoryBar
               data={chartData}
-              x="x"
-              y="yourOrders"
+              x="orderDate"
+              y="noOfOrders"
               barWidth={15}
               style={{
                 data: { fill: colors['lightTheme'].brandiesBlue },
@@ -180,8 +188,8 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
             />
             <VictoryBar
               data={chartData}
-              x="x"
-              y="customerOrders"
+              x="orderDate"
+              y="TotalCustomerOrders"
               barWidth={15}
               style={{
                 data: { fill: colors['lightTheme'].limeGreen },
