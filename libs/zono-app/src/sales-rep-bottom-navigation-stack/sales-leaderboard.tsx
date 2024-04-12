@@ -1,21 +1,20 @@
-import React, { useCallback } from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
-import { SalesChartHeader } from './sales-chart-header';
-import moment from 'moment';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { colors, globalStyles } from '../styles';
-import { getCalculatedAmount } from '../helpers';
-import { Avatar } from '../common';
-import { SVGS } from '../assets';
 import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetSalesLeaderBoardMutation,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import moment from 'moment';
+import React from 'react';
+import { StyleProp, Text, View, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { SVGS } from '../assets';
+import { Avatar } from '../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { getCalculatedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { SalesChartHeader } from './sales-chart-header';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {}
 
@@ -74,18 +73,17 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
     [setOpenDateRange, setDateRange]
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchSalesLeaderBoard({
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
-        teamMemberId: customerId,
-        sellerWorkspaceId,
-        pageNo: 1,
-        pageSize: 3,
-      });
-    }, [dateRange])
-  );
+
+  React.useEffect(() => {
+    fetchSalesLeaderBoard({
+      startDate: moment(dateRange.startDate).format().toString(),
+      endDate: moment(dateRange.endDate).format().toString(),
+      teamMemberId: customerId,
+      sellerWorkspaceId,
+      pageNo: 1,
+      pageSize: 3,
+    });
+  }, [dateRange]);
 
   return (
     <View>

@@ -1,22 +1,21 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { SalesChartHeader } from './sales-chart-header';
-import React, { useCallback } from 'react';
-import moment from 'moment';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
-import {
-  TabView,
-  SceneMap,
-  SceneRendererProps,
-  NavigationState,
-} from 'react-native-tab-view';
-import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import {
   getUserData,
   useAppSelector,
   useGetSalesOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import {
+  NavigationState,
+  SceneMap,
+  SceneRendererProps,
+  TabView,
+} from 'react-native-tab-view';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
+import { SalesChartHeader } from './sales-chart-header';
 
 interface Props {}
 
@@ -72,16 +71,14 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     third: ThirdRoute,
   });
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchSalesOrderReport({
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
-        teamMemberId,
-        sellerWorkspaceId,
-      });
-    }, [dateRange])
-  );
+  React.useEffect(() => {
+    fetchSalesOrderReport({
+      startDate: moment(dateRange.startDate).format().toString(),
+      endDate: moment(dateRange.endDate).format().toString(),
+      teamMemberId,
+      sellerWorkspaceId,
+    });
+  }, [dateRange]);
 
   return (
     <View

@@ -77,16 +77,19 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ) || [])
     ) || 0;
 
-  const headingData = [
-    {
-      label: 'Total Your Orders',
-      value: mockData?.summary?.totalOrdersBySalesman || 0,
-    },
-    {
-      label: 'Total Customer Orders',
-      value: mockData?.summary?.totalOrderByCustomer || 0,
-    },
-  ];
+  const headingData = React.useMemo(
+    () => [
+      {
+        label: 'Total Your Orders',
+        value: data?.summary?.totalOrdersBySalesman || 0,
+      },
+      {
+        label: 'Total Customer Orders',
+        value: data?.summary?.totalOrderByCustomer || 0,
+      },
+    ],
+    [data?.summary]
+  );
 
   const chartLegendData = [
     {

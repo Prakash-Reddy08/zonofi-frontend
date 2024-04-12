@@ -1,19 +1,17 @@
-import React, { useCallback } from 'react';
-import { Text, View } from 'react-native';
-import { SVGS } from '../assets';
-import { colors, globalStyles } from '../styles';
-import { SalesChartHeader } from './sales-chart-header';
-import { Strings } from '../constants';
-import moment from 'moment';
-import { getCalculatedAmount } from '../helpers';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   getUserData,
-  store,
   useAppSelector,
   useGetOrdersPlacedBySalesManMutation,
-  useLazyGetAmountCollectedBySalesManQuery,
+  useLazyGetAmountCollectedBySalesManQuery
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import { getCalculatedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { SalesChartHeader } from './sales-chart-header';
 
 interface Props {}
 
@@ -49,8 +47,8 @@ export const MetricsCard: React.FC<Props> = () => {
     setOpenDateRange(true);
   }, [setOpenDateRange]);
 
-  useFocusEffect(
-    useCallback(() => {
+ 
+    React.useEffect(() => {
       fetchAmountCollected({
         customerId: customerId,
         startDate: moment(dateRange.startDate).format().toString(),
@@ -64,7 +62,6 @@ export const MetricsCard: React.FC<Props> = () => {
         endDate: moment(dateRange.endDate).format().toString(),
       });
     }, [dateRange])
-  );
 
   const salesMatrics = [
     {

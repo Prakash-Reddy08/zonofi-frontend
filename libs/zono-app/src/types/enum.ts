@@ -277,3 +277,8 @@ export enum PromotionType {
   FREE_PRODUCT = 'buy_x_get_y_free',
   PRODUCT_DISCOUNT = 'product_discount',
 }
+
+export enum CheckinModalType {
+  HOME_SCREEN = 'home-screen-checkin',
+  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
+}

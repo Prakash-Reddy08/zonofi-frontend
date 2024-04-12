@@ -1,13 +1,3 @@
-import React, { useCallback } from 'react';
-import { Text, View } from 'react-native';
-import { SalesChartHeader } from './sales-chart-header';
-import moment from 'moment';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { colors, globalStyles } from '../styles';
-import { getCalculatedAmount } from '../helpers';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import {
   SortDirection,
   getAllAssignedCustomers,
@@ -17,10 +7,19 @@ import {
   useAppSelector,
   useGetCustomersByOrderValueMutation,
 } from '@zonofi/seller-rtk-store';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { camelCase, startCase } from 'lodash';
+import moment from 'moment';
+import React from 'react';
+import { Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
-import { camelCase, get, startCase } from 'lodash';
-import { useFocusEffect } from '@react-navigation/native';
+import { Divider } from 'react-native-paper';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { getCalculatedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { SalesChartHeader } from './sales-chart-header';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
@@ -223,22 +222,20 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
     return customerByOrderValueRes?.data ?? [];
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      customerByOrderValue({
-        customerIds: allAssignedCustomersIds,
-        sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange.startDate).format().toString(),
-        endDate: moment(dateRange.endDate).format().toString(),
-        sortBy: 'purchaseValue',
-        sortDirection:
-          chartType === 'top'
-            ? SortDirection.DESCENDING
-            : SortDirection.ASCENDING,
-        limit: 10,
-      });
-    }, [dateRange, allAssignedCustomersIds])
-  );
+  React.useEffect(() => {
+    customerByOrderValue({
+      customerIds: allAssignedCustomersIds,
+      sellerWorkspaceId: workspaceId,
+      startDate: moment(dateRange.startDate).format().toString(),
+      endDate: moment(dateRange.endDate).format().toString(),
+      sortBy: 'purchaseValue',
+      sortDirection:
+        chartType === 'top'
+          ? SortDirection.DESCENDING
+          : SortDirection.ASCENDING,
+      limit: 10,
+    });
+  }, [dateRange, allAssignedCustomersIds]);
 
   const getTreeChart = () => {
     const customerData = customerByOrderValueRes.data ?? [];
@@ -385,7 +382,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
           ]}
         />
       </View>
-      {customerByOrderValueRes.isLoading || customerByOrderValueRes.isError ? (
+      {customerByOrderValueRes.isLoading ? (
         <ShimmerView
           height={ACTUAL_HEIGHT * 0.2}
           width={ACTUAL_WIDTH * 0.84}
@@ -418,6 +415,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
               <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
                 <Text
                   style={[
+                    globalStyles.flex1,
                     globalStyles.ttHovesMedium12,
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
@@ -427,7 +425,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 <Text
                   style={[
                     globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textPrimaryGrey },
+                    { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
                   ]}
                 >
                   {data?.ordersPlaced}
@@ -443,6 +441,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                         chartType === 'top'
                           ? tableChips[index].backGroundColor
                           : tableBottomChips[index].backGroundColor,
+                      flex: 0.4,
                     },
                   ]}
                 >

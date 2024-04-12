@@ -2,6 +2,7 @@ import Config from 'react-native-ultimate-config';
 import { AppName } from '../types';
 
 const common = {
+  apricot: '#FEE2BE',
   boysenberryOpacity20: '#85307133',
   boysenberry: '#853071',
   cosmicLatte: '#DFFBEF',
