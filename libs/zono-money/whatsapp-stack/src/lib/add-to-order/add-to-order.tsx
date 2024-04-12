@@ -3,7 +3,7 @@ import {
   EditedPOLine,
   ProductVariant,
   getCustomerInvite,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
 } from '@zonofi/zono-money-store';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
@@ -37,7 +37,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const [editOrder] = useUpdateOrderByCfaMutation();
+  const [editOrder] = useEditOrderMutation();
 
   const onSaveChanges = () => {
     if (orderline.productVariantId) {

@@ -731,19 +731,19 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     downloadPODetails: builder.query<
-      {data: string, fileName: string},
-      { pofileId: string; workspaceId: string, downloadContentType: string }
+      { data: string; fileName: string },
+      { pofileId: string; workspaceId: string; downloadContentType: string }
     >({
       query(args) {
-        const {workspaceId, ...otherParams} = args
+        const { workspaceId, ...otherParams } = args;
         return {
           url: `poFile/download/${workspaceId}`,
           method: 'GET',
           params: otherParams,
-          responseHandler: async (response) =>{
-            const res = await response?.text() 
-            const data = res?.split('filename:')
-            return {data: data[0], fileName: data[1]}
+          responseHandler: async (response) => {
+            const res = await response?.text();
+            const data = res?.split('filename:');
+            return { data: data[0], fileName: data[1] };
           },
         };
       },
@@ -819,16 +819,13 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-
-    updateOrderByCfa: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>(
-      {
-        query: (args) => ({
-          url: `commerce-v2/orders/updatedByCfa/${args.workspaceId}`,
-          method: 'POST',
-          body: args.body,
-        }),
-      }
-    ),
+    editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
+      query: (args) => ({
+        url: `commerce-v2/orders/update/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
 
     suggestedMappingProducts: builder.mutation<
       SuggestedProducts[],
@@ -960,7 +957,7 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,

@@ -25,6 +25,7 @@ export interface OrderDataLine {
   moq: number;
   quantity: number;
   price: number;
+  newPrice: number;
   total: number;
   newQty: number;
   productVariantId: number;
