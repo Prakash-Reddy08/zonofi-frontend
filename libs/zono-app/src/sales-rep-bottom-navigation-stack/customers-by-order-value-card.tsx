@@ -416,7 +416,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                 <Text
                   style={[
                     globalStyles.flex1,
-                    globalStyles.ttHovesMedium12,
+                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.lineHeight20,
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
@@ -441,7 +442,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                         chartType === 'top'
                           ? tableChips[index].backGroundColor
                           : tableBottomChips[index].backGroundColor,
-                      flex: 0.4,
+                      flex: 0.28,
                     },
                   ]}
                 >

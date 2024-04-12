@@ -73,7 +73,6 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
     [setOpenDateRange, setDateRange]
   );
 
-
   React.useEffect(() => {
     fetchSalesLeaderBoard({
       startDate: moment(dateRange.startDate).format().toString(),
@@ -130,11 +129,15 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
                 <View key={index} style={[globalStyles.gap24]}>
                   <Avatar
                     title={data.name}
-                    size={54}
+                    size={60}
                     styles={[{ borderWidth: 2, borderColor: '#FFD25F' }]}
+                    labelStyles={[
+                      globalStyles.ttHovesDemiBold18,
+                      { color: colors['lightTheme'].cocoaBrown },
+                    ]}
                   />
                   <StarView
-                    style={[globalStyles.posAbsolute, { top: 40, left: 16 }]}
+                    style={[globalStyles.posAbsolute, { top: 44, left: 20 }]}
                     value={data.position}
                   />
                   <View style={[globalStyles.alignItemsCenter]}>
@@ -172,7 +175,12 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
         >
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
             <StarView value={salesLeaderBoardRes.data?.teamMember?.position} />
-            <Avatar title={salesLeaderBoardRes.data?.teamMember?.name} />
+            <Avatar
+              title={salesLeaderBoardRes.data?.teamMember?.name}
+              labelStyles={[
+                globalStyles.ttHovesDemiBold16,
+              ]}
+            />
             <View style={[globalStyles.gap4]}>
               <Text
                 style={[
