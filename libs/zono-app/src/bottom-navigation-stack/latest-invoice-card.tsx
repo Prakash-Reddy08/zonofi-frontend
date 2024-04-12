@@ -16,6 +16,7 @@ import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
 import moment from 'moment';
+import { Divider } from 'react-native-paper';
 
 interface LatestInvoiceCardProps {
   invoiceItem?: Invoice;
@@ -147,77 +148,95 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
         </>
       }
       secondSection={
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH12,
-            globalStyles.pV12,
-          ]}
-        >
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.DUE_DATE}
-            sub={moment(invoiceItem?.dueDate)?.format('MMM DD, YYYY') ?? '-'}
-            alignContents="flex-start"
+        <>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginHorizontal: 16,
+            }}
           />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.INVOICE_AMOUNT}
-            sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
-            alignContents="center"
-          />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.ORDER_NUMBER}
-            sub={
-              invoiceItem?.refOrderNumber?.length
-                ? invoiceItem?.refOrderNumber[0]
-                : '-'
-            }
-            alignContents="flex-end"
-            isAmount={true}
-          />
-        </View>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pV12,
+            ]}
+          >
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.DUE_DATE}
+              sub={moment(invoiceItem?.dueDate)?.format('MMM DD, YYYY') ?? '-'}
+              alignContents="flex-start"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.INVOICE_AMOUNT}
+              sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
+              alignContents="center"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDER_NUMBER}
+              sub={
+                invoiceItem?.refOrderNumber?.length
+                  ? invoiceItem?.refOrderNumber[0]
+                  : '-'
+              }
+              alignContents="flex-end"
+              isAmount={true}
+            />
+          </View>
+        </>
       }
       thirdSection={
-        <View
-          style={[
-            globalStyles.bottomBorderR16,
-            globalStyles.pH16,
-            globalStyles.pV4,
-            globalStyles.flexColumnAlFlexEnd,
-            { backgroundColor: 'white' },
-          ]}
-        >
-          <DownloadButton onPressDownload={onDownloadPress} />
-        </View>
+        <>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginHorizontal: 16,
+            }}
+          />
+          <View
+            style={[
+              globalStyles.bottomBorderR16,
+              globalStyles.pH16,
+              globalStyles.pV4,
+              globalStyles.flexColumnAlFlexEnd,
+              { backgroundColor: 'white' },
+            ]}
+          >
+            <DownloadButton onPressDownload={onDownloadPress} />
+          </View>
+        </>
       }
     />
   );
