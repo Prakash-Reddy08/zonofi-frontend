@@ -46,11 +46,17 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
   const promotion = getPromotionText();
 
   return (
-    <Text style={[globalStyles.poppinMedium10, globalStyles.mH4]}>
+    <Text
+      style={[
+        globalStyles.ttHovesMedium14,
+        globalStyles.mH4,
+        { color: colors['lightTheme'].textSecondary },
+      ]}
+    >
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
-          { color: colors['lightTheme'].middleGreen },
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].checkGreen },
         ]}
       >
         {promotion?.offer}
@@ -58,8 +64,8 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
       {promotion?.order}
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
-          { color: colors['lightTheme'].middleGreen },
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].checkGreen },
         ]}
       >
         {promotion?.savings}

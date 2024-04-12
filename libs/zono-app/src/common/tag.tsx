@@ -40,8 +40,8 @@ export const Tag: React.FC<TagProps> = ({
         style={[
           font ||
             (variant === 'small'
-              ? [globalStyles.poppinMedium10, globalStyles.lineHeight12]
-              : [globalStyles.poppinMedium14, globalStyles.lineHeight16]),
+              ? [globalStyles.ttHovesMedium10, globalStyles.lineHeight12]
+              : [globalStyles.ttHovesMedium14, globalStyles.lineHeight16]),
           {
             color: textColor,
             letterSpacing: 0,

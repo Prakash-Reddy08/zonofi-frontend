@@ -103,7 +103,7 @@ export const LedgerScreen: React.FC<
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
@@ -117,8 +117,8 @@ export const LedgerScreen: React.FC<
         <TouchableOpacity onPress={() => setOpenDateRange(true)}>
           <Text
             style={[
-              globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].brandiesBlue },
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].textFour },
             ]}
           >
             {Strings.CHANGE_DATE}

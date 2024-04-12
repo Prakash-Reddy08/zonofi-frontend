@@ -22,7 +22,7 @@ import {
   getOrderStatus,
   getOrderStyle,
 } from '../helpers';
-import { DownloadButton } from '../common';
+import { getOrderSvg } from '../common';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
@@ -56,7 +56,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-  
+
   return isLoading ? (
     <View
       style={[
@@ -134,7 +134,27 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <SVGS.LatestOrder />
+              <View style={[globalStyles.flexColumn]}>
+                <View>
+                  <SVGS.LatestOrder />
+                </View>
+                <View
+                  style={[
+                    {
+                      position: 'absolute',
+                      bottom: 8,
+                      right: 0,
+                      backgroundColor: colors['lightTheme'].white,
+                      width: 18,
+                      height: 18,
+                    },
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.borderRd4,
+                  ]}
+                >
+                  {getOrderSvg(importSource?.text)}
+                </View>
+              </View>
               <View>
                 <Text
                   style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}

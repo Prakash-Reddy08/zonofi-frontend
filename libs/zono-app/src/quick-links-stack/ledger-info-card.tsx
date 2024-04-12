@@ -65,7 +65,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
@@ -73,7 +73,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
@@ -83,15 +83,15 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
         <Text
           style={[
-            globalStyles.poppinMedium16,
-            { color: colors['lightTheme'].crayolaBlue },
+            globalStyles.ttHovesMedium16,
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {item?.docNumber}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium16,
+            globalStyles.ttHovesMedium16,
             { color: formattedTransaction.textColor },
           ]}
         >

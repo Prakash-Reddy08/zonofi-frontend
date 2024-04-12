@@ -1,7 +1,14 @@
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { getUserData, store } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { SVGS } from '../assets';
 import Divider from '../common/divider';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -12,6 +19,11 @@ interface Props {
   isModalVisible?: boolean;
   handleClickBackdrop?: () => any;
   navigation?: any;
+  screen?: string;
+  onOrderStatusClick?: () => any;
+  onDownloadClick?: () => any;
+  backDropStyles?: StyleProp<ViewStyle>;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 const navigateToPrincipalSelection = (props) => {
@@ -47,13 +59,15 @@ const MoreOptionsPopup: React.FC<Props> = (props) => {
 
   const ViewComponent = isSalesRoleEnabled
     ? MoreOptionsSalesView
+    : props?.screen === 'orderDetails'
+    ? OrderDetailsMoreOptions
     : MoreOptionView;
 
   return (
     <>
       {<ViewComponent {...props} />}
       <Pressable
-        style={[styles.backdrop]}
+        style={[styles.backdrop, props.backDropStyles]}
         onPress={props.handleClickBackdrop}
       />
     </>
@@ -61,7 +75,7 @@ const MoreOptionsPopup: React.FC<Props> = (props) => {
 };
 
 const MoreOptionView: React.FC<Props> = (props) => (
-  <View style={[styles.container]}>
+  <View style={[styles.container, props?.containerStyles]}>
     <Pressable
       style={[styles.eachView, globalStyles.flexRowAlCenter]}
       onPress={() => {
@@ -96,12 +110,9 @@ const MoreOptionView: React.FC<Props> = (props) => (
 );
 
 const MoreOptionsSalesView: React.FC<Props> = (props) => (
-  <View style={[styles.container]}>
+  <View style={[styles.container, props?.containerStyles]}>
     <Pressable
-      style={[
-        styles.eachView,
-        globalStyles.flexRowAlCenter,
-      ]}
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
       onPress={() => {
         props.handleClickBackdrop();
         navigateToPendingInvoices(props);
@@ -113,6 +124,37 @@ const MoreOptionsSalesView: React.FC<Props> = (props) => (
       <Text style={[styles.text, fonts.ttHovesMedium]}>
         {Strings.VIEW_PENDING_INVOICES}
       </Text>
+    </Pressable>
+  </View>
+);
+
+const OrderDetailsMoreOptions: React.FC<Props> = (props) => (
+  <View style={[styles.container, props?.containerStyles]}>
+    <Pressable
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
+      onPress={() => {
+        props.handleClickBackdrop();
+        props?.onOrderStatusClick?.();
+      }}
+    >
+      <View>
+        <SVGS.OrderStatus />
+      </View>
+      <Text style={[styles.text, fonts.ttHovesMedium]}>Order Status</Text>
+    </Pressable>
+    <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
+
+    <Pressable
+      style={[styles.eachView, globalStyles.flexRowAlCenter]}
+      onPress={() => {
+        props.handleClickBackdrop();
+        props?.onDownloadClick?.();
+      }}
+    >
+      <View>
+        <SVGS.DownloadArrow />
+      </View>
+      <Text style={[styles.text, fonts.ttHovesMedium]}>Download</Text>
     </Pressable>
   </View>
 );

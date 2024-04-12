@@ -987,6 +987,7 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.ttHovesMedium,
   },
+
   ttHovesDemiBold10: {
     fontSize: 10,
     ...fonts.ttHovesDemiBold,
@@ -1014,6 +1015,35 @@ export const globalStyles = StyleSheet.create({
   ttHovesDemiBold24: {
     fontSize: 24,
     ...fonts.ttHovesDemiBold,
+  },
+
+  ttHovesBold10: {
+    fontSize: 10,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold12: {
+    fontSize: 12,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold14: {
+    fontSize: 14,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold16: {
+    fontSize: 16,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold18: {
+    fontSize: 18,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold20: {
+    fontSize: 20,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold24: {
+    fontSize: 24,
+    ...fonts.ttHovesBold,
   },
 
   /* --- Divider --- */

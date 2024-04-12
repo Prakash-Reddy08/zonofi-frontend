@@ -124,9 +124,6 @@ export const SearchView = <T,>({
             estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
-            ItemSeparatorComponent={() => (
-              <Divider style={[globalStyles.divider]} />
-            )}
             ListEmptyComponent={<SearchEmptyView />}
             style={{ overflow: 'visible' }}
             contentContainerStyle={{ paddingHorizontal: 12 }}
