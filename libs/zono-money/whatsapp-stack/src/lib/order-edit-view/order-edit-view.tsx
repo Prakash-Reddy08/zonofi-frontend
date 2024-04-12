@@ -1,12 +1,12 @@
 import {
+  EditOrderRequest,
   EditedPOLine,
   POLine,
   PoOrderDetailsResponse,
   ProductVariant,
-  UpdateOrderByCfaRequest,
   UpdatedLine,
   getCustomerInvite,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import UserDetails from '../user-details/user-details';
@@ -48,7 +48,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   React.useEffect(() => {
     setEditableData(mapDataForEdit(orderData?.lines ?? []));
@@ -89,7 +89,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
       });
 
     if (updatedLines?.length) {
-      const payload: UpdateOrderByCfaRequest = {
+      const payload: EditOrderRequest = {
         customerId: inviteId,
         workspaceId: seller?.workspaceId,
         lines: updatedLines,

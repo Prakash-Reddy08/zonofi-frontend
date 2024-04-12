@@ -1617,6 +1617,7 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  unitPrice?: number;
 }
 
 export interface UpdateOrderResponse {

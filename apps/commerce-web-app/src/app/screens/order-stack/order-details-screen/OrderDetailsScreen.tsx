@@ -18,8 +18,6 @@ import {
   MultiToastType,
   MultiToast,
   ListInputItemOptions,
-  CfaOrderDetailsDefaultColumnKey,
-  ColumnConfig,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -46,15 +44,13 @@ import {
   LineData,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
   UpdatedLine,
   ModifiedQtyInput,
   getSearchActiveScreen,
-  useGetCustomerLedgerMutation,
   useLazyGetConfigDetailsQuery,
   CreditLimitStrategy,
   ConfigModule,
-  getWorkspaceId,
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
@@ -69,7 +65,6 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
-  OrderEditList,
   OrderLogs,
   getFilteredList,
 } from '@zonofi/commerce-masters-stack';
@@ -125,7 +120,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
-  const [saveChanges, saveChangesResponse] = useUpdateOrderByCfaMutation();
+  const [saveChanges, saveChangesResponse] = useEditOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
     useGetCustomerDivisionCreditLimitMutation();
@@ -159,8 +154,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
-    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;;
+      CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -340,8 +335,7 @@ export const OrderDetailsScreen: React.FC = () => {
       field: 'checkboxNavigate',
       isCheckboxField: false,
     };
-  } 
-
+  }
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -813,7 +807,6 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-
     if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       setFilteredData(
         response?.data?.lines?.filter((item) => {
@@ -988,7 +981,6 @@ export const OrderDetailsScreen: React.FC = () => {
     newLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => {
-
     setUpdatedData({
       productVariantId: productVariantId,
       updatedLine: updatedLineData,
@@ -1397,8 +1389,6 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     return temp;
   }, [response, response?.data]);
-
-
 
   return (
     <LinearGradient

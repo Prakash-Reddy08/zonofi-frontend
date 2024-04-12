@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   OrderStatusEnum,
@@ -48,9 +48,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
-  const [replaceOrderLine, replaceOrderLineResponse] =
-    useUpdateOrderByCfaMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [replaceOrderLine, replaceOrderLineResponse] = useEditOrderMutation();
 
   const isPoFile = _.isNaN(Number(orderId));
 
@@ -110,6 +109,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
+          unitPrice: selectedProduct?.price,
         },
       ],
     };
@@ -140,6 +140,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           {
             quantity: selectedLine?.newQty?.toString(),
             productVariantId: selectedLine?.productVariantId,
+            unitPrice: selectedLine?.newPrice,
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
@@ -301,6 +302,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
                   updatedLine?.productVariant?.translations?.[0]?.name || '',
                 moq: updatedLine?.minOrderQty || 1,
                 price: Number(updatedLine?.unitPrice),
+                newPrice: Number(updatedLine?.unitPrice),
                 quantity: updatedLine?.quantity,
                 total: Number(updatedLine?.linePriceWithTax),
                 orderId: Number(updatedLine?.orderId),
@@ -464,6 +466,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       moq: minOrderQty,
       quantity,
       price: Number(unitPrice),
+      newPrice: Number(unitPrice),
       total: Number(linePriceWithTax),
       orderId,
       orderLineId,
@@ -537,6 +540,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       title: productVariant?.translations?.[0]?.name || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
+      newPrice: Number(unitPrice),
       quantity,
       total: Number(linePriceWithTax),
       orderId,

@@ -46,6 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         newQty: 0,
         quantity: 0,
         price: product.price / 100,
+        newPrice: product.price / 100,
         productVariantId: product.id,
         skuCode: product.sku,
         title: product.name,

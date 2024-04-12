@@ -1,5 +1,8 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
@@ -48,6 +51,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const loggedInUser = useGetLoggedInUserType();
 
   const updateQuantity = (lineId: number, updatedQuantity: number) => {
     if (!_.isNaN(updatedQuantity)) {
@@ -58,6 +62,24 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               ...line,
               newQty:
                 Math.ceil(Number(updatedQuantity) / (line.moq || 1)) * line.moq,
+              isEdited: true,
+            };
+          } else {
+            return line;
+          }
+        })
+      );
+    }
+  };
+
+  const updatePrice = (lineId: number, updatedPrice: number) => {
+    if (!_.isNaN(updatedPrice)) {
+      setData(
+        data?.map((line, index) => {
+          if (index === lineId) {
+            return {
+              ...line,
+              newPrice: Number(updatedPrice),
               isEdited: true,
             };
           } else {
@@ -135,24 +157,35 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ) : (
               item?.quantity
             ),
-          price: discount ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-              }}
-            >
-              <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
-              <span
-                style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+          price:
+            isEdit && loggedInUser !== 'distributor' ? (
+              <InputField
+                theme={theme}
+                initialVal={item?.newPrice}
+                onChange={updatePrice}
+                key={index}
+                itemIndex={index}
+                activeRowInput={activeRowInput}
+                keyboardHandler={keyboardHandler}
+              />
+            ) : discount ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                }}
               >
-                {getFormattedAmount(item?.price || 0)}
-              </span>
-            </div>
-          ) : (
-            <span>{getFormattedAmount(item?.price || 0)}</span>
-          ),
+                <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+                <span
+                  style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+                >
+                  {getFormattedAmount(item?.price || 0)}
+                </span>
+              </div>
+            ) : (
+              <span>{getFormattedAmount(item?.price || 0)}</span>
+            ),
           total: getFormattedAmount(item?.total) || 0,
           action: isLoading ? (
             <LoadingSpinner size={'small'} />
