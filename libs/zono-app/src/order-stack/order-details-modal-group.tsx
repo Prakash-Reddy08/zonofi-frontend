@@ -10,6 +10,7 @@ import { OrderDetailsSearchModal } from './order-details-search-modal';
 import { LineData, OrderInvoice, POLines } from '@zonofi/seller-rtk-store';
 import { StatusHistoryModal } from './status-history-modal';
 import { InvoiceDownloadModal } from './invoice-download-modal';
+import { ReorderModal } from './reorder-modal';
 
 interface OrderDetailsModalGroupProps {
   variant: 'order' | 'po';
@@ -42,17 +43,20 @@ export const OrderDetailsModalGroup = forwardRef(
     const filterRef = React.useRef<BottomSheetModal>(null);
     const downloadRef = React.useRef<BottomSheetModal>(null);
     const statusHistoryRef = React.useRef<BottomSheetModal>(null);
+    const reorderRef = React.useRef<BottomSheetModal>(null);
 
     const showSearchModal = () => searchRef?.current?.present();
     const showFilterModal = () => filterRef?.current?.present();
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
+    const showReorderHistory = () => reorderRef?.current?.present();
 
     React.useImperativeHandle(ref, () => ({
       showDownloadModal,
       showFilterModal,
       showSearchModal,
       showStatusHistory,
+      showReorderHistory,
     }));
 
     return (
@@ -69,6 +73,7 @@ export const OrderDetailsModalGroup = forwardRef(
           bottomSheetModalRef={statusHistoryRef}
           status={status}
         />
+        <ReorderModal bottomSheetModalRef={reorderRef} />
         <OrderDetailsSearchModal
           ref={searchRef}
           data={data}

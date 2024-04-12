@@ -148,6 +148,14 @@ export enum ImportSourceEnum {
   DTERP = 'dt-erp',
 }
 
+export enum OrderTypeSourceEnum {
+  UPLOAD_ORDER = 'Upload Order',
+  EMAIL_ORDER = 'Email Order',
+  WHATSAPP_ORDER = 'WhatsApp Order',
+  MANUAL_ORDER = 'Manual Order',
+  SALESMAN_ORDER = 'Salesman Order',
+}
+
 export enum CartAction {
   add = 'add',
   remove = 'remove',

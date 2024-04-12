@@ -17,6 +17,7 @@ interface SearchBarProps {
   onChangeText?: (text: string) => void;
   value?: string;
   onCancel?: () => void;
+  hideCancel?: boolean;
 }
 
 const ICON_SIZE = 16;
@@ -29,6 +30,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onChangeText,
   value,
   onCancel,
+  hideCancel = false,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -51,10 +53,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           globalStyles.flex1,
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.borderRd8,
-          globalStyles.mH12,
+          !hideCancel && globalStyles.mH12,
           {
             backgroundColor: colors['lightTheme'].secondary,
-            maxWidth: SCREEN_WIDTH * 0.75,
+            maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
           },
           ...containerStyle,
         ]}
@@ -95,20 +97,22 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           )}
         </View>
       </View>
-      <TouchableOpacity
-        style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mR4]}
-        onPress={onCancel}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.pR4,
-            { color: colors['lightTheme'].black },
-          ]}
+      {!hideCancel && (
+        <TouchableOpacity
+          style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mR4]}
+          onPress={onCancel}
         >
-          {Strings.CANCEL}
-        </Text>
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.pR4,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.CANCEL}
+          </Text>
+        </TouchableOpacity>
+      )}
     </>
   );
 };

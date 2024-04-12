@@ -1,21 +1,23 @@
-import { TouchableOpacity, View, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings } from '../constants';
 import { OrderLedgerAccordion } from './order-ledger-accordion';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 import {
+  FileTypeEnum,
   getFormattedAmount,
+  getImportSource,
   getOrderStatus,
   getOrderStyle,
   titleTruncate,
 } from '../helpers';
-import { ImportSourceEnum } from '../types';
 import { Tag } from '../common';
+import { SVGS } from '../assets';
+import { getOrderSvg } from '../common/orderSvg';
 
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
@@ -32,6 +34,11 @@ export const OrderInformationDetailsCard: React.FC<
 
   const poFile = summary?.poFile;
 
+  const importSource = getImportSource(
+    summary?.poFile?.importSource,
+    FileTypeEnum.ORDER
+  );
+
   return (
     <View
       style={[
@@ -41,48 +48,71 @@ export const OrderInformationDetailsCard: React.FC<
         globalStyles.pH12,
         globalStyles.mV6,
         { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.shadowGrey90Effect,
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenter]}>
-        <View style={[globalStyles.flex1]}>
-          <HeaderWithSub
-            header={Strings.ORDER_DATE_X.replace(
-              'X',
-              summary?.documentDate
-                ? moment(summary?.documentDate).format('DD/MM/YYYY')
-                : '-'
-            )}
-            sub={summary?.refOrderNumber}
-            subColor={colors['lightTheme'].crayolaBlue}
-            subFontStyle={globalStyles.poppinSemiBold16}
-          />
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-            <Text
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <View style={[globalStyles.flexColumn]}>
+            <View>
+              <SVGS.LatestOrder />
+            </View>
+            <View
               style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].grey },
+                {
+                  position: 'absolute',
+                  bottom: 23,
+                  right: 0,
+                  backgroundColor: colors['lightTheme'].white,
+                  width: 18,
+                  height: 18,
+                },
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.borderRd4,
               ]}
             >
-              {Strings.ORDER_BY}
+              {getOrderSvg(importSource?.text)}
+            </View>
+          </View>
+          <View>
+            <Text style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}>
+              {summary?.refOrderNumber || Strings.NOT_AVAILABLE}
             </Text>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].black },
+                globalStyles.lineHeight24,
+                { color: colors['lightTheme'].textSecondary },
               ]}
             >
-              {titleTruncate(
-                summary?.createdByName ||
-                  orderedUserTypeLookup[summary?.userType || ''] ||
-                  '-',
-                17
-              )}
+              {importSource.text}
             </Text>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {Strings.ORDER_BY}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].primaryTextBlack },
+                ]}
+              >
+                {titleTruncate(
+                  summary?.createdByName ||
+                    orderedUserTypeLookup[summary?.userType || ''] ||
+                    '-',
+                  17
+                )}
+              </Text>
+            </View>
           </View>
         </View>
 
-        <View style={[]}>
+        <View>
           {/* <HeaderWithSub
             header={Strings.PO_NUMBER}
             sub={!_.isEmpty(poFile) && poFile?.poNumber ? poFile.poNumber : '-'}
@@ -118,7 +148,7 @@ export const OrderInformationDetailsCard: React.FC<
             backgroundColor={getOrderStyle(summary?.status).backgroundColor}
             textColor={getOrderStyle(summary?.status).text}
             text={getOrderStatus(summary?.status)}
-            font={globalStyles.sfProMedium14}
+            font={globalStyles.ttHovesMedium14}
             containerStyle={[globalStyles.borderRd3]}
           />
         </View>
@@ -129,9 +159,13 @@ export const OrderInformationDetailsCard: React.FC<
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
           <HeaderWithSub
-            header={Strings.CO_NUM}
-            sub="-"
-            subFontStyle={globalStyles.poppinMedium16}
+            header={Strings.ORDERED_DATE}
+            sub={
+              summary?.documentDate
+                ? moment(summary?.documentDate).format('MMMM D, YYYY')
+                : '-'
+            }
+            subFontStyle={globalStyles.ttHovesMedium14}
           />
           <HeaderWithSub
             header={Strings.INVOICE_NUMBER}
@@ -140,7 +174,7 @@ export const OrderInformationDetailsCard: React.FC<
                 ? summary?.invoiceSummary?.invoices[0]?.invoiceNumber || '-'
                 : '-'
             }
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium14}
             containerStyle={[globalStyles.mT20]}
           />
         </View>
@@ -148,29 +182,23 @@ export const OrderInformationDetailsCard: React.FC<
           <HeaderWithSub
             header={Strings.SKU_COUNT}
             sub={summary?.skucount?.toString() || '-'}
-            subFontStyle={globalStyles.poppinMedium16}
-          />
-          <HeaderWithSub
-            header={Strings.INVD_SKUS}
-            sub={summary?.invoiceSummary?.invoicedItem.toString() || '0'}
-            subFontStyle={globalStyles.poppinMedium16}
-            containerStyle={[globalStyles.mT20]}
-          />
-        </View>
-        <View style={[globalStyles.flexColumnAlFlexStart]}>
-          <HeaderWithSub
-            header={Strings.NET_AMOUNT}
-            sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
-            subFontStyle={globalStyles.poppinMedium16}
-            isAmount={true}
+            subFontStyle={globalStyles.ttHovesMedium14}
           />
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
             sub={getFormattedAmount(
               Number(summary?.invoiceSummary?.totalAmount)
             )}
-            subFontStyle={globalStyles.poppinMedium16}
+            subFontStyle={globalStyles.ttHovesMedium14}
             containerStyle={[globalStyles.mT20]}
+            isAmount={true}
+          />
+        </View>
+        <View style={[{ alignSelf: 'flex-start' }]}>
+          <HeaderWithSub
+            header={Strings.NET_AMOUNT}
+            sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
+            subFontStyle={globalStyles.ttHovesMedium14}
             isAmount={true}
           />
         </View>

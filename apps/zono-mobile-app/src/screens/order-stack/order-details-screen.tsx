@@ -1,16 +1,7 @@
-import {
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-  Animated as RNAnimated,
-  StyleSheet,
-} from 'react-native';
+import { StatusBar, Text, View, Animated as RNAnimated } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  IconButtonGroup,
   ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
@@ -21,13 +12,10 @@ import {
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
-  OrderVariants,
   ZONOAPPROUTES,
-  Header,
   TopHeader,
+  MoreOptionsPopup,
 } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import React, { useCallback } from 'react';
 import _ from 'lodash';
 import {
@@ -47,6 +35,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { BlurView } from '@react-native-community/blur';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const OrderDetailsScreen: React.FC<
@@ -65,6 +54,10 @@ export const OrderDetailsScreen: React.FC<
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
     orderDetailsModalGroupRef?.current?.showStatusHistory();
+  }, []);
+
+  const handleReorderModalPress = React.useCallback(() => {
+    orderDetailsModalGroupRef?.current?.showReorderHistory();
   }, []);
 
   const showInvoiceDownloadModal = React.useCallback(() => {
@@ -92,6 +85,8 @@ export const OrderDetailsScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const principalWorkspaceId = selectedPrincipal?.principalWorkspaceId;
+
+  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
 
   React.useEffect(() => {
     const selectedScheme = getSelectedFilterIds(
@@ -178,100 +173,81 @@ export const OrderDetailsScreen: React.FC<
           summary={response?.data}
           navigation={navigation}
         />
-        <IconButtonGroup
-          onFirstItemPress={handlePresentModalPress}
-          onSecondItemPress={showInvoiceDownloadModal}
-          type={
-            response?.data?.invoiceSummary?.invoices?.length > 0
-              ? OrderVariants.INVOICES
-              : OrderVariants.ORDERS
-          }
-        />
-        <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mH12,
-            globalStyles.pV12,
-            globalStyles.mV6,
-            globalStyles.shadowGrey90Effect,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mH12]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {Strings.ORDERED_PRODUCTS}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity
-                style={[globalStyles.mR12]}
-                onPress={showSearchModal}
-              >
-                <Icon
-                  type="feather"
-                  name="search"
-                  size={25}
-                  color={colors['lightTheme'].grey}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={showFilterModal}>
-                <Icon
-                  name="sliders"
-                  type="font-awesome"
-                  size={25}
-                  color={colors['lightTheme'].grey}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-          <View style={[globalStyles.pH12]}>
-            {response?.data?.lines?.map((item, index) => (
-              <OrderedProductsListItem
-                navigateToProduct={() =>
-                  item?.productVariant?.id &&
-                  navigateToProductDetails(item?.productVariant?.id)
-                }
-                code={item.productVariant?.sku}
-                gstPercent={
-                  item.taxLines && !_.isEmpty(item.taxLines)
-                    ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
-                    : 0
-                }
-                gstPrice={
-                  Number(item.linePriceWithTax) - Number(item.linePrice)
-                }
-                orderedAmt={Number(item.proratedLinePriceWithTax)}
-                invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-                name={item?.productVariant?.translations[0]?.name || '-'}
-                pts={Number(item.unitPrice)}
-                qty={item.quantity}
-                tag={item.divisionName}
-                promotionId={item.promotionIds}
-                promotionPrice={Number(item.discountedLinePrice)}
-                invoicedItems={item?.invoiceLineSummary?.totalQty}
-                showDivider={index !== response?.data?.lines?.length - 1}
-              />
-            ))}
-          </View>
+        <View style={[globalStyles.mV16, globalStyles.mB2, globalStyles.pH16]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >{`${response?.data?.lines?.length ?? 0} ${
+            response?.data?.lines?.length < 2
+              ? Strings.PRODUCTS_ORDERED.replace('S', '')
+              : Strings.PRODUCTS_ORDERED
+          }`}</Text>
         </View>
+
+        {response?.data?.lines?.map((item, index) => (
+          <View style={[globalStyles.pH12]}>
+            <OrderedProductsListItem
+              item={{ ...item, ...item?.productVariant }}
+              navigateToProduct={() =>
+                item?.productVariant?.id &&
+                navigateToProductDetails(item?.productVariant?.id)
+              }
+              code={item.productVariant?.sku}
+              gstPercent={
+                item.taxLines && !_.isEmpty(item.taxLines)
+                  ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                  : 0
+              }
+              index={index}
+              gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
+              orderedAmt={Number(item.proratedLinePriceWithTax)}
+              invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+              name={item?.productVariant?.translations[0]?.name || '-'}
+              pts={Number(item.unitPrice)}
+              qty={item.quantity}
+              tag={item.divisionName}
+              promotionId={item.promotionIds}
+              promotionPrice={Number(item.discountedLinePrice)}
+              invoicedItems={item?.invoiceLineSummary?.totalQty}
+              showDivider={index !== response?.data?.lines?.length - 1}
+            />
+          </View>
+        ))}
       </RNAnimated.ScrollView>
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
         <TopHeader
           headerText={Strings.ORDER_DETAILS}
           subHeaderText={selectedPrincipalAccount?.spaceName}
+          showSearch
+          showReorder={false}
+          showMenuOptions
+          onReorderClick={handleReorderModalPress}
+          onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
+          onSearchClick={showSearchModal}
           onGoBack={() => {
             navigation?.canGoBack && navigation?.goBack();
             dispatch(clearAppliedFilter());
           }}
         />
       </View>
+      {moreOptionsOpen && (
+        <MoreOptionsPopup
+          screen="orderDetails"
+          onOrderStatusClick={handlePresentModalPress}
+          onDownloadClick={showInvoiceDownloadModal}
+          backDropStyles={{ backgroundColor: 'transparent' }}
+          handleClickBackdrop={() => setMoreOptionsOpen(!moreOptionsOpen)}
+          containerStyles={{
+            alignSelf: 'flex-end',
+            top: 60,
+            bottom: 'none',
+            width: SCREEN_WIDTH * 0.5,
+            right: SCREEN_WIDTH * 0.03,
+          }}
+        />
+      )}
       <OrderDetailsModalGroup
         ref={orderDetailsModalGroupRef}
         variant="order"
@@ -283,6 +259,7 @@ export const OrderDetailsScreen: React.FC<
         orderFileName={response?.data?.refOrderNumber}
         renderSearchItem={(item) => (
           <OrderedProductsListItem
+            item={{ ...item, ...item?.productVariant }}
             code={item.productVariant?.sku}
             gstPercent={
               item.taxLines && !_.isEmpty(item.taxLines)

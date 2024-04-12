@@ -1,18 +1,31 @@
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
 import {
+  AppliedFilters,
+  IconButtonGroup,
+  ListInputItemOptions,
+  LedgerInformationDetailsCard,
+  OrderedProductsListItem,
+  Strings,
+  Toast,
+  colors,
+  getSelectedFilterIds,
+  globalStyles,
+  OrderDetailsModalGroup,
+  OrderDetailsModalGroupRefObject,
+  OrderVariants,
+  ZONOAPPROUTES,
+  Header,
+  TopHeader,
+} from '@zonofi/zono-app';
+import React from 'react';
+import _ from 'lodash';
+import {
   clearAppliedFilter,
   dispatch,
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  LedgerInformationDetailsCard,
-  TopHeader,
-  colors,
-  globalStyles
-} from '@zonofi/zono-app';
-import React from 'react';
 import { Animated as RNAnimated, StatusBar, View } from 'react-native';
 import {
   useSafeAreaFrame,
@@ -31,13 +44,15 @@ export const LedgerDetailsScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   React.useEffect(() => {
-    fetch({
-      paymentId: String(id),
-      includeSettlement: true,
-      workspaceId: selectedPrincipal.workspaceId,
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
-    });
-  }, [docNumber]);
+    if (id) {
+      fetch({
+        paymentId: String(id),
+        includeSettlement: true,
+        workspaceId: selectedPrincipal.workspaceId,
+        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+      });
+    }
+  }, [id]);
 
   const frame = useSafeAreaFrame();
   const { top } = useSafeAreaInsets();
