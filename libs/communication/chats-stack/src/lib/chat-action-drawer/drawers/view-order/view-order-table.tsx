@@ -79,7 +79,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           if (index === lineId) {
             return {
               ...line,
-              newPrice: Number(updatedPrice),
+              newPrice:
+                Number(updatedPrice) > 0 ? Number(updatedPrice) : line.newPrice,
               isEdited: true,
             };
           } else {
@@ -97,6 +98,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           return {
             ...line,
             newQty: line?.quantity,
+            newPrice: line?.price,
             isEdited: false,
           };
         } else {
@@ -158,7 +160,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               item?.quantity
             ),
           price:
-            isEdit && loggedInUser !== 'distributor' ? (
+            isEdit && !['distributor', 'sales'].includes(loggedInUser) ? (
               <InputField
                 theme={theme}
                 initialVal={item?.newPrice}
