@@ -71,7 +71,7 @@ export const HomeScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
-  const selectedAssignedCustomer = getSelectedAssignedCustomer(store.getState);
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const { goToNth } = useCopilot();
   const allCampaigns = getCampaigns(store.getState());
 

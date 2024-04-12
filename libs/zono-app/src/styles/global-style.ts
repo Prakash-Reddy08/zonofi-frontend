@@ -957,6 +957,10 @@ export const globalStyles = StyleSheet.create({
   },
 
   // TTHoves
+  ttHovesRegular8: {
+    fontSize: 8,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular12: {
     fontSize: 12,
     ...fonts.ttHovesRegular,
@@ -992,6 +996,10 @@ export const globalStyles = StyleSheet.create({
   ttHovesMedium18: {
     fontSize: 18,
     ...fonts.ttHovesMedium,
+  },
+  ttHovesDemiBold8: {
+    fontSize: 8,
+    ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold10: {
     fontSize: 10,

@@ -33,7 +33,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   return (
     <TouchableOpacity
       {...copilot}
-      disabled={_.isUndefined(onPress)}
+      disabled={_.isUndefined(onPress) || comingSoon}
       onPress={onPress}
       style={[
         globalStyles.flex1,
@@ -48,14 +48,19 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         <View
           style={[
             {
+              position: 'absolute',
+              zIndex: 9999,
+              alignSelf: 'center',
               backgroundColor: '#b3b9c433',
             },
             globalStyles.topBorderR8,
+            globalStyles.mT16,
           ]}
         >
           <Text
             style={[
               globalStyles.textAlignCenter,
+              globalStyles.ttHovesDemiBold8,
               {
                 color: '#172B4D',
               },
@@ -73,7 +78,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           globalStyles.pH4,
           globalStyles.pB12,
           globalStyles.gap12,
-          !comingSoon && globalStyles.pT14,
+          globalStyles.pT14,
         ]}
       >
         {Icon}
