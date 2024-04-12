@@ -621,6 +621,9 @@ export const globalStyles = StyleSheet.create({
   pB14: {
     paddingBottom: 14,
   },
+  pB16: {
+    paddingBottom: 16,
+  },
   pB20: {
     paddingBottom: 20,
   },
@@ -954,6 +957,10 @@ export const globalStyles = StyleSheet.create({
   },
 
   // TTHoves
+  ttHovesRegular8: {
+    fontSize: 8,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular12: {
     fontSize: 12,
     ...fonts.ttHovesRegular,
@@ -990,7 +997,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.ttHovesMedium,
   },
-
+  ttHovesDemiBold8: {
+    fontSize: 8,
+    ...fonts.ttHovesDemiBold,
+  },
   ttHovesDemiBold10: {
     fontSize: 10,
     ...fonts.ttHovesDemiBold,

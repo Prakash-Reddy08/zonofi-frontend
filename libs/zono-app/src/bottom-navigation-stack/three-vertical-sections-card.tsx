@@ -48,12 +48,7 @@ export const ThreeVerticalSectionsCard: React.FC<
     >
       {firstSection}
       {secondSection}
-      {thirdSection && (
-        <>
-          <Divider style={[globalStyles.divider, globalStyles.mT8]} />
-          {thirdSection}
-        </>
-      )}
+      {thirdSection && thirdSection}
     </Pressable>
   );
 };

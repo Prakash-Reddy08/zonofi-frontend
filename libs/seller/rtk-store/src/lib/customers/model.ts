@@ -725,11 +725,11 @@ export interface GetCustomerRoutesParams {
 }
 
 export interface AllCustomersAssignedResponse {
-  data?: CustomersDetails[] | null;
+  data?: CustomerAssignedDetail[] | null;
   status: string;
   statusCode: number;
 }
-export interface CustomersDetails {
+export interface CustomerAssignedDetail {
   id: string;
   name: string;
   DueAmount: number;

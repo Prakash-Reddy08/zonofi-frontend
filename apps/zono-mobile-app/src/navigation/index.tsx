@@ -26,7 +26,7 @@ import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
 import Config from 'react-native-ultimate-config';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
-import { SalesRepPrincipalDetailsScreen } from '../screens';
+import { HomeScreen as SalesRepPrincipalDetailsScreen } from '../screens';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';

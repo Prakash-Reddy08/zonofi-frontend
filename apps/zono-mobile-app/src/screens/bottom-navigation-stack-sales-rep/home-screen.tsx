@@ -1,4 +1,4 @@
-import {  ScrollView, StatusBar, View } from 'react-native';
+import { ScrollView, StatusBar, View } from 'react-native';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
 import {
   AllCustomersChartCard,
@@ -71,8 +71,8 @@ export const SalesRepHomeScreen: React.FC<
         <MetricsCard />
         <SalesLeaderBoard />
         <AllCustomersChartCard />
-        <CustomersByOrderValueCard chartType={'top'} />
-        <CustomersByOrderValueCard chartType={'bottom'} />
+        <CustomersByOrderValueCard key="top" chartType={'top'} />
+        <CustomersByOrderValueCard key="bottom" chartType={'bottom'} />
       </ScrollView>
       <FeedsModal
         ref={bottomSheetModalRef}

@@ -27,6 +27,7 @@ import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Divider } from 'react-native-paper';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -196,60 +197,71 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
         </>
       }
       secondSection={
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH12,
-            globalStyles.pV12,
-          ]}
-        >
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.ORDERED_DATE}
-            sub={moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'}
-            alignContents="flex-start"
+        <>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginHorizontal: 16,
+            }}
           />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.SKU_COUNT}
-            sub={orderItem?.skucount?.toString()}
-            alignContents="center"
-          />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.ORDER_AMOUNT}
-            sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
-            alignContents="flex-start"
-            isAmount={true}
-          />
-        </View>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pV12,
+            ]}
+          >
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDERED_DATE}
+              sub={
+                moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'
+              }
+              alignContents="flex-start"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.SKU_COUNT}
+              sub={orderItem?.skucount?.toString()}
+              alignContents="center"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDER_AMOUNT}
+              sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+              alignContents="flex-start"
+              isAmount={true}
+            />
+          </View>
+        </>
       }
     />
   );

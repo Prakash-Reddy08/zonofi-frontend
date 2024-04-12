@@ -4,10 +4,12 @@ import { colors, globalStyles } from '../styles';
 import { Alert, Platform, Text, TouchableOpacity, View } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { SVGS } from '../assets';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import { GradientButton } from '../common';
 import {
+  CustomerAssignedDetail,
   SelectedPrincipal,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
@@ -24,6 +26,9 @@ import Geolocation from '@react-native-community/geolocation';
 
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import { camelCase, startCase } from 'lodash';
+import { useNavigation } from '@react-navigation/native';
+import { CheckinModalType } from '../types';
 
 interface CheckInModalViewProps {
   handleContentLayout: ({
@@ -38,14 +43,16 @@ interface CheckInModalViewProps {
     };
   }) => void;
   close?: () => void;
-  address: string;
+  type: CheckinModalType;
 }
 
 export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   handleContentLayout,
   close,
-  address,
+  type,
 }) => {
+  const navigation = useNavigation();
+
   const [post, response] = useRecordVisitMutation();
 
   const pagerViewRef = React.useRef<PagerView>();
@@ -58,7 +65,9 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   }, [response]);
 
   const userDetails = useAppSelector(getUserData);
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   const showAlert = () => {
     Alert.alert(
@@ -107,6 +116,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     });
   };
   const getLatLngAndRecordCheckIn = async () => {
+    setIsLoading(true);
     const result = await check(
       Platform.OS === 'android'
         ? PERMISSIONS['ANDROID'].ACCESS_FINE_LOCATION
@@ -138,7 +148,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     Geolocation.getCurrentPosition(
       (position) => {
         post({
-          userId: selectedPrincipalAccount.inviteId,
+          userId: selectedAssignedCustomer.id,
           customerId: userDetails.id,
           lat: position.coords.latitude.toString(),
           lng: position.coords.longitude.toString(),
@@ -169,20 +179,31 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
         <RequestCheckInView
           key={1}
           getLatLngAndRecordCheckIn={getLatLngAndRecordCheckIn}
-          selectedPrincipalAccount={selectedPrincipalAccount}
-          isLoading={response?.isLoading}
+          selectedAssignedCustomer={selectedAssignedCustomer}
+          isLoading={response?.isLoading || isLoading}
           close={close}
         />
         <SuccessfullCheckinView
           key={2}
-          selectedPrincipalAccount={selectedPrincipalAccount}
+          selectedAssignedCustomer={selectedAssignedCustomer}
           visitedDateTime={response?.data?.visitedDateTime}
-          close={close}
+          closeModal={() => {
+            close?.();
+            type === CheckinModalType.CUTOMER_SCREEN &&
+              navigation.navigate(
+                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN
+              );
+          }}
         />
         <ErrorCheckInView
           key={3}
+          error={response.error}
           closeModal={() => {
             close?.();
+            type === CheckinModalType.CUTOMER_SCREEN &&
+              navigation.navigate(
+                ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN
+              );
           }}
         />
       </PagerView>
@@ -205,14 +226,14 @@ function formatDateTime(visitedDateTime) {
 
 interface RequestCheckInViewProps {
   getLatLngAndRecordCheckIn: () => Promise<void>;
-  selectedPrincipalAccount: SelectedPrincipal;
+  selectedAssignedCustomer: CustomerAssignedDetail;
   isLoading?: boolean;
   close?: () => void;
 }
 
 const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
   getLatLngAndRecordCheckIn,
-  selectedPrincipalAccount,
+  selectedAssignedCustomer,
   isLoading,
   close,
 }) => {
@@ -249,7 +270,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {selectedPrincipalAccount.customerName}
+        {startCase(camelCase(selectedAssignedCustomer?.name || ''))}
       </Text>
       <GradientButton
         onPress={getLatLngAndRecordCheckIn}
@@ -281,21 +302,25 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
 
 interface SuccessfullCheckinViewProps {
   visitedDateTime: string;
-  selectedPrincipalAccount: SelectedPrincipal;
-  close?: () => void;
+  selectedAssignedCustomer: CustomerAssignedDetail;
+  closeModal: () => void;
 }
 
 const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
   visitedDateTime,
-  selectedPrincipalAccount,
-  close,
+  selectedAssignedCustomer,
+  closeModal,
 }) => {
-  const onHandleClose = () => {
-    close?.();
-  };
+  const navigation = useNavigation();
 
   return (
-    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
+    <View
+      style={[
+        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.flex1,
+        globalStyles.pH16,
+      ]}
+    >
       <SVGS.SuccessCheckIn />
       <Text
         style={[
@@ -327,7 +352,7 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
             <SVGS.ShopLocation />
             <Text style={[globalStyles.poppinMedium14, globalStyles.pL8]}>
-              {selectedPrincipalAccount?.customerName}
+              {selectedAssignedCustomer?.name || ''}
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
@@ -339,19 +364,25 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
                 globalStyles.pL8,
               ]}
             >
-              {'Nagole Hyderabad'}
+              {startCase(
+                camelCase(
+                  Object.values(
+                    selectedAssignedCustomer?.physicalAddress || ''
+                  ).join('')
+                )
+              )}
             </Text>
           </View>
-          <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+          {/* <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
             <Icon name="phone" type="feather" />
             <Text style={[globalStyles.poppinRegular14, globalStyles.pL8]}>
-              {selectedPrincipalAccount?.referenceNumber}
+              {selectedAssignedCustomer?.}
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
       <GradientButton
-        onPress={onHandleClose}
+        onPress={closeModal}
         containerStyle={[
           globalStyles.alignItemsCenter,
           globalStyles.borderRd6,
@@ -368,23 +399,39 @@ const SuccessfullCheckinView: React.FC<SuccessfullCheckinViewProps> = ({
 
 interface ErrorCheckInViewProps {
   closeModal: () => void;
+  error: any;
 }
 
-const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({ closeModal }) => {
+const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
+  closeModal,
+  error,
+}) => {
+  console.log('error => ', error);
+
+  const defaultErrorMessage =
+    "Uh Oh, Checkin didn't happen. There seems to be an issue at our end.";
+  const duplicateCheckinMessage = 'Check-in completed for today';
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
-      <Text style={[{ fontSize: 60 }, globalStyles.mB8, globalStyles.mT30]}>
-        😔
-      </Text>
+      {error?.data?.subCode !== Strings.DUPLICATE_CHECKIN && (
+        <Text style={[{ fontSize: 60 }, globalStyles.mB8, globalStyles.mT30]}>
+          😔
+        </Text>
+      )}
       <Text
         style={[
-          globalStyles.poppinBold20,
+          globalStyles.ttHovesMedium18,
           globalStyles.flexWrap,
           globalStyles.pH20,
           globalStyles.textAlignCenter,
+          {
+            color: colors['lightTheme'].textPrimaryGrey,
+          },
         ]}
       >
-        Uh Oh, Checkin didn't happen. There seems to be an issue at our end.
+        {error?.data.subCode === Strings.DUPLICATE_CHECKIN
+          ? duplicateCheckinMessage
+          : defaultErrorMessage}
       </Text>
 
       <GradientButton
@@ -397,7 +444,7 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({ closeModal }) => {
           globalStyles.mT30,
         ]}
         gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
-        text="Please try again"
+        text="Done"
       />
     </View>
   );

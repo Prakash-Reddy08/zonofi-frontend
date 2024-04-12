@@ -5,7 +5,6 @@ import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import { AppName, Copilot } from '../types';
 import UltimateConfig from 'react-native-ultimate-config';
-import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
 interface TabBarItemProps {
   isFocused: boolean;

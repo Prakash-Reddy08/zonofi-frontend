@@ -117,6 +117,16 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
     });
   };
 
+  const returnRequestBody = {
+    customerId: selectedPrincipal?.inviteId,
+    includeProduct: true,
+    includeInvoice: true,
+    downloadContentType: 'csv',
+    includeComments: true,
+    returnOrderId: selectedId,
+    sortDirection: SortDirection.DESCENDING,
+  };
+
   useEffect(() => {
     if (downloadInvoiceReponse?.isSuccess && downloadInvoiceReponse?.data) {
       const filename = (
@@ -169,6 +179,10 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
         return `order/download/${selectedPrincipal.principalWorkspaceId}?orderId=${selectedId}&downloadContentType=CSV&customerId=${selectedPrincipal?.inviteId}`;
       case 'po':
         return `poFile/download/${selectedPrincipal?.principalWorkspaceId}?pofileId=${selectedId}`;
+      case 'invoice':
+        return `invoiceservice/invoices/download/${selectedPrincipal?.principalWorkspaceId}`;
+      case 'return':
+        return `/claims/return-orders/download/${selectedPrincipal.principalWorkspaceId}`;
       default:
         return '';
     }
@@ -295,10 +309,17 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
                   apiEndPoint={getApiEndPoint(variant)}
                   fileName={item?.invoiceId}
                   displayText={item?.invoiceNumber}
-                  onDownload={() => {
-                    setSelectedInvoice(item);
-                    downloadInvoiceFile([item?.invoiceId], false);
+                  requestBody={{
+                    invoiceIds: [item.invoiceId],
+                    downloadType: 'IL',
+                    downloadFormat: 'text/csv',
+                    startDate: '',
+                    endDate: '',
                   }}
+                  // onDownload={() => {
+                  //   setSelectedInvoice(item);
+                  //   downloadInvoiceFile([item?.invoiceId], false);
+                  // }}
                   isLoading={
                     !downloadInvoiceReponse?.originalArgs?.allInvoices &&
                     item?.invoiceId === selectedInvoice?.invoiceId &&
@@ -333,7 +354,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             fileName={summaryFileName}
             apiEndPoint={getApiEndPoint(variant)}
             displayText={orderNo || Strings.NOT_AVAILABLE}
-            onDownload={downloadFile}
+            // onDownload={downloadFile}
             isLoading={
               downloadReturnsSummaryResponse?.isLoading ||
               downloadPoSummaryResponse?.isLoading ||
@@ -342,6 +363,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             disabled={_.isEmpty(orderNo)}
             isDownloadComplete={isDownloadComplete}
             format={'csv'}
+            requestBody={variant === 'return' ? returnRequestBody : null}
             onClose={onClose}
           />
         </View>

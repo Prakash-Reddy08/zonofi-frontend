@@ -1,9 +1,16 @@
 import {
+  CustomerAssignedDetail,
   dispatch,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  getVisitedCustomer,
+  getVisitedCustomers,
   store,
+  updateSelectedAssignedCustomer,
+  updateSelectedCustomerDetails,
   updateSelectedPrincipal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -15,49 +22,50 @@ import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 
 interface Props {
-  name: string;
-  id: string;
-  inviteId: string;
-  dueAmount: number;
-  dueDate: string | null;
-  address: string;
+  data: CustomerAssignedDetail;
+  onOpenCheckInModal: () => void;
 }
 
-export const CustomerCard: React.FC<Props> = (props) => {
+export const CustomerCard: React.FC<Props> = ({ data, onOpenCheckInModal }) => {
   const { workspaceId } = getUserData(store.getState());
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const visitedCustomers = useAppSelector(getVisitedCustomers);
+  const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
+    (visitedCustomer) => visitedCustomer.userId === data.id
+  );
   return (
     <TouchableOpacity
       onPress={() => {
+        dispatch(updateSelectedAssignedCustomer(data));
         dispatch(
           updateSelectedPrincipal({
             ...selectedPrincipal,
-            customerName: startCase(camelCase(props.name)),
-            inviteId: props.id,
+            customerName: startCase(camelCase(data.name)),
+            inviteId: data.id,
             principalWorkspaceId: workspaceId,
-            // spaceName: _.startCase(_.camelCase(props.name)),
+            spaceName: startCase(camelCase(data.name)),
             workspaceId: workspaceId,
             referenceNumber: 0,
             profilePic: '',
             customerCode: '',
           })
         );
-
-        navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN, {
-          params: {
-            address: startCase(camelCase(props.address || '')),
-          },
-        });
+        // if (foundCurrentCustomerInVisitedCustomersList) {
+        navigation.navigate(ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN);
+        // } else {
+        //   onOpenCheckInModal();
+        // }
       }}
       style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH24]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        <Avatar profileUrl="" title={props.name} styles={[globalStyles.mR12]} />
+        <Avatar profileUrl="" title={data.name} styles={[globalStyles.mR12]} />
         <View style={[globalStyles.flexColumnAlFlexStart]}>
           <Text style={[globalStyles.ttHovesMedium16, , { color: '#091E42' }]}>
-            {startCase(camelCase(props.name))}
+            {startCase(camelCase(data.name))}
           </Text>
           <Text
             style={[
@@ -65,17 +73,19 @@ export const CustomerCard: React.FC<Props> = (props) => {
               { color: '#44546F', maxWidth: ACTUAL_WIDTH * 0.6 },
             ]}
           >
-            {startCase(camelCase(props.address))}
+            {startCase(
+              camelCase(Object.values(data.physicalAddress).join(', '))
+            )}
           </Text>
-          {props.dueAmount > 0 && (
+          {data.DueAmount > 0 && (
             <Text
               style={[globalStyles.poppinMedium12]}
             >{`${Strings.RUPEE_X.replace(
               'X',
-              props.dueAmount.toLocaleString()
+              data.DueAmount.toLocaleString()
             )}`}</Text>
           )}
-          {props.dueDate && (
+          {data.DueDate && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -83,7 +93,7 @@ export const CustomerCard: React.FC<Props> = (props) => {
                 { color: '#8C3CFF' },
               ]}
             >{`Ordered ${moment().diff(
-              moment(props.dueDate),
+              moment(data.DueDate),
               'days'
             )} days ago`}</Text>
           )}

@@ -5,16 +5,23 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
+import { isDateWithinThisWeek } from '../helpers';
 
 interface Props {
   datePicker: DatePickerState;
   headerText: string;
+  isHideDatePicker?: boolean;
 }
 
 export const SalesChartHeader: React.FC<Props> = ({
   datePicker,
   headerText,
+  isHideDatePicker = false,
 }) => {
+  const isThisWeek =
+    isDateWithinThisWeek(datePicker.startDate) &&
+    isDateWithinThisWeek(datePicker.endDate);
+
   return (
     <>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -28,22 +35,34 @@ export const SalesChartHeader: React.FC<Props> = ({
         >
           {headerText}
         </Text>
-        <View style={[globalStyles.flexRowJcCenter]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {Strings.THIS_WEEK}
-          </Text>
-          <Icon
-            type="entypo"
-            name="chevron-down"
-            size={18}
-            color={colors['lightTheme'].black}
-          />
-        </View>
+        {!isHideDatePicker &&
+          (isThisWeek ? (
+            <View style={[globalStyles.flexRowJcCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].black },
+                ]}
+                onPress={datePicker.onOpenDatePicker}
+              >
+                {Strings.THIS_WEEK}
+              </Text>
+              <Icon
+                type="entypo"
+                name="chevron-down"
+                size={18}
+                color={colors['lightTheme'].black}
+              />
+            </View>
+          ) : (
+            <Icon
+              name="calendar"
+              type="antdesign"
+              size={18}
+              color={colors['lightTheme'].black}
+              onPress={datePicker.onOpenDatePicker}
+            />
+          ))}
       </View>
       <DatePickerModal
         locale="en"

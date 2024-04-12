@@ -63,6 +63,7 @@
   "RETURN_X": "Return To X",
   "CREDIT_LIMIT": "Credit Limit",
   "ORDER_PLACED": "Order Placed",
+  "PLACE_ORDER_NOW": "Place Order Now",
   "TO_PAY": "To Pay",
   "OUTSTANDING_AMOUNT": "Outstanding Amount",
   "OUTSTANDING": "Outstanding",
@@ -464,6 +465,7 @@
   "X_REJECTED": "X is rejected",
   "STATEMEMT_FROM": "Statement from ",
   "PLACE_FIRST_ODR": "Place your first order!",
+  "SALES_PLACE_FIRST_ODR": "This customer did not place any order yet!",
   "BROWSE_PRODUCTS": "Browse Products",
   "EMPOWER_DIST": "Empower your Distribution Business!",
   "DIGITIZE_DIST": "Digitizing the distribution supply chain",
@@ -564,5 +566,10 @@
   "CHEQUE": "Cheque",
   "UPI": "UPI",
   "PAYMENTS_MAID": "Payments Maid",
-  "INVOICES_RAISED": "Invoices Raised"
+  "INVOICES_RAISED": "Invoices Raised",
+  "NO_DATA_FOUND": "No Data Found!",
+  "NO_CUSTOMERS_FOUND": "No Customers Found",
+  "DUPLICATE_CHECKIN": "DUPLICATE_CHECKIN",
+  "DONOT_MISS_CHECKIN": "Don’t miss to check-in yet!",
+  "CHECKIN_NOW": "Check-in Now"
 }

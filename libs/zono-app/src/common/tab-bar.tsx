@@ -57,7 +57,7 @@ export const TabBar = forwardRef(
       sliderTextColor = colors['lightTheme'].textPrimary,
       sliderBackgroundColor = colors['lightTheme'].secondary,
       slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
-      textStyle = globalStyles.poppinSemiBold12,
+      textStyle = globalStyles.ttHovesMedium16,
       containerStyle = [],
       slider,
       onTabSlidingIndex,
@@ -129,17 +129,12 @@ export const TabBar = forwardRef(
         <StatusBar translucent backgroundColor={'transparent'} />
         <View
           style={[
-            workspace.isSeller
-              ? globalStyles.borderRd6
-              : globalStyles.borderRd6,
-            globalStyles.flexRowAlCenterJcSpaceEve,
-            globalStyles.mT10,
+            globalStyles.flexRow,
+            globalStyles.pH16,
+            globalStyles.gap16,
+            globalStyles.borderSolidBottomWidth1,
             {
-              backgroundColor: slideBackgroundColor,
-              height: workspace.isSeller ? height + 7 : height,
-              width: workspace.isSeller
-                ? measurements.width + 5
-                : ACTUAL_WIDTH * 0.92,
+              borderBottomColor: colors['lightTheme'].grey50Opacity,
             },
             containerStyle,
           ]}
@@ -155,15 +150,29 @@ export const TabBar = forwardRef(
                 onTabPressAnimate(index);
               }}
               style={[
-                globalStyles.alignItemsCenter,
-                globalStyles.justifyContentCenter,
-                { flex: workspace.isSeller ? 0.48 : 1 },
+                globalStyles.pH8,
+                globalStyles.pB16,
+                {
+                  borderBottomWidth: 2,
+                  borderBottomColor:
+                    index === currentIndex ? sliderTextColor : 'transparent',
+                },
               ]}
             >
-              <Text style={[{ color: slideTextColor }, textStyle]}>{val}</Text>
+              <Text
+                style={[
+                  {
+                    color:
+                      index === currentIndex ? sliderTextColor : slideTextColor,
+                  },
+                  textStyle,
+                ]}
+              >
+                {val}
+              </Text>
             </Pressable>
           ))}
-          <TabSlider
+          {/* <TabSlider
             currentIndex={currentIndex}
             setCurrentIndex={onTabTriggerAction}
             sharedValue={sharedValue}
@@ -177,7 +186,7 @@ export const TabBar = forwardRef(
             onTabSlideEvent={(index) => {
               onTabSlidingIndex?.(index);
             }}
-          />
+          /> */}
         </View>
       </>
     );

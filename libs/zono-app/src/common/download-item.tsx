@@ -23,7 +23,7 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;
-  onDownload: () => void;
+  onDownload?: () => void;
   isLoading?: boolean;
   disabled?: boolean;
   format: string;
@@ -31,6 +31,7 @@ interface DownloadItemProps {
   subText?: string;
   apiEndPoint?: string;
   onClose: () => void;
+  requestBody?: object;
 }
 
 const mimeMap = {
@@ -48,6 +49,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   isDownloadComplete,
   subText = '',
   apiEndPoint = '',
+  requestBody,
   onClose,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
@@ -66,7 +68,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       setLoading,
       true,
       format,
-      false
+      false,
+      requestBody
     );
   };
 
@@ -77,7 +80,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     setLoading: (state: boolean) => void,
     download = false,
     type = 'pdf',
-    isSignedUrl = false
+    isSignedUrl = false,
+    requestBody?: any
   ) => {
     setLoading(true);
     const dirs = ReactNativeBlobUtil.fs.dirs;
@@ -119,7 +123,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       },
     })
       .fetch(
-        'GET',
+        requestBody ? 'POST' : 'GET',
         url,
         isSignedUrl
           ? {
@@ -129,7 +133,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               Accept: getMimeType(type),
               'Content-Type': getMimeType(type),
               Authorization: `Bearer ${accessToken}`,
-            }
+            },
+        requestBody ? JSON.stringify(requestBody) : null
       )
       .then(async (res) => {
         if (!download) {
