@@ -221,6 +221,7 @@ export interface OrderDetailsModalGroupRefObject {
   showFilterModal: () => void;
   showDownloadModal: () => void;
   showStatusHistory: () => void;
+  showReorderHistory: () => void;
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;

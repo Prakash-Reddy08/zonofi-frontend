@@ -42,3 +42,5 @@ export * from './new-product-card';
 export * from './screen-in-progress';
 export * from './divider';
 export * from './top-header';
+export * from './reorder-bottom-sheet-header';
+export * from './orderSvg';

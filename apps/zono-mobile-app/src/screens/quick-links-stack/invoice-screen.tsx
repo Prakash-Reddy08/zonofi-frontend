@@ -139,7 +139,7 @@ export const InvoiceScreen: React.FC<
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
@@ -165,7 +165,7 @@ export const InvoiceScreen: React.FC<
         <TouchableOpacity onPress={() => setOpenDateRange(true)}>
           <Text
             style={[
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
               { color: colors['lightTheme'].textFour },
             ]}
           >

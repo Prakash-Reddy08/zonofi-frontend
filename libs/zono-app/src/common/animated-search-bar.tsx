@@ -21,6 +21,7 @@ interface AnimatedSearchBarProps {
   onChangeText?: (text: string) => void;
   recentSearchType?: RecentSearchTypes;
   shadow?: boolean;
+  hideCancel?: boolean;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -29,6 +30,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onChangeText,
   recentSearchType,
   shadow = true,
+  hideCancel = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -48,13 +50,14 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     <Animated.View
       style={[
         globalStyles.flexRowAlCenter,
-        globalStyles.mR12,
+        !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
       ]}
       entering={SlideInLeft.duration(300)}
       exiting={SlideOutRight.duration(300)}
     >
       <SearchBar
+        hideCancel={hideCancel}
         crossIcon={true}
         onCancel={onPress}
         placeholder={placeholder}

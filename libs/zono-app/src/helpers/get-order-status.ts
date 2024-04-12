@@ -46,7 +46,7 @@ export const getOrderStyle = (status: string) => {
     case OrderStatusEnum.ORDER_SUBMITTED:
       return {
         backgroundColor: '#E5EFFF',
-        text: '#0167FF',
+        text: '#34A7E8',
       };
     case OrderStatusEnum.APPROVED:
     case OrderStatusEnum.CONFIRMED:

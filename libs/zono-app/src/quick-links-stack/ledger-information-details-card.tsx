@@ -26,7 +26,6 @@ export const LedgerInformationDetailsCard: React.FC<
           globalStyles.pH12,
           globalStyles.mV6,
           { backgroundColor: colors['lightTheme'].secondary },
-          globalStyles.shadowGrey90Effect,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -91,7 +90,6 @@ export const LedgerInformationDetailsCard: React.FC<
               globalStyles.pH12,
               globalStyles.mV6,
               { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.shadowGrey90Effect,
             ]}
           >
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
