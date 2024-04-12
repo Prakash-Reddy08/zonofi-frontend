@@ -14,6 +14,7 @@ import {
   OrderDetailsModalGroupRefObject,
   ZONOAPPROUTES,
   TopHeader,
+  MoreOptionsPopup,
 } from '@zonofi/zono-app';
 import React, { useCallback } from 'react';
 import _ from 'lodash';
@@ -34,7 +35,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { BlurView } from '@react-native-community/blur';
-import MoreOptionsPopup from 'libs/zono-app/src/bottom-navigation-stack/more-options-modal';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);

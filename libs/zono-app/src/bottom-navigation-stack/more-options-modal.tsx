@@ -53,7 +53,7 @@ const navigateToPendingInvoices = (props) => {
   });
 };
 
-const MoreOptionsPopup: React.FC<Props> = (props) => {
+export const MoreOptionsPopup: React.FC<Props> = (props) => {
   const isSalesRoleEnabled =
     getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
