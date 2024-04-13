@@ -20,6 +20,7 @@ interface SideBarProps {
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
   Tab: string;
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
@@ -33,6 +34,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   handleStyleChange,
   setTab,
   Tab,
+  setShowCanvas,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -40,7 +42,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => setShowCanvas(false)}>
           <Icon
             type="antdesign"
             name="left"
@@ -49,7 +51,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             style={{ marginRight: 10 }}
           />
         </TouchableOpacity>
-
+  
         <Text
           style={{
             color: theme.text.primary,

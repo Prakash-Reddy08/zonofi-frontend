@@ -7,7 +7,6 @@ export const TextEditor = ({
   value,
   onChange,
   onBlur,
-  canvasAreaLayout
 }) => {
   const [style, setStyle] = useState({});
   const [textEdit, setTextEdit] = useState(value);

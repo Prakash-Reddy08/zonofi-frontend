@@ -10,7 +10,6 @@ interface TextoProps {
   isSelected: boolean;
   onChange: (newAttrs: any) => void;
   onChangeEvent: (newAttrs: any) => void;
-  canvasAreaLayout: (textInput: any) => JSX.Element;
   handleTextDblClick: (e: any, index: number) => void;
 }
 
@@ -21,7 +20,6 @@ export const Texto: React.FC<TextoProps> = ({
   onChange,
   index,
   onChangeEvent,
-  canvasAreaLayout,
   handleTextDblClick,
 }) => {
   const shapeRef = React.useRef() as any;
@@ -92,7 +90,6 @@ export const Texto: React.FC<TextoProps> = ({
           <TextEditor
             value={shapeProps.textValue}
             textNodeRef={shapeRef}
-            canvasAreaLayout={canvasAreaLayout}
             onChange={(newValue) => {
               onChangeEvent({
                 ...shapeProps,

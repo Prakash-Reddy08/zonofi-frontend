@@ -387,6 +387,18 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   setBackgroundCanvasImage({
                     backgroundImage: '',
                     backgroundColor: data?.backgroundCode,
+                    backgroundGradients: {
+                      fillLinearGradientStartPoint: {
+                        x: 0,
+                        y: 0
+                      },
+                      fillLinearGradientEndPoint: {
+                        x: 0,
+                        y: 0
+                      },
+                      fillLinearGradientColorStops: [],
+                      fillPriority: ''
+                    },
                   });
                   handleBackgroundChange(data?.backgroundCode);
                   !isDefault && setColourPopup(!colourPopup);

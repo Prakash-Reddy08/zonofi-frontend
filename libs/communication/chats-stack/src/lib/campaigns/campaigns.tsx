@@ -7,6 +7,14 @@ import Colours from './colours';
 import ContentEditable from 'react-contenteditable';
 import { Backgrounds } from './backgrounds';
 import _ from 'lodash';
+import { Templates } from './templates';
+import {
+  SignedUrlResponse,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetSignedUrlListQuery,
+} from '@zonofi/seller-rtk-store';
+import axios from 'axios';
 
 export interface StylesObj {
   textEditVisible?: boolean;
@@ -34,6 +42,9 @@ export interface StylesObj {
   backgroundColor?: string;
   background?: boolean;
   zIndex?: number;
+  fillLinearGradientColorStops?: any[];
+  fillLinearGradientStartPointX?: number;
+  fillPriority?: string;
 }
 
 export const sidebarNav = [
@@ -53,16 +64,17 @@ export interface StylesObject {
 }
 
 interface linearGradientColorProps {
-  fillLinearGradientStartPoint: {
+  fillLinearGradientStartPoint?: {
     x: number;
     y: number;
   };
-  fillLinearGradientEndPoint: {
+  fillLinearGradientEndPoint?: {
     x: number;
     y: number;
   };
   fillLinearGradientColorStops: (string | number)[];
   fillPriority: string;
+  fillLinearGradientStartPointX?: number;
 }
 
 export interface CanvasBackground {
@@ -77,6 +89,10 @@ export const Campaigns: React.FC = () => {
   const [selectedObject, setSelectedObject] = useState<StylesObj>();
   const [indexHistory, setindexHistory] = useState(-1);
   const [History, setHistory] = useState<StylesObj[][]>([]);
+  const [getData, dataResponse] = useLazyGetSignedUrlListQuery();
+  const [canvasData, setCanvasData] = useState<any[]>();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCanvasLayout, setSelectedCanvasLayout] = useState({});
 
   const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
@@ -86,6 +102,7 @@ export const Campaigns: React.FC = () => {
   const [selectedRange, setSelectedRange] = useState(null);
   const editableRef = useRef(null);
   const [updatedHtml, setUpdatedHtml] = useState([]);
+  const [showCanvas, setShowCanvas] = useState(false);
   const [backgroundCanvasImage, setBackgroundCanvasImage] =
     useState<CanvasBackground>({
       backgroundImage: '',
@@ -126,6 +143,34 @@ export const Campaigns: React.FC = () => {
     selection.removeAllRanges();
     selection?.addRange(range);
   };
+
+  useEffect(() => {
+    getData({
+      id: 'campaigns',
+      destination: 'workspaces',
+      path: `workspaces/${workspaceId}`,
+    });
+  }, []);
+
+  const fetchData = async (url) => {
+    const response = await axios.get(url);
+    return response?.data;
+  };
+
+  const getCanvasData = async () => {
+    const canvasData_ = await dataResponse?.data?.map(async (each) => {
+      const data = await fetchData(each?.file);
+      return data;
+    });
+    const resolvedCanvasData = await Promise.all(canvasData_);
+    setCanvasData(resolvedCanvasData);
+  };
+
+  useEffect(() => {
+    if (dataResponse?.isSuccess && dataResponse?.data?.length > 0) {
+      getCanvasData();
+    }
+  }, [dataResponse?.data]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -429,7 +474,8 @@ export const Campaigns: React.FC = () => {
       />
     );
   };
-  return (
+
+  return showCanvas ? (
     <View style={styles.container}>
       <View style={{ maxWidth: 260, width: 260 }}>
         {selectedSidebar === 'colors' ? (
@@ -464,6 +510,7 @@ export const Campaigns: React.FC = () => {
             setTab={setTab}
             selectedStyles={selectedStyles}
             Tab={Tab}
+            setShowCanvas={setShowCanvas}
             handleStyleChange={handleStyleChange}
           />
         )}
@@ -487,9 +534,17 @@ export const Campaigns: React.FC = () => {
           canvasAreaLayout={canvasAreaLayout}
           handleStyleChange={handleStyleChange}
           setBackgroundCanvasImage={setBackgroundCanvasImage}
+          selectedCanvasLayout={selectedCanvasLayout}
         />
       </View>
     </View>
+  ) : (
+    <Templates
+      canvasDataList={canvasData}
+      setSelectedCanvasLayout={setSelectedCanvasLayout}
+      setShowCanvas={setShowCanvas}
+      setBackgroundCanvasImage={setBackgroundCanvasImage}
+    />
   );
 };
 
