@@ -115,8 +115,6 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         globalStyles.mH16,
         globalStyles.mB8,
         globalStyles.mT8,
-        isFirstItem && globalStyles.mT16,
-        isLastItem && globalStyles.mB16,
         {
           borderColor: '#F1F2F4',
           borderWidth: 1,

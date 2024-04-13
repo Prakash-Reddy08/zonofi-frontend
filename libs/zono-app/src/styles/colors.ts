@@ -2,6 +2,7 @@ import Config from 'react-native-ultimate-config';
 import { AppName } from '../types';
 
 const common = {
+  apricot: '#FEE2BE',
   boysenberryOpacity20: '#85307133',
   boysenberry: '#853071',
   cosmicLatte: '#DFFBEF',
@@ -30,6 +31,7 @@ const common = {
   transparent: 'transparent',
   aliceBlue: '#EDF1FF',
   selectedFilterGrey: '#e1e4e8',
+  cocoaBrown: '#5E2D0D',
   avatarRandomColors: [
     '#C8FAF9',
     '#E8D6FE',
@@ -202,7 +204,7 @@ const zonoDigitalColors = {
   },
   screenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
-    tabSliderTextColor: common.white,
+    tabSliderTextColor: common.black,
     tabViewBackgroundColor: common.brightGrayOpacity70,
     tabSliderBackgroundColor: '#000000',
     tabViewTextColor: common.grey,

@@ -1,26 +1,35 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { SalesChartHeader } from './sales-chart-header';
-import React from 'react';
-import moment from 'moment';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
-  TabView,
+  getUserData,
+  useAppSelector,
+  useGetSalesOrdersReportMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import {
+  NavigationState,
   SceneMap,
   SceneRendererProps,
-  NavigationState,
+  TabView,
 } from 'react-native-tab-view';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
+import { SalesChartHeader } from './sales-chart-header';
 
 interface Props {}
 
 export const AllCustomersChartCard: React.FC<Props> = () => {
+  const [fetchSalesOrderReport, salesOrdersReportRes] =
+    useGetSalesOrdersReportMutation();
+  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
+    useAppSelector(getUserData);
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
   }>({
-    startDate: moment().startOf('day').toString(),
+    startDate: moment().startOf('week').toString(),
     endDate: moment().endOf('day').toString(),
   });
   const [index, setIndex] = React.useState(0);
@@ -42,7 +51,17 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     [setOpenDateRange, setDateRange]
   );
 
-  const FirstRoute = () => <OrdersBarChart key="first" />;
+  const onOpenDatePicker = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, [setOpenDateRange]);
+
+  const FirstRoute = () => (
+    <OrdersBarChart
+      key="first"
+      isLoading={salesOrdersReportRes.isLoading || salesOrdersReportRes.isError}
+      data={salesOrdersReportRes?.data}
+    />
+  );
   const SecondRoute = () => <PaymentBarChart key="second" />;
   const ThirdRoute = () => <InvoicesBarChart key="third" />;
 
@@ -51,6 +70,15 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     second: SecondRoute,
     third: ThirdRoute,
   });
+
+  React.useEffect(() => {
+    fetchSalesOrderReport({
+      startDate: moment(dateRange.startDate).format().toString(),
+      endDate: moment(dateRange.endDate).format().toString(),
+      teamMemberId,
+      sellerWorkspaceId,
+    });
+  }, [dateRange]);
 
   return (
     <View
@@ -66,6 +94,7 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         datePicker={{
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
+          onOpenDatePicker,
           openDateRange,
           onConfirm,
           onDismiss,

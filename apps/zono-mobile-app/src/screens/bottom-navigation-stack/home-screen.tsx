@@ -31,13 +31,19 @@ import {
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
+  CheckInModal,
+  InviteUserType,
+  CheckinModalType,
+  MissedCheckinButton,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
   getCampaigns,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  getVisitedCustomers,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -45,6 +51,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
+import { camelCase, startCase } from 'lodash';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
@@ -55,15 +62,33 @@ export const HomeScreen: React.FC<
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const handlePressCheckinModal = React.useCallback(() => {
+    checkinBottomSheetModalRef.current?.present();
+  }, []);
+
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const visitedcustomersList = useAppSelector(getVisitedCustomers);
+  const foundCurrentCustomerInVisitedList = React.useMemo(
+    () =>
+      visitedcustomersList.find(
+        (visitedCustomer) =>
+          visitedCustomer?.userId === selectedAssignedCustomer?.id
+      ),
+    [visitedcustomersList, selectedAssignedCustomer]
+  );
+
   const { goToNth } = useCopilot();
   const allCampaigns = getCampaigns(store.getState());
 
@@ -110,7 +135,9 @@ export const HomeScreen: React.FC<
   };
 
   const navigateToOrders = () => {
-    navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+    });
   };
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
@@ -199,16 +226,19 @@ export const HomeScreen: React.FC<
     >
       <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
-        headerText={selectedPrincipalAccount.spaceName}
-        subHeaderText={SubHeader}
+        headerText={selectedPrincipalAccount?.spaceName}
+        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
         onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
         onCartClick={navigateToCart}
-        onWhatsAppClick={() =>
-          Linking.openURL(
-            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-          )
+        onWhatsAppClick={
+          isSalesRoleEnabled
+            ? false
+            : () =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+                )
         }
       />
       <ScrollView>
@@ -223,6 +253,9 @@ export const HomeScreen: React.FC<
           }}
           locations={[0, 0.4]}
         >
+          {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
+            <MissedCheckinButton onPress={handlePressCheckinModal} />
+          )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
           <View style={[globalStyles.mT16]}>
@@ -393,6 +426,10 @@ export const HomeScreen: React.FC<
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+          />
+          <CheckInModal
+            type={CheckinModalType.HOME_SCREEN}
+            ref={checkinBottomSheetModalRef}
           />
         </LinearGradient>
       </ScrollView>

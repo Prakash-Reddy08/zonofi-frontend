@@ -10,6 +10,7 @@ import {
   getAppliedFilters,
   getLatestOrder,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -18,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
+import { AppName, InviteUserType } from '../types';
 import moment from 'moment';
 import { getSelectedFilterIds } from '../helpers';
 
@@ -36,6 +37,8 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const isSalesRoleEnabled =
+    useAppSelector(getUserData)?.inviteUserType === InviteUserType.SALES;
 
   const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
@@ -54,6 +57,14 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').toString(),
   });
+
+  const messsage = React.useMemo(
+    () =>
+      isSalesRoleEnabled
+        ? Strings.SALES_PLACE_FIRST_ODR
+        : Strings.PLACE_FIRST_ODR,
+    [isSalesRoleEnabled]
+  );
 
   React.useEffect(() => {
     fetchProducts({
@@ -126,57 +137,64 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     >
       {fetchProductsResponse?.data?.products.length > 0 &&
         ordersResponse?.data?.order?.length < 1 && (
-      <LinearGradient
-        colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
-        style={[
-          globalStyles.pH20,
-          globalStyles.pV10,
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.borderRd10,
-          globalStyles.mT16,
-          globalStyles.mH10,
-        ]}
-      >
-        <View style={[globalStyles.flexColJcSpaceBetn]}>
-          <Text
+          <LinearGradient
+            colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
             style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.pH20,
+              globalStyles.pV10,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.borderRd10,
+              globalStyles.mT16,
+              globalStyles.mH10,
             ]}
           >
-            {Strings.PLACE_FIRST_ODR}
-          </Text>
-          <GradientButton
-            text={Strings.BROWSE_PRODUCTS}
-            onPress={navigateToProducts}
-            gradientColor={
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? undefined
-                : Object.values(colors['lightTheme'].secondaryGradient)
-            }
-            containerStyle={[
-              UltimateConfig.APP === AppName.PHARMCONNECT
-                ? globalStyles.borderRd4
-                : globalStyles.borderRd50,
-              globalStyles.pV6,
-              globalStyles.pH12,
-              globalStyles.mT16,
-              globalStyles.alignSelfFlexStart,
-            ]}
-            textStyle={[
-              globalStyles.poppinMedium10,
-              globalStyles.pT3,
-              {
-                color: colors['lightTheme'].textTertiary,
-              },
-            ]}
-          />
-        </View>
-        <View style={[globalStyles.mH30]}>
-          <SVGS.HomeCart />
-        </View>
-      </LinearGradient>
-      )} 
+            <View style={[globalStyles.flexColJcSpaceBetn, { flex: 0.9 }]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              >
+                {messsage}
+              </Text>
+              <GradientButton
+                text={
+                  isSalesRoleEnabled
+                    ? Strings.PLACE_ORDER_NOW
+                    : Strings.BROWSE_PRODUCTS
+                }
+                onPress={navigateToProducts}
+                gradientColor={
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? undefined
+                    : Object.values([
+                        colors['lightTheme'].button.primary,
+                        colors['lightTheme'].button.primary,
+                      ])
+                }
+                containerStyle={[
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? globalStyles.borderRd4
+                    : globalStyles.borderRd50,
+                  globalStyles.pV6,
+                  globalStyles.pH12,
+                  globalStyles.mT16,
+                  globalStyles.alignSelfFlexStart,
+                ]}
+                textStyle={[
+                  globalStyles.ttHovesDemiBold12,
+                  globalStyles.pT3,
+                  {
+                    color: colors['lightTheme'].textTertiary,
+                  },
+                ]}
+              />
+            </View>
+            <View style={[globalStyles.mH30]}>
+              <SVGS.HomeCart />
+            </View>
+          </LinearGradient>
+        )}
     </ShimmerPlaceholder>
   );
 };

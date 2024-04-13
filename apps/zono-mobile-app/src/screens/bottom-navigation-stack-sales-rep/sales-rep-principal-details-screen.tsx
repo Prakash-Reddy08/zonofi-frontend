@@ -1,11 +1,9 @@
-import {
-  BottomSheetModal
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   Blend,
   Canvas,
   RadialGradient,
-  Rect
+  Rect,
 } from '@shopify/react-native-skia';
 import {
   getBottomTabBarHeight,
@@ -13,7 +11,7 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
-  useRecordVisitMutation
+  useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -29,7 +27,7 @@ import {
   Strings,
   ZONOAPPROUTES,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
@@ -40,16 +38,12 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Geolocation from 'react-native-geolocation-service';
 import { PERMISSIONS, request } from 'react-native-permissions';
-import {
-  Easing,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UltimateConfig from 'react-native-ultimate-config';
 import { RootStackNavProps } from '../../navigation';

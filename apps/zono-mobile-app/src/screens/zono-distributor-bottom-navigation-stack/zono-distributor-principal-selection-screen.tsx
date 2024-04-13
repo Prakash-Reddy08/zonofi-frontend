@@ -121,6 +121,9 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         <FlashList
           data={linkedWorkSpaces}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingBottom: 16,
+          }}
           renderItem={({ item, index }) => (
             <PrincipalSelectionCard
               isLastItem={index === 0}

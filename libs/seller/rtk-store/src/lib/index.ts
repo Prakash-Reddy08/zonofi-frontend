@@ -39,4 +39,5 @@ export * from './config';
 export * from './table-config';
 export * from './notifications';
 export * from './returns';
-export * from './visits'
+export * from './visits';
+export * from './sales';

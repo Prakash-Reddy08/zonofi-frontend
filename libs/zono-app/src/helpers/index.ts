@@ -31,3 +31,4 @@ export * from './navigation-service';
 export * from './notifcation-services';
 export * from './get-config-value';
 export * from './get-formatted-date';
+export * from './date-helpers';

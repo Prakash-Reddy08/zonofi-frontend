@@ -33,7 +33,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -252,31 +252,27 @@ export const TabView: React.FC<TabViewProps> = ({
           ]}
         >
           <AboveTabBarComponent />
-          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-            <View style={[globalStyles.alignSelfCenter]}>
-              <TabBar
-                currScreenName={currScreenName}
-                ref={tabBarRef}
-                onTabSliderChange={(arg) => {
-                  onTabSliderChange?.(arg);
-                }}
-                slider={scrollAnimatedSharedValue}
-                texts={texts}
-                containerStyle={tabBarConfig?.tabContainerStyle}
-                height={tabBarConfig?.height}
-                paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
-                safeMargins={tabBarConfig?.safeMargins}
-                slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
-                slideTextColor={tabBarConfig?.tabViewTextColor}
-                sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
-                sliderTextColor={tabBarConfig?.tabSliderTextColor}
-                textStyle={tabBarConfig?.textStyle}
-                onTabSlidingIndex={(index) => {
-                  pagerRef?.current?.setPage(index);
-                }}
-              />
-            </View>
-          </View>
+            <TabBar
+              currScreenName={currScreenName}
+              ref={tabBarRef}
+              onTabSliderChange={(arg) => {
+                onTabSliderChange?.(arg);
+              }}
+              slider={scrollAnimatedSharedValue}
+              texts={texts}
+              containerStyle={tabBarConfig?.tabContainerStyle}
+              height={tabBarConfig?.height}
+              paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
+              safeMargins={tabBarConfig?.safeMargins}
+              slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
+              slideTextColor={tabBarConfig?.tabViewTextColor}
+              sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
+              sliderTextColor={tabBarConfig?.tabSliderTextColor}
+              textStyle={tabBarConfig?.textStyle}
+              onTabSlidingIndex={(index) => {
+                pagerRef?.current?.setPage(index);
+              }}
+            />
           <BelowTabBarComponent />
         </View>
         <AppliedFilterComponent />
