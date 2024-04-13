@@ -26,10 +26,31 @@ interface ImagesProps {
 }
 
 interface Sticker {
-  url: string;
+  url: any;
   width: number;
   alt: string;
 }
+
+export const convertImageUrlToBase64 = async (imageUrl) => {
+  try {
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+    const reader = new FileReader();
+    return new Promise((resolve, reject) => {
+      reader.onloadend = () => {
+        resolve(reader.result);
+      };
+
+      reader.onerror = () => {
+        reject('Error reading the image blob');
+      };
+      reader.readAsDataURL(blob);
+    });
+  } catch (error) {
+    console.error('Error converting image URL to base64:', error);
+    return '';
+  }
+};
 
 export const Images: React.FC<ImagesProps> = ({
   setArrayObjectsLayer,
@@ -65,6 +86,24 @@ export const Images: React.FC<ImagesProps> = ({
     setSelectedObject(newImage);
   };
 
+
+
+  const setStickersData = async () => {
+    const stickersData_ = stickersData?.map(async (x) => {
+      const stickerUrl = await convertImageUrlToBase64(x?.url);
+      return {
+        ...x,
+        url: stickerUrl,
+      };
+    });
+    const result: Sticker[] = await Promise.all(stickersData_);
+    setStickers(result);
+  };
+
+  useEffect(() => {
+    setStickersData();
+  }, []);
+
   return (
     <div style={styles.container1}>
       <div style={styles.uploadImageContainer}>
@@ -88,12 +127,16 @@ export const Images: React.FC<ImagesProps> = ({
       <p
         style={{
           ...styles.text,
-          ...{ color: theme.text.primary, ...theme.fontConfig.semiBold, marginLeft: 10, },
+          ...{
+            color: theme.text.primary,
+            ...theme.fontConfig.semiBold,
+            marginLeft: 10,
+          },
         }}
       >
         Stickers
       </p>
-      <Hoverable style={{marginHorizontal: 6}}>
+      <Hoverable style={{ marginHorizontal: 6 }}>
         {({ hovered }) => (
           <View
             style={[
@@ -147,56 +190,58 @@ export const Images: React.FC<ImagesProps> = ({
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={true}
       >
-        {stickersData?.map((sticker) => (
-          <TouchableOpacity
-            key={sticker.url}
-            style={styles.button}
-            onPress={() => {
-              const idres = uuidv4();
-              setArrayObjectsLayer((prevArray) => [
-                ...prevArray,
-                {
-                  id: idres,
-                  src: sticker.url,
-                  width: sticker.width,
-                  height: 150,
-                  x: 400,
-                  y: 150,
-                  type: 'StickerImage',
-                },
-              ]);
-              setSelectedObject({
-                id: idres,
-                src: sticker.url,
-                width: sticker.width,
-                height: 150,
-                x: 40,
-                y: 40,
-                type: 'StickerImage',
-              });
-              setHistory((prevHistory) => [
-                ...prevHistory,
-                [
+        {stickers?.map((sticker) => {
+          return (
+            <TouchableOpacity
+              key={sticker.url}
+              style={styles.button}
+              onPress={() => {
+                const idres = uuidv4();
+                setArrayObjectsLayer((prevArray) => [
+                  ...prevArray,
                   {
                     id: idres,
                     src: sticker.url,
                     width: sticker.width,
                     height: 150,
-                    x: 40,
-                    y: 40,
+                    x: 400,
+                    y: 150,
                     type: 'StickerImage',
                   },
-                ],
-              ]);
-              setindexHistory((prevIndex) => prevIndex + 1);
-            }}
-          >
-            <Image
-              source={{ uri: sticker.url }}
-              style={{ width: sticker.width, height: 80 }}
-            />
-          </TouchableOpacity>
-        ))}
+                ]);
+                setSelectedObject({
+                  id: idres,
+                  src: sticker.url,
+                  width: sticker.width,
+                  height: 150,
+                  x: 40,
+                  y: 40,
+                  type: 'StickerImage',
+                });
+                setHistory((prevHistory) => [
+                  ...prevHistory,
+                  [
+                    {
+                      id: idres,
+                      src: sticker.url,
+                      width: sticker.width,
+                      height: 150,
+                      x: 40,
+                      y: 40,
+                      type: 'StickerImage',
+                    },
+                  ],
+                ]);
+                setindexHistory((prevIndex) => prevIndex + 1);
+              }}
+            >
+              <Image
+                source={{ uri: sticker.url }}
+                style={{ width: sticker.width, height: 80 }}
+              />
+            </TouchableOpacity>
+          );
+        })}
       </ScrollView>
     </div>
   );

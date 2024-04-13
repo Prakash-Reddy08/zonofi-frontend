@@ -27,9 +27,8 @@ import {
   useUploadWorkspaceDocumentsMutation,
   useAppSelector,
   getWorkspaceId,
-  useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, UploadToS3 } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -79,10 +78,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const trRef = React.useRef() as any;
   const windowWidth = useWindowDimensions().width;
   const [rectElement, setRectElement] = useState<StylesObj>();
-  const [showBackground, setShowBackground] = useState(true);
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [percentCompleted, setPercentCompleted] = useState(0);
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -124,7 +121,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const handleExport = async () => {
     await setSelectedObject(null);
     const stage = stageRef.current.getStage();
-    const dataURL = await stage.toDataURL();
+    const dataURL = stage.toDataURL();
     const link = document.createElement('a');
     link.download = 'canvas_image.png';
     link.href = dataURL;
@@ -138,7 +135,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     stageData.preview = dataURL;
     const modifiedJson = JSON.stringify(stageData);
 
-    setShowBackground(true);
     const response = await upload({
       documentType: 'campaigns',
       entityId: workspaceId,
@@ -160,11 +156,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
   };
 
-  useEffect(() => {
-    if (!showBackground) {
-      handleExport();
-    }
-  }, [showBackground]);
 
   const results: StylesObj[] = [];
   const extractAttributes = (data: any) => {
@@ -183,6 +174,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         newObj.zIndex = 344344;
       } else if (data.className === 'Image') {
         newObj.type = 'StickerImage';
+        console.log('src44', newObj?.src)
       }
     }
 
@@ -192,7 +184,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       Object.keys(attrs).forEach((key) => {
         newObj[key] = attrs[key];
       });
-      console.log('rectElement', newObj)
       setBackgroundCanvasImage({ backgroundImage: '',
        backgroundGradients: {
         fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
@@ -208,9 +199,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       });
     }
   };
-
-  
-
 
 
   useEffect(() => {
@@ -231,9 +219,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
     setindexHistory((prevIndex) => prevIndex + 1);
   };
-
-  console.log('showBackground', backgroundCanvasImage?.backgroundGradients
-  ?.fillLinearGradientColorStops)
 
   return (
     <View style={styles.container}>
@@ -267,7 +252,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.downloadButton}
-            onPress={() => setShowBackground(false)}
+            onPress={() => handleExport()}
           >
             <Text style={styles.downloadButtonText}>Download</Text>
           </TouchableOpacity>
@@ -300,8 +285,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         style={styles.stageContainer}
       >
         <Layer>
-          {!_.isEmpty(backgroundCanvasImage?.backgroundImage) &&
-          showBackground ? (
+          {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
               width={(55 / 100) * window.innerWidth}

@@ -27,6 +27,7 @@ import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { ChromePicker } from 'react-color';
 import './backgroundStyles.scss';
+import { convertImageUrlToBase64 } from './images';
 
 interface BackgroundPalette {
   backgroundId: string;
@@ -68,6 +69,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [colourPopup, setColourPopup] = useState(false);
   const [color, setColor] = useState('#4072D2');
   const [colorId, setColorId] = useState('');
+  const [backgroundsData, setBackgroundData] = useState<any[]>([])
   const [loadedGradientColors, setLoadedGradientColor] = useState<Gradient[]>(
     []
   );
@@ -175,6 +177,21 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     id: '',
     active: false,
   });
+
+
+  const getBackgroundsData = async () => {
+    const backgroundData_ = backgrounds?.map(async (x) => {
+      const backgroundUrl = await convertImageUrlToBase64(x);
+      return backgroundUrl
+    });
+    const result: any[] = await Promise.all(backgroundData_);
+    setBackgroundData(result);
+  }
+
+
+  useEffect(() => {
+    getBackgroundsData()
+  },[])
 
   const inputRef = useRef(null) as any;
 
@@ -498,7 +515,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const getBackgrounds = () => {
     return (
       <div style={styles.backgroundContainer}>
-        {backgrounds?.map((src) => (
+        {backgroundsData?.map((src) => (
           <img
             src={src}
             alt={src}

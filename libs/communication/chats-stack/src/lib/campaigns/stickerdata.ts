@@ -1,6 +1,3 @@
-import myImages from "./Images/random1.png"
-import myImages2 from './Images/random2.png'
-import ReactImage from './Images/reactLogo.png'
 import box from './Images/box.png'
 import deliveryImage from './Images/delivery (1).png'
 import orderNow from './Images/order-now (1).png'
@@ -18,6 +15,9 @@ import background3 from './Images/background-3.png';
 import background4 from './Images/background-4.png';
 import background5 from './Images/background-5.png';
 import background6 from './Images/background-6.png';
+import background7 from './Images/background-7.png';
+import background8 from './Images/background-8.png';
+
 
 export const stickersData = [
     {
@@ -78,5 +78,7 @@ export const stickersData = [
     background3,
     background4,
     background5,
-    background6
+    background6,
+    background7,
+    background8,
   ]

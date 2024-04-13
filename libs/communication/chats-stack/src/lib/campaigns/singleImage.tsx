@@ -2,7 +2,8 @@ import React from 'react';
 import { Image, Transformer } from 'react-konva';
 import useImage from 'use-image';
 
-const SingleImage = ({ imageProps, isSelected, onSelect, onChange }) => {
+const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
+
   const [image] = useImage(imageProps.image);
 
   // const copy_obj={...imageProps}
@@ -20,41 +21,41 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange }) => {
   return (
     <>
       <Image
-        onClick={onSelect}
-        onTap={onSelect}
-        ref={imageRef}
-        image={image}
-        x={imageProps.x}
-        y={imageProps.y}
-        width={imageProps.width}
-        height={imageProps.height}
-        src={imageProps.image}
-        // id={imageProps}
-        draggable
-        onDragEnd={(e) => {
-          onChange({
-            ...imageProps,
-            // image:image,
-            x: e.target.x(),
-            y: e.target.y(),
-          });
-        }}
-        onTransformEnd={(e) => {
-          const node = imageRef.current;
-          const scaleX = node.scaleX();
-          const scaleY = node.scaleY();
-
-          node.scaleX(1);
-          node.scaleY(1);
-          onChange({
-            ...imageProps,
-            // image:image,
-            x: node.x(),
-            y: node.y(),
-            width: Math.max(5, node.width() * scaleX),
-            height: Math.max(node.height() * scaleY),
-          });
-        }}
+         onClick={onSelect}
+         onTap={onSelect}
+         ref={imageRef} 
+         image={image}
+         x={imageProps.x}
+         y={imageProps.y}
+         width={imageProps.width}
+         height={imageProps.height}
+         id={imageProps}
+         src={imageProps?.image}
+         draggable
+         onDragEnd={(e) => {
+           onChange({
+             ...imageProps,
+             // image:image,
+             x: e.target.x(),
+             y: e.target.y(),
+           });
+         }}
+         onTransformEnd={(e) => {
+           const node = imageRef.current;
+           const scaleX = node.scaleX();
+           const scaleY = node.scaleY();
+ 
+           node.scaleX(1);
+           node.scaleY(1);
+           onChange({
+             ...imageProps,
+             // image:image,
+             x: node.x(),
+             y: node.y(),
+             width: Math.max(5, node.width() * scaleX),
+             height: Math.max(node.height() * scaleY),
+           });
+         }}
       />
       {isSelected && (
         <Transformer
