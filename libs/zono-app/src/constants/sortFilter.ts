@@ -86,6 +86,20 @@ const ptsReturnDetailsFilter: SortFilter = {
   sortField: 'pts',
 };
 
+const byTransactionDate: SortFilter = {
+  name: 'BY TRANSACTION DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'date',
+};
+
+const byAmount: SortFilter = {
+  name: 'BY Amount',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'balance',
+};
+
 const discountSchemesFilter: SortFilter = {
   name: 'BY DISCOUNT',
   ascText: 'Low to High',
@@ -115,6 +129,8 @@ export const SortFilters = {
   expiryDateFilter,
   returnQuantityFilter,
   ptsReturnDetailsFilter,
+  byTransactionDate,
+  byAmount,
 };
 
 const initialOrderSort: SortField = {

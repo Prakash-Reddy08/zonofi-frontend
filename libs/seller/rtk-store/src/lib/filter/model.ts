@@ -30,7 +30,7 @@ export enum ListInputItemOptions {
   batchNumbers = 'Batch Numbers',
   batchCategory = 'Category',
   returnLineStatus = 'Order Status',
-  ledgerTransactionType = 'Transaction Type',
+  ledgerTransactionType = 'Type',
   invoiceStatus = 'Invoice Status',
 }
 

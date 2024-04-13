@@ -174,6 +174,8 @@ import EmailOrder from './emailOrder.svg';
 import SalesmanOrder from './salesmanOrder.svg';
 import ManualOrder from './manualOrder.svg';
 import CheckIn from './CheckIn.svg';
+import CalendarIcon from './calendarIcon.svg';
+import InvoiceCleared from './invoiceCleared.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -343,4 +345,6 @@ export const SVGS = {
   SalesmanOrder: SalesmanOrder,
   ManualOrder: ManualOrder,
   CheckIn: CheckIn,
+  CalendarIcon: CalendarIcon,
+  InvoiceCleared: InvoiceCleared,
 };
