@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import {
@@ -19,7 +19,7 @@ import {
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { EmptyStateView, ListShimmerLoader } from '../common';
+import { Avatar, EmptyStateView, ListShimmerLoader } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
@@ -163,37 +163,32 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        <View
-          style={[
-            globalStyles.borderR42,
-            globalStyles.p10,
-            {
-              backgroundColor:
-                colors['lightTheme'].brandiesBlue10PercentOpacity,
-            },
-          ]}
-        >
-          <SVGS.ShopLocation />
-        </View>
+        <Avatar
+          title={item.workspaceInfo?.spaceName || ''}
+          size={36}
+          labelStyles={[globalStyles.ttHovesMedium12]}
+        />
         <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
           <Text
             style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {item?.workspaceInfo?.spaceName
-              ? item?.workspaceInfo?.spaceName
+              ? startCase(camelCase(item?.workspaceInfo?.spaceName))
               : '-'}
           </Text>
           <Text
             style={[
-              globalStyles.poppinMedium12,
+              globalStyles.ttHovesMedium12,
 
-              { color: colors['lightTheme'].textPrimary },
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {item?.workspaceInfo?.address ? item?.workspaceInfo?.address : '-'}
+            {item?.workspaceInfo?.address
+              ? startCase(camelCase(item?.workspaceInfo?.address))
+              : '-'}
           </Text>
         </View>
       </View>
@@ -204,14 +199,38 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
           sub={
             item.visitedDateTime ? formatDateTime(item.visitedDateTime) : '-'
           }
-          headerFontStyle={[globalStyles.HelveticaNeueMedium12]}
-          subFontStyle={[globalStyles.HelveticaNeueMedium12]}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        />
+        <HeaderWithSub
+          header="Orders"
+          sub={'-'}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
         />
         <HeaderWithSub
           header="Collection"
           sub={'-'}
-          headerFontStyle={[globalStyles.HelveticaNeueMedium12]}
-          subFontStyle={[globalStyles.HelveticaNeueMedium12]}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
           alignContents="flex-end"
         />
       </View>
@@ -227,7 +246,5 @@ function formatDateTime(visitedDateTime) {
   const utcDateTime = moment.utc(visitedDateTime);
   const localDateTime = utcDateTime.local(); // Convert to user's locale if needed
 
-  return `${localDateTime.format('MMMM Do YYYY')} at ${localDateTime.format(
-    'h:mm A'
-  )}`;
+  return `${moment(visitedDateTime).format('MMMM D, h:mm a')}`;
 }

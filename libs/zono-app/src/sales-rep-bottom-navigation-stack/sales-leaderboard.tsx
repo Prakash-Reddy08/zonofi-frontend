@@ -113,6 +113,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
             salesLeaderBoardRes.data?.leaderboard?.length < 3
               ? globalStyles.flexRowAlCenterJcCenter
               : globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.gap36,
           ]}
         >
           {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
@@ -177,9 +178,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
             <StarView value={salesLeaderBoardRes.data?.teamMember?.position} />
             <Avatar
               title={salesLeaderBoardRes.data?.teamMember?.name}
-              labelStyles={[
-                globalStyles.ttHovesDemiBold16,
-              ]}
+              labelStyles={[globalStyles.ttHovesDemiBold16]}
             />
             <View style={[globalStyles.gap4]}>
               <Text
