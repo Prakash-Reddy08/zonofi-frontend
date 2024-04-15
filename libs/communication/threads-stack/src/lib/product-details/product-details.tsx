@@ -8,7 +8,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
@@ -70,7 +70,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
   customerId,
   getOrder,
 }) => {
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();

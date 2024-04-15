@@ -16,7 +16,11 @@ export const ChannelMediaView: React.FC = () => {
   const [fetch, response] = useLazyGetAllMediaQuery();
 
   useEffect(() => {
-    fetch(channelId);
+    fetch({
+      id: channelId,
+      destination: 'channels',
+      path: 'channels',
+    });
   }, [channelId]);
 
   const files = useMemo(() => {
@@ -152,6 +156,7 @@ export const ChannelMediaView: React.FC = () => {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: 4,
+            overflowY: 'scroll',
           }}
         >
           {files.map((file, index) => renderItem(file, index))}

@@ -12,6 +12,10 @@
   --header__fontFamily: var(--chat__font-semibold);
 }
 
+.pn-header:hover {
+  background: #0000000a;
+}
+
 .pn-header {
   display: var(--header__display);
   flex-direction: var(--header__flexDirection);
@@ -22,6 +26,7 @@
   box-shadow: 0px 3px 10px 0px #00000014;
   z-index: 4;
   background: white;
+  cursor: pointer;
 
   &__left {
     display: var(--header__display);

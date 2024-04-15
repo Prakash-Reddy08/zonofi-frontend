@@ -5,6 +5,7 @@ import {
   OrderStatusEnum,
   PnGcmMessageType,
 } from '@zonofi/shared';
+import { OrderLine } from '../orders';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -28,6 +29,30 @@ export interface MessageAction {
   };
 }
 
+interface ImageParameter {
+  type: 'image';
+  image: {
+    link: string;
+  };
+}
+
+interface TextParameter {
+  type: 'text';
+  text: string;
+}
+
+type Parameter = ImageParameter | TextParameter;
+
+interface Component {
+  parameters: Parameter[];
+}
+
+export interface TemplateFormat {
+  name: string;
+  components: {
+    [componentName: string]: Component;
+  };
+}
 export interface MessagePayload {
   status?: string;
   text?: string;
@@ -48,6 +73,7 @@ export interface MessagePayload {
    */
   rFor?: string;
   _id: string;
+  inviteId?: string;
   media?: Media[];
   data?:
     | OrderMessage
@@ -91,6 +117,7 @@ export interface MessagePayload {
   system?: boolean;
   pn_gcm?: PnGcm;
   source?: string;
+  template?: TemplateFormat;
 }
 
 export interface Media {
@@ -160,18 +187,28 @@ export interface OrderMessage {
   totalWithTax?: number;
   tax?: number;
   text?: string;
+  orderLines?: OrderLine[];
 }
-export interface PaymentMesssage extends OrderMessage {
-  type: string;
-  date: string;
-  amountReceived: number;
-  bankTransactionId: string;
-  upiId: string;
-  upiTransactionId: string;
+export interface PaymentMesssage {
+  status: string;
+  type?: string;
+  date?: string;
+  paymentTransactionId?: string;
+  amountReceived?: number;
+  bankTransactionId?: string;
+  upiId?: string;
+  upiTransactionId?: string;
   transactionDate?: string;
   totalAmount?: string;
   paymentDate?: string;
   paymentRefCode?: string;
+  amount?: number;
+  invoice?: {
+    docNumber: string;
+    id: string;
+    invoiceDate: string;
+  }[];
+  note?: string;
 }
 
 export interface InvoiceMessage {
@@ -319,4 +356,13 @@ export interface ActionDrawer {
   timetoken?: string;
   entityId?: string;
   customerId?: string;
+}
+
+export interface BotMessage {
+  type: string;
+  conversation: { id: string };
+  channelId: string;
+  inviteId: string;
+  workspaceId: string;
+  text: string;
 }

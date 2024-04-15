@@ -30,6 +30,7 @@ import {
   updateMessageForThread,
 } from '@zonofi/communication-components';
 import { usePublishMessage } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -51,7 +52,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const pubnub = usePubNub();
   const navigate = useNavigate();
 
-  const { message, actions, channel, timetoken, uuid, publisher } = envelope;
+  const loggedInUser = useGetLoggedInUserType();
+
+  const { message, actions, channel, timetoken, uuid } = envelope;
   const publishFunction = usePublishMessage(pubnub);
 
   const editedText = (
@@ -71,7 +74,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
   const { text, type, _id, sId } = message;
-  const isPrinicpalTeamMember = ['Member', 'CFA'].includes(inviteUserType);
+  const isPrinicpalTeamMember =
+    loggedInUser !== 'distributor' &&
+    ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
@@ -211,8 +216,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         msgActions = ['copy', 'thread', 'forward'];
       else if (channelType === ChannelTypeEnum.CUSTOMER)
         if (isPrinicpalTeamMember)
-          msgActions = ['reply', 'edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['reply', 'edit', 'copy', 'forward', 'delete'];
+          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
+        else msgActions = ['edit', 'copy', 'forward', 'delete'];
       else if (
         (
           [

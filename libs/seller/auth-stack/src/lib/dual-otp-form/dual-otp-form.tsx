@@ -45,6 +45,8 @@ import {
   useLazyGetWorkspaceQuery,
   useResendOTPMutation,
   useVerifyOTPMutation,
+  TrackEventType,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
@@ -94,10 +96,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
-
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);

@@ -44,15 +44,13 @@ import {
   LineData,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
   UpdatedLine,
   ModifiedQtyInput,
   getSearchActiveScreen,
-  useGetCustomerLedgerMutation,
   useLazyGetConfigDetailsQuery,
   CreditLimitStrategy,
   ConfigModule,
-  getWorkspaceId,
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
@@ -67,7 +65,6 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
-  OrderEditList,
   OrderLogs,
   getFilteredList,
 } from '@zonofi/commerce-masters-stack';
@@ -90,6 +87,7 @@ import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
 import {
   UseTableConfigSelector,
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
@@ -122,7 +120,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
-  const [saveChanges, saveChangesResponse] = useUpdateOrderByCfaMutation();
+  const [saveChanges, saveChangesResponse] = useEditOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [getCustomerDivisionCreditLimit, customerDivisionCreditLimitRes] =
     useGetCustomerDivisionCreditLimitMutation();
@@ -152,10 +150,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderDetailsSummary, setOrderDetailsSummary] =
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+      CreditLimitStrategy.DIVISON_CREDIT_LIMIT &&
+    configDetailsRes?.data?.config?.displayCreditLimitOnApproval;
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -329,6 +329,13 @@ export const OrderDetailsScreen: React.FC = () => {
         ? manualDefaultConfig
         : manualOrderConfig
       : uploadOrderConfig;
+  if (!isUserPermittedToCreateOrder) {
+    columnConfig.skuCode = {
+      name: 'SKU Code',
+      field: 'checkboxNavigate',
+      isCheckboxField: false,
+    };
+  }
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -814,7 +821,8 @@ export const OrderDetailsScreen: React.FC = () => {
         })
       );
     } else {
-      setFilteredData(response?.data?.lines);
+      const lines = saveChangesResponse?.data?.order?.lines ?? [];
+      setFilteredData(filteredData);
     }
   }, [searchTerm]);
 

@@ -1,66 +1,58 @@
-import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
+  LoadingSpinner,
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  debounce,
   getFormattedAmount,
+  amountValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
-  isEdit: boolean;
-  setIsEdit: (val: boolean) => void;
-  onSaveChanges: () => void;
-  searchKey: string;
   activeRowInput: number;
   keyboardHandler: (
     actionType: string,
     itemIndex: number,
     e?: KeyboardEvent<HTMLInputElement>
-  ) => any;
+  ) => void;
+  onReplace: (val: string, poFileLineId: string) => void;
+  onSave: (id: number) => void;
+  editLineId: string | number;
+  setEditLineId: (val: string | number) => void;
+  onDelete: () => void;
+  saveLoading: boolean;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   columnConfig,
   data,
   setData,
-  isEdit,
-  setIsEdit,
-  onSaveChanges,
-  searchKey,
   activeRowInput,
   keyboardHandler,
+  onReplace,
+  onSave,
+  editLineId,
+  setEditLineId,
+  onDelete,
+  saveLoading,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
-
-  const deleteItem = (lineId: number) => {
-    setData(
-      data?.map((line, index) => {
-        if (index === lineId) {
-          return {
-            ...line,
-            deleted: true,
-            newQty: 0,
-            isEdited: true,
-          };
-        } else {
-          return { ...line };
-        }
-      })
-    );
-  };
+  const loggedInUser = useGetLoggedInUserType();
 
   const updateQuantity = (lineId: number, updatedQuantity: number) => {
     if (!_.isNaN(updatedQuantity)) {
@@ -81,126 +73,201 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     }
   };
 
-  const getRowCellDataMap = (data: OrderDataLine[]) => {
-    return data
-      ?.filter(
-        (line) =>
-          isEdit ||
-          line?.title?.toLowerCase()?.includes(searchKey?.toLowerCase())
-      )
-      ?.map((item, index) => ({
-        ...item,
-        skuCode: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.table.underline,
-              textDecoration: item?.skuCode !== '-' && 'underline',
-            }}
-          >
-            {item?.skuCode}
-          </div>
-        ),
-        title: (
-          <div
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              color: theme.text.primary,
-            }}
-          >
-            {item?.title}
-          </div>
-        ),
-        quantity:
-          isEdit && item?.orderId ? (
-            <InputField
-              theme={theme}
-              initialVal={item?.newQty}
-              onChange={updateQuantity}
-              key={index}
-              itemIndex={index}
-              activeRowInput={activeRowInput}
-              keyboardHandler={keyboardHandler}
-            />
-          ) : (
-            item?.quantity
-          ),
-        price: getFormattedAmount(item?.price || 0),
-        total: getFormattedAmount(
-          (isEdit ? item?.price * item?.quantity : item?.total) || 0
-        ),
-        action: (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <COMMS_SVGS.DeleteIcon
-              color="#EA0500"
-              onClick={() => deleteItem(index)}
-            />
-          </div>
-        ),
-        deleted: item.deleted,
-      }))
-      ?.filter((x) => !isEdit || (isEdit && !x.deleted));
+  const updatePrice = (lineId: number, updatedPrice: number) => {
+    const isValid = amountValidate(updatedPrice.toString()).success;
+    setData(
+      data?.map((line, index) => {
+        if (isValid && index === lineId) {
+          return {
+            ...line,
+            newPrice: updatedPrice > 0 ? updatedPrice : line.price,
+            isEdited: true,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
   };
 
-  const viewActions = () => (
-    <div className="action-section">
-      <Tooltip title={'Edit Order'}>
-        <div className="button" onClick={() => setIsEdit(true)}>
-          <COMMS_SVGS.EditIcon />
-        </div>
-      </Tooltip>
-      {/* <Tooltip title ={'View Parsed Image'}>
-        
-      <Icon
-        name="image"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip>
-      <Tooltip title={'View Order Details in Orders'}>
-      <Icon
-        name="external-link"
-        type="feather"
-        color={theme.text.tertiary}
-        size={24}
-        onPress={() => {}}
-      />
-      </Tooltip> */}
-    </div>
-  );
+  const onCancel = () => {
+    setData(
+      data?.map((line) => {
+        if (line?.productVariantId === editLineId) {
+          return {
+            ...line,
+            newQty: line?.quantity,
+            newPrice: line?.price,
+            isEdited: false,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
+    setEditLineId(-1);
+  };
 
-  const editActions = () => (
-    <div className="action-section">
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          border: `1px solid ${theme.secondary}`,
-          backgroundColor: theme.primary,
-          color: theme.secondary,
-        }}
-        onClick={() => {
-          setIsEdit(false);
-        }}
-      >
-        Cancel
-      </button>
-      <button
-        style={{
-          ...theme.fontConfig.regular,
-          color: '#F2F2F2',
-          background: theme.secondary,
-          border: 'none',
-        }}
-        onClick={() => onSaveChanges()}
-      >
-        Save Changes{' '}
-      </button>
-    </div>
-  );
+  const getRowCellDataMap = (data: OrderDataLine[]) => {
+    return data
+      ?.map((item, index) => {
+        const isEdit =
+          editLineId === item?.productVariantId ||
+          editLineId === item?.poFileLineId;
+        const isLoading = saveLoading && isEdit;
+        let discount = false;
+        if (item?.price !== item?.discountedPrice) {
+          discount = true;
+        }
+        return {
+          ...item,
+          skuCode: (
+            <div
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.table.underline,
+                textDecoration: item?.skuCode !== '-' && 'underline',
+              }}
+            >
+              {item?.skuCode}
+            </div>
+          ),
+          title: (
+            <TextWithOffer
+              text={item?.title || item?.uploadedName || '-'}
+              promotionId={
+                item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                  ? Number(item?.promotionIds[0])
+                  : 0
+              }
+              textOverflowLimit={17}
+            />
+          ),
+          quantity:
+            isEdit && item?.productVariantId ? (
+              <InputField
+                theme={theme}
+                initialVal={item?.newQty}
+                onChange={updateQuantity}
+                key={index}
+                itemIndex={index}
+                activeRowInput={activeRowInput}
+                keyboardHandler={keyboardHandler}
+              />
+            ) : (
+              item?.quantity
+            ),
+          price:
+            isEdit &&
+            item?.productVariantId &&
+            !['distributor', 'sales'].includes(loggedInUser) ? (
+              <InputField
+                prefix="₹ "
+                theme={theme}
+                initialVal={item?.newPrice}
+                onChange={updatePrice}
+                key={index}
+                itemIndex={index}
+                activeRowInput={activeRowInput}
+                keyboardHandler={keyboardHandler}
+              />
+            ) : discount ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                }}
+              >
+                <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
+                <span
+                  style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+                >
+                  {getFormattedAmount(item?.price || 0)}
+                </span>
+              </div>
+            ) : (
+              <span>{getFormattedAmount(item?.price || 0)}</span>
+            ),
+          total: getFormattedAmount(item?.total) || 0,
+          action: isLoading ? (
+            <LoadingSpinner size={'small'} />
+          ) : isEdit ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'end',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              {item.poFileLineId && (
+                <COMMS_SVGS.ReplaceIcon
+                  onClick={() =>
+                    onReplace(
+                      item?.productVariantId ? item?.title : item?.uploadedName,
+                      item.poFileLineId || ''
+                    )
+                  }
+                  style={{ cursor: 'pointer' }}
+                />
+              )}
+              <COMMS_SVGS.DeleteIcon
+                color="#EA0500"
+                onClick={onDelete}
+                width={24}
+                height={24}
+                style={{ cursor: 'pointer' }}
+              />
+              <div
+                style={{
+                  width: 1,
+                  background: '#bababa',
+                  height: 14,
+                  marginLeft: 5,
+                  marginRight: 5,
+                }}
+              />
+              <COMMS_SVGS.DoneTick
+                style={{ cursor: 'pointer', marginRight: 5 }}
+                color={'#808285'}
+                onClick={() =>
+                  item?.newQty !== 0 && onSave(item?.productVariantId)
+                }
+                width={18}
+                height={18}
+              />
+              <COMMS_SVGS.CloseCross
+                style={{ cursor: 'pointer', marginRight: 5 }}
+                color="#EA0500"
+                onClick={onCancel}
+                width={15}
+                height={15}
+              />
+            </div>
+          ) : (
+            <div style={{ display: 'flex', justifyContent: 'end' }}>
+              <COMMS_SVGS.EditIcon
+                onClick={() =>
+                  setEditLineId(
+                    item?.productVariantId || item?.poFileLineId || ''
+                  )
+                }
+                width={24}
+                height={24}
+                style={{ cursor: 'pointer' }}
+                color="#808285"
+              />
+            </div>
+          ),
+          deleted: item?.deleted,
+        };
+      })
+      ?.filter((item) => {
+        return !item?.deleted;
+      });
+  };
 
   const columns = useReactTableCell(
     columnConfig,
@@ -216,12 +283,17 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   }, [data, sortBy, sortDirection]);
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data || [])} />
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data || [])}
+      customStyles={{ borderTop: 'none' }}
+    />
   );
 };
 
 const InputField = ({
   initialVal,
+  prefix,
   onChange,
   theme,
   itemIndex,
@@ -229,6 +301,7 @@ const InputField = ({
   keyboardHandler,
 }: {
   initialVal: number;
+  prefix?: string;
   onChange: (index: number, val: number) => void;
   theme: Theme;
   itemIndex: number;
@@ -263,15 +336,17 @@ const InputField = ({
           borderColor: `${theme.secondary}80`,
           borderStyle: 'solid',
           width: 110,
+          alignItems: 'center',
         }}
       >
+        {prefix && <span style={{ padding: 6 }}>{prefix}</span>}
         <input
           style={{
             border: 'none',
             textAlign: 'right',
             width: '100%',
             background: 'inherit',
-            padding: 8,
+            padding: 6,
           }}
           ref={ref}
           onChange={(e) => setVal(e?.target.value)}

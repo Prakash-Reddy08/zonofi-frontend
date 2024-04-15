@@ -17,17 +17,24 @@ export interface OrderData {
 }
 
 export interface OrderDataLine {
-  orderId: number;
-  orderLineId: number;
-  poFileLineId: string;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
   skuCode: string;
   title: string;
   moq: number;
   quantity: number;
   price: number;
+  newPrice: number;
   total: number;
   newQty: number;
   productVariantId: number;
   deleted: boolean;
   isEdited: boolean;
+  uploadedName?: string;
+  uploadedQty?: number;
+
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
 }

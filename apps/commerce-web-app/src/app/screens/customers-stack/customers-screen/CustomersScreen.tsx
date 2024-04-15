@@ -93,7 +93,8 @@ const Customers: React.FC = () => {
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = useGetLoggedInUserType() === 'cfa';
+  const cfaView =
+    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const loggedInUser = useGetLoggedInUserType();
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);

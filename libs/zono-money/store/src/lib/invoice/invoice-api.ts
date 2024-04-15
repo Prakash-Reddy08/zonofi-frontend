@@ -20,6 +20,8 @@ import {
   PendingInvoiceResponse,
   InvoiceDetailsRequest,
   Invoice,
+  InvoiceList,
+  InvoiceRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -175,6 +177,17 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getAllInvoice: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, body, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/all/${workspaceId}`,
+          method: 'POST',
+          body: body || {},
+          params: params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -196,4 +209,5 @@ export const {
   useGetPendingInvoicesMutation,
   useGetGuestInvoiceDetailsBySellerMutation,
   useLazyGetInvoiceDetailsQuery,
+  useGetAllInvoiceMutation,
 } = invoiceApi;

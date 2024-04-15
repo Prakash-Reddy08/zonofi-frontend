@@ -1,0 +1,58 @@
+.zoey-message-bubble-root {
+  display: flex;
+  width: 100%;
+}
+
+.zoey-message-bubble-container {
+  display: flex;
+  width: 70%;
+  gap: 12px;
+}
+
+.zoey-message-bubble-root-author-zoey {
+  justify-content: start;
+}
+.zoey-message-bubble-root-author-me {
+  justify-content: end;
+}
+
+.zoey-message-bubble-container-author-zoey {
+  flex-direction: row;
+}
+
+.zoey-message-bubble-container-author-me {
+  flex-direction: row-reverse;
+}
+
+.zoey-message-bubble {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--zoey-ai-message-bubble-border-color);
+  border-radius: var(--zoey-ai-border-radius);
+  padding: 12px 14px;
+  white-space: pre-line;
+}
+
+.zoey-message-bubble-author-icon {
+  display: flex;
+  min-width: 35px;
+  max-width: 35px;
+  min-height: 35px;
+  max-height: 35px;
+}
+
+.zoey-message-bubble-author-icon > * {
+  width: 100%;
+  height: 100%;
+}
+
+.zoey-message-bubble-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.zoey-message-bubble-time {
+  color: var(--text-grey);
+}

@@ -29,7 +29,7 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
   container: {
     display: 'flex',
     flex: 1,
-    border: '1px solid #BFC0C2',
+    border: '1px solid #DFE0E0',
     borderRadius: 4,
     margin: 8,
     background: colors.white.color,
@@ -37,7 +37,7 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
   },
   content: {
     flex: 1,
-    borderLeft: '1px solid #BFC0C2',
+    borderLeft: '1px solid #DFE0E0',
     display: 'flex',
   },
 });

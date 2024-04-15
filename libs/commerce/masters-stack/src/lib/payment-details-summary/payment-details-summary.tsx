@@ -1,5 +1,5 @@
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, currencyFormat } from '@zonofi/shared';
+import { ThemeContext, DetailsItem, currencyFormat, } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
@@ -47,7 +47,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'paymentDate',
       header: 'Payment Date',
       value: formatDate(paymentDetails?.paymentDate) ?? '-',
-      size: 1,
+      size: 2,
     },
     // {
     //   id: 'paymentMode',
@@ -59,7 +59,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'referenceNumber',
       header: 'Reference Number',
       value: paymentDetails?.instrumentNumber ?? '-',
-      size: 1,
+      size: 2,
     },
     {
       id: 'clearingDate',
@@ -67,13 +67,13 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       value: paymentDetails?.clearingDate
         ? formatDate(paymentDetails?.clearingDate)
         : '-',
-      size: 1,
+      size: 2,
     },
     {
       id: 'transactionReference',
       header: 'Transaction Reference',
       value: paymentDetails?.paymentRefCode ?? '-',
-      size: 1,
+      size: 2,
     },
     {
       id: 'amountPaid',
@@ -92,7 +92,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 200 },
+          { marginRight: 60,},
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,

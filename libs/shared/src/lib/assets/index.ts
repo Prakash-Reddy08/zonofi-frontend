@@ -47,6 +47,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import CloseIcon from './svgs/closeIcon.svg';
+import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
 import UploadFile from './svgs/upload_file.svg';
@@ -228,4 +229,5 @@ export const SHARED_SVGS = {
   sportsFont,
   monospaced,
   Popular
+  CloseIconOutline,
 };

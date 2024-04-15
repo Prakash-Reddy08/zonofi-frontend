@@ -17,8 +17,11 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import {
+  TrackEventType,
+  dispatch,
   getEmailOtp,
   useAppSelector,
+  useTrackEventMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -52,49 +55,50 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
   const otpFromStore = useAppSelector(getEmailOtp);
 
   const [verifyEmail, verifyEmailResponse] = useVerifyOTPMutation();
+    const [trackEventAPI] = useTrackEventMutation();
 
-  const numberRegexCheck = (otpCode: string) => {
-    const numbers = otpCode.match(/\d+/g);
-    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
-    return validCode;
-  };
+    const numberRegexCheck = (otpCode: string) => {
+      const numbers = otpCode.match(/\d+/g);
+      const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+      return validCode;
+    };
 
-  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
-    value: value,
-    setValue: setValue,
-  });
-
-  const onSubmit = () => {
-    verifyEmail({
-      authChannel: 'email',
-      email: email,
-      otp: value,
-      mfaStatus: false,
+    const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+      value: value,
+      setValue: setValue,
     });
-  };
 
-  useEffect(() => {
-    const codearr = value?.split('');
-    if (codearr.length === 4) {
-      setIsOTPInputEmpty(false);
-    } else {
-      setIsOTPInputEmpty(true);
-    }
-  }, [value]);
+    const onSubmit = () => {
+      verifyEmail({
+        authChannel: 'email',
+        email: email,
+        otp: value,
+        mfaStatus: false,
+      });
+    };
 
-  useEffect(() => {
-    if (otpFromStore) {
-      setValue(otpFromStore);
-    }
-  }, [otpFromStore]);
+    useEffect(() => {
+      const codearr = value?.split('');
+      if (codearr.length === 4) {
+        setIsOTPInputEmpty(false);
+      } else {
+        setIsOTPInputEmpty(true);
+      }
+    }, [value]);
 
-  useEffect(() => {
-    if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
-      onContactsVerified(isLogin);
-    } else if (verifyEmailResponse?.isError) {
-      onError((verifyEmailResponse?.error as any)?.data?.message);
-    }
-  }, [verifyEmailResponse]);
+    useEffect(() => {
+      if (otpFromStore) {
+        setValue(otpFromStore);
+      }
+    }, [otpFromStore]);
+
+    useEffect(() => {
+      if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
+        onContactsVerified(isLogin);
+      } else if (verifyEmailResponse?.isError) {
+        onError((verifyEmailResponse?.error as any)?.data?.message);
+      }
+    }, [verifyEmailResponse]);
 
   return (
     <View style={styles.root}>

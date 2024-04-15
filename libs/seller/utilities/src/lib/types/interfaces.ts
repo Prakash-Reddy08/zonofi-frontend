@@ -181,4 +181,5 @@ export type loggedInUserType =
   | 'distributor'
   | 'cfa'
   | 'support'
-  | 'super-admin';
+  | 'super-admin'
+  | 'sales';

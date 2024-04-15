@@ -8,6 +8,7 @@ import {
   updateUnreadMessageCount,
   upsertChannel,
   useAppSelector,
+  useGetWhatsappTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
 import { usePubNub } from 'pubnub-react';
@@ -17,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import { fonts } from '../fonts';
 import './app.scss';
+import { ZoeyDrawer } from './screens';
 
 function App(): JSX.Element {
   const pubnub = usePubNub();
@@ -43,6 +45,11 @@ function App(): JSX.Element {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
 
+  const [getTemplatesAPI] = useGetWhatsappTemplatesMutation();
+  useEffect(() => {
+    getTemplatesAPI({ sellerWorkspaceId: sellerWorkspaceId || workspaceId });
+  }, []);
+
   return (
     <div
       style={{
@@ -53,6 +60,7 @@ function App(): JSX.Element {
       <style type="text/css">{fonts}</style>
       <PersistGate loading={null} persistor={persistor}>
         <AppNavigator />
+        <ZoeyDrawer />
       </PersistGate>
     </div>
   );

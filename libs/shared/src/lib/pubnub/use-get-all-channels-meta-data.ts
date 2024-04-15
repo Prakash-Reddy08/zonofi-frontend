@@ -16,7 +16,7 @@ export const useGetAllChannelsMetaData = (
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
     const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
-    const filterType = `channel.custom.type == "issuethread" || channel.custom.type == "customerthread"`;
+    const filterType = `channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
 
     const filter =
       filterId && filterType
@@ -52,7 +52,9 @@ export const useGetAllChannelsMetaData = (
                   channelCustom['isActive'] = true;
                 }
                 const type =
-                  channelCustom['type'] === 'issuethread'
+                  channelCustom['title'] === 'zo.ai'
+                    ? ChannelTypeEnum.ZOAI
+                    : channelCustom['type'] === 'issuethread'
                     ? ChannelTypeEnum.ISSUETHREAD
                     : channelCustom['type'] === 'customerthread'
                     ? ChannelTypeEnum.CUSTOMERTHREAD

@@ -5,15 +5,18 @@ import {
   InvoiceMessage,
   MessageAction,
   OrderMessage,
-  PaymentMesssage,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageType, ThemeContext } from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { Button } from '@mui/material';
 
 interface OrderCardProps {
-  data: OrderMessage | PaymentMesssage | InvoiceMessage;
+  data: OrderMessage | InvoiceMessage;
   onActionButton?: (type: ChatActionType) => void;
   type?: MessageType;
   isOwn: boolean;
@@ -34,13 +37,26 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const variant = useMemo(() => {
-    if (type === MessageType.PAYMENT && data.status === 'CNF') {
-      return 'confirmPaymentReceived';
-    }
     return type || getOrderCardVariant(data?.status || '');
   }, [data?.status, type]);
+  const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const loggedInUserType = useGetLoggedInUserType();
+
+  const sellerName = useMemo(() => {
+    if (
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'cfa' ||
+      loggedInUserType === 'sales'
+    ) {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
   const cardData = OrderCardData(
     theme,
@@ -66,6 +82,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               : {}
           }
         >
+          <span
+            style={{ ...theme.fontConfig.semiBoldRegFW }}
+            className="comms-font-size-medium"
+          >
+            {`🏠 ${sellerName}`}
+          </span>
+
+          <div className="dashed-line" />
+
           {cardData?.title && (
             <div
               className="text comms-font-size-medium"
@@ -93,6 +118,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               ))}
             </div>
           )}
+
+          {cardData?.footerText && (
+            <div
+              className="text comms-font-size-regular"
+              style={theme.fontConfig.regular}
+            >
+              <br />
+              {cardData?.footerText}
+            </div>
+          )}
         </div>
         {cardData?.buttons?.length !== 0 && (
           <div className="button-container">
@@ -101,7 +136,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 { id, text, onClick, color = theme.secondary, isLoading },
                 index
               ) => (
-                <button
+                <Button
+                  variant="text"
                   key={index}
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -114,7 +150,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   disabled={isLoading || Object.keys(actions).includes(id)}
                 >
                   {isLoading ? 'Please Wait...' : text}
-                </button>
+                </Button>
               )
             )}
           </div>

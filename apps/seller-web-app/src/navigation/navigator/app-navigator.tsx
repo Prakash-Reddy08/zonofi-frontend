@@ -20,18 +20,24 @@ import {
   UploadedBulkFileView,
 } from '../../screens';
 import {
+  TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
+  getIsSessionStarted,
   getLinkedWorkspaces,
+  getLogInTracked,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
+  updateIsSessionStarted,
+  updateLogInTracked,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -67,6 +73,7 @@ const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
   const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (userId) {
@@ -116,6 +123,9 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const globalKeydownHandler = useGlobalKeyboardEvents();
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const isSessionStarted = useAppSelector(getIsSessionStarted);
+  const loginTracked = useAppSelector(getLogInTracked);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -334,7 +344,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
@@ -529,7 +539,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))

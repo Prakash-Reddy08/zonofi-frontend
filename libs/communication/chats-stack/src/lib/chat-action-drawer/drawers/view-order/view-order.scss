@@ -12,9 +12,10 @@ main.order-container {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    margin-inline: 16px;
 
     &.header-section {
-      margin: 4px 16px;
+      margin-block: 4px;
 
       .header-content {
         display: flex;
@@ -94,7 +95,7 @@ main.order-container {
         background: #ffffff;
         border: 1px solid #d5dae3;
         border-radius: 4px;
-        padding: 6px 12px;
+        padding: 4px 10px;
         align-items: center;
 
         .icon {
@@ -125,12 +126,12 @@ main.order-container {
         z-index: 999;
         position: absolute;
         top: 45px;
-
+        width: 100%;
         padding: 8px 0;
         border-radius: 8px;
         background-color: #ffffff;
         box-shadow: 0px 1px 6px #1d1d2252;
-        height: 60vh;
+        max-height: 30vh;
         overflow: scroll;
 
         .product-search-card {
@@ -153,6 +154,62 @@ main.order-container {
           &:not(:last-child) {
             border-bottom: 1px solid #dfe0e0;
           }
+
+          .add-to-order {
+            display: flex;
+            flex-direction: column;
+            margin: 1px 0;
+
+            .add {
+              color: #34a7e8;
+              padding: 4px 12px;
+              font-size: 12px;
+              line-height: 15px;
+              border-radius: 4px;
+              cursor: pointer;
+            }
+
+            .update {
+              display: flex;
+              align-items: center;
+              flex-direction: row;
+              width: fit-content;
+              gap: 4px;
+
+              .container {
+                border: 1px solid #dfe0e0;
+                border-radius: 4px;
+                display: flex;
+                align-items: center;
+                flex-direction: row;
+                cursor: pointer;
+
+                .icon {
+                  background: #34a7e81a;
+                  padding: 4px;
+                }
+
+                input {
+                  border: none;
+                  max-width: 50px;
+                  text-align: center;
+                }
+              }
+
+              .loading {
+                opacity: 0.3;
+              }
+            }
+
+            .moq-error {
+              background: #ea0500;
+              color: #ffffff;
+              border-radius: 4px;
+              padding: 2px 4px;
+              font-size: 10px;
+              text-align: center;
+            }
+          }
         }
       }
     }
@@ -166,6 +223,8 @@ main.order-container {
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
+      overflow: hidden;
+      margin-bottom: 10px;
 
       .order-header {
         display: flex;
@@ -212,6 +271,38 @@ main.order-container {
             border-radius: 4px;
             cursor: pointer;
           }
+        }
+      }
+
+      .order-data {
+        overflow: scroll;
+
+        .row {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-start;
+          gap: 42px;
+          padding: 16px;
+        }
+
+        .column {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
+          img {
+            border: 1px solid #bfc0c2;
+            border-radius: 8px;
+            width: 175px;
+            object-fit: contain;
+          }
+        }
+
+        .heading {
+          font-size: 12px;
+          color: #676769;
+          line-height: 20px;
+          letter-spacing: -0.12px;
         }
       }
     }

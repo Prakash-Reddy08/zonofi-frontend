@@ -9,8 +9,8 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  ChatActionType,
   ChatActionViewVariant,
+  ListInputItemOptions,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -22,24 +22,28 @@ import {
 import {
   PriceListMessageItem,
   ProductVariants,
+  closeChatActionDrawer,
   dispatch,
+  getAppliedFilters,
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
   getPaginationKey,
   getWorkspaceId,
-  updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { TextInput } from '../../text-input';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { CustomHeader } from '@zonofi/seller-design-system';
-import { isNaN } from 'lodash';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { isEmpty, isNaN } from 'lodash';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -90,6 +94,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const [productsListAPI, productsListAPIResponse] =
     useGetProductsListMutation();
 
@@ -135,7 +141,6 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     itemIndex: number,
     event?: KeyboardEvent<HTMLInputElement>
   ) => {
-
     if (actionType === 'blur') {
       setActiveRowInput(-1);
     } else if (event.shiftKey && event.code === 'Tab') {
@@ -202,16 +207,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     setSearchKey('');
     setSelectedOptions([]);
     setNote('');
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -271,17 +267,12 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   const renderTable = () => {
     switch (view) {
       case 'search':
-        return productsListAPIResponse?.isError ||
-          productsListAPIResponse?.data?.products?.length === 0 ? (
-          <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
-            No Products Found
-          </span>
-        ) : (
+        return (
           <>
-            <div style={{ paddingRight: 10 }}>
+            <div style={{ paddingRight: 10, zIndex: 1 }}>
               <CustomHeader
                 left={[]}
-                right={['pagination']}
+                right={['filter', 'pagination']}
                 pagination={{
                   startRecord: productsListAPIResponse?.data?.startRecord ?? 0,
                   endRecord: productsListAPIResponse?.data?.endRecord ?? 0,
@@ -294,10 +285,27 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
                 }}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.activeStatus,
+                    ListInputItemOptions.divisions,
+                    ListInputItemOptions.cfa,
+                    ListInputItemOptions.schemeType,
+                  ],
+                  sales: true,
+                }}
               />
+              <AppliedSmartFilterView />
             </div>
             {productsListAPIResponse?.isLoading ? (
               <TableSkeleton columnCount={5} />
+            ) : productsListAPIResponse?.isError ||
+              productsListAPIResponse?.data?.products?.length === 0 ? (
+              <span
+                style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}
+              >
+                No Products Found
+              </span>
             ) : (
               <AllInclusiveTable
                 columns={columns}
@@ -410,21 +418,51 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
   useEffect(() => {
     if (actionDrawer?.open) {
+      const selectedDivisions =
+        appliedFilters?.listInputItem?.Divisions?.filter(
+          (div) => div?.selected
+        )?.map((div) => div?.id?.toString());
+      const selectedSchemeType = appliedFilters?.listInputItem?.['Scheme Type']
+        ?.filter((scheme) => scheme?.selected)
+        ?.map((scheme) => scheme?.id?.toString());
+      const selectedCfas = appliedFilters?.listInputItem?.CFAs?.filter(
+        (cfa) => cfa?.selected
+      )?.map((cfa) => cfa?.id?.toString());
+      const selectedStatus = appliedFilters?.listInputItem?.['Status ']
+        ?.filter((status) => status?.selected)
+        ?.map((status) => status?.id?.toString());
+
       productsListAPI({
         workspaceId: workspaceId,
         params: {
           pageNo: searchKey?.length ? 1 : pageNo,
           pageSize: pageSize,
+          customerId: customerId,
         },
         body: {
           searchKey: searchKey,
           customerId: customerId,
           sortDirection: sortDirection,
           sortBy: sortBy,
+          includeCfas: true,
+          includeDivisions: true,
+          divisionIds: selectedDivisions ?? [],
+          cfaIds: selectedCfas ?? [],
+          statusFilter: (selectedStatus && selectedStatus[0]) ?? '',
+          schemeType: selectedSchemeType ?? [],
         },
+        dispatchFilter: isEmpty(selectedDivisions) && isEmpty(selectedCfas),
       });
     }
-  }, [actionDrawer?.open, searchKey, pageNo, pageSize, sortBy, sortDirection]);
+  }, [
+    actionDrawer?.open,
+    searchKey,
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     if (productsListAPIResponse?.isSuccess && productsListAPIResponse?.data) {
@@ -491,7 +529,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         },
         title: {
           text: product?.name,
-          promotionId: Number(product?.promotions?.[0]?.promotionCode) || 0,
+          promotionId: Number(product?.promotions?.[0]?.id) || 0,
           textOverflowLimit: 40,
         },
         price: getFormattedAmount(Number(product?.PTR ?? 0) / 100),
@@ -537,19 +575,48 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
     });
   };
 
+  const selectedInCurrentPage = useMemo(() => {
+    let res = 0;
+    let selectedCount = 0;
+    productsListAPIResponse?.data?.products?.forEach((product) => {
+      selectedOptions?.forEach((selProduct) => {
+        if (product?.productVariants?.[0]?.id === selProduct?.id) {
+          selectedCount += 1;
+        }
+      });
+    });
+    if (selectedCount === productsListAPIResponse?.data?.products?.length) {
+      res = 1;
+    } else if (
+      selectedCount !== 0 &&
+      selectedCount < productsListAPIResponse?.data?.products?.length
+    ) {
+      res = 2;
+    }
+    return res;
+  }, [productsListAPIResponse, selectedOptions]);
+
   const checkboxData = {
     checkboxIcon:
-      selectedOptions?.length > 0
-        ? selectedOptions?.length ===
-          productsListAPIResponse?.data?.products?.length
-          ? COMMS_SVGS.CheckboxCheckedSVG
-          : COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+      selectedInCurrentPage === 0
+        ? COMMS_SVGS.CheckboxUncheckedSVG
+        : selectedInCurrentPage === 1
+        ? COMMS_SVGS.CheckboxCheckedSVG
+        : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
-      if (selectedOptions?.length !== 0) {
-        setSelectedOptions([]);
+      if (selectedInCurrentPage === 0) {
+        setSelectedOptions([...selectedOptions, ...listOptions]);
       } else {
-        setSelectedOptions(listOptions);
+        const filteredOptions = selectedOptions?.filter((selProduct) => {
+          let res = true;
+          productsListAPIResponse?.data?.products?.forEach((product) => {
+            if (product?.productVariants?.[0]?.id === selProduct?.id) {
+              res = false;
+            }
+          });
+          return res;
+        });
+        setSelectedOptions([...filteredOptions]);
       }
     },
   };
@@ -565,15 +632,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -598,7 +657,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };
 

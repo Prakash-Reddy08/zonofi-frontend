@@ -393,4 +393,34 @@ export const colors = {
   zonoBlurBlue: {
     color: '#E8F4FA',
   },
+  avatarColor1: {
+    color: '#C8FAF9'
+  },
+  avatarColor2: {
+    color: '#E8D6FE'
+  },
+  avatarColor3: {
+    color: '#FEE2BE'
+  },
+  avatarColor4: {
+    color: '#E5F9B3'
+  },
+  avatarColor5: {
+    color: '#CDFAE4'
+  },
+  avatarColor6: {
+    color: '#F9D5FE'
+  },
+  avatarColor7: {
+    color: '#BEEBFC'
+  },
+  avatarColor8: {
+    color: '#FFDAEE'
+  },
+  avatarColor9: {
+    color: '#FDF7BC'
+  },
+  avatarColor10: {
+    color: '#DDDEFF'
+  },
 };

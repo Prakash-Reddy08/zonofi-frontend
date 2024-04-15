@@ -1,18 +1,24 @@
-import { Drawer } from '@mui/material';
 import {
   CreateOrderResponse,
   PoOrderDetailsResponse,
+  ProductVariants,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateChatActionDrawer,
   useAppSelector,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, OrderStatusEnum } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import {
+  OrderStatusEnum,
+  TableSkeleton,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _ from 'lodash';
 import {
@@ -24,37 +30,161 @@ import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
+  const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
-  const [isEdit, setIsEdit] = useState(false);
   const [data, setData] = useState<OrderData>();
+  const [editLineId, setEditLineId] = useState<number | string>(-1);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchOrder] = useGetOrderDetailsMutation();
-  const [fetchPoFile] = useGetTrackPODetailsMutation();
-
   const { open, entityId: orderId, customerId } = actionDrawer;
 
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
+  const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [replaceOrderLine, replaceOrderLineResponse] = useEditOrderMutation();
+
+  const isPoFile = _.isNaN(Number(orderId));
+
+  const onReplace = (product: ProductVariants) => {
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
+    })?.[0];
+    const body = {
+      customerId: customerId,
+      lines: [
+        {
+          productVariantId: product?.id,
+          poFileLineId: selectedLine?.poFileLineId,
+          quantity: product?.minOrderQty?.toString(),
+          orderLineId: selectedLine?.orderLineId,
+        },
+      ],
+      orderId:
+        selectedLine?.orderId?.toString() ||
+        filteredData?.find((x) => x.orderId)?.orderId?.toString(),
+      poFileId: data?.poFileId,
+    };
+
+    replaceOrderLine({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
+
+  const onIncrementDecrement = () => {
+    const selectedLine = filteredData?.filter((line) => {
+      return line?.productVariantId === editLineId;
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onAddNewProduct = (selectedProduct: ProductVariants) => {
+    let body: any = {
+      customerId: customerId,
+      lines: [
+        {
+          quantity: selectedProduct?.minOrderQty,
+          productVariantId: selectedProduct?.productVariantId,
+          unitPrice: selectedProduct?.price,
+        },
+      ],
+    };
+    if (isPoFile) {
+      body = {
+        ...body,
+        orderId: filteredData?.find((line) => line?.orderId)?.orderId,
+      };
+    } else {
+      body = { ...body, orderId: orderId };
+    }
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: body,
+    });
+  };
+
+  const onSaveChanges = (id: number) => {
+    const selectedLine = filteredData?.filter((line) => {
+      return line?.productVariantId === id;
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine?.newQty?.toString(),
+            productVariantId: selectedLine?.productVariantId,
+            unitPrice: selectedLine?.newPrice,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDelete = () => {
+    setShowWarningModal(true);
+  };
+
+  const onConfirmDelete = () => {
+    const selectedLine = filteredData?.filter((line) => {
+      return (
+        line?.productVariantId === editLineId ||
+        line?.poFileLineId === editLineId
+      );
+    })?.[0];
+
+    editOrder({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: '0',
+            productVariantId: selectedLine?.productVariantId,
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+        poFileId: data?.poFileId,
+      },
+    });
+  };
+
   const onCloseActionDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.VIEW_ORDER,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
     setData(undefined);
+    setEditLineId(-1);
   };
 
   const getOrder = async () => {
-    if (_.isNaN(Number(orderId))) {
+    if (isPoFile) {
       await fetchPoFile({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: {
@@ -62,12 +192,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includeTax: true,
           pofileId: String(orderId),
         },
-      })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromPO(response);
-          setData(data);
-        });
+      });
     } else {
       fetchOrder({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -80,19 +205,130 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           includePromotions: true,
           customerId,
         },
-      })
-        .unwrap()
-        .then((response) => {
-          const data = extractDataFromOrder(response);
-          setData(data);
-        });
+      });
     }
+  };
+
+  const getUpdatedNonUpdatedAndNewObjects = (
+    oldArray: OrderDataLine[],
+    updatedArray: OrderDataLine[]
+  ) => {
+    const updatedObjects = updatedArray
+      ?.filter((updatedObj) => {
+        return oldArray?.some(
+          (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+        );
+      })
+      ?.map((updatedObj) => {
+        const oldObj = oldArray?.find(
+          (old) => old.productVariantId === updatedObj.productVariantId
+        );
+        return { ...updatedObj, moq: oldObj?.moq };
+      });
+
+    const newObjects = updatedArray?.filter((updatedObj) => {
+      return !oldArray?.some(
+        (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+      );
+    });
+
+    let nonUpdatedObjects = oldArray?.filter((oldObj) => {
+      return !updatedArray?.some(
+        (updatedObj) =>
+          updatedObj?.productVariantId === oldObj?.productVariantId
+      );
+    });
+
+    // Delete line case
+    if (updatedArray?.length === 0) {
+      nonUpdatedObjects = nonUpdatedObjects?.filter((oldObj) => {
+        return oldObj?.productVariantId !== editLineId;
+      });
+    }
+
+    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
   };
 
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
-  }, [orderId, open, isEdit]);
+  }, [orderId, open]);
+
+  useEffect(() => {
+    if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
+      const data = extractDataFromOrder(fetchOrderResponse?.data);
+      setData(data);
+    }
+  }, [fetchOrderResponse]);
+
+  useEffect(() => {
+    if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
+      const data = extractDataFromPO(fetchPoFileResponse?.data);
+      setData(data);
+    }
+  }, [fetchPoFileResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
+      let result: OrderDataLine[] = [];
+      result = getUpdatedNonUpdatedAndNewObjects(
+        filteredData,
+        newResponse?.lines || []
+      );
+      setData({
+        ...data,
+        ...(newResponse || {}),
+        lines: [...result],
+      });
+      setEditLineId(-1);
+      setShowWarningModal(false);
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (replaceOrderLineResponse?.isSuccess) {
+      const updatedLine = {
+        ...replaceOrderLineResponse?.data?.order?.lines?.[0],
+        ...replaceOrderLineResponse?.data?.orderLines?.[0],
+      };
+      setData((prevState) => {
+        return {
+          ...prevState,
+          lines: prevState?.lines?.map((line) => {
+            if (line?.poFileLineId === updatedLine?.poFileLineId) {
+              return {
+                skuCode: updatedLine?.productVariant?.sku || '-',
+                title:
+                  updatedLine?.productVariant?.translations?.[0]?.name || '',
+                moq: updatedLine?.minOrderQty || 1,
+                price: Number(updatedLine?.unitPrice),
+                newPrice: Number(updatedLine?.unitPrice),
+                quantity: updatedLine?.quantity,
+                total: Number(updatedLine?.linePriceWithTax),
+                orderId: Number(updatedLine?.orderId),
+                orderLineId: updatedLine?.id,
+                poFileLineId: updatedLine?.poFileLineId,
+                newQty: updatedLine?.quantity,
+                productVariantId: updatedLine?.productVariant?.id,
+                deleted: false,
+                isEdited: false,
+                uploadedName: updatedLine?.uploadedProductName,
+                uploadedQty: updatedLine?.uploadedQty,
+                discountedPrice: Number(updatedLine?.discountedUnitPrice),
+                discountedTotal: Number(
+                  updatedLine?.discountedLinePriceWithTax
+                ),
+                promotionIds: updatedLine?.promotionIds,
+              };
+            }
+            return line;
+          }),
+        };
+      });
+      setEditLineId(-1);
+    }
+  }, [replaceOrderLineResponse]);
 
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
@@ -103,12 +339,15 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   const allowEdit = useMemo(() => {
     if (
-      loggedInUser === 'distributor' &&
+      ['distributor', 'sales'].includes(loggedInUser) &&
       data?.status === OrderStatusEnum.ADDING_ITEMS
     ) {
       return isCustomerPermittedToCreateOrder;
     }
-    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
+    ) {
       return isCFAPermittedToCreateOrder;
     }
     return false;
@@ -120,33 +359,61 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   ]);
 
   const shouldApproveBeRendered = useMemo(() => {
-    if (loggedInUser !== 'distributor' && data?.status === 'Submitted') {
-      return isCFAPermittedToCreateOrder && !isEdit;
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      data?.status === 'Submitted'
+    ) {
+      return isCFAPermittedToCreateOrder && editLineId === -1;
     }
     return false;
-  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, isEdit]);
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
+
+  const isLoading = useMemo(() => {
+    return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
+  }, [fetchOrderResponse, fetchPoFileResponse]);
+
+  const saveLoading = useMemo(() => {
+    return editOrderResponse?.isLoading || replaceOrderLineResponse?.isLoading;
+  }, [editOrderResponse, replaceOrderLineResponse]);
+
+  useEffect(() => {
+    if (data?.lines?.length !== 0) {
+      setFilteredData(data?.lines || []);
+    }
+  }, [data]);
 
   return (
-    <Drawer
-      open={open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { left: 520, overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
         <DetailsHeader data={data} onClose={onCloseActionDrawer} />
         <SummarySection data={data} />
-        <OrderDetails
-          data={data}
-          customerId={customerId}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-          getOrder={getOrder}
-          allowEdit={allowEdit}
-        />
+        {isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : fetchOrderResponse?.isError ? (
+          <span
+            className="comms-font-size-medium"
+            style={{ ...theme.fontConfig.regular, padding: 16 }}
+          >
+            Something went wrong!
+          </span>
+        ) : (
+          <OrderDetails
+            data={data}
+            customerId={customerId}
+            allowEdit={allowEdit}
+            isPO={isPoFile}
+            editLineId={editLineId}
+            setEditLineId={setEditLineId}
+            onSave={onSaveChanges}
+            onDelete={onDelete}
+            onAddNewProduct={onAddNewProduct}
+            onIncrementDecrement={onIncrementDecrement}
+            saveLoading={saveLoading}
+            onReplace={onReplace}
+            filteredData={filteredData}
+            setFilteredData={setFilteredData}
+          />
+        )}
         {shouldApproveBeRendered && (
           <ApproveFooter
             skuCount={Number(data?.skuCount || 0)}
@@ -156,11 +423,21 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
           />
         )}
       </main>
-    </Drawer>
+      <WarningModal
+        show={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        description={'Are you sure, you want to delete this product?'}
+        btnLeftText={editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove'}
+        btnLeftOnClick={onConfirmDelete}
+        btnRightText={'Cancel'}
+        btnRightOnClick={() => setShowWarningModal(false)}
+      />
+    </DrawerWrapper>
   );
 };
 
 const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skucount,
     discount,
@@ -186,6 +463,9 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       linePriceWithTax,
       id: orderLineId,
       poFileLineId,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
@@ -193,6 +473,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       moq: minOrderQty,
       quantity,
       price: Number(unitPrice),
+      newPrice: Number(unitPrice),
       total: Number(linePriceWithTax),
       orderId,
       orderLineId,
@@ -201,6 +482,9 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 
@@ -225,6 +509,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
 };
 
 const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
+  if (_.isUndefined(data)) return undefined;
   const {
     skuCount,
     discount,
@@ -251,26 +536,32 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       orderId,
       orderLineId,
       poFileLineId,
-      productVariantId,
       distributorProductName,
+      uploadedQty,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
     } = line || {};
     return {
       skuCode: productVariant?.sku || '-',
-      title:
-        productVariant?.translations?.[0]?.name ||
-        distributorProductName ||
-        '-',
+      title: productVariant?.translations?.[0]?.name || '',
       moq: MOQ || productVariant?.MOQ || 1,
       price: Number(unitPrice),
+      newPrice: Number(unitPrice),
       quantity,
       total: Number(linePriceWithTax),
       orderId,
       orderLineId,
       poFileLineId,
       newQty: quantity,
-      productVariantId,
+      productVariantId: productVariant?.productVariantId,
       deleted: false,
       isEdited: false,
+      uploadedName: distributorProductName,
+      uploadedQty,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
     };
   });
 

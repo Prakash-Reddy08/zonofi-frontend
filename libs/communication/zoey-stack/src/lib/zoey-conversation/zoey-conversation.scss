@@ -1,0 +1,33 @@
+.zoey-conversation {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  padding: 20px;
+  gap: 18px;
+  overflow: auto;
+  scroll-snap-type: y mandatory;
+}
+
+.zoey-conversation-show-last-msg > *:last-child {
+  scroll-snap-align: end; /* Snap the last item to the end */
+}
+
+.zoey-conversation-chat-bg {
+  background-image: radial-gradient(
+      circle 250px at left 200px top 200px,
+      rgb(255 0 242 / 10%),
+      rgb(255 50 179 / 11%),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 250px at bottom 200px right 200px,
+      rgba(52, 167, 232, 0.1),
+      rgba(119, 196, 240, 0.15),
+      transparent 70%
+    );
+}
+
+.zoey-conversation-page-bg {
+  background: var(--chat--light__background--5);
+}

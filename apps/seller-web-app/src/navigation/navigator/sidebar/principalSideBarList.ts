@@ -53,6 +53,12 @@ export const principalSideBarList = [
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
+    name: 'Payments',
+    icon: SVGS.PaymentsIcon,
+    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
     name: 'Ledger',
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,

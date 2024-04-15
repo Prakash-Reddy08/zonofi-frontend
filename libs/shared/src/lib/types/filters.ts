@@ -32,6 +32,7 @@ export enum ListInputItemOptions {
   returnType = 'Return Type',
   returnLineStatus = 'Return Line Status',
   ledgerTransactionType = 'Transaction Type',
+  outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
@@ -40,6 +41,7 @@ export enum ListInputItemOptions {
   view = 'View',
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ',
+  paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
   //  Bulk Import

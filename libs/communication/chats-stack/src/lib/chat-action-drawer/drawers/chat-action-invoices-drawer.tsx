@@ -13,25 +13,25 @@ import {
 } from '@zonofi/shared';
 import {
   Invoice,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getConfigByTableKey,
   getCurrentChannel,
   getPaginationKey,
   getWorkspaceId,
-  updateChatActionDrawer,
   updatePaginationKey,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import { Drawer } from '@mui/material';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
+import { DrawerWrapper } from '../drawer-wrapper';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -153,16 +153,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     updateView('search');
     setSearchKey('');
     setSelectedOptions([]);
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: undefined,
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onDownload = (selectedInvoice: Invoice) => {
@@ -455,6 +446,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                 }}
                 width={20}
                 onClick={() => onDownload(invoice)}
+                color={theme.secondary}
               />
             )}
           </div>
@@ -491,15 +483,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   );
 
   return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={onCloseActionDrawer}
-      anchor="right"
-      PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
-      }}
-      id="chat-drawer-root"
-    >
+    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
       <div className="chat-drawer-main">
         <div className="header">
           <div className="title">
@@ -529,6 +513,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
-    </Drawer>
+    </DrawerWrapper>
   );
 };

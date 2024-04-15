@@ -1,0 +1,37 @@
+.zoey-action-btn-container {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: fit-content;
+  padding: 7px 15px !important;
+  border: 1px solid var(--zoey-ai-primary-color) !important;
+  border-radius: var(--zoey-ai-border-radius) !important;
+  background-color: var(--zoey-ai-btn-bg-color) !important;
+  cursor: pointer;
+
+  text-transform: capitalize !important;
+}
+
+.zoey-action-btn-container:hover {
+  background-color: var(--zoey-ai-btn-bg-color-hover) !important;
+}
+
+.zoey-action-btn-icon {
+  width: 15px;
+  height: auto;
+  display: flex;
+  flex: 1;
+}
+
+.zoey-action-btn-text {
+  color: var(--zoey-ai-primary-color);
+}
+
+.zoey-action-btn-icon svg {
+  width: inherit;
+  height: inherit;
+}
+
+.zoey-action-btn-icon path {
+  fill: var(--zoey-ai-primary-color);
+}

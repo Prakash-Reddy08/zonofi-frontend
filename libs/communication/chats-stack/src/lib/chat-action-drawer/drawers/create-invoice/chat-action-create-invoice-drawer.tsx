@@ -13,7 +13,7 @@ import {
 import {
   ItemList,
   LineData,
-  OrderData,
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -144,10 +144,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     setListOptions(() => {
       return listOptions?.map((orderLine) => {
         if (orderLine?.id === orderId) {
+          let editedAmt = newQty * Number(orderLine?.unitPrice);
+          const discountedPrice = Number(orderLine?.discountedUnitPrice);
+          if (Number(orderLine?.unitPrice) !== discountedPrice) {
+            editedAmt = newQty * discountedPrice;
+          }
           return {
             ...orderLine,
             editedQty: newQty,
-            editedAmt: newQty * Number(orderLine?.unitPriceWithTax),
+            editedAmt: editedAmt,
           };
         }
         return orderLine;
@@ -160,16 +165,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   };
 
   const onClosePriceDrawer = () => {
-    dispatch(
-      updateChatActionDrawer({
-        open: false,
-        type: ChatActionType.SEND_PRICES,
-        suggestions: [],
-        entityId: null,
-        customerId: '',
-        timetoken: '',
-      })
-    );
+    dispatch(closeChatActionDrawer());
   };
 
   const onChange = (val: string | any[], name: string) => {
@@ -261,6 +257,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             sku: line?.productVariant?.sku,
             Qty: line?.editedQty,
             UnitPrice: Number(line?.unitPrice),
+            lineTotal: Number(line?.editedAmt),
+            lineTotalWithTax: Number(line?.editedAmt),
+            lineDiscount: 0,
+            ptrDiscAmt: Number(line?.discountedUnitPrice),
+            productTitle: line?.productVariant?.translations?.[0]?.name,
+            MRP: Number(line?.unitPrice),
+            PTR: Number(line?.unitPrice),
+            freeQuantity: 0,
           });
         }
       });
@@ -286,9 +290,9 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         inviteId: actionDrawer?.customerId,
         description: invoiceDetails?.note,
         orderIds: [
-          ...invoiceDetails?.orderNumbers?.map((order) => {
+          ...(invoiceDetails?.orderNumbers?.map((order) => {
             return order?.orderId;
-          }),
+          }) || []),
         ],
       });
     }

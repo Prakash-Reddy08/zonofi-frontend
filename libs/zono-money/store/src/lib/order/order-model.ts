@@ -181,6 +181,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: string;
   refOrderNumber?: string;
+  showPrice: boolean;
 }
 
 export interface POLine {
@@ -210,12 +211,7 @@ export interface POLine {
     perItemPrice: null;
     skuType: null;
   };
-  productVariant?: {
-    sku?: string;
-    translations?: {
-      name?: string;
-    }[];
-  };
+  productVariant?: OrderProduct;
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
   discounts?: never[];
@@ -596,14 +592,14 @@ interface Zone {
   id: number;
 }
 
-export interface UpdateOrderByCfaResponse {
+export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
   errors: string[];
   order: OrderDetailsResponse;
 }
 
-export interface UpdateOrderByCfaRequest {
+export interface EditOrderRequest {
   workspaceId: string;
   orderId?: string;
   customerId: string;

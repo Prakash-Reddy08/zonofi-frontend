@@ -110,3 +110,6 @@ export * from './lib/po-order-edit/po-order-edit';
 export * from './lib/payment-details-header/payment-details.header';
 export * from './lib/payment-details-summary/payment-details-summary';
 export * from './lib/bulk-upload-screen';
+export * from './lib/payments-list/payments-list';
+export * from './lib/payment-summary-card-group/payment-summary-card-group'
+export * from './lib/payments-search-card/payments-search-card'

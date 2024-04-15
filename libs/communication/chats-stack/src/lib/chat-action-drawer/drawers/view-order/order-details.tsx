@@ -1,104 +1,102 @@
-import { ThemeContext, debounce } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import React, { KeyboardEvent, useEffect, useMemo, useState } from 'react';
-import { SearchInputField } from './search-input-field';
 import { ViewOrderTable } from './view-order-table';
 import { OrderData, OrderDataLine } from './interface';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ManualProductMappingResponse,
   ProductVariants,
-  UpdateOrderRequest,
-  UpdatedLine,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
-  useUpdateOrderByCfaMutation,
+  useManualProductMappingMutation,
 } from '@zonofi/seller-rtk-store';
-import { Tooltip } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { OrderRawData } from './order-raw-data';
+import { ProductCard } from './product-card';
 
 interface OrderDetailsProps {
   data: OrderData;
   customerId: string;
-  isEdit: boolean;
-  setIsEdit: (val: boolean) => void;
-  getOrder: () => void;
   allowEdit: boolean;
+  isPO: boolean;
+  onSave: (
+    id: number,
+    replace?: boolean,
+    replaceData?: ManualProductMappingResponse,
+    selectedPoLineId?: string
+  ) => void;
+  editLineId: string | number;
+  setEditLineId: (val: string | number) => void;
+  onDelete: () => void;
+  onAddNewProduct: (product: ProductVariants) => void;
+  onIncrementDecrement: () => void;
+  saveLoading: boolean;
+  onReplace: (product: ProductVariants) => void;
+  filteredData: OrderDataLine[];
+  setFilteredData: (val: OrderDataLine[]) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
   data,
   customerId,
-  isEdit,
-  setIsEdit,
-  getOrder,
   allowEdit,
+  isPO,
+  onSave,
+  editLineId,
+  setEditLineId,
+  onDelete,
+  onAddNewProduct,
+  onIncrementDecrement,
+  saveLoading,
+  onReplace,
+  filteredData,
+  setFilteredData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
   const [selectedTab, setSelectedTab] = useState('products');
-  const [hover, setHover] = useState('');
   const [activeRowInput, setActiveRowInput] = useState<number>();
-  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
-  const [searchActive, setSearchActive] = useState(false);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
 
-  const viewConfig = useAppSelector(getConfigByTableKey('chatActionViewOrder'));
-  const editConfig = useAppSelector(
-    getConfigByTableKey('chatActionViewOrderEdit')
+  const columnConfigOrder = useAppSelector(
+    getConfigByTableKey('chatActionViewOrder')
   );
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
-  const [fetchCustomerProducts] = useGetProductsListMutation();
-  const [fetchCfaProducts] = useGetCfaProductsListMutation();
-  const fetchProducts = useMemo(
+  const [fetchCustomerProducts, fetchCustomerProductsResponse] =
+    useGetProductsListMutation();
+  const [fetchCfaProducts, fetchCfaProductsResponse] =
+    useGetCfaProductsListMutation();
+  const [fetchProducts, fetchProductsResponse] = useMemo(
     () =>
-      loggedInUser === 'distributor' ? fetchCustomerProducts : fetchCfaProducts,
-    [loggedInUser]
+      loggedInUser === 'distributor'
+        ? [fetchCustomerProducts, fetchCustomerProductsResponse]
+        : [fetchCfaProducts, fetchCfaProductsResponse],
+    [loggedInUser, fetchCustomerProductsResponse, fetchCfaProductsResponse]
   );
 
-  const onSearchHandler = debounce(
-    (value: string) => {
-      setSearchKey(value);
-      if (!isEdit && value !== '') {
-        const newData = data?.lines?.filter((item) => {
-          return (
-            item?.title
-              ?.toLowerCase()
-              ?.replace('  ', ' ')
-              ?.includes(value?.toLowerCase()) ||
-            item?.skuCode?.toLowerCase()?.includes(value?.toLowerCase())
-          );
+  const onSearchHandler = (value: string) => {
+    setSearchKey(value);
+    if (allowEdit) {
+      if (value === '') setProductsList([]);
+      else {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          params: { pageNo: 1, pageSize: 10, customerId: customerId },
+          body: { searchKey: value },
         });
-        setFilteredData(newData);
-      } else if (isEdit) {
-        setFilteredData(data?.lines || []);
-        if (value === '') setProductsList([]);
-        else {
-          fetchProducts({
-            workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-            params: { pageNo: 1, pageSize: 10, customerId: customerId },
-            body: { searchKey: value },
-          })
-            .unwrap()
-            .then((res) => {
-              const data = res?.products?.map((x) => x.productVariants?.[0]);
-              setProductsList(data);
-            })
-            .catch((e) => console.error(e));
-        }
-      } else {
-        setFilteredData(data?.lines || []);
       }
-    },
-    isEdit ? 500 : 0
-  );
+    }
+  };
 
   const keyboardHandler = (
     actionType: string,
@@ -118,7 +116,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       setActiveRowInput(nextIndex);
     } else if (event.key === 'Tab') {
       event.preventDefault();
-      if (itemIndex === data?.lines?.length - 1) {
+      if (itemIndex === filteredData?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
@@ -126,213 +124,163 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   };
 
-  const onSaveChanges = () => {
-    const newLines = [...(filteredData || [])];
-    const updatedLines: UpdatedLine[] = newLines
-      ?.filter((item) => item?.isEdited)
-      ?.map((line) => {
-        const lineData: UpdatedLine = {
-          quantity: line?.deleted
-            ? '0'
-            : line?.newQty?.toString() ?? line?.quantity?.toString() ?? '0',
-        };
-        if (line?.productVariantId)
-          lineData.productVariantId = line.productVariantId;
-        if (!line?.productVariantId && line?.orderLineId)
-          lineData.orderLineId = line.orderLineId;
-        else if (line?.poFileLineId) lineData.poFileLineId = line.poFileLineId;
-        return lineData;
-      });
+  const { action, ...rest } = columnConfigOrder;
+  const viewConfig = { ...rest };
+  const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
 
-    if (updatedLines?.length) {
-      const payload: UpdateOrderRequest = {
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: { customerId: customerId, lines: updatedLines },
-      };
-      if (updatedLines.some((x) => _.isUndefined(x.productVariantId)))
-        payload.body.poFileId = data.poFileId;
-      if (!updatedLines.every((x) => _.isUndefined(x.productVariantId)))
-        payload.body.orderId = data.lines
-          .find((x) => x.orderId)
-          ?.orderId?.toString();
-      editOrder(payload);
-    }
-    if (!updatedLines.length) {
-      setIsEdit(false);
-      setSearchActive(false);
-    }
-  };
-
-  const columnConfig = isEdit ? editConfig : viewConfig;
-
-  const tabs: Record<string, JSX.Element> = {
+  const tabData: Record<string, JSX.Element> = {
     products: (
       <ViewOrderTable
         columnConfig={columnConfig}
         data={filteredData || []}
         setData={(val) => {
-          setFilteredData(val);
           keyboardHandler('blur', activeRowInput);
+          setFilteredData(val);
         }}
-        isEdit={isEdit}
-        setIsEdit={setIsEdit}
-        onSaveChanges={onSaveChanges}
-        searchKey={searchKey}
         activeRowInput={activeRowInput}
         keyboardHandler={keyboardHandler}
+        onReplace={(val: string, poFileLineId: string) => {
+          setSearchKey(val);
+          setSelectedPoLineId(poFileLineId);
+          onSearchHandler(val);
+        }}
+        onSave={onSave}
+        editLineId={editLineId}
+        setEditLineId={setEditLineId}
+        onDelete={onDelete}
+        saveLoading={saveLoading}
       />
     ),
-    orderData: <div>Order Data</div>,
+    orderData: (
+      <OrderRawData
+        poFileId={data?.poFileId}
+        customerId={customerId}
+        lines={data?.lines}
+      />
+    ),
     statusHistory: <div>Status History</div>,
   };
 
-  const viewActionButtons: Record<
-    string,
-    {
-      tooltip: string;
-      icon: JSX.Element;
-      onClick: () => void;
-      isVisible: boolean;
+  useEffect(() => {
+    if (!allowEdit) {
+      if (searchKey.length > 0) {
+        const matches = [...(data?.lines || [])].filter(
+          (item) =>
+            item?.title
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', '')) ||
+            item?.skuCode
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', ''))
+        );
+        setFilteredData(matches);
+      } else setFilteredData(data?.lines);
     }
-  > = {
-    search: {
-      tooltip: 'Search',
-      icon: <COMMS_SVGS.Search width={24} />,
-      onClick: () => setSearchActive(true),
-      isVisible: true,
-    },
-    edit: {
-      tooltip: 'Edit Order',
-      icon: <COMMS_SVGS.EditIcon />,
-      onClick: () => {
-        setIsEdit(true);
-        setSearchActive(true);
-      },
-      isVisible: allowEdit,
-    },
-  };
+  }, [allowEdit, data, searchKey]);
 
-  const actionButtons: Record<
-    string,
-    { isVisible: boolean; style: React.CSSProperties; onClick: () => void }
-  > = {
-    cancel: {
-      isVisible: searchActive,
-      style: {
-        border: `1px solid ${theme.secondary}`,
-        backgroundColor: theme.primary,
-        color: theme.secondary,
-      },
-      onClick: () => {
-        setIsEdit(false);
-        setSearchActive(false);
-        setSearchKey('');
-      },
-    },
-    saveChanges: {
-      isVisible: isEdit && allowEdit,
-      style: {
-        color: '#F2F2F2',
-        background: theme.secondary,
-        border: 'none',
-      },
-      onClick: () => {
-        onSaveChanges();
-        setIsEdit(false);
-        setSearchActive(false);
-        setSearchKey('');
-      },
-    },
-  };
+  const tabs = isPO ? ['products', 'orderData'] : ['products'];
 
   useEffect(() => {
-    if (editOrderResponse?.isSuccess) {
-      getOrder();
+    if (fetchProductsResponse?.isSuccess) {
+      const data = fetchProductsResponse?.data?.products?.map(
+        (x) => x.productVariants?.[0]
+      );
+      setProductsList(data);
     }
-  }, [editOrderResponse]);
-
-  useEffect(() => {
-    if (data?.lines?.length !== 0) {
-      setFilteredData(data?.lines || []);
-    }
-  }, [data]);
+  }, [fetchProductsResponse]);
 
   return (
     <section className="main-section">
       <div className="order-header">
-        {selectedTab === 'products' && searchActive ? (
-          <SearchInputField
-            onSearchHandler={onSearchHandler}
-            productList={productsList}
-          />
-        ) : (
-          <div className="tab-navigator">
-            {Object.keys(tabs).map((tab, index) => (
-              <span
-                key={index}
-                className={`tab ${selectedTab === tab ? 'selected' : ''}`}
-                onClick={() => setSelectedTab(tab)}
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  ...(selectedTab === tab
-                    ? {
-                        color: theme.secondary,
-                        borderColor: theme.secondary,
-                      }
-                    : { color: '#808285', borderColor: 'transparent' }),
+        <div className="tab-navigator">
+          {tabs.map((tab, index) => (
+            <span
+              key={index}
+              className={`tab ${selectedTab === tab ? 'selected' : ''}`}
+              onClick={() => setSelectedTab(tab)}
+              style={{
+                ...theme.fontConfig.semiBold,
+                ...(selectedTab === tab
+                  ? {
+                      color: theme.secondary,
+                      borderColor: theme.secondary,
+                    }
+                  : { color: '#808285', borderColor: 'transparent' }),
+              }}
+            >
+              {_.startCase(_.camelCase(tab))}
+            </span>
+          ))}
+        </div>
+
+        <div className="search-container">
+          <div className="search_bar">
+            <COMMS_SVGS.Search className="icon" />
+            <input
+              onChange={(e) => {
+                onSearchHandler(e.target.value);
+              }}
+              placeholder={'Search SKU, Product Name'}
+              style={theme.fontConfig.regular}
+              value={searchKey}
+            />
+            {searchKey?.length !== 0 && (
+              <COMMS_SVGS.CloseCross
+                className="close-icon"
+                onClick={() => {
+                  onSearchHandler('');
+                  setEditLineId(-1);
+                  setSelectedPoLineId(undefined);
                 }}
-              >
-                {_.startCase(_.camelCase(tab))}
+              />
+            )}
+          </div>
+
+          {fetchProductsResponse?.isLoading && (
+            <div className="product-list">
+              <LoadingSpinner size={'small'} />
+            </div>
+          )}
+          {productsList.length !== 0 && (
+            <div className="product-list">
+              {productsList?.map((x) => (
+                <ProductCard
+                  product={x}
+                  lines={data?.lines}
+                  poFileLineId={selectedPoLineId}
+                  onAddNewProduct={() => {
+                    onAddNewProduct(x);
+                    setEditLineId(x?.id);
+                  }}
+                  onDelete={() => {
+                    onDelete();
+                    setEditLineId(x?.id);
+                  }}
+                  onIncrementDecrement={() => {
+                    onIncrementDecrement();
+                    setEditLineId(x?.id);
+                  }}
+                  isLoading={saveLoading && editLineId === x?.id}
+                  onReplace={() => {
+                    onReplace(x);
+                    setEditLineId(x?.id);
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          {fetchProductsResponse?.data?.products?.length === 0 && (
+            <div className="product-list">
+              <span style={{ ...theme.fontConfig.regular, paddingLeft: 10 }}>
+                No products found
               </span>
-            ))}
-          </div>
-        )}
-        {selectedTab === 'products' && (
-          <div className="action-section">
-            {searchActive
-              ? Object.entries(actionButtons)
-                  ?.filter((x) => x[1].isVisible)
-                  ?.map(([buttonKey, { style, onClick }], index) => (
-                    <button
-                      key={index}
-                      style={{
-                        ...theme.fontConfig.regular,
-                        ...style,
-                      }}
-                      onClick={onClick}
-                    >
-                      {_.startCase(_.camelCase(buttonKey))}
-                    </button>
-                  ))
-              : Object.entries(viewActionButtons)
-                  .filter((x) => x[1].isVisible)
-                  .map(([buttonKey, { icon, onClick, tooltip }]) => (
-                    <Tooltip
-                      title={tooltip}
-                      onMouseEnter={() => setHover(buttonKey)}
-                      onMouseLeave={() => setHover('')}
-                    >
-                      <div
-                        className="button"
-                        onClick={onClick}
-                        style={
-                          buttonKey === hover
-                            ? {
-                                color: theme.secondary,
-                                border: `1px solid ${theme.secondary}`,
-                                background: `${theme.secondary}1A`,
-                              }
-                            : {}
-                        }
-                      >
-                        {icon}
-                      </div>
-                    </Tooltip>
-                  ))}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
-      {tabs[selectedTab]}
+      {tabData[selectedTab]}
     </section>
   );
 };
