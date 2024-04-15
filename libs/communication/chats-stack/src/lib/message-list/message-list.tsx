@@ -108,7 +108,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   };
 
   const updateMetaData = async () => {
-    if (!_.isEmpty(undefined) && !_.isEmpty(channel))
+    if (!_.isEmpty(channel) && !_.isEmpty(channel))
       try {
         const response = await pubnub.objects.getMemberships({
           uuid: pubnub.getUUID(),
@@ -135,7 +135,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   };
 
   useEffect(() => {
-    if (prevMessages?.length !== messages.length) updateMetaData();
+    if (prevChannel !== channel || prevMessages?.length !== messages.length)
+      updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
   useEffect(() => {
