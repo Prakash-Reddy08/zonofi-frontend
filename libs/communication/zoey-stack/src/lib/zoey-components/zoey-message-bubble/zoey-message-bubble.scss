@@ -45,3 +45,14 @@
   width: 100%;
   height: 100%;
 }
+
+.zoey-message-bubble-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.zoey-message-bubble-time {
+  color: var(--text-grey);
+}

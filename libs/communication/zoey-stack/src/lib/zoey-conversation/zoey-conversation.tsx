@@ -50,7 +50,13 @@ export const ZoeyConversation: React.FC = () => {
       case 'chat':
         return messages?.map((m) => {
           const { message, timetoken } = m;
-          return <ZoeyMessageBubble message={message} key={timetoken} />;
+          return (
+            <ZoeyMessageBubble
+              message={message}
+              key={timetoken}
+              timetoken={timetoken}
+            />
+          );
         });
       case 'pendingInvoices':
         return <PendingInvoices />;
@@ -72,11 +78,12 @@ export const ZoeyConversation: React.FC = () => {
 
   useEffect(() => {
     if (newMessageSent) {
+      console.log('81');
       scrollToBottom();
       dispatch(updateScrollToBottom(false));
     }
     if (!scrolledBottom) return;
-    if (prevMessages?.length !== messages.length) scrollToBottom();
+    // if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
   }, [
     channel,
@@ -101,6 +108,7 @@ export const ZoeyConversation: React.FC = () => {
 
   useEffect(() => {
     if (conversationRef.current && zoeyCurrentScreen === 'chat') {
+      console.log('110');
       scrollToBottom();
     }
   }, [zoeyCurrentScreen]);
