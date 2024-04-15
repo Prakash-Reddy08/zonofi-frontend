@@ -108,6 +108,11 @@ export const ALL_ROUTES: any = {
     permissions: ['channel_read'],
     method: () => '/admin/communication',
   },
+  CAMPAIGNS_BASE_ROUTE: {
+    path: '/admin/campaigns',
+    permissions: ['channel_read'],
+    method: () => '/admin/communication',
+  },
   THREAD_BASE_ROUTE: {
     path: '/admin/thread',
     permissions: [],

@@ -63,8 +63,8 @@ export const ChannelsListScreen: React.FC = () => {
 
   return (
     <div style={styles.container}>
-      <Campaigns />
-      {/* <div
+
+      <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRow,
@@ -168,7 +168,7 @@ export const ChannelsListScreen: React.FC = () => {
           }}
           modalOpen={inviteChannelData.modalOpen}
         />
-      )} */}
+      )}
     </div>
   );
 };

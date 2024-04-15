@@ -2,7 +2,7 @@ import { SideBar } from './sidebar';
 import { CampaignLayout } from './campaignLayout';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import Colours from './colours';
 import ContentEditable from 'react-contenteditable';
 import { Backgrounds } from './backgrounds';
@@ -479,7 +479,28 @@ export const Campaigns: React.FC = () => {
     );
   };
 
+  const getStyles = (): Record<string, React.CSSProperties> => ({
+    container: {
+      display: 'flex',
+      flex: 1,
+      border: '1px solid #BFC0C2',
+      borderRadius: 4,
+      margin: 8,
+      background: colors.white.color,
+      overflow: 'hidden',
+    },
+    content: {
+      flex: 1,
+      borderLeft: '1px solid #BFC0C2',
+      display: 'flex',
+    },
+  });
+
+  const newStyles = getStyles();
+
   return showCanvas ? (
+    <div style={newStyles.container}>
+
     <View style={styles.container}>
       <View style={{ maxWidth: 260, width: 260 }}>
         {selectedSidebar === 'colors' ? (
@@ -547,7 +568,9 @@ export const Campaigns: React.FC = () => {
         )}
       </View>
     </View>
+    </div>
   ) : (
+    <div style={newStyles.container}>
     <Templates
       canvasDataList={canvasData}
       setSelectedCanvasLayout={setSelectedCanvasLayout}
@@ -555,6 +578,7 @@ export const Campaigns: React.FC = () => {
       setBackgroundCanvasImage={setBackgroundCanvasImage}
       setEntityId={setEntityId}
     />
+    </div>
   );
 };
 
