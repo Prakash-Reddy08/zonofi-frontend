@@ -84,11 +84,11 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
-      case 'confirmPaymentReceived':
+      case 'confirmPayment':
         setModalMode('confirm');
         setWarningModal(true);
         break;
-      case 'paymentNotReceived':
+      case 'rejectPayment':
         setModalMode('reject');
         setWarningModal(true);
         break;
