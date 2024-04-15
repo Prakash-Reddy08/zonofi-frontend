@@ -54,7 +54,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         >
           {headerText}
         </Text>
-        {Icon}
+        <Text> {Icon}</Text>
       </View>
       {isLoading ? (
         <ActivityIndicator
