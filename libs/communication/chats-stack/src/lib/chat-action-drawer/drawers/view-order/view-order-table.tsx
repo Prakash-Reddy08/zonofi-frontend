@@ -11,6 +11,7 @@ import {
   Theme,
   ThemeContext,
   getFormattedAmount,
+  amountValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
@@ -73,22 +74,20 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   };
 
   const updatePrice = (lineId: number, updatedPrice: number) => {
-    if (!_.isNaN(updatedPrice)) {
-      setData(
-        data?.map((line, index) => {
-          if (index === lineId) {
-            return {
-              ...line,
-              newPrice:
-                Number(updatedPrice) > 0 ? Number(updatedPrice) : line.newPrice,
-              isEdited: true,
-            };
-          } else {
-            return line;
-          }
-        })
-      );
-    }
+    const isValid = amountValidate(updatedPrice.toString()).success;
+    setData(
+      data?.map((line, index) => {
+        if (isValid && index === lineId) {
+          return {
+            ...line,
+            newPrice: updatedPrice > 0 ? updatedPrice : line.price,
+            isEdited: true,
+          };
+        } else {
+          return line;
+        }
+      })
+    );
   };
 
   const onCancel = () => {
@@ -160,8 +159,11 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               item?.quantity
             ),
           price:
-            isEdit && !['distributor', 'sales'].includes(loggedInUser) ? (
+            isEdit &&
+            item?.productVariantId &&
+            !['distributor', 'sales'].includes(loggedInUser) ? (
               <InputField
+                prefix="₹ "
                 theme={theme}
                 initialVal={item?.newPrice}
                 onChange={updatePrice}
@@ -291,6 +293,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
 const InputField = ({
   initialVal,
+  prefix,
   onChange,
   theme,
   itemIndex,
@@ -298,6 +301,7 @@ const InputField = ({
   keyboardHandler,
 }: {
   initialVal: number;
+  prefix?: string;
   onChange: (index: number, val: number) => void;
   theme: Theme;
   itemIndex: number;
@@ -332,8 +336,10 @@ const InputField = ({
           borderColor: `${theme.secondary}80`,
           borderStyle: 'solid',
           width: 110,
+          alignItems: 'center',
         }}
       >
+        {prefix && <span style={{ padding: 6 }}>{prefix}</span>}
         <input
           style={{
             border: 'none',
