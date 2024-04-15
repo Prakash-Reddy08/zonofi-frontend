@@ -77,8 +77,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ line }) => {
             ...styles.blackText,
           }}
         >
-          <div>{line.name || '-'}</div>
-          <div>{line.invoicedQuantity}</div>
+          <div>{line?.productTitle || '-'}</div>
+          <div>{line?.invoicedQuantity}</div>
         </section>
       </section>
       <section style={styles.greyText}>{`Price: ${getFormattedAmount(
