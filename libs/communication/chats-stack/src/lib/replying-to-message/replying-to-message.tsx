@@ -6,25 +6,23 @@ import {
   updateReplyingToMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import _ from 'lodash';
 
-export const ReplyingToMessage: React.FC<any> = () => {
+export const ReplyingToMessage: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
   const replyingToMessage = useAppSelector(getReplyingToMessage);
 
   const displayMessage = useMemo(() => {
-    return replyingToMessage?.text;
+    return replyingToMessage?.text || _.startCase(replyingToMessage?.type);
   }, [replyingToMessage]);
 
   const onClose = () => {
     dispatch(updateReplyingToMessage(undefined));
   };
 
-  if (
-    replyingToMessage === undefined ||
-    replyingToMessage?.text?.length === 0
-  ) {
+  if (replyingToMessage === undefined || displayMessage?.length === 0) {
     return null;
   }
 
@@ -39,7 +37,7 @@ export const ReplyingToMessage: React.FC<any> = () => {
         className="reply-msg comms-font-size-regular"
         style={{ ...theme.fontConfig.regular }}
       >
-        {displayMessage}
+        {titleTruncate(displayMessage, 100)}
       </span>
       <COMMS_SVGS.CloseCross className="reply-msg-icon" onClick={onClose} />
     </div>
