@@ -5,13 +5,16 @@ import { MessageType, ThemeContext } from '@zonofi/shared';
 import { MessagePayload } from '@zonofi/seller-rtk-store';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
 import _ from 'lodash';
+import { displayDateTime } from '@zonofi/comms-helpers';
 
 interface ZoeyMessageBubbleProps {
   message: MessagePayload;
+  timetoken: string | number;
 }
 
 export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
   message,
+  timetoken,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -59,7 +62,15 @@ export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
             <COMMS_SVGS.MemberIcon />
           )}
         </div>
-        <div className="zoey-message-bubble">{renderMessage}</div>
+        <div className="zoey-message-bubble-main">
+          <div className="zoey-message-bubble">{renderMessage}</div>
+          <span
+            className="zoey-message-bubble-time comms-font-size-small "
+            style={theme.fontConfig.regular}
+          >
+            {displayDateTime(timetoken?.toString())}
+          </span>
+        </div>
       </div>
     </div>
   );
