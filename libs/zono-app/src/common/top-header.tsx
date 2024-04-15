@@ -37,24 +37,28 @@ export interface TopHeaderProps {
   onSearchClick?: (() => void) | false;
   onCalendarClick?: (() => void) | false;
   onDownloadClick?: (() => void) | false;
-  blurryBackground?: boolean;
   onMenuOptionClick?: (() => void) | false;
   onReorderClick?: (() => void) | false;
+
   // Display options
   showSearch?: boolean;
   showFilter?: boolean;
   showMenuOptions?: boolean;
   showReorder?: boolean;
+  showCalender?: boolean;
+
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
+  blurryBackground?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   onNavigateToFeeds,
   onGoBack,
+
   headerText,
   subHeaderText,
-  blurryBackground = true,
+
   onOpenMenuDrawer,
   onWhatsAppClick,
   onCartClick,
@@ -62,13 +66,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onSearchClick,
   onCalendarClick,
   onDownloadClick,
+  onMenuOptionClick,
+  onReorderClick,
+
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
   showReorder = false,
-  onMenuOptionClick,
-  onReorderClick,
+  showCalender = false,
+
   containerStyles,
+  blurryBackground = true,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -152,8 +160,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.SearchIconBold />
             </TouchableOpacity>
           )}
-          {onCalendarClick && (
-            <TouchableOpacity onPress={onCalendarClick}>
+          {showCalender && (
+            <TouchableOpacity
+              onPress={() => onCalendarClick && onCalendarClick?.()}
+            >
               <Icon
                 name="calendar"
                 type="antdesign"

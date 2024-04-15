@@ -28,7 +28,7 @@ interface CheckInsViewProps {
   navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
-  // dateRange?: any;
+  dateRange?: any;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -37,7 +37,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   navigate,
   paddingTop = 0,
   headerTransparentOnScroll,
-  // dateRange,
+  dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const { id, inviteId } = useAppSelector(getUserData);
@@ -57,15 +57,12 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   React.useEffect(() => {
     if (inviteId) {
       fetchVisits({
-        startDate: moment()
-          .subtract(30, 'days')
-          .format('YYYY-MM-DDTHH:mm:ssZ')
-          .toString(),
-        endDate: moment().format('YYYY-MM-DDTHH:mm:ssZ').toString(),
+        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
         userId: inviteId,
       });
     }
-  }, [inviteId]);
+  }, [inviteId, dateRange]);
 
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} />;

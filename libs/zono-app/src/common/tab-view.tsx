@@ -54,6 +54,7 @@ interface TabViewProps {
     appliedFilterComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
+    onCalendarClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -79,6 +80,7 @@ interface headerProp {
   showWhatsapp?: boolean;
   showCart?: boolean;
   showFeeds?: boolean;
+  showCalender?: boolean;
 }
 
 interface TabBarRefObject {
@@ -168,6 +170,7 @@ export const TabView: React.FC<TabViewProps> = ({
     },
     showFilter: headerProps?.showFilter,
     showSearch: headerProps?.showSearch,
+    showCalender: headerProps?.showCalender,
     onOpenMenuDrawer: headerProps?.showMenuDrawer
       ? () => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
@@ -181,6 +184,7 @@ export const TabView: React.FC<TabViewProps> = ({
       : false,
     onFilterClick: tabBarConfig?.handlePresentModalPress,
     onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
+    onCalendarClick: tabBarConfig?.onCalendarClick,
     blurryBackground: false,
   };
 
@@ -252,27 +256,27 @@ export const TabView: React.FC<TabViewProps> = ({
           ]}
         >
           <AboveTabBarComponent />
-            <TabBar
-              currScreenName={currScreenName}
-              ref={tabBarRef}
-              onTabSliderChange={(arg) => {
-                onTabSliderChange?.(arg);
-              }}
-              slider={scrollAnimatedSharedValue}
-              texts={texts}
-              containerStyle={tabBarConfig?.tabContainerStyle}
-              height={tabBarConfig?.height}
-              paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
-              safeMargins={tabBarConfig?.safeMargins}
-              slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
-              slideTextColor={tabBarConfig?.tabViewTextColor}
-              sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
-              sliderTextColor={tabBarConfig?.tabSliderTextColor}
-              textStyle={tabBarConfig?.textStyle}
-              onTabSlidingIndex={(index) => {
-                pagerRef?.current?.setPage(index);
-              }}
-            />
+          <TabBar
+            currScreenName={currScreenName}
+            ref={tabBarRef}
+            onTabSliderChange={(arg) => {
+              onTabSliderChange?.(arg);
+            }}
+            slider={scrollAnimatedSharedValue}
+            texts={texts}
+            containerStyle={tabBarConfig?.tabContainerStyle}
+            height={tabBarConfig?.height}
+            paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
+            safeMargins={tabBarConfig?.safeMargins}
+            slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
+            slideTextColor={tabBarConfig?.tabViewTextColor}
+            sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
+            sliderTextColor={tabBarConfig?.tabSliderTextColor}
+            textStyle={tabBarConfig?.textStyle}
+            onTabSlidingIndex={(index) => {
+              pagerRef?.current?.setPage(index);
+            }}
+          />
           <BelowTabBarComponent />
         </View>
         <AppliedFilterComponent />
