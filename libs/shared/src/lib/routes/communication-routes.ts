@@ -1,7 +1,6 @@
 export const PHARMA_COMMUNICATION_ROUTES = {
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
-  CAMPAIGNS_ROUTE: '/admin/campaigns',
   CONVERSATION_SCREEN: '/channels',
   CHANNELS_DETAILS_SCREEN: '/channels/channelDetails',
   THREAD_DETAILS_SCREEN: '/threads/threadDetails',

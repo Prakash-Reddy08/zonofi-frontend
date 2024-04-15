@@ -10,4 +10,3 @@ export * from './text-input';
 export * from './avatar';
 export * from './thread-footer';
 export * from './chat-action-drawer';
-export * from './campaigns';

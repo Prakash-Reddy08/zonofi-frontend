@@ -1,4 +1,4 @@
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';
 import { EventType, PopupPosition } from 'reactjs-popup/dist/types';
@@ -36,8 +36,6 @@ export interface CustomPopUpProps {
   };
   borderRadius?: number;
   disabled?: boolean;
-  arrowStyles?:  React.CSSProperties;
-  containerStyles?:  StyleProp<ViewStyle>;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -62,9 +60,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   shadowRadius,
   shadowOffset,
   borderRadius,
-  disabled,
-  arrowStyles,
-  containerStyles
+  disabled
 }) => {
   return (
     <View>
@@ -79,7 +75,6 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         }}
         arrowStyle={{
           color: color,
-          ...arrowStyles
         }}
         arrow={arrow}
         open={open}
@@ -108,7 +103,6 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
               shadowRadius: shadowRadius ?? 12,
               shadowOffset: shadowOffset ?? { height: 4, width: 0 },
             },
-            containerStyles
           ]}
         >
           {content}
