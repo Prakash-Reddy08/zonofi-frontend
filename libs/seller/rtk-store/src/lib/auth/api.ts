@@ -68,6 +68,7 @@ export const userApi = Api.injectEndpoints({
                   token: fcmDevicetoken,
                   userId: data.id,
                   deviceId: fcmDevicetoken,
+                  sellerWorkspaceId: data.workspaceId || '',
                 })
               );
               dispatch(storeFCMToken(fcmDevicetoken));

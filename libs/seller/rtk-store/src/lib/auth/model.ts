@@ -141,6 +141,7 @@ export interface FCMTokenRequest {
   userId: string;
   workspaceId?: string;
   devicePlatform: DevicePlatform;
+  sellerWorkspaceId: string;
 }
 export interface FCMTokenResponse {
   appName: string;
