@@ -40,7 +40,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   // dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-  const { id } = useAppSelector(getUserData);
+  const { id, inviteId } = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -55,17 +55,17 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
   React.useEffect(() => {
-    if (id) {
+    if (inviteId) {
       fetchVisits({
         startDate: moment()
           .subtract(30, 'days')
           .format('YYYY-MM-DDTHH:mm:ssZ')
           .toString(),
         endDate: moment().format('YYYY-MM-DDTHH:mm:ssZ').toString(),
-        userId: workspaceId,
+        userId: inviteId,
       });
     }
-  }, [id]);
+  }, [inviteId]);
 
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} />;
