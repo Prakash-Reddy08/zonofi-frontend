@@ -72,7 +72,6 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
       <AllInclusiveTable
         data={getRowCellDataMap(data) ?? []}
         columns={newColumns}
-        className
       />
     </View>
   );

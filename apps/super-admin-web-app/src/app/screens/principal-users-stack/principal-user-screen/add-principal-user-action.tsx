@@ -11,6 +11,7 @@ import {
   ThemeContext,
   colors,
   emailValidate,
+  getConfigValue,
   gstinValidate,
   mobileNumberValidate,
   validateGSTNumber,
@@ -157,6 +158,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
     initialUserInputError
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
+   const appUrl = getConfigValue('LOGIN');
 
   const [userInputListElement, setUserInputListElement] =
     React.useState<null | HTMLElement>(null);
@@ -283,7 +285,7 @@ export const AddPrincipalUserAction: React.FC<Props> = ({ getUserList }) => {
 
   const inviteDetails = React.useMemo(
     () => [
-      { header: 'Login URL', text: 'https://app-qa.beta.pharmconnect.com' },
+      { header: 'Login URL', text: appUrl },
       {
         header: 'Mobile Number (Login Id)',
         text: createPrincipalRes.data?.user?.mobile ?? '',
