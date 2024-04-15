@@ -68,6 +68,7 @@ export const userApi = Api.injectEndpoints({
                   token: fcmDevicetoken,
                   userId: data.id,
                   deviceId: fcmDevicetoken,
+                  sellerWorkspaceId: data.workspaceId || '',
                 })
               );
               dispatch(storeFCMToken(fcmDevicetoken));
@@ -99,7 +100,7 @@ export const userApi = Api.injectEndpoints({
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
-          url: 'communication/fcm/details',
+          url: '/hub/communication-v2/api/fcm',
           body: FCMTokenRequest,
           method: 'POST',
         };

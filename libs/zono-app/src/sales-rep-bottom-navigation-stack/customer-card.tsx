@@ -34,7 +34,7 @@ export const CustomerCard: React.FC<Props> = ({ data, onOpenCheckInModal }) => {
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const visitedCustomers = useAppSelector(getVisitedCustomers);
   const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
-    (visitedCustomer) => visitedCustomer.userId === data.id
+    (visitedCustomer) => visitedCustomer?.customerId === data?.id
   );
   return (
     <TouchableOpacity
