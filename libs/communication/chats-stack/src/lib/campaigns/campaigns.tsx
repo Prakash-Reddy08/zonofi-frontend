@@ -93,7 +93,7 @@ export const Campaigns: React.FC = () => {
   const [canvasData, setCanvasData] = useState<any[]>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCanvasLayout, setSelectedCanvasLayout] = useState({});
-
+  const [entityId, setEntityId] = useState('');
   const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
   const currentTheme = useContext(ThemeContext);
@@ -144,12 +144,16 @@ export const Campaigns: React.FC = () => {
     selection?.addRange(range);
   };
 
-  useEffect(() => {
+  const loadCanvasData = () => {
     getData({
       id: 'campaigns',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
     });
+  }
+
+  useEffect(() => {
+    loadCanvasData()
   }, []);
 
   const fetchData = async (url) => {
@@ -518,24 +522,29 @@ export const Campaigns: React.FC = () => {
 
       <View style={styles.hrline} />
       <View style={{ flex: 1, width: '100vw' }}>
-        <CampaignLayout
-          setSelectedObject={setSelectedObject}
-          setindexHistory={setindexHistory}
-          setHistory={setHistory}
-          setArrayObjectsLayer={setArrayObjectsLayer}
-          arrayObjectsLayer={arrayObjectsLayer}
-          History={History}
-          indexHistory={indexHistory}
-          setSelectedSidebar={setSelectedSidebar}
-          selectedObject={selectedObject}
-          selectedStyles={selectedStyles}
-          setTab={setTab}
-          backgroundCanvasImage={backgroundCanvasImage}
-          canvasAreaLayout={canvasAreaLayout}
-          handleStyleChange={handleStyleChange}
-          setBackgroundCanvasImage={setBackgroundCanvasImage}
-          selectedCanvasLayout={selectedCanvasLayout}
-        />
+        {!_.isElement(entityId) && (
+          <CampaignLayout
+            setSelectedObject={setSelectedObject}
+            setindexHistory={setindexHistory}
+            setHistory={setHistory}
+            setArrayObjectsLayer={setArrayObjectsLayer}
+            arrayObjectsLayer={arrayObjectsLayer}
+            History={History}
+            indexHistory={indexHistory}
+            setSelectedSidebar={setSelectedSidebar}
+            selectedObject={selectedObject}
+            selectedStyles={selectedStyles}
+            setTab={setTab}
+            backgroundCanvasImage={backgroundCanvasImage}
+            canvasAreaLayout={canvasAreaLayout}
+            handleStyleChange={handleStyleChange}
+            setBackgroundCanvasImage={setBackgroundCanvasImage}
+            selectedCanvasLayout={selectedCanvasLayout}
+            entityId={entityId}
+            setShowCanvas={setShowCanvas}
+            loadCanvasData={loadCanvasData}
+          />
+        )}
       </View>
     </View>
   ) : (
@@ -544,6 +553,7 @@ export const Campaigns: React.FC = () => {
       setSelectedCanvasLayout={setSelectedCanvasLayout}
       setShowCanvas={setShowCanvas}
       setBackgroundCanvasImage={setBackgroundCanvasImage}
+      setEntityId={setEntityId}
     />
   );
 };

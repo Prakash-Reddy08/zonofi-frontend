@@ -52,6 +52,9 @@ interface CampaignLayoutProps {
     React.SetStateAction<CanvasBackground>
   >;
   selectedCanvasLayout: any;
+  entityId: string;
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
+  loadCanvasData: () => void
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -70,7 +73,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   handleStyleChange,
   backgroundCanvasImage,
   setBackgroundCanvasImage,
-  selectedCanvasLayout
+  selectedCanvasLayout,
+  entityId,
+  setShowCanvas,
+  loadCanvasData
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -117,27 +123,20 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const image_ = new window.Image();
   image_.src = backgroundCanvasImage?.backgroundImage;
 
-
   const handleExport = async () => {
     await setSelectedObject(null);
     const stage = stageRef.current.getStage();
     const dataURL = stage.toDataURL();
-    const link = document.createElement('a');
-    link.download = 'canvas_image.png';
-    link.href = dataURL;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
 
-    const data = stage.toJSON()
-     
+    const data = stage.toJSON();
     const stageData = JSON.parse(data);
     stageData.preview = dataURL;
+    stageData.entityId = entityId;
     const modifiedJson = JSON.stringify(stageData);
 
     const response = await upload({
       documentType: 'campaigns',
-      entityId: workspaceId,
+      entityId: `${entityId}`,
       mimeType: `application/json`,
       // sequenceNo: '1',
       workspaceId,
@@ -146,16 +145,31 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     try {
       await axios.put(response.presignedUrl, modifiedJson, {
         headers: {
-            'Content-Type': 'application/json',
-        }
-    })
+          'Content-Type': 'application/json',
+        },
+      });
+      setShowCanvas(false)
+      setTimeout(()=> {
+        loadCanvasData()
+      },600)
     } catch (e) {
       console.log('error', e);
     }
 
-
   };
 
+  const onDownload = async () => {
+    await setSelectedObject(null);
+    const stage = stageRef.current.getStage();
+    const dataURL = stage.toDataURL();
+
+    const link = document.createElement('a');
+    link.download = 'canvas_image.png';
+    link.href = dataURL;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const results: StylesObj[] = [];
   const extractAttributes = (data: any) => {
@@ -174,7 +188,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         newObj.zIndex = 344344;
       } else if (data.className === 'Image') {
         newObj.type = 'StickerImage';
-        console.log('src44', newObj?.src)
+        console.log('src44', newObj?.src);
       }
     }
 
@@ -184,12 +198,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       Object.keys(attrs).forEach((key) => {
         newObj[key] = attrs[key];
       });
-      setBackgroundCanvasImage({ backgroundImage: '',
-       backgroundGradients: {
-        fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
-        fillLinearGradientColorStops: newObj?.fillLinearGradientColorStops,
-        fillPriority: newObj?.fillPriority,
-      }});
+      setBackgroundCanvasImage({
+        backgroundImage: '',
+        backgroundGradients: {
+          fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
+          fillLinearGradientColorStops: newObj?.fillLinearGradientColorStops,
+          fillPriority: newObj?.fillPriority,
+        },
+      });
       setRectElement(newObj);
     }
 
@@ -200,11 +216,12 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
-
   useEffect(() => {
-    if (!_.isUndefined(selectedCanvasLayout) && !_.isEmpty(selectedCanvasLayout)) {
+    if (
+      !_.isUndefined(selectedCanvasLayout) &&
+      !_.isEmpty(selectedCanvasLayout)
+    ) {
       extractAttributes(selectedCanvasLayout);
-      
     }
     setArrayObjectsLayer(results);
   }, []);
@@ -250,12 +267,21 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               size={20}
             />
           </TouchableOpacity>
+          <TouchableOpacity style={{marginLeft: 10, marginRight: 2}}>
+            <Icon
+              type={'material-community'}
+              name={'auto-download'}
+              size={25}
+              onPress={() => onDownload()}
+            />
+          </TouchableOpacity>
           <TouchableOpacity
             style={styles.downloadButton}
             onPress={() => handleExport()}
           >
-            <Text style={styles.downloadButtonText}>Download</Text>
+            <Text style={styles.downloadButtonText}>Save</Text>
           </TouchableOpacity>
+
         </View>
       </View>
       <View style={styles.separator} />

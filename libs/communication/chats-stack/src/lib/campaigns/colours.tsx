@@ -55,7 +55,7 @@ export const Colors: React.FC<ColorsProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [isSearchActive, setSearchActive] = useState(false);
   const [colourPopup, setColourPopup] = useState(false);
-  const [color, setColor] = useState('#4072D2');
+  const [color, setColor] = useState('#000');
   const [colorId, setColorId] = useState('');
 
   const [colorPalettes, setColorPalettes] = useState<ColorPalette[]>([]);

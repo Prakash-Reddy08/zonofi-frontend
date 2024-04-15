@@ -26,6 +26,7 @@ import {
 } from 'react-native';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
+import { v4 as uuidv4 } from 'uuid';
 import './konva.scss';
 import _ from 'lodash';
 
@@ -33,14 +34,16 @@ interface TemplatesProps {
   canvasDataList: any[];
   setSelectedCanvasLayout: any;
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
-  setBackgroundCanvasImage: React.Dispatch<React.SetStateAction<CanvasBackground>>
+  setBackgroundCanvasImage: React.Dispatch<React.SetStateAction<CanvasBackground>>;
+  setEntityId: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
   canvasDataList,
   setSelectedCanvasLayout,
   setShowCanvas,
-  setBackgroundCanvasImage
+  setBackgroundCanvasImage,
+  setEntityId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -151,6 +154,7 @@ export const Templates: React.FC<TemplatesProps> = ({
           ))}
         </ul>
       </div>
+      <div style={styles.hrLine} />
       <div style={styles.container2}>
         <div style={styles.header}>
           <p
@@ -188,6 +192,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                     cursor: 'pointer'
                   }}
                   onClick={() => {
+                    setEntityId(uuidv4())
                     setSelectedCanvasLayout({});
                     setShowCanvas(true)
                     setBackgroundCanvasImage({})
@@ -211,9 +216,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                         borderWidth: hovered ? 2 : 0,
                         borderStyle: hovered && 'solid',
                         borderColor: hovered ? '#b88bfe' : 'none',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        marginBottom: 14,
                       }}
                       onClick={() => {
+                        setEntityId(data?.entityId)
                         setSelectedCanvasLayout(data);
                         setShowCanvas(true);
                       }}
@@ -253,18 +260,20 @@ const styles = StyleSheet.create({
   container2: {
     flex: 1,
     width: '100%',
+    // height: 53,
     backgroundColor: '#ebedf1',
   },
   header: {
-    flexDirection: 'row',
+    display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
     elevation: 5,
-    height: 53,
-    maxHeight: 53,
+    height: 43,
+    maxHeight: 43,
     backgroundColor: '#fff',
     paddingHorizontal: 10,
+
     width: '100%',
   },
   spaceBetween: {
@@ -330,6 +339,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingLeft: 0,
   },
+  hrLine: {
+    width: 1,
+    height: '100%',
+    backgroundColor: '#ccc',
+  },
   eventContainer: {
     height: 40,
   },
@@ -344,6 +358,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
     backgroundColor: colors.white.color,
     borderRadius: 4,
+    
   },
   templateContainer: {
     padding: 12,
