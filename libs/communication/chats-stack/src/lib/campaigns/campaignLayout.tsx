@@ -299,8 +299,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       />
       <View style={styles.separator} />
       <Stage
-        ref={stageRef}
-        width={window.innerWidth}
+             ref={stageRef}
+        width={window.innerWidth -600}
         height={window.innerHeight}
         onMouseDown={(e) => {
           const clickedOnEmpty = e.target === e.target.getStage();
@@ -314,7 +314,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-              width={(55 / 100) * window.innerWidth}
+    
+              width={ window.innerWidth - 600}
               height={window.innerHeight}
               draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
@@ -326,7 +327,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           ) : (
             <Rect
               // {...rectElement}
-              width={(55 / 100) * window.innerWidth}
+
+              width={ window.innerWidth}
               height={window.innerHeight}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
@@ -340,7 +342,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 ? { ...backgroundCanvasImage?.backgroundGradients }
                 : {})}
               draggable
-              class="canvas"
               onMouseDown={(e) => {
                 setSelectedObject(null);
               }}

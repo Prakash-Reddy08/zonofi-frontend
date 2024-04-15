@@ -499,7 +499,7 @@ export const Campaigns: React.FC = () => {
   const newStyles = getStyles();
 
   return showCanvas ? (
-    <div style={newStyles.container}>
+    <div style={newStyles['container']}>
 
     <View style={styles.container}>
       <View style={{ maxWidth: 260, width: 260 }}>
@@ -570,7 +570,7 @@ export const Campaigns: React.FC = () => {
     </View>
     </div>
   ) : (
-    <div style={newStyles.container}>
+    <div style={newStyles['container']}>
     <Templates
       canvasDataList={canvasData}
       setSelectedCanvasLayout={setSelectedCanvasLayout}
