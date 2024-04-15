@@ -89,10 +89,14 @@ export const PendingSubmittedOrders: React.FC = () => {
           includeProductInfo: true,
           includeStatus: true,
           includeSummary: true,
-          skip: 1,
+          skip: pageNo,
           pageNo: pageNo,
           pageSize: 20,
-          startDate: moment().subtract(7, 'days').format().toString(),
+          startDate: moment()
+            .subtract(7, 'days')
+            .startOf('day')
+            .format()
+            .toString(),
           endDate: moment().format().toString(),
           searchKeyword: '',
         },
@@ -140,9 +144,9 @@ export const PendingSubmittedOrders: React.FC = () => {
           subheading=""
         />
         {response?.isLoading && pageNo === 1 ? (
-          <TableSkeleton
-            columnCount={status !== OrderStatusEnum.BILLED ? 6 : 8}
-          />
+          <div style={{ display: 'flex', overflow: 'hidden' }}>
+            <TableSkeleton columnCount={3} />
+          </div>
         ) : orderList?.length === 0 ? (
           <div className="zoey-empty-page">
             <span style={theme.fontConfig.regular}>No Orders Found</span>
