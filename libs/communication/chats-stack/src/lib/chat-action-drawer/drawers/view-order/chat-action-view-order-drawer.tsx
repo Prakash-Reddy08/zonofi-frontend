@@ -127,23 +127,19 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     });
   };
 
-  const onSaveChanges = (id: number) => {
-    const selectedLine = filteredData?.filter((line) => {
-      return line?.productVariantId === id;
-    })?.[0];
-
+  const onSaveChanges = (updatedLine: OrderDataLine) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         customerId: customerId,
         lines: [
           {
-            quantity: selectedLine?.newQty?.toString(),
-            productVariantId: selectedLine?.productVariantId,
-            unitPrice: selectedLine?.newPrice,
+            quantity: updatedLine?.newQty?.toString(),
+            productVariantId: updatedLine?.productVariantId,
+            unitPrice: updatedLine?.newPrice,
           },
         ],
-        orderId: selectedLine?.orderId?.toString(),
+        orderId: updatedLine?.orderId?.toString(),
       },
     });
   };
