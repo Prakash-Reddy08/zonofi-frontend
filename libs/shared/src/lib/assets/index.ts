@@ -228,6 +228,6 @@ export const SHARED_SVGS = {
   ColorPicker,
   sportsFont,
   monospaced,
-  Popular
+  Popular,
   CloseIconOutline,
 };
