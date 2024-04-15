@@ -346,7 +346,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
     if (
       !['distributor', 'sales'].includes(loggedInUser) &&
-      data?.status === 'Submitted'
+      [OrderStatusEnum.ADDING_ITEMS, 'Submitted'].includes(data?.status)
     ) {
       return isCFAPermittedToCreateOrder;
     }
