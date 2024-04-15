@@ -52,36 +52,33 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
   const loggedInUser = useGetLoggedInUserType();
 
-  const keyboardHandler = (e: KeyboardEvent) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      console.log('tab pressed');
-    }
-  };
-
-  const handleKeyPress = (
-    actionType: string,
-    itemIndex: number,
-    event?: KeyboardEvent
-  ) => {
+  const handleKeyPress = (itemIndex: number, event?: KeyboardEvent) => {
     console.log(event, itemIndex);
 
-    if (actionType === 'blur') {
-      setActiveRowInput(-1);
-    } else if (event.shiftKey && event.code === 'Tab') {
+    if (event.shiftKey && event.code === 'Tab') {
       event.preventDefault();
+
+      setActiveInputType('price');
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+
+      setActiveInputType('quantity');
+    } else if (event.key === 'ArrowUp') {
       if (itemIndex === 0) {
         return;
       }
       const nextIndex = itemIndex - 1;
       setActiveRowInput(nextIndex);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
+    } else if (event.key === 'ArrowDown') {
       if (itemIndex === data?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
       setActiveRowInput(nextIndex);
+    } else if (event.key === 'Delete') {
+      const item = data?.[itemIndex];
+      setEditLineId(item?.productVariantId || item?.poFileLineId || '');
+      onDelete();
     }
   };
 
@@ -332,13 +329,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     setData(sorted);
   }, [data, sortBy, sortDirection]);
 
-  useEffect(() => {
-    document.addEventListener('keydown', keyboardHandler);
-    return () => {
-      document.removeEventListener('keydown', keyboardHandler);
-    };
-  }, []);
-
   return (
     <AllInclusiveTable
       columns={columns}
@@ -364,7 +354,7 @@ const InputField = ({
   theme: Theme;
   itemIndex: number;
   activeInput: boolean;
-  keyboardHandler: (actionType: string, itemIndex: number, e?: any) => any;
+  keyboardHandler: (itemIndex: number, e?: any) => any;
 }) => {
   const [val, setVal] = useState(initialVal?.toString());
   const ref = useRef(null);
@@ -407,9 +397,10 @@ const InputField = ({
           ref={ref}
           onChange={(e) => setVal(e?.target.value)}
           onKeyDown={(e) => {
-            keyboardHandler('', itemIndex, e);
+            keyboardHandler(itemIndex, e);
           }}
           onBlur={() => {
+            console.log('onBlur trigger');
             const qty = Number(val);
             onChange(itemIndex, !_.isNaN(qty) ? qty : initialVal);
           }}

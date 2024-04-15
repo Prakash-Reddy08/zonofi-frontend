@@ -140,9 +140,7 @@ export const PendingSubmittedOrders: React.FC = () => {
           subheading=""
         />
         {response?.isLoading && pageNo === 1 ? (
-          <TableSkeleton
-            columnCount={status !== OrderStatusEnum.BILLED ? 6 : 8}
-          />
+          <TableSkeleton columnCount={5} />
         ) : orderList?.length === 0 ? (
           <div className="zoey-empty-page">
             <span style={theme.fontConfig.regular}>No Orders Found</span>
