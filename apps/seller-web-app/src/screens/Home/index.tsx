@@ -65,7 +65,7 @@ export const HomeLayout = () => {
         token: clientToken,
         userId: userData?.id,
         devicePlatform: DevicePlatform.WEB,
-        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
       });
     }
   };
