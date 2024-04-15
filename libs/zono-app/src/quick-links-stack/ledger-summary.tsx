@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ScrollView } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import {
   currencyFormat,
@@ -19,7 +19,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRange } from '../types';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 interface LedgerSummaryProps {
   dateRange: DateRange;
@@ -71,8 +70,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
         containerStyles={{
-          minWidth: SCREEN_WIDTH * 0.3,
-          width: SCREEN_WIDTH * 0.45,
+          minWidth: ACTUAL_WIDTH * 0.5,
         }}
       />
       <IconInfoBox
@@ -82,8 +80,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={false}
         containerStyles={{
-          minWidth: SCREEN_WIDTH * 0.3,
-          width: SCREEN_WIDTH * 0.45,
+          minWidth: ACTUAL_WIDTH * 0.5,
         }}
       />
       <IconInfoBox
@@ -93,8 +90,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
         containerStyles={{
-          minWidth: SCREEN_WIDTH * 0.3,
-          width: SCREEN_WIDTH * 0.45,
+          minWidth: ACTUAL_WIDTH * 0.5,
         }}
       />
       <IconInfoBox
@@ -104,8 +100,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subTextColor={colors['lightTheme'].cashyGreen}
         isLoading={summaryResponse?.isLoading}
         containerStyles={{
-          minWidth: SCREEN_WIDTH * 0.3,
-          width: SCREEN_WIDTH * 0.45,
+          minWidth: ACTUAL_WIDTH * 0.5,
         }}
       />
       <IconInfoBox
@@ -119,7 +114,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={summaryResponse?.isLoading}
         containerStyles={{
-          width: SCREEN_WIDTH * 0.56,
+          minWidth: ACTUAL_WIDTH * 0.5,
         }}
       />
     </ScrollView>

@@ -1,4 +1,10 @@
-import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -17,13 +23,13 @@ import {
   MoreOptionsPopup,
   SVGS,
   ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import UltimateConfig from 'react-native-ultimate-config';
 
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
@@ -100,47 +106,55 @@ export const LedgerScreen: React.FC<
         showSearch={true}
         showFilter={true}
       />
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mH12,
-          globalStyles.mT16,
-          globalStyles.mB8,
-        ]}
-      >
-        <TouchableOpacity
-          onPress={() => setOpenDateRange(true)}
-          style={[
-            globalStyles.borderRd20,
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.p6,
-            globalStyles.pH14,
-            {
-              borderWidth: 1,
-              borderColor: colors['lightTheme'].black,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
+      <View style={{ height: 'auto' }}>
+        <ScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.flexRow]}
         >
-          <SVGS.CalendarIcon />
-          <Text
+          <View
             style={[
-              globalStyles.ttHovesMedium14,
-              {
-                color: colors['lightTheme'].black,
-              },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mH12,
+              globalStyles.mT16,
+              globalStyles.mB8,
             ]}
           >
-            {'  '}
-            {Strings.DATE_X.replace(
-              'X',
-              `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
-                dateRange.endDate
-              ).format('MMMM D')}`
-            )}
-          </Text>
-        </TouchableOpacity>
-        <AppliedFilters openFilters={showFilter} />
+            <TouchableOpacity
+              onPress={() => setOpenDateRange(true)}
+              style={[
+                globalStyles.borderRd20,
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.p6,
+                globalStyles.pH14,
+                {
+                  borderWidth: 1,
+                  borderColor: colors['lightTheme'].black,
+                  backgroundColor: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              <SVGS.CalendarIcon />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+              >
+                {'  '}
+                {Strings.DATE_X.replace(
+                  'X',
+                  `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
+                    dateRange.endDate
+                  ).format('MMMM D')}`
+                )}
+              </Text>
+            </TouchableOpacity>
+            <AppliedFilters openFilters={showFilter} />
+          </View>
+        </ScrollView>
       </View>
       <View style={[globalStyles.mV6]}>
         <LedgerSummary dateRange={dateRange} />
@@ -167,8 +181,8 @@ export const LedgerScreen: React.FC<
             alignSelf: 'flex-end',
             top: 60,
             bottom: 'none',
-            width: SCREEN_WIDTH * 0.5,
-            right: SCREEN_WIDTH * 0.03,
+            width: ACTUAL_WIDTH * 0.5,
+            right: ACTUAL_WIDTH * 0.03,
           }}
         />
       )}

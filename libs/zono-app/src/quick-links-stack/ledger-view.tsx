@@ -24,22 +24,12 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  getFormattedAmount,
-  getSelectedFilterIds,
-  usePagination,
-} from '../helpers';
+import { getSelectedFilterIds, usePagination, getDocType } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
 import { DateRange } from '../types';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
-import { useNavigation } from '@react-navigation/native';
 import { Text } from 'react-native';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
-import Divider from '../common/divider';
-import Icon from 'react-native-easy-icon';
-import { HeaderWithSub } from '../bottom-navigation-stack';
 
 interface LedgerViewProps {
   dateRange: DateRange;
@@ -65,20 +55,22 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const sortField = appliedFilters?.sortField;
 
-  const navigation = useNavigation();
-
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
-  const [initialData, setInitialData] = useState<PartyAccountBook[]>([]);
 
   const invoiceTypes = [
-    'All',
-    // 'Purchase Invoice',
-    'Debit Note',
-    'Credit Note',
-    'Payment Transaction',
+    { key: 'All', value: 'all' },
+    { key: 'Purchase Invoice', value: 'INV' },
+    { key: 'Debit Note', value: 'DN' },
+    { key: 'Credit Note', value: 'CN' },
+    { key: 'Payment Transaction', value: 'PYMNT' },
+    // { key: 'Credit Opening Balance', value: 'COB' },
+    // { key: 'Debit Opening Balance', value: 'DOB' },
   ];
 
-  const [selectedType, setSelectedInvoiceType] = useState('All');
+  const [selectedType, setSelectedInvoiceType] = useState<{
+    key: string;
+    value: string;
+  }>({ key: 'All', value: 'all' });
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
   const modalRef = React.useRef(null);
@@ -104,12 +96,17 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   }, [dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {
-    const ledgerListData = initialData;
+    let ledgerListData = response?.data?.partyAccountBook ?? [];
+    if (pageNo !== 1) {
+      ledgerListData = response?.data?.partyAccountBook
+        ? [...ledgerList, ...response?.data?.partyAccountBook]
+        : [...ledgerList];
+    }
     const sortedData = ledgerListData ? [...ledgerListData] : [];
     const sortFunctions = {
       date: (a, b) =>
-        new Date(b?.transactionDate).getTime() -
-        new Date(a?.transactionDate).getTime(),
+        new Date(a?.transactionDate)?.getTime() -
+        new Date(b?.transactionDate)?.getTime(),
       credited: (a, b) => b?.creditAmount - a?.creditAmount,
       debited: (a, b) => b?.debitAmount - a?.debitAmount,
       balance: (a, b) => b?.balance - a?.balance,
@@ -120,12 +117,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
         sortedData?.reverse();
       }
     }
+
     setLedgerList(sortedData);
-  }, [sortField]);
+  }, [sortField, pageNo]);
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, appliedFilters]);
+  }, [dateRange, appliedFilters?.listInputItem]);
 
   useEffect(() => {
     paginate(response, response?.data?.partyAccountBook, () => {});
@@ -141,43 +139,14 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
     if (!config.loading && !config.paginatedLoading && response?.data) {
       if (pageNo === 1) {
         setLedgerList(response?.data?.partyAccountBook);
-        setInitialData(response?.data?.partyAccountBook);
       } else {
-        setInitialData((prevData) => [
-          ...prevData,
-          ...(response?.data?.partyAccountBook || []),
-        ]);
         setLedgerList((prevData) => [
           ...prevData,
           ...(response?.data?.partyAccountBook || []),
         ]);
       }
     }
-  }, [response, config]);
-
-  const getItem = (i) => {
-    if (
-      selectedType === 'Credit Note' &&
-      i?.creditAmount > 0 &&
-      i?.transactionType === 'INV'
-    ) {
-      return true;
-    } else if (
-      selectedType === 'Debit Note' &&
-      i?.debitAmount > 0 &&
-      i?.transactionType === 'INV'
-    ) {
-      return true;
-    } else if (
-      selectedType === 'Payment Transaction' &&
-      i?.paymentId &&
-      i?.transactionType !== 'INV'
-    ) {
-      return true;
-    } else {
-      return false;
-    }
-  };
+  }, [response?.data?.partyAccountBook, config]);
 
   const renderItem = React.useCallback(({ item }) => {
     return (
@@ -231,11 +200,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
                   {
                     borderWidth: 1,
                     borderColor:
-                      selectedType === i
+                      selectedType?.value === i?.value
                         ? colors['lightTheme'].black
                         : colors['lightTheme'].darkGrey,
                     backgroundColor:
-                      selectedType === i
+                      selectedType?.value === i?.value
                         ? colors['lightTheme'].black
                         : colors['lightTheme'].transparent,
                   },
@@ -246,13 +215,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
                     globalStyles.ttHovesDemiBold14,
                     {
                       color:
-                        selectedType === i
+                        selectedType?.value === i?.value
                           ? colors['lightTheme'].white
                           : colors['lightTheme'].darkGrey,
                     },
                   ]}
                 >
-                  {i}
+                  {i?.key}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -261,9 +230,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
       </View>
       <FlashList
         data={
-          selectedType === 'All'
+          selectedType?.value === 'all'
             ? ledgerList
-            : ledgerList?.filter((i) => getItem(i))
+            : ledgerList?.filter(
+                (i) => i?.transactionType === selectedType?.value
+              )
         }
         estimatedItemSize={90}
         renderItem={renderItem}
