@@ -5,14 +5,17 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 import {
+  LineData,
+  POLines,
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
-import { PromotionItem, PromotionTag } from '../cart-stack';
+import { PromotionTag } from '../cart-stack';
 import { NewTag } from '../common';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
+import { ProductPromotionApplied } from './product-promotion-applied';
 
 interface OrderedProductsListItemProps {
   code: string;
@@ -33,7 +36,7 @@ interface OrderedProductsListItemProps {
   coNumber?: string;
   orderSavings?: number;
   navigateToProduct?: () => void;
-  item?: any;
+  item?: LineData | POLines;
   index?: number;
 }
 
@@ -147,15 +150,13 @@ export const OrderedProductsListItem: React.FC<
                     </Text>
                   </View>
                 )}
-                {item?.promotions?.map((item) => (
-                  <PromotionTag
-                    promotionType={item?.promotionType}
-                    baseQty={item?.minQtyASC}
-                    freeQty={item?.freeQtyASC}
-                    discount={Number(item?.discount)}
-                    containerStyle={[globalStyles.mL4]}
-                  />
-                ))}
+                <PromotionTag
+                  promotionType={schemeResponse?.data?.promotionType}
+                  baseQty={Number(schemeResponse?.data?.minimumQty)}
+                  freeQty={Number(schemeResponse?.data?.qtyY)}
+                  discount={Number(schemeResponse?.data?.discountPercentage)}
+                  containerStyle={[globalStyles.mL4]}
+                />
               </View>
               <Text
                 style={[
@@ -288,10 +289,13 @@ export const OrderedProductsListItem: React.FC<
                       >
                         {`· `}
                       </Text>
-                      <PromotionItem
-                        scheme={schemeResponse?.data}
-                        savings={item?.discountedLinePrice}
-                      />
+                      {item?.quantity >= schemeResponse?.data?.minimumQty && (
+                        <ProductPromotionApplied
+                          scheme={schemeResponse?.data}
+                          savings={Number(item?.discountedLinePrice)}
+                          item={item}
+                        />
+                      )}
                     </Text>
                   )}
                   <Text
