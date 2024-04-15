@@ -79,14 +79,14 @@ export const HomeScreen: React.FC<
 
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
-  const visitedcustomersList = useAppSelector(getVisitedCustomers);
+  const visitedCustomersList = useAppSelector(getVisitedCustomers);
   const foundCurrentCustomerInVisitedList = React.useMemo(
     () =>
-      visitedcustomersList.find(
+      visitedCustomersList.find(
         (visitedCustomer) =>
-          visitedCustomer?.userId === selectedAssignedCustomer?.id
+          visitedCustomer?.customerId === selectedAssignedCustomer?.id
       ),
-    [visitedcustomersList, selectedAssignedCustomer]
+    [visitedCustomersList, selectedAssignedCustomer]
   );
 
   const { goToNth } = useCopilot();
