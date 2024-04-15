@@ -109,7 +109,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ]}
     >
       <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.width100]}
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.width100, globalStyles.mV12]}
       >
         {headingData.map((data, index) => (
           <View key={index}>
@@ -136,11 +136,28 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       </View>
       {isLoading ? (
         <ShimmerView
-          height={ACTUAL_HEIGHT * 0.1}
+          height={300}
           width={ACTUAL_WIDTH * 0.84}
           visible={false}
           shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
         />
+      ) : chartData?.length === 0 ? (
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.pV24,
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {Strings.NO_DATA_FOUND}
+          </Text>
+        </View>
       ) : (
         <VictoryChart
           domainPadding={{ x: 10 }}

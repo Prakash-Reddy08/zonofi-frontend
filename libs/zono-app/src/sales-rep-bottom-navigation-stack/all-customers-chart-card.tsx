@@ -12,7 +12,7 @@ import {
   SceneRendererProps,
   TabView,
 } from 'react-native-tab-view';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 import { SalesChartHeader } from './sales-chart-header';
@@ -100,22 +100,20 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
           onDismiss,
         }}
       />
-      <View
+
+      <TabView
+        renderTabBar={(props) => <TabBar {...props} />}
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        // onLayout={onLayoutChange}
         style={[
           globalStyles.flex1,
           {
             height: ACTUAL_HEIGHT * 0.48,
           },
         ]}
-      >
-        <TabView
-          renderTabBar={(props) => <TabBar {...props} />}
-          navigationState={{ index, routes }}
-          renderScene={renderScene}
-          onIndexChange={setIndex}
-          // initialLayout={{ width: layout.width, height: 600 }}
-        />
-      </View>
+      />
     </View>
   );
 };
