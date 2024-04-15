@@ -8,6 +8,9 @@ import {
   Media,
   MessagePayload,
   getCurrentChannel,
+  getReplyingToMessage,
+  dispatch,
+  updateReplyingToMessage,
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
@@ -64,6 +67,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
   const publishFunction = usePublishMessage(pubnub);
+  const replyingToMessage = useAppSelector(getReplyingToMessage);
 
   /*
   /* Helper functions
@@ -100,6 +104,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
         _v: 2,
       } as MessagePayload;
       setLoader(true);
+
+      if (replyingToMessage) {
+        message.rFor = replyingToMessage._id;
+      }
 
       const files: Media[] = [];
       const localFiles: Media[] = [];
@@ -153,6 +161,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       console.error('ERROR: ', e);
     } finally {
       setLoader(false);
+      dispatch(updateReplyingToMessage(undefined));
     }
     setText('');
   };
