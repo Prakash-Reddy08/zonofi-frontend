@@ -6,8 +6,6 @@ import {
   DocumentResponse,
   DocumentRequest,
   CreatePrincipalWorkspaceRequest,
-  SignedUrlRequest,
-  SignedUrlResponse,
 } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
@@ -105,15 +103,6 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-    getSignedUrlList: builder.query<SignedUrlResponse[], SignedUrlRequest>({
-      query(arg) {;
-        return {
-          url: `signUrl/list`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
     deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -158,5 +147,4 @@ export const {
   useGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
   useCreatePrincipalWorkspaceMutation,
-  useLazyGetSignedUrlListQuery,
 } = workspaceApi;

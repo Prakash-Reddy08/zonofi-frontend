@@ -16,7 +16,6 @@ import {
   useGetAllChannelsMetaData,
   useGetUnreadMessageCount,
 } from '@zonofi/shared';
-import { fonts } from '../fonts';
 import './app.scss';
 import { ZoeyDrawer } from './screens';
 
@@ -57,7 +56,6 @@ function App(): JSX.Element {
         display: 'flex',
       }}
     >
-      <style type="text/css">{fonts}</style>
       <PersistGate loading={null} persistor={persistor}>
         <AppNavigator />
         <ZoeyDrawer />

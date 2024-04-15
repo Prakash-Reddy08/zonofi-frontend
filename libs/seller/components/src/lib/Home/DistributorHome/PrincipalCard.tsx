@@ -487,7 +487,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
     );
   };
   const windowWidth = useWindowDimensions().width;
-  
 
   return (
     <View

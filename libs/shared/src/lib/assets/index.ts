@@ -80,42 +80,6 @@ import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 import SortIcon from './svgs/sort.svg';
 import CrossIconGrey from './svgs/cross-icon-grey.svg';
-import TextColor from './svgs/textColor.svg';
-import AlignCenter from './svgs/alignCenter.svg';
-import AlignLeft from './svgs/alignLeft.svg';
-import AlignRight from './svgs/alignRight.svg';
-import BoldText from './svgs/boldText.svg';
-import ItalicText from './svgs/italicText.svg';
-import UnderLineText from './svgs/underlineText.svg';
-import ListItemsIcon from './svgs/listItems.svg';
-import IndentaionIcon from './svgs/indentation.svg';
-import StrikeThrough from './svgs/strikeThrough.svg';
-import DocumentColour from './svgs/documentColours.svg';
-import DefaultColour from './svgs/defaultColors.svg';
-import ColorPicker from './svgs/colorPicker.png';
-import Popular from './svgs/popular.svg';
-
-import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png'
-import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
-import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
-import geometricFont from './svgs/thumbnails/thumbnail15376685863421974106.png';
-import cartoonFont from './svgs/thumbnails/thumbnail12219352800739217812.png';
-import wideFont from './svgs/thumbnails/thumbnail9015458401650985252.png';
-import blackLetterFont from './svgs/thumbnails/thumbnail10488192233732875888.png';
-import roundedFont from './svgs/thumbnails/thumbnail1798250677417001318.png';
-import modernFont from './svgs/thumbnails/thumbnail5321161798251009649.png';
-import boldFont from './svgs/thumbnails/thumbnail13993052541047140681.png';
-import elegantFont from './svgs/thumbnails/thumbnail13938203058129850701.webp';
-import vintageFont from './svgs/thumbnails/thumbnail389513517831502581.png';
-import coolFont from './svgs/thumbnails/thumbnail13624170717657831909.png';
-import retroFont from './svgs/thumbnails/thumbnail5232612763160215944.png';
-import displayFont from './svgs/thumbnails/thumbnail8463497779251883595.png';
-import headingFont from './svgs/thumbnails/thumbnail18053997489821244696.png';
-import paragraphFont from './svgs/thumbnails/thumbnail18018640264785023075.png';
-import sansSerifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
-import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
-import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
-import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -194,40 +158,5 @@ export const SHARED_SVGS = {
   FacebookGreyIcon,
   SortIcon,
   CrossIconGrey,
-  TextColor,
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  BoldText,
-  ItalicText,
-  UnderLineText,
-  ListItemsIcon,
-  IndentaionIcon,
-  StrikeThrough,
-  DocumentColour,
-  DefaultColour,
-  handwritingFont,
-  serifFont,
-  comicFont,
-  geometricFont,
-  cartoonFont,
-  wideFont,
-  blackLetterFont,
-  roundedFont,
-  modernFont,
-  boldFont,
-  elegantFont,
-  vintageFont,
-  coolFont,
-  retroFont,
-  displayFont,
-  headingFont,
-  paragraphFont,
-  sansSerifFont,
-  corporateFont,
-  ColorPicker,
-  sportsFont,
-  monospaced,
-  Popular,
   CloseIconOutline,
 };
