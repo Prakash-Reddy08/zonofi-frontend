@@ -10,10 +10,10 @@ import {
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import _, { isEmpty } from 'lodash';
+import _, { camelCase, isEmpty, startCase } from 'lodash';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
@@ -28,6 +28,7 @@ import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -57,7 +58,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-
+  const route = useRoute();
   return isLoading ? (
     <View
       style={[
@@ -170,7 +171,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {importSource.text}
+                  {route?.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+                    ? startCase(camelCase(orderItem?.customerName || ''))
+                    : importSource.text}
                 </Text>
               </View>
             </View>

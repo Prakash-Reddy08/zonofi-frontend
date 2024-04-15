@@ -4,7 +4,6 @@ import {
   getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
-  getVisitedCustomer,
   getVisitedCustomers,
   store,
   updateSelectedAssignedCustomer,
