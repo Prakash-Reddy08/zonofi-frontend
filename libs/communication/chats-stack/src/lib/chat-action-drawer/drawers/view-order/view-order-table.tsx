@@ -182,6 +182,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 activeInput={
                   activeRowInput === index && activeInputType === 'quantity'
                 }
+                activeInputType={'quantity'}
+                setActiveInputType={setActiveInputType}
+                setActiveRowInput={setActiveRowInput}
                 keyboardHandler={handleKeyPress}
               />
             ) : (
@@ -206,6 +209,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 activeInput={
                   activeRowInput === index && activeInputType === 'price'
                 }
+                activeInputType={'price'}
+                setActiveInputType={setActiveInputType}
+                setActiveRowInput={setActiveRowInput}
                 keyboardHandler={handleKeyPress}
               />
             ) : discount ? (
@@ -346,7 +352,10 @@ const InputField = ({
   theme,
   itemIndex,
   activeInput,
+  activeInputType,
   keyboardHandler,
+  setActiveRowInput,
+  setActiveInputType,
 }: {
   initialVal: number;
   prefix?: string;
@@ -354,7 +363,10 @@ const InputField = ({
   theme: Theme;
   itemIndex: number;
   activeInput: boolean;
+  activeInputType: 'price' | 'quantity';
   keyboardHandler: (itemIndex: number, e?: any) => any;
+  setActiveRowInput: (val: any) => any;
+  setActiveInputType: (val: any) => any;
 }) => {
   const [val, setVal] = useState(initialVal?.toString());
   const ref = useRef(null);
@@ -382,6 +394,10 @@ const InputField = ({
           width: 80,
           alignItems: 'center',
         }}
+        onClick={() => {
+          setActiveRowInput(itemIndex);
+          setActiveInputType(activeInputType);
+        }}
       >
         {prefix && <span style={{ padding: 6 }}>{prefix}</span>}
         <input
@@ -401,6 +417,8 @@ const InputField = ({
           }}
           onBlur={() => {
             console.log('onBlur trigger');
+            setActiveRowInput(-1);
+            setActiveInputType(undefined);
             const qty = Number(val);
             onChange(itemIndex, !_.isNaN(qty) ? qty : initialVal);
           }}
