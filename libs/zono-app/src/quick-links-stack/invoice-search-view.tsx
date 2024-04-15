@@ -43,6 +43,7 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
       recentSearchType={RecentSearchTypes.Invoice}
       searchedResponseItems={response?.data?.invoices}
       isLoading={response?.isLoading}
+      recordsFound={response?.data?.invoices?.length}
       searchListElement={(item: Invoice) => <InvoiceInfoCard item={item} />}
     />
   );

@@ -152,20 +152,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <SVGS.SearchIconBold />
             </TouchableOpacity>
           )}
-          {showReorder && (
-            <TouchableOpacity
-              onPress={() => onReorderClick && onReorderClick?.()}
-            >
-              <SVGS.Reorder />
-            </TouchableOpacity>
-          )}
-          {showMenuOptions && (
-            <TouchableOpacity
-              onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
-            >
-              <SVGS.MenuList />
-            </TouchableOpacity>
-          )}
           {onCalendarClick && (
             <TouchableOpacity onPress={onCalendarClick}>
               <Icon
@@ -181,6 +167,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               onPress={() => onFilterClick && onFilterClick?.()}
             >
               <SVGS.FilterIconBold />
+            </TouchableOpacity>
+          )}
+          {showReorder && (
+            <TouchableOpacity
+              onPress={() => onReorderClick && onReorderClick?.()}
+            >
+              <SVGS.Reorder />
+            </TouchableOpacity>
+          )}
+          {showMenuOptions && (
+            <TouchableOpacity
+              onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
+            >
+              <SVGS.MenuList />
             </TouchableOpacity>
           )}
           {onCartClick && (

@@ -59,7 +59,7 @@ export const MoreOptionsPopup: React.FC<Props> = (props) => {
 
   const ViewComponent = isSalesRoleEnabled
     ? MoreOptionsSalesView
-    : props?.screen === 'orderDetails'
+    : props?.screen
     ? OrderDetailsMoreOptions
     : MoreOptionView;
 
@@ -130,19 +130,23 @@ const MoreOptionsSalesView: React.FC<Props> = (props) => (
 
 const OrderDetailsMoreOptions: React.FC<Props> = (props) => (
   <View style={[styles.container, props?.containerStyles]}>
-    <Pressable
-      style={[styles.eachView, globalStyles.flexRowAlCenter]}
-      onPress={() => {
-        props.handleClickBackdrop();
-        props?.onOrderStatusClick?.();
-      }}
-    >
-      <View>
-        <SVGS.OrderStatus />
-      </View>
-      <Text style={[styles.text, fonts.ttHovesMedium]}>Order Status</Text>
-    </Pressable>
-    <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
+    {props?.screen === 'orderDetails' && (
+      <>
+        <Pressable
+          style={[styles.eachView, globalStyles.flexRowAlCenter]}
+          onPress={() => {
+            props.handleClickBackdrop();
+            props?.onOrderStatusClick?.();
+          }}
+        >
+          <View>
+            <SVGS.OrderStatus />
+          </View>
+          <Text style={[styles.text, fonts.ttHovesMedium]}>Order Status</Text>
+        </Pressable>
+        <Divider style={{ backgroundColor: '#F1F2F4', opacity: 0.7 }}></Divider>
+      </>
+    )}
 
     <Pressable
       style={[styles.eachView, globalStyles.flexRowAlCenter]}
