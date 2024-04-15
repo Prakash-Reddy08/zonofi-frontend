@@ -169,7 +169,7 @@ export const userApi = Api.injectEndpoints({
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
-          url: '/hub/communication-v2/api/fcm',
+          url: `/hub/communication-v2/api/fcm/${FCMTokenRequest.workspaceId}`,
           body: FCMTokenRequest,
           method: 'POST',
         };
