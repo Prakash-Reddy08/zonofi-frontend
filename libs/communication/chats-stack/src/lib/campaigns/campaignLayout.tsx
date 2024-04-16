@@ -247,8 +247,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setindexHistory((prevIndex) => prevIndex + 1);
   };
 
-  console.log('arrayObjectsLayer', arrayObjectsLayer)
-
   return (
     <View style={styles.container}>
       <View style={styles.header}>
