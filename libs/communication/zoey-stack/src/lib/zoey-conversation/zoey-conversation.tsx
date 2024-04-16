@@ -70,7 +70,7 @@ export const ZoeyConversation: React.FC = () => {
   const handleScroll = () => {
     if (conversationRef.current) {
       const { scrollTop } = conversationRef.current;
-      if (scrollTop < 10) {
+      if (scrollTop <= 200) {
         setLoadMore(true);
       }
     }
@@ -78,21 +78,13 @@ export const ZoeyConversation: React.FC = () => {
 
   useEffect(() => {
     if (newMessageSent) {
-      console.log('81');
-      scrollToBottom();
       dispatch(updateScrollToBottom(false));
     }
     if (!scrolledBottom) return;
-    // if (prevMessages?.length !== messages.length) scrollToBottom();
-    if (prevChannel !== channel) scrollToBottom();
-  }, [
-    channel,
-    messages.length,
-    newMessageSent,
-    prevChannel,
-    prevMessages?.length,
-    scrolledBottom,
-  ]);
+    if (prevChannel !== channel) {
+      scrollToBottom();
+    }
+  }, [channel, newMessageSent, prevChannel, scrolledBottom]);
 
   useEffect(() => {
     if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
@@ -108,7 +100,6 @@ export const ZoeyConversation: React.FC = () => {
 
   useEffect(() => {
     if (conversationRef.current && zoeyCurrentScreen === 'chat') {
-      console.log('110');
       scrollToBottom();
     }
   }, [zoeyCurrentScreen]);

@@ -220,7 +220,7 @@ export interface FCMTokenRequest {
   deviceId?: string;
   token: string;
   userId: string;
-  workspaceId?: string;
+  sellerWorkspaceId?: string;
   devicePlatform: DevicePlatform;
 }
 export interface FCMTokenResponse {
