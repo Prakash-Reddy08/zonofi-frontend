@@ -393,7 +393,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return () => {
       document.removeEventListener('keydown', drawerKeyboardHandler);
     };
-  }, [open]);
+  }, [open, showWarningModal]);
 
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
