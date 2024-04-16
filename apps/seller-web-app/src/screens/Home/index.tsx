@@ -8,6 +8,7 @@ import {
   dispatch,
   getIsAuthenticated,
   getPushNotificationToken,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
   updatePushNotificationToken,
@@ -46,6 +47,7 @@ export const HomeLayout = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
@@ -65,7 +67,10 @@ export const HomeLayout = () => {
         token: clientToken,
         userId: userData?.id,
         devicePlatform: DevicePlatform.WEB,
-        sellerWorkspaceId: workspaceId,
+        sellerWorkspaceId:
+          userType === 'distributor'
+            ? selectedPrincipal?.principalWorkspaceId
+            : workspaceId,
       });
     }
   };
@@ -93,6 +98,13 @@ export const HomeLayout = () => {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (Notification.permission === 'granted') {
+      updateToken();
+    }
+  }, [selectedPrincipal]);
+
   const podEnv = getConfigValue('ENV');
 
   return (
