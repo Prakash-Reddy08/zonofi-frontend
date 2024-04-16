@@ -8,6 +8,9 @@ export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
     poNumber: {
       name: 'PO Number',
     },
+    status: {
+      name: 'Status',
+    },
     orderDate: {
       name: 'Order Date',
     },

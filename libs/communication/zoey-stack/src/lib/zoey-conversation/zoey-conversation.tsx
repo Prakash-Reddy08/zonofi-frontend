@@ -35,11 +35,6 @@ export const ZoeyConversation: React.FC = () => {
     setLoadMore(false);
   }
 
-  useEffect(() => {
-    if (!loadMore || !initMessagesLoaded?.[channel]) return;
-    fetchMoreHistory();
-  }, [initMessagesLoaded, channel, loadMore]);
-
   const scrollToBottom = () => {
     if (!conversationRef.current || !conversationRef.current.scroll) return;
     setScrolledBottom(true);
@@ -48,23 +43,6 @@ export const ZoeyConversation: React.FC = () => {
     });
   };
 
-  useEffect(() => {
-    if (newMessageSent) {
-      scrollToBottom();
-      dispatch(updateScrollToBottom(false));
-    }
-    if (!scrolledBottom) return;
-    if (prevMessages?.length !== messages.length) scrollToBottom();
-    if (prevChannel !== channel) scrollToBottom();
-  }, [
-    channel,
-    messages.length,
-    newMessageSent,
-    prevChannel,
-    prevMessages?.length,
-    scrolledBottom,
-  ]);
-
   const renderConversation = () => {
     switch (zoeyCurrentScreen) {
       case 'welcome':
@@ -72,7 +50,13 @@ export const ZoeyConversation: React.FC = () => {
       case 'chat':
         return messages?.map((m) => {
           const { message, timetoken } = m;
-          return <ZoeyMessageBubble message={message} key={timetoken} />;
+          return (
+            <ZoeyMessageBubble
+              message={message}
+              key={timetoken}
+              timetoken={timetoken}
+            />
+          );
         });
       case 'pendingInvoices':
         return <PendingInvoices />;
@@ -83,6 +67,25 @@ export const ZoeyConversation: React.FC = () => {
     }
   };
 
+  const handleScroll = () => {
+    if (conversationRef.current) {
+      const { scrollTop } = conversationRef.current;
+      if (scrollTop <= 200) {
+        setLoadMore(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (newMessageSent) {
+      dispatch(updateScrollToBottom(false));
+    }
+    if (!scrolledBottom) return;
+    if (prevChannel !== channel) {
+      scrollToBottom();
+    }
+  }, [channel, newMessageSent, prevChannel, scrolledBottom]);
+
   useEffect(() => {
     if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
       setTimeout(() => {
@@ -90,14 +93,16 @@ export const ZoeyConversation: React.FC = () => {
       }, 200);
   }, [messages.length]);
 
-  const handleScroll = () => {
-    if (conversationRef.current) {
-      const { scrollTop } = conversationRef.current;
-      if (scrollTop < 10) {
-        setLoadMore(true);
-      }
+  useEffect(() => {
+    if (!loadMore || !initMessagesLoaded?.[channel]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channel, loadMore]);
+
+  useEffect(() => {
+    if (conversationRef.current && zoeyCurrentScreen === 'chat') {
+      scrollToBottom();
     }
-  };
+  }, [zoeyCurrentScreen]);
 
   return (
     <div

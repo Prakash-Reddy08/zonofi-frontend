@@ -63,6 +63,11 @@ main.order-container {
           }
         }
       }
+
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
     }
 
     &.summary-section {
@@ -97,6 +102,17 @@ main.order-container {
         border-radius: 4px;
         padding: 4px 10px;
         align-items: center;
+
+        .search-replace-text-container {
+          border: 1px solid #efefef;
+          margin-right: 4px;
+        }
+
+        .search-replace-text {
+          font-size: 12px;
+          padding: 3px;
+          color: #808285;
+        }
 
         .icon {
           margin-right: 8px;

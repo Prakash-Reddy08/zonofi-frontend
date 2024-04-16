@@ -27,6 +27,7 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
         },
       }}
       id="chat-drawer-root"
+      disableEscapeKeyDown
     >
       {children}
     </Drawer>

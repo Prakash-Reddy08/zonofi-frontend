@@ -2,7 +2,11 @@ import React, { useContext } from 'react';
 import './zoey-header.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { closeZoeyDrawer, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  closeZoeyDrawer,
+  dispatch,
+  updateZoeyScreen,
+} from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
 
 export const ZoeyHeader: React.FC<any> = () => {
@@ -15,13 +19,14 @@ export const ZoeyHeader: React.FC<any> = () => {
           style={{ ...theme.fontConfig.semiBoldRegFW }}
           className=" comms-font-size-heading"
         >
-          Zo.ai
+          Zoey Ai
         </span>
       </div>
       <Button className="zoey-header-close">
         <img
           src={SHARED_SVGS.CloseIconOutline}
           onClick={() => {
+            dispatch(updateZoeyScreen('chat'));
             dispatch(closeZoeyDrawer());
           }}
         />

@@ -1,0 +1,518 @@
+import React, { useRef, useEffect, useContext, useState } from 'react';
+import SingleImage from './singleImage';
+import { CampaignHeader } from './campaignHeader';
+import {
+  Layer,
+  Stage,
+  Text,
+  Rect,
+  Group,
+  Transformer,
+  Image,
+} from 'react-konva';
+import axios from 'axios';
+import { IndividualStickerData } from './IndividualStickerData';
+import { Texto } from './texto';
+import { CanvasBackground, StylesObj, StylesObject } from './campaigns';
+import Icon from 'react-native-easy-icon';
+import {
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+
+import {
+  useUploadWorkspaceDocumentsMutation,
+  useAppSelector,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import { Html } from 'react-konva-utils';
+import './konva.scss';
+import _ from 'lodash';
+
+interface CampaignLayoutProps {
+  setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
+  arrayObjectsLayer: StylesObj[];
+  selectedObject: StylesObj;
+  setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
+  History: StylesObj[][];
+  setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
+  indexHistory: number;
+  setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  setSelectedSidebar: React.Dispatch<React.SetStateAction<string>>;
+  setTab: React.Dispatch<React.SetStateAction<string>>;
+  canvasAreaLayout: (textInput: any) => JSX.Element;
+  selectedStyles: StylesObject;
+  handleStyleChange: (selectedObject: StylesObj) => void;
+  backgroundCanvasImage: CanvasBackground;
+  setBackgroundCanvasImage: React.Dispatch<
+    React.SetStateAction<CanvasBackground>
+  >;
+  selectedCanvasLayout: any;
+  entityId: string;
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
+  loadCanvasData: () => void;
+}
+
+export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
+  setArrayObjectsLayer,
+  arrayObjectsLayer,
+  selectedObject,
+  setSelectedObject,
+  History,
+  setHistory,
+  indexHistory,
+  setindexHistory,
+  setSelectedSidebar,
+  setTab,
+  canvasAreaLayout,
+  selectedStyles,
+  handleStyleChange,
+  backgroundCanvasImage,
+  setBackgroundCanvasImage,
+  selectedCanvasLayout,
+  entityId,
+  setShowCanvas,
+  loadCanvasData,
+}) => {
+  const stageRef = useRef(null);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const trRef = React.useRef() as any;
+  const windowWidth = useWindowDimensions().width;
+  const [rectElement, setRectElement] = useState<StylesObj>();
+  const [upload] = useUploadWorkspaceDocumentsMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [virtualWidth, setVirtualWidth] = useState(window.innerWidth - 600);
+  const [virtualHeight, setVirtualHeight] = useState(window.innerHeight - 200);
+
+  const setArrayObject = (items) => {
+    setArrayObjectsLayer(items);
+    setHistory((prevHistory) => prevHistory.concat([items]));
+    setindexHistory((prevIndex) => prevIndex + 1);
+  };
+
+  const setArrayObjectEvent = (items) => {
+    setArrayObjectsLayer(items);
+  };
+
+  const handleUndo = () => {
+    if (indexHistory > 0) {
+      setindexHistory((prevIndex) => prevIndex - 1);
+      setArrayObjectsLayer(History[indexHistory - 1]);
+    }
+  };
+
+  const handleRedo = () => {
+    if (indexHistory < History.length - 1) {
+      setindexHistory((prevIndex) => prevIndex + 1);
+      setArrayObjectsLayer(History[indexHistory + 1]);
+    }
+  };
+
+  const selectShape = (item, index = undefined) => {
+    for (let i; i < arrayObjectsLayer.length; i++) {
+      arrayObjectsLayer[i].textEditVisible = false;
+    }
+    setSelectedObject(item);
+  };
+
+  const image_ = new window.Image();
+  image_.src = backgroundCanvasImage?.backgroundImage;
+
+  const handleExport = async () => {
+    await setSelectedObject(null);
+    const stage = stageRef.current.getStage();
+    const dataURL = stage.toDataURL();
+
+    const data = stage.toJSON();
+    const stageData = JSON.parse(data);
+    stageData.preview = dataURL;
+    stageData.entityId = entityId;
+    const modifiedJson = JSON.stringify(stageData);
+
+    const response = await upload({
+      documentType: 'campaigns',
+      entityId: `${entityId}`,
+      mimeType: `application/json`,
+      // sequenceNo: '1',
+      workspaceId,
+    }).unwrap();
+
+    try {
+      await axios.put(response.presignedUrl, modifiedJson, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      setShowCanvas(false);
+      setTimeout(() => {
+        loadCanvasData();
+      }, 600);
+    } catch (e) {
+      console.log('error', e);
+    }
+  };
+
+  const handleWidthChange = (event) => {
+    setVirtualWidth(event.target.value);
+  };
+
+  const handleHeightChange = (event) => {
+    setVirtualHeight(event.target.value);
+  };
+
+  const onDownload = async () => {
+    await setSelectedObject(null);
+    const stage = stageRef.current.getStage();
+    const dataURL = stage.toDataURL();
+
+    const link = document.createElement('a');
+    link.download = 'canvas_image.png';
+    link.href = dataURL;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const results: StylesObj[] = [];
+  const extractAttributes = (data: any) => {
+    if (data.className === 'Text' || data.className === 'Image') {
+      const attrs = data.attrs;
+      const newObj: StylesObj = {};
+
+      Object.keys(attrs).forEach((key) => {
+        newObj[key] = attrs[key];
+      });
+      !newObj?.background
+        ? results.push(newObj)
+        : setBackgroundCanvasImage({ backgroundImage: newObj?.src });
+      if (data.className === 'Text') {
+        newObj.type = 'text';
+        newObj.zIndex = 344344;
+      } else if (data.className === 'Image') {
+        newObj.type = 'StickerImage';
+      }
+    }
+
+    if (data.className === 'Rect') {
+      const newObj: StylesObj = {};
+      const attrs = data.attrs;
+      Object.keys(attrs).forEach((key) => {
+        newObj[key] = attrs[key];
+      });
+      setBackgroundCanvasImage({
+        backgroundImage: '',
+        backgroundGradients: {
+          fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
+          fillLinearGradientColorStops: newObj?.fillLinearGradientColorStops,
+          fillPriority: newObj?.fillPriority,
+        },
+      });
+      setRectElement(newObj);
+    }
+
+    if (data.children) {
+      data.children.forEach((child: any) => {
+        extractAttributes(child);
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !_.isUndefined(selectedCanvasLayout) &&
+      !_.isEmpty(selectedCanvasLayout)
+    ) {
+      setVirtualHeight(selectedCanvasLayout?.attrs?.height)
+      setVirtualWidth(selectedCanvasLayout?.attrs?.width)
+      extractAttributes(selectedCanvasLayout);
+    }
+    setArrayObjectsLayer(results);
+  }, []);
+
+  const handleTextDblClick = (e, index) => {
+    for (let i; i < arrayObjectsLayer.length; i++) {
+      arrayObjectsLayer[i].textEditVisible = false;
+    }
+    arrayObjectsLayer[index].textEditVisible = true;
+    setArrayObjectsLayer(arrayObjectsLayer);
+    setSelectedObject(arrayObjectsLayer[index]);
+    setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
+    setindexHistory((prevIndex) => prevIndex + 1);
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            color: theme.text.primary,
+            fontSize: 16,
+          }}
+        >
+          Post for customers missing orders cycle
+        </Text>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity onPress={handleUndo}>
+            <Icon
+              type="material-community"
+              name="arrow-u-left-top"
+              color="#1D1D22"
+              size={20}
+              style={{ marginRight: 10 }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleRedo}>
+            <Icon
+              type="material-community"
+              name="arrow-u-right-top"
+              color="#1D1D22"
+              size={20}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity style={{ marginLeft: 10, marginRight: 2 }}>
+            <Icon
+              type={'material-community'}
+              name={'auto-download'}
+              size={25}
+              onPress={() => onDownload()}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.downloadButton}
+            onPress={() => handleExport()}
+          >
+            <Text style={styles.downloadButtonText}>Save</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View style={styles.separator} />
+      <CampaignHeader
+        setArrayObjectsLayer={setArrayObjectsLayer}
+        setSelectedObject={setSelectedObject}
+        setHistory={setHistory}
+        setindexHistory={setindexHistory}
+        arrayObjectsLayer={arrayObjectsLayer}
+        selectedObject={selectedObject}
+        setSelectedSidebar={setSelectedSidebar}
+        setTab={setTab}
+        selectedStyles={selectedStyles}
+        handleStyleChange={handleStyleChange}
+      />
+      <View style={styles.separator} />
+      <Stage
+        ref={stageRef}
+        width={virtualWidth}
+        height={virtualHeight}
+        onMouseDown={(e) => {
+          const clickedOnEmpty = e.target === e.target.getStage();
+          if (clickedOnEmpty) {
+            setSelectedObject(null);
+          }
+        }}
+        style={styles.stageContainer}
+      >
+        <Layer>
+          {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
+            <Image
+              image={image_}
+              width={window.innerWidth - 600}
+              height={window.innerHeight}
+              // draggable={true}
+              src={backgroundCanvasImage?.backgroundImage}
+              background
+              onMouseDown={(e) => {
+                setSelectedObject(null);
+              }}
+            />
+          ) : (
+            <Rect
+              {...rectElement}
+              width={window.innerWidth}
+              height={window.innerHeight}
+              fill={
+                !_.isEmpty(backgroundCanvasImage?.backgroundColor)
+                  ? backgroundCanvasImage?.backgroundColor
+                  : rectElement?.fill ?? '#FFFFFF'
+              }
+              {...(!_.isEmpty(
+                backgroundCanvasImage?.backgroundGradients
+                  ?.fillLinearGradientColorStops
+              )
+                ? { ...backgroundCanvasImage?.backgroundGradients }
+                : {})}
+              // draggable
+              onMouseDown={(e) => {
+                setSelectedObject(null);
+              }}
+            />
+          )}
+
+          {arrayObjectsLayer &&
+            arrayObjectsLayer.map((item, index) => {
+              return item.type === 'StickerImage' ? (
+                <IndividualStickerData
+                  imageProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : item.type === 'uploadImage' ? (
+                <SingleImage
+                  imageProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : item?.type === 'text' ? (
+                <Texto
+                  onSelect={() => {
+                    selectShape(item, index + 1);
+                  }}
+                  shapeProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  handleTextDblClick={(e) => handleTextDblClick(e, index)}
+                  index={index}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                  onChangeEvent={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObjectEvent(items);
+                  }}
+                />
+              ) : null;
+            })}
+        </Layer>
+      </Stage>
+
+      <div style={styles.flexCenter}>
+        <label
+          style={{
+            ...styles.rangerLabel,
+            ...{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginRight: 10
+            },
+          }}
+        >
+          Width:
+          <input
+            type="range"
+            min={100}
+            max={window.innerWidth - 600}
+            value={virtualWidth}
+            onChange={handleWidthChange}
+            style={{ marginTop: 4 }}
+          />
+          <span>{virtualWidth}px</span>
+        </label>
+
+        <label
+          style={{
+            ...styles.rangerLabel,
+            ...{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          }}
+        >
+          Height:
+          <input
+            type="range"
+            min={100}
+            max={window.innerHeight - 200}
+            value={virtualHeight}
+            onChange={handleHeightChange}
+          />
+          <span>{virtualHeight}px</span>
+        </label>
+      </div>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#ebedf1',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    elevation: 5,
+    height: 53,
+    maxHeight: 53,
+    backgroundColor: '#fff',
+    paddingHorizontal: 10,
+    width: '100%',
+  },
+  flexCenter: {
+    display: 'flex',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+     marginRight: 14
+  },
+  headerIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  downloadButton: {
+    backgroundColor: '#e1e1e1',
+    borderRadius: 20,
+    height: 34,
+    width: 100,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
+    marginRight: 8,
+  },
+  downloadButtonText: {
+    color: '#000',
+  },
+  separator: {
+    height: 1,
+    backgroundColor: '#ccc',
+  },
+  stageContainer: {
+    position: 'absolute',
+    top: 108,
+    marginTop: 50,
+    marginLeft: 108,
+  },
+  selectedText: {
+    color: 'red',
+  },
+  rangerLabel: {
+    marginLeft: 10,
+    marginTop: 10,
+    display: 'flex',
+    alignItems: 'center',
+    fontSize: 14
+  },
+});
