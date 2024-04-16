@@ -1,5 +1,11 @@
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import React, { KeyboardEvent, useEffect, useMemo, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ViewOrderTable } from './view-order-table';
 import { OrderData, OrderDataLine } from './interface';
 import _ from 'lodash';
@@ -55,10 +61,13 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
+  const searchInputRef = useRef(null);
+
   const [selectedTab, setSelectedTab] = useState('products');
   const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
+  const [searchActive, setSearchActive] = useState<boolean>(false);
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -104,6 +113,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setData={setFilteredData}
         onReplace={(val: string, poFileLineId: string) => {
           setSearchKey(val);
+          setSearchActive(true);
+          searchInputRef?.current?.focus();
           setSelectedPoLineId(poFileLineId);
           onSearchHandler(val);
         }}
@@ -112,6 +123,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setEditLineId={setEditLineId}
         onDelete={onDelete}
         saveLoading={saveLoading}
+        toggleSearch={() => {
+          setSearchActive(true);
+          searchInputRef?.current?.focus();
+        }}
       />
     ),
     orderData: (
@@ -181,6 +196,16 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         <div className="search-container">
           <div className="search_bar">
             <COMMS_SVGS.Search className="icon" />
+            {selectedPoLineId ? (
+              <div className="search-replace-text-container">
+                <span
+                  className="search-replace-text"
+                  style={theme.fontConfig.regular}
+                >
+                  Replace with
+                </span>
+              </div>
+            ) : null}
             <input
               onChange={(e) => {
                 onSearchHandler(e.target.value);
@@ -188,12 +213,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               placeholder={'Search SKU, Product Name'}
               style={theme.fontConfig.regular}
               value={searchKey}
+              ref={searchInputRef}
             />
-            {searchKey?.length !== 0 && (
+            {(searchKey?.length !== 0 || searchActive) && (
               <COMMS_SVGS.CloseCross
                 className="close-icon"
                 onClick={() => {
                   onSearchHandler('');
+                  setSearchActive(false);
                   setEditLineId(-1);
                   setSelectedPoLineId(undefined);
                 }}
@@ -234,7 +261,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               ))}
             </div>
           )}
-          {fetchProductsResponse?.data?.products?.length === 0 && (
+          {fetchProductsResponse?.data?.products?.length === 0 && searchActive && (
             <div className="product-list">
               <span style={{ ...theme.fontConfig.regular, paddingLeft: 10 }}>
                 No products found

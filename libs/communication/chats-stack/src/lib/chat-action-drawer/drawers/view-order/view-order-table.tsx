@@ -28,6 +28,7 @@ interface ViewOrderTableProps {
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
   saveLoading: boolean;
+  toggleSearch: () => any;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -40,6 +41,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   setEditLineId,
   onDelete,
   saveLoading,
+  toggleSearch,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -95,6 +97,23 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       const item = data?.[itemIndex];
       setEditLineId(item?.productVariantId || item?.poFileLineId || '');
       onDelete();
+    } else if (event.code === 'KeyR') {
+      event.preventDefault();
+      const selectedLine = data[activeRowInput];
+      if (selectedLine?.poFileLineId) {
+        onReplace(
+          selectedLine?.productVariantId
+            ? selectedLine?.title
+            : selectedLine?.uploadedName,
+          selectedLine.poFileLineId || ''
+        );
+      }
+    } else if (event.ctrlKey && event.code === 'KeyF') {
+      event.preventDefault();
+      console.log('pressed f');
+      toggleSearch();
+      setActiveRowInput(-1);
+      setActiveInputType('price');
     }
   };
 
@@ -427,7 +446,11 @@ const InputField = ({
             paddingBottom: 8,
           }}
           ref={ref}
-          onChange={(e) => setVal(e?.target.value)}
+          onChange={(e) => {
+            if (!_.isNaN(Number(e.target.value))) {
+              setVal(e?.target.value);
+            }
+          }}
           onKeyDown={(e) => {
             if (e.shiftKey && e.code === 'Tab') {
               e.preventDefault();
@@ -445,7 +468,6 @@ const InputField = ({
             keyboardHandler(itemIndex, e);
           }}
           onBlur={() => {
-            console.log('onBlur trigger');
             setActiveRowInput(-1);
             setActiveInputType(undefined);
             const newVal = Number(val);
