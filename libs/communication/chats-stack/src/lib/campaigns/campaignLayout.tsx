@@ -323,7 +323,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               image={image_}
               width={window.innerWidth - 600}
               height={window.innerHeight}
-              draggable={true}
+              // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
               background
               onMouseDown={(e) => {
