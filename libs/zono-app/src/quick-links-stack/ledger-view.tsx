@@ -148,10 +148,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
     }
   }, [response?.data?.partyAccountBook, config]);
 
-  const renderItem = React.useCallback(({ item }) => {
+  const renderItem = React.useCallback(({ item, index }) => {
     return (
       <LedgerInfoCard
         item={item}
+        index={index}
         onPress={() => {
           modalRef?.current?.present();
           getPaymentDetails(item?.paymentId);
