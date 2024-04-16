@@ -270,10 +270,16 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
+      let result: OrderDataLine[] = [...filteredData];
+      if (editOrderResponse?.data?.deletedPoLines.length > 0) {
+        result = result?.filter(
+          (x) =>
+            !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
+        );
+      }
       const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
-      let result: OrderDataLine[] = [];
       result = getUpdatedNonUpdatedAndNewObjects(
-        filteredData,
+        result,
         newResponse?.lines || []
       );
       setData({

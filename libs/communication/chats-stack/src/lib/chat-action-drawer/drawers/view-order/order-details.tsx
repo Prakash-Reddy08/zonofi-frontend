@@ -94,7 +94,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       else {
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          params: { pageNo: 1, pageSize: 10, customerId: customerId },
+          params: { pageNo: 1, pageSize: 40, customerId: customerId },
           body: { searchKey: value },
         });
       }
@@ -127,6 +127,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           setSearchActive(true);
           searchInputRef?.current?.focus();
         }}
+        isEdit={allowEdit}
       />
     ),
     orderData: (

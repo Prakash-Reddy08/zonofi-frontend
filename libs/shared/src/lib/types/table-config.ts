@@ -45,6 +45,13 @@ export type ZoeyOrderListColumnKey =
   | 'invoiceNo'
   | 'invoiceValue';
 
+export type ZoeyPOListColumnKey =
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'skuCount'
+  | 'orderedValue';
+
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
   | 'title'
@@ -959,7 +966,8 @@ export type TableKey =
   | 'principalPayments'
   | 'cfaPayments'
   | 'customerPayments'
-  | 'zoeyOrderList';
+  | 'zoeyOrderList'
+  | 'zoeyPOList';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -1625,6 +1625,7 @@ export interface UpdateOrderResponse {
   orderLines: OrderLine[];
   errors: string[];
   order: CreateOrderResponse;
+  deletedPoLines: string[];
 }
 
 export interface OrderLine {

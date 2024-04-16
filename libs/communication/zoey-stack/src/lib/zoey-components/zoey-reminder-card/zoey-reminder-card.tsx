@@ -45,7 +45,11 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               btnText="View Orders"
               btnIcon={<COMMS_SVGS.Eye />}
               onClick={() => {
-                dispatch(updateZoeyScreen('pendingSubmittedOrders'));
+                if (data?.status === 'AddingItems') {
+                  dispatch(updateZoeyScreen('pendingDraftOrders'));
+                } else {
+                  dispatch(updateZoeyScreen('pendingSubmittedOrders'));
+                }
                 dispatch(updateZoeyOrderStatus(data?.status));
               }}
             />

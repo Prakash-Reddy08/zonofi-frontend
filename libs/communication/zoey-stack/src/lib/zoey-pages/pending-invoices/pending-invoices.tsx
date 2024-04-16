@@ -79,17 +79,15 @@ export const PendingInvoices: React.FC = () => {
 
   useEffect(() => {
     invoiceAPI({
-      startDate: `${moment(new Date(), 'DD/MM/YYYY')
-        .subtract(7, 'days')
-        .format('YYYY-MM-DD')} 23:59:59`,
       endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
-      )} 00:00:00`,
+      )} 23:59:59`,
       pageNo: pageNo,
       pageSize: 20,
       sortBy: 'createdDate',
       sortDirection: 'DESC',
       workspaceId: workspaceId,
+      invoiceStatus: 'P',
     });
   }, [pageNo]);
 
