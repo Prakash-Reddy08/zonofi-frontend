@@ -75,15 +75,15 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
   const getChipColor = (type: string) => {
     switch (type) {
       case TransactionTypes.INVOICE:
-        return '#FEE2BE';
+        return colors['lightTheme'].apricotCream;
       case TransactionTypes.PAYMENT:
-        return '#DDDEFF';
+        return colors['lightTheme'].lavenderMist;
       case TransactionTypes.DEBIT_NOTE:
-        return '#F9D5FE';
+        return colors['lightTheme'].pinkLavender;
       case TransactionTypes.CREDIT_NOTE:
-        return '#CDFAE4';
+        return colors['lightTheme'].roseQuartz;
       default:
-        return '#FEE2BE';
+        return colors['lightTheme'].apricotCream;
     }
   };
 

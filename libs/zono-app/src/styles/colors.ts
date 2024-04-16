@@ -147,6 +147,19 @@ const common = {
   lightCyan: '#CAFAF9',
   darkCyan: '#098B9B',
   greySortOption: '#00000052',
+  shadowWhiteGradient: {
+    first: '#FCFCFC00',
+    second: '#FAFAFA',
+    third: '#FAFAFA',
+  },
+  shadowGreenGradient: {
+    first: '#2ABB7F',
+    second: '#005532',
+  },
+  apricotCream: '#FEE2BE',
+  lavenderMist: '#DDDEFF',
+  roseQuartz: '#CDFAE4',
+  pinkLavender: '#F9D5FE',
 };
 
 const zonoDigitalColors = {
