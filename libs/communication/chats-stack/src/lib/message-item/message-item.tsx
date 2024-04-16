@@ -1,9 +1,12 @@
 import {
   MessageEnvelope,
+  dispatch,
   getCurrentChannel,
+  getCurrentChannelMessages,
+  upsertMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
 import { isOwnMessage } from '@zonofi/communication-components';
@@ -17,6 +20,7 @@ interface MessageItemProps {
   isSubMessage?: boolean;
   scrollToBottom?: () => void;
   allowActions?: boolean;
+  scrollToItem?: (val: string) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({
@@ -24,6 +28,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   isSubMessage = false,
   scrollToBottom,
   allowActions = false,
+  scrollToItem,
 }) => {
   const pubnub = usePubNub();
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -32,9 +37,21 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const { message, timetoken, actions } = envelope || {};
-  const { type, sId } = message || {};
+  const { type, sId, _id, rFor, poFileId } = message || {};
 
   const currentChannel = useAppSelector(getCurrentChannel);
+  const messages = useAppSelector(
+    getCurrentChannelMessages(currentChannel?.id)
+  );
+
+  useEffect(() => {
+    if (poFileId) {
+      const reqMsg = messages?.find(
+        (m) => m.message?.data?.poFileId === poFileId
+      )?.message;
+      dispatch(upsertMessage({ ...message, rFor: reqMsg?._id }));
+    }
+  }, [message, messages, poFileId]);
 
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
@@ -51,7 +68,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
   return (
     <>
-      <div className={getElementClass('pn-msg', isOwn)} key={timetoken}>
+      <div
+        className={getElementClass('pn-msg', isOwn)}
+        key={timetoken}
+        data-key={_id}
+        onClick={() => scrollToItem(rFor)}
+      >
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
