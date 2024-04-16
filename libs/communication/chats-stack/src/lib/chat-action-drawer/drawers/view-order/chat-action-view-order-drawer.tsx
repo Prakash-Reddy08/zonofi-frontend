@@ -242,7 +242,11 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
       });
     }
 
-    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
+    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects]?.sort(
+      (a, b) => {
+        return a?.productVariantId - b?.productVariantId;
+      }
+    );
   };
 
   useEffect(() => {
@@ -380,8 +384,8 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
 
   useEffect(() => {
     const drawerKeyboardHandler = (event: KeyboardEvent) => {
-      event.preventDefault();
       if (event.code === 'Escape') {
+        event.preventDefault();
         if (showWarningModal) {
           setShowWarningModal(false);
         } else {
@@ -467,39 +471,43 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     customerId,
     total,
   } = data || {};
-  const orderlines: OrderDataLine[] = lines?.map((line) => {
-    const {
-      productVariant,
-      minOrderQty,
-      quantity,
-      unitPrice,
-      linePriceWithTax,
-      id: orderLineId,
-      poFileLineId,
-      discountedUnitPrice,
-      discountedLinePriceWithTax,
-      promotionIds,
-    } = line || {};
-    return {
-      skuCode: productVariant?.sku || '-',
-      title: productVariant?.translations?.[0]?.name || '-',
-      moq: minOrderQty,
-      quantity,
-      price: Number(unitPrice),
-      newPrice: Number(unitPrice),
-      total: Number(linePriceWithTax),
-      orderId,
-      orderLineId,
-      poFileLineId,
-      newQty: quantity,
-      productVariantId: productVariant?.id,
-      deleted: false,
-      isEdited: false,
-      discountedPrice: Number(discountedUnitPrice),
-      discountedTotal: Number(discountedLinePriceWithTax),
-      promotionIds: promotionIds,
-    };
-  });
+  const orderlines: OrderDataLine[] = lines
+    ?.map((line) => {
+      const {
+        productVariant,
+        minOrderQty,
+        quantity,
+        unitPrice,
+        linePriceWithTax,
+        id: orderLineId,
+        poFileLineId,
+        discountedUnitPrice,
+        discountedLinePriceWithTax,
+        promotionIds,
+      } = line || {};
+      return {
+        skuCode: productVariant?.sku || '-',
+        title: productVariant?.translations?.[0]?.name || '-',
+        moq: minOrderQty,
+        quantity,
+        price: Number(unitPrice),
+        newPrice: Number(unitPrice),
+        total: Number(linePriceWithTax),
+        orderId,
+        orderLineId,
+        poFileLineId,
+        newQty: quantity,
+        productVariantId: productVariant?.id,
+        deleted: false,
+        isEdited: false,
+        discountedPrice: Number(discountedUnitPrice),
+        discountedTotal: Number(discountedLinePriceWithTax),
+        promotionIds: promotionIds,
+      };
+    })
+    ?.sort((a, b) => {
+      return a?.productVariantId - b?.productVariantId;
+    });
 
   return {
     skuCount: skucount?.toString(),
@@ -539,44 +547,48 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     orderedBy,
     total,
   } = data || {};
-  const polines: OrderDataLine[] = lines?.map((line) => {
-    const {
-      productVariant,
-      MOQ,
-      unitPrice,
-      quantity,
-      linePriceWithTax,
-      orderId,
-      orderLineId,
-      poFileLineId,
-      distributorProductName,
-      uploadedQty,
-      discountedUnitPrice,
-      discountedLinePriceWithTax,
-      promotionIds,
-    } = line || {};
-    return {
-      skuCode: productVariant?.sku || '-',
-      title: productVariant?.translations?.[0]?.name || '',
-      moq: MOQ || productVariant?.MOQ || 1,
-      price: Number(unitPrice),
-      newPrice: Number(unitPrice),
-      quantity,
-      total: Number(linePriceWithTax),
-      orderId,
-      orderLineId,
-      poFileLineId,
-      newQty: quantity,
-      productVariantId: productVariant?.productVariantId,
-      deleted: false,
-      isEdited: false,
-      uploadedName: distributorProductName,
-      uploadedQty,
-      discountedPrice: Number(discountedUnitPrice),
-      discountedTotal: Number(discountedLinePriceWithTax),
-      promotionIds: promotionIds,
-    };
-  });
+  const polines: OrderDataLine[] = lines
+    ?.map((line) => {
+      const {
+        productVariant,
+        MOQ,
+        unitPrice,
+        quantity,
+        linePriceWithTax,
+        orderId,
+        orderLineId,
+        poFileLineId,
+        distributorProductName,
+        uploadedQty,
+        discountedUnitPrice,
+        discountedLinePriceWithTax,
+        promotionIds,
+      } = line || {};
+      return {
+        skuCode: productVariant?.sku || '-',
+        title: productVariant?.translations?.[0]?.name || '',
+        moq: MOQ || productVariant?.MOQ || 1,
+        price: Number(unitPrice),
+        newPrice: Number(unitPrice),
+        quantity,
+        total: Number(linePriceWithTax),
+        orderId,
+        orderLineId,
+        poFileLineId,
+        newQty: quantity,
+        productVariantId: productVariant?.productVariantId,
+        deleted: false,
+        isEdited: false,
+        uploadedName: distributorProductName,
+        uploadedQty,
+        discountedPrice: Number(discountedUnitPrice),
+        discountedTotal: Number(discountedLinePriceWithTax),
+        promotionIds: promotionIds,
+      };
+    })
+    ?.sort((a, b) => {
+      return a?.productVariantId - b?.productVariantId;
+    });
 
   return {
     skuCount: skuCount,
