@@ -122,6 +122,11 @@ export interface Principal {
   dlNumber?: string;
   dlExpiry?: string;
   customerCode?: string;
+  teamMember?: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  };
 }
 
 export interface Channel2 {
@@ -174,4 +179,4 @@ export interface DocumentResponse {
   subType: string;
 }
 
-export type DocumentRequest = UploadWorkspaceDocumentRequest
+export type DocumentRequest = UploadWorkspaceDocumentRequest;

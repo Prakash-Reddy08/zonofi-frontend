@@ -1,4 +1,5 @@
 import { AppName, DevicePlatform } from '../helpers';
+import { Workspace } from '../workspace';
 
 export interface User {
   teamInviteId?: string;
@@ -140,6 +141,7 @@ export interface FCMTokenRequest {
   userId: string;
   workspaceId?: string;
   devicePlatform: DevicePlatform;
+  sellerWorkspaceId: string;
 }
 export interface FCMTokenResponse {
   appName: string;
@@ -172,4 +174,27 @@ export interface UserSendOtpResponse {
   message: string;
   status: string;
   otp: string;
+}
+
+interface WorkspaceRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  isSeller: boolean;
+  isBuyer: boolean;
+  parentRoleId: string | null;
+}
+
+export interface WorkspaceRoleEntry {
+  startDate: string;
+  endDate: string;
+  id?: string;
+  cfaId: string | null;
+  userType: string;
+  workspace: Workspace;
+  workspaceRole: WorkspaceRole;
 }

@@ -16,27 +16,40 @@ import _ from 'lodash';
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;
+  index?: number;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onPress,
+  index,
 }) => {
   return (
     <ThreeVerticalSectionsCard
       border={true}
       onPress={() => onPress(item?.id)}
-      containerStyles={[globalStyles.pV12, globalStyles.mV4]}
+      containerStyles={[
+        globalStyles.pV12,
+        globalStyles.mV6,
+        index === 0 && globalStyles.mT14,
+      ]}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
             <Text
               style={[
-                globalStyles.poppinMedium10,
-                globalStyles.pT4,
-                { color: colors['lightTheme'].grey },
+                globalStyles.textSecondaryGreyHmedium14,
+                { fontSize: 12 },
               ]}
             >
-              {`${Strings.SKU_X.replace('X', item?.sku?.toString())}`}
+              {Strings.SKU_X.replace('X', '')}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].textPrimaryGrey },
+                ]}
+              >
+                {item?.sku?.toString()}
+              </Text>
             </Text>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag
@@ -56,8 +69,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           </View>
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].crayolaBlue },
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {_.startCase(_.camelCase(item.name))}
@@ -66,73 +79,58 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       }
       secondSection={
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceAr, globalStyles.mT10]}
+          style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT4]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <SVGS.Stock />
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                globalStyles.mH4,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {Strings.PTR}
+          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+              {`${Strings.PTR}: `}
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
-              {getFormattedAmount(item?.PTR / 100)}
+              {`${getFormattedAmount(item?.PTR / 100)}`}
             </Text>
           </View>
-          <Icon name="dot-single" type="entypo" color="black" />
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <SVGS.Pack />
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                globalStyles.mH4,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.PACK_SIZE
-                : Strings.MOQ}
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color="black"
+            style={[globalStyles.mH2]}
+          />
+          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+              {Strings.MARGIN}
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {item.packSize}
-            </Text>
-          </View>
-          <Icon name="dot-single" type="entypo" color="black" />
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <SVGS.MarginPercent />
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                globalStyles.mH4,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.MARGIN
-                : Strings.TAX_CATEGORY}
-            </Text>
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
+                globalStyles.ttHovesMedium14,
                 { color: colors['lightTheme'].lightPurple },
               ]}
             >
               {getFormattedAmount((item?.PTR - item?.price) / 100)}
               <Text style={styles.percentText}>{`(${item?.margin})`}</Text>
+            </Text>
+          </View>
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color="black"
+            style={[globalStyles.mH2]}
+          />
+          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+              {Strings.MOQ}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {item.packSize}
             </Text>
           </View>
         </View>
@@ -141,20 +139,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {UltimateConfig.APP === AppName.PHARMCONNECT
-                ? Strings.PTS
-                : Strings.PRICE}
+          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+              {Strings.PTS}
             </Text>
             <Text
               style={[
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold18,
                 globalStyles.mL4,
                 { color: colors['lightTheme'].textPrimary },
               ]}

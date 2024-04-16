@@ -5,12 +5,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { colors, globalStyles, fonts } from '../styles';
+import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { Copilot } from '../types';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -31,56 +30,39 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   alignment = 'row',
   textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
 }) => {
-  const isSalesRoleEnabled = useAppSelector(getUserData)?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
-
   return (
     <TouchableOpacity
       {...copilot}
-      disabled={_.isUndefined(onPress)}
+      disabled={_.isUndefined(onPress) || comingSoon}
       onPress={onPress}
       style={[
         globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mL4,
         {
-          backgroundColor: isSalesRoleEnabled
-            ? colors['lightTheme'].secondary
-            : 'transparent',
+          backgroundColor: 'transparent',
         },
-        isSalesRoleEnabled && globalStyles.shadowGrey90Effect,
       ]}
     >
       {comingSoon && (
         <View
           style={[
-            !isSalesRoleEnabled && {
+            {
               position: 'absolute',
               zIndex: 9999,
               alignSelf: 'center',
-            },
-            isSalesRoleEnabled && globalStyles.pV2,
-            {
-              backgroundColor: isSalesRoleEnabled
-                ? colors['lightTheme'].cashyGreenOpacity20
-                : '#b3b9c433',
+              backgroundColor: '#b3b9c433',
             },
             globalStyles.topBorderR8,
+            globalStyles.mT16,
           ]}
         >
           <Text
             style={[
-              !isSalesRoleEnabled && {
-                ...fonts.ttHovesDemiBold,
-                fontSize: 8,
-              },
-              isSalesRoleEnabled && globalStyles.poppinSemiBold6,
               globalStyles.textAlignCenter,
+              globalStyles.ttHovesDemiBold8,
               {
-                color: isSalesRoleEnabled
-                  ? colors['lightTheme'].cashyGreen
-                  : '#172B4D',
+                color: '#172B4D',
               },
             ]}
           >
@@ -96,7 +78,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           globalStyles.pH4,
           globalStyles.pB12,
           globalStyles.gap12,
-          !comingSoon && isSalesRoleEnabled && globalStyles.pT14,
+          globalStyles.pT14,
         ]}
       >
         {Icon}

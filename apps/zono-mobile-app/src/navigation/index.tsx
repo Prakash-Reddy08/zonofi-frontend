@@ -4,7 +4,12 @@ import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
-import { AppName, ZONOAPPROUTES, navigationRef } from '@zonofi/zono-app';
+import {
+  AppName,
+  InviteUserType,
+  ZONOAPPROUTES,
+  navigationRef,
+} from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
@@ -21,7 +26,7 @@ import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
 import Config from 'react-native-ultimate-config';
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
-import { SalesRepPrincipalDetailsScreen } from '../screens';
+import { HomeScreen as SalesRepPrincipalDetailsScreen } from '../screens';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';
@@ -85,8 +90,8 @@ export const SalesAppNavigator = () => {
         component={PrincipalStack}
       /> */}
       <RootStack.Screen
-        name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
-        component={BottomNavigationSalesRepStack}
+        name={ZONOAPPROUTES.SIDE_DRAWER_STACK}
+        component={SideDrawerStack}
       />
       <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
@@ -116,9 +121,7 @@ export const SalesAppNavigator = () => {
 export const AppNavigator = () => {
   const user = getUserData(store.getState());
 
-  const isSalesRoleEnabled = user?.workspaceRoles?.some(
-    (role) => role === 'sales'
-  );
+  const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
 
   return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
 };

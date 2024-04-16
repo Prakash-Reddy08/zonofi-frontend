@@ -44,8 +44,10 @@ const FilterChip: React.FC<FilterChipProps> = ({
         globalStyles.pH8,
         globalStyles.mV8,
         {
-          backgroundColor: colors['lightTheme'].crayolaBlueOpacity10,
+          backgroundColor: colors['lightTheme'].white,
           borderRadius: 50,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].black,
         },
       ]}
     >
@@ -53,9 +55,9 @@ const FilterChip: React.FC<FilterChipProps> = ({
         <Text
           style={[
             {
-              color: colors['lightTheme'].steelBlue,
+              color: colors['lightTheme'].black,
             },
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             globalStyles.pR4,
           ]}
         >
@@ -73,7 +75,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
           type="entypo"
           name="circle-with-cross"
           size={20}
-          color={colors['lightTheme'].steelBlue}
+          color={colors['lightTheme'].black}
         />
       </TouchableOpacity>
     </View>
@@ -90,6 +92,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
   openFilters,
 }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
+
   return (
     <View
       style={[

@@ -65,6 +65,8 @@ export interface Product {
   productAsset?: any;
   source?: string;
   preview?: string;
+  channelId: number;
+  workspaceId?: string;
 }
 
 export interface ProductSKUsRequest {
@@ -177,7 +179,7 @@ export interface FetchProductsParams {
   params: {
     pageNo: number;
     pageSize: number | undefined;
-    customerId: string;
+    customerId?: string;
   };
   body: {
     searchKey?: string;
@@ -187,6 +189,7 @@ export interface FetchProductsParams {
     skuCode: string;
     sortDirection: string;
     sortBy: string;
+    customerId?: string;
   };
   dispatchFilter: boolean;
 }

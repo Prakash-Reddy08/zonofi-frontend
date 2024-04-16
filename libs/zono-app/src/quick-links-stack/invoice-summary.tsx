@@ -1,6 +1,8 @@
 import {
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
+  useAppSelector,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { DateRange } from '../types';
@@ -22,10 +24,11 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
 }) => {
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     fetch({
-      workspaceId: selectedPrincipal.principalWorkspaceId,
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
         startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),

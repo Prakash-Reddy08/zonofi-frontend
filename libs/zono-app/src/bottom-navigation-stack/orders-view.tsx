@@ -4,6 +4,7 @@ import {
   OrderInvoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   store,
   useAppSelector,
@@ -14,19 +15,11 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
-  getOrderStatus,
   getSelectedFilterIds,
   usePagination,
 } from '../helpers';
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  Animated as RNAnimated,
-  View,
-} from 'react-native';
+import { RefreshControl, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
@@ -35,16 +28,11 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { Strings } from '../constants';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
-import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
-import { HeaderWithSub } from './header-with-sub';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useRoute } from '@react-navigation/native';
 
 interface OrdersViewProps {
-  navigate: (id: number) => void;
+  navigate: (id: number, customerId?: string) => void;
   dateRange: any;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
@@ -77,10 +65,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortField;
   const pageSize = 20;
-  const dateSelectionRange = {
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  };
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
   const [selectedOrder, setSelectedOrder] = React.useState<{
@@ -93,6 +77,32 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
+
+  const routes = useRoute();
+
+  const customerId = React.useMemo(
+    () =>
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+        ? ''
+        : selectedPrincipal.inviteId || workspaceId,
+    [routes, selectedPrincipal, workspaceId]
+  );
+
+  const sellerWorkspaceId = React.useMemo(
+    () =>
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+        ? workspaceId
+        : selectedPrincipal.principalWorkspaceId || workspaceId,
+    [routes, selectedPrincipal, workspaceId]
+  );
+
+  const customerWorkspaceId = React.useMemo(
+    () =>
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+        ? ''
+        : selectedPrincipal.workspaceId,
+    [routes, selectedPrincipal]
+  );
 
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
@@ -141,8 +151,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   React.useEffect(() => {
     fetchOrderFilters({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: selectedPrincipal?.inviteId,
+      workspaceId: sellerWorkspaceId,
+      customerId: customerId,
       includeCFA: true,
       includeDivision: true,
       includeProductInfo: true,
@@ -154,12 +164,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId: selectedPrincipal.workspaceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+        customerWorkspaceId: customerWorkspaceId,
+        workspaceId: sellerWorkspaceId,
       },
       body: {
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-        customerId: selectedPrincipal.inviteId,
+        workspaceId: sellerWorkspaceId,
+        customerId: customerId,
         pageNo: pageNo,
         pageSize: pageSize,
         skip: pageNo,
@@ -188,7 +198,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });
-    setDatesChanged(false);
+    setDatesChanged?.(false);
   }, [appliedFilters, pageNo, dateRange.startDate, dateRange.endDate]);
 
   const onOrderDownload = (item: OrderData) => {
@@ -340,6 +350,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingTop: paddingTop,
+            backgroundColor: colors['lightTheme'].background,
           }}
           onScroll={RNAnimated.event(
             [
@@ -379,6 +390,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           contentContainerStyle={{
             paddingHorizontal: 12,
             paddingTop: paddingTop,
+            backgroundColor: colors['lightTheme'].background,
           }}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}

@@ -139,6 +139,11 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
+  flexRowAlBaselineJcStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'baseline',
+  },
   flexRowAlCenterJcSpaceEve: {
     alignItems: 'center',
     justifyContent: 'space-evenly',
@@ -278,8 +283,11 @@ export const globalStyles = StyleSheet.create({
   mL10: {
     marginLeft: 10,
   },
-  mL24: {
-    marginLeft: 24,
+  mL22: {
+    marginLeft: 22,
+  },
+  mL28: {
+    marginLeft: 28,
   },
   mR6: {
     marginRight: 6,
@@ -301,6 +309,9 @@ export const globalStyles = StyleSheet.create({
   },
   mR16: {
     marginRight: 16,
+  },
+  mR20: {
+    marginRight: 20,
   },
   m4: { margin: 4 },
   mV12: {
@@ -436,6 +447,9 @@ export const globalStyles = StyleSheet.create({
   pR4: {
     paddingRight: 4,
   },
+  pR8: {
+    paddingRight: 8,
+  },
   pR12: {
     paddingRight: 12,
   },
@@ -468,6 +482,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV4: {
     paddingVertical: 4,
+  },
+  pV5: {
+    paddingVertical: 5,
   },
   pV8: {
     paddingVertical: 8,
@@ -511,6 +528,9 @@ export const globalStyles = StyleSheet.create({
   pH24: {
     paddingHorizontal: 24,
   },
+  pH28: {
+    paddingHorizontal: 28,
+  },
   pH30: {
     paddingHorizontal: 30,
   },
@@ -550,8 +570,14 @@ export const globalStyles = StyleSheet.create({
   pV30: {
     paddingVertical: 30,
   },
+  pV35: {
+    paddingVertical: 35,
+  },
   pV3: {
     paddingVertical: 3,
+  },
+  pT2: {
+    paddingTop: 2,
   },
   pT3: {
     paddingTop: 3,
@@ -570,6 +596,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT10: {
     paddingTop: 10,
+  },
+  pT40: {
+    paddingTop: 40,
   },
   pT50: {
     paddingTop: 50,
@@ -594,6 +623,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB14: {
     paddingBottom: 14,
+  },
+  pB16: {
+    paddingBottom: 16,
   },
   pB20: {
     paddingBottom: 20,
@@ -640,12 +672,18 @@ export const globalStyles = StyleSheet.create({
   pV24: {
     paddingVertical: 24,
   },
+  pV26: {
+    paddingVertical: 26,
+  },
   /* --- Gap --- */
   gap0: {
     gap: 0,
   },
   gap2: {
     gap: 2,
+  },
+  gap4: {
+    gap: 4,
   },
   gap6: {
     gap: 6,
@@ -721,6 +759,10 @@ export const globalStyles = StyleSheet.create({
   bottomBorderR12: {
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
+  },
+  bottomBorderR16: {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
   },
   bottomBorderR32: {
     borderBottomLeftRadius: 32,
@@ -902,6 +944,11 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.segoeUIBold,
   },
+  textSecondaryGreyHmedium14: {
+    fontSize: 14,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
+  },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
   HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
   HelveticaNeueMedium12: { fontSize: 12, ...fonts.HelveticaNeueMedium },
@@ -913,8 +960,16 @@ export const globalStyles = StyleSheet.create({
   },
 
   // TTHoves
+  ttHovesRegular8: {
+    fontSize: 8,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular12: {
     fontSize: 12,
+    ...fonts.ttHovesRegular,
+  },
+  ttHovesRegular14: {
+    fontSize: 14,
     ...fonts.ttHovesRegular,
   },
   ttHovesRegular16: {
@@ -945,6 +1000,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.ttHovesMedium,
   },
+  ttHovesDemiBold8: {
+    fontSize: 8,
+    ...fonts.ttHovesDemiBold,
+  },
   ttHovesDemiBold10: {
     fontSize: 10,
     ...fonts.ttHovesDemiBold,
@@ -961,13 +1020,46 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesDemiBold,
   },
+  ttHovesDemiBold18: {
+    fontSize: 18,
+    ...fonts.ttHovesDemiBold,
+  },
   ttHovesDemiBold20: {
     fontSize: 20,
     ...fonts.ttHovesDemiBold,
   },
-  ttHovesDemiBold18: {
-    fontSize: 18,
+  ttHovesDemiBold24: {
+    fontSize: 24,
     ...fonts.ttHovesDemiBold,
+  },
+
+  ttHovesBold10: {
+    fontSize: 10,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold12: {
+    fontSize: 12,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold14: {
+    fontSize: 14,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold16: {
+    fontSize: 16,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold18: {
+    fontSize: 18,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold20: {
+    fontSize: 20,
+    ...fonts.ttHovesBold,
+  },
+  ttHovesBold24: {
+    fontSize: 24,
+    ...fonts.ttHovesBold,
   },
 
   /* --- Divider --- */

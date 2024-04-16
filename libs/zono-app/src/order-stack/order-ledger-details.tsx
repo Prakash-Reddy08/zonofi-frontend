@@ -1,9 +1,10 @@
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { LedgerEntry } from './ledger-entry';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '../helpers';
+import { HeaderWithSub } from '../bottom-navigation-stack';
+import _ from 'lodash';
 
 interface OrderLedgerDetailsProps {
   legderData: {
@@ -22,43 +23,54 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
     <View>
       <Text
         style={[
-          globalStyles.poppinBold12,
-
-          globalStyles.pT10,
+          globalStyles.ttHovesDemiBold10,
+          globalStyles.pV20,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {Strings.ORD_SUMM}
+        {Strings.ORDER_SUMMARY}
       </Text>
-      <LedgerEntry
-        amount={getFormattedAmount(legderData.totalOrderValue)}
-        entry={Strings.TOTAL_ORDER_VAL}
-      />
-      <LedgerEntry
-        amount={getFormattedAmount(legderData.schemeSavings)}
-        entry={Strings.SCHEME_SAV}
-        credit={true}
-      />
+
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <HeaderWithSub
+            header={Strings.ORDER_AMOUNT}
+            sub={getFormattedAmount(legderData.totalOrderValue)}
+            subFontStyle={globalStyles.ttHovesMedium14}
+          />
+          <HeaderWithSub
+            header={Strings.TAX}
+            sub={getFormattedAmount(Number(legderData.tax))}
+            subFontStyle={globalStyles.ttHovesMedium14}
+            containerStyle={[globalStyles.mT20]}
+            isAmount={true}
+          />
+        </View>
+        <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <HeaderWithSub
+            header={Strings.SCHEME_SAV}
+            sub={getFormattedAmount(legderData.schemeSavings)}
+            subColor={colors['lightTheme'].cashyGreen}
+            subFontStyle={globalStyles.ttHovesMedium14}
+          />
+          <HeaderWithSub
+            header={Strings.NET_ORD_VAL}
+            sub={getFormattedAmount(Number(legderData.netOrderValue))}
+            subFontStyle={globalStyles.ttHovesMedium14}
+            isAmount={true}
+            containerStyle={[globalStyles.mT20]}
+          />
+        </View>
+        <View style={[{ alignSelf: 'flex-start' }]}>
+          <HeaderWithSub
+            header={Strings.GROSS_AMOUNT}
+            sub={getFormattedAmount(legderData.grossOrderValue)}
+            subFontStyle={globalStyles.ttHovesMedium14}
+          />
+        </View>
+      </View>
       <Divider
-        style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
-      />
-      <LedgerEntry
-        amount={getFormattedAmount(legderData.grossOrderValue)}
-        entry={Strings.GROSS_ORD_VAL}
-      />
-      <LedgerEntry
-        amount={getFormattedAmount(legderData.tax)}
-        entry={Strings.TAX}
-      />
-      <Divider
-        style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
-      />
-      <LedgerEntry
-        amount={getFormattedAmount(legderData.netOrderValue)}
-        entry={Strings.NET_ORD_VAL}
-      />
-      <Divider
-        style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
+        style={[globalStyles.divider, globalStyles.mV16, globalStyles.mB2]}
       />
     </View>
   );

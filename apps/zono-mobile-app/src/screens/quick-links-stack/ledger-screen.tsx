@@ -1,4 +1,10 @@
-import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -13,17 +19,17 @@ import {
   globalStyles,
   ComingSoonPlaceholder,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
+  MoreOptionsPopup,
+  SVGS,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import UltimateConfig from 'react-native-ultimate-config';
-import {
-  getSelectedPrincipalAccount,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-const COMING_SOON = true;
+
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
@@ -32,6 +38,10 @@ export const LedgerScreen: React.FC<
   const showSearchModal = () => ref?.current?.showSearchModal();
   const showFilter = () => ref?.current?.showFilterModal();
   const showDownloadModal = () => ref?.current?.showDownloadModal();
+
+  const [menuOptions, setMenuOptions] = useState(false);
+
+  const [transactionsRange, setTransactionRange] = useState('Last 1 Month');
 
   const [dateRange, setDateRange] = useState<{
     startDate: string;
@@ -42,8 +52,6 @@ export const LedgerScreen: React.FC<
   });
   const [openDateRange, setOpenDateRange] = useState(false);
 
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
@@ -52,6 +60,11 @@ export const LedgerScreen: React.FC<
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
       setDateRange({ startDate: startDate, endDate: endDate });
+      setTransactionRange(
+        `${moment(startDate).format('D MMM')} - ${moment(endDate).format(
+          'D MMM'
+        )}`
+      );
     },
     [setOpenDateRange, setDateRange]
   );
@@ -80,58 +93,99 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.LEDGER}
-        subHeaderText={selectedPrincipalAccount?.spaceName}
-        goBack={() => {
+        subHeaderText={`${transactionsRange} Transactions`}
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        tabBarConfig={{
-          showDownloadModal: showDownloadModal,
-          handlePresentModalPress: showFilter,
-          handlePresentSearchModalPress: showSearchModal,
-        }}
+        showMenuOptions
+        onMenuOptionClick={() => setMenuOptions(!menuOptions)}
+        onFilterClick={showFilter}
+        onSearchClick={showSearchModal}
         showSearch={true}
         showFilter={true}
       />
-      <AppliedFilters openFilters={showFilter} />
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mH12,
-          globalStyles.mT16,
-          globalStyles.mB8,
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.poppinSemiBold14,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
+      <View style={{ height: 'auto' }}>
+        <ScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.flexRow]}
         >
-          {Strings.DATE_RANGE_X.replace(
-            'X',
-            `${moment(dateRange.startDate).format('D MMM')} - ${moment(
-              dateRange.endDate
-            ).format('D MMM')}`
-          )}
-        </Text>
-        <TouchableOpacity onPress={() => setOpenDateRange(true)}>
-          <Text
+          <View
             style={[
-              globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].brandiesBlue },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mH12,
+              globalStyles.mT16,
+              globalStyles.mB8,
             ]}
           >
-            {Strings.CHANGE_DATE}
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setOpenDateRange(true)}
+              style={[
+                globalStyles.borderRd20,
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.p6,
+                globalStyles.pH14,
+                {
+                  borderWidth: 1,
+                  borderColor: colors['lightTheme'].black,
+                  backgroundColor: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              <SVGS.CalendarIcon />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+              >
+                {'  '}
+                {Strings.DATE_X.replace(
+                  'X',
+                  `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
+                    dateRange.endDate
+                  ).format('MMMM D')}`
+                )}
+              </Text>
+            </TouchableOpacity>
+            <AppliedFilters openFilters={showFilter} />
+          </View>
+        </ScrollView>
       </View>
       <View style={[globalStyles.mV6]}>
         <LedgerSummary dateRange={dateRange} />
       </View>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH16]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.Transactions}
+        </Text>
+      </View>
       <LedgerView dateRange={dateRange} />
       <LedgerScreenModalGroup ref={ref} dateRange={dateRange} />
+      {menuOptions && (
+        <MoreOptionsPopup
+          screen="ledgerDetails"
+          onDownloadClick={showDownloadModal}
+          backDropStyles={{ backgroundColor: 'transparent' }}
+          handleClickBackdrop={() => setMenuOptions(!menuOptions)}
+          containerStyles={{
+            alignSelf: 'flex-end',
+            top: 60,
+            bottom: 'none',
+            width: ACTUAL_WIDTH * 0.5,
+            right: ACTUAL_WIDTH * 0.03,
+          }}
+        />
+      )}
       <DatePickerModal
         locale="en"
         mode="range"

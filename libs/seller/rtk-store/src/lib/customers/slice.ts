@@ -13,6 +13,7 @@ import {
   Visits,
   MessageHistory,
   CustomerSummaryResponse,
+  CustomerAssignedDetail,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -56,6 +57,8 @@ export interface CustomersState {
   filterCustomerData: Customers;
   filterSearchedCustomer: Customers;
   divsionSortDirection: string;
+  allAssignedCustomers: CustomerAssignedDetail[];
+  selectedAssignedCustomer: CustomerAssignedDetail | null;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -90,6 +93,8 @@ export const initialCustomerState: CustomersState = {
   invoiceFilterInputs: defaultFilterInfo,
   paymentFilterInputs: defaultFilterInfo,
   divsionSortDirection: 'DESC',
+  allAssignedCustomers: [],
+  selectedAssignedCustomer: null,
 };
 
 export const customersSlice = createSlice({
@@ -341,12 +346,38 @@ export const customersSlice = createSlice({
     ) {
       state.customerSummary = action.payload;
     },
+    updateAllAssignedCustomers(
+      state,
+      action: PayloadAction<CustomerAssignedDetail[]>
+    ) {
+      state.allAssignedCustomers = action.payload;
+    },
+    updateSelectedAssignedCustomer(
+      state,
+      action: PayloadAction<CustomerAssignedDetail>
+    ) {
+      state.selectedAssignedCustomer = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       customersApi.endpoints.getCustomerSummary.matchFulfilled,
       (state, action) => {
         customersSlice.caseReducers.updateCustomerSummary(state, action);
+      }
+    );
+    builder.addMatcher(
+      customersApi.endpoints.getAllAssignedCustomers.matchFulfilled,
+      (state, action) => {
+        const updatedAction = {
+          payload: action.payload?.data || [],
+          type: action.type,
+        };
+
+        customersSlice.caseReducers.updateAllAssignedCustomers(
+          state,
+          updatedAction
+        );
       }
     );
   },
@@ -381,6 +412,8 @@ export const {
   clearReminderPayload,
   clearSession,
   setDivisionSortDirection,
+  updateAllAssignedCustomers,
+  updateSelectedAssignedCustomer,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -414,4 +447,14 @@ export const getDivisionSortDirection = createSelector(
 export const getCustomerSummary = createSelector(
   getCustomersSliceState,
   (state) => state.customerSummary
+);
+
+export const getAllAssignedCustomers = createSelector(
+  getCustomersSliceState,
+  (state) => state.allAssignedCustomers
+);
+
+export const getSelectedAssignedCustomer = createSelector(
+  getCustomersSliceState,
+  (state) => state.selectedAssignedCustomer
 );

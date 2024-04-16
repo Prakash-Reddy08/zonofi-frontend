@@ -1,53 +1,34 @@
+import { FlashList } from '@shopify/flash-list/src';
 import {
-  ListInputItemOptions,
-  OrderInvoice,
-  PoFile,
   VisitResponse,
-  getAppliedFilters,
-  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   getUserData,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetVisitsQuery,
-  useListPoOrdersMutation,
 } from '@zonofi/seller-rtk-store';
+import _, { camelCase, startCase } from 'lodash';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
-import { getSelectedFilterIds, usePagination } from '../helpers';
+import React from 'react';
 import {
-  ActivityIndicator,
-  FlatList,
   Pressable,
-  RefreshControl,
-  ScrollView,
-  View,
   Animated as RNAnimated,
+  RefreshControl,
+  Text,
+  View,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import _ from 'lodash';
-import { TrackPOCard } from './track-po-card';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { InvoiceDownloadModal } from '../order-stack';
-import { SVGS } from '../assets';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
-import { FlashList } from '@shopify/flash-list/src';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
-import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
+import { SVGS } from '../assets';
+import { Avatar, EmptyStateView, ListShimmerLoader } from '../common';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 
 interface CheckInsViewProps {
   navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
-  // dateRange?: any;
+  dateRange?: any;
 }
 
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
@@ -56,11 +37,11 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   navigate,
   paddingTop = 0,
   headerTransparentOnScroll,
-  // dateRange,
+  dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-  const { id } = useAppSelector(getUserData);
-
+  const { id, inviteId } = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -74,14 +55,14 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
   React.useEffect(() => {
-    if (id) {
+    if (inviteId) {
       fetchVisits({
-        startDate: moment().subtract(30, 'days').toString(),
-        endDate: moment().toString(),
-        userId: id,
+        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+        userId: inviteId,
       });
     }
-  }, [id]);
+  }, [inviteId, dateRange]);
 
   const renderItem = React.useCallback(({ item }: { item: VisitResponse }) => {
     return <VisitListItem item={item} />;
@@ -97,6 +78,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       onScroll={RNAnimated.event(
         [
@@ -134,6 +116,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       contentContainerStyle={{
         paddingTop: paddingTop,
         paddingHorizontal: 12,
+        backgroundColor: colors['lightTheme'].background,
       }}
       renderItem={({ item }) => <VisitListItem item={item} />}
       ListEmptyComponent={() =>
@@ -177,37 +160,32 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        <View
-          style={[
-            globalStyles.borderR42,
-            globalStyles.p10,
-            {
-              backgroundColor:
-                colors['lightTheme'].brandiesBlue10PercentOpacity,
-            },
-          ]}
-        >
-          <SVGS.ShopLocation />
-        </View>
+        <Avatar
+          title={item.workspaceInfo?.spaceName || ''}
+          size={36}
+          labelStyles={[globalStyles.ttHovesMedium12]}
+        />
         <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.pL8]}>
           <Text
             style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {item?.workspaceInfo?.spaceName
-              ? item?.workspaceInfo?.spaceName
+              ? startCase(camelCase(item?.workspaceInfo?.spaceName))
               : '-'}
           </Text>
           <Text
             style={[
-              globalStyles.poppinMedium12,
+              globalStyles.ttHovesMedium12,
 
-              { color: colors['lightTheme'].textPrimary },
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {item?.workspaceInfo?.address ? item?.workspaceInfo?.address : '-'}
+            {item?.workspaceInfo?.address
+              ? startCase(camelCase(item?.workspaceInfo?.address))
+              : '-'}
           </Text>
         </View>
       </View>
@@ -218,14 +196,38 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item }) => {
           sub={
             item.visitedDateTime ? formatDateTime(item.visitedDateTime) : '-'
           }
-          headerFontStyle={[globalStyles.HelveticaNeueMedium12]}
-          subFontStyle={[globalStyles.HelveticaNeueMedium12]}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        />
+        <HeaderWithSub
+          header="Orders"
+          sub={'-'}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
         />
         <HeaderWithSub
           header="Collection"
           sub={'-'}
-          headerFontStyle={[globalStyles.HelveticaNeueMedium12]}
-          subFontStyle={[globalStyles.HelveticaNeueMedium12]}
+          headerFontStyle={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+          subFontStyle={[
+            globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
           alignContents="flex-end"
         />
       </View>
@@ -241,7 +243,5 @@ function formatDateTime(visitedDateTime) {
   const utcDateTime = moment.utc(visitedDateTime);
   const localDateTime = utcDateTime.local(); // Convert to user's locale if needed
 
-  return `${localDateTime.format('MMMM Do YYYY')} at ${localDateTime.format(
-    'h:mm A'
-  )}`;
+  return `${moment(visitedDateTime).format('MMMM D, h:mm a')}`;
 }

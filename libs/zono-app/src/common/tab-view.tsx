@@ -2,11 +2,12 @@ import {
   StyleProp,
   StyleSheet,
   TextStyle,
-  TouchableOpacity,
   View,
   ViewStyle,
   Animated as RNAnimated,
   Linking,
+  StatusBar,
+  ImageBackground,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
@@ -24,15 +25,15 @@ import { DrawerActions, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { BlurView } from '@react-native-community/blur';
-import { ZonoDistributorHomeScreenHeader } from '../bottom-navigation-stack';
 import {
   getSelectedPrincipalAccount,
   getUserData,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
-import header from 'libs/seller/channels-stack/src/lib/createChannel/header';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { TopHeader, TopHeaderProps } from './top-header';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -53,6 +54,7 @@ interface TabViewProps {
     appliedFilterComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
+    onCalendarClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -78,6 +80,7 @@ interface headerProp {
   showWhatsapp?: boolean;
   showCart?: boolean;
   showFeeds?: boolean;
+  showCalender?: boolean;
 }
 
 interface TabBarRefObject {
@@ -94,7 +97,7 @@ export const TabView: React.FC<TabViewProps> = ({
   renderScene,
   bottomInsets = 0,
   currScreenName,
-  tabBarBackgroundColor = colors['lightTheme'].header,
+  tabBarBackgroundColor = colors['lightTheme'].transparent,
   headerTransparentOnScroll,
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
@@ -153,6 +156,38 @@ export const TabView: React.FC<TabViewProps> = ({
     navigation?.canGoBack() && navigation?.goBack();
   };
 
+  const topHeaderProps: TopHeaderProps = {
+    headerText: headerProps?.headerText ?? '',
+    subHeaderText: selectedPrincipalAccount?.spaceName ?? '',
+    onGoBack: headerProps?.showNavigator
+      ? () => {
+          navigation?.canGoBack && navigation?.goBack();
+        }
+      : false,
+    onCartClick: headerProps?.showCart ? navigateToCart : false,
+    containerStyles: {
+      ...globalStyles.pB2,
+    },
+    showFilter: headerProps?.showFilter,
+    showSearch: headerProps?.showSearch,
+    showCalender: headerProps?.showCalender,
+    onOpenMenuDrawer: headerProps?.showMenuDrawer
+      ? () => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }
+      : false,
+    onWhatsAppClick: headerProps?.showWhatsapp
+      ? () =>
+          Linking.openURL(
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+          )
+      : false,
+    onFilterClick: tabBarConfig?.handlePresentModalPress,
+    onSearchClick: tabBarConfig?.handlePresentSearchModalPress,
+    onCalendarClick: tabBarConfig?.onCalendarClick,
+    blurryBackground: false,
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -192,48 +227,22 @@ export const TabView: React.FC<TabViewProps> = ({
           globalStyles.posAbsolute,
           globalStyles.width100,
           {
-            backgroundColor: colors['lightTheme'].white,
+            backgroundColor: colors['lightTheme'].transparent,
             top: top,
           },
         ]}
       >
-        {tabBarConfig?.showHeader && (
-          <ZonoDistributorHomeScreenHeader
-            headerText={headerProps?.headerText ?? ''}
-            subHeaderText={selectedPrincipalAccount?.spaceName ?? ''}
-            goBack={
-              headerProps?.showNavigator
-                ? () => {
-                    navigation?.canGoBack && navigation?.goBack();
-                  }
-                : false
-            }
-            onCartHandler={headerProps?.showCart ? navigateToCart : false}
-            containerStyles={{
-              ...globalStyles.pB2,
-            }}
-            showFilter={headerProps?.showFilter}
-            showSearch={headerProps?.showSearch}
-            onOpenMenuDrawer={
-              headerProps?.showMenuDrawer
-                ? () => {
-                    navigation?.dispatch(DrawerActions?.toggleDrawer());
-                  }
-                : false
-            }
-            onWhatsAppClick={
-              headerProps?.showWhatsapp
-                ? () =>
-                    Linking.openURL(
-                      `whatsapp://send?phone=${userData?.mobile?.slice(
-                        1
-                      )}&text=Hi`
-                    )
-                : false
-            }
-            tabBarConfig={tabBarConfig}
-          />
-        )}
+        <ImageBackground
+          source={PNGS.HeaderBackgroundSmall}
+          resizeMode="stretch"
+          style={{
+            height: tabBarConfig?.height + 120,
+            width: ACTUAL_WIDTH,
+            position: 'absolute',
+            top: -StatusBar.currentHeight,
+          }}
+        ></ImageBackground>
+        {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View
           style={[
             {
@@ -243,34 +252,31 @@ export const TabView: React.FC<TabViewProps> = ({
                   : colors['lightTheme'].transparent,
             },
             globalStyles.bottomBorderR12,
+            globalStyles.mT5,
           ]}
         >
           <AboveTabBarComponent />
-          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-            <View style={[globalStyles.alignSelfCenter]}>
-              <TabBar
-                currScreenName={currScreenName}
-                ref={tabBarRef}
-                onTabSliderChange={(arg) => {
-                  onTabSliderChange?.(arg);
-                }}
-                slider={scrollAnimatedSharedValue}
-                texts={texts}
-                containerStyle={tabBarConfig?.tabContainerStyle}
-                height={tabBarConfig?.height}
-                paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
-                safeMargins={tabBarConfig?.safeMargins}
-                slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
-                slideTextColor={tabBarConfig?.tabViewTextColor}
-                sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
-                sliderTextColor={tabBarConfig?.tabSliderTextColor}
-                textStyle={tabBarConfig?.textStyle}
-                onTabSlidingIndex={(index) => {
-                  pagerRef?.current?.setPage(index);
-                }}
-              />
-            </View>
-          </View>
+          <TabBar
+            currScreenName={currScreenName}
+            ref={tabBarRef}
+            onTabSliderChange={(arg) => {
+              onTabSliderChange?.(arg);
+            }}
+            slider={scrollAnimatedSharedValue}
+            texts={texts}
+            containerStyle={tabBarConfig?.tabContainerStyle}
+            height={tabBarConfig?.height}
+            paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
+            safeMargins={tabBarConfig?.safeMargins}
+            slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
+            slideTextColor={tabBarConfig?.tabViewTextColor}
+            sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
+            sliderTextColor={tabBarConfig?.tabSliderTextColor}
+            textStyle={tabBarConfig?.textStyle}
+            onTabSlidingIndex={(index) => {
+              pagerRef?.current?.setPage(index);
+            }}
+          />
           <BelowTabBarComponent />
         </View>
         <AppliedFilterComponent />

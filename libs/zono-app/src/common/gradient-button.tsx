@@ -33,13 +33,11 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   gradientColor = Object.values(colors['lightTheme'].darkBlueGradient),
   containerStyle = [
     globalStyles.alignItemsCenter,
-    UltimateConfig.APP === AppName.PHARMCONNECT
-      ? globalStyles.borderRd6
-      : globalStyles.borderRd50,
+    globalStyles.borderRd50,
     globalStyles.pV16,
   ],
   textStyle = [
-    globalStyles.poppinBold16,
+    globalStyles.ttHovesDemiBold16,
     { color: colors['lightTheme'].textTertiary },
   ],
 }) => {

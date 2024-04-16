@@ -15,4 +15,5 @@ export * from './auth-stack';
 export * from './principal-stack';
 export * from './account-stack';
 export * from './zono-distributor-bottom-navigation-stack';
-export * from './side-drawer-stack'
+export * from './side-drawer-stack';
+export * from './sales-rep-bottom-navigation-stack';

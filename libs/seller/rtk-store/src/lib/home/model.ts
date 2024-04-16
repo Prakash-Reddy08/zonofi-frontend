@@ -125,9 +125,10 @@ export interface CumulativeCampaignsReq {
 export type CumulativeCampaignsRes = Record<string, CumulativeCampaign[]>;
 
 export interface CumulativeCampaign {
-  sellerworkspaceId: string;
   spaceName: string;
   imageUrl: string;
+  saleType: string;
+  description: string;
 }
 
 export interface CumulativeCampaignDetails extends Principal {

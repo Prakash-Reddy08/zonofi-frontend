@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
@@ -15,8 +15,10 @@ import {
   dispatch,
   getActivePoOrderFiles,
   getSelectedPrincipalAccount,
+  getUserData,
   store,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyCollectionListQuery,
@@ -30,9 +32,10 @@ import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { ImportSourceEnum } from '../types';
+import { StatusBar } from 'react-native';
+import { ImportSourceEnum, InviteUserType } from '../types';
 
 interface ProductsViewProps {
   navigation: any;
@@ -57,13 +60,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const [fetchProductsByTeamMember, productsByTeamMemberResponse] =
+    useGetCfaProductsListMutation();
+
   const [fetchCart] = useLazyListCartQuery();
   const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-
+  const isSalesRoleEnabled =
+    getUserData(store.getState()).inviteUserType === InviteUserType.SALES;
   const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
     (file) => file.importSource === ImportSourceEnum.MANUAL
   );
@@ -77,10 +84,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
+  const FetchProducts = isSalesRoleEnabled
+    ? fetchProductsByTeamMember
+    : fetchProducts;
+  const FetchProductsResponse = isSalesRoleEnabled
+    ? productsByTeamMemberResponse
+    : fetchProductsResponse;
 
   const { productsData } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
+    fetchProducts: FetchProducts,
+    fetchProductsResponse: FetchProductsResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
   });
@@ -120,7 +133,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (!_.isEmpty(fetchProductsResponse?.data?.products)) {
+    if (!_.isEmpty(FetchProductsResponse?.data?.products)) {
       nextPage();
     }
   };
@@ -129,7 +142,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     if (
       !config.loading &&
       !config.paginatedLoading &&
-      fetchProductsResponse?.data
+      FetchProductsResponse?.data
     ) {
       if (pageNo === 1) {
         setProductsList(productsData);
@@ -141,14 +154,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   useEffect(() => {
     paginate(
-      fetchProductsResponse,
-      fetchProductsResponse?.data?.products,
+      FetchProductsResponse,
+      FetchProductsResponse?.data?.products,
       () => {}
     );
-  }, [fetchProductsResponse]);
+  }, [FetchProductsResponse]);
 
   const renderItem = React.useCallback(
-    ({ item }) => (
+    ({ item, index }) => (
       <ProductsInfoCard
         onPress={(id) => {
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -157,6 +170,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           });
         }}
         item={item}
+        index={index}
       />
     ),
     []
@@ -174,6 +188,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <>
+      <StatusBar translucent backgroundColor={'transparent'} />
+
       <AnimatedFlashList
         data={productsList}
         onScroll={RNAnimated.event(
@@ -192,9 +208,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         )}
         estimatedItemSize={180}
         contentContainerStyle={{
-          paddingHorizontal: 12,
+          paddingHorizontal: 14,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           paddingBottom: globalStyles.pB100.paddingBottom,
+          backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
         renderItem={renderItem}
@@ -215,66 +232,84 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       />
       {totalManualSkuCounts > 0 && (
         <LinearGradient
-          colors={['#2ABB7F', '#005532']}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 1, y: 1 }}
+          colors={['#FCFCFC00', '#FAFAFA', '#FAFAFA']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
           style={[
             {
               position: 'absolute',
-              bottom: 2,
-              width: SCREEN_WIDTH * 0.95,
-              maxWidth: SCREEN_WIDTH * 0.95,
+              bottom: 0,
+              width: SCREEN_WIDTH,
+              height: SCREEN_HEIGHT * 0.15,
             },
             globalStyles.alignSelfCenter,
             globalStyles.p12,
-            globalStyles.borderRd10,
             globalStyles.pL16,
             globalStyles.pV14,
           ]}
         >
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white, fontSize: 14 },
-                  fonts.ttHovesMedium,
-                ]}
+          <LinearGradient
+            colors={['#2ABB7F', '#005532']}
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              {
+                position: 'absolute',
+                bottom: 2,
+                width: SCREEN_WIDTH * 0.95,
+                maxWidth: SCREEN_WIDTH * 0.95,
+              },
+              globalStyles.alignSelfCenter,
+              globalStyles.p12,
+              globalStyles.borderRd10,
+              globalStyles.pL16,
+              globalStyles.pV14,
+            ]}
+          >
+            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+              <View style={[globalStyles.flexColumn]}>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white, fontSize: 14 },
+                    fonts.ttHovesMedium,
+                  ]}
+                >
+                  {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
+                </Text>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white, fontSize: 10 },
+                    fonts.ttHovesRegular,
+                  ]}
+                >
+                  <Text>Savings from scheme</Text>
+                  <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[globalStyles.flexRowAlCenterJcCenter]}
+                onPress={navigateToCart}
               >
-                {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
-              </Text>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white, fontSize: 10 },
-                  fonts.ttHovesRegular,
-                ]}
-              >
-                <Text>Savings from scheme</Text>
-                <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
-              </Text>
+                <Text
+                  style={[
+                    { color: colors['lightTheme'].white },
+                    globalStyles.ttHovesDemiBold16,
+                  ]}
+                >
+                  {Strings.VIEW_CART}
+                </Text>
+                <Icon
+                  type="antdesign"
+                  name="right"
+                  size={18}
+                  style={{
+                    color: colors['lightTheme'].white,
+                    marginLeft: globalStyles.mL8.marginLeft,
+                  }}
+                />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenterJcCenter]}
-              onPress={navigateToCart}
-            >
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                View Cart
-              </Text>
-              <Icon
-                type="antdesign"
-                name="right"
-                size={18}
-                style={{
-                  color: colors['lightTheme'].white,
-                  marginLeft: globalStyles.mL8.marginLeft,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
+          </LinearGradient>
         </LinearGradient>
       )}
     </>

@@ -19,56 +19,52 @@ import {
   SortFilters,
   Strings,
   TabView,
-  TrackPOView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { getTabsCurrentIndex, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  clearAppliedFilter,
+  dispatch,
+  getTabsCurrentIndex,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+
 import { BlurView } from '@react-native-community/blur';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DatePickerModal } from 'react-native-paper-dates';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const DayBookScreen: React.FC<
   BottomNavigationSalesRepStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
-  // const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  // const ordersScreenSearchFilterBottomSheetModalRef =
-  //   React.useRef<BottomSheetModal>(null);
-
-  // // callbacks
-  // const handlePresentModalPress = React.useCallback(() => {
-  //   bottomSheetModalRef.current?.present();
-  // }, []);
-
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
     endDate: string;
   }>({
     startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().toString(),
+    endDate: moment().endOf('day').toString(),
   });
 
-  console.log(JSON.stringify(dateRange), 'ADAFETW');
-
   const [openDateRange, setOpenDateRange] = React.useState(false);
-
-  const { top } = useSafeAreaInsets();
-  // const frame = useSafeAreaFrame();
-  // const headerHeight = getDefaultHeaderHeight(frame, false, top);
-  const [headerHeight, setHeaderHeight] = React.useState(0);
+  const [datesChanged, setDatesChanged] = React.useState(false);
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
+
+  const handlePresentModalPress = React.useCallback(() => {
+    filterModalRef.current?.present();
+  }, []);
+
+  const handlePresentSearchModalPress = () => {
+    ordersScreenSearchFilterBottomSheetModalRef.current?.present();
+  };
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -77,25 +73,30 @@ export const DayBookScreen: React.FC<
   const onConfirm = React.useCallback(
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
+      setDatesChanged(true);
       setDateRange({ startDate: startDate, endDate: endDate });
     },
     [setOpenDateRange, setDateRange]
   );
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     return () => {
-  //       dispatch(clearAppliedFilter());
-  //       dispatch(updateSearchKey(''));
-  //     };
-  //   }, [])
-  // );
+  const onCalendarClick = React.useCallback(() => {
+    setOpenDateRange(true);
+  }, []);
+  
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
 
-  const navigateToOrderDetails = (id: number) => {
+  const navigateToOrderDetails = (id: number, customerId?: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id },
+      params: { id: id, customerId: customerId },
     });
   };
 
@@ -114,6 +115,8 @@ export const DayBookScreen: React.FC<
       paddingTop={props?.absoluteHeaderHeight}
       navigate={navigateToOrderDetails}
       dateRange={dateRange}
+      setDatesChanged={setDatesChanged}
+      datesChanged={datesChanged}
       headerTransparentOnScroll={headerTransparentOnScroll}
     />
   );
@@ -124,6 +127,7 @@ export const DayBookScreen: React.FC<
       navigate={(id) => {}}
       paddingTop={props?.absoluteHeaderHeight}
       headerTransparentOnScroll={headerTransparentOnScroll}
+      dateRange={dateRange}
     />
   );
 
@@ -137,57 +141,6 @@ export const DayBookScreen: React.FC<
     { key: 'second', title: Strings.CHECKINS },
   ];
 
-  const AboveTabBarComponent = () => {
-    return (
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mT30,
-          { paddingHorizontal: 25 },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.poppinSemiBold24,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          Day Book
-        </Text>
-
-        {currentTabIndex === 0 && (
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              onPress={() => {
-                ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-              }}
-            >
-              <Icon
-                name="search1"
-                type="antdesign"
-                color="#808285"
-                size={23}
-                style={[globalStyles.mR16]}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                filterModalRef?.current?.present();
-              }}
-            >
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                color="#808285"
-                size={23}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    );
-  };
   return (
     <View style={{ flex: 1, backgroundColor: 'red' }}>
       <TabView
@@ -197,19 +150,36 @@ export const DayBookScreen: React.FC<
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
-          tabsTextColor: colors['lightTheme'].textPrimary,
-          tabSliderTextColor: colors['lightTheme'].crayolaBlue,
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textPrimary,
-          tabViewBackgroundColor: '#f3f3f3',
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           internalItemPaddingHorizontal: 20,
           // tabSliderBackgroundColor: colors['lightTheme'].red,
           // belowTabBarComponent: belowTabBarComponent,
           // appliedFilterComponent: appliedFilterComponent,
-          aboveTabBarComponent: AboveTabBarComponent,
+          // aboveTabBarComponent: AboveTabBarComponent,
           // showBack: true,
+          showHeader: true,
+          handlePresentModalPress,
+          handlePresentSearchModalPress,
+          onCalendarClick,
         }}
-        viewBackgroundColor={'white'}
+        headerProps={{
+          headerText: Strings.DAYBOOK,
+          showFilter: currentTabIndex == 0,
+          showSearch: currentTabIndex === 0,
+          showCalender: true,
+          showMenuDrawer: true,
+        }}
+        viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />
@@ -238,6 +208,21 @@ export const DayBookScreen: React.FC<
           initialSortField={InitialSortValues.initialOrderSort}
         />
       )}
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        startDate={moment(dateRange.startDate).toDate()}
+        endDate={
+          dateRange.endDate
+            ? moment(dateRange.endDate).toDate()
+            : moment(dateRange.startDate).toDate()
+        }
+        onConfirm={onConfirm}
+        saveLabel="save"
+        label="Select Range"
+      />
     </View>
   );
 };

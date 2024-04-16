@@ -19,10 +19,11 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 interface DownloadItemProps {
   displayText?: string;
   fileName: string;
-  onDownload: () => void;
+  onDownload?: () => void;
   isLoading?: boolean;
   disabled?: boolean;
   format: string;
@@ -30,6 +31,7 @@ interface DownloadItemProps {
   subText?: string;
   apiEndPoint?: string;
   onClose: () => void;
+  requestBody?: object;
 }
 
 const mimeMap = {
@@ -47,6 +49,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   isDownloadComplete,
   subText = '',
   apiEndPoint = '',
+  requestBody,
   onClose,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
@@ -56,7 +59,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   const setLoading = (state: boolean) => {
     setIsDownloading(state);
   };
- 
+
   const onPressViewDocument = async () => {
     await shareFile(
       fileName,
@@ -65,7 +68,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       setLoading,
       true,
       format,
-      false
+      false,
+      requestBody
     );
   };
 
@@ -76,7 +80,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     setLoading: (state: boolean) => void,
     download = false,
     type = 'pdf',
-    isSignedUrl = false
+    isSignedUrl = false,
+    requestBody?: any
   ) => {
     setLoading(true);
     const dirs = ReactNativeBlobUtil.fs.dirs;
@@ -118,7 +123,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       },
     })
       .fetch(
-        'GET',
+        requestBody ? 'POST' : 'GET',
         url,
         isSignedUrl
           ? {
@@ -128,7 +133,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               Accept: getMimeType(type),
               'Content-Type': getMimeType(type),
               Authorization: `Bearer ${accessToken}`,
-            }
+            },
+        requestBody ? JSON.stringify(requestBody) : null
       )
       .then(async (res) => {
         if (!download) {
@@ -159,6 +165,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               color: disabled
                 ? colors['lightTheme'].textSecondary
                 : colors['lightTheme'].textPrimary,
+              maxWidth: SCREEN_WIDTH * 0.8,
             },
           ]}
         >
@@ -170,6 +177,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
               globalStyles.poppinMedium12,
               {
                 color: colors['lightTheme'].textSecondary,
+                maxWidth: SCREEN_WIDTH * 0.8,
               },
             ]}
           >

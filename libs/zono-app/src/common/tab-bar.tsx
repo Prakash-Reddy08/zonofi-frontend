@@ -23,9 +23,8 @@ import {
   store,
   updateTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
-import { AppName } from '../types';
 import { ACTUAL_WIDTH } from '../constants';
+import { StatusBar } from 'react-native';
 
 interface TabBarProps {
   texts: string[];
@@ -58,7 +57,7 @@ export const TabBar = forwardRef(
       sliderTextColor = colors['lightTheme'].textPrimary,
       sliderBackgroundColor = colors['lightTheme'].secondary,
       slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
-      textStyle = globalStyles.poppinSemiBold12,
+      textStyle = globalStyles.ttHovesMedium16,
       containerStyle = [],
       slider,
       onTabSlidingIndex,
@@ -126,56 +125,70 @@ export const TabBar = forwardRef(
     }, [currentIndex]);
 
     return (
-      <View
-        style={[
-          workspace.isSeller ? globalStyles.borderRd6 : globalStyles.borderRd6,
-          globalStyles.flexRowAlCenterJcSpaceEve,
-          globalStyles.mT10,
-          {
-            backgroundColor: slideBackgroundColor,
-            height: workspace.isSeller ? height + 7 : height,
-            width: workspace.isSeller
-              ? measurements.width + 5
-              : ACTUAL_WIDTH * 0.92,
-          },
-          containerStyle,
-        ]}
-      >
-        {texts.map((val, index) => (
-          <Pressable
-            ref={pressableRef}
-            key={Math.random() * index}
-            onLayout={(event) => {
-              onLayout(event, index);
+      <>
+        <StatusBar translucent backgroundColor={'transparent'} />
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.pH16,
+            globalStyles.gap16,
+            globalStyles.borderSolidBottomWidth1,
+            {
+              borderBottomColor: colors['lightTheme'].grey50Opacity,
+            },
+            containerStyle,
+          ]}
+        >
+          {texts.map((val, index) => (
+            <Pressable
+              ref={pressableRef}
+              key={Math.random() * index}
+              onLayout={(event) => {
+                onLayout(event, index);
+              }}
+              onPress={() => {
+                onTabPressAnimate(index);
+              }}
+              style={[
+                globalStyles.pH8,
+                globalStyles.pB16,
+                {
+                  borderBottomWidth: 2,
+                  borderBottomColor:
+                    index === currentIndex ? sliderTextColor : 'transparent',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  {
+                    color:
+                      index === currentIndex ? sliderTextColor : slideTextColor,
+                  },
+                  textStyle,
+                ]}
+              >
+                {val}
+              </Text>
+            </Pressable>
+          ))}
+          {/* <TabSlider
+            currentIndex={currentIndex}
+            setCurrentIndex={onTabTriggerAction}
+            sharedValue={sharedValue}
+            slider={slider}
+            texts={texts}
+            xCoordinatesAndWidths={textXCoordinates}
+            sliderBackgroundColor={sliderBackgroundColor}
+            sliderTextColor={sliderTextColor}
+            textStyle={textStyle}
+            height={height}
+            onTabSlideEvent={(index) => {
+              onTabSlidingIndex?.(index);
             }}
-            onPress={() => {
-              onTabPressAnimate(index);
-            }}
-            style={[
-              globalStyles.alignItemsCenter,
-              globalStyles.justifyContentCenter,
-              { flex: workspace.isSeller ? 0.48 : 1 },
-            ]}
-          >
-            <Text style={[{ color: slideTextColor }, textStyle]}>{val}</Text>
-          </Pressable>
-        ))}
-        <TabSlider
-          currentIndex={currentIndex}
-          setCurrentIndex={onTabTriggerAction}
-          sharedValue={sharedValue}
-          slider={slider}
-          texts={texts}
-          xCoordinatesAndWidths={textXCoordinates}
-          sliderBackgroundColor={sliderBackgroundColor}
-          sliderTextColor={sliderTextColor}
-          textStyle={textStyle}
-          height={height}
-          onTabSlideEvent={(index) => {
-            onTabSlidingIndex?.(index);
-          }}
-        />
-      </View>
+          /> */}
+        </View>
+      </>
     );
   }
 );

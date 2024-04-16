@@ -1,15 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
   Animated as RNAnimated,
+  StatusBar,
 } from 'react-native';
 import { EmptyStateView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
-import { SVGS } from '../assets';
 import {
   Scheme,
   clearAppliedFilter,
@@ -23,6 +22,7 @@ import {
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { useFocusEffect } from '@react-navigation/native';
+import { SVGS } from '../assets';
 
 interface SchemesViewProps {
   navigation: any;
@@ -123,54 +123,58 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <RNAnimated.FlatList
-      data={schemesList}
-      style={[globalStyles.mH12]}
-      onScroll={RNAnimated.event(
-        [
-          {
-            nativeEvent: {
-              contentOffset: {
-                y: headerTransparentOnScroll,
+    <>
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <RNAnimated.FlatList
+        data={schemesList}
+        style={[globalStyles.mH12]}
+        onScroll={RNAnimated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: headerTransparentOnScroll,
+                },
               },
             },
-          },
-        ],
-        {
-          useNativeDriver: true,
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        contentContainerStyle={{
+          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
+          backgroundColor: colors['lightTheme'].background,
+        }}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <SchemesInfoCard
+            onPress={(id) => {
+              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
+                params: { id: id },
+              });
+            }}
+            schemeItem={item}
+          />
+        )}
+        keyExtractor={(item, index) => index.toString()}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.001}
+        ListFooterComponent={
+          config.paginatedLoading && <ActivityIndicator size={'large'} />
         }
-      )}
-      contentContainerStyle={{
-        paddingBottom: globalStyles.pB100.paddingBottom,
-        paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
-      }}
-      showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <SchemesInfoCard
-          onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
-              params: { id: id },
-            });
-          }}
-          schemeItem={item}
-        />
-      )}
-      keyExtractor={(item, index) => index.toString()}
-      onEndReached={handleEndReached}
-      onEndReachedThreshold={0.001}
-      ListFooterComponent={
-        config.paginatedLoading && <ActivityIndicator size={'large'} />
-      }
-      ListEmptyComponent={() => (
-        <EmptyStateView
-          icon={<SVGS.NoProduct />}
-          headerText={"Sorry! We coundn't find any schemes"}
-        />
-      )}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    />
+        ListEmptyComponent={() => (
+          <EmptyStateView
+            icon={<SVGS.NoProduct />}
+            headerText={"Sorry! We coundn't find any schemes"}
+          />
+        )}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+    </>
   );
 };

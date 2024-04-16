@@ -5,6 +5,7 @@ import { DownloadLedgerModal } from './download-ledger-modal';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DateRange, ScreenHeaderModalGroupRefObject } from '../types';
+import { SortFilters } from '../constants';
 
 interface LedgerScreenModalGroupProps {
   dateRange: DateRange;
@@ -44,6 +45,7 @@ export const LedgerScreenModalGroup = forwardRef(
         <LedgerSearchModal ref={searchRef} dateRange={dateRange} />
         <RNSmartFilter
           ref={filterRef}
+          sortFilters={[SortFilters.byTransactionDate, SortFilters.byAmount]}
           listInputItemOptions={[ListInputItemOptions.ledgerTransactionType]}
         />
         <DownloadLedgerModal ref={downloadRef} dateRange={dateRange} />

@@ -393,6 +393,8 @@ export interface PaymentDetailsRequest {
 export interface PaymentIdRequest {
   paymentId: string;
   includeSettlement: boolean;
+  workspaceId?: string;
+  sellerWorkspaceId?: string;
 }
 
 export interface PaymentSummaryDetailsRequest {
@@ -1386,4 +1388,16 @@ interface PaymentPreferences {
   wallet: boolean;
   creditCard: boolean;
   debitCard: boolean;
+}
+
+export interface AmountCollectedBySalesManRes {
+  AmountCollected: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface AmountCollectedBySalesManReq {
+  startDate: string;
+  endDate: string;
+  customerId: string;
 }

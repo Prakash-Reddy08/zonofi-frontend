@@ -26,17 +26,24 @@ import {
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   fonts,
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
+  CheckInModal,
+  InviteUserType,
+  CheckinModalType,
+  MissedCheckinButton,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
+  getCampaigns,
+  getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  getVisitedCustomers,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -44,11 +51,10 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
+import { camelCase, startCase } from 'lodash';
 
-import SummerSale from '../../assets/pngs/summer-sell-offer.png';
+const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
 
-const IMAGE_WIDTH = ACTUAL_WIDTH * 0.95;
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
@@ -56,16 +62,45 @@ export const HomeScreen: React.FC<
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store?.getState());
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const handlePressCheckinModal = React.useCallback(() => {
+    checkinBottomSheetModalRef.current?.present();
+  }, []);
+
   const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const visitedCustomersList = useAppSelector(getVisitedCustomers);
+  const foundCurrentCustomerInVisitedList = React.useMemo(
+    () =>
+      visitedCustomersList.find(
+        (visitedCustomer) =>
+          visitedCustomer?.customerId === selectedAssignedCustomer?.id
+      ),
+    [visitedCustomersList, selectedAssignedCustomer]
+  );
+
   const { goToNth } = useCopilot();
+  const allCampaigns = getCampaigns(store.getState());
+
+  const filteredCampaigns = React.useMemo(
+    () =>
+      allCampaigns.filter(
+        (campaign) =>
+          campaign.principalWorkspaceId ===
+          selectedPrincipalAccount.principalWorkspaceId
+      ),
+    [allCampaigns, selectedPrincipalAccount]
+  );
 
   React.useEffect(() => {
     getData();
@@ -100,7 +135,9 @@ export const HomeScreen: React.FC<
   };
 
   const navigateToOrders = () => {
-    navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+    });
   };
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
@@ -184,21 +221,24 @@ export const HomeScreen: React.FC<
         globalStyles.flex1,
         // globalStyles.mT24,
         // globalStyles.mB24,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
-      <ZonoDistributorHomeScreenHeader
-        headerText={selectedPrincipalAccount.spaceName}
-        subHeaderText={SubHeader}
-        goBack={() => {
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <TopHeader
+        headerText={selectedPrincipalAccount?.spaceName}
+        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        onCartHandler={navigateToCart}
-        onWhatsAppClick={() =>
-          Linking.openURL(
-            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-          )
+        onCartClick={navigateToCart}
+        onWhatsAppClick={
+          isSalesRoleEnabled
+            ? false
+            : () =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+                )
         }
       />
       <ScrollView>
@@ -213,27 +253,47 @@ export const HomeScreen: React.FC<
           }}
           locations={[0, 0.4]}
         >
+          {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
+            <MissedCheckinButton onPress={handlePressCheckinModal} />
+          )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
           <View style={[globalStyles.mT16]}>
             <LedgerInfoScroll />
           </View>
-          <Pressable onPress={navigateToSchemes}>
-            <Image
-              source={SummerSale}
-              style={[
-                globalStyles.mT16,
-                {
-                  alignSelf: 'center',
-                  width: IMAGE_WIDTH,
-                  height: IMAGE_HEIGHT,
-                  borderRadius: 12,
-                  marginBottom: 20,
-                },
+          {filteredCampaigns?.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[globalStyles.mT16, globalStyles.pH16]}
+              contentContainerStyle={[
+                globalStyles.pR20,
+                globalStyles.alignItemsCenter,
+                globalStyles.gap12,
               ]}
-              resizeMode="cover"
-            />
-          </Pressable>
+            >
+              {filteredCampaigns?.map((campaign, index) => (
+                <Pressable
+                  onPress={() => {
+                    navigateToSchemes();
+                  }}
+                >
+                  <Image
+                    key={index}
+                    source={{ uri: campaign.imgUrl }}
+                    style={[
+                      {
+                        borderRadius: 4,
+                        width: IMAGE_DIMENTION,
+                        aspectRatio: 3 / 1.6,
+                      },
+                    ]}
+                    resizeMode="stretch"
+                  />
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
           <QuickLinksGroup navigation={navigation} />
           <View
             style={[
@@ -366,6 +426,10 @@ export const HomeScreen: React.FC<
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
+          />
+          <CheckInModal
+            type={CheckinModalType.HOME_SCREEN}
+            ref={checkinBottomSheetModalRef}
           />
         </LinearGradient>
       </ScrollView>

@@ -20,7 +20,7 @@ export type RootStackParamList = {
   OrderStack: undefined;
   ReturnsStack: undefined;
   AccountStack: undefined;
-  SalesRepPrincipalDetailsScreen: undefined;
+  SalesRepPrincipalDetailsScreen: { address: string };
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
 };
@@ -180,13 +180,19 @@ export type BottomNavigationSalesRepStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
+  OldSalesRepHomeScreen: {
+    bottomInsets: number;
+    onPressFeeds?: () => void;
+    onPressPrincipalItem?: () => void;
+  };
+  MoreOptionsScreen: undefined;
   CustomersScreen: {
     bottomInsets: number;
   };
   DayBookScreen: {
     bottomInsets: number;
   };
-  AccountScreen: {
+  ThreadsScreen: {
     bottomInsets: number;
   };
 };
@@ -385,11 +391,12 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
 export type QuickLinksStackParamList = {
   ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
+  LedgerDetailsScreen: { id: number; docNumber: string };
   ChannelsScreen: undefined;
   ProductsScreen: { id: number };
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
-  InvoiceScreen: undefined;
+  InvoiceScreen: { isPending?: boolean };
   HelpScreen: undefined;
   FAQScreen: undefined;
 };
@@ -466,7 +473,7 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  * @docsCategory StackParamList
  */
 export type OrderStackParamList = {
-  OrderDetailsScreen: { id: number };
+  OrderDetailsScreen: { id: number; customerId?: string };
   TrackPODetailsScreen: { id: string };
 };
 
@@ -568,6 +575,7 @@ export type SideDrawerStackParamList = {
   AccountScreen: undefined;
   ZonoDistributorHomeScreen: undefined;
   ZonoDistributorBottomNavigationStack: undefined;
+  BottomNavigationSalesRepStack: undefined;
 };
 
 /**

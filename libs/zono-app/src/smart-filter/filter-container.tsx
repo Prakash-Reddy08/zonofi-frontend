@@ -48,7 +48,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
             pagerView?.current?.setPage(index);
           }}
         />
-        <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
+        <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
         <FilterView
           ref={pagerView}
           listInputItemOptions={listInputItemOptions}

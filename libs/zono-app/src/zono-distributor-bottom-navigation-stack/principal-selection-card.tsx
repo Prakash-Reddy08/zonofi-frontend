@@ -8,42 +8,36 @@ import {
 } from 'react-native';
 import React from 'react';
 import { colors, fonts, globalStyles } from '../styles';
-import { Colors, Divider } from 'react-native-paper';
-import {
-  getCalculatedAmount,
-  getFormattedAmount,
-  getFormattedName,
-} from '../helpers';
+import { Divider } from 'react-native-paper';
+import { getCalculatedAmount, getFormattedName } from '../helpers';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
   Principal,
+  TeamMember,
+  UserType,
   dispatch,
-  getUserData,
-  store,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
+  useLazyFilterTeamMembersListQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import suruchi from '../../../../apps/zono-mobile-app/src/assets/pngs/SuruchiBg.png';
-import waghmare from '../../../../apps/zono-mobile-app/src/assets/pngs/waghmareBg.png';
 
+const IMAGE_DIMENTION = 60;
 interface Props {
-  workspaceName?: string;
-  workspaceId?: string;
-  purchaseBalance?: string;
-  outStandingBalance?: string;
-  creditLimt?: string;
-  principalName?: string;
-  profilePicUrl?: string;
   isFirstItem: boolean;
   isLastItem: boolean;
   item: Principal;
   onSelectPrincipal: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
   setSelectedPrincipal?: (principal: Principal | any) => void;
+  updateSelectedTeamMember: (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => void;
 }
 
 const defaultDateRange = {
@@ -52,25 +46,47 @@ const defaultDateRange = {
 };
 
 export const PrincipalSelectionCard: React.FC<Props> = ({
-  workspaceName = 'Suruchi Spices',
-  workspaceId = 'SSPL338482944',
-  purchaseBalance = '46000',
-  outStandingBalance = '46000',
-  creditLimt = '46000',
-  principalName = 'Jagadeesh',
-  profilePicUrl,
   isFirstItem,
   isLastItem,
   item,
   onSelectPrincipal,
   toggleBottomSheetModal,
   setSelectedPrincipal,
+  updateSelectedTeamMember,
 }) => {
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
-  const userData = getUserData(store.getState());
+
+  const ledgerClosingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+    [ledgerDetailsResponse]
+  );
+
+  const ledgerInfo = React.useMemo(
+    () => [
+      {
+        text: Strings.ORDER_PLACED,
+        value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
+        valueColor: '#172B4D',
+      },
+      {
+        text:
+          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
+        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
+        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+      },
+      {
+        text: Strings.CREDIT_LIMIT,
+        value: getCalculatedAmount(
+          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
+        ),
+        valueColor: '#2ABB7F',
+      },
+    ],
+    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+  );
 
   React.useEffect(() => {
     fetchLedgerDetails({
@@ -91,46 +107,14 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       },
     });
   }, []);
-
-  const ledgerClosingBalance = React.useMemo(
-    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
-    [ledgerDetailsResponse]
-  );
-
-  const ledgerInfo = React.useMemo(
-    () => [
-      {
-        text: 'Order Placed',
-        value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
-        valueColor: '#172B4D',
-      },
-      {
-        text: ledgerClosingBalance < 0 ? 'To Receive' : 'Outstanding',
-        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
-        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
-      },
-      {
-        text: 'Credit Limit',
-        value: getCalculatedAmount(
-          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
-        ),
-        valueColor: '#2ABB7F',
-      },
-    ],
-    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
-  );
-
   return (
     <View
       style={[
-        globalStyles.pV3,
-        globalStyles.pH16,
+        globalStyles.p16,
         globalStyles.borderRd16,
         globalStyles.mH16,
         globalStyles.mB8,
         globalStyles.mT8,
-        isFirstItem && globalStyles.mT16,
-        isLastItem && globalStyles.mB16,
         {
           borderColor: '#F1F2F4',
           borderWidth: 1,
@@ -143,37 +127,33 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           globalStyles.pH6,
           globalStyles.pV2,
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          //   globalStyles.borderSolidBottomWidth1,
-          //   { borderColor: '#F1F2F4' },
         ]}
       >
-        <View>
-          <Text
-            style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
-          >
+        <View style={[globalStyles.gap4]}>
+          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
             {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
           {item?.customerCode && (
-            <View style={[globalStyles.flexRow]}>
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
               <Text
                 style={[
-                  fonts.ttHovesMedium,
-                  { fontSize: 12, color: '#B3B9C4', paddingTop: 2 },
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.pT2,
+                  { color: '#B3B9C4' },
                 ]}
               >
                 {' '}
-                ID:{' '}
+                {Strings.ID}{' '}
               </Text>
               <Text
                 style={[
-                  fonts.ttHovesMedium,
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight14,
+                  globalStyles.pT2,
                   {
-                    fontSize: 12,
                     color: '#758195',
-                    lineHeight: 14,
                     letterSpacing: -0.12,
-                    paddingTop: 2,
                   },
                 ]}
               >
@@ -182,20 +162,16 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        <View>
+        {item?.profilePic && (
           <Image
-            source={
-              item?.spaceName?.toLowerCase()?.includes('waghmare')
-                ? waghmare
-                : suruchi
-            }
+            source={{ uri: item.profilePic }}
             style={{
-              width: 60,
-              height: 60,
+              width: IMAGE_DIMENTION,
+              height: IMAGE_DIMENTION,
               resizeMode: 'contain',
             }}
           />
-        </View>
+        )}
       </View>
       <Divider
         style={[
@@ -215,8 +191,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
           <View key={index} style={globalStyles.gap2}>
             <Text
               style={[
-                fonts.ttHovesDemiBold,
-                { fontSize: 18, color: item.valueColor, lineHeight: 22 },
+                globalStyles.ttHovesDemiBold18,
+                globalStyles.lineHeight22,
+                { color: item.valueColor },
               ]}
             >
               {item.value}
@@ -224,9 +201,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesMedium,
+                globalStyles.ttHovesMedium14,
+                globalStyles.lineHeight14,
                 {
-                  fontSize: 14,
-                  lineHeight: 14,
                   color: '#758195',
                   letterSpacing: -0.14,
                 },
@@ -246,59 +223,68 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       />
       <View
         style={[
-          globalStyles.pV16,
-          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pT16,
+          item?.teamMember
+            ? globalStyles.flexRowAlCenterJcSpaceBetn
+            : globalStyles.flexRowAlCenterJcFlexEnd,
           globalStyles.pH6,
         ]}
       >
-        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <Avatar
-            title={item.spaceName}
-            profileUrl={profilePicUrl}
-            styles={[{ marginHorizontal: 0 }]}
-          />
-          <View style={[globalStyles.gap2]}>
-            <Text
-              style={[
-                fonts.ttHovesMedium,
-                { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
-              ]}
-            >
-              {principalName}
-            </Text>
-            <Pressable
-              onPress={() => {
-                dispatch(updatePrincipalDetailsModalOpen(true));
-                setSelectedPrincipal?.(item);
-                toggleBottomSheetModal?.();
-              }}
-            >
+        {item?.teamMember && (
+          <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+            <Avatar
+              title={item?.teamMember?.name}
+              profileUrl={item?.teamMember?.profilePic}
+              styles={[{ marginHorizontal: 0 }]}
+            />
+            <View style={[globalStyles.gap2]}>
               <Text
                 style={[
                   fonts.ttHovesMedium,
-                  {
-                    fontSize: 14,
-                    color: '#33A7E8',
-                    lineHeight: 14,
-                    letterSpacing: -0.12,
-                  },
+                  { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
                 ]}
               >
-                View Details
+                {getFormattedName(item?.teamMember?.name || '')}
               </Text>
-            </Pressable>
+              <Pressable
+                onPress={() => {
+                  updateSelectedTeamMember(item.teamMember);
+                  dispatch(updatePrincipalDetailsModalOpen(true));
+                  setSelectedPrincipal?.(item);
+                  toggleBottomSheetModal?.();
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.ttHovesMedium,
+                    {
+                      fontSize: 14,
+                      color: colors['lightTheme'].skyBlue,
+                      lineHeight: 14,
+                      letterSpacing: -0.12,
+                    },
+                  ]}
+                >
+                  View Details
+                </Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        )}
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-          <TouchableOpacity
-            onPress={() =>
-              Linking.openURL(
-                `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
-              )
-            }
-          >
-            <SVGS.WhatsAppIcon />
-          </TouchableOpacity>
+          {item?.teamMember?.mobile && (
+            <TouchableOpacity
+              onPress={() =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
+                    1
+                  )}&text=Hi`
+                )
+              }
+            >
+              <SVGS.WhatsAppIcon />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={[
               globalStyles.pH16,

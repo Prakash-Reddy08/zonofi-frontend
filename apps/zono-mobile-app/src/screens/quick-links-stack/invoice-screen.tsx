@@ -2,7 +2,6 @@ import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  ActionsHeader,
   ScreenHeaderModalGroupRefObject,
   Strings,
   Toast,
@@ -11,7 +10,7 @@ import {
   InvoiceSummary,
   InvoiceView,
   InvoiceScreenModalGroup,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
@@ -21,12 +20,14 @@ import {
   dispatch,
   getSelectedPrincipalAccount,
   useAppSelector,
+  ListInputItemOptions,
+  updateListInputItem,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
 
   const showSearchModal = () => ref?.current?.showSearchModal();
@@ -55,6 +56,52 @@ export const InvoiceScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
+  React.useEffect(() => {
+    if (route.params?.isPending) {
+      const invoiceStatusFilterList = [
+        { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+        {
+          id: 'P',
+          value: 'Pending',
+          // need to update this if isPending is true
+          selected: true,
+          eitherOr: true,
+        },
+        {
+          id: 'PP',
+          value: 'Partially paid',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'C',
+          value: 'Cancelled',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'OD',
+          value: 'Over due',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'UD',
+          value: 'Un Paid',
+          selected: false,
+          eitherOr: true,
+        },
+      ];
+
+      dispatch(
+        updateListInputItem({
+          value: invoiceStatusFilterList,
+          key: ListInputItemOptions.invoiceStatus,
+        })
+      );
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -67,19 +114,17 @@ export const InvoiceScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={Strings.INVOICES}
         subHeaderText={selectedPrincipalAccount?.spaceName ?? '-'}
-        goBack={() => {
+        onGoBack={() => {
           navigation?.canGoBack && navigation?.goBack();
         }}
-        tabBarConfig={{
-          handlePresentSearchModalPress: showSearchModal,
-          handlePresentModalPress: showFilter,
-        }}
+        onSearchClick={showSearchModal}
+        onFilterClick={showFilter}
         showSearch={true}
         showFilter={true}
       />
@@ -94,24 +139,24 @@ export const InvoiceScreen: React.FC<
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.ttHovesDemiBold14,
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
           {Strings.DATE_RANGE_X.replace(
             'X',
             `\n${
-              moment(dateRange.startDate).format('DD MMMM').split(' ')[0] +
+              moment(dateRange.startDate).format('DD MMM').split(' ')[0] +
               ' ' +
               moment(dateRange.startDate)
-                .format('DD MMMM')
+                .format('DD MMM')
                 .split(' ')[1]
                 ?.slice(0, 4)
             }-${
-              moment(dateRange.endDate).format('DD MMMM').split(' ')[0] +
+              moment(dateRange.endDate).format('DD MMM').split(' ')[0] +
               ' ' +
               moment(dateRange.endDate)
-                .format('DD MMMM')
+                .format('DD MMM')
                 .split(' ')[1]
                 ?.slice(0, 4)
             }`
@@ -120,7 +165,7 @@ export const InvoiceScreen: React.FC<
         <TouchableOpacity onPress={() => setOpenDateRange(true)}>
           <Text
             style={[
-              globalStyles.poppinSemiBold14,
+              globalStyles.ttHovesDemiBold14,
               { color: colors['lightTheme'].textFour },
             ]}
           >

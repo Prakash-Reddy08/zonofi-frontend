@@ -4,6 +4,7 @@ import {
   getSelectedPos,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getWorkspaceId,
   showToast,
   store,
   updateSelectedPos,
@@ -11,6 +12,7 @@ import {
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
   useDeletePoFileMutation,
+  useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
@@ -23,6 +25,7 @@ import {
 } from '../cart-stack';
 import { SearchBottomSheetModal } from './search-modal';
 import _ from 'lodash';
+import moment from 'moment';
 
 interface CartScreenModalGroupProps {
   navigation: any;
@@ -51,6 +54,8 @@ export const CartScreenModalGroup = forwardRef(
     const orderDetailsCheckoutModalRef = React.useRef<BottomSheet>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
+    const [fetchEvents] = useLazyGetEventsQuery();
+    const workspaceId = useAppSelector(getWorkspaceId);
 
     const showCheckOutModal = () => {
       checkoutModalRef?.current?.present();
@@ -160,6 +165,13 @@ export const CartScreenModalGroup = forwardRef(
         hideOrderDetailsCheckOutModal();
         hideCheckOutModal();
         showCongratulationsCartModal();
+        fetchEvents({
+          workspaceId: workspaceId,
+          params: {
+            startDate: moment().format('MM-DD-YYYY'),
+            pageNo: 1,
+          },
+        });
       } else if (
         checkoutResponse?.isError ||
         checkoutResponse?.data?.orders?.length === 0

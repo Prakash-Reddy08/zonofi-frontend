@@ -69,7 +69,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             style={[
               globalStyles.ttHovesDemiBold14,
               {
-                color: colors['lightTheme'].brandiesBlue,
+                color: colors['lightTheme'].textFour,
               },
             ]}
           >
@@ -78,7 +78,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
           <Icon
             name={more ? 'down' : 'up'}
             type="antdesign"
-            color={colors['lightTheme'].brandiesBlue}
+            color={colors['lightTheme'].textFour}
             size={18}
             style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
           />

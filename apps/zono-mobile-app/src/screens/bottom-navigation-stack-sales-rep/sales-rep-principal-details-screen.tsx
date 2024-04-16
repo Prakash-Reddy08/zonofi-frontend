@@ -1,38 +1,11 @@
-import React from 'react';
-import { RootStackNavProps } from '../../navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  Button,
-  PermissionsAndroid,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+  Blend,
+  Canvas,
+  RadialGradient,
+  Rect,
+} from '@shopify/react-native-skia';
 import {
-  FeedsModal,
-  IconTextBox,
-  OrdersAndDashboardInfo,
-  PlaceOrderBanner,
-  PoweredBy,
-  SVGS,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-  OrderSummarySection,
-  ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
-  Avatar,
-  AppName,
-  QuickLinksGroupSalesRep,
-  GradientButton,
-  CheckInModal,
-} from '@zonofi/zono-app';
-import {
-  EntityType,
   getBottomTabBarHeight,
   getCartSummary,
   getSelectedPrincipalAccount,
@@ -40,38 +13,47 @@ import {
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
-import BottomSheet, {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import Icon from 'react-native-easy-icon';
 import {
-  Canvas,
-  Rect,
-  vec,
-  RadialGradient,
-  BlendMode,
-  Blend,
-} from '@shopify/react-native-skia';
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  AppName,
+  Avatar,
+  CheckInModal,
+  OrderSummarySection,
+  OrdersAndDashboardInfo,
+  PlaceOrderBanner,
+  PoweredBy,
+  QuickLinksGroupSalesRep,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import moment from 'moment';
+import React from 'react';
+import {
+  Button,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import Geolocation from 'react-native-geolocation-service';
+import { PERMISSIONS, request } from 'react-native-permissions';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UltimateConfig from 'react-native-ultimate-config';
-import Animated, {
-  Easing,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { PERMISSIONS, request } from 'react-native-permissions';
-import Geolocation from 'react-native-geolocation-service';
-import moment from 'moment';
+import { RootStackNavProps } from '../../navigation';
 
 export const SalesRepPrincipalDetailsScreen: React.FC<
   RootStackNavProps<'SalesRepPrincipalDetailsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const [post, response] = useRecordVisitMutation();
-
   const userDetails = useAppSelector(getUserData);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -218,7 +200,7 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
             />
             <Text
               style={[
-                globalStyles.poppinSemiBold16,
+                globalStyles.ttHovesDemiBold16,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -226,11 +208,15 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
             </Text>
             <Text
               style={[
-                globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].slategray80Opacity },
+                globalStyles.ttHovesMedium12,
+                globalStyles.lineHeight14,
+                {
+                  color: colors['lightTheme'].slategray80Opacity,
+                  maxWidth: ACTUAL_WIDTH * 0.8,
+                },
               ]}
             >
-              {'Nagole, Hyderabad'}
+              {route.params?.params?.address || ''}
             </Text>
 
             <TouchableOpacity
@@ -343,7 +329,10 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
           <PoweredBy />
         </View>
       </ScrollView>
-      <CheckInModal ref={bottomSheetModalRef} />
+      <CheckInModal
+        address={route.params?.params?.address || ''}
+        ref={bottomSheetModalRef}
+      />
     </SafeAreaView>
   );
 };

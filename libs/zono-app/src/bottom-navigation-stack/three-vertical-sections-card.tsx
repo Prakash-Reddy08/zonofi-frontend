@@ -44,22 +44,11 @@ export const ThreeVerticalSectionsCard: React.FC<
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-          showShadow &&
-          globalStyles.shadowGrey90Effect,
-        border && globalStyles.borderSolid,
-        { borderColor: colors['lightTheme'].gainsboro },
       ]}
     >
       {firstSection}
-      <Divider style={[globalStyles.divider, globalStyles.mT8]} />
       {secondSection}
-      {thirdSection && (
-        <>
-          <Divider style={[globalStyles.divider, globalStyles.mT8]} />
-          {thirdSection}
-        </>
-      )}
+      {thirdSection && thirdSection}
     </Pressable>
   );
 };

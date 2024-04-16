@@ -54,6 +54,18 @@ export enum Operator {
   greater_than = 'gt',
 }
 
+export enum TransactionTypes {
+  INVOICE = 'INV',
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+  DEBIT_NOTE = 'DN',
+}
+
+export enum Status {
+  ACTIVE = 'Active',
+  INACTIVE = 'Inactive',
+}
+
 export enum OrderStatusEnum {
   CONFIRMED = 'CONFIRMED',
   SUBMITTED_BY_SALES = 'SUBMITTEDBYSALES',
@@ -134,6 +146,14 @@ export enum ImportSourceEnum {
   WHATSAPP = 'whatsapp',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+}
+
+export enum OrderTypeSourceEnum {
+  UPLOAD_ORDER = 'Upload Order',
+  EMAIL_ORDER = 'Email Order',
+  WHATSAPP_ORDER = 'WhatsApp Order',
+  MANUAL_ORDER = 'Manual Order',
+  SALESMAN_ORDER = 'Salesman Order',
 }
 
 export enum CartAction {
@@ -256,7 +276,17 @@ export enum AppName {
   SALES_REP = 'sales-rep',
 }
 
+export enum InviteUserType {
+  CFA = 'CFA',
+  SALES = 'Sales',
+}
+
 export enum PromotionType {
   FREE_PRODUCT = 'buy_x_get_y_free',
   PRODUCT_DISCOUNT = 'product_discount',
+}
+
+export enum CheckinModalType {
+  HOME_SCREEN = 'home-screen-checkin',
+  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
 }

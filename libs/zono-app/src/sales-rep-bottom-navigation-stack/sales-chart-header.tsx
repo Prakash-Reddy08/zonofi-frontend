@@ -1,0 +1,80 @@
+import moment from 'moment';
+import { DatePickerModal } from 'react-native-paper-dates';
+import { DatePickerState } from '../types';
+import { Text, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Strings } from '../constants';
+import Icon from 'react-native-easy-icon';
+import { isDateWithinThisWeek } from '../helpers';
+
+interface Props {
+  datePicker: DatePickerState;
+  headerText: string;
+  isHideDatePicker?: boolean;
+}
+
+export const SalesChartHeader: React.FC<Props> = ({
+  datePicker,
+  headerText,
+  isHideDatePicker = false,
+}) => {
+  const isThisWeek =
+    isDateWithinThisWeek(datePicker.startDate) &&
+    isDateWithinThisWeek(datePicker.endDate);
+
+  return (
+    <>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold14,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          {headerText}
+        </Text>
+        {!isHideDatePicker &&
+          (isThisWeek ? (
+            <View style={[globalStyles.flexRowJcCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].black },
+                ]}
+                onPress={datePicker.onOpenDatePicker}
+              >
+                {Strings.THIS_WEEK}
+              </Text>
+              <Icon
+                type="entypo"
+                name="chevron-down"
+                size={18}
+                color={colors['lightTheme'].black}
+              />
+            </View>
+          ) : (
+            <Icon
+              name="calendar"
+              type="antdesign"
+              size={18}
+              color={colors['lightTheme'].black}
+              onPress={datePicker.onOpenDatePicker}
+            />
+          ))}
+      </View>
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={datePicker.openDateRange}
+        onDismiss={datePicker.onDismiss}
+        startDate={moment(datePicker.startDate).toDate()}
+        endDate={moment(datePicker.endDate).toDate()}
+        onConfirm={datePicker.onConfirm}
+        saveLabel="save"
+        label="Select Range"
+      />
+    </>
+  );
+};

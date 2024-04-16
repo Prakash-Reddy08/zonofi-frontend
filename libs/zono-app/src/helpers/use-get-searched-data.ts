@@ -12,7 +12,7 @@ export const useGetSearchedData = <T extends SearchDataItem>(
 
   useEffect(() => {
     if (searchKey?.length > 2) {
-      const searchTerm = searchKey?.toLowerCase();
+      const searchTerm = searchKey?.trim()?.toLowerCase();
       const temp = data?.filter((item) =>
         item.matchKeys?.some((key) => key?.toLowerCase().includes(searchTerm))
       );

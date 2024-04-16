@@ -4,6 +4,7 @@ import { Tag } from './tag';
 import {
   ACTUAL_WIDTH,
   Strings,
+  ZONOAPPROUTES,
   colors,
   fonts,
   getFormattedAmount,
@@ -15,7 +16,9 @@ import {
   Product,
   ProductVariants,
   dispatch,
+  getLinkedWorkspaces,
   getUserData,
+  store,
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -24,30 +27,40 @@ import { useNavigation } from '@react-navigation/native';
 const IMAGE_SIZE = 50;
 
 interface Props {
-  product: ProductVariants;
+  product: Product;
 }
 
 export const NewProductCard: React.FC<Props> = ({ product }) => {
   const userName = useAppSelector(getUserData)?.firstName;
+  const workspaceId = product.workspaceId;
+  const productVariant = product.productVariants?.[0];
+  const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();
-  // const viewDetailsHandler = () => {
-  //   dispatch(
-  //     updateSelectedPrincipal({
-  //       customerName: props.spaceName,
-  //       id: props?.id,
-  //       inviteId: props?.inviteId,
-  //       principalWorkspaceId: props?.principalWorkspaceId,
-  //       spaceName: props?.spaceName,
-  //       workspaceId: props?.clientWorkspaceId,
-  //       profilePic: props?.profilePic,
-  //       customerCode: props?.customerCode,
-  //     })
-  //   );
-  //   navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-  //     screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-  //     params: { id: props.productVariantId },
-  //   });
-  // };
+  const foundPrincipal = linkedWorkSpaces.find(
+    (principalWorkspace) =>
+      principalWorkspace.principalWorkspaceId == workspaceId
+  );
+
+  const viewDetailsHandler = () => {
+    if (foundPrincipal) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: foundPrincipal.spaceName,
+          id: foundPrincipal?.id,
+          inviteId: foundPrincipal?.inviteId,
+          principalWorkspaceId: foundPrincipal.principalWorkspaceId,
+          spaceName: foundPrincipal?.spaceName,
+          workspaceId: foundPrincipal?.clientWorkspaceId,
+          profilePic: foundPrincipal?.profilePic,
+          customerCode: foundPrincipal?.customerCode,
+        })
+      );
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+        params: { id: productVariant.id },
+      });
+    }
+  };
 
   return (
     <View
@@ -56,29 +69,33 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           backgroundColor: colors['lightTheme'].white,
           borderColor: '#F1F2F4',
           borderWidth: 1,
-          gap: 30,
+          gap: 10,
           paddingLeft: 16,
           paddingRight: 16,
           paddingBottom: 12,
           borderRadius: 16,
           position: 'relative',
+          justifyContent: 'space-between',
         },
       ]}
     >
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-        {/* <Image
-          source={{ uri: props.imageUrl }}
-          style={{
-            width: IMAGE_SIZE,
-            height: IMAGE_SIZE,
-            resizeMode: 'contain',
-          }}
-        /> */}
+        {foundPrincipal.profilePic && (
+          <Image
+            source={{ uri: foundPrincipal.profilePic || '' }}
+            style={{
+              width: IMAGE_SIZE,
+              height: IMAGE_SIZE,
+              resizeMode: 'contain',
+            }}
+          />
+        )}
+        {!foundPrincipal.profilePic && <View></View>}
         <Tag
           backgroundColor="#E7FFAF"
           text="New"
           textColor="#172B4D"
-          containerStyle={[globalStyles.mT12]}
+          containerStyle={[globalStyles.mT12, globalStyles.alignSelfFlexEnd]}
           font={[
             globalStyles.ttHovesDemiBold10,
             globalStyles.lineHeight14,
@@ -87,27 +104,29 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
         />
       </View>
       <View style={[globalStyles.gap16]}>
-        {/* <Text
-          style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
-        >
-          {props.spaceName}
-        </Text> */}
+        {foundPrincipal.spaceName && (
+          <Text
+            style={[fonts.ttHovesDemiBold, { fontSize: 12, color: '#8590A2' }]}
+          >
+            {foundPrincipal.spaceName}
+          </Text>
+        )}
         <Text
-          numberOfLines={2}
+          // numberOfLines={2}
           style={[
             fonts.ttHovesMedium,
             { fontSize: 14, color: '#2C3E5D', maxWidth: ACTUAL_WIDTH * 0.3 },
           ]}
         >
           {/* {`${props.productName} ${props.qnty}`} */}
-          {`${product?.name || ''} ${product?.minOrderQty}`}
+          {`${productVariant?.name || ''} ${productVariant?.minOrderQty}`}
         </Text>
 
         <View>
           <Text
             style={[fonts.ttHovesDemiBold, { fontSize: 16, color: '#091E42' }]}
           >
-            {getFormattedAmount(product?.price)}
+            {getFormattedAmount(productVariant?.price)}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -125,7 +144,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { fontSize: 12, lineHeight: 18, color: '#8590A2' },
               ]}
             >
-              {getFormattedAmount(product?.PTR)}
+              {getFormattedAmount(productVariant?.PTR)}
             </Text>
             <Text
               style={[
@@ -152,7 +171,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
                 { fontSize: 12, lineHeight: 18, color: '#5100C6' },
               ]}
             >
-              {product?.margin || ''}
+              {productVariant?.margin || 0}
             </Text>
           </View>
         </View>
@@ -164,9 +183,10 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           globalStyles.alignSelfFlexStart,
           {
             backgroundColor: colors['lightTheme'].black,
+            alignContent: 'flex-end',
           },
         ]}
-        // onPress={viewDetailsHandler}
+        onPress={viewDetailsHandler}
       >
         <Text
           style={[

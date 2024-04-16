@@ -45,7 +45,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
       >
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].header },
+            { backgroundColor: colors['lightTheme'].white },
             globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}

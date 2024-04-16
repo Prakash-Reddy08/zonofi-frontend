@@ -725,15 +725,20 @@ export interface GetCustomerRoutesParams {
 }
 
 export interface AllCustomersAssignedResponse {
-  data?: CustomersDetails[] | null;
+  data?: CustomerAssignedDetail[] | null;
   status: string;
   statusCode: number;
 }
-export interface CustomersDetails {
+export interface CustomerAssignedDetail {
   id: string;
   name: string;
   DueAmount: number;
-  profile: string;
+  DueDate: string | null;
+  profile: string | null;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
 }
 
 export interface AllCustomersAssignedParams {

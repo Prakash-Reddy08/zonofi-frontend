@@ -15,7 +15,7 @@ import {
   NewProductCard,
   SVGS,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
   colors,
   fonts,
   getFormattedName,
@@ -154,17 +154,17 @@ export const ZonoDistributorHomeScreen: React.FC<
 
   return (
     <>
-      <ZonoDistributorHomeScreenHeader
+      <TopHeader
         headerText={userName}
         subHeaderText={getFormattedName(workspaceName)}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        navigateToFeeds={() => {
+        onNavigateToFeeds={() => {
           handlePresentModalPress();
         }}
       />
-      <StatusBar backgroundColor={colors['lightTheme'].white} />
+      <StatusBar translucent backgroundColor={'transparent'} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -172,6 +172,7 @@ export const ZonoDistributorHomeScreen: React.FC<
             marginBottom: route?.params?.bottomInsets
               ? route?.params?.bottomInsets + 10
               : 80,
+            backgroundColor: colors['lightTheme'].background,
           },
         ]}
       >
@@ -277,7 +278,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                 : allProductsRes.data?.products?.map((product, index) => (
                     <NewProductCard
                       key={index}
-                      product={product.productVariants?.[0]}
+                      product={product}
                     />
                   ))}
             </ScrollView>

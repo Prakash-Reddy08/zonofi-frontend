@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
@@ -11,6 +18,7 @@ export interface IconInfoBoxProps {
   subTextColor: string;
   Icon: React.ReactNode;
   isLoading: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
@@ -19,6 +27,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   subText,
   subTextColor = colors['lightTheme'].textPrimary,
   isLoading,
+  containerStyles,
 }) => {
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
 
@@ -28,6 +37,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         globalStyles.flexColumn,
         styles.container,
         globalStyles.shadowLight,
+        containerStyles,
       ]}
     >
       <View
@@ -36,15 +46,15 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         <Text
           style={[
             styles.header,
-            isZonoDigital && fonts.ttHovesMedium,
-            { color: colors['lightTheme'].textSecondary },
+            isZonoDigital && globalStyles.ttHovesMedium14,
+            { color: colors['lightTheme'].grey },
           ]}
           ellipsizeMode="tail"
           numberOfLines={2}
         >
           {headerText}
         </Text>
-        {Icon}
+        <Text> {Icon}</Text>
       </View>
       {isLoading ? (
         <ActivityIndicator
@@ -56,7 +66,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         <Text
           style={[
             styles.subText,
-            isZonoDigital && fonts.ttHovesDemiBold,
+            isZonoDigital && globalStyles.ttHovesDemiBold24,
             {
               color: subTextColor,
             },
@@ -80,11 +90,10 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 14,
     lineHeight: 18,
-    ...fonts.poppinsMedium,
-    marginRight: 40,
+    ...fonts.ttHovesMedium,
     flexWrap: 'wrap',
     flexShrink: 1,
     maxWidth: '40%',
   },
-  subText: { ...fonts.poppinsBold, fontSize: 24 },
+  subText: { ...fonts.ttHovesBold, fontSize: 24 },
 });

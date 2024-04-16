@@ -12,10 +12,17 @@ import {
   ProductDetailsScreen,
   ProductsScreen,
   ReturnsScreen,
+  LedgerDetailsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
 } from '../screens';
-import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  AppName,
+  Header,
+  Strings,
+  TopHeader,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
 import { getWorkspace, store } from '@zonofi/seller-rtk-store';
 
@@ -53,6 +60,11 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name={ZONOAPPROUTES.LEDGER_DETAILS_SCREEN}
+        component={LedgerDetailsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name={ZONOAPPROUTES.CHANNELS_SCREEN}
         component={ChannelsScreen}
       />
@@ -83,9 +95,9 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         component={SchemeDetailsScreen}
         options={{
           header: (props) => (
-            <Header
-              title={Strings.SCHEME_DETAILS}
-              onPress={() => {
+            <TopHeader
+              headerText={Strings.SCHEME_DETAILS}
+              onGoBack={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
               }}

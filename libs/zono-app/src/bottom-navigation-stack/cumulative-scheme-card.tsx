@@ -27,6 +27,7 @@ interface Props {
   scheme: CumulativeScheme;
 }
 
+const IMAGE_DIMENTION = 50;
 export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const foundPrincipal = linkedWorkSpaces.find(
@@ -73,13 +74,13 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
         {
           backgroundColor: colors['lightTheme'].white,
           borderWidth: 1,
-          borderColor: '#F1F2F4',
+          borderColor: colors['lightTheme'].background,
           width: ACTUAL_WIDTH * 0.9,
         },
       ]}
       onPress={onPress}
     >
-      <View>
+      <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
         <View style={[globalStyles.gap8]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
             <Icon
@@ -105,7 +106,12 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
             />
           </View>
 
-          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
             {scheme?.name || ''}
           </Text>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
@@ -130,7 +136,12 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
                 {formattedDateRange}
               </Text>
             </View>
-            <Text style={[globalStyles.ttHovesMedium14, { color: '#091E42' }]}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
               {Strings.DOT}
             </Text>
             <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
@@ -139,16 +150,16 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
                 style={[
                   globalStyles.ttHovesMedium14,
                   globalStyles.lineHeight22,
-                  { color: '#B3B9C4' },
+                  { color: colors['lightTheme'].textSecondaryGRey },
                 ]}
               >
-                {Strings.MOQ_COLON}
+                {Strings.MOQ}
               </Text>
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
                   globalStyles.lineHeight22,
-                  { color: '#A26D02' },
+                  { color: colors['lightTheme'].grass },
                 ]}
               >
                 {' '}
@@ -157,21 +168,34 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
             </View>
           </View>
         </View>
-        <Image source={{ uri: '' }} />
+        {foundPrincipal?.profilePic && (
+          <Image
+            source={{ uri: foundPrincipal.profilePic }}
+            style={{
+              width: IMAGE_DIMENTION,
+              height: IMAGE_DIMENTION,
+            }}
+          />
+        )}
       </View>
       <Divider
         style={[
           globalStyles.divider,
           globalStyles.mH4,
           globalStyles.mV4,
-          { backgroundColor: '#F1F2F4' },
+          { backgroundColor: colors['lightTheme'].background },
         ]}
       />
       <View style={[globalStyles.flexRow, globalStyles.gap8]}>
         <Text style={[globalStyles.ttHovesMedium14, globalStyles.lineHeight22]}>
           {Strings.PTR}
         </Text>
-        <Text style={[globalStyles.ttHovesDemiBold18, { color: '#091E42' }]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold18,
+            { color: colors['lightTheme'].primaryTextBlack },
+          ]}
+        >
           {getFormattedAmount(
             scheme?.promotionMetaData?.productVariant?.priceWithTax || 0
           )}

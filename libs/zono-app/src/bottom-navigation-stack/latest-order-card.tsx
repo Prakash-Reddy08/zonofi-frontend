@@ -10,10 +10,10 @@ import {
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import _, { isEmpty } from 'lodash';
+import _, { camelCase, isEmpty, startCase } from 'lodash';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
@@ -22,16 +22,18 @@ import {
   getOrderStatus,
   getOrderStyle,
 } from '../helpers';
-import { DownloadButton } from '../common';
+import { getOrderSvg } from '../common';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Divider } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   isLatest: boolean;
-  onPress?: (id: number) => void;
+  onPress?: (id: number, customerId?: string) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
@@ -56,7 +58,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-
+  const route = useRoute();
   return isLoading ? (
     <View
       style={[
@@ -75,7 +77,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     <ThreeVerticalSectionsCard
       containerStyles={containerStyles}
       showShadow={true}
-      onPress={() => onPress(orderItem?.id)}
+      onPress={() => onPress(orderItem?.id, orderItem?.customerId)}
       isShowDefaultContainerStyle={false}
       firstSection={
         <>
@@ -134,7 +136,27 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             ]}
           >
             <View style={[globalStyles.flexRow, globalStyles.gap12]}>
-              <SVGS.LatestOrder />
+              <View style={[globalStyles.flexColumn]}>
+                <View>
+                  <SVGS.LatestOrder />
+                </View>
+                <View
+                  style={[
+                    {
+                      position: 'absolute',
+                      bottom: 8,
+                      right: 0,
+                      backgroundColor: colors['lightTheme'].white,
+                      width: 18,
+                      height: 18,
+                    },
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.borderRd4,
+                  ]}
+                >
+                  {getOrderSvg(importSource?.text)}
+                </View>
+              </View>
               <View>
                 <Text
                   style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
@@ -149,7 +171,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {importSource.text}
+                  {route?.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+                    ? startCase(camelCase(orderItem?.customerName || ''))
+                    : importSource.text}
                 </Text>
               </View>
             </View>
@@ -176,60 +200,71 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
         </>
       }
       secondSection={
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pH12,
-            globalStyles.pV12,
-          ]}
-        >
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.ORDERED_DATE}
-            sub={moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'}
-            alignContents="flex-start"
+        <>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginHorizontal: 16,
+            }}
           />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.SKU_COUNT}
-            sub={orderItem?.skucount?.toString()}
-            alignContents="center"
-          />
-          <HeaderWithSub
-            headerFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium12
-                : globalStyles.poppinMedium12
-            }
-            subFontStyle={
-              isZonoDigital
-                ? globalStyles.ttHovesMedium14
-                : globalStyles.poppinMedium16
-            }
-            header={Strings.ORDER_AMOUNT}
-            sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
-            alignContents="flex-start"
-            isAmount={true}
-          />
-        </View>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pV12,
+            ]}
+          >
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDERED_DATE}
+              sub={
+                moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'
+              }
+              alignContents="flex-start"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.SKU_COUNT}
+              sub={orderItem?.skucount?.toString()}
+              alignContents="center"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDER_AMOUNT}
+              sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+              alignContents="flex-start"
+              isAmount={true}
+            />
+          </View>
+        </>
       }
     />
   );

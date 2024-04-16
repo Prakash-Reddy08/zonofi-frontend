@@ -5,9 +5,7 @@ import {
   useAppSelector,
   getSelectedCustomerDetails,
   PoFile,
-  toggleCartModal,
   dispatch,
-  toggleExtendedCartModal,
   closeExtendedCartModal,
   closeCartModal,
 } from '@zonofi/seller-rtk-store';
@@ -23,6 +21,7 @@ import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
 import { useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {

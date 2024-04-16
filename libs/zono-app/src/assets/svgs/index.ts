@@ -153,8 +153,29 @@ import PhoneLight from './phoneLight.svg';
 import ThreadsWhite from './threadsWhite.svg';
 import Edit from './edit.svg';
 import FirmBlack from './firm_black.svg';
+import LightGreySend from './light_grey_send.svg';
+import AmountCollected from './amount_collected.svg';
+import OrdersPlaced from './orders_placed.svg';
+import SearchIconBold from './searchIconBold.svg';
+import FilterIconBold from './filterIconBold.svg';
 import Valid from './valid.svg';
 import MOQ from './moq.svg';
+import Star1 from './1_star.svg';
+import Star2 from './2_star.svg';
+import Star3 from './3_star.svg';
+import StarBlank from './blank_star.svg';
+import MenuList from './menuList.svg';
+import Reorder from './reOrder.svg';
+import DownloadArrow from './downloadArrow.svg';
+import OrderStatus from './orderStatus.svg';
+import UploadOrder from './uploadOrder.svg';
+import WhatsappOrder from './whatsappOrder.svg';
+import EmailOrder from './emailOrder.svg';
+import SalesmanOrder from './salesmanOrder.svg';
+import ManualOrder from './manualOrder.svg';
+import CheckIn from './CheckIn.svg';
+import CalendarIcon from './calendarIcon.svg';
+import InvoiceCleared from './invoiceCleared.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -303,6 +324,27 @@ export const SVGS = {
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
+  LightGreySend: LightGreySend,
+  OrdersPlaced: OrdersPlaced,
+  AmountCollected: AmountCollected,
+  SearchIconBold: SearchIconBold,
+  FilterIconBold: FilterIconBold,
   Valid: Valid,
   MOQ: MOQ,
+  Star1: Star1,
+  Star2: Star2,
+  Star3: Star3,
+  StarBlank: StarBlank,
+  MenuList: MenuList,
+  Reorder: Reorder,
+  DownloadArrow: DownloadArrow,
+  OrderStatus: OrderStatus,
+  UploadOrder: UploadOrder,
+  WhatsappOrder: WhatsappOrder,
+  EmailOrder: EmailOrder,
+  SalesmanOrder: SalesmanOrder,
+  ManualOrder: ManualOrder,
+  CheckIn: CheckIn,
+  CalendarIcon: CalendarIcon,
+  InvoiceCleared: InvoiceCleared,
 };

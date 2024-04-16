@@ -9,6 +9,7 @@ import {
   dispatch,
   getSearchKey,
   updateRecentSearches,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -20,6 +21,7 @@ interface AnimatedSearchBarProps {
   onChangeText?: (text: string) => void;
   recentSearchType?: RecentSearchTypes;
   shadow?: boolean;
+  hideCancel?: boolean;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -28,6 +30,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onChangeText,
   recentSearchType,
   shadow = true,
+  hideCancel = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -47,26 +50,25 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     <Animated.View
       style={[
         globalStyles.flexRowAlCenter,
-        globalStyles.mR12,
+        !hideCancel && globalStyles.mR12,
         globalStyles.mV12,
-        shadow && globalStyles.shadowGrey90Effect,
       ]}
       entering={SlideInLeft.duration(300)}
       exiting={SlideOutRight.duration(300)}
     >
-      <TouchableOpacity onPress={onPress} style={[globalStyles.mH4]}>
-        <Icon
-          name="left"
-          type="antdesign"
-          size={ICON_SIZE}
-          color={colors['lightTheme'].textFive}
-        />
-      </TouchableOpacity>
       <SearchBar
+        hideCancel={hideCancel}
+        crossIcon={true}
+        onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
-        containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
-        placeHolderStyle={[globalStyles.poppinMedium10]}
+        onCrossIconPress={() => dispatch(updateSearchKey(''))}
+        containerStyle={
+          Platform.OS === 'ios'
+            ? [globalStyles.p12]
+            : [{ backgroundColor: colors['lightTheme'].background }]
+        }
+        placeHolderStyle={[globalStyles.ttHovesMedium14]}
         onChangeText={(text) => {
           if (!_.isUndefined(onChangeText)) {
             onChangeText(text);

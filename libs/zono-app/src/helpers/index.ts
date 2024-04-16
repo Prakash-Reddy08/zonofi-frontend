@@ -30,3 +30,6 @@ export * from './permissions';
 export * from './navigation-service';
 export * from './notifcation-services';
 export * from './get-config-value';
+export * from './get-formatted-date';
+export * from './date-helpers';
+export * from './get-document-type';

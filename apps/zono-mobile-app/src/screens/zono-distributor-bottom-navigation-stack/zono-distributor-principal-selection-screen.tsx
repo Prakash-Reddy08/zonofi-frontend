@@ -14,7 +14,8 @@ import {
   PrincipalDetailsBottomSheetModal,
   PrincipalSelectionCard,
   ZONOAPPROUTES,
-  ZonoDistributorHomeScreenHeader,
+  TopHeader,
+  colors,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { BackHandler, ScrollView } from 'react-native';
@@ -27,6 +28,19 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [currentTeamMember, setCurrentTeamMember] = React.useState<{
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }>();
+
+  const updateSelectedTeamMember = (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => {
+    setCurrentTeamMember(teamMember);
+  };
 
   const onSelectPrincipal = (principal: Principal) => {
     if (principal.id !== selectedPrincipalAccount?.id) {
@@ -89,32 +103,36 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
 
   return (
     <>
+      <TopHeader
+        headerText="Buy"
+        subHeaderText={`${linkedWorkSpaces?.length ?? 0} Principal Accounts`}
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }}
+      />
       <ScrollView
         style={[
           {
-            backgroundColor: '#F1F2F4',
+            backgroundColor: colors['lightTheme'].background,
             marginBottom: route?.params?.bottomInsets || 0,
           },
         ]}
       >
-        <ZonoDistributorHomeScreenHeader
-          headerText="Buy"
-          subHeaderText={`${linkedWorkSpaces.length ?? 0} Principal Accounts`}
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-        />
         <FlashList
           data={linkedWorkSpaces}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingBottom: 16,
+          }}
           renderItem={({ item, index }) => (
             <PrincipalSelectionCard
               isLastItem={index === 0}
-              isFirstItem={index === linkedWorkSpaces.length - 1}
+              isFirstItem={index === linkedWorkSpaces?.length - 1}
               item={item}
               onSelectPrincipal={onSelectPrincipal}
               toggleBottomSheetModal={toggleBottomSheetModal}
               setSelectedPrincipal={setSelectedPrincipal}
+              updateSelectedTeamMember={updateSelectedTeamMember}
             />
           )}
           estimatedItemSize={10}
@@ -124,6 +142,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
         onChange={(index) => {
           setBottomSheetIndex(index);
         }}
+        teamMember={currentTeamMember}
         activeIndex={bottomSheetIndex}
         selectedPrincipal={selectedPrincipal}
         ref={bottomSheetModalRef}

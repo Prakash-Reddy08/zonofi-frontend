@@ -5,12 +5,13 @@ import {
   Invoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
   useGetInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
@@ -35,6 +36,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetch, response] = useGetInvoicesMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -46,7 +48,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
       ListInputItemOptions.invoiceStatus
     );
     fetch({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
@@ -89,7 +91,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
     return <InvoiceInfoCard item={item} />;
   }, []);
 
-  return invoiceList?.length === 0 && config.loading ? (
+  return isEmpty(invoiceList) && config.loading ? (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <ActivityIndicator size={'large'} />
     </View>

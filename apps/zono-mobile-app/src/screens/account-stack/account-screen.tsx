@@ -383,10 +383,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <StatusBar
-        backgroundColor={colors['lightTheme'].header}
-        barStyle="dark-content"
-      />
+      <StatusBar backgroundColor={'transparent'} />
       <Animated.ScrollView
         onScroll={Animated.event(
           [

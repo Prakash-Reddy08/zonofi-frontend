@@ -283,7 +283,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           styles(variant).addToCartButton,
           globalStyles.alignItemsCenter,
           {
-            borderWidth: 2,
+            borderWidth: 1.5,
+            borderBottomWidth: 3,
             borderRadius: 50,
             borderColor: 'black',
           },
@@ -317,13 +318,15 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
         )}
         {variant !== AddToCartVariant.CART && <DeleteButton />}
+
         <View
           style={[
             styles(variant).alignment,
             globalStyles.mL10,
             variant === AddToCartVariant.DETAILS && globalStyles.flex1,
             {
-              borderWidth: 2,
+              borderWidth: 1.5,
+              borderBottomWidth: 3,
               borderRadius: 50,
               borderColor: colors['lightTheme'].black,
             },
@@ -408,6 +411,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
         globalStyles.padding7,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
+        globalStyles.pV5,
         {
           borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,
@@ -430,10 +434,8 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.mL12,
     addToCartButton:
       variant === AddToCartVariant.DETAILS
-        ? UltimateConfig.APP === AppName.PHARMCONNECT
-          ? { ...globalStyles.pV12, ...globalStyles.borderRd8 }
-          : { ...globalStyles.pV12, ...globalStyles.borderRd50 }
-        : { ...globalStyles.pV6, ...globalStyles.borderRd16 },
+        ? { ...globalStyles.pV12, ...globalStyles.borderRd50 }
+        : { ...globalStyles.pV4, ...globalStyles.borderRd16 },
     addToCartText:
       variant === AddToCartVariant.DETAILS
         ? globalStyles.poppinBold16

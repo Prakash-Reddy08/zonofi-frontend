@@ -34,6 +34,7 @@ import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
 import { homeSlice } from '../home';
+import { visitSlice } from '../visits';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -77,6 +78,7 @@ const appReducer = combineReducers({
   [importsSlice.name]: importsSlice.reducer,
   [tableConfigSlice.name]: tableConfigSlice.reducer,
   [homeSlice.name]: homeSlice.reducer,
+  [visitSlice.name]: visitSlice.reducer,
 });
 
 export default appReducer;
