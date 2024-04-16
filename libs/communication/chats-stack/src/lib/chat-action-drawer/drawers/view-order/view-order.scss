@@ -63,6 +63,11 @@ main.order-container {
           }
         }
       }
+
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
     }
 
     &.summary-section {

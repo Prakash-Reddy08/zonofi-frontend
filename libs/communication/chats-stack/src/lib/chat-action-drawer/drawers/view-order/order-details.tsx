@@ -24,12 +24,7 @@ interface OrderDetailsProps {
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (
-    id: number,
-    replace?: boolean,
-    replaceData?: ManualProductMappingResponse,
-    selectedPoLineId?: string
-  ) => void;
+  onSave: (updatedLine: OrderDataLine) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -61,7 +56,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const loggedInUser = useGetLoggedInUserType();
 
   const [selectedTab, setSelectedTab] = useState('products');
-  const [activeRowInput, setActiveRowInput] = useState<number>();
   const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
@@ -98,32 +92,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   };
 
-  const keyboardHandler = (
-    actionType: string,
-    itemIndex: number,
-    event?: KeyboardEvent<HTMLInputElement>
-  ) => {
-    console.log(event, itemIndex);
-
-    if (actionType === 'blur') {
-      setActiveRowInput(-1);
-    } else if (event.shiftKey && event.code === 'Tab') {
-      event.preventDefault();
-      if (itemIndex === 0) {
-        return;
-      }
-      const nextIndex = itemIndex - 1;
-      setActiveRowInput(nextIndex);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      if (itemIndex === filteredData?.length - 1) {
-        return;
-      }
-      const nextIndex = itemIndex + 1;
-      setActiveRowInput(nextIndex);
-    }
-  };
-
   const { action, ...rest } = columnConfigOrder;
   const viewConfig = { ...rest };
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
@@ -133,12 +101,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       <ViewOrderTable
         columnConfig={columnConfig}
         data={filteredData || []}
-        setData={(val) => {
-          keyboardHandler('blur', activeRowInput);
-          setFilteredData(val);
-        }}
-        activeRowInput={activeRowInput}
-        keyboardHandler={keyboardHandler}
+        setData={setFilteredData}
         onReplace={(val: string, poFileLineId: string) => {
           setSearchKey(val);
           setSelectedPoLineId(poFileLineId);
