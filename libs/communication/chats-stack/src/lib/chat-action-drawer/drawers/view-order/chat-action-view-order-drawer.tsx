@@ -32,7 +32,11 @@ import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 
-export const ChatActionViewOrderDrawer: React.FC = () => {
+export const ChatActionViewOrderDrawer: React.FC<any> = ({
+  isWindowComponent,
+}: {
+  isWindowComponent?: boolean;
+}) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -399,8 +403,20 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     };
   }, [open, showWarningModal]);
 
-  return (
-    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+  const drawerComponent = (mainComponent) => {
+    return (
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  const windowComponent = (mainComponent) => {
+    return mainComponent;
+  };
+
+  const mainComponent = (
+    <>
       <main className="order-container">
         <DetailsHeader data={data} onClose={onCloseActionDrawer} />
         <SummarySection data={data} />
@@ -449,8 +465,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         btnRightText={'Cancel'}
         btnRightOnClick={() => setShowWarningModal(false)}
       />
-    </DrawerWrapper>
+    </>
   );
+
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };
 
 const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
