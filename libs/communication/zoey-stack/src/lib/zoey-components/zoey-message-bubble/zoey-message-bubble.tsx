@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import './zoey-message-bubble.scss';
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS, isOwnMessage } from '@zonofi/communication-components';
 import { MessageType, ThemeContext } from '@zonofi/shared';
 import { MessagePayload } from '@zonofi/seller-rtk-store';
 import { ZoeyReminderCard } from '../zoey-reminder-card/zoey-reminder-card';
@@ -17,7 +17,7 @@ export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
 
   const { type: messageType, sId, text, data } = message;
 
-  const author = sId === 'zo.ai' ? 'zoey' : 'me';
+  const author = isOwnMessage(sId) ? 'me' : 'zoey';
 
   const renderMessage = useMemo(() => {
     if (

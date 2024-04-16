@@ -161,6 +161,13 @@ export const MessageList: React.FC<MessageListProps> = ({
     scrolledBottom,
   ]);
 
+  const scrollToItem = (key: string) => {
+    const item = listRef.current.querySelector(`[data-key="${key}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div
       style={{
@@ -201,7 +208,11 @@ export const MessageList: React.FC<MessageListProps> = ({
             <React.Fragment key={date}>
               {groupedMessages[date].map((message, index) => (
                 <React.Fragment key={message.timetoken}>
-                  <MessageItem envelope={message} allowActions={true} />
+                  <MessageItem
+                    envelope={message}
+                    allowActions={true}
+                    scrollToItem={scrollToItem}
+                  />
                   {index === groupedMessages[date].length - 1 && (
                     <div className="dateSeparator">
                       <div className="dateSeparator__line" />

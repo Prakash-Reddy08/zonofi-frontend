@@ -118,6 +118,7 @@ export interface MessagePayload {
   pn_gcm?: PnGcm;
   source?: string;
   template?: TemplateFormat;
+  poFileId?: string;
 }
 
 export interface Media {
