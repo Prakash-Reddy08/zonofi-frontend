@@ -39,6 +39,7 @@ export const Texto: React.FC<TextoProps> = ({
         <Text
           {...shapeProps}
           ref={shapeRef}
+          zIndex={5000}
           fontSize={shapeProps.fontSize}
           // align={shapeProps.align}
           fontStyle={shapeProps.fontStyle}
