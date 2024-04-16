@@ -1,6 +1,8 @@
 import React from 'react';
 import { Image, Transformer } from 'react-konva';
 import useImage from 'use-image';
+import { v4 as uuidv4 } from 'uuid';
+
 
 const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
 
@@ -31,6 +33,7 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
          height={imageProps.height}
          src={imageProps?.image}
          zIndex={8000} 
+         id={uuidv4()}
          draggable
          onDragEnd={(e) => {
            onChange({
