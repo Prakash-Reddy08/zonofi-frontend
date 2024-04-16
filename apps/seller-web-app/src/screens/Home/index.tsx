@@ -67,10 +67,10 @@ export const HomeLayout = () => {
         token: clientToken,
         userId: userData?.id,
         devicePlatform: DevicePlatform.WEB,
-        sellerWorkspaceId:
-          userType === 'distributor'
-            ? selectedPrincipal?.principalWorkspaceId
-            : workspaceId,
+        sellerWorkspaceId: workspaceId,
+        // userType === 'distributor'
+        //   ? selectedPrincipal?.principalWorkspaceId
+        //   : workspaceId,
       });
     }
   };
