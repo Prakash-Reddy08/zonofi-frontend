@@ -111,7 +111,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               </Text>
               <TouchableOpacity
                 onPress={onLatestPress}
-                style={[globalStyles.flexRowAlCenterJcCenter]}
+                style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p16]}
               >
                 <Text
                   style={[

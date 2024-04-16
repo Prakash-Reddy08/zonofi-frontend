@@ -418,11 +418,10 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
   closeModal,
   error,
 }) => {
-  console.log('error => ', error);
 
   const defaultErrorMessage =
     "Uh Oh, Checkin didn't happen. There seems to be an issue at our end.";
-  const duplicateCheckinMessage = 'Check-in completed for today';
+  const duplicateCheckinMessage = 'Duplicate Check-in!';
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       {error?.data?.subCode !== Strings.DUPLICATE_CHECKIN && (
