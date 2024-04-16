@@ -57,12 +57,28 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
 
     if (event.shiftKey && event.code === 'Tab') {
       event.preventDefault();
-
-      setActiveInputType('price');
+      if (activeInputType === 'price') {
+        if (itemIndex === 0) {
+          return;
+        }
+        const nextIndex = itemIndex - 1;
+        setActiveRowInput(nextIndex);
+        setActiveInputType('quantity');
+      } else {
+        setActiveInputType('price');
+      }
     } else if (event.key === 'Tab') {
       event.preventDefault();
-
-      setActiveInputType('quantity');
+      if (activeInputType === 'quantity') {
+        if (itemIndex === data?.length - 1) {
+          return;
+        }
+        const nextIndex = itemIndex + 1;
+        setActiveRowInput(nextIndex);
+        setActiveInputType('price');
+      } else {
+        setActiveInputType('quantity');
+      }
     } else if (event.key === 'ArrowUp') {
       if (itemIndex === 0) {
         return;
@@ -413,14 +429,29 @@ const InputField = ({
           ref={ref}
           onChange={(e) => setVal(e?.target.value)}
           onKeyDown={(e) => {
+            if (e.shiftKey && e.code === 'Tab') {
+              e.preventDefault();
+              const newVal = Number(val);
+              if (initialVal !== newVal) {
+                onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+              }
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              const newVal = Number(val);
+              if (initialVal !== newVal) {
+                onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+              }
+            }
             keyboardHandler(itemIndex, e);
           }}
           onBlur={() => {
             console.log('onBlur trigger');
             setActiveRowInput(-1);
             setActiveInputType(undefined);
-            const qty = Number(val);
-            onChange(itemIndex, !_.isNaN(qty) ? qty : initialVal);
+            const newVal = Number(val);
+            if (initialVal !== newVal) {
+              onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+            }
           }}
           value={val}
           key={itemIndex}

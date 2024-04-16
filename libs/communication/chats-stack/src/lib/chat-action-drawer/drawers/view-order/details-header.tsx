@@ -1,9 +1,11 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { OrderData } from './interface';
+import { KeyboardShortcutInfo } from './keyboard-shortcut-info';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface DetailsHeaderProps {
   data: OrderData;
@@ -15,6 +17,8 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   onClose,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
 
   return (
     <section className="header-section">
@@ -66,10 +70,24 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           )}
         </div>
       </div>
-      <COMMS_SVGS.CloseCross
-        color={colors.gray.primary}
-        onClick={onClose}
-        style={{ cursor: 'pointer' }}
+      <div className="header-close">
+        {loggedInUserType !== 'distributor' ? (
+          <COMMS_SVGS.AccessibilityIcon
+            width={22}
+            height={22}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setShowKeyboardShortcuts(true)}
+          />
+        ) : null}
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onClose}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
+      <KeyboardShortcutInfo
+        onClickClose={() => setShowKeyboardShortcuts(false)}
+        showKeyboardShortcuts={showKeyboardShortcuts}
       />
     </section>
   );

@@ -378,6 +378,23 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     }
   }, [data]);
 
+  useEffect(() => {
+    const drawerKeyboardHandler = (event: KeyboardEvent) => {
+      event.preventDefault();
+      if (event.code === 'Escape') {
+        if (showWarningModal) {
+          setShowWarningModal(false);
+        } else {
+          onCloseActionDrawer();
+        }
+      }
+    };
+    document.addEventListener('keydown', drawerKeyboardHandler);
+    return () => {
+      document.removeEventListener('keydown', drawerKeyboardHandler);
+    };
+  }, [open]);
+
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
