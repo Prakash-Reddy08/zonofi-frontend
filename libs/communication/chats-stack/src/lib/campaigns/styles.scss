@@ -5,10 +5,7 @@
   height: 100%;
   z-index: -1 !important;
 }
-.chrome-picker {
-  box-shadow: rgba(0, 0, 0, 0) 0px 0px 2px, rgba(0, 0, 0, 0.14) 0px 4px 8px !important;
-  height: 225px !important;
-}
+
 
 .flexbox-fix {
   height: 60px !important;
@@ -36,6 +33,10 @@
   height: 10px !important;
 }
 
-svg {
+.flexbox-fix svg {
   display: none !important;
+}
+.chrome-picker {
+  box-shadow: rgba(0, 0, 0, 0) 0px 0px 2px, rgba(0, 0, 0, 0.14) 0px 4px 8px !important;
+  height: 225px !important;
 }
