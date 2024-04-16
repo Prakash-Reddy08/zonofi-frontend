@@ -45,6 +45,7 @@ export interface StylesObj {
   fillLinearGradientColorStops?: any[];
   fillLinearGradientStartPointX?: number;
   fillPriority?: string;
+  sticker?: boolean;
 }
 
 export const sidebarNav = [

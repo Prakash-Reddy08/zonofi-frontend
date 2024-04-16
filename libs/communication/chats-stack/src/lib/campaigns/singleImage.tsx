@@ -29,7 +29,6 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
          y={imageProps.y}
          width={imageProps.width}
          height={imageProps.height}
-         id={imageProps}
          src={imageProps?.image}
          zIndex={12000} 
          draggable

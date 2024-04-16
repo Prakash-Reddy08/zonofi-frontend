@@ -34,9 +34,9 @@ export const IndividualStickerData = ({
          y={imageProps.y}
          width={imageProps.width}
          height={imageProps.height}
-         id={imageProps}
          src={imageProps.src}
-         zIndex={12000} 
+         sticker={true}
+         zIndex={17000} 
          draggable
          onDragEnd={(e) => {
            onChange({

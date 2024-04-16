@@ -194,7 +194,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         newObj.type = 'text';
         newObj.zIndex = 344344;
       } else if (data.className === 'Image') {
-        newObj.type = 'StickerImage';
+        newObj?.sticker
+          ? (newObj.type = 'StickerImage')
+          : (newObj.type = 'uploadImage');
       }
     }
 
@@ -227,8 +229,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
-      setVirtualHeight(selectedCanvasLayout?.attrs?.height)
-      setVirtualWidth(selectedCanvasLayout?.attrs?.width)
+      setVirtualHeight(selectedCanvasLayout?.attrs?.height);
+      setVirtualWidth(selectedCanvasLayout?.attrs?.width);
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -244,6 +246,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
     setindexHistory((prevIndex) => prevIndex + 1);
   };
+
+  console.log('arrayObjectsLayer', arrayObjectsLayer)
 
   return (
     <View style={styles.container}>
@@ -370,7 +374,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 />
               ) : item.type === 'uploadImage' ? (
                 <SingleImage
-                  imageProps={item}
+                  imageProps={{...item, image: item?.src || item?.image}}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
@@ -413,7 +417,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             ...{
               color: theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginRight: 10
+              marginRight: 10,
             },
           }}
         >
@@ -475,7 +479,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     alignSelf: 'flex-end',
-     marginRight: 14
+    marginRight: 14,
   },
   headerIcons: {
     flexDirection: 'row',
@@ -513,6 +517,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     display: 'flex',
     alignItems: 'center',
-    fontSize: 14
+    fontSize: 14,
   },
 });
