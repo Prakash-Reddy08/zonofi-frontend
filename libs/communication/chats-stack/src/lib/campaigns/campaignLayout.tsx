@@ -53,8 +53,8 @@ interface CampaignLayoutProps {
   >;
   selectedCanvasLayout: any;
   entityId: string;
-  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
-  loadCanvasData: () => void
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
+  loadCanvasData: () => void;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -76,7 +76,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   selectedCanvasLayout,
   entityId,
   setShowCanvas,
-  loadCanvasData
+  loadCanvasData,
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -86,6 +86,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const [rectElement, setRectElement] = useState<StylesObj>();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [virtualWidth, setVirtualWidth] = useState(window.innerWidth - 600);
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -148,14 +149,17 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           'Content-Type': 'application/json',
         },
       });
-      setShowCanvas(false)
-      setTimeout(()=> {
-        loadCanvasData()
-      },600)
+      setShowCanvas(false);
+      setTimeout(() => {
+        loadCanvasData();
+      }, 600);
     } catch (e) {
       console.log('error', e);
     }
+  };
 
+  const handleWidthChange = (event) => {
+    setVirtualWidth(event.target.value);
   };
 
   const onDownload = async () => {
@@ -267,7 +271,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               size={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={{marginLeft: 10, marginRight: 2}}>
+          <TouchableOpacity style={{ marginLeft: 10, marginRight: 2 }}>
             <Icon
               type={'material-community'}
               name={'auto-download'}
@@ -281,7 +285,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           >
             <Text style={styles.downloadButtonText}>Save</Text>
           </TouchableOpacity>
-
         </View>
       </View>
       <View style={styles.separator} />
@@ -299,8 +302,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       />
       <View style={styles.separator} />
       <Stage
-             ref={stageRef}
-        width={window.innerWidth -600}
+        ref={stageRef}
+        width={window.innerWidth - 600}
         height={window.innerHeight}
         onMouseDown={(e) => {
           const clickedOnEmpty = e.target === e.target.getStage();
@@ -314,8 +317,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-    
-              width={ window.innerWidth - 600}
+              width={window.innerWidth - 600}
               height={window.innerHeight}
               draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
@@ -326,9 +328,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             />
           ) : (
             <Rect
-              // {...rectElement}
-
-              width={ window.innerWidth}
+              {...rectElement}
+              width={window.innerWidth}
               height={window.innerHeight}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
@@ -341,7 +342,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               )
                 ? { ...backgroundCanvasImage?.backgroundGradients }
                 : {})}
-              draggable
+              // draggable
               onMouseDown={(e) => {
                 setSelectedObject(null);
               }}
@@ -400,6 +401,17 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             })}
         </Layer>
       </Stage>
+      {/* <label>
+          Virtual Width: 
+          <input
+            type="range"
+            min={100}
+            max={window.innerWidth - 600}
+            value={virtualWidth}
+            onChange={handleWidthChange}
+          />
+          <span>{virtualWidth}px</span>
+        </label> */}
     </View>
   );
 };
