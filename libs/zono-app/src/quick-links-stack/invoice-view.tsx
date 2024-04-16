@@ -5,6 +5,7 @@ import {
   Invoice,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
   useGetInvoicesMutation,
@@ -35,6 +36,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetch, response] = useGetInvoicesMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -46,7 +48,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
       ListInputItemOptions.invoiceStatus
     );
     fetch({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),

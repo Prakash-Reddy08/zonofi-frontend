@@ -204,6 +204,7 @@ export const OrdersScreen: React.FC<
             }}
             showSearch={true}
             showFilter={true}
+            showCalender={true}
           />
           <OrdersView
             navigate={navigateToOrderDetails}

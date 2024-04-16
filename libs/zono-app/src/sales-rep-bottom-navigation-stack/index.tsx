@@ -6,3 +6,5 @@ export * from './sales-chart-header';
 export * from './sales-leaderboard';
 export * from './customers-by-order-value-card';
 export * from './missed-checkin-button';
+export * from './customers-search-view';
+export * from './customers-search-modal';

@@ -4,7 +4,6 @@ import {
   getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
-  getVisitedCustomer,
   getVisitedCustomers,
   store,
   updateSelectedAssignedCustomer,
@@ -13,7 +12,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
@@ -24,18 +29,25 @@ import { useNavigation } from '@react-navigation/native';
 interface Props {
   data: CustomerAssignedDetail;
   onOpenCheckInModal: () => void;
+  onPressHandle?: () => void;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
-export const CustomerCard: React.FC<Props> = ({ data, onOpenCheckInModal }) => {
+export const CustomerCard: React.FC<Props> = ({
+  data,
+  onOpenCheckInModal,
+  onPressHandle,
+  containerStyle,
+}) => {
   const { workspaceId } = getUserData(store.getState());
   // const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const navigation = useNavigation();
-  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  // const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const visitedCustomers = useAppSelector(getVisitedCustomers);
-  const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
-    (visitedCustomer) => visitedCustomer?.customerId === data?.id
-  );
+  // const foundCurrentCustomerInVisitedCustomersList = visitedCustomers.find(
+  //   (visitedCustomer) => visitedCustomer?.customerId === data?.id
+  // );
   return (
     <TouchableOpacity
       onPress={() => {
@@ -58,8 +70,13 @@ export const CustomerCard: React.FC<Props> = ({ data, onOpenCheckInModal }) => {
         // } else {
         //   onOpenCheckInModal();
         // }
+        onPressHandle && onPressHandle?.();
       }}
-      style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH24]}
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.pH24,
+        containerStyle,
+      ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
         <Avatar profileUrl="" title={data.name} styles={[globalStyles.mR12]} />

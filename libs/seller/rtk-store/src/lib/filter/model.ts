@@ -346,6 +346,7 @@ export enum RecentSearchTypes {
   RETURNS = 'returns',
   LEDGER = 'ledger',
   Invoice = 'invoice',
+  CUTOMERS = 'customers'
 }
 
 export enum SortDirection {

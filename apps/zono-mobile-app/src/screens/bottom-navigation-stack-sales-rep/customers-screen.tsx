@@ -15,6 +15,7 @@ import {
   CheckInModal,
   CheckinModalType,
   CustomerCard,
+  CustomerSearchModal,
   EmptyStateView,
   SVGS,
   Strings,
@@ -43,10 +44,16 @@ export const CustomersScreen: React.FC<
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const [DATA, setDATA] = React.useState<CustomerAssignedDetail[]>([]);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
+
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
 
   const onCheckInModalPress = () => {
     checkinBottomSheetModalRef?.current?.present();
+  };
+
+  const onSearchModalPress = () => {
+    searchModalRef?.current?.present();
   };
 
   const updateRefresh = (val: boolean) => {
@@ -93,9 +100,9 @@ export const CustomersScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        // onSearchClick={() => {}}
+        onSearchClick={onSearchModalPress}
         // onFilterClick={() => {}}
-        // showSearch={true}
+        showSearch={true}
         // showFilter={true}
       />
       <SafeAreaView
@@ -126,9 +133,7 @@ export const CustomersScreen: React.FC<
             data={DATA}
             estimatedItemSize={180}
             contentContainerStyle={{
-              // paddingTop: 30,
               paddingBottom: route?.params?.bottomInsets,
-              paddingTop: 16,
             }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
@@ -159,6 +164,11 @@ export const CustomersScreen: React.FC<
       <CheckInModal
         type={CheckinModalType.CUTOMER_SCREEN}
         ref={checkinBottomSheetModalRef}
+      />
+      <CustomerSearchModal
+        ref={searchModalRef}
+        data={DATA}
+        onCheckInModalPress={onCheckInModalPress}
       />
     </View>
   );
