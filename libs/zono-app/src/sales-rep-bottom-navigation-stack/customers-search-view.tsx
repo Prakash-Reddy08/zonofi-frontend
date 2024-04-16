@@ -35,7 +35,6 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   }, [data]);
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
-  console.log('searched Data => ', searchedData, initialSearchData);
   const onOpenCheckInModal = () => {
     onClose?.();
     onOpenCheckInModal?.();

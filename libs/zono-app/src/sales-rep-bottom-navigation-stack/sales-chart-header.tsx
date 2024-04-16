@@ -1,7 +1,7 @@
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { DatePickerState } from '../types';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
@@ -37,13 +37,15 @@ export const SalesChartHeader: React.FC<Props> = ({
         </Text>
         {!isHideDatePicker &&
           (isThisWeek ? (
-            <View style={[globalStyles.flexRowJcCenter]}>
+            <TouchableOpacity
+              style={[globalStyles.flexRowJcCenter]}
+              onPress={datePicker.onOpenDatePicker}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
                   { color: colors['lightTheme'].black },
                 ]}
-                onPress={datePicker.onOpenDatePicker}
               >
                 {Strings.THIS_WEEK}
               </Text>
@@ -53,15 +55,16 @@ export const SalesChartHeader: React.FC<Props> = ({
                 size={18}
                 color={colors['lightTheme'].black}
               />
-            </View>
+            </TouchableOpacity>
           ) : (
-            <Icon
-              name="calendar"
-              type="antdesign"
-              size={18}
-              color={colors['lightTheme'].black}
-              onPress={datePicker.onOpenDatePicker}
-            />
+            <TouchableOpacity onPress={datePicker.onOpenDatePicker}>
+              <Icon
+                name="calendar"
+                type="antdesign"
+                size={22}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
           ))}
       </View>
       <DatePickerModal

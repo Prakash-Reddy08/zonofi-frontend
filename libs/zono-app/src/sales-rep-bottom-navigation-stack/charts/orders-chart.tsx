@@ -62,14 +62,18 @@ const mockData = {
 };
 
 export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
-  const chartData = React.useMemo(
-    () =>
-      data?.data?.map((item) => ({
-        ...item,
-        orderDate: getFormattedDate(item.orderDate, 'short-simple'),
-      })) || [],
-    [data]
-  );
+  const chartData = React.useMemo(() => {
+    let tempData = [...(data?.data || [])];
+    return (
+      tempData
+        .sort((a, b) => moment(a?.orderDate).diff(moment(b?.orderDate)))
+        .map((item) => ({
+          ...item,
+          orderDate: getFormattedDate(item.orderDate, 'short-simple'),
+        })) || []
+    );
+  }, [data]);
+
   const maxOrders =
     Math.max(
       ...(chartData.map((item) =>
@@ -109,7 +113,11 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ]}
     >
       <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.width100, globalStyles.mV12]}
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.width100,
+          globalStyles.mV12,
+        ]}
       >
         {headingData.map((data, index) => (
           <View key={index}>
@@ -136,7 +144,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       </View>
       {isLoading ? (
         <ShimmerView
-          height={300}
+          height={ACTUAL_HEIGHT * 0.35}
           width={ACTUAL_WIDTH * 0.84}
           visible={false}
           shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
@@ -160,9 +168,9 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         </View>
       ) : (
         <VictoryChart
-          domainPadding={{ x: 10 }}
-          width={400}
-          height={300}
+          domainPadding={{ x: [10, 0] }}
+          width={ACTUAL_WIDTH * 0.9}
+          height={ACTUAL_HEIGHT * 0.35}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >

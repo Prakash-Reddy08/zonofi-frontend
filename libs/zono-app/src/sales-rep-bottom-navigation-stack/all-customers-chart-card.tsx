@@ -154,7 +154,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
             globalStyles.ttHovesMedium14,
             globalStyles.lineHeight18,
             index === 0 && styles.borderLeftRadius,
-            index === 1 && styles.borderRightRadius,
+            index === 2 && styles.borderRightRadius,
             props.navigationState.index === index
               ? styles.selectedTab
               : styles.tab,

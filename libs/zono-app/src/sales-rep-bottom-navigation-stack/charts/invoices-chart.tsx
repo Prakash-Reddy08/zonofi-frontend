@@ -9,7 +9,7 @@ import {
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
-import { Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getFormattedDate } from '../../helpers';
 
 interface Props {}
@@ -55,6 +55,11 @@ export const InvoicesBarChart: React.FC<Props> = () => {
     ...invoicesResponse.data.map((item) => item.invoices)
   );
 
+  const chartData = invoicesResponse?.data?.map((item) => ({
+    ...item,
+    date: moment(item.date).format('DD-MM').toString(),
+  }));
+
   const chartLegendData = [
     {
       boxFillColor: colors['lightTheme'].brandiesBlue,
@@ -93,16 +98,14 @@ export const InvoicesBarChart: React.FC<Props> = () => {
         </View>
       </View>
       <VictoryChart
-        domainPadding={{ x: 10 }}
-        width={400}
-        height={300}
+        domainPadding={{ x: [10, 0] }}
+        width={ACTUAL_WIDTH * 0.9}
+        height={ACTUAL_HEIGHT * 0.35}
         domain={{ y: [0, maxInvoice] }}
         style={{ background: { fill: 'white' } }} // Set background to transparent
       >
         <VictoryAxis
-          tickValues={invoicesResponse.data.map((item) =>
-            getFormattedDate(item.date, 'short-simple')
-          )}
+          tickValues={chartData.map((item) => item.date)}
           style={{
             axis: { stroke: colors['lightTheme'].background },
             tickLabels: {
@@ -129,8 +132,8 @@ export const InvoicesBarChart: React.FC<Props> = () => {
           }}
         />
         <VictoryBar
-          data={invoicesResponse.data}
-          x="x"
+          data={chartData}
+          x="date"
           y="invoices"
           barWidth={15}
           style={{

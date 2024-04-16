@@ -16,8 +16,6 @@ export const ProductPromotionApplied: React.FC<ProductPromotionProps> = ({
   savings,
   item,
 }) => {
-  console.log('schemes', scheme);
-  console.log('item', item);
 
   const getPromotionText = () => {
     let promotion = { offer: '', order: '', savings: '' };

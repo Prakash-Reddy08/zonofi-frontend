@@ -10,7 +10,7 @@ import {
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getCalculatedAmount, getFormattedAmount } from '../../helpers';
 
 interface Props {}
@@ -153,16 +153,20 @@ export const PaymentBarChart: React.FC<Props> = () => {
           )}`}</Text>
           <Text
             style={[globalStyles.ttHovesMedium12, globalStyles.lineHeight18]}
-          >{`${Strings.CHEQUE}: ₹${formatLargeNumber(paymentResponse.summary.cheque)}`}</Text>
+          >{`${Strings.CHEQUE}: ₹${formatLargeNumber(
+            paymentResponse.summary.cheque
+          )}`}</Text>
           <Text
             style={[globalStyles.ttHovesMedium12, globalStyles.lineHeight18]}
-          >{`${Strings.UPI}: ₹${formatLargeNumber(paymentResponse.summary.upi)}`}</Text>
+          >{`${Strings.UPI}: ₹${formatLargeNumber(
+            paymentResponse.summary.upi
+          )}`}</Text>
         </View>
       </View>
       <VictoryChart
-        domainPadding={{ x: [10, 0] }}
+        domainPadding={{ x: 10 }}
         width={ACTUAL_WIDTH * 0.9}
-        height={300}
+        height={ACTUAL_HEIGHT * 0.35}
         domain={{ y: [0, maxPayment] }}
         style={{ background: { fill: 'white' } }} // Set background to transparent
         // animate={{ duration: 500 }}
@@ -197,7 +201,7 @@ export const PaymentBarChart: React.FC<Props> = () => {
         <VictoryStack>
           <VictoryBar
             data={paymentResponse.data}
-            x="x"
+            x="date"
             y="cash"
             barWidth={15}
             style={{
@@ -206,7 +210,7 @@ export const PaymentBarChart: React.FC<Props> = () => {
           />
           <VictoryBar
             data={paymentResponse.data}
-            x="x"
+            x="date"
             y="cheque"
             barWidth={15}
             style={{
@@ -215,7 +219,7 @@ export const PaymentBarChart: React.FC<Props> = () => {
           />
           <VictoryBar
             data={paymentResponse.data}
-            x="x"
+            x="date"
             y="upi"
             barWidth={15}
             style={{

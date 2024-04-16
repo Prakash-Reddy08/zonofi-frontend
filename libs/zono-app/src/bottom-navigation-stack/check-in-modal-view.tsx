@@ -23,7 +23,6 @@ import {
   RESULTS,
 } from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
-
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { camelCase, startCase } from 'lodash';
@@ -155,11 +154,24 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
         });
       },
-      (error) => {},
+      (error) => {
+        if (error.code === 3) {
+          // Timeout error, handle accordingly
+          Alert.alert('Location request timed out');
+        } else {
+          // Handle other errors
+          // For example, inform the user that there was an issue retrieving the location
+          Alert.alert(
+            'Error',
+            'Failed to retrieve location. Please try again.'
+          );
+        }
+        setIsLoading(false); // Update loading state
+      },
       {
         enableHighAccuracy: true,
         timeout: 15000,
-        maximumAge: 10000,
+        // maximumAge: 10000,
         //   showLocationDialog: true,
       }
     );
@@ -406,11 +418,10 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
   closeModal,
   error,
 }) => {
-  console.log('error => ', error);
 
   const defaultErrorMessage =
     "Uh Oh, Checkin didn't happen. There seems to be an issue at our end.";
-  const duplicateCheckinMessage = 'Check-in completed for today';
+  const duplicateCheckinMessage = 'Duplicate Check-in!';
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       {error?.data?.subCode !== Strings.DUPLICATE_CHECKIN && (
