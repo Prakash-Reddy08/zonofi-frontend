@@ -87,6 +87,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [virtualWidth, setVirtualWidth] = useState(window.innerWidth - 600);
+  const [virtualHeight, setVirtualHeight] = useState(window.innerHeight - 200);
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -97,8 +98,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const setArrayObjectEvent = (items) => {
     setArrayObjectsLayer(items);
   };
-
-  // console.log(arrayObjectsLayer, 'arrayObjectsLayer');
 
   const handleUndo = () => {
     if (indexHistory > 0) {
@@ -162,6 +161,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setVirtualWidth(event.target.value);
   };
 
+  const handleHeightChange = (event) => {
+    setVirtualHeight(event.target.value);
+  };
+
   const onDownload = async () => {
     await setSelectedObject(null);
     const stage = stageRef.current.getStage();
@@ -192,7 +195,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         newObj.zIndex = 344344;
       } else if (data.className === 'Image') {
         newObj.type = 'StickerImage';
-        console.log('src44', newObj?.src);
       }
     }
 
@@ -225,6 +227,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
+      setVirtualHeight(selectedCanvasLayout?.attrs?.height)
+      setVirtualWidth(selectedCanvasLayout?.attrs?.width)
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -303,8 +307,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       <View style={styles.separator} />
       <Stage
         ref={stageRef}
-        width={window.innerWidth - 600}
-        height={window.innerHeight}
+        width={virtualWidth}
+        height={virtualHeight}
         onMouseDown={(e) => {
           const clickedOnEmpty = e.target === e.target.getStage();
           if (clickedOnEmpty) {
@@ -401,17 +405,50 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             })}
         </Layer>
       </Stage>
-      {/* <label>
-          Virtual Width: 
+
+      <div style={styles.flexCenter}>
+        <label
+          style={{
+            ...styles.rangerLabel,
+            ...{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginRight: 10
+            },
+          }}
+        >
+          Width:
           <input
             type="range"
             min={100}
             max={window.innerWidth - 600}
             value={virtualWidth}
             onChange={handleWidthChange}
+            style={{ marginTop: 4 }}
           />
           <span>{virtualWidth}px</span>
-        </label> */}
+        </label>
+
+        <label
+          style={{
+            ...styles.rangerLabel,
+            ...{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          }}
+        >
+          Height:
+          <input
+            type="range"
+            min={100}
+            max={window.innerHeight - 200}
+            value={virtualHeight}
+            onChange={handleHeightChange}
+          />
+          <span>{virtualHeight}px</span>
+        </label>
+      </div>
     </View>
   );
 };
@@ -433,6 +470,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 10,
     width: '100%',
+  },
+  flexCenter: {
+    display: 'flex',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+     marginRight: 14
   },
   headerIcons: {
     flexDirection: 'row',
@@ -464,5 +507,12 @@ const styles = StyleSheet.create({
   },
   selectedText: {
     color: 'red',
+  },
+  rangerLabel: {
+    marginLeft: 10,
+    marginTop: 10,
+    display: 'flex',
+    alignItems: 'center',
+    fontSize: 14
   },
 });
