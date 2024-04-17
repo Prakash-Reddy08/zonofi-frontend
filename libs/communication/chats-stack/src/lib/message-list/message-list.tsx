@@ -193,7 +193,11 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
       {/* {!_.isEmpty(channel) && !paginationEnd && loadMore && <ChatSkeleton />} */}
       {unreadMessages > 0 && (
-        <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
+        <div
+          className="pn-msg-list__unread"
+          onClick={() => scrollToBottom()}
+          style={theme.fontConfig.regular}
+        >
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
           <COMMS_SVGS.ArrowDownIcon />
         </div>

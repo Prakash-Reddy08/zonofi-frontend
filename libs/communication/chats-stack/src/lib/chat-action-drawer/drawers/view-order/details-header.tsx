@@ -81,6 +81,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           />
         ) : null}
         <COMMS_SVGS.CloseCross
+          height={22}
           color={colors.gray.primary}
           onClick={onClose}
           style={{ cursor: 'pointer' }}

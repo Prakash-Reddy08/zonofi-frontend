@@ -33,7 +33,11 @@ import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
-export const ChatActionViewOrderDrawer: React.FC = () => {
+export const ChatActionViewOrderDrawer: React.FC<any> = ({
+  isWindowComponent,
+}: {
+  isWindowComponent?: boolean;
+}) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -414,8 +418,20 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     };
   }, [open, showWarningModal, showKeyboardShortcuts, searchActive, searchKey]);
 
-  return (
-    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+  const drawerComponent = (mainComponent) => {
+    return (
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  const windowComponent = (mainComponent) => {
+    return mainComponent;
+  };
+
+  const mainComponent = (
+    <>
       <main className="order-container">
         <DetailsHeader
           data={data}
@@ -424,7 +440,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         />
         <SummarySection data={data} />
         {isLoading ? (
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         ) : fetchOrderResponse?.isError ? (
           <span
             className="comms-font-size-medium"
@@ -476,8 +492,13 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         onClickClose={() => setShowKeyboardShortcuts(false)}
         showKeyboardShortcuts={showKeyboardShortcuts}
       />
-    </DrawerWrapper>
+    </>
   );
+
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };
 
 const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
