@@ -49,12 +49,7 @@ export const PendingSubmittedOrders: React.FC = () => {
     return data?.map((order) => {
       return {
         orderNo: order?.orderMetaData?.refOrderNumber || '-',
-        poNumber: order?.poFile?.poNumber || '-',
-        status: OrderStatusTags({
-          orderStatus: order?.status,
-          inList: true,
-        }),
-        orderDate: moment(order.documentDate).format('DD/MM/YYYY HH:mm:ss'),
+        orderDate: moment(order.documentDate).format('DD/MM/YYYY'),
         skuCount: order?.skucount,
         customerName: {
           companyName: order?.customerName,

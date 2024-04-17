@@ -60,7 +60,7 @@ export const PendingInvoices: React.FC = () => {
           textOverflowLimit: 25,
         },
         dueDate: !isNull(invoice?.dueDate)
-          ? moment(invoice?.dueDate).format('Do MMM, YYYY')
+          ? moment(invoice?.dueDate).format('DD/MM/YYYY')
           : '-',
         invoiceAmt: getFormattedAmount(invoice?.invoiceAmount),
         action: <></>,
@@ -123,7 +123,9 @@ export const PendingInvoices: React.FC = () => {
         />
         {(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
         pageNo === 1 ? (
-          <TableSkeleton columnCount={5} />
+          <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
+            <TableSkeleton columnCount={3} />
+          </div>
         ) : invoiceList?.length === 0 ? (
           <div className="zoey-empty-page">
             <span style={theme.fontConfig.regular}>No Invoices Found</span>

@@ -58,17 +58,7 @@ export const PendingDraftOrders: React.FC<any> = () => {
     return data?.map((item) => {
       return {
         poNo: item?.number || '-',
-        status: (
-          <OrderStatusTags
-            orderStatus={getStatus(
-              item.orderState === 'MAPPED' || item.orderState === 'MAPPING'
-                ? 'DRAFT'
-                : item.orderState ?? ''
-            )}
-            inList={true}
-          />
-        ),
-        orderDate: moment(item?.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
+        orderDate: moment(item?.uploadedDate).format('DD/MM/YYYY'),
         skuCount: item?.skuCount,
         customerName: {
           companyName: item?.customerName,
@@ -137,7 +127,7 @@ export const PendingDraftOrders: React.FC<any> = () => {
         </div>
         <ZoeyPageCustomHeader heading={'Draft Orders'} subheading="" />
         {response?.isLoading && pageNo === 1 ? (
-          <div style={{ display: 'flex', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
             <TableSkeleton columnCount={3} />
           </div>
         ) : poOrderList?.length === 0 ? (
