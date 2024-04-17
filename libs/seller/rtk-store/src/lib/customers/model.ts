@@ -746,4 +746,5 @@ export interface CustomerAssignedDetail {
 export interface AllCustomersAssignedParams {
   workspaceId: string;
   inviteId: string;
+  searchKey?: string;
 }

@@ -8,16 +8,18 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomersSearchView } from './customers-search-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CustomerSearchModalProps {
-  data: CustomerAssignedDetail[];
   onCheckInModalPress: () => void;
 }
 
 export const CustomerSearchModal = forwardRef(
   (props: CustomerSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const activeOffsetY = [-250, 250];
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY = [-300, 300];
 
     return (
       <BottomSheetModalWrapper
@@ -26,6 +28,7 @@ export const CustomerSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
+        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
         <CustomersSearchView
