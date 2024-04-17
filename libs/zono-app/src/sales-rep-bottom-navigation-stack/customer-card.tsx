@@ -112,13 +112,22 @@ export const CustomerCard: React.FC<Props> = ({
           )}
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.gap2]}>
-          <Text style={[globalStyles.ttHovesMedium16, , { color: '#091E42' }]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              ,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
             {startCase(camelCase(data.name))}
           </Text>
           <Text
             style={[
               globalStyles.ttHovesMedium12,
-              { color: '#44546F', maxWidth: ACTUAL_WIDTH * 0.6 },
+              {
+                color: colors['lightTheme'].deepIndigo,
+                maxWidth: ACTUAL_WIDTH * 0.6,
+              },
             ]}
           >
             {startCase(
@@ -150,7 +159,7 @@ export const CustomerCard: React.FC<Props> = ({
                 { color: colors['lightTheme'].danger },
               ]}
             >
-              {'User is Locked'}
+              {Strings.USER_LOCKED}
             </Text>
           )}
         </View>

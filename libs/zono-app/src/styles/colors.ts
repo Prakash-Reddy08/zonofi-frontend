@@ -161,6 +161,7 @@ const common = {
   roseQuartz: '#CDFAE4',
   pinkLavender: '#F9D5FE',
   peachyBlush: '#FFE1D9',
+  deepIndigo: '#44546F',
 };
 
 const zonoDigitalColors = {
