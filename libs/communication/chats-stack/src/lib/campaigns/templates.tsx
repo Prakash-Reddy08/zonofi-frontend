@@ -1,31 +1,15 @@
-import React, { useRef, useEffect, useContext, useState } from 'react';
-import SingleImage from './singleImage';
-import { CampaignHeader } from './campaignHeader';
-import { templatesDummyData } from './templatesDummyData';
+import React, { useRef, useContext, useState } from 'react';
 import {
-  Layer,
-  Stage,
   Text,
-  Rect,
-  Group,
-  Transformer,
-  Image,
 } from 'react-konva';
-import { IndividualStickerData } from './IndividualStickerData';
-import { Texto } from './texto';
-import { CanvasBackground, StylesObj, StylesObject } from './campaigns';
+import { CanvasBackground} from './campaigns';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import {
-  ScrollView,
   StyleSheet,
-  TouchableOpacity,
-  View,
   TextInput,
-  useWindowDimensions,
 } from 'react-native';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { Html } from 'react-konva-utils';
 import { v4 as uuidv4 } from 'uuid';
 import './konva.scss';
 import _ from 'lodash';
@@ -47,7 +31,6 @@ export const Templates: React.FC<TemplatesProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const windowWidth = useWindowDimensions().width;
   const [events, setEvents] = useState([{ name: 'All Events', id: '1' }]);
   const [isSearchActive, setSearchActive] = useState(false);
   const [searchInput, setSearchInput] = useState('');

@@ -11,6 +11,7 @@ import {
   TextInput,
   Image,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 
 import {
@@ -39,6 +40,7 @@ interface ColorsProps {
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
   handleStyleChange: (selectedObject: StylesObj) => void;
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const Colors: React.FC<ColorsProps> = ({
@@ -49,6 +51,7 @@ export const Colors: React.FC<ColorsProps> = ({
   setHistory,
   setindexHistory,
   handleStyleChange,
+  setShowCanvas,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -257,6 +260,29 @@ export const Colors: React.FC<ColorsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => setShowCanvas(false)}>
+            <Icon
+              type="antdesign"
+              name="left"
+              color="#000000"
+              size={16}
+              style={{ marginRight: 10 }}
+            />
+          </TouchableOpacity>
+
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontSize: 16,
+              marginBottom: 3,
+            }}
+          >
+            Back to Templates
+          </Text>
+        </View>
+        <View style={[styles.separator, { marginVertical: 0 }]} />
         <Hoverable>
           {({ hovered }) => (
             <View
