@@ -324,6 +324,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             <Image
               image={image_}
               width={window.innerWidth - 600}
+              zIndex={-1}
               height={window.innerHeight}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
