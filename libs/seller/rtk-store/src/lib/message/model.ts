@@ -189,6 +189,7 @@ export interface OrderMessage {
   tax?: number;
   text?: string;
   orderLines?: OrderLine[];
+  isModified?: boolean;
 }
 export interface PaymentMesssage {
   status: string;
