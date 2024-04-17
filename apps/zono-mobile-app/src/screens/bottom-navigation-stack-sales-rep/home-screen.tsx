@@ -67,6 +67,9 @@ export const SalesRepHomeScreen: React.FC<
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="always"
       >
         <MetricsCard />
         <SalesLeaderBoard />

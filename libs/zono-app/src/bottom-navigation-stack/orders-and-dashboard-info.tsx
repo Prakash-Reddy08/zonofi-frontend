@@ -39,7 +39,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const latestOrder = useAppSelector(getLatestOrder);
   const latestReturn = useAppSelector(getLatestReturn);
 
   const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
@@ -55,8 +54,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
 
   const dateRange: DateRange = {
-    startDate: moment().subtract(30, 'days').format('YYYY-MM-DD').toString(),
-    endDate: moment().endOf('day').format('YYYY-MM-DD').toString(),
+    startDate: moment().subtract(30, 'days').format().toString(),
+    endDate: moment().endOf('day').format().toString(),
   };
 
   useEffect(() => {
@@ -104,10 +103,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       filters: {},
       ...dateRange,
     };
-    fetchLatestReturn({
-      body: body,
-      workSpaceId: selectedPrincipal?.principalWorkspaceId,
-    });
+    // fetchLatestReturn({
+    //   body: body,
+    //   workSpaceId: selectedPrincipal?.principalWorkspaceId,
+    // });
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
@@ -115,14 +114,19 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'invoiceDate',
       sortDirection: SortDirection.DESCENDING,
-      startDate: `${dateRange.startDate} 00:00:00`,
-      endDate: `${dateRange.endDate} 23:59:59`,
+      startDate: `${moment(dateRange.startDate).format('YYYY-MM-DD')} 00:00:00`,
+      endDate: `${moment(dateRange.endDate).format('YYYY-MM-DD')} 23:59:59`,
     });
   }, [selectedPrincipal]);
 
   const latestInvoice = useMemo(
     () => invoiceResponse?.data?.invoices[0],
     [invoiceResponse?.data]
+  );
+
+  const latestOrder = useMemo(
+    () => fetchLatestOrderResponse?.data?.order[0],
+    [fetchLatestOrderResponse?.data]
   );
 
   return (

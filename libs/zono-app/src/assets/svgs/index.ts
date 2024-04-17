@@ -176,6 +176,7 @@ import ManualOrder from './manualOrder.svg';
 import CheckIn from './CheckIn.svg';
 import CalendarIcon from './calendarIcon.svg';
 import InvoiceCleared from './invoiceCleared.svg';
+import LockIcon from './lock_icon.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -347,4 +348,5 @@ export const SVGS = {
   CheckIn: CheckIn,
   CalendarIcon: CalendarIcon,
   InvoiceCleared: InvoiceCleared,
+  LockIcon: LockIcon,
 };

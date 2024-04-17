@@ -427,12 +427,13 @@ export const customersApi = Api.injectEndpoints({
       AllCustomersAssignedParams
     >({
       query: (params) => {
-        const { workspaceId, inviteId } = params;
+        const { workspaceId, inviteId, searchKey } = params;
         return {
           url: `team/customers`,
           params: {
             workspaceId: workspaceId,
             teamMemberId: inviteId,
+            searchKey: searchKey,
           },
           method: 'GET',
         };

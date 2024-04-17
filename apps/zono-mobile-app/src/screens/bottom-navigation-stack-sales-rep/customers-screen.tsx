@@ -167,7 +167,6 @@ export const CustomersScreen: React.FC<
       />
       <CustomerSearchModal
         ref={searchModalRef}
-        data={DATA}
         onCheckInModalPress={onCheckInModalPress}
       />
     </View>

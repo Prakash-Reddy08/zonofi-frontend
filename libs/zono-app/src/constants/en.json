@@ -589,5 +589,10 @@
   "NO_CUSTOMERS_FOUND": "No Customers Found",
   "DUPLICATE_CHECKIN": "DUPLICATE_CHECKIN",
   "DONOT_MISS_CHECKIN": "Don’t miss to check-in yet!",
-  "CHECKIN_NOW": "Check-in Now"
+  "CHECKIN_NOW": "Check-in Now",
+  "ERROR": "Error",
+  "LOCATION_ERROR_MESSAGE": "Failed to retrieve location. Please enable location services to continue",
+  "LOCATION_REQUEST_TIMOUT_MESSAGE": "Location request timed out",
+  "ACCEPTED": "Accepted",
+  "USER_LOCKED": "User is Locked"
 }
