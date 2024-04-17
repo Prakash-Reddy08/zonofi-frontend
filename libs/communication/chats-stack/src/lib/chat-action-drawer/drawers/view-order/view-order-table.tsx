@@ -201,7 +201,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
-              productVariantId={item?.productVariantId}
               text={item?.title || item?.uploadedName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
