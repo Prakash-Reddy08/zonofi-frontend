@@ -30,7 +30,7 @@ const ThreadsTabNavigator: React.FC = () => {
       Icon: COMMS_SVGS.IssuesTabIcon,
       value: ChannelTypeEnum.ISSUETHREAD,
     },
-    { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
+    // { label: 'Groups', Icon: COMMS_SVGS.GroupsTabIcon, value: null },
   ];
   const renderTab = ({ label, Icon, value }, index) => {
     return (
