@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,7 @@ interface ApproveFooterProps {
   customerId: string;
   orderId: string;
   onClose: () => void;
+  notifyToBuyerFlag: boolean;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -29,12 +31,15 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   customerId,
   orderId,
   onClose,
+  notifyToBuyerFlag,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
+
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
 
   const handleApprove = () => {
@@ -59,6 +64,23 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   };
 
+  const handleNotifyToBuyer = () => {
+    if (notifyToBuyerFlag) {
+      if (_.isNaN(Number(orderId))) {
+        notifyToBuyer({
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+          poFileId: orderId?.toString(),
+        });
+      } else {
+        notifyToBuyer({
+          sellerWorkspaceId: workspaceId,
+          poFileId: orderId?.toString(),
+        });
+      }
+    }
+  };
+
   React.useEffect(() => {
     if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
       const actionToastContentData = actionToastContent({
@@ -76,6 +98,24 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
       onClose();
     }
   }, [approveOrderResponse, approvePoResponse]);
+
+  React.useEffect(() => {
+    if (notifyToBuyerResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'notified',
+        entity: 'buyer',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onClose();
+    }
+  }, [notifyToBuyerResponse]);
 
   return (
     <footer>
@@ -105,11 +145,29 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         Reject
       </button> */}
         <button
-          style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
+          style={{
+            backgroundColor: 'white',
+            color: '#4481B4',
+            borderRadius: 16,
+            border: '2px solid #4481B4',
+          }}
           onClick={handleApprove}
         >
           <COMMS_SVGS.DoneTick />
           Approve
+        </button>
+        <button
+          style={{
+            backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+            borderRadius: 16,
+            color: '#FFFFFF',
+            cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
+            border: notifyToBuyerFlag ? '2px solid #4481B4' : '2px solid grey',
+          }}
+          onClick={handleNotifyToBuyer}
+        >
+          <COMMS_SVGS.SendIcon />
+          Notify Buyer
         </button>
       </div>
     </footer>

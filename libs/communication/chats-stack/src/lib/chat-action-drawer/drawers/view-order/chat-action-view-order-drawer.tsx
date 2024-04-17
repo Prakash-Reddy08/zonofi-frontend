@@ -443,6 +443,7 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             customerId={customerId}
             orderId={orderId}
             onClose={onCloseActionDrawer}
+            notifyToBuyerFlag={data?.notifyToBuyer}
           />
         )}
       </main>
@@ -490,6 +491,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         discountedUnitPrice,
         discountedLinePriceWithTax,
         promotionIds,
+        packSize,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -509,6 +511,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         discountedPrice: Number(discountedUnitPrice),
         discountedTotal: Number(discountedLinePriceWithTax),
         promotionIds: promotionIds,
+        packSize,
       };
     })
     ?.sort((a, b) => {
@@ -569,6 +572,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         discountedUnitPrice,
         discountedLinePriceWithTax,
         promotionIds,
+        packSize,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -590,6 +594,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         discountedPrice: Number(discountedUnitPrice),
         discountedTotal: Number(discountedLinePriceWithTax),
         promotionIds: promotionIds,
+        packSize,
       };
     })
     ?.sort((a, b) => {

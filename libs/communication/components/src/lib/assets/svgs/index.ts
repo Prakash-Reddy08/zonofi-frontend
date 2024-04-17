@@ -75,6 +75,7 @@ import { ReactComponent as Globe } from './globe.svg';
 import { ReactComponent as Redirect } from './redirect.svg';
 import { ReactComponent as ZoeyAvatarIcon } from './zoey-avatar-icon.svg';
 import { ReactComponent as AccessibilityIcon } from './accessibility.svg';
+import { ReactComponent as SendIcon } from './sendIcon.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -157,4 +158,5 @@ export const COMMS_SVGS = {
   Redirect,
   ZoeyAvatarIcon,
   AccessibilityIcon,
+  SendIcon,
 };

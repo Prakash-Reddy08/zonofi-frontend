@@ -542,6 +542,7 @@ export interface LineData {
   proratedLinePriceWithTax: string;
   proratedLineTax: string;
   isDeleted: boolean;
+  packSize: number;
   id: number;
   refundId: any;
   customFields: CustomFieldsDataList;
@@ -1934,4 +1935,9 @@ export interface UpdatePOStatusRequest {
   customerId: string;
   poFileId: string;
   status: string;
+}
+
+export interface NotifyToBuyerRequest {
+  sellerWorkspaceId: string;
+  poFileId: string;
 }

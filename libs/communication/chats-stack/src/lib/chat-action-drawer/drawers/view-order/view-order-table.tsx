@@ -16,7 +16,10 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
-import { TextWithOffer } from '@zonofi/seller-design-system';
+import {
+  SkuNameOrderDetails,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -166,6 +169,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   setEditLineId(-1);
   // };
 
+  console.log(data, 'order Line Data');
+
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
       ?.map((item, index) => {
@@ -195,7 +200,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             </div>
           ),
           title: (
-            <TextWithOffer
+            <SkuNameOrderDetails
               text={item?.title || item?.uploadedName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -203,29 +208,42 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   : 0
               }
               textOverflowLimit={17}
+              uploadedProductName={item?.uploadedName}
             />
           ),
           quantity:
             isEdit && item?.productVariantId ? (
-              <InputField
-                theme={theme}
-                initialVal={item?.newQty}
-                onChange={(index, val) => {
-                  setEditLineId(
-                    item?.productVariantId || item?.poFileLineId || ''
-                  );
-                  updateQuantity(index, val);
-                }}
-                key={index}
-                itemIndex={index}
-                activeInput={
-                  activeRowInput === index && activeInputType === 'quantity'
-                }
-                activeInputType={'quantity'}
-                setActiveInputType={setActiveInputType}
-                setActiveRowInput={setActiveRowInput}
-                keyboardHandler={handleKeyPress}
-              />
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <InputField
+                  theme={theme}
+                  initialVal={item?.newQty}
+                  onChange={(index, val) => {
+                    setEditLineId(
+                      item?.productVariantId || item?.poFileLineId || ''
+                    );
+                    updateQuantity(index, val);
+                  }}
+                  key={index}
+                  itemIndex={index}
+                  activeInput={
+                    activeRowInput === index && activeInputType === 'quantity'
+                  }
+                  activeInputType={'quantity'}
+                  setActiveInputType={setActiveInputType}
+                  setActiveRowInput={setActiveRowInput}
+                  keyboardHandler={handleKeyPress}
+                />
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: '#808285',
+                    fontSize: 12,
+                    marginTop: 2,
+                  }}
+                >
+                  Pack Size: {item?.packSize ?? '-'}
+                </div>
+              </div>
             ) : (
               item?.quantity
             ),
@@ -233,26 +251,33 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             isEdit &&
             item?.productVariantId &&
             !['distributor', 'sales'].includes(loggedInUser) ? (
-              <InputField
-                prefix="₹ "
-                theme={theme}
-                initialVal={item?.newPrice}
-                onChange={(index, val) => {
-                  setEditLineId(
-                    item?.productVariantId || item?.poFileLineId || ''
-                  );
-                  updatePrice(index, val);
-                }}
-                key={index}
-                itemIndex={index}
-                activeInput={
-                  activeRowInput === index && activeInputType === 'price'
-                }
-                activeInputType={'price'}
-                setActiveInputType={setActiveInputType}
-                setActiveRowInput={setActiveRowInput}
-                keyboardHandler={handleKeyPress}
-              />
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <InputField
+                  prefix="₹ "
+                  theme={theme}
+                  initialVal={item?.newPrice}
+                  onChange={(index, val) => {
+                    setEditLineId(
+                      item?.productVariantId || item?.poFileLineId || ''
+                    );
+                    updatePrice(index, val);
+                  }}
+                  key={index}
+                  itemIndex={index}
+                  activeInput={
+                    activeRowInput === index && activeInputType === 'price'
+                  }
+                  activeInputType={'price'}
+                  setActiveInputType={setActiveInputType}
+                  setActiveRowInput={setActiveRowInput}
+                  keyboardHandler={handleKeyPress}
+                />
+                <span
+                  style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+                >
+                  {getFormattedAmount(item?.price || 0)}
+                </span>
+              </div>
             ) : discount ? (
               <div
                 style={{
