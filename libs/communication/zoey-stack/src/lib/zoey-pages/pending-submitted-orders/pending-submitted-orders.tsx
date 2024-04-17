@@ -144,7 +144,7 @@ export const PendingSubmittedOrders: React.FC = () => {
           subheading=""
         />
         {response?.isLoading && pageNo === 1 ? (
-          <div style={{ display: 'flex', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
             <TableSkeleton columnCount={3} />
           </div>
         ) : orderList?.length === 0 ? (
