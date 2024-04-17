@@ -49,7 +49,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
       const reqMsg = messages?.find(
         (m) => m.message?.data?.poFileId === poFileId
       )?.message;
-      dispatch(upsertMessage({ ...message, rFor: reqMsg?._id }));
+      if (['👍', 'i confirm'].includes(reqMsg?.text?.toLowerCase()))
+        dispatch(upsertMessage({ ...message, rFor: reqMsg?._id }));
     }
   }, [message, messages, poFileId]);
 
