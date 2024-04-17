@@ -5,12 +5,6 @@ export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
     orderNo: {
       name: 'Order No.',
     },
-    poNumber: {
-      name: 'PO Number',
-    },
-    status: {
-      name: 'Status',
-    },
     orderDate: {
       name: 'Order Date',
     },

@@ -49,12 +49,7 @@ export const PendingSubmittedOrders: React.FC = () => {
     return data?.map((order) => {
       return {
         orderNo: order?.orderMetaData?.refOrderNumber || '-',
-        poNumber: order?.poFile?.poNumber || '-',
-        status: OrderStatusTags({
-          orderStatus: order?.status,
-          inList: true,
-        }),
-        orderDate: moment(order.documentDate).format('DD/MM/YYYY HH:mm:ss'),
+        orderDate: moment(order.documentDate).format('DD/MM/YYYY'),
         skuCount: order?.skucount,
         customerName: {
           companyName: order?.customerName,
@@ -144,7 +139,7 @@ export const PendingSubmittedOrders: React.FC = () => {
           subheading=""
         />
         {response?.isLoading && pageNo === 1 ? (
-          <div style={{ display: 'flex', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
             <TableSkeleton columnCount={3} />
           </div>
         ) : orderList?.length === 0 ? (

@@ -9,9 +9,6 @@ export const zoeyPOListConfig: Record<ZoeyPOListColumnKey, ColumnConfig> = {
     field: 'orderDate',
     sortField: 'orderDate',
   },
-  status: {
-    name: 'Status',
-  },
   skuCount: {
     name: 'SKU Count',
     field: 'skuCount',

@@ -62,7 +62,12 @@ export const ZoeyMessageBubble: React.FC<ZoeyMessageBubbleProps> = ({
             <COMMS_SVGS.MemberIcon />
           )}
         </div>
-        <div className="zoey-message-bubble-main">
+        <div
+          className="zoey-message-bubble-main"
+          style={{
+            alignItems: author === 'me' ? 'flex-end' : 'flex-start',
+          }}
+        >
           <div className="zoey-message-bubble">{renderMessage}</div>
           <span
             className="zoey-message-bubble-time comms-font-size-small "
