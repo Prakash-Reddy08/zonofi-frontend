@@ -739,6 +739,8 @@ export interface CustomerAssignedDetail {
     address1: string;
     address2: string;
   };
+  isActive: boolean;
+  latestOrderDate: string | null;
 }
 
 export interface AllCustomersAssignedParams {
