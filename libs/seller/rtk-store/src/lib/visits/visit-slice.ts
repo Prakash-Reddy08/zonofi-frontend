@@ -17,7 +17,7 @@ export const visitSlice = createSlice({
   name: VISIT_FEATURE_KEY,
   initialState: initialVisitState,
   reducers: {
-    updateVisitedCustomer(state, action) {
+    updateVisitedCustomers(state, action) {
       const newVisitedCustomers = [...state.visitedCustomers, action.payload];
       state.visitedCustomers = newVisitedCustomers;
     },
@@ -26,13 +26,14 @@ export const visitSlice = createSlice({
     builder.addMatcher(
       visitApi.endpoints.recordVisit.matchFulfilled,
       (state, action) => {
-        visitSlice.caseReducers.updateVisitedCustomer(state, action);
+        visitSlice.caseReducers.updateVisitedCustomers(state, action);
       }
     );
   },
 });
 
 export const visitReducer = visitSlice.reducer;
+export const { updateVisitedCustomers } = visitSlice.actions;
 
 export const getVisitSliceState = (rootState: RootState): VisitState =>
   rootState[VISIT_FEATURE_KEY];

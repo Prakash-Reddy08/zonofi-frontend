@@ -9,9 +9,11 @@ import { GradientButton } from '../common';
 import {
   CustomerAssignedDetail,
   SelectedPrincipal,
+  dispatch,
   getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
@@ -55,14 +57,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const [post, response] = useRecordVisitMutation();
 
   const pagerViewRef = React.useRef<PagerView>();
-  React.useEffect(() => {
-    if (response.isSuccess) {
-      pagerViewRef?.current?.setPage(1);
-    } else if (response?.isError) {
-      pagerViewRef?.current?.setPage(2);
-    }
-  }, [response]);
-
   const userDetails = useAppSelector(getUserData);
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
@@ -157,25 +151,62 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       (error) => {
         if (error.code === 3) {
           // Timeout error, handle accordingly
-          Alert.alert('Location request timed out');
+          Alert.alert(Strings.LOCATION_REQUEST_TIMOUT_MESSAGE);
         } else {
           // Handle other errors
           // For example, inform the user that there was an issue retrieving the location
           Alert.alert(
-            'Error',
-            'Failed to retrieve location. Please try again.'
+            Strings.ERROR,
+            Strings.LOCATION_ERROR_MESSAGE,
+            [
+              {
+                text: Strings.OPEN_SETTINGS,
+                onPress: () => {
+                  openSettings();
+                },
+              },
+              {},
+              {
+                text: Strings.CANCEL,
+                onPress: () => {},
+              },
+            ],
+            { cancelable: false }
           );
         }
         setIsLoading(false); // Update loading state
       },
       {
-        enableHighAccuracy: true,
+        enableHighAccuracy: false,
         timeout: 15000,
         // maximumAge: 10000,
-        //   showLocationDialog: true,
+        showLocationDialog: true,
       }
     );
   };
+
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      pagerViewRef?.current?.setPage(1);
+    } else if (response?.isError) {
+      // @ts-ignore
+      if (response.error?.data?.subCode === Strings.DUPLICATE_CHECKIN) {
+        dispatch(
+          updateVisitedCustomers({
+            userId: userDetails.inviteId,
+            customerId: selectedAssignedCustomer.id,
+            lat: '',
+            lng: '',
+            visitedDateTime: '',
+            id: userDetails.id,
+            createdDate: '',
+            updatedDate: '',
+          })
+        );
+      }
+      pagerViewRef?.current?.setPage(2);
+    }
+  }, [response]);
 
   return (
     <BottomSheetView
@@ -418,7 +449,6 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
   closeModal,
   error,
 }) => {
-
   const defaultErrorMessage =
     "Uh Oh, Checkin didn't happen. There seems to be an issue at our end.";
   const duplicateCheckinMessage = 'Duplicate Check-in!';
