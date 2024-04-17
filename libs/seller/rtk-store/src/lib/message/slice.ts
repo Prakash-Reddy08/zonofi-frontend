@@ -54,7 +54,18 @@ export const msgSlice = createSlice({
       action: PayloadAction<{ channelId: string; messages: MessageEnvelope[] }>
     ) {
       const { channelId, messages } = action.payload;
-      state.messages[channelId] = messages;
+      const updatedMessages = messages.map((m) => {
+        if (m.message.poFileId) {
+          const { message } = m;
+          const replyForMsg = messages.find(
+            (x) => x.message?.data?.poFileId === message?.poFileId
+          )?.message;
+          message.rFor = replyForMsg?._id;
+          m.message = message;
+        }
+        return m;
+      });
+      state.messages[channelId] = updatedMessages;
     },
     updateChannelPagination(
       state,
@@ -86,6 +97,12 @@ export const msgSlice = createSlice({
       const existingChannel = [...(state.messages[channel] || [])];
 
       if (messagePayload._id) {
+        if (messagePayload?.poFileId) {
+          const replyForMsg = existingChannel.find(
+            (x) => x.message?.data?.poFileId === messagePayload?.poFileId
+          )?.message;
+          messagePayload.rFor = replyForMsg?._id;
+        }
         // Update existing message
         const existingMessageIndex = existingChannel.findIndex((msg) => {
           const curr = { ...msg.message };

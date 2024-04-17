@@ -9,7 +9,11 @@ import {
   updateZoeyScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { PendingInvoices, PendingSubmittedOrders } from '../zoey-pages';
+import {
+  PendingDraftOrders,
+  PendingInvoices,
+  PendingSubmittedOrders,
+} from '../zoey-pages';
 import { useMessageListCore } from '@zonofi/communication-components';
 
 export const ZoeyConversation: React.FC = () => {
@@ -62,6 +66,8 @@ export const ZoeyConversation: React.FC = () => {
         return <PendingInvoices />;
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders />;
+      case 'pendingDraftOrders':
+        return <PendingDraftOrders />;
       default:
         return null;
     }

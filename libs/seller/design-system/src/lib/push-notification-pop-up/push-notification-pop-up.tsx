@@ -128,7 +128,7 @@ export const PushNotificationPopUp = () => {
   return (
     <ToastContainer
       position="top-right"
-      autoClose={false}
+      autoClose={4000}
       hideProgressBar={true}
       closeOnClick={false}
       newestOnTop={true}

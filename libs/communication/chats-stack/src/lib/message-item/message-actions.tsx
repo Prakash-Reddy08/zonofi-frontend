@@ -230,15 +230,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         ? ['copy', 'edit', 'forward', 'thread', 'delete']
         : ['copy', 'edit', 'forward', 'delete'],
       [ChannelTypeEnum.THREAD]: [],
-      [ChannelTypeEnum.CUSTOMERTHREAD]: [
-        'copy',
-        // 'reply',
-        'forward',
-      ],
+      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward'],
       [ChannelTypeEnum.ISSUETHREAD]: [
         'copy',
         'edit',
-        // 'reply',
+        'reply',
         'forward',
         'delete',
       ],

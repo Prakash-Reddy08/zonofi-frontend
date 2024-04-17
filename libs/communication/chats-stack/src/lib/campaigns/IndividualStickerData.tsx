@@ -1,6 +1,7 @@
 import React from 'react';
 import { Group, Image, Text, Transformer } from 'react-konva';
 import useImage from 'use-image';
+import { v4 as uuidv4 } from 'uuid';
 
 export const IndividualStickerData = ({
   imageProps,
@@ -34,8 +35,10 @@ export const IndividualStickerData = ({
          y={imageProps.y}
          width={imageProps.width}
          height={imageProps.height}
-         id={imageProps}
          src={imageProps.src}
+         sticker={true}
+         zIndex={1800000} 
+         id={uuidv4()}
          draggable
          onDragEnd={(e) => {
            onChange({
