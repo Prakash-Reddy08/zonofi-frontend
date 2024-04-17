@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   InvoiceListMessageItem,
@@ -12,6 +12,7 @@ import {
   TemplateFormat,
   dispatch,
   getAllChannelsAndThreads,
+  getCurrentChannelMessages,
   getSelectedPrincipalAccount,
   getWhatsappTemplateData,
   getWorkspaceId,
@@ -25,6 +26,9 @@ import {
   ChatActionType,
   MessageType,
   OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+  titleTruncate,
 } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
@@ -38,6 +42,7 @@ import {
   SchemeListMessage,
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
+import _ from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -51,6 +56,7 @@ interface DisplayMessageProps {
   isEdit: boolean;
   onCloseEdit?: () => void;
   isOwn?: boolean;
+  isReply?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -65,8 +71,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   isEdit,
   onCloseEdit,
   isOwn = false,
+  isReply = false,
 }) => {
   const pubnub = usePubNub();
+  const { theme } = useContext(ThemeContext);
+
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -79,8 +88,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     data,
     source,
     template,
+    rFor,
+    _id,
   } = message || {};
   const whatsappTemplateData = useAppSelector(getWhatsappTemplateData);
+  const messages = useAppSelector(getCurrentChannelMessages(channel));
 
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
@@ -96,6 +108,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     () => msgMedia?.filter((media) => !mediaIds.includes(media._id)),
     [mediaIds, msgMedia]
   );
+
+  const replyForMessage = useMemo(() => {
+    if (rFor) {
+      return messages?.find((x) => x.message._id === rFor);
+    }
+    return undefined;
+  }, []);
 
   const deleteMedia = async (mediaId: string) => {
     await pubnub.addMessageAction({
@@ -246,6 +265,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}
         buttonIsLoading={buttonIsLoading}
+        isReply={isReply}
       />
     ),
     order: (
@@ -254,6 +274,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
         isOwn={isOwn}
         buttonIsLoading={buttonIsLoading}
+        isReply={isReply}
       />
     ),
     payment: (
@@ -359,36 +380,69 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     }
   }, [downloadInvoiceAPIResponse]);
 
-  switch (channelType) {
-    case ChannelTypeEnum.APP:
-      switch (appId) {
-        case AppId.order:
-        case AppId.claim:
-          return MessageTemplates['orderApp'];
-        case AppId.product:
-        case AppId.scheme:
-          return MessageTemplates['productApp'];
-        default:
-          return null;
-      }
-    case ChannelTypeEnum.CUSTOMERTHREAD:
-      if (source === 'whatsapp')
-        if (messageType === MessageType.MEDIA)
-          return MessageTemplates['nonEditableMedia'];
-        else if (!isOwn) return MessageTemplates['actionText'];
-        else return MessageTemplates['nonEditableText'];
-      switch (messageType) {
-        case MessageType.FORWARD:
-          return MessageTemplates['text'];
-        default:
-          return MessageTemplates[messageType];
-      }
-    default:
-      switch (messageType) {
-        case MessageType.FORWARD:
-          return MessageTemplates['text'];
-        default:
-          return MessageTemplates[messageType];
-      }
-  }
+  const getMessageContents = () => {
+    switch (channelType) {
+      case ChannelTypeEnum.APP:
+        switch (appId) {
+          case AppId.order:
+          case AppId.claim:
+            return MessageTemplates['orderApp'];
+          case AppId.product:
+          case AppId.scheme:
+            return MessageTemplates['productApp'];
+          default:
+            return null;
+        }
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        if (source === 'whatsapp')
+          if (messageType === MessageType.MEDIA)
+            return MessageTemplates['nonEditableMedia'];
+          else if (!isOwn) return MessageTemplates['actionText'];
+          else return MessageTemplates['nonEditableText'];
+        switch (messageType) {
+          case MessageType.FORWARD:
+            return MessageTemplates['text'];
+          default:
+            return MessageTemplates[messageType];
+        }
+      default:
+        switch (messageType) {
+          case MessageType.FORWARD:
+            return MessageTemplates['text'];
+          default:
+            return MessageTemplates[messageType];
+        }
+    }
+  };
+
+  return replyForMessage ? (
+    <div
+      className={`reply-bubble ${isOwn ? 'reply-bubble__isOwn' : ''}`}
+      style={{
+        borderLeftColor: colors.zonoDigitalBlue.color,
+      }}
+    >
+      <span
+        className="reply-msg comms-font-size-regular"
+        style={{
+          ...theme.fontConfig.regular,
+          borderLeftColor: theme.secondary,
+        }}
+      >
+        <DisplayMessage
+          messageType={replyForMessage?.message?.type}
+          className={className}
+          message={replyForMessage?.message}
+          actions={{}}
+          channel={channel}
+          timetoken={replyForMessage?.timetoken as string}
+          isEdit={false}
+          isReply={true}
+        />
+      </span>
+      {getMessageContents()}
+    </div>
+  ) : (
+    getMessageContents()
+  );
 };

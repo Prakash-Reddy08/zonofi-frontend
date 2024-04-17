@@ -28,7 +28,8 @@ interface ViewOrderTableProps {
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
   saveLoading: boolean;
-  toggleSearch: () => any;
+  toggleSearch: () => void;
+  isEdit: boolean;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -42,6 +43,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   onDelete,
   saveLoading,
   toggleSearch,
+  isEdit,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -167,7 +169,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
       ?.map((item, index) => {
-        const isEdit = true;
+        // const isEdit = true;
         // const isEdit =
         //   editLineId === item?.productVariantId ||
         //   editLineId === item?.poFileLineId;
@@ -284,14 +286,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               >
                 {item.poFileLineId && (
                   <COMMS_SVGS.ReplaceIcon
-                    onClick={() =>
+                    onClick={() => {
+                      setEditLineId(item.poFileLineId);
                       onReplace(
                         item?.productVariantId
                           ? item?.title
                           : item?.uploadedName,
                         item.poFileLineId || ''
-                      )
-                    }
+                      );
+                    }}
                     style={{ cursor: 'pointer' }}
                   />
                 )}
@@ -452,13 +455,11 @@ const InputField = ({
             }
           }}
           onKeyDown={(e) => {
-            if (e.shiftKey && e.code === 'Tab') {
-              e.preventDefault();
-              const newVal = Number(val);
-              if (initialVal !== newVal) {
-                onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
-              }
-            } else if (e.key === 'Tab') {
+            if (
+              (e.shiftKey && e.code === 'Tab') ||
+              e.key === 'Tab' ||
+              e.key === 'Enter'
+            ) {
               e.preventDefault();
               const newVal = Number(val);
               if (initialVal !== newVal) {

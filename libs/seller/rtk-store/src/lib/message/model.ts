@@ -118,6 +118,7 @@ export interface MessagePayload {
   pn_gcm?: PnGcm;
   source?: string;
   template?: TemplateFormat;
+  poFileId?: string;
 }
 
 export interface Media {
@@ -188,6 +189,7 @@ export interface OrderMessage {
   tax?: number;
   text?: string;
   orderLines?: OrderLine[];
+  isModified?: boolean;
 }
 export interface PaymentMesssage {
   status: string;

@@ -51,7 +51,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   const { message, timetoken, channel, actions } = envelope || {};
 
   const { user, type, sType, source, sId } = message || {};
-  const { id, fName, avatar, email } = user || {};
+  const { id, fName, avatar } = user || {};
 
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
