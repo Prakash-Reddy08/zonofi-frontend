@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import Images from './images';
 import { TextTab } from './textTab';
-import {Elements} from './elements'
+import { Elements } from './elements';
 
 import { StylesObj, StylesObject, sidebarNav } from './campaigns';
 
@@ -20,7 +20,7 @@ interface SideBarProps {
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
   Tab: string;
-  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
@@ -42,7 +42,12 @@ export const SideBar: React.FC<SideBarProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => setShowCanvas(false)}>
+        <TouchableOpacity
+          onPress={() => {
+            setHistory([]);
+            setShowCanvas(false);
+          }}
+        >
           <Icon
             type="antdesign"
             name="left"
@@ -51,7 +56,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             style={{ marginRight: 10 }}
           />
         </TouchableOpacity>
-  
+
         <Text
           style={{
             color: theme.text.primary,
@@ -109,9 +114,8 @@ export const SideBar: React.FC<SideBarProps> = ({
             handleStyleChange={handleStyleChange}
           />
         )}
-        {
-          Tab === 'Elements' && (
-            <Elements 
+        {Tab === 'Elements' && (
+          <Elements
             setArrayObjectsLayer={setArrayObjectsLayer}
             arrayObjectsLayer={arrayObjectsLayer}
             setSelectedObject={setSelectedObject}
@@ -119,9 +123,8 @@ export const SideBar: React.FC<SideBarProps> = ({
             setindexHistory={setindexHistory}
             selectedObject={selectedObject}
             handleStyleChange={handleStyleChange}
-            />
-          )
-        }
+          />
+        )}
       </View>
     </View>
   );
