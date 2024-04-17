@@ -4,6 +4,7 @@ import Tab from '@mui/material/Tab';
 import React, { useContext } from 'react';
 import { ThemeContext, ChannelTypeEnum } from '@zonofi/shared';
 import {
+  closeChatActionDrawer,
   dispatch,
   getThreadTabNavigationValue,
   updateThreadTabNavigationValue,
@@ -75,6 +76,7 @@ const ThreadsTabNavigator: React.FC = () => {
       value={threadTabNavigationValue}
       onChange={(e, newVal: ChannelTypeEnum) => {
         dispatch(updateThreadTabNavigationValue(newVal));
+        dispatch(closeChatActionDrawer());
         // setTabValue(newVal);
       }}
       sx={{
