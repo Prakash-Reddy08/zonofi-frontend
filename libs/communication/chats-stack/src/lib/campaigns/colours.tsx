@@ -261,7 +261,10 @@ export const Colors: React.FC<ColorsProps> = ({
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => setShowCanvas(false)}>
+          <TouchableOpacity onPress={() => {
+            setHistory([]);
+            setShowCanvas(false);
+          }}>
             <Icon
               type="antdesign"
               name="left"
@@ -440,7 +443,6 @@ export const Colors: React.FC<ColorsProps> = ({
               text={'Done'}
               onPress={
                 () => {
-                  // if(colorPalettes?.every((x) => x?.colorCode !== color)) {
                   setColorPalettes([
                     ...colorPalettes,
                     {
@@ -449,8 +451,6 @@ export const Colors: React.FC<ColorsProps> = ({
                     },
                   ]);
                 }
-
-                //   }
               }
               disabled={false}
               style={styles.buttonContainer}

@@ -539,7 +539,10 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => setShowCanvas(false)}>
+        <TouchableOpacity onPress={() => {
+            setHistory([]);
+            setShowCanvas(false);
+          }}>
           <Icon
             type="antdesign"
             name="left"

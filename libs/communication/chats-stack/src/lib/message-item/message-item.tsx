@@ -1,12 +1,9 @@
 import {
   MessageEnvelope,
-  dispatch,
   getCurrentChannel,
-  getCurrentChannelMessages,
-  upsertMessage,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
 import { isOwnMessage } from '@zonofi/communication-components';
@@ -37,22 +34,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const { message, timetoken, actions } = envelope || {};
-  const { type, sId, _id, rFor, poFileId } = message || {};
+  const { type, sId, _id, rFor } = message || {};
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const messages = useAppSelector(
-    getCurrentChannelMessages(currentChannel?.id)
-  );
-
-  useEffect(() => {
-    if (poFileId) {
-      const reqMsg = messages?.find(
-        (m) => m.message?.data?.poFileId === poFileId
-      )?.message;
-      if (['👍', 'i confirm'].includes(reqMsg?.text?.toLowerCase()))
-        dispatch(upsertMessage({ ...message, rFor: reqMsg?._id }));
-    }
-  }, [message, messages, poFileId]);
 
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
