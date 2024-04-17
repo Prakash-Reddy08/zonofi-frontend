@@ -17,6 +17,7 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -123,6 +124,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
     const threadId = tab.id;
     dispatch(updateIsCreateNewThread(false));
     dispatch(updateCurrentChannel(threadId));
+    dispatch(closeChatActionDrawer());
     dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
       channelId: threadId,
