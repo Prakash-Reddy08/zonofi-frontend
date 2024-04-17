@@ -367,7 +367,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const shouldApproveBeRendered = useMemo(() => {
     if (
       !['distributor', 'sales'].includes(loggedInUser) &&
-      data?.status === 'Submitted'
+      ['Submitted', 'AddingItems'].includes(
+        //@ts-ignore
+        data?.status
+      )
     ) {
       return isCFAPermittedToCreateOrder && editLineId === -1;
     }
@@ -477,6 +480,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     customerName,
     customerId,
     total,
+    notifyToBuyer,
   } = data || {};
   const orderlines: OrderDataLine[] = lines
     ?.map((line) => {
@@ -508,6 +512,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         productVariantId: productVariant?.id,
         deleted: false,
         isEdited: false,
+
         discountedPrice: Number(discountedUnitPrice),
         discountedTotal: Number(discountedLinePriceWithTax),
         promotionIds: promotionIds,
@@ -535,6 +540,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     customerId,
     customerName,
     total: Number(total),
+    notifyToBuyer,
   };
 };
 
@@ -555,6 +561,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerId,
     orderedBy,
     total,
+    notifyToBuyer,
   } = data || {};
   const polines: OrderDataLine[] = lines
     ?.map((line) => {
@@ -620,5 +627,6 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerId,
     customerName: orderedBy,
     total: Number(total),
+    notifyToBuyer: notifyToBuyer,
   };
 };

@@ -201,6 +201,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
+              productVariantId={item?.productVariantId}
               text={item?.title || item?.uploadedName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -245,7 +246,19 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 </div>
               </div>
             ) : (
-              item?.quantity
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div>{item.quantity || 0}</div>
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: '#808285',
+                    fontSize: 12,
+                    marginTop: 2,
+                  }}
+                >
+                  Pack Size: {item?.packSize ?? '-'}
+                </div>
+              </div>
             ),
           price:
             isEdit &&
@@ -273,7 +286,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   keyboardHandler={handleKeyPress}
                 />
                 <span
-                  style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+                  style={{
+                    textDecorationLine: 'line-through',
+                    opacity: 0.7,
+                    ...theme.fontConfig.regular,
+                    color: '#808285',
+                    fontSize: 12,
+                    marginTop: 2,
+                  }}
                 >
                   {getFormattedAmount(item?.price || 0)}
                 </span>
@@ -288,7 +308,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               >
                 <span>{getFormattedAmount(item?.discountedPrice || 0)}</span>
                 <span
-                  style={{ textDecorationLine: 'line-through', opacity: 0.7 }}
+                  style={{
+                    textDecorationLine: 'line-through',
+                    opacity: 0.7,
+                    ...theme.fontConfig.regular,
+                    color: '#808285',
+                    fontSize: 12,
+                    marginTop: 2,
+                  }}
                 >
                   {getFormattedAmount(item?.price || 0)}
                 </span>

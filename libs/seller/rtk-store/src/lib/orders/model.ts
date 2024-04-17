@@ -54,6 +54,7 @@ export interface CreateOrderResponse {
   customerName?: string;
   distributorName?: string;
   poFileLineId?: string;
+  notifyToBuyer?: boolean;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -1328,6 +1329,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
+  notifyToBuyer?: boolean;
 }
 
 export interface PODivision {

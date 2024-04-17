@@ -227,9 +227,9 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&`,
         method: 'POST',
-        body: args.body,
+        body: { ...args.body, includePromotionData: true },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -658,7 +658,10 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true`,
         method: 'POST',
-        body: args.body,
+        body: {
+          ...args.body,
+          includePromotionData: true,
+        },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled

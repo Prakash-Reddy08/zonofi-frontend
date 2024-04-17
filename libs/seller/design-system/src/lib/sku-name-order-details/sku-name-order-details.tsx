@@ -14,6 +14,7 @@ export interface SkuNameOrderDetailsProps {
   promotionId: number;
   textOverflowLimit?: number;
   uploadedProductName: string;
+  productVariantId?: string;
 }
 
 export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
@@ -21,6 +22,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   promotionId,
   textOverflowLimit = 20,
   uploadedProductName,
+  productVariantId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,6 +75,22 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       </div>
     );
   };
+  const productNameUnmapped = () => {
+    return (
+      <div
+        style={{
+          color: '#DD360C',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          fontSize: 16,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+        }}
+      >
+        Unmapped
+      </div>
+    );
+  };
   const parsedText = () => {
     return (
       <div
@@ -91,8 +109,8 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {productName()}
-      {parsedText()}
+      {productVariantId ? productName() : productNameUnmapped()}
+      {uploadedProductName && parsedText()}
     </div>
   );
 };
