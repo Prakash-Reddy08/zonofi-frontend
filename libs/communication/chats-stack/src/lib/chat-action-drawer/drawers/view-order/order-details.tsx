@@ -40,6 +40,10 @@ interface OrderDetailsProps {
   onReplace: (product: ProductVariants) => void;
   filteredData: OrderDataLine[];
   setFilteredData: (val: OrderDataLine[]) => void;
+  searchActive: boolean;
+  setSearchActive: (val: boolean) => void;
+  searchKey: string;
+  setSearchKey: (val: string) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -57,6 +61,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   onReplace,
   filteredData,
   setFilteredData,
+  searchActive,
+  setSearchActive,
+  searchKey,
+  setSearchKey,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -64,10 +72,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const searchInputRef = useRef(null);
 
   const [selectedTab, setSelectedTab] = useState('products');
-  const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
-  const [searchActive, setSearchActive] = useState<boolean>(false);
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -89,6 +95,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
+    setSearchActive(true);
     if (allowEdit) {
       if (value === '') setProductsList([]);
       else {
@@ -234,7 +241,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               <LoadingSpinner size={'small'} />
             </div>
           )}
-          {productsList.length !== 0 && (
+          {productsList.length !== 0 && searchActive && (
             <div className="product-list">
               {productsList?.map((x) => (
                 <ProductCard

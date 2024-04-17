@@ -31,6 +31,7 @@ import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
+import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
 export const ChatActionViewOrderDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -40,6 +41,9 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
   const [editLineId, setEditLineId] = useState<number | string>(-1);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const [searchActive, setSearchActive] = useState<boolean>(false);
+  const [searchKey, setSearchKey] = useState<string>('');
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -394,6 +398,11 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         event.preventDefault();
         if (showWarningModal) {
           setShowWarningModal(false);
+        } else if (showKeyboardShortcuts) {
+          setShowKeyboardShortcuts(false);
+        } else if (searchActive) {
+          setSearchKey('');
+          setSearchActive(false);
         } else {
           onCloseActionDrawer();
         }
@@ -403,12 +412,16 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
     return () => {
       document.removeEventListener('keydown', drawerKeyboardHandler);
     };
-  }, [open, showWarningModal]);
+  }, [open, showWarningModal, showKeyboardShortcuts, searchActive, searchKey]);
 
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="order-container">
-        <DetailsHeader data={data} onClose={onCloseActionDrawer} />
+        <DetailsHeader
+          data={data}
+          onClose={onCloseActionDrawer}
+          onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
+        />
         <SummarySection data={data} />
         {isLoading ? (
           <TableSkeleton columnCount={5} />
@@ -435,6 +448,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
             onReplace={onReplace}
             filteredData={filteredData}
             setFilteredData={setFilteredData}
+            searchActive={searchActive}
+            setSearchActive={setSearchActive}
+            searchKey={searchKey}
+            setSearchKey={setSearchKey}
           />
         )}
         {shouldApproveBeRendered && (
@@ -454,6 +471,10 @@ export const ChatActionViewOrderDrawer: React.FC = () => {
         btnLeftOnClick={onConfirmDelete}
         btnRightText={'Cancel'}
         btnRightOnClick={() => setShowWarningModal(false)}
+      />
+      <OrderEditKeyboardShortcutInfo
+        onClickClose={() => setShowKeyboardShortcuts(false)}
+        showKeyboardShortcuts={showKeyboardShortcuts}
       />
     </DrawerWrapper>
   );
