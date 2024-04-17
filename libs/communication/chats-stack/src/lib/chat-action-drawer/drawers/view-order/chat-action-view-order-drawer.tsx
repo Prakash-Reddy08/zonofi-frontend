@@ -440,7 +440,7 @@ export const ChatActionViewOrderDrawer: React.FC<any> = ({
         />
         <SummarySection data={data} />
         {isLoading ? (
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         ) : fetchOrderResponse?.isError ? (
           <span
             className="comms-font-size-medium"

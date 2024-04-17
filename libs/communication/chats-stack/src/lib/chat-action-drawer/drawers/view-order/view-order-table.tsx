@@ -180,6 +180,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         }
         return {
           ...item,
+          sNo: index + 1,
           skuCode: (
             <div
               style={{

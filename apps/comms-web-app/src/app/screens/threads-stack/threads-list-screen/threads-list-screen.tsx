@@ -62,7 +62,9 @@ export const ThreadsListScreen: React.FC = () => {
   const actionToastData = useAppSelector(getActionToastData);
 
   const showOrderDrawer = useMemo(() => {
-    return actionDrawer?.open;
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_ORDER
+    );
   }, [actionDrawer]);
 
   React.useEffect(() => {
@@ -75,7 +77,7 @@ export const ThreadsListScreen: React.FC = () => {
 
   return (
     <div className="threads-root">
-      <ThreadsListLeftContainer />
+      <ThreadsListLeftContainer showOrderDrawer={showOrderDrawer} />
       <div
         className={`threads-conversation-container  ${
           showOrderDrawer ? 'threads-root-collapse' : ''

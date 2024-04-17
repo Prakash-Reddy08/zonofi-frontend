@@ -4,7 +4,7 @@ export const chatActionViewOrderConfig: Record<
   ChatActionViewOrderColumnKey,
   ColumnConfig
 > = {
-  skuCode: { name: 'SKU Code' },
+  sNo: { name: 'S. No' },
   title: {
     name: 'Product Title',
     field: 'component',

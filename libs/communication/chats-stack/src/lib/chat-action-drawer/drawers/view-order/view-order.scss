@@ -1,5 +1,5 @@
 main.order-container {
-  background-color: #ecf0f4;
+  background-color: #fff;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -70,7 +70,7 @@ main.order-container {
     }
 
     &.summary-section {
-      background: #ffffff 0% 0% no-repeat padding-box;
+      background: #ecf0f4 0% 0% no-repeat padding-box;
       border: 1px solid #dfe0e0;
       border-radius: 8px;
       padding: 16px;
@@ -82,8 +82,8 @@ main.order-container {
         flex: 1;
         font-size: 14px;
         line-height: 20px;
-        padding-left: 20px;
-        padding-right: 8px;
+        padding-left: 15px;
+        padding-right: 5px;
       }
     }
 

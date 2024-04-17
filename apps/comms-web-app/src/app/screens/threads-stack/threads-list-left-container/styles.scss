@@ -1,3 +1,7 @@
+.comms-threads-list-container {
+  transition: all 0.5s;
+}
+
 .MuiInputBase-input .MuiInput-input {
   font: 'unset';
   background: red;
@@ -144,4 +148,9 @@
 .wapp-invite-modal-link-copy {
   // padding: 5px;
   cursor: pointer;
+}
+
+.comms-threads-list-container-collapse {
+  width: 0% !important;
+  overflow: hidden !important;
 }
