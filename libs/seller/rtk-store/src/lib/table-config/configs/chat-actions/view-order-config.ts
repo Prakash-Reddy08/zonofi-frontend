@@ -4,16 +4,16 @@ export const chatActionViewOrderConfig: Record<
   ChatActionViewOrderColumnKey,
   ColumnConfig
 > = {
-  sNo: { name: 'S. No' },
+  sNo: { name: 'S.No' },
   title: {
     name: 'Product Title',
     field: 'component',
   },
-  moq: {
-    name: 'MOQ',
-    alignment: 'flex-end',
-    sortField: 'moq',
-  },
+  // packSize: {
+  //   name: 'Pack Size',
+  //   alignment: 'flex-end',
+  //   sortField: 'packSize',
+  // },
   price: {
     name: 'Price',
     alignment: 'flex-end',

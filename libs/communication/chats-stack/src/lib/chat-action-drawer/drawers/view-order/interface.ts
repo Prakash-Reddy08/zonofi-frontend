@@ -14,6 +14,7 @@ export interface OrderData {
   orderNumber?: string;
   customerId: string;
   customerName: string;
+  notifyToBuyer: boolean;
 }
 
 export interface OrderDataLine {
@@ -33,6 +34,7 @@ export interface OrderDataLine {
   isEdited: boolean;
   uploadedName?: string;
   uploadedQty?: number;
+  packSize?: number;
 
   discountedPrice: number;
   discountedTotal: number;

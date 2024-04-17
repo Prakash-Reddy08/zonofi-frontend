@@ -96,7 +96,6 @@ export type ChatActionSendPricesEditColumnKey =
 export type ChatActionViewOrderColumnKey =
   | 'sNo'
   | 'title'
-  | 'moq'
   | 'price'
   | 'quantity'
   | 'total'

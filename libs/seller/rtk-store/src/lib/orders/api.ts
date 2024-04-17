@@ -46,6 +46,7 @@ import {
   UpdatePoFileResponse,
   Audit,
   UpdatePOStatusRequest,
+  NotifyToBuyerRequest,
 } from './model';
 import { addListInputItems } from '../filter';
 import { updatePOFile, updatePOFileLine } from './slice';
@@ -212,7 +213,7 @@ export const ordersApi = Api.injectEndpoints({
       { workspaceId: string; orderId: number }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true&includePromotionData=true`,
         method: 'GET',
       }),
     }),
@@ -226,9 +227,9 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&`,
         method: 'POST',
-        body: args.body,
+        body: { ...args.body, includePromotionData: true },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -655,9 +656,12 @@ export const ordersApi = Api.injectEndpoints({
       TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/pofiles/details/${args.workspaceId}`,
+        url: `commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true`,
         method: 'POST',
-        body: args.body,
+        body: {
+          ...args.body,
+          includePromotionData: true,
+        },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -922,6 +926,16 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    notifyToBuyer: builder.mutation<any, NotifyToBuyerRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `commerce-v2/orders/notify-to-buyer/${sellerWorkspaceId}`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
   }),
 });
 
@@ -962,4 +976,5 @@ export const {
   useGetOrdersLogsMutation,
   useUpdatePoFileMutation,
   useUpdatePOStatusMutation,
+  useNotifyToBuyerMutation,
 } = ordersApi;

@@ -54,6 +54,7 @@ export interface CreateOrderResponse {
   customerName?: string;
   distributorName?: string;
   poFileLineId?: string;
+  notifyToBuyer?: boolean;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -542,6 +543,7 @@ export interface LineData {
   proratedLinePriceWithTax: string;
   proratedLineTax: string;
   isDeleted: boolean;
+  packSize: number;
   id: number;
   refundId: any;
   customFields: CustomFieldsDataList;
@@ -1327,6 +1329,7 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
+  notifyToBuyer?: boolean;
 }
 
 export interface PODivision {
@@ -1934,4 +1937,9 @@ export interface UpdatePOStatusRequest {
   customerId: string;
   poFileId: string;
   status: string;
+}
+
+export interface NotifyToBuyerRequest {
+  sellerWorkspaceId: string;
+  poFileId: string;
 }

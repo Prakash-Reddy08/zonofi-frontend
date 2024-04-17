@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { OrderData } from './interface';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
 interface DetailsHeaderProps {
@@ -20,6 +21,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   return (
     <section className="header-section">
@@ -31,16 +33,16 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               <Avatar
                 id={data?.customerId}
                 size={'x_mini'}
-                title={data?.customerName}
+                title={currentChannel?.channelName}
               />
               <span
                 style={{
-                  ...theme.fontConfig.regular,
+                  ...theme.fontConfig.bold,
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}
               >
-                {data?.customerName}
+                {currentChannel?.channelName}
               </span>
             </span>
           )}
