@@ -232,7 +232,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       />
       {totalManualSkuCounts > 0 && (
         <LinearGradient
-          colors={['#FCFCFC00', '#FAFAFA', '#FAFAFA']}
+          colors={Object.values(colors['lightTheme'].shadowWhiteGradient)}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
           style={[
@@ -249,7 +249,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           ]}
         >
           <LinearGradient
-            colors={['#2ABB7F', '#005532']}
+            colors={Object.values(colors['lightTheme'].shadowGreenGradient)}
             start={{ x: 0, y: 1 }}
             end={{ x: 1, y: 1 }}
             style={[

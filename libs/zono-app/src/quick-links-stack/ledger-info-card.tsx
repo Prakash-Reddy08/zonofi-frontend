@@ -11,11 +11,13 @@ import { TransactionTypes } from '../types';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;
+  index: number;
   onPress: (id: string, docNumber: string) => void;
 }
 
 const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
   item,
+  index,
   onPress,
 }) => {
   const formattedTransaction = useMemo(() => {
@@ -70,12 +72,20 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
     }
   }, [item]);
 
-  const invoiceTypes = [
-    { type: 'Purchase Invoice', color: '#FEE2BE' },
-    { type: 'Debit Note', color: '#F9D5FE' },
-    { type: 'Credit Note', color: '#CDFAE4' },
-    { type: 'Payment Txn', color: '#DDDEFF' },
-  ];
+  const getChipColor = (type: string) => {
+    switch (type) {
+      case TransactionTypes.INVOICE:
+        return colors['lightTheme'].apricotCream;
+      case TransactionTypes.PAYMENT:
+        return colors['lightTheme'].lavenderMist;
+      case TransactionTypes.DEBIT_NOTE:
+        return colors['lightTheme'].pinkLavender;
+      case TransactionTypes.CREDIT_NOTE:
+        return colors['lightTheme'].roseQuartz;
+      default:
+        return colors['lightTheme'].apricotCream;
+    }
+  };
 
   const getInvoiceChip = (item) => {
     return (
@@ -85,13 +95,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
           globalStyles.borderRd2,
           globalStyles.flexRowAlCenterJcCenter,
           {
-            backgroundColor: item?.paymentId
-              ? invoiceTypes?.[3]?.color
-              : item?.debitAmount > 0
-              ? invoiceTypes?.[1]?.color
-              : item?.creditAmount > 0
-              ? invoiceTypes?.[2]?.color
-              : 'transparent',
+            backgroundColor: getChipColor(item?.transactionType),
           },
         ]}
       >
@@ -101,13 +105,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {item?.paymentId
-            ? invoiceTypes?.[3]?.type
-            : item?.debitAmount > 0
-            ? invoiceTypes?.[1]?.type
-            : item?.creditAmount > 0
-            ? invoiceTypes?.[2]?.type
-            : ''}
+          {getDocType(item?.transactionType)}
         </Text>
       </View>
     );
@@ -134,7 +132,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
           >
             {moment(item?.transactionDate).format('MMMM DD')}{' '}
           </Text>
-          <Text>{getDocType(item?.transactionType)}</Text>
+          {getInvoiceChip(item)}
         </View>
 
         <View style={[globalStyles.flexRow]}>
