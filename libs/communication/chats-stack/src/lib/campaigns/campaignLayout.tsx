@@ -28,7 +28,7 @@ import {
   useAppSelector,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { Button, ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -155,6 +155,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     } catch (e) {
       console.log('error', e);
     }
+
+    setHistory([]);
   };
 
   const handleWidthChange = (event) => {
@@ -285,12 +287,21 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               onPress={() => onDownload()}
             />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.downloadButton}
-            onPress={() => handleExport()}
-          >
-            <Text style={styles.downloadButtonText}>Save</Text>
-          </TouchableOpacity>
+
+          <Button
+            variant={'gradient'}
+            text={'Save'}
+            onPress={() => {
+              handleExport();
+            }}
+            disabled={false}
+            style={styles.buttonContainer}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          />
         </View>
       </View>
       <View style={styles.separator} />
@@ -324,6 +335,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             <Image
               image={image_}
               width={window.innerWidth - 600}
+              zIndex={-1}
               height={window.innerHeight}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
@@ -373,7 +385,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 />
               ) : item.type === 'uploadImage' ? (
                 <SingleImage
-                  imageProps={{...item, image: item?.src || item?.image}}
+                  imageProps={{ ...item, image: item?.src || item?.image }}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
@@ -517,5 +529,30 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     fontSize: 14,
+  },
+  buttonContainer: {
+    marginLeft: 10,
+    marginRight: 8,
+    maxHeight: 40,
+    height: 34,
+    borderRadius: 20,
+    width: 100,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: -4,
+  },
+  backgroundContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: '100%',
+    justifyContent: 'space-evenly',
   },
 });

@@ -36,8 +36,6 @@ export type ZoeyPendingInvoiceColumnKey =
 
 export type ZoeyOrderListColumnKey =
   | 'orderNo'
-  | 'poNumber'
-  | 'status'
   | 'orderDate'
   | 'skuCount'
   | 'customerName'
@@ -48,7 +46,6 @@ export type ZoeyOrderListColumnKey =
 export type ZoeyPOListColumnKey =
   | 'poNo'
   | 'orderDate'
-  | 'status'
   | 'skuCount'
   | 'orderedValue';
 

@@ -9,7 +9,7 @@ interface KeyboardShortcutInfoProps {
   onClickClose: () => void;
 }
 
-export const KeyboardShortcutInfo = ({
+export const OrderEditKeyboardShortcutInfo = ({
   showKeyboardShortcuts,
   onClickClose,
 }: KeyboardShortcutInfoProps) => {
@@ -29,6 +29,9 @@ export const KeyboardShortcutInfo = ({
       del: COMMS_PNGS.DeleteKeyIcon,
       alt: COMMS_PNGS.AltKeyIcon,
       shift: COMMS_PNGS.ShiftKeyIcon,
+      control: COMMS_PNGS.ControlKeyIcon,
+      r: COMMS_PNGS.RKeyIcon,
+      f: COMMS_PNGS.FKeyIcon,
     };
   }, []);
 
@@ -64,6 +67,14 @@ export const KeyboardShortcutInfo = ({
           {
             name: 'Jump to next row',
             keyComb: 'down',
+          },
+          {
+            name: 'Remap Product',
+            keyComb: 'r',
+          },
+          {
+            name: 'Find Product',
+            keyComb: 'control + f',
           },
         ],
       };

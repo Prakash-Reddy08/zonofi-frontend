@@ -56,6 +56,7 @@ interface DisplayMessageProps {
   isEdit: boolean;
   onCloseEdit?: () => void;
   isOwn?: boolean;
+  isReply?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -70,6 +71,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   isEdit,
   onCloseEdit,
   isOwn = false,
+  isReply = false,
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
@@ -109,7 +111,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const replyForMessage = useMemo(() => {
     if (rFor) {
-      return messages?.find((x) => x.message._id === rFor)?.message;
+      return messages?.find((x) => x.message._id === rFor);
     }
     return undefined;
   }, []);
@@ -263,6 +265,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}
         buttonIsLoading={buttonIsLoading}
+        isReply={isReply}
       />
     ),
     order: (
@@ -271,6 +274,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onActionButton={onOrderActionButton}
         isOwn={isOwn}
         buttonIsLoading={buttonIsLoading}
+        isReply={isReply}
       />
     ),
     payment: (
@@ -411,11 +415,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     }
   };
 
-  const replyMsg = useMemo(() => {
-    return replyForMessage?.text || _.startCase(replyForMessage?.type);
-  }, [replyForMessage]);
-
-  return replyMsg?.length > 0 ? (
+  return replyForMessage ? (
     <div
       className={`reply-bubble ${isOwn ? 'reply-bubble__isOwn' : ''}`}
       style={{
@@ -429,7 +429,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           borderLeftColor: theme.secondary,
         }}
       >
-        {titleTruncate(replyMsg, 100)}
+        <DisplayMessage
+          messageType={replyForMessage?.message?.type}
+          className={className}
+          message={replyForMessage?.message}
+          actions={{}}
+          channel={channel}
+          timetoken={replyForMessage?.timetoken as string}
+          isEdit={false}
+          isReply={true}
+        />
       </span>
       {getMessageContents()}
     </div>

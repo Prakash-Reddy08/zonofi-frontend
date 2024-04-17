@@ -509,13 +509,11 @@ const InputField = ({
             }
           }}
           onKeyDown={(e) => {
-            if (e.shiftKey && e.code === 'Tab') {
-              e.preventDefault();
-              const newVal = Number(val);
-              if (initialVal !== newVal) {
-                onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
-              }
-            } else if (e.key === 'Tab') {
+            if (
+              (e.shiftKey && e.code === 'Tab') ||
+              e.key === 'Tab' ||
+              e.key === 'Enter'
+            ) {
               e.preventDefault();
               const newVal = Number(val);
               if (initialVal !== newVal) {

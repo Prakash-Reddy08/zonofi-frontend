@@ -45,7 +45,9 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsListLeftContainer: React.FC = () => {
+export const ThreadsListLeftContainer: React.FC<{
+  showOrderDrawer: boolean;
+}> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
@@ -83,7 +85,9 @@ export const ThreadsListLeftContainer: React.FC = () => {
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
       }}
-      className="comms-threads-list-container"
+      className={` comms-threads-list-container ${
+        showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
+      } `}
     >
       <ThreadsSidePanelHeader />
       <ThreadsTabNavigator />

@@ -4,21 +4,22 @@ import moment from 'moment';
 import React, { useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { OrderData } from './interface';
-import { KeyboardShortcutInfo } from './keyboard-shortcut-info';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
 interface DetailsHeaderProps {
   data: OrderData;
   onClose: () => void;
+  onOpenKeyboardInfo: () => void;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   data,
   onClose,
+  onOpenKeyboardInfo,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannel);
 
@@ -78,19 +79,16 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             width={22}
             height={22}
             style={{ cursor: 'pointer' }}
-            onClick={() => setShowKeyboardShortcuts(true)}
+            onClick={onOpenKeyboardInfo}
           />
         ) : null}
         <COMMS_SVGS.CloseCross
+          height={22}
           color={colors.gray.primary}
           onClick={onClose}
           style={{ cursor: 'pointer' }}
         />
       </div>
-      <KeyboardShortcutInfo
-        onClickClose={() => setShowKeyboardShortcuts(false)}
-        showKeyboardShortcuts={showKeyboardShortcuts}
-      />
     </section>
   );
 };
