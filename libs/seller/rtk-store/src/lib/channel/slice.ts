@@ -97,7 +97,7 @@ export const initialCommsState: CommsState = {
     orderId: 0,
     customerId: '',
   },
-  threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
+  threadTabNavigationValue: ChannelTypeEnum.ISSUETHREAD,
   replyingToMessage: undefined,
 };
 
