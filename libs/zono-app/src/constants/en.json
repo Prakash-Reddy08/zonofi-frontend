@@ -593,5 +593,5 @@
   "ERROR": "Error",
   "LOCATION_ERROR_MESSAGE": "Failed to retrieve location. Please enable location services to continue",
   "LOCATION_REQUEST_TIMOUT_MESSAGE": "Location request timed out",
-  "ACCEPTED": "ACCEPTED"
+  "ACCEPTED": "Accepted"
 }
