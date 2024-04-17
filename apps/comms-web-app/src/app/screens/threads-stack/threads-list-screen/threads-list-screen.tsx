@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   ChannelDetailsTabs,
   ChatActionType,
@@ -22,6 +22,7 @@ import {
   getChatActionDrawer,
   updateChatActionDrawer,
   closeChatActionDrawer,
+  closeZoeyDrawer,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import { OrderDrawer } from '../order-drawer/order-drawer';
@@ -77,7 +78,7 @@ export const ThreadsListScreen: React.FC = () => {
 
   return (
     <div className="threads-root">
-      <ThreadsListLeftContainer showOrderDrawer={showOrderDrawer} />
+      <ThreadsListLeftContainer showOrderDrawer={false} />
       <div
         className={`threads-conversation-container  ${
           showOrderDrawer ? 'threads-root-collapse' : ''

@@ -7,6 +7,7 @@ import {
   clearAllMessageData,
   clearAppliedFilter,
   clearSession,
+  closeChatActionDrawer,
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
@@ -123,6 +124,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
       dispatch(clearAllMessageData());
+      dispatch(closeChatActionDrawer());
     };
 
     const renderSideBarButton = ({
