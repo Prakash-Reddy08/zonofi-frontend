@@ -12,6 +12,7 @@ import {
   TextInput,
   Image,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 
 import {
@@ -45,6 +46,7 @@ interface BackgroundsProps {
   setBackgroundCanvasImage: React.Dispatch<
     React.SetStateAction<CanvasBackground>
   >;
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 interface Gradient {
@@ -61,6 +63,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   setindexHistory,
   handleStyleChange,
   setBackgroundCanvasImage,
+  setShowCanvas
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -535,6 +538,29 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => setShowCanvas(false)}>
+          <Icon
+            type="antdesign"
+            name="left"
+            color="#000000"
+            size={16}
+            style={{ marginRight: 10 }}
+          />
+        </TouchableOpacity>
+  
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            fontSize: 16,
+            marginBottom: 3,
+          }}
+        >
+          Back to Templates
+        </Text>
+      </View>
+      <View style={[styles.separator, {marginVertical: 0}]} />
         <Hoverable>
           {({ hovered }) => (
             <View

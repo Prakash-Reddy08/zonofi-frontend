@@ -337,6 +337,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               {...rectElement}
               width={window.innerWidth}
               height={window.innerHeight}
+              zIndex={-1}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
                   ? backgroundCanvasImage?.backgroundColor

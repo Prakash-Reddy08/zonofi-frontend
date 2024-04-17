@@ -513,6 +513,7 @@ export const Campaigns: React.FC = () => {
             selectedObject={selectedObject}
             arrayObjectsLayer={arrayObjectsLayer}
             handleStyleChange={handleStyleChange}
+            setShowCanvas={setShowCanvas}
           />
         ) : selectedSidebar === 'backgrounds' ? (
           <Backgrounds
@@ -524,6 +525,7 @@ export const Campaigns: React.FC = () => {
             arrayObjectsLayer={arrayObjectsLayer}
             handleStyleChange={handleStyleChange}
             setBackgroundCanvasImage={setBackgroundCanvasImage}
+            setShowCanvas={setShowCanvas}
           />
         ) : (
           <SideBar
