@@ -563,7 +563,8 @@ export const SchemesScreen: React.FC = () => {
             }}
             extraJSXElements={
               isZonoDigital && userType === 'principal'
-                ? [<CreateSchemeDropdown />]
+              ? []
+                // ? [<CreateSchemeDropdown />]
                 : []
             }
             iconViewColor={theme.table.linearGradient.primary}
