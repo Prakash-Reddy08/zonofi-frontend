@@ -231,7 +231,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       >
         {item?.teamMember && (
-          <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          <View
+            style={[globalStyles.flexRow, globalStyles.gap12, { flex: 0.7 }]}
+          >
             <Avatar
               title={item?.teamMember?.name}
               profileUrl={item?.teamMember?.profilePic}
