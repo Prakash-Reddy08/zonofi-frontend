@@ -74,7 +74,7 @@ export const ThreadsListScreen: React.FC = () => {
       <ThreadsListLeftContainer showOrderDrawer={showOrderDrawer} />
       <div
         className={`threads-conversation-container  ${
-          showOrderDrawer ? 'threads-root-collapse' : ''
+          showOrderDrawer ? 'threads-conversation-collapse' : ''
         }`}
       >
         {isCreateNewThread ? (

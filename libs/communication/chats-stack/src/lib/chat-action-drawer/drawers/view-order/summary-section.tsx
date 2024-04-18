@@ -46,8 +46,9 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
                 ...theme.fontConfig.regular,
                 color: colors.gray.primary,
                 lineHeight: '20px',
+                whiteSpace: 'nowrap',
               }}
-              className="comms-font-size-mini"
+              className="comms-font-size-small"
             >
               {header}
             </span>

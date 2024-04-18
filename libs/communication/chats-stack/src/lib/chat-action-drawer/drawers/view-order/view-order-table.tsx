@@ -20,6 +20,7 @@ import {
   SkuNameOrderDetails,
   TextWithOffer,
 } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -205,7 +206,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                   ? Number(item?.promotionIds[0])
                   : 0
               }
-              textOverflowLimit={17}
+              textOverflowLimit={24}
               uploadedProductName={item?.uploadedName}
               productVariantId={item?.productVariantId}
               promotionName={item?.promotionNames?.[0]}
@@ -323,75 +324,96 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ) : (
               <span>{getFormattedAmount(item?.price || 0)}</span>
             ),
-          total: getFormattedAmount(item?.total) || 0,
+          total: (
+            <span className="comms-font-size-regular">
+              {getFormattedAmount(item?.total) || 0}
+            </span>
+          ),
           action:
             isLoading &&
             (editLineId === item?.productVariantId ||
               editLineId === item?.poFileLineId) ? (
               <LoadingSpinner size={'small'} />
             ) : isEdit ? (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'end',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                {item.poFileLineId && (
-                  <COMMS_SVGS.ReplaceIcon
-                    onClick={() => {
-                      setEditLineId(item.poFileLineId);
-                      onReplace(
-                        item?.productVariantId
-                          ? item?.title
-                          : item?.uploadedName,
-                        item.poFileLineId || ''
-                      );
+              <Popup
+                trigger={
+                  <span
+                    style={{
+                      color: '#9295a5',
+                      fontSize: 24,
+                      cursor: 'pointer',
                     }}
-                    style={{ cursor: 'pointer' }}
-                  />
-                )}
-                {/* <COMMS_SVGS.DoneTick
-                style={{ cursor: 'pointer', marginRight: 5 }}
-                color={'#808285'}
-                onClick={() =>
-                  item?.newQty !== 0 && onSave(item?.productVariantId)
+                  >
+                    &#8942;
+                  </span>
                 }
-                width={18}
-                height={18}
-              />
-              <div
-                style={{
-                  width: 1,
-                  background: '#bababa',
-                  height: 14,
-                  marginLeft: 5,
-                  marginRight: 5,
-                }}
-              /> */}
-                <COMMS_SVGS.DeleteIcon
-                  color="#EA0500"
-                  onClick={() => {
-                    setEditLineId(
-                      item?.productVariantId || item?.poFileLineId || ''
-                    );
-                    onDelete();
+                position={['left bottom']}
+                on={['click']}
+                closeOnDocumentClick
+                nested
+                arrow={false}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'end',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: '#fff',
+                    border: '1px solid #efefef',
+                    boxShadow: '0px 2px 10px 3px #0000001c',
                   }}
-                  width={24}
-                  height={24}
-                  style={{ cursor: 'pointer' }}
-                />
-
-                {/* <COMMS_SVGS.CloseCross
-                style={{ cursor: 'pointer', marginRight: 5 }}
-                color="#EA0500"
-                onClick={onCancel}
-                width={15}
-                height={15}
-              /> */}
-              </div>
+                >
+                  {item.poFileLineId && (
+                    <div
+                      style={{
+                        padding: 8,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        ...theme.fontConfig.regular,
+                      }}
+                      onClick={() => {
+                        setEditLineId(item.poFileLineId);
+                        onReplace(
+                          item?.productVariantId
+                            ? item?.title
+                            : item?.uploadedName,
+                          item.poFileLineId || ''
+                        );
+                      }}
+                    >
+                      <COMMS_SVGS.ReplaceIcon />
+                      <span className="comms-font-size-small">Replace</span>
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      padding: 8,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      gap: 10,
+                      alignItems: 'center',
+                      ...theme.fontConfig.regular,
+                    }}
+                    onClick={() => {
+                      setEditLineId(
+                        item?.productVariantId || item?.poFileLineId || ''
+                      );
+                      onDelete();
+                    }}
+                  >
+                    <COMMS_SVGS.DeleteIcon
+                      color="#EA0500"
+                      width={24}
+                      height={24}
+                    />
+                    <span className="comms-font-size-small">Delete</span>
+                  </div>
+                </div>
+              </Popup>
             ) : (
               <div style={{ display: 'flex', justifyContent: 'end' }}>
                 <COMMS_SVGS.EditIcon
@@ -486,7 +508,7 @@ const InputField = ({
           borderColor: `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
-          maxWidth: 80,
+          maxWidth: 65,
           alignItems: 'center',
         }}
         onClick={() => {
