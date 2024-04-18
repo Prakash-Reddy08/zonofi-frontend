@@ -33,11 +33,9 @@ import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
-export const ChatActionViewOrderDrawer: React.FC<any> = ({
-  isWindowComponent,
-}: {
+export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
-}) => {
+}> = ({ isWindowComponent }) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -264,15 +262,23 @@ export const ChatActionViewOrderDrawer: React.FC<any> = ({
 
   useEffect(() => {
     if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
-      const data = extractDataFromOrder(fetchOrderResponse?.data);
-      setData(data);
+      if (_.isEmpty(fetchOrderResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromOrder(fetchOrderResponse?.data);
+        setData(data);
+      }
     }
   }, [fetchOrderResponse]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
-      const data = extractDataFromPO(fetchPoFileResponse?.data);
-      setData(data);
+      if (_.isEmpty(fetchPoFileResponse?.data)) {
+        setData(undefined);
+      } else {
+        const data = extractDataFromPO(fetchPoFileResponse?.data);
+        setData(data);
+      }
     }
   }, [fetchPoFileResponse]);
 
@@ -375,10 +381,7 @@ export const ChatActionViewOrderDrawer: React.FC<any> = ({
   const shouldApproveBeRendered = useMemo(() => {
     if (
       !['distributor', 'sales'].includes(loggedInUser) &&
-      ['Submitted', 'AddingItems'].includes(
-        //@ts-ignore
-        data?.status
-      )
+      ['Submitted', 'AddingItems'].includes(data?.status)
     ) {
       return isCFAPermittedToCreateOrder && editLineId === -1;
     }

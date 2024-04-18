@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ChannelDetailsTabs,
   ChatActionType,
@@ -12,22 +12,15 @@ import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
 import {
   getIsCreateNewThread,
-  getViewOrderDrawerState,
   useAppSelector,
-  updateViewOrderDrawerState,
   dispatch,
-  getCurrentChannel,
   getActionToastData,
   updateActionToastDataVisibility,
   getChatActionDrawer,
-  updateChatActionDrawer,
-  closeChatActionDrawer,
-  closeZoeyDrawer,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
-import { OrderDrawer } from '../order-drawer/order-drawer';
 import './threads-list-screen.scss';
-import { ChatActionViewOrderDrawer } from 'libs/communication/chats-stack/src/lib/chat-action-drawer/drawers';
+import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 
 const getStyles = (): Record<string, React.CSSProperties> => ({
   root: {
