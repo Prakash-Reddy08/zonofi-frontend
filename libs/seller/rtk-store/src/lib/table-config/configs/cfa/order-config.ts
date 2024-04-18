@@ -6,14 +6,12 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     field: 'textWithImage',
     isHyperlink: true,
   },
-  poNo: { name: 'PO Number' },
   orderDate: {
     name: 'Order Date',
     sortField: 'orderDate',
   },
   status: { name: 'Status' },
   cfa: { name: 'CFA Name' },
-  coNo: { name: 'CO No.' },
   customerName: {
     name: 'Customer Name',
     field: 'avatarNameStatus',
@@ -46,6 +44,8 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
+  poNo: { name: 'PO Number', isVisible: false, isAdditional: true },
+  coNo: { name: 'CO No.', isVisible: false, isAdditional: true },
   orderedBy: {
     name: 'Ordered By',
     isVisible: false,

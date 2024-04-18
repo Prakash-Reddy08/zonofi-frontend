@@ -132,7 +132,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               // item?.paymentRefCode
             ),
         },
-        createdDate: moment(item?.createdDate).format('Do MMM, YYYY'),
+        paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName,
           profilePic: '',

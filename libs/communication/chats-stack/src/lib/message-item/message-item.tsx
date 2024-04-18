@@ -18,6 +18,12 @@ interface MessageItemProps {
   scrollToBottom?: () => void;
   allowActions?: boolean;
   scrollToItem?: (val: string) => void;
+  addReaction?: (reaction: string, messageTimetoken: string) => void;
+  removeReaction?: (
+    reaction: string,
+    messageTimetoken: string,
+    actionTimetoken: string
+  ) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({
@@ -26,8 +32,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   scrollToBottom,
   allowActions = false,
   scrollToItem,
+  addReaction,
+  removeReaction,
 }) => {
   const pubnub = usePubNub();
+
   const [openForwardModal, setOpenForwardModal] = useState(false);
   const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
     useState(false);
@@ -74,6 +83,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               setAddThreadMembersDrawerOpen,
               setOpenForwardModal,
             }}
+            addReaction={addReaction}
+            removeReaction={removeReaction}
           />
         </div>
       </div>

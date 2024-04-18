@@ -42,6 +42,8 @@ export const MessageList: React.FC<MessageListProps> = ({
     unreadMessages,
     initMessagesLoaded,
     isThread,
+    addReaction,
+    removeReaction,
   } = useMessageListCore({ isZoey: false });
 
   const location = useLocation();

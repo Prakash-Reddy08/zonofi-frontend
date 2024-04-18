@@ -644,7 +644,7 @@ export type UploadOrderDetailsColumnKey =
   | 'CO';
 
 export type CustomerPaymentsColumnKey =
-  | 'createdDate'
+  | 'paymentDate'
   | 'paymentId'
   | 'typeOfPayment'
   | 'amount'
