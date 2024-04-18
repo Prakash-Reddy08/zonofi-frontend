@@ -98,7 +98,12 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       ListEmptyComponent={() => (
         <EmptyStateView
-          headerText={Strings.EMPTY_CART}
+          headerText={Strings.EMPTY_CART.replace(
+            'X',
+            importSource === ImportSourceEnum.UPLOAD
+              ? Strings.UPLOAD_ORDER.toLowerCase()
+              : Strings.WHATSAPP_ORDER.toLowerCase()
+          )}
           icon={<SVGS.EmptyCart />}
           subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
             'X',
