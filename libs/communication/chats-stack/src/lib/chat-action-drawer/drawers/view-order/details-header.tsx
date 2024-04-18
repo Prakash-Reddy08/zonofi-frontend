@@ -1,5 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { OrderStatusTags, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useState } from 'react';
 import { Avatar } from '../../../avatar';
@@ -22,6 +22,19 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannel);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
 
   return (
     <section className="header-section">
@@ -67,9 +80,10 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             )}
           </div>
           {data?.status && (
-            <div className="tag" style={theme.fontConfig.bold}>
-              {data.status}
-            </div>
+            <OrderStatusTags
+              orderStatus={getStatus(data.status)}
+              inList={false}
+            />
           )}
         </div>
       </div>

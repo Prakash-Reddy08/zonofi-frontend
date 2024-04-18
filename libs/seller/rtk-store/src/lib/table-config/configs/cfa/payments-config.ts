@@ -6,8 +6,8 @@ export const cfaPaymentsConfig: Record<CfaPaymentsColumnKey, ColumnConfig> = {
     field: 'textWithImage',
     isHyperlink: true,
   },
-  createdDate: {
-    name: 'Created Date',
+  paymentDate: { 
+    name: 'Payment Date',
   },
   customerName: {
     name: 'Customer Name',

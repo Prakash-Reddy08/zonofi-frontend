@@ -9,8 +9,8 @@ export const principalPaymentsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
-  createdDate: {
-    name: 'Created Date',
+  paymentDate: { 
+    name: 'Payment Date',
   },
   customerName: {
     name: 'Customer Name',

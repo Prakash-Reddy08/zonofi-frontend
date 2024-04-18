@@ -10,8 +10,8 @@ CustomerPaymentsColumnKey,
     field: 'textWithImage',
     isHyperlink: true,
   },
-  createdDate: { 
-  name: 'Created Date'
+  paymentDate: { 
+    name: 'Payment Date',
   },
   typeOfPayment: {
     name: 'Type Of Payment'

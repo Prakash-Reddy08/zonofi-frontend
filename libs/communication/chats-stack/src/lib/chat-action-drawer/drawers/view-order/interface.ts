@@ -35,6 +35,7 @@ export interface OrderDataLine {
   uploadedName?: string;
   uploadedQty?: number;
   packSize?: number;
+  promotionNames: Array<string>;
 
   discountedPrice: number;
   discountedTotal: number;
