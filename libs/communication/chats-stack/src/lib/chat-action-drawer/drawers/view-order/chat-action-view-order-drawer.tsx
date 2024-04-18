@@ -523,7 +523,6 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     customerId,
     total,
     notifyToBuyer,
-    promotionNames,
   } = data || {};
   const orderlines: OrderDataLine[] = lines
     ?.map((line) => {
@@ -539,6 +538,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         discountedLinePriceWithTax,
         promotionIds,
         packSize,
+        promotionNames,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -606,7 +606,6 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     orderedBy,
     total,
     notifyToBuyer,
-    promotionNames,
   } = data || {};
   const polines: OrderDataLine[] = lines
     ?.map((line) => {
@@ -625,6 +624,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         discountedLinePriceWithTax,
         promotionIds,
         packSize,
+        promotionNames,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -637,6 +637,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         orderId,
         orderLineId,
         poFileLineId,
+        promotionNames,
         newQty: quantity,
         productVariantId: productVariant?.productVariantId,
         deleted: false,
@@ -647,7 +648,6 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         discountedTotal: Number(discountedLinePriceWithTax),
         promotionIds: promotionIds,
         packSize,
-        promotionNames,
       };
     })
     ?.sort((a, b) => {
@@ -674,6 +674,5 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     customerName: orderedBy,
     total: Number(total),
     notifyToBuyer: notifyToBuyer,
-    promotionNames,
   };
 };

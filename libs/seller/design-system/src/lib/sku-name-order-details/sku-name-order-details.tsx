@@ -106,7 +106,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
       >
         {' '}
-        Parsed: {uploadedProductName}
+        {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
       </div>
     );
   };
@@ -122,11 +122,9 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
       >
         {' '}
-        <Image
-          source={{
-            uri: Z_SVGS.Offer,
-          }}
-          style={{ height: 15, width: 15 }}
+        <img
+          src={Z_SVGS.Offer}
+          style={{ height: 10, color: '#5B3EF4', width: 10, marginRight: 4 }}
         />
         {promotionName}
       </div>
