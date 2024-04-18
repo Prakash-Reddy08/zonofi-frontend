@@ -14,7 +14,7 @@ export interface SkuNameOrderDetailsProps {
   promotionId: number;
   textOverflowLimit?: number;
   uploadedProductName: string;
-  productVariantId?: string;
+  productVariantId?: number;
 }
 
 export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({

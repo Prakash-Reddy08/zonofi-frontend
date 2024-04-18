@@ -196,7 +196,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
-              productVariantId={item?.productVariantId?.toString()}
               text={item?.title || item?.uploadedName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -205,6 +204,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               }
               textOverflowLimit={17}
               uploadedProductName={item?.uploadedName}
+              productVariantId={item?.productVariantId}
             />
           ),
           quantity:
