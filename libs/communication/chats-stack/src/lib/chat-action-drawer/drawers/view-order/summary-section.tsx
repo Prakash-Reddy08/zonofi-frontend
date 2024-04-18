@@ -41,32 +41,35 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
       {summaryData.map(({ header, value, color }, index) => (
         <div style={{ display: 'flex', flex: 1 }} key={index}>
           <div className="item">
-            <div
+            <span
               style={{
                 ...theme.fontConfig.regular,
                 color: colors.gray.primary,
-                fontSize: 12,
                 lineHeight: '20px',
               }}
+              className="comms-font-size-mini"
             >
               {header}
-            </div>
-            <div
+            </span>
+            <span
               style={{
                 ...theme.fontConfig.regular,
                 fontWeight: 600,
                 lineHeight: '20px',
                 color: color || theme.text.primary,
               }}
+              className="comms-font-size-small"
             >
               {value}
-            </div>
+            </span>
           </div>
           {index !== summaryData.length - 1 && (
             <div
               style={{
                 width: '2px',
                 backgroundColor: colors.gray.opacity20,
+                marginLeft: 5,
+                marginRight: 5,
               }}
             />
           )}
