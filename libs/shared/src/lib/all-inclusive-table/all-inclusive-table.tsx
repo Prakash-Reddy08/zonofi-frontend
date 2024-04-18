@@ -235,7 +235,7 @@ export const AllInclusiveTable = ({
                     borderBottom:
                       customStyles?.borderBottom ??
                       `2px solid ${theme.table.highlight}`,
-                    minWidth: 100,
+                    minWidth: 35,
                     backgroundColor: theme.dropDown.background,
                   }}
                 >

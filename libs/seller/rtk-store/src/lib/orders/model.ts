@@ -55,6 +55,7 @@ export interface CreateOrderResponse {
   distributorName?: string;
   poFileLineId?: string;
   notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -1330,6 +1331,7 @@ export interface PoOrderDetailsResponse {
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 
 export interface PODivision {

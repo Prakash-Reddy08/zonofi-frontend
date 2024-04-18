@@ -142,7 +142,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
     if (isValid) {
       onSave({
         ...updatedLine,
-        newPrice: updatedPrice > 0 ? updatedPrice : updatedLine?.price,
+        newPrice:
+          updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
         isEdited: true,
       });
     }
@@ -165,6 +166,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   );
   //   setEditLineId(-1);
   // };
+
+  console.log(data, 'view order table data');
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
@@ -205,6 +208,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={17}
               uploadedProductName={item?.uploadedName}
               productVariantId={item?.productVariantId}
+              promotionName={item?.promotionNames?.[0]}
             />
           ),
           quantity:
@@ -288,6 +292,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                     color: '#808285',
                     fontSize: 12,
                     marginTop: 2,
+                    visibility: discount ? 'visible' : 'hidden',
                   }}
                 >
                   {getFormattedAmount(item?.price || 0)}
@@ -408,6 +413,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         return !item?.deleted;
       });
   };
+
+
 
   const columns = useReactTableCell(
     columnConfig,

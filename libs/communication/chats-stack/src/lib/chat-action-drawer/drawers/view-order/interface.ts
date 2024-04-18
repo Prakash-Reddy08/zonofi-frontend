@@ -15,6 +15,7 @@ export interface OrderData {
   customerId: string;
   customerName: string;
   notifyToBuyer: boolean;
+  promotionNames: Array<string>;
 }
 
 export interface OrderDataLine {
@@ -35,6 +36,7 @@ export interface OrderDataLine {
   uploadedName?: string;
   uploadedQty?: number;
   packSize?: number;
+  promotionNames: Array<string>;
 
   discountedPrice: number;
   discountedTotal: number;

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import React, { useContext } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
@@ -7,6 +7,7 @@ import {
   colors,
   titleTruncate,
 } from '@zonofi/shared';
+import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -15,6 +16,7 @@ export interface SkuNameOrderDetailsProps {
   textOverflowLimit?: number;
   uploadedProductName: string;
   productVariantId?: number;
+  promotionName: string;
 }
 
 export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
@@ -23,6 +25,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   textOverflowLimit = 20,
   uploadedProductName,
   productVariantId,
+  promotionName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -107,10 +110,33 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       </div>
     );
   };
+  const promotionNameRender = () => {
+    return (
+      <div
+        style={{
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          padding: 0,
+          margin: 0,
+          color: '#5B3EF4',
+          fontSize: 12,
+        }}
+      >
+        {' '}
+        <Image
+          source={{
+            uri: Z_SVGS.Offer,
+          }}
+          style={{ height: 15, width: 15 }}
+        />
+        {promotionName}
+      </div>
+    );
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {productVariantId ? productName() : productNameUnmapped()}
       {uploadedProductName && parsedText()}
+      {promotionName && promotionNameRender()}
     </div>
   );
 };
