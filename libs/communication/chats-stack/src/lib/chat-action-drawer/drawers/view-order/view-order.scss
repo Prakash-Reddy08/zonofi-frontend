@@ -291,6 +291,7 @@ main.order-container {
 
       .order-data {
         overflow: scroll;
+        flex: 1;
 
         .row {
           display: flex;

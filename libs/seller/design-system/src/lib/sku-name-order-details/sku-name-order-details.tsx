@@ -36,10 +36,11 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         icon={
           <span
             style={{
+              ...theme.fontConfig.regular,
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
               padding: 0,
               margin: 0,
+              whiteSpace: 'nowrap',
             }}
             className="comms-font-size-regular"
           >
@@ -69,11 +70,12 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     ) : (
       <span
         style={{
+          ...theme.fontConfig.regular,
           color: theme.text.primary,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
           padding: 0,
           margin: 0,
           marginBottom: 3,
+          whiteSpace: 'nowrap',
         }}
         className="comms-font-size-regular"
       >
@@ -85,11 +87,12 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     return (
       <span
         style={{
+          ...theme.fontConfig.regular,
           color: '#DD360C',
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
           padding: 0,
           margin: 0,
           marginBottom: 3,
+          whiteSpace: 'nowrap',
         }}
         className="comms-font-size-regular"
       >
@@ -101,10 +104,11 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     return (
       <span
         style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
           color: '#808285',
+          whiteSpace: 'nowrap',
         }}
         className="comms-font-size-small"
       >
@@ -116,10 +120,11 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     return (
       <span
         style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
           color: '#5B3EF4',
+          whiteSpace: 'nowrap',
         }}
         className="comms-font-size-small"
       >

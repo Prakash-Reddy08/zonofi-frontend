@@ -83,6 +83,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
             ...theme.fontConfig.regular,
             color: theme.text.primary,
           }}
+          className="comms-font-size-regular"
         >
           {line?.title}
         </div>
@@ -93,6 +94,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
             ...theme.fontConfig.regular,
             color: '#EA0500',
           }}
+          className="comms-font-size-regular"
         >
           Unmapped
         </div>
@@ -173,7 +175,9 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
         </div>
       )}
       {response?.isLoading ? (
-        <TableSkeleton columnCount={3} />
+        <div style={{ flex: 1 }}>
+          <TableSkeleton columnCount={3} />
+        </div>
       ) : (
         <AllInclusiveTable
           columns={columns}

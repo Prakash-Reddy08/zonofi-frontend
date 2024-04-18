@@ -134,26 +134,38 @@ export const PendingInvoices: React.FC = () => {
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(invoiceList ?? [])}
-            onScrollList={(event: any) => {
-              const { scrollTop, clientHeight, scrollHeight } =
-                event.currentTarget;
-              console.log(scrollHeight - scrollTop === clientHeight);
-              if (
-                scrollHeight - scrollTop === clientHeight &&
-                invoiceAPIResponse?.data?.totalInvoices &&
-                invoiceList?.length < invoiceAPIResponse?.data?.totalInvoices &&
-                !invoiceAPIResponse?.isLoading
-              ) {
-                console.log('Reached bottom');
-                setPageNo((prevState) => prevState + 1);
-              }
-            }}
+            // onScrollList={(event: any) => {
+            //   const { scrollTop, clientHeight, scrollHeight } =
+            //     event.currentTarget;
+            //   console.log(scrollHeight - scrollTop === clientHeight);
+            //   if (
+            //     scrollHeight - scrollTop === clientHeight &&
+            //     invoiceAPIResponse?.data?.totalInvoices &&
+            //     invoiceList?.length < invoiceAPIResponse?.data?.totalInvoices &&
+            //     !invoiceAPIResponse?.isLoading
+            //   ) {
+            //     console.log('Reached bottom');
+            //     setPageNo((prevState) => prevState + 1);
+            //   }
+            // }}
           />
         )}
         {(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
         pageNo !== 1 ? (
           <div className="zoey-empty-page">
-            <LoadingSpinner size={'small'} />
+            <LoadingSpinner size={'small'} containerStyle={{ marginTop: 5 }} />
+          </div>
+        ) : null}
+        {!(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
+        invoiceList?.length !== 0 ? (
+          <div className="zoey-empty-page">
+            <span
+              onClick={() => setPageNo((prevState) => prevState + 1)}
+              style={theme.fontConfig.regular}
+              className="zoey-page-load-more comms-font-size-small"
+            >
+              Load More
+            </span>
           </div>
         ) : null}
       </div>
