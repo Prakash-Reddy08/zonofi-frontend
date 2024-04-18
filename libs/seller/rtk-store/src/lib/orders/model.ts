@@ -569,6 +569,7 @@ export interface LineData {
   multiMapping?: string;
   moqError?: boolean;
   updatedQty?: number;
+  promotionNames?: Array<string>;
 }
 
 export interface invoiceLineSummary {
@@ -1183,6 +1184,7 @@ export interface POLines {
   proratedLineTax?: string;
   isDeleted?: boolean;
   refundId?: any;
+  promotionNames?: Array<string>;
   customFields?: {
     perItemPrice: null;
     skuType: null;
