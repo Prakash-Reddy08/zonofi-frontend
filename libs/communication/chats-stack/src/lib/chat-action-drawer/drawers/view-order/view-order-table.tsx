@@ -209,6 +209,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               }
               textOverflowLimit={17}
               uploadedProductName={item?.uploadedName}
+              productVariantId={item?.productVariantId}
             />
           ),
           quantity:
