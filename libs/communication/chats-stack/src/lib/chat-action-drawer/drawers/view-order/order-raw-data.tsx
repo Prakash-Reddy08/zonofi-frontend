@@ -66,14 +66,20 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
   const getRowCellDataMap = (data: OrderDataLine[]) =>
     data?.map((line) => ({
       parsedText: (
-        <span className="comms-font-size-regular">
-          {line.uploadedName || '-'}
-        </span>
+        <div
+          style={{
+            fontSize: 14,
+            ...theme.fontConfig.semiBold,
+            color: theme.text.primary,
+          }}
+        >
+          {line.uploadedProductName ?? '-'}
+        </div>
       ),
       mappedItem: line?.productVariantId ? (
         <div
           style={{
-            fontSize: 16,
+            fontSize: 14,
             ...theme.fontConfig.regular,
             color: theme.text.primary,
           }}
@@ -93,7 +99,17 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
           Unmapped
         </div>
       ),
-      orderedQty: line?.uploadedQty || '-',
+      orderedQty: (
+        <div
+          style={{
+            fontSize: 16,
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+          }}
+        >
+          {line.uploadedQty ?? '-'}
+        </div>
+      ),
     }));
 
   return (

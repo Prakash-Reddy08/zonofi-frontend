@@ -108,7 +108,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         onReplace(
           selectedLine?.productVariantId
             ? selectedLine?.title
-            : selectedLine?.uploadedName,
+            : selectedLine?.uploadedProductName,
           selectedLine.poFileLineId || ''
         );
       }
@@ -182,6 +182,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
+        console.log(item, 'fkn Item');
         return {
           ...item,
           sNo: index + 1,
@@ -200,14 +201,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
-              text={item?.title || item?.uploadedName || '-'}
+              text={item?.title || item?.uploadedProductName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
                   ? Number(item?.promotionIds[0])
                   : 0
               }
               textOverflowLimit={24}
-              uploadedProductName={item?.uploadedName}
+              uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
               promotionName={item?.promotionNames?.[0]}
             />
@@ -380,7 +381,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         onReplace(
                           item?.productVariantId
                             ? item?.title
-                            : item?.uploadedName,
+                            : item?.uploadedProductName,
                           item.poFileLineId || ''
                         );
                       }}
