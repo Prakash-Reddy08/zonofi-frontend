@@ -60,8 +60,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   const loggedInUser = useGetLoggedInUserType();
 
   const handleKeyPress = (itemIndex: number, event?: KeyboardEvent) => {
-    console.log(event, itemIndex);
-
     if (event.shiftKey && event.code === 'Tab') {
       event.preventDefault();
       if (activeInputType === 'price') {
@@ -115,7 +113,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       }
     } else if (event.ctrlKey && event.code === 'KeyF') {
       event.preventDefault();
-      console.log('pressed f');
       toggleSearch();
       setActiveRowInput(-1);
       setActiveInputType('price');
@@ -168,8 +165,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   //   );
   //   setEditLineId(-1);
   // };
-
-  console.log(data, 'order Line Data');
 
   const getRowCellDataMap = (data: OrderDataLine[]) => {
     return data
