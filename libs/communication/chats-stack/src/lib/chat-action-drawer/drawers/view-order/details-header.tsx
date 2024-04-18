@@ -54,6 +54,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}
+                className="comms-font-size-regular"
               >
                 {currentChannel?.channelName}
               </span>
@@ -69,14 +70,19 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         >
           <div className="sub-title-item">
             <COMMS_SVGS.DateSkyBg />
-            {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+            <span className="comms-font-size-regular">
+              {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+            </span>
           </div>
           <div className="sub-title-item">
             <COMMS_SVGS.ThreadOrangeBg />
             {data?.orderNumber && (
-              <div style={theme.fontConfig.semiBold}>
+              <span
+                style={theme.fontConfig.semiBold}
+                className="comms-font-size-regular"
+              >
                 {`Order No: ${data?.orderNumber || '-'}`}
-              </div>
+              </span>
             )}
           </div>
           {data?.status && (

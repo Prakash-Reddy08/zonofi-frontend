@@ -81,6 +81,7 @@ interface AllInclusiveTableProps {
   maxHeight?: any;
   tableContainerStyles?: any;
   onScrollList?: any;
+  overrideCellWidth?: boolean;
 }
 
 export const AllInclusiveTable = ({
@@ -99,6 +100,7 @@ export const AllInclusiveTable = ({
   maxHeight = '85vh',
   tableContainerStyles,
   onScrollList,
+  overrideCellWidth,
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -147,7 +149,7 @@ export const AllInclusiveTable = ({
     const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
-      paddingRight: 20,
+      paddingRight: overrideCellWidth ? 12 : 20,
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
@@ -228,14 +230,14 @@ export const AllInclusiveTable = ({
                   style={{
                     textAlign: 'left',
                     paddingLeft: 12,
-                    paddingRight: 20,
+                    paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??
                       `2px solid ${theme.table.highlight}`,
                     borderBottom:
                       customStyles?.borderBottom ??
                       `2px solid ${theme.table.highlight}`,
-                    minWidth: 35,
+                    minWidth: overrideCellWidth ? 'fit-content' : 100,
                     backgroundColor: theme.dropDown.background,
                   }}
                 >

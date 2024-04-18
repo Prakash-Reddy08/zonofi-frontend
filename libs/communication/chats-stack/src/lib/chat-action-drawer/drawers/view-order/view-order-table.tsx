@@ -333,6 +333,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <div
                 style={{
                   display: 'flex',
+                  flexDirection: 'column',
                   justifyContent: 'end',
                   alignItems: 'center',
                   gap: 4,
@@ -414,8 +415,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       });
   };
 
-
-
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -435,6 +434,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       data={getRowCellDataMap(data || [])}
       customStyles={{ borderTop: 'none' }}
       currentActiveIndex={activeRowInput}
+      overrideCellWidth={true}
     />
   );
 };
@@ -485,7 +485,8 @@ const InputField = ({
           borderWidth: 1,
           borderColor: `${theme.secondary}80`,
           borderStyle: 'solid',
-          width: 80,
+          minWidth: 40,
+          maxWidth: 80,
           alignItems: 'center',
         }}
         onClick={() => {
@@ -493,17 +494,25 @@ const InputField = ({
           setActiveInputType(activeInputType);
         }}
       >
-        {prefix && <span style={{ padding: 6 }}>{prefix}</span>}
+        {prefix && (
+          <span
+            style={{ padding: 6, paddingTop: 4, paddingBottom: 4 }}
+            className="comms-font-size-small"
+          >
+            {prefix}
+          </span>
+        )}
         <input
           style={{
             border: 'none',
             textAlign: prefix ? 'left' : 'center',
             width: '100%',
             background: 'inherit',
-            padding: 6,
-            paddingTop: 8,
-            paddingBottom: 8,
+            padding: 4,
+            paddingTop: 6,
+            paddingBottom: 6,
           }}
+          className="comms-font-size-small"
           ref={ref}
           onChange={(e) => {
             if (!_.isNaN(Number(e.target.value))) {
