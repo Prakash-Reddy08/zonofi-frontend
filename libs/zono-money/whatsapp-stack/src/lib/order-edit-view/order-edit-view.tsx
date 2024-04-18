@@ -163,7 +163,7 @@ export const OrderEditView: React.FC<OrderEditViewProps> = ({
         <section className="search-section">
           <SearchBar
             setSearchKey={setSearchKey}
-            placeholder="Search SKU, product name"
+            placeholder="Search and add product Title"
           />
           {isEdit ? (
             <>
