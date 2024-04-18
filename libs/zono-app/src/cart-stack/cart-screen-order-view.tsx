@@ -102,7 +102,9 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
             'X',
             importSource === ImportSourceEnum.UPLOAD
               ? Strings.UPLOAD_ORDER.toLowerCase()
-              : Strings.WHATSAPP_ORDER.toLowerCase()
+              : importSource === ImportSourceEnum.WHATSAPP
+              ? Strings.WHATSAPP_ORDER.toLowerCase()
+              : Strings.EMAIL_ORDER.toLowerCase()
           )}
           icon={<SVGS.EmptyCart />}
           subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
