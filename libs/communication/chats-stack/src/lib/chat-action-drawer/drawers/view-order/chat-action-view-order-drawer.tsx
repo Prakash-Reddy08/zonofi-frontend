@@ -341,6 +341,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
                 ),
                 promotionIds: updatedLine?.promotionIds,
                 promotionNames: updatedLine?.promotionNames,
+                packSize: line?.packSize,
               };
             }
             return line;
