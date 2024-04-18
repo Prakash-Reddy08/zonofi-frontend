@@ -91,10 +91,10 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
         { useNativeDriver: true }
       )}
       data={data}
+      keyExtractor={(item) => item.id}
       contentContainerStyle={{
         paddingTop: UltimateConfig.APP === AppName.PHARMCONNECT ? 0 : 100,
       }}
-      keyExtractor={(item) => item.id}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       ListEmptyComponent={() => (
         <EmptyStateView
@@ -148,8 +148,12 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         globalStyles.pV16,
         globalStyles.pH12,
         globalStyles.mH12,
-        globalStyles.borderRd8,
-        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.borderRd16,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].background,
+        },
         globalStyles.shadowLight,
       ]}
     >
@@ -161,22 +165,10 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         totalAmt={Number(item?.totalWithTax) || 0}
         status={item?.status}
         freshdeskTicketId={item?.freshdeskTicketId}
-      />
-
-      <TouchableOpacity
         onPress={() => {
           onPressNavigation(item.id);
         }}
-        style={[globalStyles.alignSelfCenter]}
-      >
-        <Icon
-          name="chevron-thin-right"
-          type="entypo"
-          color={colors['lightTheme'].primary}
-          size={30}
-          style={[globalStyles.alignSelfCenter]}
-        />
-      </TouchableOpacity>
+      />
     </View>
   );
 };
