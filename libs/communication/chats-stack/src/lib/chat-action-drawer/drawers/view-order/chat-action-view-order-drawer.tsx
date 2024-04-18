@@ -333,7 +333,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
                 productVariantId: updatedLine?.productVariant?.id,
                 deleted: false,
                 isEdited: false,
-                uploadedName: updatedLine?.uploadedProductName,
+                uploadedProductName: updatedLine?.uploadedProductName,
                 uploadedQty: updatedLine?.uploadedQty,
                 discountedPrice: Number(updatedLine?.discountedUnitPrice),
                 discountedTotal: Number(
@@ -547,6 +547,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         promotionIds,
         packSize,
         promotionNames,
+        uploadedProductName,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -569,6 +570,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         promotionIds: promotionIds,
         packSize,
         promotionNames,
+        uploadedProductName,
       };
     })
     ?.sort((a, b) => {
@@ -650,7 +652,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         productVariantId: productVariant?.productVariantId,
         deleted: false,
         isEdited: false,
-        uploadedName: distributorProductName,
+        uploadedProductName: distributorProductName,
         uploadedQty,
         discountedPrice: Number(discountedUnitPrice),
         discountedTotal: Number(discountedLinePriceWithTax),

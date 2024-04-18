@@ -73,7 +73,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
             color: theme.text.primary,
           }}
         >
-          {line.uploadedName ?? '-'}
+          {line.uploadedProductName ?? '-'}
         </div>
       ),
       mappedItem: line?.productVariantId ? (
