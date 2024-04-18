@@ -156,7 +156,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           onClick={handleApprove}
           className="comms-font-size-regular"
         >
-          <COMMS_SVGS.DoneTick />
+          <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
           Approve
         </button>
         <button

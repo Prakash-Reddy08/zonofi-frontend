@@ -8,6 +8,7 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import { Z_SVGS } from '../assets';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -107,7 +108,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
         className="comms-font-size-small"
       >
-        Parsed: {uploadedProductName}
+        {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
       </span>
     );
   };
@@ -122,12 +123,8 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
         className="comms-font-size-small"
       >
-        {' '}
-        <Image
-          source={{
-            uri: Z_SVGS.Offer,
-          }}
-          style={{ height: 15, width: 15 }}
+        <COMMS_SVGS.PromotionPurple
+          style={{ height: 10, color: '#5B3EF4', width: 10, marginRight: 4 }}
         />
         {promotionName}
       </span>
