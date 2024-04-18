@@ -32,7 +32,7 @@ export const useGetUnreadMessageCount = (
         const exceptInbound = `channel.id != "${uuidRef?.current}_inbound_v1"`;
         const filter = `${
           workspaceId ? `custom.sid == "${workspaceId}" && ` : ''
-        }${exceptInbound}  && channel.custom.title != ''`;
+        }${exceptInbound} && channel.custom.title != ''`;
         while (hasNextPage) {
           const response = await pubnub.objects.getMemberships({
             uuid: uuidRef.current,
@@ -55,6 +55,8 @@ export const useGetUnreadMessageCount = (
                   channelCustom['type']
                 )
                   ? (ChannelTypeEnum.THREAD as string)
+                  : channelCustom['title'] === 'zo.ai'
+                  ? 'zo.ai'
                   : '';
 
                 newChannelMetaData[channelId] = {
