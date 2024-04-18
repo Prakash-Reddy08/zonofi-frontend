@@ -177,7 +177,16 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [fetchProductsResponse]);
 
-  return (
+  return _.isEmpty(data) ? (
+    <section className="main-section">
+      <span
+        className="comms-font-size-medium"
+        style={{ ...theme.fontConfig.regular, padding: 16 }}
+      >
+        Items are not available in this order.
+      </span>
+    </section>
+  ) : (
     <section className="main-section">
       <div className="order-header">
         <div className="tab-navigator">
