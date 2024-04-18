@@ -229,7 +229,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               onChange={(e) => {
                 onSearchHandler(e.target.value);
               }}
-              placeholder={'Search SKU, Product Name'}
+              placeholder={
+                allowEdit
+                  ? 'Search and add Product title'
+                  : 'Search SKU, Product Name'
+              }
               style={theme.fontConfig.regular}
               value={searchKey}
               ref={searchInputRef}
