@@ -167,6 +167,10 @@ import WhatsAppBgWhite from './pngs/whatsapp-bg-white.png';
 import WhatsAppBgWhite2x from './pngs/whatsapp-bg-white2x.png';
 import LeftBackGreyIcon from './pngs/icon-left-back-grey.png';
 
+import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
+import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
+import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
+
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
@@ -331,6 +335,9 @@ export const Z_SVGS = {
   Accessibility: Accessibility,
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
+  NotificationTransactionIcon,
+  NotificationThreadIcon,
+  NotificationZoeyIcon,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,
