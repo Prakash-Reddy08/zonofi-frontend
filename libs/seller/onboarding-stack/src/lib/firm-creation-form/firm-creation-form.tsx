@@ -206,12 +206,15 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           (
             !editable
               ? 'gradient'
-              : !_.isEmpty(firmData.companyName) &&
-                !_.isEmpty(firmData.address) &&
-                !_.isEmpty(firmData.address?.state) &&
-                !_.isEmpty(firmData.address?.country) &&
-                !_.isEmpty(firmData.address?.postcode) &&
-                !_.isEmpty(firmData.address?.city)
+              : firmData.companyName?.length > 2 &&
+                !_.isUndefined(firmData.address?.state) &&
+                firmData.address?.state?.length > 1 &&
+                !_.isUndefined(firmData.address?.country) &&
+                firmData.address?.country?.length > 1 &&
+                !_.isUndefined(firmData.address?.postcode) &&
+                firmData.address?.postcode?.length > 5 &&
+                !_.isUndefined(firmData.address?.city) &&
+                firmData.address?.city?.length > 1
           )
             ? 'gradient'
             : 'plain'
@@ -219,12 +222,15 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         disabled={
           !editable
             ? false
-            : _.isEmpty(firmData.companyName) &&
-              _.isEmpty(firmData.address) &&
-              _.isEmpty(firmData.address?.state) &&
-              _.isEmpty(firmData.address?.country) &&
-              _.isEmpty(firmData.address?.postcode) &&
-              _.isEmpty(firmData.address?.city)
+            : firmData.companyName?.length > 2 &&
+              !_.isUndefined(firmData.address?.state) &&
+              firmData.address?.state?.length > 1 &&
+              !_.isUndefined(firmData.address?.country) &&
+              firmData.address?.country?.length > 1 &&
+              !_.isUndefined(firmData.address?.postcode) &&
+              firmData.address?.postcode?.length > 5 &&
+              !_.isUndefined(firmData.address?.city) &&
+              firmData.address?.city?.length > 1
         }
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}

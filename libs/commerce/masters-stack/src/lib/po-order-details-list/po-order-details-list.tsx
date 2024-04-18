@@ -73,7 +73,8 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   orderedQty: line?.quantity,
   uploadedQty: line?.uploadedQty ?? 0,
   orderedAmt: Number(line?.proratedLinePriceWithTax),
-  productVariantId: line?.productVariant?.productVariantId,
+  productVariantId:
+    line?.productVariant?.productVariantId || line?.productVariantId,
   id: line?.cfaId ?? '-',
   newQty: line?.quantity,
   orderLineId: line?.orderLineId,
@@ -393,25 +394,31 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                       fromPODetails={true}
                     />
                   )}
-
-                  <div
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => {
-                      updateEditableData(
-                        'deleteLine',
-                        item?.productVariantId ?? 0,
-                        {
-                          ...getPoFilteredObj(item),
-                          isEdited: true,
-                        },
-                        item?.poFileLineId ?? ''
-                      );
-                    }}
-                  >
-                    <Image
-                      source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
-                    />
-                  </div>
+                  {item?.productVariant?.sku &&
+                    item?.productVariant?.sku?.length > 0 && (
+                      <div
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => {
+                          updateEditableData(
+                            'deleteLine',
+                            item?.productVariantId ?? 0,
+                            {
+                              ...getPoFilteredObj(item),
+                              isEdited: true,
+                            },
+                            item?.poFileLineId ?? ''
+                          );
+                        }}
+                      >
+                        <Image
+                          source={{
+                            uri: SVGS.DeleteIcon,
+                            height: 28,
+                            width: 28,
+                          }}
+                        />
+                      </div>
+                    )}
                 </>
               ) : (
                 <div
