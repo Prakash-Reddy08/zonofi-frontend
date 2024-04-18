@@ -8,6 +8,7 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import { Z_SVGS } from '../assets';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -122,8 +123,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
       >
         {' '}
-        <img
-          src={Z_SVGS.Offer}
+        <COMMS_SVGS.PromotionPurple
           style={{ height: 10, color: '#5B3EF4', width: 10, marginRight: 4 }}
         />
         {promotionName}

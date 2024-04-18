@@ -479,7 +479,10 @@ export const ChatActionViewOrderDrawer: React.FC<any> = ({
             customerId={customerId}
             orderId={orderId}
             onClose={onCloseActionDrawer}
-            notifyToBuyerFlag={data?.notifyToBuyer}
+            notifyToBuyerFlag={
+              data?.notifyToBuyer ||
+              editOrderResponse?.data?.order?.notifyToBuyer
+            }
           />
         )}
       </main>
