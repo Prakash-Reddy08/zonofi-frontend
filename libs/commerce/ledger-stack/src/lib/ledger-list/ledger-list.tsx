@@ -107,7 +107,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               >
                 {ledger?.docNumber}
               </p>
-              {!ledger?.isProvisional && getReconFlag()}
+              {ledger?.isProvisional && getReconFlag()}
             </div>
           ) ?? '-',
         date: ledger?.transactionDate
