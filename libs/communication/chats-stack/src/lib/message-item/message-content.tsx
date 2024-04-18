@@ -187,17 +187,17 @@ export const MessageContent: React.FC<MessageContentProps> = ({
                         userReaction ? 'reaction--active' : ''
                       }`}
                       key={reaction}
-                      onClick={() => {
-                        userReaction
-                          ? removeReaction &&
-                            removeReaction(
-                              reaction,
-                              envelope.timetoken as string,
-                              userReaction.actionTimetoken as string
-                            )
-                          : addReaction &&
-                            addReaction(reaction, envelope.timetoken as string);
-                      }}
+                      // onClick={() => {
+                      //   userReaction
+                      //     ? removeReaction &&
+                      //       removeReaction(
+                      //         reaction,
+                      //         envelope.timetoken as string,
+                      //         userReaction.actionTimetoken as string
+                      //       )
+                      //     : addReaction &&
+                      //       addReaction(reaction, envelope.timetoken as string);
+                      // }}
                       style={theme.fontConfig.regular}
                     >
                       {reaction} {instancesLimited.length}
