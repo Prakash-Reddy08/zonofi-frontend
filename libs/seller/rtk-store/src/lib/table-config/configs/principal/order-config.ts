@@ -9,14 +9,12 @@ export const principalOrderConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
-  poNo: { name: 'PO Number' },
   orderDate: {
     name: 'Order Date',
     sortField: 'orderDate',
     isVisible: true,
   },
   status: { name: 'Status' },
-  coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
     sortField: 'skuCount',
@@ -75,6 +73,8 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
   },
+  poNo: { name: 'PO Number', isVisible: false, isAdditional: true },
+  coNo: { name: 'CO No.', isVisible: false, isAdditional: true },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,
