@@ -278,15 +278,15 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const columns = useReactTableCell(
     {
       ...columnConfig,
-      action: {
-        ...columnConfig?.action,
-        headerExtra: {
-          type: 'kababMenu',
-          title: '...',
-          details: '',
-          handleClick: setOpenWarningModal,
-        },
-      },
+      // action: {
+      //   ...columnConfig?.action,
+      //   headerExtra: {
+      //     type: 'kababMenu',
+      //     title: '...',
+      //     details: '',
+      //     handleClick: setOpenWarningModal,
+      //   },
+      // },
     },
     (val: string) => setSort({ ...sort, by: val }),
     sort.direction,
