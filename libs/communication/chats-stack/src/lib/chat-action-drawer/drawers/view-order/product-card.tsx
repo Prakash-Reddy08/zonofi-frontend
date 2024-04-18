@@ -55,6 +55,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         discountedPrice: product.price / 100,
         discountedTotal: 0,
         promotionIds: [],
+        promotionNames: [],
       },
     [lines, product]
   );

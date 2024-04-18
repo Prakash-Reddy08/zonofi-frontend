@@ -340,6 +340,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
                   updatedLine?.discountedLinePriceWithTax
                 ),
                 promotionIds: updatedLine?.promotionIds,
+                promotionNames: updatedLine?.promotionNames,
               };
             }
             return line;

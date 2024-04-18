@@ -224,14 +224,11 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
     users,
   ]);
 
-  const addReaction = async (
-    reaction: string,
-    messageTimetoken: string | number
-  ) => {
+  const addReaction = async (reaction: string, messageTimetoken: string) => {
     try {
       await pubnub.addMessageAction({
         channel,
-        messageTimetoken: String(messageTimetoken),
+        messageTimetoken: messageTimetoken,
         action: {
           type: 'reaction',
           value: reaction,
@@ -244,8 +241,8 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
 
   const removeReaction = async (
     reaction: string,
-    messageTimetoken,
-    actionTimetoken
+    messageTimetoken: string,
+    actionTimetoken: string
   ) => {
     try {
       await pubnub.removeMessageAction({
