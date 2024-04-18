@@ -34,6 +34,12 @@ interface MessageContentProps {
     setOpenForwardModal: (val: boolean) => void;
     setAddThreadMembersDrawerOpen: (val: boolean) => void;
   };
+  addReaction?: (reaction: string, messageTimetoken: string) => void;
+  removeReaction?: (
+    reaction: string,
+    messageTimetoken: string,
+    actionTimetoken: string
+  ) => void;
 }
 
 export const MessageContent: React.FC<MessageContentProps> = ({
@@ -45,6 +51,8 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   isEdit,
   onCloseEdit,
   messageActionsProps,
+  addReaction,
+  removeReaction,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
 
@@ -70,6 +78,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
 
   const allowMessageActions =
     allowActions && [MessageType.TEXT, MessageType.MEDIA].includes(type);
+  const reaction = Object.entries(actions?.['reaction'] || {});
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
 
@@ -147,22 +156,6 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             onCloseEdit={onCloseEdit}
             isOwn={isOwn}
           />
-          {allowMessageActions && (
-            <MessageActions
-              envelope={envelope}
-              onForwardMessage={() =>
-                messageActionsProps?.setOpenForwardModal(true)
-              }
-              onEditMessage={() => messageActionsProps?.setIsEdit(true)}
-              onCreateThread={() =>
-                messageActionsProps?.setAddThreadMembersDrawerOpen(true)
-              }
-              chatBubbleWidth={chatBubbleWidth}
-              onReplyMessage={() => {
-                dispatch(updateReplyingToMessage(message));
-              }}
-            />
-          )}
           {isForwarded && (
             <MessageContent
               pubnub={pubnub}
@@ -172,6 +165,48 @@ export const MessageContent: React.FC<MessageContentProps> = ({
               isEdit={false}
             />
           )}
+          {reaction.length > 0 ? (
+            <div
+              className="pn-msg__reactions"
+              style={isOwn ? { right: 10 } : { left: 10 }}
+            >
+              {reaction
+                .sort(([, a], [, b]) => b.length - a.length)
+                .map(([reaction, instances]) => {
+                  const instancesLimit = 99;
+                  const instancesLimited = instances.slice(0, instancesLimit);
+                  const instancesOverLimit =
+                    instances.length - instancesLimited.length;
+                  const userReaction = instances?.find(
+                    (i) => i.uuid === pubnub.getUUID()
+                  );
+
+                  return (
+                    <div
+                      className={`reaction ${
+                        userReaction ? 'reaction--active' : ''
+                      }`}
+                      key={reaction}
+                      onClick={() => {
+                        userReaction
+                          ? removeReaction &&
+                            removeReaction(
+                              reaction,
+                              envelope.timetoken as string,
+                              userReaction.actionTimetoken as string
+                            )
+                          : addReaction &&
+                            addReaction(reaction, envelope.timetoken as string);
+                      }}
+                      style={theme.fontConfig.regular}
+                    >
+                      {reaction} {instancesLimited.length}
+                      {instancesOverLimit ? '+' : ''}
+                    </div>
+                  );
+                })}
+            </div>
+          ) : null}
           {!isSubMessage && (
             <div
               style={theme.fontConfig.regular}
@@ -210,6 +245,22 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             </div>
           )}
         </div>
+        {allowMessageActions && (
+          <MessageActions
+            envelope={envelope}
+            onForwardMessage={() =>
+              messageActionsProps?.setOpenForwardModal(true)
+            }
+            onEditMessage={() => messageActionsProps?.setIsEdit(true)}
+            onCreateThread={() =>
+              messageActionsProps?.setAddThreadMembersDrawerOpen(true)
+            }
+            chatBubbleWidth={chatBubbleWidth}
+            onReplyMessage={() => {
+              dispatch(updateReplyingToMessage(message));
+            }}
+          />
+        )}
         {!isSubMessage && allowActions && ownThread && (
           <MessageThread
             threadId={ownThread?.threadId}
