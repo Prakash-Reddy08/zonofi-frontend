@@ -15,7 +15,6 @@ export interface OrderData {
   customerId: string;
   customerName: string;
   notifyToBuyer: boolean;
-  promotionNames: Array<string>;
 }
 
 export interface OrderDataLine {
