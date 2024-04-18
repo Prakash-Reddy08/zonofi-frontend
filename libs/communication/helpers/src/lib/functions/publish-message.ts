@@ -90,18 +90,6 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     ).includes(channelType);
 
     try {
-      dispatch(
-        upsertMessage({
-          channel,
-          message: {
-            ...message,
-            media: localFiles ? localFiles : message.media,
-          },
-          timetoken: Date.now() + '0000',
-          publisher: uuid,
-        })
-      );
-
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
         await publish({
           sellerWorkspaceId: selectedPrincipal || workspaceId,
@@ -121,6 +109,17 @@ export const usePublishMessage = (pubnub: Pubnub) => {
             console.error(error);
           });
       } else {
+        dispatch(
+          upsertMessage({
+            channel,
+            message: {
+              ...message,
+              media: localFiles ? localFiles : message.media,
+            },
+            timetoken: Date.now() + '0000',
+            publisher: uuid,
+          })
+        );
         pubnub.publish({ channel, message }, async function (status) {
           if (!status.error) {
             await updateLatestMessageInChannelMetaData(
