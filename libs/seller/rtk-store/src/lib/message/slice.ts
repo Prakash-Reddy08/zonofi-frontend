@@ -144,22 +144,21 @@ export const msgSlice = createSlice({
       const { payload } = action;
       const unreadMessageCount = { ...state.unreadMessageCount };
 
-      Object.entries(payload)
-        ?.filter(([_, data]) => data?.type !== 'zo.ai')
-        .forEach(([chId, data]) => {
-          if (!chId.includes('inbound_v1')) {
-            const oldData = unreadMessageCount?.[chId];
-            unreadMessageCount[chId] = oldData
-              ? { ...oldData, ...data }
-              : ({ ...data } as UnreadMessageCount);
-          }
-        });
+      Object.entries(payload).forEach(([chId, data]) => {
+        if (!chId.includes('inbound_v1')) {
+          const oldData = unreadMessageCount?.[chId];
+          unreadMessageCount[chId] = oldData
+            ? { ...oldData, ...data }
+            : ({ ...data } as UnreadMessageCount);
+        }
+      });
 
       const threadTypes = ['TH', 'C'];
 
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
-          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          (_.isUndefined(x.type) ||
+            ![...threadTypes, 'zo.ai'].includes(x.type)) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
