@@ -83,7 +83,7 @@ export const CustomerCard: React.FC<Props> = ({
         // }
         onPressHandle && onPressHandle?.();
       }}
-      disabled={!data.isActive}
+      // disabled={!data.isActive}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH24,
@@ -97,7 +97,7 @@ export const CustomerCard: React.FC<Props> = ({
             title={data.name}
             styles={[globalStyles.mR12]}
           />
-          {!data.isActive && (
+          {false && (
             <View
               style={[
                 globalStyles.flexColAlCenterJcCenter,
@@ -152,7 +152,7 @@ export const CustomerCard: React.FC<Props> = ({
               {getLatestOrderMessage(data.latestOrderDate)}
             </Text>
           )}
-          {!data.isActive && (
+          {false && (
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
