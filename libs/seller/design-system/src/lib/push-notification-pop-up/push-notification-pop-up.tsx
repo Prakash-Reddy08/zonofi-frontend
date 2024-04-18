@@ -51,6 +51,7 @@ export const triggerToast = ({
       orderId={orderId}
       entityName={entityName}
       inviteId={inviteId}
+      notificationType={notificationType}
     />,
     {
       className:
@@ -75,6 +76,8 @@ export const ToastContent: React.FC<any> = ({
   const theme = useContext(ThemeContext).theme;
   const selectedPrincipalName =
     useAppSelector(getSelectedPrincipalAccount).spaceName ?? '';
+
+  console.log('notificationType: ', notificationType);
   return (
     <div
       style={{
