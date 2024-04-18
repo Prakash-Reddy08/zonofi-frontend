@@ -1,5 +1,5 @@
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
-import { Platform, Text, View } from 'react-native';
+import { ImageBackground, Platform, StatusBar, Text, View } from 'react-native';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -9,12 +9,15 @@ import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+import { SVGS } from '../assets';
 
 interface HeaderProps {
   onPress?: () => void;
   title: string;
   backgroundColor?: string;
   textColor?: string;
+  blurryBackground?: string;
 }
 const ICON_SIZE = 25;
 export const Header: React.FC<HeaderProps> = ({
@@ -22,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   title,
   backgroundColor,
   textColor,
+  blurryBackground = true,
 }) => {
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
@@ -31,38 +35,40 @@ export const Header: React.FC<HeaderProps> = ({
     (UltimateConfig.APP === AppName.ZONO_DIGITAL ? 10 : 0);
 
   return (
-    <View
-      style={[
-        globalStyles.bottomBorderR12,
-        globalStyles.flexRowAlCenterJcFlexStart,
-        {
-          height: headerHeight,
-          backgroundColor: backgroundColor
-            ? backgroundColor
-            : colors['lightTheme'].header,
-          paddingTop: Platform.OS === 'ios' ? 15 : 0,
-        },
-      ]}
+    <ImageBackground
+      source={blurryBackground ? PNGS.HeaderBackgroundSmall : ''}
+      resizeMode="stretch"
     >
-      <TouchableOpacity
-        onPress={onPress}
-        style={[globalStyles.mH4, globalStyles.pB4]}
-      >
-        <Icon
-          name="left"
-          type="antdesign"
-          size={ICON_SIZE}
-          color={colors['lightTheme'].iconThree}
-        />
-      </TouchableOpacity>
-      <Text
+      <View
         style={[
-          globalStyles.poppinSemiBold18,
-          { color: textColor ?? colors['lightTheme'].textFive },
+          globalStyles.bottomBorderR12,
+          globalStyles.flexRowAlCenterJcFlexStart,
+          {
+            height: headerHeight,
+            backgroundColor: blurryBackground
+              ? 'transparent'
+              : backgroundColor
+              ? backgroundColor
+              : colors['lightTheme'].header,
+            paddingTop: StatusBar.currentHeight,
+          },
         ]}
       >
-        {title}
-      </Text>
-    </View>
+        <TouchableOpacity
+          onPress={onPress}
+          style={[globalStyles.mH4, globalStyles.pB4]}
+        >
+          <SVGS.BackIcon />
+        </TouchableOpacity>
+        <Text
+          style={[
+            globalStyles.poppinSemiBold18,
+            { color: textColor ?? colors['lightTheme'].textFive },
+          ]}
+        >
+          {title}
+        </Text>
+      </View>
+    </ImageBackground>
   );
 };
