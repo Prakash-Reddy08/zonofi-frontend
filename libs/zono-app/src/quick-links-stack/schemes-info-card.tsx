@@ -11,6 +11,7 @@ import { AddToCart, Tag } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
+import Divider from '../common/divider';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -184,39 +185,42 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
         </View>
       }
       thirdSection={
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
-        >
-          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].textSecondaryGRey },
-              ]}
-            >
-              {Strings.PTS}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.mL4,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {schemeItem.pts
-                ? `₹${(Number(schemeItem.pts) / 100 ?? 0).toFixed(2)}`
-                : '-'}
-            </Text>
+        <>
+          <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+          >
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].textSecondaryGRey },
+                ]}
+              >
+                {Strings.PTS}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold18,
+                  globalStyles.mL4,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              >
+                {schemeItem.pts
+                  ? `₹${(Number(schemeItem.pts) / 100 ?? 0).toFixed(2)}`
+                  : '-'}
+              </Text>
+            </View>
+            <AddToCart
+              selectedOrder={cartProduct}
+              isDisabled={
+                moment(schemeItem.endsAt).isBefore(moment()) ||
+                moment(schemeItem.startsAt).isAfter(moment())
+              }
+              variant="list"
+            />
           </View>
-          <AddToCart
-            selectedOrder={cartProduct}
-            isDisabled={
-              moment(schemeItem.endsAt).isBefore(moment()) ||
-              moment(schemeItem.startsAt).isAfter(moment())
-            }
-            variant="list"
-          />
-        </View>
+        </>
       }
     />
   );

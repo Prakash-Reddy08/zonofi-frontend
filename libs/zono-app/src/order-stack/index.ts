@@ -12,3 +12,6 @@ export * from '../common/download-item';
 export * from './status-history-modal';
 export * from './order-details-modal-group';
 export * from './product-promotion-applied';
+export * from './reorder-selection-details';
+export * from './reorder-quantity-button';
+export * from './reordered-success-page';

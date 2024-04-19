@@ -178,6 +178,8 @@ import CalendarIcon from './calendarIcon.svg';
 import InvoiceCleared from './invoiceCleared.svg';
 import LockIcon from './lock_icon.svg';
 import RightArrowDot from './right_arrow_dot.svg';
+import NeonGreenCheck from './neonGreenCheck.svg';
+import BlackCheckmark from './blackCheckmark.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -351,4 +353,6 @@ export const SVGS = {
   InvoiceCleared: InvoiceCleared,
   LockIcon: LockIcon,
   RightArrowDot: RightArrowDot,
+  NeonGreenCheck: NeonGreenCheck,
+  BlackCheckmark: BlackCheckmark,
 };

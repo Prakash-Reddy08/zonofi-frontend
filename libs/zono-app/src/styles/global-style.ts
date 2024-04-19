@@ -357,6 +357,7 @@ export const globalStyles = StyleSheet.create({
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
   mT60: { marginTop: 60 },
+  mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
   mT2: { marginTop: 2 },
   mT8: {
@@ -422,6 +423,9 @@ export const globalStyles = StyleSheet.create({
   },
   p12: {
     padding: 12,
+  },
+  p14: {
+    padding: 14,
   },
   p20: {
     padding: 20,
@@ -609,6 +613,9 @@ export const globalStyles = StyleSheet.create({
   pT120: {
     paddingTop: 120,
   },
+  pT150: {
+    paddingTop: 150,
+  },
   pB0: {
     paddingBottom: 0,
   },
@@ -648,6 +655,9 @@ export const globalStyles = StyleSheet.create({
   pB100: {
     paddingBottom: 100,
   },
+  pB200: {
+    paddingBottom: 200,
+  },
   pB120: {
     paddingBottom: 120,
   },
@@ -668,6 +678,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT24: {
     paddingTop: 24,
+  },
+  pV18: {
+    paddingVertical: 18,
   },
   pV20: {
     paddingVertical: 20,
@@ -710,6 +723,9 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderWidth1: {
+    borderWidth: 1,
+  },
   borderRd2: {
     borderRadius: 2,
   },

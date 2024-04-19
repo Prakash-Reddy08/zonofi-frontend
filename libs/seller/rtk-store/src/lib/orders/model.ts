@@ -579,6 +579,7 @@ export interface LineData {
   moqError?: boolean;
   updatedQty?: number;
   promotionNames?: Array<string>;
+  selected?: boolean;
 }
 
 export interface invoiceLineSummary {
