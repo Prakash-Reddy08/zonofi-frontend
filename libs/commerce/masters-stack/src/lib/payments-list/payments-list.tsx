@@ -68,7 +68,12 @@ export const getPaymentStatus = (status: string, theme: any) => {
         theme.orderStatusTags.submitted.backgroundColor,
         theme.orderStatusTags.submitted.text
       );
-
+    case PaymentStatusCode.SENT :
+      return getTag(
+        'SENT',
+        theme.orderStatusTags.submitted.backgroundColor,
+        theme.orderStatusTags.submitted.text
+      );
     case PaymentStatusCode.Cancelled:
       return getTag(
         'CANCELLED',

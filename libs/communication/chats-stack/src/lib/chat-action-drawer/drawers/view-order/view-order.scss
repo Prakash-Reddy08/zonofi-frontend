@@ -74,6 +74,8 @@ main.order-container {
       border: 1px solid #dfe0e0;
       border-radius: 8px;
       padding: 16px;
+      padding-top: 12px;
+      padding-bottom: 12px;
 
       .item {
         display: flex;
@@ -82,8 +84,6 @@ main.order-container {
         flex: 1;
         font-size: 14px;
         line-height: 20px;
-        padding-left: 15px;
-        padding-right: 5px;
       }
     }
 
@@ -291,6 +291,7 @@ main.order-container {
 
       .order-data {
         overflow: scroll;
+        flex: 1;
 
         .row {
           display: flex;

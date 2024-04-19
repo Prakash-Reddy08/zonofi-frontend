@@ -148,6 +148,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             color: theme.text.primary,
             ...grandientText,
           }}
+          className="comms-font-size-heading-large"
         >
           {skuCount}
         </span>
@@ -156,6 +157,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             ...theme.fontConfig.regular,
             color: theme.text.primary,
           }}
+          className="comms-font-size-regular"
         >
           {'  '}
           {`Product${skuCount > 1 ? 's' : ''}`}
@@ -180,6 +182,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           onClick={handleApprove}
           ref={approveBtnRef}
           onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+          className="comms-font-size-regular"
         >
           <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
           Approve
@@ -197,6 +200,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           onClick={handleNotifyToBuyer}
           ref={notifyBtnRef}
           onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+          className="comms-font-size-regular"
         >
           <COMMS_SVGS.SendIcon />
           Notify Buyer
@@ -206,7 +210,6 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   );
 };
 const grandientText: React.CSSProperties = {
-  fontSize: 28,
   backgroundClip: 'text',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',

@@ -333,7 +333,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             {tabs.map((tab, index) => (
               <span
                 key={index}
-                className={`tab ${selectedTab === tab ? 'selected' : ''}`}
+                className={`tab ${
+                  selectedTab === tab ? 'selected' : ''
+                } comms-font-size-regular`}
                 onClick={() => setSelectedTab(tab)}
                 style={{
                   ...theme.fontConfig.semiBold,
@@ -367,7 +369,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 onChange={(e) => {
                   onSearchHandler(e.target.value);
                 }}
-                placeholder={'Search SKU, Product Name'}
+              placeholder={
+                allowEdit
+                  ? 'Search and add Product title'
+                  : 'Search SKU, Product Name'
+              }
                 style={theme.fontConfig.regular}
                 value={searchKey}
                 ref={searchInputRef}

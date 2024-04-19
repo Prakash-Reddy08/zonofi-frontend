@@ -17,6 +17,7 @@ import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -120,6 +121,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
+        console.log(item, 'fkn Item');
         return {
           ...item,
           sNo: index + 1,
@@ -138,14 +140,14 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
-              text={item?.title || item?.uploadedName || '-'}
+              text={item?.title || item?.uploadedProductName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
                   ? Number(item?.promotionIds[0])
                   : 0
               }
-              textOverflowLimit={17}
-              uploadedProductName={item?.uploadedName}
+              textOverflowLimit={24}
+              uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
               promotionName={item?.promotionNames?.[0]}
             />
@@ -261,74 +263,96 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ) : (
               <span>{getFormattedAmount(item?.price || 0)}</span>
             ),
-          total: getFormattedAmount(item?.total) || 0,
+          total: (
+            <span className="comms-font-size-regular">
+              {getFormattedAmount(item?.total) || 0}
+            </span>
+          ),
           action:
             isLoading &&
             (editLineId === item?.productVariantId ||
               editLineId === item?.poFileLineId) ? (
               <LoadingSpinner size={'small'} />
             ) : isEdit ? (
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'end',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                {item.poFileLineId && (
-                  <COMMS_SVGS.ReplaceIcon
-                    onClick={() => {
-                      setEditLineId(item.poFileLineId);
-                      onReplace(
-                        item?.productVariantId
-                          ? item?.title
-                          : item?.uploadedName,
-                        item.poFileLineId || ''
-                      );
+              <Popup
+                trigger={
+                  <span
+                    style={{
+                      color: '#9295a5',
+                      fontSize: 24,
+                      cursor: 'pointer',
                     }}
-                    style={{ cursor: 'pointer' }}
-                  />
-                )}
-                {/* <COMMS_SVGS.DoneTick
-                style={{ cursor: 'pointer', marginRight: 5 }}
-                color={'#808285'}
-                onClick={() =>
-                  item?.newQty !== 0 && onSave(item?.productVariantId)
+                  >
+                    &#8942;
+                  </span>
                 }
-                width={18}
-                height={18}
-              />
-              <div
-                style={{
-                  width: 1,
-                  background: '#bababa',
-                  height: 14,
-                  marginLeft: 5,
-                  marginRight: 5,
-                }}
-              /> */}
-                <COMMS_SVGS.DeleteIcon
-                  color="#EA0500"
-                  onClick={() => {
-                    setEditLineId(
-                      item?.productVariantId || item?.poFileLineId || ''
-                    );
-                    onDelete();
+                position={['left bottom']}
+                on={['click']}
+                closeOnDocumentClick
+                nested
+                arrow={false}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'end',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: '#fff',
+                    border: '1px solid #efefef',
+                    boxShadow: '0px 2px 10px 3px #0000001c',
                   }}
-                  width={24}
-                  height={24}
-                  style={{ cursor: 'pointer' }}
-                />
-
-                {/* <COMMS_SVGS.CloseCross
-                style={{ cursor: 'pointer', marginRight: 5 }}
-                color="#EA0500"
-                onClick={onCancel}
-                width={15}
-                height={15}
-              /> */}
-              </div>
+                >
+                  {item.poFileLineId && (
+                    <div
+                      style={{
+                        padding: 8,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        ...theme.fontConfig.regular,
+                      }}
+                      onClick={() => {
+                        setEditLineId(item.poFileLineId);
+                        onReplace(
+                          item?.productVariantId
+                            ? item?.title
+                            : item?.uploadedProductName,
+                          item.poFileLineId || ''
+                        );
+                      }}
+                    >
+                      <COMMS_SVGS.ReplaceIcon />
+                      <span className="comms-font-size-small">Replace</span>
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      padding: 8,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      gap: 10,
+                      alignItems: 'center',
+                      ...theme.fontConfig.regular,
+                    }}
+                    onClick={() => {
+                      setEditLineId(
+                        item?.productVariantId || item?.poFileLineId || ''
+                      );
+                      onDelete();
+                    }}
+                  >
+                    <COMMS_SVGS.DeleteIcon
+                      color="#EA0500"
+                      width={24}
+                      height={24}
+                    />
+                    <span className="comms-font-size-small">Delete</span>
+                  </div>
+                </div>
+              </Popup>
             ) : (
               <div style={{ display: 'flex', justifyContent: 'end' }}>
                 <COMMS_SVGS.EditIcon
@@ -371,6 +395,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       data={getRowCellDataMap(data || [])}
       customStyles={{ borderTop: 'none' }}
       currentActiveIndex={activeRowInput}
+      overrideCellWidth={true}
     />
   );
 };
@@ -424,7 +449,8 @@ const InputField = ({
           borderWidth: 1,
           borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
-          width: 80,
+          minWidth: 40,
+          maxWidth: 65,
           alignItems: 'center',
           opacity: isMappedLine ? 1 : 0,
         }}
@@ -433,17 +459,25 @@ const InputField = ({
           setActiveInputType(activeInputType);
         }}
       >
-        {prefix && <span style={{ padding: 6 }}>{prefix}</span>}
+        {prefix && (
+          <span
+            style={{ padding: 6, paddingTop: 4, paddingBottom: 4 }}
+            className="comms-font-size-small"
+          >
+            {prefix}
+          </span>
+        )}
         <input
           style={{
             border: 'none',
             textAlign: prefix ? 'left' : 'center',
             width: '100%',
             background: 'inherit',
-            padding: 6,
-            paddingTop: 8,
-            paddingBottom: 8,
+            padding: 4,
+            paddingTop: 6,
+            paddingBottom: 6,
           }}
+          className="comms-font-size-small"
           ref={ref}
           onChange={(e) => {
             if (!_.isNaN(Number(e.target.value))) {

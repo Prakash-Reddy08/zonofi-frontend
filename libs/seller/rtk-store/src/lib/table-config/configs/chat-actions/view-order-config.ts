@@ -20,7 +20,7 @@ export const chatActionViewOrderConfig: Record<
     sortField: 'price',
   },
   quantity: {
-    name: 'Quantity',
+    name: 'Qty',
     alignment: 'flex-end',
     sortField: 'quantity',
   },

@@ -3,6 +3,7 @@ import { ColumnConfig, LedgerOutstandingKey } from '@zonofi/shared';
 export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig> = {
   documentNumber: {
     name: 'Document Number',
+    isComponent: true,
     headerExtra: {
       type: 'info',
       details: 'Ledger transaction Number',

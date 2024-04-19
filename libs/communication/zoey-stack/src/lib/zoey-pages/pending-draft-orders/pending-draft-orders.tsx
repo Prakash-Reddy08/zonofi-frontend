@@ -138,25 +138,36 @@ export const PendingDraftOrders: React.FC<any> = () => {
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(poOrderList || [])}
-            onScrollList={(event: any) => {
-              const { scrollTop, clientHeight, scrollHeight } =
-                event.currentTarget;
-              console.log(scrollHeight - scrollTop === clientHeight);
-              if (
-                scrollHeight - scrollTop === clientHeight &&
-                response?.data?.totalRecords &&
-                poOrderList?.length < response?.data?.totalRecords &&
-                !response?.isLoading
-              ) {
-                console.log('Reached bottom');
-                setPageNo((prevState) => prevState + 1);
-              }
-            }}
+            // onScrollList={(event: any) => {
+            //   const { scrollTop, clientHeight, scrollHeight } =
+            //     event.currentTarget;
+            //   console.log(scrollHeight - scrollTop === clientHeight);
+            //   if (
+            //     scrollHeight - scrollTop === clientHeight &&
+            //     response?.data?.totalRecords &&
+            //     poOrderList?.length < response?.data?.totalRecords &&
+            //     !response?.isLoading
+            //   ) {
+            //     console.log('Reached bottom');
+            //     setPageNo((prevState) => prevState + 1);
+            //   }
+            // }}
           />
         )}
         {response?.isLoading && pageNo !== 1 ? (
           <div className="zoey-empty-page">
-            <LoadingSpinner size={'small'} />
+            <LoadingSpinner size={'small'} containerStyle={{ marginTop: 5 }} />
+          </div>
+        ) : null}
+        {!response?.isLoading && poOrderList?.length !== 0 ? (
+          <div className="zoey-empty-page">
+            <span
+              onClick={() => setPageNo((prevState) => prevState + 1)}
+              style={theme.fontConfig.regular}
+              className="zoey-page-load-more comms-font-size-small"
+            >
+              Load More
+            </span>
           </div>
         ) : null}
       </div>

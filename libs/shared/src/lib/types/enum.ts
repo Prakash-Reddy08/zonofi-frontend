@@ -700,6 +700,7 @@ export enum PaymentMode {
 
 export enum PaymentStatusCode {
   PAID = 'P',
+  SENT = 'SNT',
   FAILED = 'F',
   CREATED = 'C',
   CONFIRMED = 'CNF',

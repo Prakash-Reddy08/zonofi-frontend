@@ -34,16 +34,18 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     return text?.length > textOverflowLimit ? (
       <CustomPopUp
         icon={
-          <div
+          <span
             style={{
+              ...theme.fontConfig.regular,
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
               padding: 0,
               margin: 0,
+              whiteSpace: 'nowrap',
             }}
+            className="comms-font-size-regular"
           >
             {titleTruncate(text ?? '-', 20)}
-          </div>
+          </span>
         }
         arrow={true}
         color={'#9399B0'}
@@ -55,6 +57,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
             id="generic-table-cell-text"
+            className="comms-font-size-regular"
           >
             {text}
           </span>
@@ -65,69 +68,71 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
       />
     ) : (
-      <div
+      <span
         style={{
+          ...theme.fontConfig.regular,
           color: theme.text.primary,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          fontSize: 16,
           padding: 0,
           margin: 0,
           marginBottom: 3,
+          whiteSpace: 'nowrap',
         }}
+        className="comms-font-size-regular"
       >
         {text}
-      </div>
+      </span>
     );
   };
   const productNameUnmapped = () => {
     return (
-      <div
+      <span
         style={{
+          ...theme.fontConfig.regular,
           color: '#DD360C',
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          fontSize: 16,
           padding: 0,
           margin: 0,
           marginBottom: 3,
+          whiteSpace: 'nowrap',
         }}
+        className="comms-font-size-regular"
       >
         Unmapped
-      </div>
+      </span>
     );
   };
   const parsedText = () => {
     return (
-      <div
+      <span
         style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
           color: '#808285',
-          fontSize: 12,
+          whiteSpace: 'nowrap',
         }}
+        className="comms-font-size-small"
       >
-        {' '}
         {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
-      </div>
+      </span>
     );
   };
   const promotionNameRender = () => {
     return (
-      <div
+      <span
         style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
           color: '#5B3EF4',
-          fontSize: 12,
+          whiteSpace: 'nowrap',
         }}
+        className="comms-font-size-small"
       >
-        {' '}
         <COMMS_SVGS.PromotionPurple
           style={{ height: 10, color: '#5B3EF4', width: 10, marginRight: 4 }}
         />
         {promotionName}
-      </div>
+      </span>
     );
   };
   return (
