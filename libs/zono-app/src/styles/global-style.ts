@@ -1064,8 +1064,8 @@ export const globalStyles = StyleSheet.create({
 
   ttHovesExtraBold20: {
     fontSize: 20,
-    ...fonts.ttHovesExtraBold
-  }
+    ...fonts.ttHovesExtraBold,
+  },
 
   /* --- Divider --- */
   divider: {
