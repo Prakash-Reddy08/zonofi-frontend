@@ -1,15 +1,14 @@
+import _ from 'lodash';
 import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Tag } from '../common';
-import { PoFileTemplateStatus } from '../types';
-import { Strings } from '../constants';
-import moment from 'moment';
-import _ from 'lodash';
-import { getFormattedAmount } from '../helpers';
-import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import { SVGS } from '../assets';
+import { Tag } from '../common';
+import { Strings } from '../constants';
+import { formatDateWithYearCheck, getFormattedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { PoFileTemplateStatus } from '../types';
 
 interface PoDetailsPrimaryInfoProps {
   poNumber: string;
@@ -46,15 +45,6 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
     [status]
   );
 
-  const getUploadDateText = React.useCallback(() => {
-    let currentYear = new Date().getFullYear();
-
-    if (new Date(uploadedDate).getFullYear() === currentYear) {
-      return moment(uploadedDate).format('MMM D, hh:mm a');
-    }
-    return moment(uploadedDate).format('D MMM YY, hh:mm a');
-  }, [uploadedDate]);
-
   return (
     <View
       style={[globalStyles.flex1, globalStyles.pH12, globalStyles.shadowLight]}
@@ -76,7 +66,10 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {Strings.CREATED_ON_X.replace('X', getUploadDateText())}
+            {Strings.CREATED_ON_X.replace(
+              'X',
+              formatDateWithYearCheck(uploadedDate)
+            )}
           </Text>
         </View>
         <TouchableOpacity
