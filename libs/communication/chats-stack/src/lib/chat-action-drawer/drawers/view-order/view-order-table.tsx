@@ -15,12 +15,13 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
-import { OrderDataLine } from './interface';
+import { OrderData, OrderDataLine } from './interface';
 import {
   SkuNameOrderDetails,
   TextWithOffer,
 } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
+import { ReplaceProductInChat } from './replace-product-in-chat/replace-product-in-chat';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -34,6 +35,7 @@ interface ViewOrderTableProps {
   saveLoading: boolean;
   toggleSearch: () => void;
   isEdit: boolean;
+  orderData: OrderData;
 }
 
 export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
@@ -48,6 +50,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   saveLoading,
   toggleSearch,
   isEdit,
+  orderData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -386,8 +389,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         );
                       }}
                     >
-                      <COMMS_SVGS.ReplaceIcon />
-                      <span className="comms-font-size-small">Replace</span>
+                      <ReplaceProductInChat orderData={orderData} />
+                      {/* <COMMS_SVGS.ReplaceIcon />
+                      <span className="comms-font-size-small">Replace</span> */}
                     </div>
                   )}
                   <div

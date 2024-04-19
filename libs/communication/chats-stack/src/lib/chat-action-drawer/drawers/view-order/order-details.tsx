@@ -116,6 +116,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     products: (
       <ViewOrderTable
         columnConfig={columnConfig}
+        orderData={data}
         data={filteredData || []}
         setData={setFilteredData}
         onReplace={(val: string, poFileLineId: string) => {
