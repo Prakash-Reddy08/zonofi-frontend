@@ -276,10 +276,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                     setEditLineId(x?.id);
                   }}
                   isLoading={saveLoading && editLineId === x?.id}
-                  onReplace={() => {
-                    onReplace(x);
-                    setEditLineId(x?.id);
-                  }}
+                  onReplace={() => onReplace(x)}
                 />
               ))}
             </div>
