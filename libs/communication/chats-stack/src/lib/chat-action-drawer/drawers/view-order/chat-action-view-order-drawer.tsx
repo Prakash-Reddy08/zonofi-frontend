@@ -25,7 +25,6 @@ import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { ApproveFooter } from './approve-footer';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
@@ -46,7 +45,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
-  // const [highlightBtn, setHighlightBtn] = useState(undefined);
+  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -192,6 +191,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
     dispatch(closeChatActionDrawer());
     setData(undefined);
     setEditLineId(-1);
+    setSearchActive(false);
+    setSearchKey('');
+    setSelectedPoLineId('');
   };
 
   const getOrder = async () => {
@@ -224,29 +226,21 @@ export const ChatActionViewOrderDrawer: React.FC<{
     oldArray: OrderDataLine[],
     updatedArray: OrderDataLine[]
   ) => {
-    const updatedObjects = updatedArray
-      ?.filter((updatedObj) => {
-        return oldArray?.some(
-          (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
-        );
-      })
-      ?.map((updatedObj) => {
-        const oldObj = oldArray?.find(
-          (old) => old.productVariantId === updatedObj.productVariantId
-        );
-        return { ...updatedObj, moq: oldObj?.moq };
-      });
+    const updatedObjects = updatedArray?.filter((updatedObj) => {
+      return oldArray?.some(
+        (oldObj) => oldObj?.poFileLineId === updatedObj?.poFileLineId
+      );
+    });
 
     const newObjects = updatedArray?.filter((updatedObj) => {
       return !oldArray?.some(
-        (oldObj) => oldObj?.productVariantId === updatedObj?.productVariantId
+        (oldObj) => oldObj?.poFileLineId === updatedObj?.poFileLineId
       );
     });
 
     let nonUpdatedObjects = oldArray?.filter((oldObj) => {
       return !updatedArray?.some(
-        (updatedObj) =>
-          updatedObj?.productVariantId === oldObj?.productVariantId
+        (updatedObj) => updatedObj?.poFileLineId === oldObj?.poFileLineId
       );
     });
 
@@ -306,8 +300,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         newResponse?.lines || []
       );
       setData({
-        ...data,
-        ...(newResponse || {}),
+        ...newResponse,
         lines: [...result],
       });
       setEditLineId(-1);
@@ -317,54 +310,19 @@ export const ChatActionViewOrderDrawer: React.FC<{
 
   useEffect(() => {
     if (replaceOrderLineResponse?.isSuccess) {
+      let result: OrderDataLine[] = [...filteredData];
       const newResponse = extractDataFromOrder(
         replaceOrderLineResponse?.data?.order
       );
-      const updatedLine = {
-        ...newResponse?.lines?.[0],
-        ...replaceOrderLineResponse?.data?.orderLines?.[0],
-      };
-      if (!_.isEmpty(updatedLine)) {
-        setData((prevState) => {
-          return {
-            ...prevState,
-            ...newResponse,
-            lines: prevState?.lines?.map((line) => {
-              if (line?.poFileLineId === updatedLine?.poFileLineId) {
-                return {
-                  sequence: line?.sequence,
-                  skuCode: updatedLine?.productVariant?.sku || '-',
-                  title:
-                    updatedLine?.productVariant?.translations?.[0]?.name || '',
-                  moq: updatedLine?.minOrderQty || 1,
-                  price: Number(updatedLine?.unitPrice),
-                  newPrice: Number(updatedLine?.discountedUnitPrice),
-                  quantity: updatedLine?.quantity,
-                  total: Number(updatedLine?.linePriceWithTax),
-                  orderId: Number(updatedLine?.orderId),
-                  orderLineId: updatedLine?.id,
-                  poFileLineId: updatedLine?.poFileLineId,
-                  newQty: updatedLine?.quantity,
-                  productVariantId: updatedLine?.productVariant?.id,
-                  deleted: false,
-                  isEdited: false,
-                  uploadedProductName: updatedLine?.uploadedProductName,
-                  uploadedQty: updatedLine?.uploadedQty,
-                  discountedPrice: Number(updatedLine?.discountedUnitPrice),
-                  discountedTotal: Number(
-                    updatedLine?.discountedLinePriceWithTax
-                  ),
-                  promotionIds: updatedLine?.promotionIds,
-                  promotionNames: updatedLine?.promotionNames,
-                  packSize: line?.packSize,
-                };
-              }
-              return line;
-            }),
-          };
-        });
-        setEditLineId(-1);
-      }
+
+      result = getUpdatedNonUpdatedAndNewObjects(
+        result,
+        newResponse?.lines || []
+      );
+      setData({
+        ...newResponse,
+        lines: [...result],
+      });
     }
   }, [replaceOrderLineResponse]);
 
@@ -498,21 +456,10 @@ export const ChatActionViewOrderDrawer: React.FC<{
               data?.notifyToBuyer ||
               editOrderResponse?.data?.order?.notifyToBuyer
             }
+            selectedPoLineId={selectedPoLineId}
+            setSelectedPoLineId={setSelectedPoLineId}
           />
         )}
-        {/* {shouldApproveBeRendered && (
-          <ApproveFooter
-            skuCount={Number(data?.skuCount || 0)}
-            customerId={customerId}
-            orderId={orderId}
-            onClose={onCloseActionDrawer}
-            notifyToBuyerFlag={
-              data?.notifyToBuyer ||
-              editOrderResponse?.data?.order?.notifyToBuyer
-            }
-            highlightBtn={highlightBtn}
-          />
-        )} */}
       </main>
       <WarningModal
         show={showWarningModal}

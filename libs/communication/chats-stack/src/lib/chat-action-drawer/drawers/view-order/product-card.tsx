@@ -123,13 +123,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div className="product-search-card">
       <div>
         <div
-          className="name"
+          className="name comms-font-size-regular"
           style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
         >
           {product.name}
         </div>
         <div
-          className="sub-text"
+          className="sub-text comms-font-size-small"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
           {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
@@ -178,7 +178,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <span
-            className="add"
+            className="add comms-font-size-small"
             style={{ ...theme.fontConfig.bold, color: theme.secondary }}
             onClick={isEmpty(poFileLineId) ? onAddNewProduct : onReplace}
           >
@@ -193,7 +193,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         )}
         {moqError && (
-          <div className="moq-error" style={theme.fontConfig.semiBold}>
+          <div
+            className="moq-error comms-font-size-small"
+            style={theme.fontConfig.semiBold}
+          >
             Qty can’t be below product MOQ
           </div>
         )}
