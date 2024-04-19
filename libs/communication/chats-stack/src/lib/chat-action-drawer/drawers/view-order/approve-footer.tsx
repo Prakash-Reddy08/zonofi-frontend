@@ -16,7 +16,7 @@ import {
   actionToastContent,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface ApproveFooterProps {
   skuCount: number;
@@ -24,6 +24,13 @@ interface ApproveFooterProps {
   orderId: string;
   onClose: () => void;
   notifyToBuyerFlag: boolean;
+  highlightBtn: 'approve' | 'notify' | undefined;
+  keyboardHandler: (
+    itemIndex: number,
+    jumpToFooter: boolean,
+    e: any,
+    toggleBtn: boolean
+  ) => any;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -32,6 +39,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   orderId,
   onClose,
   notifyToBuyerFlag,
+  highlightBtn,
+  keyboardHandler,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -39,8 +48,10 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
-
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+
+  const approveBtnRef = useRef(null);
+  const notifyBtnRef = useRef(null);
 
   const handleApprove = () => {
     if (_.isNaN(Number(orderId))) {
@@ -117,6 +128,17 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   }, [notifyToBuyerResponse]);
 
+  useEffect(() => {
+    if (highlightBtn === 'approve') {
+      approveBtnRef?.current?.focus();
+    } else if (highlightBtn === 'notify') {
+      notifyBtnRef?.current?.focus();
+    } else {
+      approveBtnRef?.current?.blur();
+      notifyBtnRef?.current?.blur();
+    }
+  }, [highlightBtn]);
+
   return (
     <footer>
       <div>
@@ -152,8 +174,14 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             color: '#4481B4',
             borderRadius: 16,
             border: '2px solid #4481B4',
+            boxShadow:
+              highlightBtn === 'approve'
+                ? '#4481b4c2 0px 0px 10px 1px'
+                : 'none',
           }}
           onClick={handleApprove}
+          ref={approveBtnRef}
+          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
           className="comms-font-size-regular"
         >
           <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
@@ -166,8 +194,12 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             color: '#FFFFFF',
             cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
             border: notifyToBuyerFlag ? '2px solid #4481B4' : '2px solid grey',
+            boxShadow:
+              highlightBtn === 'notify' ? '#4481b4c2 0px 0px 10px 1px' : 'none',
           }}
           onClick={handleNotifyToBuyer}
+          ref={notifyBtnRef}
+          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
           className="comms-font-size-regular"
         >
           <COMMS_SVGS.SendIcon />
