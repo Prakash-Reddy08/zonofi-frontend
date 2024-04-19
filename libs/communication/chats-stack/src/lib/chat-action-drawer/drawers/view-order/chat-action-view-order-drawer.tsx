@@ -134,17 +134,25 @@ export const ChatActionViewOrderDrawer: React.FC<{
     });
   };
 
-  const onSaveChanges = (updatedLine: OrderDataLine) => {
+  const onSaveChanges = (
+    updatedLine: OrderDataLine,
+    isPriceUpdated?: boolean
+  ) => {
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         customerId: customerId,
         lines: [
-          {
-            quantity: updatedLine?.newQty?.toString(),
-            productVariantId: updatedLine?.productVariantId,
-            unitPrice: updatedLine?.newPrice,
-          },
+          isPriceUpdated
+            ? {
+                quantity: updatedLine?.newQty?.toString(),
+                productVariantId: updatedLine?.productVariantId,
+                unitPrice: updatedLine?.newPrice,
+              }
+            : {
+                quantity: updatedLine?.newQty?.toString(),
+                productVariantId: updatedLine?.productVariantId,
+              },
         ],
         orderId: updatedLine?.orderId?.toString(),
       },
@@ -330,7 +338,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
                     updatedLine?.productVariant?.translations?.[0]?.name || '',
                   moq: updatedLine?.minOrderQty || 1,
                   price: Number(updatedLine?.unitPrice),
-                  newPrice: Number(updatedLine?.unitPrice),
+                  newPrice: Number(updatedLine?.discountedUnitPrice),
                   quantity: updatedLine?.quantity,
                   total: Number(updatedLine?.linePriceWithTax),
                   orderId: Number(updatedLine?.orderId),
