@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { Image, Text, View } from 'react-native';
@@ -22,6 +22,7 @@ import UltimateConfig from 'react-native-ultimate-config';
 import { AppName, InviteUserType } from '../types';
 import moment from 'moment';
 import { getSelectedFilterIds } from '../helpers';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
@@ -66,56 +67,60 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     [isSalesRoleEnabled]
   );
 
-  React.useEffect(() => {
-    fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-        customerId: selectedPrincipal.inviteId || '',
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        // sortDirection: selectedSortField.direction,
-        // sortBy: selectedSortField.field,
-        // inventoryFilter: '',
-        // stockFilter: '',
-        // divisionIds: [],
-        // cfaIds: [],
-        // statusFilter: '',
-        // collectionIds: [],
-        // skuCode: '',
-      },
-      dispatchFilter: false,
-    });
-    fetchOrders({
-      params: {
-        customerWorkspaceId: selectedPrincipal.workspaceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
-      },
-      body: {
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: 1,
-        pageSize: 20,
-        skip: 1,
-        sortBy: '',
-        sortDirection: 'ASC',
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-        filterModel: { cfaIds, headDivisionIds, status },
-      },
-    });
-  }, [selectedPrincipal]);
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchProducts({
+        workspaceId: selectedPrincipal.principalWorkspaceId || '',
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+          customerId: selectedPrincipal.inviteId || '',
+        },
+        body: {
+          searchKey: '',
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          // sortDirection: selectedSortField.direction,
+          // sortBy: selectedSortField.field,
+          // inventoryFilter: '',
+          // stockFilter: '',
+          // divisionIds: [],
+          // cfaIds: [],
+          // statusFilter: '',
+          // collectionIds: [],
+          // skuCode: '',
+        },
+        dispatchFilter: false,
+      });
+      fetchOrders({
+        params: {
+          customerWorkspaceId: selectedPrincipal.workspaceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+        },
+        body: {
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: 1,
+          pageSize: 20,
+          skip: 1,
+          sortBy: '',
+          sortDirection: 'ASC',
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          startDate: moment(dateRange?.startDate?.toString())
+            .format()
+            .toString(),
+          endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+          filterModel: { cfaIds, headDivisionIds, status },
+        },
+      });
+    }, [selectedPrincipal, workspaceId])
+  );
 
   return (
     <ShimmerPlaceholder

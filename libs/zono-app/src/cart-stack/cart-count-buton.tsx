@@ -26,7 +26,9 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
         },
       ]}
     >
-      <SVGS.DarkBlueCartIcon />
+      <View style={[globalStyles.alignSelfCenter, globalStyles.mR2]}>
+        <SVGS.DarkBlueCartIcon />
+      </View>
       {cartCount > 0 && (
         <View
           style={[

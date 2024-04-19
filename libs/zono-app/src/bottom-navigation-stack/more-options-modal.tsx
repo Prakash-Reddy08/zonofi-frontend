@@ -57,10 +57,10 @@ export const MoreOptionsPopup: React.FC<Props> = (props) => {
   const isSalesRoleEnabled =
     getUserData(store.getState())?.inviteUserType === InviteUserType.SALES;
 
-  const ViewComponent = isSalesRoleEnabled
-    ? MoreOptionsSalesView
-    : props?.screen
+  const ViewComponent = props?.screen
     ? OrderDetailsMoreOptions
+    : isSalesRoleEnabled
+    ? MoreOptionsSalesView
     : MoreOptionView;
 
   return (
@@ -175,7 +175,6 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 2,
     position: 'absolute',
-    bottom: 95,
     alignItems: 'center',
     justifyContent: 'center',
     width: SCREEN_WIDTH * 0.7,
