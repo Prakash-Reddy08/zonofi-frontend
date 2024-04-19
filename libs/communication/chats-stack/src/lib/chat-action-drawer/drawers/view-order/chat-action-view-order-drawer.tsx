@@ -46,6 +46,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
+  // const [highlightBtn, setHighlightBtn] = useState(undefined);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -318,6 +319,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
           lines: prevState?.lines?.map((line) => {
             if (line?.poFileLineId === updatedLine?.poFileLineId) {
               return {
+                sequence: line?.sequence,
                 skuCode: updatedLine?.productVariant?.sku || '-',
                 title:
                   updatedLine?.productVariant?.translations?.[0]?.name || '',
@@ -475,9 +477,15 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSearchActive={setSearchActive}
             searchKey={searchKey}
             setSearchKey={setSearchKey}
+            orderId={orderId}
+            onCloseActionDrawer={onCloseActionDrawer}
+            notifyToBuyerFlag={
+              data?.notifyToBuyer ||
+              editOrderResponse?.data?.order?.notifyToBuyer
+            }
           />
         )}
-        {shouldApproveBeRendered && (
+        {/* {shouldApproveBeRendered && (
           <ApproveFooter
             skuCount={Number(data?.skuCount || 0)}
             customerId={customerId}
@@ -487,8 +495,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
               data?.notifyToBuyer ||
               editOrderResponse?.data?.order?.notifyToBuyer
             }
+            highlightBtn={highlightBtn}
           />
-        )}
+        )} */}
       </main>
       <WarningModal
         show={showWarningModal}
@@ -532,7 +541,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     notifyToBuyer,
   } = data || {};
   const orderlines: OrderDataLine[] = lines
-    ?.map((line) => {
+    ?.map((line, index) => {
       const {
         productVariant,
         minOrderQty,
@@ -548,6 +557,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         promotionNames,
       } = line || {};
       return {
+        sequence: index + 1,
         skuCode: productVariant?.sku || '-',
         title: productVariant?.translations?.[0]?.name || '-',
         moq: minOrderQty,
@@ -571,7 +581,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
       };
     })
     ?.sort((a, b) => {
-      return a?.productVariantId - b?.productVariantId;
+      return a?.sequence - b?.sequence;
     });
 
   return {
@@ -615,7 +625,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer,
   } = data || {};
   const polines: OrderDataLine[] = lines
-    ?.map((line) => {
+    ?.map((line, index) => {
       const {
         productVariant,
         MOQ,
@@ -634,6 +644,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         promotionNames,
       } = line || {};
       return {
+        sequence: index + 1,
         skuCode: productVariant?.sku || '-',
         title: productVariant?.translations?.[0]?.name || '',
         moq: MOQ || productVariant?.MOQ || 1,
@@ -658,7 +669,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       };
     })
     ?.sort((a, b) => {
-      return a?.productVariantId - b?.productVariantId;
+      return a?.sequence - b?.sequence;
     });
 
   return {
