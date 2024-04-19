@@ -337,8 +337,12 @@ export const ChatActionViewOrderDrawer: React.FC<{
                   title:
                     updatedLine?.productVariant?.translations?.[0]?.name || '',
                   moq: updatedLine?.minOrderQty || 1,
-                  price: Number(updatedLine?.unitPrice),
-                  newPrice: Number(updatedLine?.discountedUnitPrice),
+                  price: Number(
+                    updatedLine?.unitPrice || updatedLine?.productVariant?.price
+                  ),
+                  newPrice: Number(
+                    updatedLine?.unitPrice || updatedLine?.productVariant?.price
+                  ),
                   quantity: updatedLine?.quantity,
                   total: Number(updatedLine?.linePriceWithTax),
                   orderId: Number(updatedLine?.orderId),
