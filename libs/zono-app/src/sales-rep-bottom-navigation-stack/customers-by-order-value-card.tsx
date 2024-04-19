@@ -156,7 +156,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
   const [customerByOrderValue, customerByOrderValueRes] =
     useGetCustomersByOrderValueMutation();
   const workspaceId = getWorkspaceId(store.getState());
-  const allAssignedCustomers = getAllAssignedCustomers(store.getState());
+  const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
   const allAssignedCustomersIds = React.useMemo(
     () => allAssignedCustomers.map((customer) => customer.id),
     [allAssignedCustomers]
