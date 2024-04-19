@@ -193,7 +193,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       if (selectedLine?.poFileLineId) {
         let val = selectedLine?.productVariantId
           ? selectedLine?.title
-          : selectedLine?.uploadedName;
+          : selectedLine?.uploadedProductName;
         let poFileLineId = selectedLine.poFileLineId || '';
         setSearchKey(val);
         setSearchActive(true);
