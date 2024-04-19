@@ -242,7 +242,6 @@ export const OrderDetailsScreen: React.FC<
           containerStyles={{
             alignSelf: 'flex-end',
             top: 60,
-            bottom: 'none',
             width: SCREEN_WIDTH * 0.5,
             right: SCREEN_WIDTH * 0.03,
           }}

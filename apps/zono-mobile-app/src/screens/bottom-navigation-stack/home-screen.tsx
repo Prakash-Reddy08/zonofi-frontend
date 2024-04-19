@@ -123,7 +123,9 @@ export const HomeScreen: React.FC<
   }, []);
 
   const navigateToProducts = () => {
-    navigation.navigate(ZONOAPPROUTES.PRODUCTS_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+    });
   };
   const navigateToSchemes = () => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
