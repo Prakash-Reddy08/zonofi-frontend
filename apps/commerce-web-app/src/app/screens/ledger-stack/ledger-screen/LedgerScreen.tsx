@@ -327,6 +327,7 @@ export const LedgerScreen: React.FC = () => {
         toDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalEnd,
         paginate: true,
         pageNo: pageNo,
+        ...(selectedTab === 1 ? {isOutstanding: true} : {}),
         searchKey: searchKey,
         filter:
           selectedFilter.size > 0
@@ -543,6 +544,7 @@ export const LedgerScreen: React.FC = () => {
       pageNo: searchKey ? 1 : pageNo,
       searchKey,
       sortDirection: sortDirection,
+      ...(selectedTab === 1 ? {isOutstanding: true} : {}),
     };
     const summaryPayload = {
       ...commonPayload,
