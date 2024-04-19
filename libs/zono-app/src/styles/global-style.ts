@@ -1062,6 +1062,11 @@ export const globalStyles = StyleSheet.create({
     ...fonts.ttHovesBold,
   },
 
+  ttHovesExtraBold20: {
+    fontSize: 20,
+    ...fonts.ttHovesExtraBold,
+  },
+
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,

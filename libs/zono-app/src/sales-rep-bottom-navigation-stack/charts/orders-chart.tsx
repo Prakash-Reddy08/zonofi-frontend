@@ -69,6 +69,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         .sort((a, b) => moment(a?.orderDate).diff(moment(b?.orderDate)))
         .map((item) => ({
           ...item,
+          TotalCustomerOrders: Number(item.TotalCustomerOrders),
           orderDate: getFormattedDate(item.orderDate, 'short-simple'),
         })) || []
     );
