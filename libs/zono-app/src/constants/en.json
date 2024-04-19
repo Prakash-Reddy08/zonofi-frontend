@@ -596,5 +596,6 @@
   "LOCATION_ERROR_MESSAGE": "Failed to retrieve location. Please enable location services to continue",
   "LOCATION_REQUEST_TIMOUT_MESSAGE": "Location request timed out",
   "ACCEPTED": "Accepted",
-  "USER_LOCKED": "User is Locked"
+  "USER_LOCKED": "User is Locked",
+  "SElECT_CUSTOMER_TEXT": "Please select a customer to initiate the order placement !!"
 }
