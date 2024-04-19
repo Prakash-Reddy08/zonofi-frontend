@@ -77,6 +77,73 @@ export interface ProductSKUsRequest {
   includeCollections?: boolean;
 }
 
+export interface ProductLine {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: string;
+  listPrice: string;
+  listPriceIncludesTax: boolean;
+  quantity: number;
+  cancelledQuantity: number;
+  minOrderQty: number;
+  erpOrderNumber?: any;
+  orderId: number;
+  unitPrice: string;
+  unitPriceWithTax: string;
+  discountedUnitPrice: string;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: string;
+  proratedUnitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  lineTax: string;
+  divisionId: string;
+  divisionName: string;
+  headDivisionId: string;
+  headDivisonName?: any;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  proratedLineTax: string;
+  isDeleted: boolean;
+  id: number;
+  refundId?: any;
+  customFields: CustomFields;
+  productVariant: ProductVariant;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  taxLines: TaxLine[];
+  promotionIds: any[];
+  invoiceLineSummary: InvoiceLineSummary;
+  selected?: boolean | string;
+}
+interface InvoiceLineSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+interface TaxLine {
+  taxRate: number;
+  taxAmount: string;
+  taxCategory: string;
+  taxCode: string;
+}
+interface ProductVariant {
+  id: number;
+  sku: string;
+  translations: Translation[];
+}
+interface Translation {
+  name: string;
+}
+interface CustomFields {
+  perItemPrice?: any;
+  skuType?: any;
+}
+
 export interface ProductVariants {
   facets: Facets[];
   taxCategory: ProductsTaxCategory;

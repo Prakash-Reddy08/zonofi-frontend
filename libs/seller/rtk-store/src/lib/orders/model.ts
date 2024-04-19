@@ -574,6 +574,7 @@ export interface LineData {
   divisionId: string;
   refOrderNumber: string;
   invoiceLineSummary: invoiceLineSummary;
+  selected?: boolean;
 }
 
 export interface invoiceLineSummary {

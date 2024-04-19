@@ -1,0 +1,161 @@
+import React, { useEffect, useState } from 'react';
+import { ReorderHeader } from '../common';
+import { ScrollView, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import {
+  dispatch,
+  getReOrderProductsList,
+  getSearchKey,
+  getSelectedPrincipalAccount,
+  showToast,
+  updateReOrderProductList,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+import { OrderedProductsInfoCard } from './ordered-product-card-info';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
+import { ViewCart } from '../common/bottom-view-cart-card';
+import _ from 'lodash';
+import { ErrorVariants } from '../types';
+
+interface Props {
+  handleCloseModalPress?: () => void;
+}
+
+export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+  const productList = useAppSelector(getReOrderProductsList);
+  const productsCount = productList?.filter((i) => i?.selected)?.length;
+
+  const navigation = useNavigation();
+
+  const searchedKey = useAppSelector(getSearchKey);
+  const principalWorkspaceDetails = useAppSelector(getSelectedPrincipalAccount);
+
+  const onReorder = () => {
+    const lines = [];
+    if (productList?.length > 0) {
+      productList?.map((i) => {
+        if (i?.selected) {
+          lines.push({
+            productVariantId: i?.productVariant?.id,
+            quantity: i?.quantity,
+          });
+        }
+      });
+
+      addToCartAPI({
+        body: {
+          source: 'manual',
+          customerId: principalWorkspaceDetails?.inviteId,
+          sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+          lines: lines,
+        },
+        sellerWorkspaceId: principalWorkspaceDetails?.principalWorkspaceId,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      addToCartAPIResponse?.isSuccess &&
+      !addToCartAPIResponse?.isUninitialized
+    ) {
+      if (addToCartAPIResponse?.data?.orders?.length !== 0) {
+        let count = 0;
+        addToCartAPIResponse?.data?.orders?.forEach((order) => {
+          count += order?.orderLine?.length;
+        });
+        handleCloseModalPress();
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.REORDER_SUCCESS_SCREEN,
+          params: {
+            skuCount: String(count),
+          },
+        });
+      }
+      if (addToCartAPIResponse?.data?.errors?.length !== 0) {
+        const failedProducts = [];
+        addToCartAPIResponse?.data?.errors?.forEach((error) => {
+          const errStatus = error?.msg;
+          const pvId = error?.productVariantId;
+          const product = productList?.find((line) => {
+            return line?.productVariant?.id === Number(pvId);
+          });
+          failedProducts.push({
+            name: product?.productVariant?.translations[0].name,
+            status: errStatus,
+          });
+        });
+        dispatch(
+          showToast({
+            message:
+              `${failedProducts?.length} products failed.` ??
+              Strings.SOMETHING_WENT_WRONG,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+      dispatch(updateReOrderProductList([]));
+    }
+  }, [addToCartAPIResponse]);
+
+  const totalValue = () => {
+    let totalWithTax = 0;
+    productList?.map((i) => {
+      if (i?.selected) {
+        totalWithTax += Number(i?.unitPriceWithTax) * Number(i?.quantity);
+      }
+    });
+    return totalWithTax;
+  };
+
+  return (
+    <>
+      <ReorderHeader handleCloseModalPress={() => handleCloseModalPress()} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={[
+          globalStyles.p20,
+          globalStyles.pT5,
+          { backgroundColor: colors['lightTheme'].background },
+        ]}
+      >
+        <View style={[globalStyles.mB100]}>
+          {productList
+            ?.filter((i) =>
+              i?.productVariant?.sku?.toString()?.includes(searchedKey)
+            )
+            ?.map((item, index) => {
+              return (
+                <OrderedProductsInfoCard
+                  onPress={(id) => null}
+                  item={{
+                    ...item,
+                    name: item?.productVariant?.translations?.[0]?.name,
+                  }}
+                  index={index}
+                />
+              );
+            })}
+        </View>
+      </ScrollView>
+      <ViewCart
+        totalManualSkuCounts={productsCount}
+        totalManualOrderValue={totalValue()}
+        onPress={() => onReorder()}
+        disabled={productsCount === 0}
+        buttonText={Strings.ADD_TO_CART}
+        gradientColors={[
+          colors['lightTheme'].black,
+          colors['lightTheme'].black,
+        ]}
+      />
+    </>
+  );
+};
