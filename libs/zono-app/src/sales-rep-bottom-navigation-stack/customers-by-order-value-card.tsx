@@ -304,7 +304,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                         },
                       ]}
                     >
-                      {getCalculatedAmount(data?.purchasedValue)}
+                      {getCalculatedAmount(
+                        String(Number(data?.purchasedValue) / 100)
+                      )}
                     </Text>
                   </View>
                 ))}
@@ -469,7 +471,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
                         },
                       ]}
                     >
-                      {getCalculatedAmount(data?.purchasedValue)}
+                      {getCalculatedAmount(
+                        String(Number(data?.purchasedValue) / 100)
+                      )}
                     </Text>
                   </View>
                 </View>
