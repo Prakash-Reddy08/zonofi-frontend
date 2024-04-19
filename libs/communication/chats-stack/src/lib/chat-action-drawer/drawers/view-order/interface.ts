@@ -34,6 +34,7 @@ export interface OrderDataLine {
   isEdited: boolean;
   uploadedProductName?: string;
   uploadedQty?: number;
+  uploadedQuantity?: number;
   packSize?: number;
   promotionNames: Array<string>;
 

@@ -58,10 +58,12 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
       name: images.length === 0 ? 'Parsed Text' : 'Image to Text',
     },
     mappedItem: { name: 'Mapped Items', isComponent: true },
-    orderedQty: { name: 'Order Quantity' },
+    uploadedQuantity: { name: 'Order Quantity' },
   };
 
   const columns = useReactTableCell(tableConfig);
+
+  console.log(lines, 'fkn DATA');
 
   const getRowCellDataMap = (data: OrderDataLine[]) =>
     data?.map((line) => ({
@@ -99,7 +101,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
           Unmapped
         </div>
       ),
-      orderedQty: (
+      uploadedQuantity: (
         <div
           style={{
             fontSize: 16,
@@ -107,7 +109,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
             color: theme.text.primary,
           }}
         >
-          {line.uploadedQty ?? '-'}
+          {line.uploadedQuantity ?? '-'}
         </div>
       ),
     }));

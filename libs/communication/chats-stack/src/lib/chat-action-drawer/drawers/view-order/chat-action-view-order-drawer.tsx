@@ -548,6 +548,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         packSize,
         promotionNames,
         uploadedProductName,
+        uploadedQty,
       } = line || {};
       return {
         skuCode: productVariant?.sku || '-',
@@ -571,6 +572,7 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
         packSize,
         promotionNames,
         uploadedProductName,
+        uploadedQuantity: uploadedQty,
       };
     })
     ?.sort((a, b) => {
@@ -658,6 +660,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
         discountedTotal: Number(discountedLinePriceWithTax),
         promotionIds: promotionIds,
         packSize,
+        uploadedQuantity: uploadedQty,
       };
     })
     ?.sort((a, b) => {
