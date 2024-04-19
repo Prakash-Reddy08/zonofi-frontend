@@ -68,9 +68,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       });
       onSave({
         ...updatedLine,
-        newQty:
-          Math.ceil(Number(updatedQuantity) / (updatedLine.moq || 1)) *
-          updatedLine.moq,
+        newQty: updatedQuantity,
         isEdited: true,
       });
     }

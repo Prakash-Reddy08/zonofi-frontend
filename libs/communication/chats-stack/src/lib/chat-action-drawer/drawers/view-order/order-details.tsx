@@ -49,6 +49,8 @@ interface OrderDetailsProps {
   orderId: string;
   onCloseActionDrawer: () => void;
   notifyToBuyerFlag: boolean;
+  selectedPoLineId: string;
+  setSelectedPoLineId: (val: string) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -73,6 +75,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   orderId,
   onCloseActionDrawer,
   notifyToBuyerFlag,
+  selectedPoLineId,
+  setSelectedPoLineId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -81,10 +85,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const [selectedTab, setSelectedTab] = useState('products');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
   const [highlightBtn, setHighlightBtn] = useState<
     'approve' | 'notify' | undefined
   >(undefined);
+  const [activeRowInput, setActiveRowInput] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
+    'price'
+  );
+  const [deletedRowInput, setDeletedRowInput] = useState(-1);
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -118,11 +126,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       }
     }
   };
-
-  const [activeRowInput, setActiveRowInput] = useState<number>(0);
-  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
-    'price'
-  );
 
   const handleKeyPress = (
     itemIndex: number,
@@ -172,20 +175,23 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setActiveInputType('quantity');
       }
     } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
       if (itemIndex === 0) {
         return;
       }
       const nextIndex = itemIndex - 1;
       setActiveRowInput(nextIndex);
     } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
       if (itemIndex === filteredData?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
       setActiveRowInput(nextIndex);
     } else if (event.key === 'Delete') {
-      const item = data?.[itemIndex];
+      const item = filteredData?.[activeRowInput];
       setEditLineId(item?.productVariantId || item?.poFileLineId || '');
+      setDeletedRowInput(itemIndex);
       onDelete();
     } else if (event.code === 'KeyR') {
       event.preventDefault();
@@ -200,6 +206,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         searchInputRef?.current?.focus();
         setSelectedPoLineId(poFileLineId);
         onSearchHandler(val);
+        setEditLineId(
+          selectedLine?.productVariantId || selectedLine?.poFileLineId || ''
+        );
       }
     } else if (event.ctrlKey && event.code === 'KeyF') {
       event.preventDefault();
@@ -232,7 +241,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         onSave={onSave}
         editLineId={editLineId}
         setEditLineId={setEditLineId}
-        onDelete={onDelete}
+        onDelete={() => {
+          setDeletedRowInput(activeRowInput);
+          onDelete();
+        }}
         saveLoading={saveLoading}
         isEdit={allowEdit}
         activeRowInput={activeRowInput}
@@ -296,25 +308,17 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     return false;
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
-  // useEffect(() => {
-  //   const handleKeyEvents = (event) => {
-  //     if (event.shiftkey && event.key === 'Tab') {
-  //     } else if (event.key === 'Tab') {
-  //       event.preventDefault();
-  //       if (highlightBtn === 'approve') {
-  //         setHighlightBtn('notify');
-  //       } else if (highlightBtn === 'notify') {
-  //         setHighlightBtn(undefined);
-  //       }
-  //     }
-  //   };
-  //   if (highlightBtn !== undefined) {
-  //     document.addEventListener('keydown', handleKeyEvents);
-  //   }
-  //   return () => {
-  //     document.removeEventListener('keydown', handleKeyEvents);
-  //   };
-  // }, [highlightBtn]);
+  useEffect(() => {
+    if (deletedRowInput !== -1) {
+      if (deletedRowInput === filteredData?.length) {
+        setActiveRowInput(filteredData?.length - 1);
+      } else {
+        setActiveRowInput(deletedRowInput);
+      }
+      setActiveInputType('price');
+      setDeletedRowInput(-1);
+    }
+  }, [filteredData]);
 
   return _.isEmpty(data) ? (
     <section className="main-section">

@@ -173,7 +173,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             backgroundColor: 'white',
             color: '#4481B4',
             borderRadius: 16,
-            border: '2px solid #4481B4',
+            border: '1px solid #4481B4',
+            borderWidth: highlightBtn === 'approve' ? 2 : 1,
+            padding: highlightBtn === 'approve' ? 7 : 8,
             boxShadow:
               highlightBtn === 'approve'
                 ? '#4481b4c2 0px 0px 10px 1px'
@@ -185,7 +187,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           className="comms-font-size-regular"
         >
           <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
-          Approve
+          Accept
         </button>
         <button
           style={{
@@ -193,7 +195,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             borderRadius: 16,
             color: '#FFFFFF',
             cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
-            border: notifyToBuyerFlag ? '2px solid #4481B4' : '2px solid grey',
+            border: notifyToBuyerFlag ? '1px solid #4481B4' : '1px solid grey',
+            borderWidth: highlightBtn === 'notify' ? 2 : 1,
+            padding: highlightBtn === 'notify' ? 7 : 8,
             boxShadow:
               highlightBtn === 'notify' ? '#4481b4c2 0px 0px 10px 1px' : 'none',
           }}
