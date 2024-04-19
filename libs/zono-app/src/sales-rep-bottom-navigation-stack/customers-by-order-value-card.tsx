@@ -349,127 +349,139 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
             customerByOrderValueRes.data?.length > 0 &&
             getTreeChart()))}
       <View>
-        <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-          <Text
+        <View>
+          <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.flex90Percent,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              Customer{' '}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
+              ]}
+            >
+              Orders{' '}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey, flex: 0.36 },
+              ]}
+            >
+              Purchase{' '}
+            </Text>
+          </View>
+          <Divider
             style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textPrimaryGrey },
+              globalStyles.mT4,
+              { backgroundColor: colors['lightTheme'].grey25Opacity },
             ]}
-          >
-            Customer{' '}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            Orders{' '}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            Purchase{' '}
-          </Text>
+          />
         </View>
-        <Divider
-          style={[
-            globalStyles.mT4,
-            { backgroundColor: colors['lightTheme'].grey25Opacity },
-          ]}
-        />
-      </View>
-      {customerByOrderValueRes.isLoading ? (
-        <ShimmerView
-          height={ACTUAL_HEIGHT * 0.2}
-          width={ACTUAL_WIDTH * 0.84}
-          visible={false}
-          shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-        />
-      ) : getCustomersData().length === 0 ? (
-        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.pV24]}>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
+        {customerByOrderValueRes.isLoading ? (
+          <ShimmerView
+            height={ACTUAL_HEIGHT * 0.2}
+            width={ACTUAL_WIDTH * 0.84}
+            visible={false}
+            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
+          />
+        ) : getCustomersData().length === 0 ? (
+          <View
+            style={[globalStyles.flexColAlCenterJcCenter, globalStyles.pV24]}
           >
-            {Strings.NO_DATA_FOUND}
-          </Text>
-        </View>
-      ) : (
-        getCustomersData()
-          .slice(
-            0,
-            isViewAll
-              ? getCustomersData().length
-              : getCustomersData().length > 5
-              ? 5
-              : getCustomersData().length
-          )
-          .map((data, index) => (
-            <View key={index}>
-              <View style={globalStyles.flexRowAlCenterJcSpaceBetn}>
-                <Text
-                  style={[
-                    globalStyles.flex1,
-                    globalStyles.ttHovesDemiBold12,
-                    globalStyles.lineHeight20,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {startCase(camelCase(data?.customerName))}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textPrimaryGrey, flex: 0.5 },
-                  ]}
-                >
-                  {data?.ordersPlaced}
-                </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {Strings.NO_DATA_FOUND}
+            </Text>
+          </View>
+        ) : (
+          getCustomersData()
+            .slice(
+              0,
+              isViewAll
+                ? getCustomersData().length
+                : getCustomersData().length > 5
+                ? 5
+                : getCustomersData().length
+            )
+            .map((data, index) => (
+              <View key={index}>
                 <View
                   style={[
-                    globalStyles.pH16,
-                    globalStyles.pV2,
-                    globalStyles.borderRd4,
-                    globalStyles.alignItemsCenter,
-                    {
-                      backgroundColor:
-                        chartType === 'top'
-                          ? tableChips[index].backGroundColor
-                          : tableBottomChips[index].backGroundColor,
-                      flex: 0.28,
-                    },
+                    globalStyles.flexRowAlCenterJcSpaceBetn,
+                    globalStyles.pV8,
                   ]}
                 >
                   <Text
                     style={[
+                      globalStyles.flex1,
+                      globalStyles.ttHovesDemiBold12,
+                      globalStyles.lineHeight20,
+                      { color: colors['lightTheme'].primaryTextBlack },
+                    ]}
+                  >
+                    {startCase(camelCase(data?.customerName))}
+                  </Text>
+                  <Text
+                    style={[
                       globalStyles.ttHovesMedium12,
                       {
-                        color:
-                          chartType === 'top'
-                            ? tableChips[index].textColor
-                            : tableBottomChips[index].textColor,
+                        color: colors['lightTheme'].textPrimaryGrey,
+                        flex: 0.5,
                       },
                     ]}
                   >
-                    {getCalculatedAmount(data?.purchasedValue)}
+                    {data?.ordersPlaced}
                   </Text>
+                  <View
+                    style={[
+                      globalStyles.pH16,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      globalStyles.alignItemsCenter,
+                      {
+                        backgroundColor:
+                          chartType === 'top'
+                            ? tableChips[index].backGroundColor
+                            : tableBottomChips[index].backGroundColor,
+                        flex: 0.28,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color:
+                            chartType === 'top'
+                              ? tableChips[index].textColor
+                              : tableBottomChips[index].textColor,
+                        },
+                      ]}
+                    >
+                      {getCalculatedAmount(data?.purchasedValue)}
+                    </Text>
+                  </View>
                 </View>
+                <Divider
+                  style={[
+                    { backgroundColor: colors['lightTheme'].grey25Opacity },
+                  ]}
+                />
               </View>
-              <Divider
-                style={[
-                  globalStyles.mT4,
-                  { backgroundColor: colors['lightTheme'].grey25Opacity },
-                ]}
-              />
-            </View>
-          ))
-      )}
+            ))
+        )}
+      </View>
       {customerByOrderValueRes.isSuccess &&
         customerByOrderValueRes.data.length > 5 && (
           <View
