@@ -30,6 +30,7 @@
   border: 1px solid var(--zoey-ai-message-bubble-border-color);
   border-radius: var(--zoey-ai-border-radius);
   padding: 12px 14px;
+  white-space: pre-line;
 }
 
 .zoey-message-bubble-author-icon {
@@ -43,4 +44,14 @@
 .zoey-message-bubble-author-icon > * {
   width: 100%;
   height: 100%;
+}
+
+.zoey-message-bubble-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zoey-message-bubble-time {
+  color: var(--text-grey);
 }

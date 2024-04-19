@@ -17,6 +17,13 @@ interface MessageItemProps {
   isSubMessage?: boolean;
   scrollToBottom?: () => void;
   allowActions?: boolean;
+  scrollToItem?: (val: string) => void;
+  addReaction?: (reaction: string, messageTimetoken: string) => void;
+  removeReaction?: (
+    reaction: string,
+    messageTimetoken: string,
+    actionTimetoken: string
+  ) => void;
 }
 
 export const MessageItem: React.FC<MessageItemProps> = ({
@@ -24,15 +31,19 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   isSubMessage = false,
   scrollToBottom,
   allowActions = false,
+  scrollToItem,
+  addReaction,
+  removeReaction,
 }) => {
   const pubnub = usePubNub();
+
   const [openForwardModal, setOpenForwardModal] = useState(false);
   const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
     useState(false);
   const [isEdit, setIsEdit] = useState(false);
 
   const { message, timetoken, actions } = envelope || {};
-  const { type, sId } = message || {};
+  const { type, sId, _id, rFor } = message || {};
 
   const currentChannel = useAppSelector(getCurrentChannel);
 
@@ -51,7 +62,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
   return (
     <>
-      <div className={getElementClass('pn-msg', isOwn)} key={timetoken}>
+      <div
+        className={getElementClass('pn-msg', isOwn)}
+        key={timetoken}
+        data-key={_id}
+        onClick={() => scrollToItem(rFor)}
+      >
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
@@ -67,6 +83,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               setAddThreadMembersDrawerOpen,
               setOpenForwardModal,
             }}
+            addReaction={addReaction}
+            removeReaction={removeReaction}
           />
         </div>
       </div>

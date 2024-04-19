@@ -86,6 +86,12 @@ export const msgSlice = createSlice({
       const existingChannel = [...(state.messages[channel] || [])];
 
       if (messagePayload._id) {
+        if (messagePayload?.poFileId) {
+          const replyForMsg = existingChannel.find(
+            (x) => x.message?.data?.poFileId === messagePayload?.poFileId
+          )?.message;
+          messagePayload.rFor = replyForMsg?._id;
+        }
         // Update existing message
         const existingMessageIndex = existingChannel.findIndex((msg) => {
           const curr = { ...msg.message };
@@ -151,7 +157,8 @@ export const msgSlice = createSlice({
 
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
-          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          (_.isUndefined(x.type) ||
+            ![...threadTypes, 'zo.ai'].includes(x.type)) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(

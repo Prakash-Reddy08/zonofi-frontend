@@ -592,14 +592,14 @@ interface Zone {
   id: number;
 }
 
-export interface UpdateOrderByCfaResponse {
+export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
   errors: string[];
   order: OrderDetailsResponse;
 }
 
-export interface UpdateOrderByCfaRequest {
+export interface EditOrderRequest {
   workspaceId: string;
   orderId?: string;
   customerId: string;

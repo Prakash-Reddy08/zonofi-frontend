@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
 } from '@zonofi/seller-rtk-store';
@@ -15,13 +16,21 @@ import {
   actionToastContent,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
   orderId: string;
   onClose: () => void;
+  notifyToBuyerFlag: boolean;
+  highlightBtn: 'approve' | 'notify' | undefined;
+  keyboardHandler: (
+    itemIndex: number,
+    jumpToFooter: boolean,
+    e: any,
+    toggleBtn: boolean
+  ) => any;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -29,13 +38,20 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   customerId,
   orderId,
   onClose,
+  notifyToBuyerFlag,
+  highlightBtn,
+  keyboardHandler,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+
+  const approveBtnRef = useRef(null);
+  const notifyBtnRef = useRef(null);
 
   const handleApprove = () => {
     if (_.isNaN(Number(orderId))) {
@@ -59,6 +75,23 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   };
 
+  const handleNotifyToBuyer = () => {
+    if (notifyToBuyerFlag) {
+      if (_.isNaN(Number(orderId))) {
+        notifyToBuyer({
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+          poFileId: orderId?.toString(),
+        });
+      } else {
+        notifyToBuyer({
+          sellerWorkspaceId: workspaceId,
+          poFileId: orderId?.toString(),
+        });
+      }
+    }
+  };
+
   React.useEffect(() => {
     if (approveOrderResponse?.isSuccess || approvePoResponse?.isSuccess) {
       const actionToastContentData = actionToastContent({
@@ -77,6 +110,35 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   }, [approveOrderResponse, approvePoResponse]);
 
+  React.useEffect(() => {
+    if (notifyToBuyerResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'notified',
+        entity: 'buyer',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      onClose();
+    }
+  }, [notifyToBuyerResponse]);
+
+  useEffect(() => {
+    if (highlightBtn === 'approve') {
+      approveBtnRef?.current?.focus();
+    } else if (highlightBtn === 'notify') {
+      notifyBtnRef?.current?.focus();
+    } else {
+      approveBtnRef?.current?.blur();
+      notifyBtnRef?.current?.blur();
+    }
+  }, [highlightBtn]);
+
   return (
     <footer>
       <div>
@@ -86,6 +148,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             color: theme.text.primary,
             ...grandientText,
           }}
+          className="comms-font-size-heading-large"
         >
           {skuCount}
         </span>
@@ -94,6 +157,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             ...theme.fontConfig.regular,
             color: theme.text.primary,
           }}
+          className="comms-font-size-regular"
         >
           {'  '}
           {`Product${skuCount > 1 ? 's' : ''}`}
@@ -105,18 +169,47 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         Reject
       </button> */}
         <button
-          style={{ backgroundColor: '#4481B4', color: '#FFFFFF' }}
+          style={{
+            backgroundColor: 'white',
+            color: '#4481B4',
+            borderRadius: 16,
+            border: '2px solid #4481B4',
+            boxShadow:
+              highlightBtn === 'approve'
+                ? '#4481b4c2 0px 0px 10px 1px'
+                : 'none',
+          }}
           onClick={handleApprove}
+          ref={approveBtnRef}
+          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+          className="comms-font-size-regular"
         >
-          <COMMS_SVGS.DoneTick />
+          <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
           Approve
+        </button>
+        <button
+          style={{
+            backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+            borderRadius: 16,
+            color: '#FFFFFF',
+            cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
+            border: notifyToBuyerFlag ? '2px solid #4481B4' : '2px solid grey',
+            boxShadow:
+              highlightBtn === 'notify' ? '#4481b4c2 0px 0px 10px 1px' : 'none',
+          }}
+          onClick={handleNotifyToBuyer}
+          ref={notifyBtnRef}
+          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+          className="comms-font-size-regular"
+        >
+          <COMMS_SVGS.SendIcon />
+          Notify Buyer
         </button>
       </div>
     </footer>
   );
 };
 const grandientText: React.CSSProperties = {
-  fontSize: 28,
   backgroundClip: 'text',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',

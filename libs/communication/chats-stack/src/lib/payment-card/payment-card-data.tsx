@@ -131,7 +131,7 @@ export const PaymentCardData = (
         ? [{ id: 'reviewInvoice', text: 'Review Invoices' }]
         : [],
     },
-    c: {
+    snt: {
       image: paymentCardImg.paymentReceived,
       content: (
         <>

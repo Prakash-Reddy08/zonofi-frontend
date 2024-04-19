@@ -1,3 +1,9 @@
+export enum NotificationTypeEnum {
+  REMINDER = 'REMINDER',
+  TRANSACTION = 'TRANSACTION',
+  CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+}
+
 export enum ThreadTypesEnum {
   Thread = 'TH',
   IssueThread = 'THT',
@@ -597,6 +603,8 @@ export enum MessageType {
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
   WHATSAPP_CAMPAIGN = 'waCustomTemplate',
+  ZOEY_ORDER_REPORT = 'orderReport',
+  ZOEY_INVOICE_REPORT = 'invoiceReport',
 }
 
 export enum AppId {
@@ -692,6 +700,7 @@ export enum PaymentMode {
 
 export enum PaymentStatusCode {
   PAID = 'P',
+  SENT = 'SNT',
   FAILED = 'F',
   CREATED = 'C',
   CONFIRMED = 'CNF',

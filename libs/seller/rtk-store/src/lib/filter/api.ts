@@ -250,9 +250,11 @@ export const filtersApi = Api.injectEndpoints({
                 case 'SubmittedByCustomer':
                   return 'Submitted';
                 case 'Approved':
-                  return 'Acknowledged by CFA';
+                  return 'Accepted';
                 case 'WaitingForCNF':
                   return 'Waiting For CNF';
+                case 'AddingItems':
+                  return 'Draft'  
                 default:
                   return status;
               }

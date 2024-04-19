@@ -2,4 +2,5 @@ export type ZoeyScreens =
   | 'welcome'
   | 'chat'
   | 'pendingInvoices'
-  | 'pendingSubmittedOrders';
+  | 'pendingSubmittedOrders'
+  | 'pendingDraftOrders';

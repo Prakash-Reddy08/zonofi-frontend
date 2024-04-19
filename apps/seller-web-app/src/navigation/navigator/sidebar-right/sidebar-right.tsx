@@ -2,11 +2,13 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
   clearAllMessageData,
   clearAppliedFilter,
+  closeChatActionDrawer,
   dispatch,
   getHasUnreadMessageData,
   getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
+  updateChatActionDrawer,
   updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
@@ -94,6 +96,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
       dispatch(clearAllMessageData());
+      dispatch(closeChatActionDrawer());
     };
 
     const renderSideBarButton = (

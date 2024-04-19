@@ -9,10 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import {
-  loggedInUserType,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { loggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface OrderCardDataProps {
@@ -87,13 +84,16 @@ export const OrderCardData = (
           `}
             </span>
             <br></br>
-            <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-              {orderLines?.map((line) => (
-                <>
-                  {`${line?.skuName}-${line?.quantity}`}
-                  <br />
-                </>
-              ))}
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                marginTop: 16,
+                whiteSpace: 'pre-line',
+              }}
+            >
+              {orderLines?.map(
+                (line) => `${line?.skuName} - ${line?.quantity}\n`
+              )}
             </div>
           </div>
         </div>
@@ -144,7 +144,6 @@ export const OrderCardData = (
       buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
       footerText: `Team ${sellerName}`,
     },
-
     approved: {
       title: '✅ Final Order Estimate',
       image: orderCardImg.orderConfirmed,
@@ -247,16 +246,53 @@ export const OrderCardData = (
           
           `}
           <br></br>
-          <div style={{ ...theme.fontConfig.regular, marginTop: 16 }}>
-            {parts?.map((line, index) => (
-              <>
-                `{index + 1}. {line}
-                <br />
-              </>
-            ))}
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              marginTop: 16,
+              whiteSpace: 'pre-line',
+            }}
+          >
+            {parts?.map((line, index) => `${index + 1}. ${line}\n`)}
           </div>
         </div>
       ),
+    },
+    modified: {
+      title: '📋Modified Order Estimate',
+      image:
+        'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
+      subHeading: (
+        <div
+          className="text comms-font-size-regular"
+          style={theme.fontConfig.regular}
+        >
+          Your order has been modified. Here is the updated estimate.
+        </div>
+      ),
+      infoSection1: [
+        { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
+        {
+          key: '💰 Total Order Value: ',
+          value: `${getFormattedAmount(Number(order?.totalAmount) || 0)} ${
+            Number(order?.orderSaving)
+              ? `| Discount: ${getFormattedAmount(
+                  Number(order?.orderSaving) / 100 || 0
+                )}`
+              : ''
+          } ${
+            Number(order?.tax)
+              ? ` | Tax: ${getFormattedAmount(Number(order?.tax) || 0)}`
+              : ''
+          }`,
+        },
+        {
+          key: '💳 Net Order Value: ',
+          value: getFormattedAmount(Number(order?.netAmount) || 0),
+        },
+      ],
+      buttons: getButtons(['viewOrder'], onActionButton, buttonIsLoading),
+      footerText: `Team ${sellerName}`,
     },
   };
 };

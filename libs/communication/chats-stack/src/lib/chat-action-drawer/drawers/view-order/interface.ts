@@ -14,9 +14,11 @@ export interface OrderData {
   orderNumber?: string;
   customerId: string;
   customerName: string;
+  notifyToBuyer: boolean;
 }
 
 export interface OrderDataLine {
+  sequence: number;
   orderId?: number;
   orderLineId?: number;
   poFileLineId?: string;
@@ -25,13 +27,17 @@ export interface OrderDataLine {
   moq: number;
   quantity: number;
   price: number;
+  newPrice: number;
   total: number;
   newQty: number;
   productVariantId: number;
   deleted: boolean;
   isEdited: boolean;
-  uploadedName?: string;
+  uploadedProductName?: string;
   uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
 
   discountedPrice: number;
   discountedTotal: number;

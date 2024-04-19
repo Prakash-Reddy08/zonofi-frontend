@@ -1,6 +1,5 @@
 main.order-container {
-  padding-top: 20;
-  background-color: #ecf0f4;
+  background-color: #fff;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -63,13 +62,20 @@ main.order-container {
           }
         }
       }
+
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
     }
 
     &.summary-section {
-      background: #ffffff 0% 0% no-repeat padding-box;
+      background: #ecf0f4 0% 0% no-repeat padding-box;
       border: 1px solid #dfe0e0;
       border-radius: 8px;
       padding: 16px;
+      padding-top: 12px;
+      padding-bottom: 12px;
 
       .item {
         display: flex;
@@ -78,8 +84,6 @@ main.order-container {
         flex: 1;
         font-size: 14px;
         line-height: 20px;
-        padding-left: 20px;
-        padding-right: 8px;
       }
     }
 
@@ -97,6 +101,17 @@ main.order-container {
         border-radius: 4px;
         padding: 4px 10px;
         align-items: center;
+
+        .search-replace-text-container {
+          border: 1px solid #efefef;
+          margin-right: 4px;
+        }
+
+        .search-replace-text {
+          font-size: 12px;
+          padding: 3px;
+          color: #808285;
+        }
 
         .icon {
           margin-right: 8px;
@@ -276,6 +291,7 @@ main.order-container {
 
       .order-data {
         overflow: scroll;
+        flex: 1;
 
         .row {
           display: flex;

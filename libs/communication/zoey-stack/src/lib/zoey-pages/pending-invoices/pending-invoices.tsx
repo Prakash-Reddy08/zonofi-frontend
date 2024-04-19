@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Invoice,
@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
+  LoadingSpinner,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -32,11 +33,14 @@ enum PaymentCodes {
   UnPaid = 'UD',
 }
 
-export const PendingInvoices: React.FC<any> = () => {
+export const PendingInvoices: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceAPI, invoiceAPIResponse] = useLazyGetInvoiceListQuery();
+
+  const [pageNo, setPageNo] = useState(1);
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('zoeyPendingInvoice')
@@ -56,7 +60,7 @@ export const PendingInvoices: React.FC<any> = () => {
           textOverflowLimit: 25,
         },
         dueDate: !isNull(invoice?.dueDate)
-          ? moment(invoice?.dueDate).format('Do MMM, YYYY')
+          ? moment(invoice?.dueDate).format('DD/MM/YYYY')
           : '-',
         invoiceAmt: getFormattedAmount(invoice?.invoiceAmount),
         action: <></>,
@@ -78,16 +82,23 @@ export const PendingInvoices: React.FC<any> = () => {
       endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      startDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
-      pageNo: 1,
+      pageNo: pageNo,
       pageSize: 20,
       sortBy: 'createdDate',
       sortDirection: 'DESC',
       workspaceId: workspaceId,
+      invoiceStatus: 'P',
     });
-  }, []);
+  }, [pageNo]);
+
+  useEffect(() => {
+    if (invoiceAPIResponse?.isSuccess && invoiceAPIResponse?.data) {
+      setInvoiceList((prevState) => [
+        ...prevState,
+        ...invoiceAPIResponse?.data?.invoices,
+      ]);
+    }
+  }, [invoiceAPIResponse]);
 
   return (
     <ZoeyPageContainer>
@@ -108,16 +119,55 @@ export const PendingInvoices: React.FC<any> = () => {
         </div>
         <ZoeyPageCustomHeader
           heading="Send payment request for the pending invoices"
-          subheading="Select invoices and send the payment request."
+          subheading="Below is the list of pending invoices"
         />
-        {invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching ? (
-          <TableSkeleton columnCount={5} />
+        {(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
+        pageNo === 1 ? (
+          <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
+            <TableSkeleton columnCount={3} />
+          </div>
+        ) : invoiceList?.length === 0 ? (
+          <div className="zoey-empty-page">
+            <span style={theme.fontConfig.regular}>No Invoices Found</span>
+          </div>
         ) : (
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(invoiceAPIResponse?.data?.invoices ?? [])}
+            data={getRowCellDataMap(invoiceList ?? [])}
+            // onScrollList={(event: any) => {
+            //   const { scrollTop, clientHeight, scrollHeight } =
+            //     event.currentTarget;
+            //   console.log(scrollHeight - scrollTop === clientHeight);
+            //   if (
+            //     scrollHeight - scrollTop === clientHeight &&
+            //     invoiceAPIResponse?.data?.totalInvoices &&
+            //     invoiceList?.length < invoiceAPIResponse?.data?.totalInvoices &&
+            //     !invoiceAPIResponse?.isLoading
+            //   ) {
+            //     console.log('Reached bottom');
+            //     setPageNo((prevState) => prevState + 1);
+            //   }
+            // }}
           />
         )}
+        {(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
+        pageNo !== 1 ? (
+          <div className="zoey-empty-page">
+            <LoadingSpinner size={'small'} containerStyle={{ marginTop: 5 }} />
+          </div>
+        ) : null}
+        {!(invoiceAPIResponse?.isLoading || invoiceAPIResponse?.isFetching) &&
+        invoiceList?.length !== 0 ? (
+          <div className="zoey-empty-page">
+            <span
+              onClick={() => setPageNo((prevState) => prevState + 1)}
+              style={theme.fontConfig.regular}
+              className="zoey-page-load-more comms-font-size-small"
+            >
+              Load More
+            </span>
+          </div>
+        ) : null}
       </div>
     </ZoeyPageContainer>
   );

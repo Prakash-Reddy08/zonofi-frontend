@@ -13,7 +13,6 @@ import Picker from '@emoji-mart/react';
 import { useOuterClick } from '../helpers';
 import './text-input.scss';
 import { ThemeContext } from '@zonofi/shared';
-import { isEmpty } from 'lodash';
 
 interface TextInputProps {
   className: string;

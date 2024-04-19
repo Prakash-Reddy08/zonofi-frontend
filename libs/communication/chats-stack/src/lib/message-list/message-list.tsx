@@ -33,7 +33,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     fetchHistory,
     fetchingMessages,
     messages,
-    paginationEnd,
     prevChannel,
     prevMessages,
     pubnub,
@@ -43,7 +42,9 @@ export const MessageList: React.FC<MessageListProps> = ({
     unreadMessages,
     initMessagesLoaded,
     isThread,
-  } = useMessageListCore();
+    addReaction,
+    removeReaction,
+  } = useMessageListCore({ isZoey: false });
 
   const location = useLocation();
   const { theme } = React.useContext(ThemeContext);
@@ -109,34 +110,35 @@ export const MessageList: React.FC<MessageListProps> = ({
   };
 
   const updateMetaData = async () => {
-    try {
-      const response = await pubnub.objects.getMemberships({
-        uuid: pubnub.getUUID(),
-        filter: `channel.id == "${channel}"`,
-        include: { customFields: true },
-      });
+    if (!_.isEmpty(channel) && !_.isEmpty(channel))
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: pubnub.getUUID(),
+          filter: `channel.id == "${channel}"`,
+          include: { customFields: true },
+        });
 
-      const currentMetadata = response.data[0];
+        const currentMetadata = response.data[0];
+        currentMetadata.custom = currentMetadata?.custom || {};
+        currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
 
-      currentMetadata.custom = currentMetadata.custom || {};
-      currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
-
-      pubnub.objects.setMemberships({
-        uuid: pubnub.getUUID(),
-        channels: [
-          {
-            id: channel,
-            custom: currentMetadata.custom,
-          },
-        ],
-      });
-    } catch (error) {
-      console.error(error);
-    }
+        pubnub.objects.setMemberships({
+          uuid: pubnub.getUUID(),
+          channels: [
+            {
+              id: channel,
+              custom: currentMetadata.custom,
+            },
+          ],
+        });
+      } catch (error) {
+        console.error(error);
+      }
   };
 
   useEffect(() => {
-    if (prevMessages?.length !== messages.length) updateMetaData();
+    if (prevChannel !== channel || prevMessages?.length !== messages.length)
+      updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
   useEffect(() => {
@@ -160,6 +162,13 @@ export const MessageList: React.FC<MessageListProps> = ({
     prevMessages?.length,
     scrolledBottom,
   ]);
+
+  const scrollToItem = (key: string) => {
+    const item = listRef.current.querySelector(`[data-key="${key}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <div
@@ -186,7 +195,11 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
       {/* {!_.isEmpty(channel) && !paginationEnd && loadMore && <ChatSkeleton />} */}
       {unreadMessages > 0 && (
-        <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
+        <div
+          className="pn-msg-list__unread"
+          onClick={() => scrollToBottom()}
+          style={theme.fontConfig.regular}
+        >
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
           <COMMS_SVGS.ArrowDownIcon />
         </div>
@@ -201,7 +214,11 @@ export const MessageList: React.FC<MessageListProps> = ({
             <React.Fragment key={date}>
               {groupedMessages[date].map((message, index) => (
                 <React.Fragment key={message.timetoken}>
-                  <MessageItem envelope={message} allowActions={true} />
+                  <MessageItem
+                    envelope={message}
+                    allowActions={true}
+                    scrollToItem={scrollToItem}
+                  />
                   {index === groupedMessages[date].length - 1 && (
                     <div className="dateSeparator">
                       <div className="dateSeparator__line" />

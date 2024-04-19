@@ -54,6 +54,8 @@ export interface CreateOrderResponse {
   customerName?: string;
   distributorName?: string;
   poFileLineId?: string;
+  notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -542,6 +544,7 @@ export interface LineData {
   proratedLinePriceWithTax: string;
   proratedLineTax: string;
   isDeleted: boolean;
+  packSize: number;
   id: number;
   refundId: any;
   customFields: CustomFieldsDataList;
@@ -566,6 +569,7 @@ export interface LineData {
   multiMapping?: string;
   moqError?: boolean;
   updatedQty?: number;
+  promotionNames?: Array<string>;
 }
 
 export interface invoiceLineSummary {
@@ -1180,6 +1184,7 @@ export interface POLines {
   proratedLineTax?: string;
   isDeleted?: boolean;
   refundId?: any;
+  promotionNames?: Array<string>;
   customFields?: {
     perItemPrice: null;
     skuType: null;
@@ -1327,6 +1332,8 @@ export interface PoOrderDetailsResponse {
   invoiceSummary: POInvoice;
   orderState?: OrderStatusEnum;
   refOrderNumber?: string;
+  notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 
 export interface PODivision {
@@ -1617,6 +1624,7 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  unitPrice?: number;
 }
 
 export interface UpdateOrderResponse {
@@ -1624,6 +1632,7 @@ export interface UpdateOrderResponse {
   orderLines: OrderLine[];
   errors: string[];
   order: CreateOrderResponse;
+  deletedPoLines: string[];
 }
 
 export interface OrderLine {
@@ -1932,4 +1941,9 @@ export interface UpdatePOStatusRequest {
   customerId: string;
   poFileId: string;
   status: string;
+}
+
+export interface NotifyToBuyerRequest {
+  sellerWorkspaceId: string;
+  poFileId: string;
 }
