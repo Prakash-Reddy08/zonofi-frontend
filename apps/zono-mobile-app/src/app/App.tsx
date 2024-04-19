@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, Text, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,24 +8,22 @@ import { store } from '@zonofi/seller-rtk-store';
 // import { useFreeRasp } from 'freerasp-react-native';
 import RNExitApp from 'react-native-exit-app';
 import {
-  AppName,
   EmitterKeys,
   TourTooltip,
   colors,
   getConfigValue,
   getSvgMaskPath,
   globalStyles,
-  // useNotificationServices,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
 import SpInAppUpdates, {
+  IAUInstallStatus,
   IAUUpdateKind,
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
 import Config from 'react-native-ultimate-config';
-import UltimateConfig from 'react-native-ultimate-config';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const theme = {
@@ -41,13 +39,12 @@ const fridaIndicator = 'frida-server';
 export const emitter = mitt();
 
 const App = () => {
-  // const {
-  //   foregroundEventListener,
-  //   onAppBootstrap,
-  //   onAppOpenedInitialiNotification,
-  //   onNotificationListener,
-  // } = useNotificationServices();
-  const inAppUpdates = new SpInAppUpdates(false);
+  const {
+    foregroundEventListener,
+    onAppBootstrap,
+    onAppOpenedInitialiNotification,
+    onNotificationListener,
+  } = useNotificationServices();
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
 
@@ -103,30 +100,66 @@ const App = () => {
     }
   }, [riskDetected, risk]);
 
-  // React.useEffect(() => {
-  //   onAppBootstrap();
-  //   onAppOpenedInitialiNotification();
-  //   const unsubforegroundEventListener = foregroundEventListener();
-  //   const unsubNotificationListener = onNotificationListener();
+  React.useEffect(() => {
+    onAppBootstrap();
+    onAppOpenedInitialiNotification();
+    const unsubforegroundEventListener = foregroundEventListener();
+    const unsubNotificationListener = onNotificationListener();
 
-  //   return () => {
-  //     unsubforegroundEventListener();
-  //     unsubNotificationListener();
-  //   };
-  // }, []);
+    return () => {
+      unsubforegroundEventListener();
+      unsubNotificationListener();
+    };
+  });
+
+  const checkForUpdate = async () => {
+    const inAppUpdates = new SpInAppUpdates(
+      false // isDebug
+    );
+    // curVersion is optional if you don't provide it will automatically take from the app using react-native-device-info
+    try {
+      await inAppUpdates.checkNeedsUpdate().then((result) => {
+        try {
+          if (result.shouldUpdate) {
+            let updateOptions: StartUpdateOptions = {};
+            if (Platform.OS === 'android') {
+              // android only, on iOS the user will be promped to go to your app store page
+              updateOptions = {
+                updateType: IAUUpdateKind.IMMEDIATE,
+              };
+            }
+            if (Platform.OS === 'ios') {
+              updateOptions = {
+                title: 'Update available',
+                message:
+                  'There is a new version of the app available on the App Store, do you want to update it?',
+                buttonUpgradeText: 'Update',
+                buttonCancelText: 'Cancel',
+              };
+            }
+            inAppUpdates.addStatusUpdateListener((downloadStatus) => {
+              console.log('download status', downloadStatus);
+              if (downloadStatus.status === IAUInstallStatus.DOWNLOADED) {
+                console.log('downloaded');
+                inAppUpdates.installUpdate();
+                inAppUpdates.removeStatusUpdateListener((finalStatus) => {
+                  console.log('final status', finalStatus);
+                });
+              }
+            });
+            inAppUpdates.startUpdate(updateOptions);
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   React.useEffect(() => {
-    inAppUpdates.checkNeedsUpdate().then((result) => {
-      if (result.shouldUpdate) {
-        let updateOptions: StartUpdateOptions = {};
-        if (Platform.OS === 'android') {
-          updateOptions = {
-            updateType: IAUUpdateKind.FLEXIBLE,
-          };
-        }
-        inAppUpdates.startUpdate(updateOptions);
-      }
-    });
+    checkForUpdate();
   }, []);
 
   const TooltipComponent = React.useCallback(

@@ -21,14 +21,12 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.m8,
         globalStyles.borderRd8,
         globalStyles.pH30,
         globalStyles.pV20,
         globalStyles.flexColAlCenterJcFlexStart,
         {
           backgroundColor: backGroundColor ?? colors['lightTheme'].background,
-          height: ACTUAL_HEIGHT,
         },
       ]}
     >

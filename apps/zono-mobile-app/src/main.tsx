@@ -6,4 +6,4 @@ import App from './app/App';
 
 // messaging().setBackgroundMessageHandler(async (remoteMessage) => {});
 
-AppRegistry.registerComponent('Pharmconnect2', () => App);
+AppRegistry.registerComponent('Zotok', () => App);

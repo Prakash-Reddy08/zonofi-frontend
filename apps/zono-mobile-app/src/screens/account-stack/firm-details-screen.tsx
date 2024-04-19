@@ -1,7 +1,7 @@
 import {
-  ActionsHeader,
   InputField,
   Strings,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -67,9 +67,9 @@ export const FirmDetailsScreen: React.FC<
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
     >
-      <ActionsHeader
-        title={Strings.FIRM_DETAILS}
-        goBack={() => navigation.goBack()}
+      <TopHeader
+        headerText={Strings.FIRM_DETAILS}
+        onGoBack={() => navigation.goBack()}
       />
       <ScrollView>
         <Text

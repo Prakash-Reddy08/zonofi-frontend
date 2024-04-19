@@ -104,7 +104,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   };
 
   React.useEffect(() => {
-    console.log(JSON.stringify(response), 'REPONSESS');
     if (response.isSuccess && response.data) {
       const { data } = response;
       const { mfaStatus, mobile, email, channel } = data;

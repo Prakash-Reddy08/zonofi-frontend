@@ -90,6 +90,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 onChangeText(text);
               }
             }}
+            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
           />
           {crossIcon && value && (
             <TouchableOpacity

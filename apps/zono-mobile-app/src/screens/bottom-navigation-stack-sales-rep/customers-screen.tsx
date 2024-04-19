@@ -24,7 +24,13 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  Text,
+  View,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -105,15 +111,32 @@ export const CustomersScreen: React.FC<
         showSearch={true}
         // showFilter={true}
       />
-      <SafeAreaView
+      <View
         style={[
           globalStyles.flex1,
           globalStyles.mH16,
           globalStyles.borderRd16,
-          globalStyles.mV16,
+          // globalStyles.mV16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >
+        <Text
+          style={[
+            globalStyles.ttHovesMedium14,
+            globalStyles.pV4,
+            globalStyles.pH4,
+            // globalStyles.pL16,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+              backgroundColor: colors['lightTheme'].textSecondaryGRey,
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              // maxWidth: ACTUAL_WIDTH * 0.7,
+            },
+          ]}
+        >
+          {Strings.SElECT_CUSTOMER_TEXT}
+        </Text>
         {response.isLoading || response.isFetching ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -160,7 +183,7 @@ export const CustomersScreen: React.FC<
             )}
           />
         )}
-      </SafeAreaView>
+      </View>
       <CheckInModal
         type={CheckinModalType.CUTOMER_SCREEN}
         ref={checkinBottomSheetModalRef}

@@ -69,7 +69,13 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         .sort((a, b) => moment(a?.orderDate).diff(moment(b?.orderDate)))
         .map((item) => ({
           ...item,
-          orderDate: getFormattedDate(item.orderDate, 'short-simple'),
+          TotalCustomerOrders: Number(item.TotalCustomerOrders),
+          orderDate:
+            tempData.length > 6
+              ? getFormattedDate(item.orderDate, 'short-simple')
+                  .split(' ')
+                  .join('\n')
+              : getFormattedDate(item.orderDate, 'short-simple'),
         })) || []
     );
   }, [data]);
@@ -181,6 +187,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               tickLabels: {
                 ...globalStyles.ttHovesMedium12,
                 fill: styles.labels.color,
+                // angle: 45,
               },
             }}
           />

@@ -26,7 +26,7 @@ export const getFormattedDate = (
       case 'short':
         return moment(date).format('Do MMMM');
       case 'short-with-year':
-        return moment(date).format('Do MMM YYYY');
+        return moment(date).format('Do MMM YY');
       case 'long':
         return moment(date).format('Do MMMM, YYYY');
       case 'long-simple':

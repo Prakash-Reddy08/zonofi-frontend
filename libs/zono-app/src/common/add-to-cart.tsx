@@ -254,14 +254,14 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           {
             borderWidth: 1,
             borderRadius: 50,
-            borderColor: colors['lightTheme'].cherryRed,
+            borderColor: colors['lightTheme'].danger,
           },
         ]}
       >
         <Icon
           type="feather"
           name="trash-2"
-          color={colors['lightTheme'].cherryRed}
+          color={colors['lightTheme'].danger}
           size={22}
         />
       </TouchableOpacity>

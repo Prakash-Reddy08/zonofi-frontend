@@ -86,7 +86,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.pH12,
-                globalStyles.pV12,
                 globalStyles.topBorderR16,
                 globalStyles.borderSolidBottomWidth1,
                 {
