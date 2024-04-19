@@ -132,16 +132,5 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     }
   }, [isUnreadSwitchEnabled, unReadMessagesCount]);
 
-  return (
-    <div
-      style={{
-        flex: 1,
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 };

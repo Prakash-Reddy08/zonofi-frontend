@@ -11,6 +11,7 @@ import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { OrderDataLine } from './interface';
 import Icon from 'react-native-easy-icon';
+import { xml } from 'd3';
 
 interface ProductCardProps {
   product: ProductVariants;
@@ -44,6 +45,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         isEdited: true,
         moq: product.minOrderQty,
         newQty: 0,
+        sequence: 0,
         quantity: 0,
         price: product.price / 100,
         newPrice: product.price / 100,
