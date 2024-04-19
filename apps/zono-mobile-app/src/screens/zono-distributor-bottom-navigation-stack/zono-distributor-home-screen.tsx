@@ -276,10 +276,7 @@ export const ZonoDistributorHomeScreen: React.FC<
                       />
                     ))
                 : allProductsRes.data?.products?.map((product, index) => (
-                    <NewProductCard
-                      key={index}
-                      product={product}
-                    />
+                    <NewProductCard key={index} product={product} />
                   ))}
             </ScrollView>
           </>
@@ -333,17 +330,15 @@ export const ZonoDistributorHomeScreen: React.FC<
                 </Text>
                 <Text
                   style={[
-                    fonts.ttHovesExtraBold,
                     globalStyles.pH7,
                     globalStyles.pV2,
                     globalStyles.borderRd8,
                     globalStyles.textAlignCenter,
                     globalStyles.mL2,
+                    globalStyles.ttHovesExtraBold20,
                     {
                       backgroundColor: '#E7FFAF',
-                      fontSize: 20,
                       color: '#231F20',
-                      fontWeight: 'bolder',
                     },
                   ]}
                 >
