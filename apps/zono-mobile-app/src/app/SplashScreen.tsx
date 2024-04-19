@@ -162,6 +162,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           loop={false}
           autoPlay
           speed={0.6}
+          duration={1000}
+          progress={0.6}
           onAnimationFinish={onAnimationFinish}
           key={`${Math.random() * 123}-${authenticate}`}
           style={[
