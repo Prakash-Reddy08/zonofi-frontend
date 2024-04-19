@@ -24,7 +24,7 @@ interface ViewOrderTableProps {
   data: OrderDataLine[];
   setData: (val: OrderDataLine[]) => void;
   onReplace: (val: string, poFileLineId: string) => void;
-  onSave: (updatedLine: OrderDataLine) => void;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -82,12 +82,15 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       return index === listIndex;
     });
     if (isValid) {
-      onSave({
-        ...updatedLine,
-        newPrice:
-          updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
-        isEdited: true,
-      });
+      onSave(
+        {
+          ...updatedLine,
+          newPrice:
+            updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
+          isEdited: true,
+        },
+        true
+      );
     }
   };
 
@@ -121,7 +124,6 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         if (item?.price !== item?.discountedPrice) {
           discount = true;
         }
-        console.log(item, 'fkn Item');
         return {
           ...item,
           sNo: index + 1,
@@ -265,7 +267,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
             ),
           total: (
             <span className="comms-font-size-regular">
-              {getFormattedAmount(item?.total) || 0}
+              {discount
+                ? getFormattedAmount(item?.discountedTotal)
+                : getFormattedAmount(item?.total) || 0}
             </span>
           ),
           action:
@@ -425,7 +429,9 @@ const InputField = ({
   setActiveInputType: (val: any) => any;
   isMappedLine: number | undefined;
 }) => {
-  const [val, setVal] = useState(initialVal?.toString());
+  const [val, setVal] = useState(
+    initialVal !== undefined ? initialVal?.toString() : 0
+  );
   const ref = useRef(null);
 
   useEffect(() => {
@@ -492,7 +498,7 @@ const InputField = ({
             ) {
               e.preventDefault();
               const newVal = Number(val);
-              if (initialVal !== newVal) {
+              if (initialVal !== undefined && initialVal !== newVal) {
                 onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
               }
             }

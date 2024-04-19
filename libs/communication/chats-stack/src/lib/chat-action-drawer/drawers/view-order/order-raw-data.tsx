@@ -63,8 +63,6 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
 
   const columns = useReactTableCell(tableConfig);
 
-  console.log(lines, 'fkn DATA');
-
   const getRowCellDataMap = (data: OrderDataLine[]) =>
     data?.map((line) => ({
       parsedText: (

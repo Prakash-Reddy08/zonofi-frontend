@@ -32,7 +32,7 @@ interface OrderDetailsProps {
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (updatedLine: OrderDataLine) => void;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   editLineId: string | number;
   setEditLineId: (val: string | number) => void;
   onDelete: () => void;
@@ -369,11 +369,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 onChange={(e) => {
                   onSearchHandler(e.target.value);
                 }}
-              placeholder={
-                allowEdit
-                  ? 'Search and add Product title'
-                  : 'Search SKU, Product Name'
-              }
+                placeholder={
+                  allowEdit
+                    ? 'Search and add Product title'
+                    : 'Search SKU, Product Name'
+                }
                 style={theme.fontConfig.regular}
                 value={searchKey}
                 ref={searchInputRef}
