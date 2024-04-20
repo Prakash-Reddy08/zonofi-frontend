@@ -156,7 +156,9 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
                         { color: colors['lightTheme'].tertiaryTextBlack },
                       ]}
                     >
-                      {getCalculatedAmount(data.totalValue)}
+                      {getCalculatedAmount(
+                        String(Number(data.totalValue || '0') / 100)
+                      )}
                     </Text>
                   </View>
                 </View>
@@ -196,7 +198,11 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
                 ]}
               >
                 {getCalculatedAmount(
-                  salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
+                  String(
+                    Number(
+                      salesLeaderBoardRes.data?.teamMember?.totalValue || '0'
+                    ) / 100
+                  )
                 )}
               </Text>
             </View>
