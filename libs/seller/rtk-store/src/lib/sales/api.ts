@@ -51,9 +51,13 @@ export const salesApi = Api.injectEndpoints({
       SalesOrdersReportReq
     >({
       query: (arg) => ({
-        url: 'hub/reports/api/v1/sales-order-report/customers/orders',
-        method: 'POST',
-        body: arg,
+        url: 'reports/api/v1/sales-order-report/total-customer-orders',
+        method: 'GET',
+        params: {
+          startDate: arg.startDate,
+          endDate: arg.endDate,
+          teamMemberId: arg.teamMemberId,
+        },
       }),
     }),
     getSalesInvoicesReport: builder.mutation<

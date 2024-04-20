@@ -59,20 +59,11 @@ export interface OrdersPlacedbySalesmanReq {
   teamMemberId: string;
   sellerWorkspaceId: string;
 }
-export interface SalesOrdersReportRes {
-  summary: SalesOrdersSummary;
-  data: SalesOrdersData[];
-}
-
-export interface SalesOrdersSummary {
+export type SalesOrdersReportRes = SalesOrdersData[];
+interface SalesOrdersData {
+  order_date_range: string;
   totalOrdersBySalesman: number;
   totalOrderByCustomer: number;
-}
-
-interface SalesOrdersData {
-  noOfOrders: number;
-  TotalCustomerOrders: number;
-  orderDate: string;
 }
 
 export interface SalesInvoicesReportRes {

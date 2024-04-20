@@ -112,7 +112,13 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
       sellerWorkspaceId,
     };
 
-    fetchSalesOrderReport(payload);
+    fetchSalesOrderReport({
+      startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
+      endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
+      teamMemberId,
+      sellerWorkspaceId,
+    });
+
     fetchSalesInvoicesReport(payload);
     fetchPaymentsOrderReport(payload);
   }, [dateRange]);
@@ -147,7 +153,7 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
         style={[
           globalStyles.flex1,
           {
-            height: ACTUAL_HEIGHT * 0.48,
+            height: ACTUAL_HEIGHT * 0.5,
           },
         ]}
       />

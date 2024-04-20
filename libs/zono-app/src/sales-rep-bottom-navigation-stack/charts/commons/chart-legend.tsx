@@ -12,7 +12,7 @@ export const ChartLegend: React.FC<Props> = ({ data, textStyle = {} }) => {
         globalStyles.flexRowAlCenterJcFlexStart,
         globalStyles.alignSelfFlexStart,
         globalStyles.gap8,
-        globalStyles.mT16,
+        globalStyles.mV16,
       ]}
     >
       {data?.map((item, index) => (
