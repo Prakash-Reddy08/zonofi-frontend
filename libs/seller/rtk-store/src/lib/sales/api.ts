@@ -4,10 +4,14 @@ import {
   CustomerByOrderValueRes,
   OrdersPlacedBySalesmanRes,
   OrdersPlacedbySalesmanReq,
+  SalesInvoicesReportReq,
+  SalesInvoicesReportRes,
   SalesLeaderBoardReq,
   SalesLeaderBoardRes,
   SalesOrdersReportReq,
   SalesOrdersReportRes,
+  SalesPaymentsReportReq,
+  SalesPaymentsReportRes,
 } from '.';
 
 export const salesApi = Api.injectEndpoints({
@@ -52,6 +56,26 @@ export const salesApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
+    getSalesInvoicesReport: builder.mutation<
+      SalesInvoicesReportRes,
+      SalesInvoicesReportReq
+    >({
+      query: (arg) => ({
+        url: 'reports/api/v1/sales-daily-invoice/customers/invoices',
+        method: 'POST',
+        body: arg,
+      }),
+    }),
+    getSalesPaymentsReport: builder.mutation<
+      SalesPaymentsReportRes,
+      SalesPaymentsReportReq
+    >({
+      query: (arg) => ({
+        url: 'reports/api/v1/sales-daily-payments/customers/payments',
+        method: 'POST',
+        body: arg,
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -61,4 +85,6 @@ export const {
   useGetSalesLeaderBoardMutation,
   useGetOrdersPlacedBySalesManMutation,
   useGetSalesOrdersReportMutation,
+  useGetSalesInvoicesReportMutation,
+  useGetSalesPaymentsReportMutation,
 } = salesApi;

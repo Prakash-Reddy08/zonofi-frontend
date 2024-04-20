@@ -59,14 +59,6 @@ export interface OrdersPlacedbySalesmanReq {
   teamMemberId: string;
   sellerWorkspaceId: string;
 }
-
-export interface SalesOrdersReportReq {
-  startDate: string;
-  endDate: string;
-  teamMemberId: string;
-  sellerWorkspaceId: string;
-}
-
 export interface SalesOrdersReportRes {
   summary: SalesOrdersSummary;
   data: SalesOrdersData[];
@@ -82,3 +74,32 @@ interface SalesOrdersData {
   TotalCustomerOrders: number;
   orderDate: string;
 }
+
+export interface SalesInvoicesReportRes {
+  invoicesRaised: number;
+  data: SalesInvoicesData[];
+}
+
+export interface SalesInvoicesData {
+  invoice_date_range: string;
+  invoicesRaised: number;
+}
+export interface SalesPaymentsReportRes {
+  paymentsMade: number;
+  data: SalesPaymentsData[];
+}
+
+export interface SalesPaymentsData {
+  payments_date_range: string;
+  paymentsMaid: number;
+}
+export interface SalesReportRequest {
+  startDate: string;
+  endDate: string;
+  teamMemberId: string;
+  sellerWorkspaceId: string;
+}
+
+export type SalesOrdersReportReq = SalesReportRequest;
+export type SalesInvoicesReportReq = SalesReportRequest;
+export type SalesPaymentsReportReq = SalesReportRequest;
