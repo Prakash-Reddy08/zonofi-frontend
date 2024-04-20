@@ -1,12 +1,14 @@
-import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Tag } from '../common';
-import { PoFileTemplateStatus } from '../types';
-import { Strings } from '../constants';
-import moment from 'moment';
 import _ from 'lodash';
-import { getFormattedAmount } from '../helpers';
+import React, { useMemo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '../assets';
+import { Tag } from '../common';
+import { Strings } from '../constants';
+import { formatDateTimeWithYearCheck, getFormattedAmount } from '../helpers';
+import { colors, globalStyles } from '../styles';
+import { PoFileTemplateStatus } from '../types';
 
 interface PoDetailsPrimaryInfoProps {
   poNumber: string;
@@ -16,6 +18,7 @@ interface PoDetailsPrimaryInfoProps {
   totalAmt: number;
   status: string;
   freshdeskTicketId?: number;
+  onPress: () => void;
 }
 export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
   poNumber,
@@ -25,6 +28,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
   totalAmt,
   status,
   freshdeskTicketId = null,
+  onPress,
 }) => {
   const isZero = (num: number) => {
     return num === 0;
@@ -45,26 +49,43 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
     <View
       style={[globalStyles.flex1, globalStyles.pH12, globalStyles.shadowLight]}
     >
-      <Text
-        style={[
-          globalStyles.poppinSemiBold16,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {Strings.PO_X.replace('X', poNumber)}
-      </Text>
-      <Text
-        style={[
-          globalStyles.poppinRegular12,
-          globalStyles.pB10,
-          { color: colors['lightTheme'].grey },
-        ]}
-      >
-        {Strings.CREATED_ON_X.replace(
-          'X',
-          moment(uploadedDate).format(Strings.DAY_AND_TIME_DATE_FORMAT)
-        )}
-      </Text>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
+            {Strings.PO_X.replace('X', poNumber)}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              globalStyles.pB10,
+              { color: colors['lightTheme'].textSecondary },
+            ]}
+          >
+            {Strings.CREATED_ON_X.replace(
+              'X',
+              formatDateTimeWithYearCheck(uploadedDate)
+            )}
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={onPress}
+          style={[globalStyles.alignSelfCenter]}
+        >
+          <Icon
+            name="chevron-thin-right"
+            type="entypo"
+            color={colors['lightTheme'].brandiesBlue}
+            size={24}
+            style={[globalStyles.alignSelfCenter]}
+          />
+        </TouchableOpacity>
+      </View>
+      <Divider style={[globalStyles.divider, globalStyles.mB8]} />
       <View style={[globalStyles.flexWrap, globalStyles.flexRow]}>
         {!isZero(skuCount) && (
           <Tag
@@ -74,8 +95,12 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
               mappedLineCount.toString()
             ).replace('Y', skuCount.toString())}
             textColor={colors['lightTheme'].milkChocolate}
-            containerStyle={[globalStyles.mR4, globalStyles.mB4]}
-            variant="small"
+            containerStyle={[
+              globalStyles.mR4,
+              globalStyles.mB4,
+              globalStyles.borderRd2,
+            ]}
+            iconLeft={<SVGS.RightArrowDot />}
           />
         )}
         <Tag
@@ -85,16 +110,23 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
             totalAmt === 0 ? '-' : getFormattedAmount(totalAmt)
           )}
           textColor={colors['lightTheme'].black}
-          containerStyle={[globalStyles.mR4, globalStyles.mB4]}
-          variant="small"
+          containerStyle={[
+            globalStyles.mR4,
+            globalStyles.mB4,
+            globalStyles.borderRd2,
+          ]}
         />
         {isTempalateNotFound && (
           <Tag
             backgroundColor={colors['lightTheme'].darkRed15Opacity}
             text={Strings.TEMP_NOT_FOUND}
-            textColor={colors['lightTheme'].darkRed}
-            containerStyle={[globalStyles.mR4, globalStyles.mB4]}
-            variant="small"
+            textColor={colors['lightTheme'].danger}
+            containerStyle={[
+              globalStyles.mR4,
+              globalStyles.mB4,
+              globalStyles.borderRd2,
+            ]}
+            iconLeft={<SVGS.Warning />}
           />
         )}
         {!_.isNil(freshdeskTicketId) && (
@@ -102,7 +134,11 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
             backgroundColor={colors['lightTheme'].tangerine15Opacity}
             text={Strings.TICKET_CREATED}
             textColor={colors['lightTheme'].tangerine}
-            containerStyle={[globalStyles.mR4, globalStyles.mB4]}
+            containerStyle={[
+              globalStyles.mR4,
+              globalStyles.mB4,
+              globalStyles.borderRd2,
+            ]}
             variant="small"
           />
         )}

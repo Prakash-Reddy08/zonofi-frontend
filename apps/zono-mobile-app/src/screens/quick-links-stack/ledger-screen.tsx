@@ -180,7 +180,6 @@ export const LedgerScreen: React.FC<
           containerStyles={{
             alignSelf: 'flex-end',
             top: 60,
-            bottom: 'none',
             width: ACTUAL_WIDTH * 0.5,
             right: ACTUAL_WIDTH * 0.03,
           }}

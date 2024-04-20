@@ -2,16 +2,18 @@ import {
   getUserData,
   useAppSelector,
   useGetOrdersPlacedBySalesManMutation,
-  useLazyGetAmountCollectedBySalesManQuery
+  useLazyGetAmountCollectedBySalesManQuery,
+  useLazyGetVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { getCalculatedAmount } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface Props {}
 
@@ -22,6 +24,7 @@ export const MetricsCard: React.FC<Props> = () => {
     useLazyGetAmountCollectedBySalesManQuery();
   const [fetchOrdersPlaced, ordersPlacedRes] =
     useGetOrdersPlacedBySalesManMutation();
+  const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -47,8 +50,8 @@ export const MetricsCard: React.FC<Props> = () => {
     setOpenDateRange(true);
   }, [setOpenDateRange]);
 
- 
-    React.useEffect(() => {
+  useFocusEffect(
+    React.useCallback(() => {
       fetchAmountCollected({
         customerId: customerId,
         startDate: moment(dateRange.startDate).format().toString(),
@@ -61,12 +64,19 @@ export const MetricsCard: React.FC<Props> = () => {
         startDate: moment(dateRange.startDate).format().toString(),
         endDate: moment(dateRange.endDate).format().toString(),
       });
+
+      fetchVisits({
+        startDate: moment(dateRange?.startDate?.toString()).format().toString(),
+        endDate: moment(dateRange?.endDate?.toString()).format().toString(),
+        userId: customerId,
+      });
     }, [dateRange])
+  );
 
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: '0',
+      value: visitsResponse.data?.length ?? 0,
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },

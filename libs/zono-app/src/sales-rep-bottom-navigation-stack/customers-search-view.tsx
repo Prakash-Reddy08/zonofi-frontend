@@ -4,42 +4,42 @@ import {
   CustomerAssignedDetail,
   RecentSearchTypes,
   getSearchKey,
+  getUserData,
   useAppSelector,
+  useLazyGetAllAssignedCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomerCard } from './customer-card';
-import { useGetSearchedData } from '../helpers';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 
 interface OrdersSearchViewProps {
-  data: CustomerAssignedDetail[];
   onClose: () => void;
   onCheckInModalPress: () => void;
 }
 
 export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
-  data,
   onClose,
   onCheckInModalPress,
 }) => {
   const searchTerm = useAppSelector(getSearchKey);
-
-  const initialSearchData = React.useMemo(() => {
-    return data?.map((customer) => {
-      return {
-        ...customer,
-        matchKeys: [customer?.name],
-      };
-    });
-  }, [data]);
-
-  const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
-  console.log('searched Data => ', searchedData, initialSearchData);
+  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const onOpenCheckInModal = () => {
     onClose?.();
     onOpenCheckInModal?.();
   };
+
+  React.useEffect(() => {
+    if (searchTerm.length > 2) {
+      fetch({
+        workspaceId: workspaceId,
+        inviteId: inviteId,
+        searchKey: searchTerm,
+      });
+    }
+  }, [workspaceId, inviteId, searchTerm]);
+
   return (
     <React.Fragment>
       <View
@@ -53,9 +53,11 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
       </View>
       <SearchView<CustomerAssignedDetail>
         recentSearchType={RecentSearchTypes.CUTOMERS}
-        searchedResponseItems={searchedData}
+        searchedResponseItems={response.data?.data}
+        isLoading={response.isLoading}
         searchListElement={(item: CustomerAssignedDetail, index) => (
           <View
+            key={index}
             style={[
               { backgroundColor: colors['lightTheme'].secondary },
               globalStyles.pV2,

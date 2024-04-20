@@ -9,9 +9,11 @@ import { GradientButton } from '../common';
 import {
   CustomerAssignedDetail,
   SelectedPrincipal,
+  dispatch,
   getSelectedAssignedCustomer,
   getSelectedPrincipalAccount,
   getUserData,
+  updateVisitedCustomers,
   useAppSelector,
   useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
@@ -23,7 +25,6 @@ import {
   RESULTS,
 } from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
-
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { camelCase, startCase } from 'lodash';
@@ -56,14 +57,6 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const [post, response] = useRecordVisitMutation();
 
   const pagerViewRef = React.useRef<PagerView>();
-  React.useEffect(() => {
-    if (response.isSuccess) {
-      pagerViewRef?.current?.setPage(1);
-    } else if (response?.isError) {
-      pagerViewRef?.current?.setPage(2);
-    }
-  }, [response]);
-
   const userDetails = useAppSelector(getUserData);
   const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
@@ -155,15 +148,65 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
           visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
         });
       },
-      (error) => {},
+      (error) => {
+        if (error.code === 3) {
+          // Timeout error, handle accordingly
+          Alert.alert(Strings.LOCATION_REQUEST_TIMOUT_MESSAGE);
+        } else {
+          // Handle other errors
+          // For example, inform the user that there was an issue retrieving the location
+          Alert.alert(
+            Strings.ERROR,
+            Strings.LOCATION_ERROR_MESSAGE,
+            [
+              {
+                text: Strings.OPEN_SETTINGS,
+                onPress: () => {
+                  openSettings();
+                },
+              },
+              {},
+              {
+                text: Strings.CANCEL,
+                onPress: () => {},
+              },
+            ],
+            { cancelable: false }
+          );
+        }
+        setIsLoading(false); // Update loading state
+      },
       {
-        enableHighAccuracy: true,
+        enableHighAccuracy: false,
         timeout: 15000,
-        maximumAge: 10000,
-        //   showLocationDialog: true,
+        // maximumAge: 10000,
+        showLocationDialog: true,
       }
     );
   };
+
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      pagerViewRef?.current?.setPage(1);
+    } else if (response?.isError) {
+      // @ts-ignore
+      if (response.error?.data?.subCode === Strings.DUPLICATE_CHECKIN) {
+        dispatch(
+          updateVisitedCustomers({
+            userId: userDetails.inviteId,
+            customerId: selectedAssignedCustomer.id,
+            lat: '',
+            lng: '',
+            visitedDateTime: '',
+            id: userDetails.id,
+            createdDate: '',
+            updatedDate: '',
+          })
+        );
+      }
+      pagerViewRef?.current?.setPage(2);
+    }
+  }, [response]);
 
   return (
     <BottomSheetView
@@ -406,11 +449,9 @@ const ErrorCheckInView: React.FC<ErrorCheckInViewProps> = ({
   closeModal,
   error,
 }) => {
-  console.log('error => ', error);
-
   const defaultErrorMessage =
     "Uh Oh, Checkin didn't happen. There seems to be an issue at our end.";
-  const duplicateCheckinMessage = 'Check-in completed for today';
+  const duplicateCheckinMessage = 'Duplicate Check-in!';
   return (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       {error?.data?.subCode !== Strings.DUPLICATE_CHECKIN && (

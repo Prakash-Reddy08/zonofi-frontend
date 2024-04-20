@@ -85,6 +85,7 @@ export enum OrderStatusEnum {
   BILLED = 'BILLED',
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
+  ADDING_ITEMS = 'AddingItems',
 }
 
 export enum LatestOrderCardEnum {

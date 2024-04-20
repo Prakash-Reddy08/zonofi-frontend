@@ -14,6 +14,9 @@ import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { getFormattedDate } from '../../helpers';
+import { EmptyChartView } from './commons/empty-chart-view';
+import { LoadingChartView } from './commons/loading-chart-view';
+import { isEmpty } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   isLoading: boolean;
@@ -62,20 +65,31 @@ const mockData = {
 };
 
 export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
-  const chartData = React.useMemo(
-    () =>
-      data?.data?.map((item) => ({
-        ...item,
-        orderDate: getFormattedDate(item.orderDate, 'short-simple'),
-      })) || [],
-    [data]
-  );
-  const maxOrders =
-    Math.max(
-      ...(chartData.map((item) =>
-        Math.max(item.noOfOrders, item.TotalCustomerOrders)
-      ) || [])
-    ) || 0;
+  const chartData = React.useMemo(() => {
+    let tempData = [...(data?.data || [])];
+    return (
+      tempData
+        .sort((a, b) => moment(a?.orderDate).diff(moment(b?.orderDate)))
+        .map((item) => ({
+          ...item,
+          TotalCustomerOrders: Number(item.TotalCustomerOrders),
+          orderDate:
+            tempData.length > 6
+              ? getFormattedDate(item.orderDate, 'short-simple')
+                  .split(' ')
+                  .join('\n')
+              : getFormattedDate(item.orderDate, 'short-simple'),
+        })) || []
+    );
+  }, [data]);
+
+  const maxOrders = isEmpty(chartData)
+    ? 0
+    : Math.max(
+        ...chartData.map((item) =>
+          Math.max(item.noOfOrders, item.TotalCustomerOrders)
+        )
+      );
 
   const headingData = React.useMemo(
     () => [
@@ -109,7 +123,11 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       ]}
     >
       <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.width100, globalStyles.mV12]}
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.width100,
+          globalStyles.mV12,
+        ]}
       >
         {headingData.map((data, index) => (
           <View key={index}>
@@ -135,34 +153,14 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         ))}
       </View>
       {isLoading ? (
-        <ShimmerView
-          height={300}
-          width={ACTUAL_WIDTH * 0.84}
-          visible={false}
-          shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-        />
-      ) : chartData?.length === 0 ? (
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.pV24,
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {Strings.NO_DATA_FOUND}
-          </Text>
-        </View>
+        <LoadingChartView />
+      ) : maxOrders <= 0 || chartData?.length === 0 ? (
+        <EmptyChartView />
       ) : (
         <VictoryChart
-          domainPadding={{ x: 10 }}
-          width={400}
-          height={300}
+          domainPadding={{ x: [10, 0] }}
+          width={ACTUAL_WIDTH * 0.9}
+          height={ACTUAL_HEIGHT * 0.35}
           domain={{ y: [0, maxOrders] }}
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
@@ -173,6 +171,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
               tickLabels: {
                 ...globalStyles.ttHovesMedium12,
                 fill: styles.labels.color,
+                // angle: 45,
               },
             }}
           />
@@ -222,7 +221,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </VictoryGroup>
         </VictoryChart>
       )}
-      {!isLoading && <ChartLegend data={chartLegendData} />}
+      {!isLoading && maxOrders > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };

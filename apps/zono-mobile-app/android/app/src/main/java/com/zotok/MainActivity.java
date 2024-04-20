@@ -14,7 +14,7 @@ public class MainActivity extends ReactActivity {
    */
   @Override
   protected String getMainComponentName() {
-    return "Pharmconnect2";
+    return "Zotok";
   }
 
   /**

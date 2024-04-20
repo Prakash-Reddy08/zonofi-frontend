@@ -165,7 +165,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           headerText: Strings.CART,
           showNavigator: true,
         }}
-        bottomInsets={route?.params?.bottomInsets}
+        // bottomInsets={route?.params?.bottomInsets}
         headerTransparentOnScroll={headerTransparentOnScroll}
       />
 

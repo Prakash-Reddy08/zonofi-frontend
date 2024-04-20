@@ -93,6 +93,9 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         <MoreOptionsPopup
           handleClickBackdrop={() => closeMoreOptions()}
           navigation={navigation}
+          containerStyles={{
+            bottom: 95,
+          }}
         />
       ) : null}
       <View

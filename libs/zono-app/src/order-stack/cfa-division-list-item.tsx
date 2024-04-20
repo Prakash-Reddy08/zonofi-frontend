@@ -48,7 +48,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
 }) => {
   const listTyped: POLines[] = list;
   const animatedRef = useAnimatedRef<View>();
-  const open = useSharedValue(false);
+  const open = useSharedValue(true);
   const [more, setMore] = React.useState(true);
   const progress = useDerivedValue(() =>
     open.value

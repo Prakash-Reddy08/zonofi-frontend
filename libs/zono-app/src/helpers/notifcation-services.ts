@@ -59,13 +59,18 @@ export const useNotificationServices = () => {
   };
 
   const onNotificationListener = () => {
-    return messaging().onMessage(async (remoteMessage) => {
-      await onDisplayNotification(
-        remoteMessage.notification.title,
-        remoteMessage.notification.body,
-        { ...remoteMessage.data }
-      );
-    });
+    try {
+      return messaging().onMessage(async (remoteMessage) => {
+        await onDisplayNotification(
+          remoteMessage.notification.title,
+          remoteMessage.notification.body,
+          { ...remoteMessage.data }
+        );
+      });
+    } catch (error) {
+      console.error('onNotificationListener: ', error);
+      return null;
+    }
   };
 
   async function onAppBootstrap() {

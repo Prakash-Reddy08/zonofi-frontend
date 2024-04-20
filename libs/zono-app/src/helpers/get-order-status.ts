@@ -6,16 +6,16 @@ import { OrderStatusEnum } from '../types';
 export const getOrderStatus = (status: string) => {
   console.log(status, 'STATUS');
   switch (status?.toUpperCase()) {
+    case OrderStatusEnum.ADDING_ITEMS:
+      return Strings.DRAFT;
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
-    case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:
-      return Strings.SUBMITTED;
     case OrderStatusEnum.SUBMITTED_BY_CFA:
-      return Strings.SUBMITTED_BY_CFA;
+    case OrderStatusEnum.SUBMITTED:
+      return Strings.SUBMITTED;
     case OrderStatusEnum.APPROVED:
-      return Strings.ACKNOWLEDGED_BY_CFA;
     case OrderStatusEnum.APPROVED_BY_CFA:
-      return Strings.ACKNOWLEDGED_BY_CFA;
+      return Strings.ACCEPTED;
     case OrderStatusEnum.ORDER_SUBMITTED:
       return Strings.ORDER_SUBMITTED;
     case OrderStatusEnum.ORDER_CREATED:

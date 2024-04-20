@@ -1,7 +1,9 @@
 import {
   getUserData,
   useAppSelector,
+  useGetSalesInvoicesReportMutation,
   useGetSalesOrdersReportMutation,
+  useGetSalesPaymentsReportMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
@@ -22,6 +24,10 @@ interface Props {}
 export const AllCustomersChartCard: React.FC<Props> = () => {
   const [fetchSalesOrderReport, salesOrdersReportRes] =
     useGetSalesOrdersReportMutation();
+  const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
+    useGetSalesInvoicesReportMutation();
+  const [fetchPaymentsOrderReport, salesPaymentsReportRes] =
+    useGetSalesPaymentsReportMutation();
   const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
     useAppSelector(getUserData);
   const [openDateRange, setOpenDateRange] = React.useState(false);
@@ -55,15 +61,42 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
     setOpenDateRange(true);
   }, [setOpenDateRange]);
 
-  const FirstRoute = () => (
-    <OrdersBarChart
-      key="first"
-      isLoading={salesOrdersReportRes.isLoading || salesOrdersReportRes.isError}
-      data={salesOrdersReportRes?.data}
-    />
+  const FirstRoute = React.useCallback(
+    () => (
+      <OrdersBarChart
+        key="first"
+        isLoading={
+          salesOrdersReportRes.isLoading || salesOrdersReportRes.isError
+        }
+        data={salesOrdersReportRes?.data}
+      />
+    ),
+    [salesOrdersReportRes]
   );
-  const SecondRoute = () => <PaymentBarChart key="second" />;
-  const ThirdRoute = () => <InvoicesBarChart key="third" />;
+  const SecondRoute = React.useCallback(
+    () => (
+      <PaymentBarChart
+        key="second"
+        isLoading={
+          salesPaymentsReportRes.isLoading || salesPaymentsReportRes.isError
+        }
+        data={salesPaymentsReportRes?.data}
+      />
+    ),
+    [salesPaymentsReportRes]
+  );
+  const ThirdRoute = React.useCallback(
+    () => (
+      <InvoicesBarChart
+        key="third"
+        isLoading={
+          salesInvoicesReportRes.isLoading || salesInvoicesReportRes.isError
+        }
+        data={salesInvoicesReportRes?.data}
+      />
+    ),
+    [salesInvoicesReportRes]
+  );
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -72,12 +105,16 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
   });
 
   React.useEffect(() => {
-    fetchSalesOrderReport({
+    const payload = {
       startDate: moment(dateRange.startDate).format().toString(),
       endDate: moment(dateRange.endDate).format().toString(),
       teamMemberId,
       sellerWorkspaceId,
-    });
+    };
+
+    fetchSalesOrderReport(payload);
+    fetchSalesInvoicesReport(payload);
+    fetchPaymentsOrderReport(payload);
   }, [dateRange]);
 
   return (
@@ -154,7 +191,7 @@ const TabBar: React.FC<TabBarProps> = (props) => {
             globalStyles.ttHovesMedium14,
             globalStyles.lineHeight18,
             index === 0 && styles.borderLeftRadius,
-            index === 1 && styles.borderRightRadius,
+            index === 2 && styles.borderRightRadius,
             props.navigationState.index === index
               ? styles.selectedTab
               : styles.tab,
