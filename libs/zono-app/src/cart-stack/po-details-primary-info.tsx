@@ -6,7 +6,7 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Strings } from '../constants';
-import { formatDateWithYearCheck, getFormattedAmount } from '../helpers';
+import { formatDateTimeWithYearCheck, getFormattedAmount } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { PoFileTemplateStatus } from '../types';
 
@@ -68,7 +68,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
           >
             {Strings.CREATED_ON_X.replace(
               'X',
-              formatDateWithYearCheck(uploadedDate)
+              formatDateTimeWithYearCheck(uploadedDate)
             )}
           </Text>
         </View>

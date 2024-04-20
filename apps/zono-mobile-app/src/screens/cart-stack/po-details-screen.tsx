@@ -23,7 +23,7 @@ import {
   Tag,
   Toast,
   colors,
-  formatDateWithYearCheck,
+  formatDateTimeWithYearCheck,
   getFormattedAmount,
   globalStyles
 } from '@zonofi/zono-app';
@@ -286,7 +286,7 @@ const PoDetailsSummary: React.FC<PoDetailsSummaryProps> = ({
           headerFontStyle={globalStyles.ttHovesMedium12}
           subFontStyle={globalStyles.ttHovesMedium14}
           header={Strings.CREATED_ON}
-          sub={formatDateWithYearCheck(poFile?.uploadedDate) || '-'}
+          sub={formatDateTimeWithYearCheck(poFile?.uploadedDate) || '-'}
           alignContents="flex-start"
         />
         <HeaderWithSub
