@@ -1,5 +1,9 @@
 import moment from 'moment';
-import { DatePickerModal, en, registerTranslation } from 'react-native-paper-dates';
+import {
+  DatePickerModal,
+  en,
+  registerTranslation,
+} from 'react-native-paper-dates';
 import { DatePickerState } from '../types';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -18,10 +22,10 @@ export const SalesChartHeader: React.FC<Props> = ({
   headerText,
   isHideDatePicker = false,
 }) => {
-  const isThisWeek =
-    isDateWithinThisWeek(datePicker.startDate) &&
-    isDateWithinThisWeek(datePicker.endDate);
-    registerTranslation('en', en)
+  const isThisWeek = false;
+  // isDateWithinThisWeek(datePicker.startDate) &&
+  // isDateWithinThisWeek(datePicker.endDate);
+  registerTranslation('en', en);
   return (
     <>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

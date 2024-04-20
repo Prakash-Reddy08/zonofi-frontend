@@ -7,13 +7,27 @@ import {
   VictoryAxis,
   VictoryGroup,
   VictoryStack,
+  VictoryLabel,
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { getCalculatedAmount, getFormattedAmount } from '../../helpers';
+import {
+  checkIfDateIsOfCurrentYear,
+  getCalculatedAmount,
+  getChartDateLabel,
+  getFormattedAmount,
+  getFormattedDate,
+} from '../../helpers';
+import { SalesPaymentsReportRes } from '@zonofi/seller-rtk-store';
+import { LoadingChartView } from './commons/loading-chart-view';
+import { EmptyChartView } from './commons/empty-chart-view';
+import { isEmpty } from 'lodash';
 
-interface Props {}
+interface Props {
+  isLoading: boolean;
+  data: SalesPaymentsReportRes;
+}
 
 function formatLargeNumber(num: number) {
   const suffixes = ['', 'k', 'm', 'b', 't']; // Add more suffixes as needed
@@ -30,84 +44,71 @@ function formatLargeNumber(num: number) {
     return shortValue + suffixes[suffixNum];
   }
 }
-const headingData = [
-  { label: 'Total Your Orders', value: 60 },
-  { label: 'Total Customer Orders', value: 246 },
-];
 
 const paymentResponse = {
-  summary: {
-    totalPaymentsMaid: 60,
-    cash: 2812345,
-    cheque: 2900000,
-    upi: 230222,
-  },
-
+  paymentsMaid: -18655,
   data: [
     {
-      date: '03-01',
-      cash: 15,
-      cheque: 30,
-      upi: 12,
+      payments_date_range: '31-08-2023 - 04-09-2023',
+      paymentsMaid: 0,
     },
     {
-      date: '03-02',
-      cash: 15,
-      cheque: 10,
-      upi: 21,
+      payments_date_range: '05-09-2023 - 09-09-2023',
+      paymentsMaid: -16817,
     },
     {
-      date: '03-03',
-      cash: 15,
-      cheque: 20,
-      upi: 21,
+      payments_date_range: '10-09-2023 - 14-09-2023',
+      paymentsMaid: -1838,
     },
     {
-      date: '03-04',
-      cash: 15,
-      cheque: 5,
-      upi: 23,
+      payments_date_range: '15-09-2023 - 19-09-2023',
+      paymentsMaid: 0,
     },
     {
-      date: '03-05',
-      cash: 15,
-      cheque: 32,
-      upi: 5,
+      payments_date_range: '20-09-2023 - 24-09-2023',
+      paymentsMaid: 0,
     },
     {
-      date: '03-06',
-      cash: 15,
-      cheque: 1,
-      upi: 23,
-    },
-    {
-      date: '03-07',
-      cash: 15,
-      cheque: 0,
-      upi: 20,
+      payments_date_range: '25-09-2023 - 29-09-2023',
+      paymentsMaid: 0,
     },
   ],
 };
 
-export const PaymentBarChart: React.FC<Props> = () => {
-  const maxPayment = Math.max(
-    ...paymentResponse.data.map((item) =>
-      Math.max(item.cash + item.cheque + item.upi)
-    )
+export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
+  const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
+    React.useState(true);
+
+  const maxPayment = isEmpty(data?.data)
+    ? 0
+    : Math.max(...data?.data.map((item) => Math.abs(item.paymentsMaid)));
+
+  const chartData = React.useMemo(
+    () =>
+      data?.data.map((item) => {
+        const dateRange = item.payments_date_range.split(' - ');
+        if (
+          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
+          !checkIfDateIsOfCurrentYear(dateRange[1])
+        ) {
+          setIsAllDatesOfCurrentYear(false);
+        }
+        return {
+          ...item,
+          payments_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY'
+          ),
+        };
+      }) || [],
+    [data?.data]
   );
 
   const chartLegendData = [
     {
       boxFillColor: colors['lightTheme'].lightPurple,
-      label: Strings.CASH,
-    },
-    {
-      boxFillColor: colors['lightTheme'].orange,
-      label: Strings.CHEQUE,
-    },
-    {
-      boxFillColor: colors['lightTheme'].skyBlue,
-      label: Strings.UPI,
+      label: Strings.PAYMENTS_MAID,
     },
   ];
 
@@ -133,7 +134,7 @@ export const PaymentBarChart: React.FC<Props> = () => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {paymentResponse.summary.totalPaymentsMaid}
+            {getFormattedAmount(data?.paymentsMade || 0)}
           </Text>
           <Text
             style={[
@@ -145,93 +146,71 @@ export const PaymentBarChart: React.FC<Props> = () => {
             {Strings.PAYMENTS_MAID}
           </Text>
         </View>
-        <View style={globalStyles.flexColumnAlFlexEnd}>
-          <Text
-            style={[globalStyles.ttHovesMedium12, globalStyles.lineHeight18]}
-          >{`${Strings.CASH}: ₹${formatLargeNumber(
-            paymentResponse.summary.cash
-          )}`}</Text>
-          <Text
-            style={[globalStyles.ttHovesMedium12, globalStyles.lineHeight18]}
-          >{`${Strings.CHEQUE}: ₹${formatLargeNumber(
-            paymentResponse.summary.cheque
-          )}`}</Text>
-          <Text
-            style={[globalStyles.ttHovesMedium12, globalStyles.lineHeight18]}
-          >{`${Strings.UPI}: ₹${formatLargeNumber(
-            paymentResponse.summary.upi
-          )}`}</Text>
-        </View>
       </View>
-      <VictoryChart
-        domainPadding={{ x: 10 }}
-        width={ACTUAL_WIDTH * 0.9}
-        height={ACTUAL_HEIGHT * 0.35}
-        domain={{ y: [0, maxPayment] }}
-        style={{ background: { fill: 'white' } }} // Set background to transparent
-        // animate={{ duration: 500 }}
-      >
-        <VictoryAxis
-          tickValues={paymentResponse.data.map((item) => item.date)}
-          style={{
-            axis: { stroke: colors['lightTheme'].background },
-            tickLabels: {
-              ...globalStyles.ttHovesMedium12,
-              fill: styles.labels.color,
-            },
-          }}
-        />
-
-        <VictoryAxis
-          dependentAxis
-          tickFormat={yformatTick}
-          style={{
-            grid: {
-              stroke: colors['lightTheme'].background,
-              strokeWidth: 1,
-            },
-            axis: { stroke: 'transparent' },
-            ticks: { stroke: 'transparent' },
-            tickLabels: {
-              fill: styles.labels.color,
-              ...globalStyles.ttHovesMedium12,
-            },
-          }}
-        />
-        <VictoryStack>
+      {isLoading ? (
+        <LoadingChartView />
+      ) : maxPayment <= 0 || chartData?.length === 0 ? (
+        <EmptyChartView />
+      ) : (
+        <VictoryChart
+          domainPadding={{ x: 10 }}
+          width={ACTUAL_WIDTH * 0.9}
+          height={ACTUAL_HEIGHT * 0.35}
+          domain={{ y: [0, maxPayment] }}
+          style={{ background: { fill: 'white' } }} // Set background to transparent
+          // animate={{ duration: 500 }}
+        >
+          <VictoryAxis
+            tickValues={chartData.map((item) => item.payments_date_range)}
+            style={{
+              axis: { stroke: colors['lightTheme'].background },
+              tickLabels: {
+                ...globalStyles.ttHovesMedium12,
+                fill: styles.labels.color,
+              },
+            }}
+            tickLabelComponent={
+              <VictoryLabel
+                textAnchor="middle"
+                verticalAnchor="start"
+                // since date string will be long for different year, so there should be tilted date label,
+                // otherwise it will collide with other labels
+                angle={isAllDatesOfCurrentYear ? 0 : 45}
+                dx={isAllDatesOfCurrentYear ? 0 : 10}
+              />
+            }
+          />
+          <VictoryAxis
+            dependentAxis
+            tickFormat={yformatTick}
+            style={{
+              grid: {
+                stroke: colors['lightTheme'].background,
+                strokeWidth: 1,
+              },
+              axis: { stroke: 'transparent' },
+              ticks: { stroke: 'transparent' },
+              tickLabels: {
+                fill: styles.labels.color,
+                ...globalStyles.ttHovesMedium12,
+              },
+            }}
+          />
           <VictoryBar
-            data={paymentResponse.data}
-            x="date"
-            y="cash"
+            data={chartData}
+            x="payments_date_range"
+            y="paymentsMaid"
             barWidth={15}
             style={{
               data: { fill: colors['lightTheme'].lightPurple },
-            }}
-          />
-          <VictoryBar
-            data={paymentResponse.data}
-            x="date"
-            y="cheque"
-            barWidth={15}
-            style={{
-              data: { fill: colors['lightTheme'].orange },
-            }}
-          />
-          <VictoryBar
-            data={paymentResponse.data}
-            x="date"
-            y="upi"
-            barWidth={15}
-            style={{
-              data: { fill: colors['lightTheme'].skyBlue },
             }}
             cornerRadius={{
               top: 6,
             }}
           />
-        </VictoryStack>
-      </VictoryChart>
-      <ChartLegend data={chartLegendData} />
+        </VictoryChart>
+      )}
+      {!isLoading && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };

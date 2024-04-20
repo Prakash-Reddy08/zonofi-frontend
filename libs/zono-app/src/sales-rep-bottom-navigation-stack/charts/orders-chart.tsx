@@ -14,6 +14,9 @@ import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { getFormattedDate } from '../../helpers';
+import { EmptyChartView } from './commons/empty-chart-view';
+import { LoadingChartView } from './commons/loading-chart-view';
+import { isEmpty } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   isLoading: boolean;
@@ -80,12 +83,13 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
     );
   }, [data]);
 
-  const maxOrders =
-    Math.max(
-      ...(chartData.map((item) =>
-        Math.max(item.noOfOrders, item.TotalCustomerOrders)
-      ) || [])
-    ) || 0;
+  const maxOrders = isEmpty(chartData)
+    ? 0
+    : Math.max(
+        ...chartData.map((item) =>
+          Math.max(item.noOfOrders, item.TotalCustomerOrders)
+        )
+      );
 
   const headingData = React.useMemo(
     () => [
@@ -149,29 +153,9 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
         ))}
       </View>
       {isLoading ? (
-        <ShimmerView
-          height={ACTUAL_HEIGHT * 0.35}
-          width={ACTUAL_WIDTH * 0.84}
-          visible={false}
-          shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-        />
-      ) : chartData?.length === 0 ? (
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.pV24,
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {Strings.NO_DATA_FOUND}
-          </Text>
-        </View>
+        <LoadingChartView />
+      ) : maxOrders <= 0 || chartData?.length === 0 ? (
+        <EmptyChartView />
       ) : (
         <VictoryChart
           domainPadding={{ x: [10, 0] }}
@@ -237,7 +221,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           </VictoryGroup>
         </VictoryChart>
       )}
-      {!isLoading && <ChartLegend data={chartLegendData} />}
+      {!isLoading && maxOrders > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };

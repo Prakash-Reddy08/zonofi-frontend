@@ -6,59 +6,91 @@ import {
   VictoryChart,
   VictoryAxis,
   VictoryGroup,
+  VictoryLabel,
+  VictoryTheme,
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { getFormattedDate } from '../../helpers';
+import {
+  checkIfDateIsOfCurrentYear,
+  getChartDateLabel,
+  getFormattedDate,
+} from '../../helpers';
+import { SalesInvoicesReportRes } from '@zonofi/seller-rtk-store';
+import { LoadingChartView } from './commons/loading-chart-view';
+import { EmptyChartView } from './commons/empty-chart-view';
+import { isEmpty } from 'lodash';
 
-interface Props {}
+interface Props {
+  isLoading: boolean;
+  data: SalesInvoicesReportRes;
+}
 
 const invoicesResponse = {
-  summary: {
-    totalInvoicesRaised: 1300,
-  },
+  invoicesRaised: 31,
   data: [
     {
-      date: '2024-03-01',
-      invoices: 10,
+      invoice_date_range: '13-04-2024 - 26-04-2024',
+      invoicesRaised: 10,
     },
     {
-      date: '2024-03-02',
-      invoices: 10,
+      invoice_date_range: '14-04-2024 - 14-04-2024',
+      invoicesRaised: 2,
     },
     {
-      date: '2024-03-03',
-      invoices: 10,
+      invoice_date_range: '15-04-2024 - 15-04-2024',
+      invoicesRaised: 3,
     },
     {
-      date: '2024-03-04',
-      invoices: 10,
+      invoice_date_range: '16-04-2024 - 16-04-2024',
+      invoicesRaised: 3,
     },
     {
-      date: '2024-03-05',
-      invoices: 10,
+      invoice_date_range: '17-04-2024 - 17-04-2024',
+      invoicesRaised: 40,
     },
     {
-      date: '2024-03-06',
-      invoices: 20,
+      invoice_date_range: '18-04-2024 - 18-04-2024',
+      invoicesRaised: 0,
     },
     {
-      date: '2024-03-07',
-      invoices: 60,
+      invoice_date_range: '19-04-2024 - 19-04-2024',
+      invoicesRaised: 0,
     },
   ],
 };
 
-export const InvoicesBarChart: React.FC<Props> = () => {
-  const maxInvoice = Math.max(
-    ...invoicesResponse.data.map((item) => item.invoices)
-  );
+export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
+  const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
+    React.useState(true);
 
-  const chartData = invoicesResponse?.data?.map((item) => ({
-    ...item,
-    date: moment(item.date).format('DD-MM').toString(),
-  }));
+  const maxInvoice = isEmpty(data?.data)
+    ? 0
+    : Math.max(...data?.data.map((item) => Math.abs(item.invoicesRaised)));
+
+  const chartData = React.useMemo(
+    () =>
+      data?.data.map((item) => {
+        const dateRange = item.invoice_date_range.split(' - ');
+        if (
+          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
+          !checkIfDateIsOfCurrentYear(dateRange[1])
+        ) {
+          setIsAllDatesOfCurrentYear(false);
+        }
+        return {
+          ...item,
+          invoicesRaised: Math.abs(item.invoicesRaised),
+          invoice_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY'
+          ),
+        };
+      }) || [],
+    [data?.data]
+  );
 
   const chartLegendData = [
     {
@@ -84,7 +116,7 @@ export const InvoicesBarChart: React.FC<Props> = () => {
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {invoicesResponse.summary.totalInvoicesRaised}
+            {data?.invoicesRaised}
           </Text>
           <Text
             style={[
@@ -97,54 +129,70 @@ export const InvoicesBarChart: React.FC<Props> = () => {
           </Text>
         </View>
       </View>
-      <VictoryChart
-        domainPadding={{ x: [10, 0] }}
-        width={ACTUAL_WIDTH * 0.9}
-        height={ACTUAL_HEIGHT * 0.35}
-        domain={{ y: [0, maxInvoice] }}
-        style={{ background: { fill: 'white' } }} // Set background to transparent
-      >
-        <VictoryAxis
-          tickValues={chartData.map((item) => item.date)}
-          style={{
-            axis: { stroke: colors['lightTheme'].background },
-            tickLabels: {
-              ...globalStyles.ttHovesMedium12,
-              fill: styles.labels.color,
-            },
-          }}
-        />
-
-        <VictoryAxis
-          dependentAxis
-          tickFormat={(t) => `${t}`}
-          style={{
-            grid: {
-              stroke: colors['lightTheme'].background,
-              strokeWidth: 1,
-            },
-            axis: { stroke: 'transparent' },
-            ticks: { stroke: 'transparent' },
-            tickLabels: {
-              fill: styles.labels.color,
-              ...globalStyles.ttHovesMedium12,
-            },
-          }}
-        />
-        <VictoryBar
-          data={chartData}
-          x="date"
-          y="invoices"
-          barWidth={15}
-          style={{
-            data: { fill: colors['lightTheme'].brandiesBlue },
-          }}
-          cornerRadius={{
-            top: 6,
-          }}
-        />
-      </VictoryChart>
-      <ChartLegend data={chartLegendData} />
+      {isLoading ? (
+        <LoadingChartView />
+      ) : maxInvoice <= 0 || chartData?.length === 0 ? (
+        <EmptyChartView />
+      ) : (
+        <VictoryChart
+          domainPadding={{ x: [20, 0] }}
+          width={ACTUAL_WIDTH * 0.9}
+          height={ACTUAL_HEIGHT * 0.35}
+          domain={{ y: [0, maxInvoice] }}
+          style={{ background: { fill: 'white' } }} // Set background to transparent
+        >
+          <VictoryAxis
+            tickValues={chartData.map((item) => item.invoice_date_range)}
+            style={{
+              axis: { stroke: colors['lightTheme'].background },
+              tickLabels: {
+                ...globalStyles.ttHovesMedium12,
+                fill: styles.labels.color,
+              },
+            }}
+            tickLabelComponent={
+              <VictoryLabel
+                textAnchor="middle"
+                verticalAnchor="start"
+                // since date string will be long for different year, so there should be tilted date label,
+                // otherwise it will collide with other labels
+                angle={isAllDatesOfCurrentYear ? 0 : 45}
+                dx={isAllDatesOfCurrentYear ? 0 : 10}
+              />
+            }
+          />
+          <VictoryAxis
+            dependentAxis
+            crossAxis
+            tickFormat={(t) => `${t}`}
+            style={{
+              grid: {
+                stroke: colors['lightTheme'].background,
+                strokeWidth: 1,
+              },
+              axis: { stroke: 'transparent' },
+              ticks: { stroke: 'transparent' },
+              tickLabels: {
+                fill: styles.labels.color,
+                ...globalStyles.ttHovesMedium12,
+              },
+            }}
+          />
+          <VictoryBar
+            data={chartData}
+            x="invoice_date_range"
+            y="invoicesRaised"
+            barWidth={15}
+            style={{
+              data: { fill: colors['lightTheme'].brandiesBlue },
+            }}
+            cornerRadius={{
+              top: 6,
+            }}
+          />
+        </VictoryChart>
+      )}
+      {!isLoading && maxInvoice > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };
