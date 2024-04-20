@@ -210,7 +210,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
           />
         </VictoryChart>
       )}
-      {!isLoading && <ChartLegend data={chartLegendData} />}
+      {!isLoading && maxPayment > 0 && <ChartLegend data={chartLegendData} />}
     </View>
   );
 };
