@@ -6,6 +6,7 @@ import {
   VictoryChart,
   VictoryAxis,
   VictoryGroup,
+  VictoryLabel,
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
@@ -13,81 +14,90 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { SalesOrdersReportRes } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { getFormattedDate } from '../../helpers';
+import {
+  checkIfDateIsOfCurrentYear,
+  getChartDateLabel,
+  getFormattedDate,
+} from '../../helpers';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
-import { isEmpty } from 'lodash';
+import { isEmpty, sumBy } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   isLoading: boolean;
   data: SalesOrdersReportRes;
 }
 
-const mockData = {
-  summary: { totalOrdersBySalesman: 20, totalOrderByCustomer: 30 },
-  data: [
-    {
-      orderDate: 'Sun',
-      noOfOrders: 15,
-      TotalCustomerOrders: 32,
-    },
-    {
-      orderDate: 'Mon',
-      noOfOrders: 22,
-      TotalCustomerOrders: 24,
-    },
-    {
-      orderDate: 'Tues',
-      noOfOrders: 20,
-      TotalCustomerOrders: 15,
-    },
-    {
-      orderDate: 'Wed',
-      noOfOrders: 5,
-      TotalCustomerOrders: 35,
-    },
-    {
-      orderDate: 'Thur',
-      noOfOrders: 0,
-      TotalCustomerOrders: 0,
-    },
-    {
-      orderDate: 'Frid',
-      noOfOrders: 0,
-      TotalCustomerOrders: 0,
-    },
-    {
-      orderDate: 'Sat',
-      yourOrders: 0,
-      TotalCustomerOrders: 0,
-    },
-  ],
-};
+const mockData = [
+  {
+    order_date_range: '14-04-2024 - 14-04-2024',
+    totalOrdersBySalesman: 0,
+    totalOrderByCustomer: 0,
+  },
+  {
+    order_date_range: '15-04-2024 - 15-04-2024',
+    totalOrdersBySalesman: 3,
+    totalOrderByCustomer: 5,
+  },
+  {
+    order_date_range: '16-04-2024 - 16-04-2024',
+    totalOrdersBySalesman: 9,
+    totalOrderByCustomer: 11,
+  },
+  {
+    order_date_range: '17-04-2024 - 17-04-2024',
+    totalOrdersBySalesman: 5,
+    totalOrderByCustomer: 8,
+  },
+  {
+    order_date_range: '18-04-2024 - 18-04-2024',
+    totalOrdersBySalesman: 2,
+    totalOrderByCustomer: 6,
+  },
+  {
+    order_date_range: '19-04-2024 - 19-04-2024',
+    totalOrdersBySalesman: 0,
+    totalOrderByCustomer: 4,
+  },
+];
 
 export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
-  const chartData = React.useMemo(() => {
-    let tempData = [...(data?.data || [])];
-    return (
-      tempData
-        .sort((a, b) => moment(a?.orderDate).diff(moment(b?.orderDate)))
-        .map((item) => ({
+  const [isAllDatesOfCurrentYear, setIsAllDatesOfCurrentYear] =
+    React.useState(true);
+  const orderSummary = React.useMemo(
+    () => ({
+      totalOrdersBySalesman: sumBy(data, 'totalOrdersBySalesman') || 0,
+      totalOrderByCustomer: sumBy(data, 'totalOrderByCustomer') || 0,
+    }),
+    [data]
+  );
+  const chartData = React.useMemo(
+    () =>
+      data?.map((item) => {
+        const dateRange = item.order_date_range.split(' - ');
+        if (
+          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
+          !checkIfDateIsOfCurrentYear(dateRange[1])
+        ) {
+          setIsAllDatesOfCurrentYear(false);
+        }
+        return {
           ...item,
-          TotalCustomerOrders: Number(item.TotalCustomerOrders),
-          orderDate:
-            tempData.length > 6
-              ? getFormattedDate(item.orderDate, 'short-simple')
-                  .split(' ')
-                  .join('\n')
-              : getFormattedDate(item.orderDate, 'short-simple'),
-        })) || []
-    );
-  }, [data]);
+          order_date_range: getChartDateLabel(
+            dateRange[0],
+            dateRange[1],
+            'DD-MM-YYYY'
+          ),
+        };
+      }) || [],
+    [data]
+  );
 
   const maxOrders = isEmpty(chartData)
     ? 0
     : Math.max(
         ...chartData.map((item) =>
-          Math.max(item.noOfOrders, item.TotalCustomerOrders)
+          Math.max(item.totalOrdersBySalesman, item.totalOrderByCustomer)
         )
       );
 
@@ -95,14 +105,14 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
     () => [
       {
         label: 'Total Your Orders',
-        value: data?.summary?.totalOrdersBySalesman || 0,
+        value: orderSummary.totalOrdersBySalesman,
       },
       {
         label: 'Total Customer Orders',
-        value: data?.summary?.totalOrderByCustomer || 0,
+        value: orderSummary.totalOrderByCustomer,
       },
     ],
-    [data?.summary]
+    [data]
   );
 
   const chartLegendData = [
@@ -165,7 +175,7 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
           style={{ background: { fill: 'white' } }} // Set background to transparent
         >
           <VictoryAxis
-            tickValues={chartData.map((item) => item.orderDate)}
+            tickValues={chartData.map((item) => item.order_date_range)}
             style={{
               axis: { stroke: colors['lightTheme'].background },
               tickLabels: {
@@ -191,12 +201,22 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
                 ...globalStyles.ttHovesMedium12,
               },
             }}
+            tickLabelComponent={
+              <VictoryLabel
+                textAnchor="middle"
+                verticalAnchor="start"
+                // since date string will be long for different year, so there should be tilted date label,
+                // otherwise it will collide with other labels
+                angle={isAllDatesOfCurrentYear ? 0 : 45}
+                dx={isAllDatesOfCurrentYear ? 0 : 10}
+              />
+            }
           />
           <VictoryGroup offset={8}>
             <VictoryBar
               data={chartData}
-              x="orderDate"
-              y="noOfOrders"
+              x="order_date_range"
+              y="totalOrdersBySalesman"
               barWidth={15}
               style={{
                 data: { fill: colors['lightTheme'].brandiesBlue },
@@ -207,8 +227,8 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
             />
             <VictoryBar
               data={chartData}
-              x="orderDate"
-              y="TotalCustomerOrders"
+              x="order_date_range"
+              y="totalOrderByCustomer"
               barWidth={15}
               style={{
                 data: { fill: colors['lightTheme'].limeGreen },
