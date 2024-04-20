@@ -184,6 +184,16 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
                 // angle: 45,
               },
             }}
+            tickLabelComponent={
+              <VictoryLabel
+                textAnchor="middle"
+                verticalAnchor="start"
+                // since date string will be long for different year, so there should be tilted date label,
+                // otherwise it will collide with other labels
+                angle={isAllDatesOfCurrentYear ? 0 : 45}
+                dx={isAllDatesOfCurrentYear ? 0 : 10}
+              />
+            }
           />
 
           <VictoryAxis
@@ -201,16 +211,6 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
                 ...globalStyles.ttHovesMedium12,
               },
             }}
-            tickLabelComponent={
-              <VictoryLabel
-                textAnchor="middle"
-                verticalAnchor="start"
-                // since date string will be long for different year, so there should be tilted date label,
-                // otherwise it will collide with other labels
-                angle={isAllDatesOfCurrentYear ? 0 : 45}
-                dx={isAllDatesOfCurrentYear ? 0 : 10}
-              />
-            }
           />
           <VictoryGroup offset={8}>
             <VictoryBar
