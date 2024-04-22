@@ -580,6 +580,8 @@ export interface LineData {
   updatedQty?: number;
   promotionNames?: Array<string>;
   selected?: boolean;
+  name?: string;
+  minOrderQty?: string;
 }
 
 export interface invoiceLineSummary {

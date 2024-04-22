@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -7,9 +7,9 @@ import {
   useAppSelector,
   useLazyGetSchemeQuery,
   dispatch,
-  ProductLine,
   updateReOrderProductList,
   getReOrderProductsList,
+  LineData,
 } from '@zonofi/seller-rtk-store';
 import { CheckBox } from '../common';
 import { PromotionTag } from '../cart-stack';
@@ -21,7 +21,7 @@ import Divider from '../common/divider';
 import { QuantityHandlerButton } from './reorder-quantity-button';
 
 interface OrderedProductInfoCardViewProps {
-  item: ProductLine;
+  item: LineData;
   onPress: (id: number) => void;
   index?: number;
 }
@@ -57,8 +57,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   const handleCheck = (checked) => {
     if (!checked) {
-      // const data = [...selectedData, { ...item }];
-      // dispatch(updateReOrderProductsSelectedList(data));
       const newData = productsList?.map((i) => {
         if (item?.productVariant?.id === i?.productVariant?.id) {
           return { ...i, selected: true };
@@ -68,12 +66,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
       });
       dispatch(updateReOrderProductList(newData));
     } else {
-      // const data = [...selectedData];
-      // const filteredData = data?.filter(
-      //   (i) => i?.productVariant?.id !== item?.productVariant?.id
-      // );
-      // dispatch(updateReOrderProductsSelectedList(filteredData));
-
       const newData = productsList?.map((i) => {
         if (item?.productVariant?.id === i?.productVariant?.id) {
           return { ...i, selected: false };
@@ -118,7 +110,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
         isShowDefaultContainerStyle={false}
         containerStyles={[
           globalStyles.mV6,
-          // index === 0 && globalStyles.mT14,
           {
             flex: 1,
           },
@@ -142,12 +133,6 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
                   {item?.productVariant?.sku?.toString()}
                 </Text>
               </Text>
-              {/* {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                <NewTag
-                  containerStyle={globalStyles.mL12}
-                  textFontStyle={globalStyles.segoeUIBold8}
-                />
-              )} */}
               {item?.promotionIds?.map((item) => (
                 <PromotionTag
                   promotionType={schemeResponse?.data?.promotionType}
