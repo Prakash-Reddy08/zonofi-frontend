@@ -31,6 +31,7 @@ interface ApproveFooterProps {
     e: any,
     toggleBtn: boolean
   ) => any;
+  showNotify: boolean;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -41,6 +42,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   notifyToBuyerFlag,
   highlightBtn,
   keyboardHandler,
+  showNotify,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -189,26 +191,32 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
           Accept
         </button>
-        <button
-          style={{
-            backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
-            borderRadius: 16,
-            color: '#FFFFFF',
-            cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
-            border: notifyToBuyerFlag ? '1px solid #4481B4' : '1px solid grey',
-            borderWidth: highlightBtn === 'notify' ? 2 : 1,
-            padding: highlightBtn === 'notify' ? 7 : 8,
-            boxShadow:
-              highlightBtn === 'notify' ? '#4481b4c2 0px 0px 10px 1px' : 'none',
-          }}
-          onClick={handleNotifyToBuyer}
-          ref={notifyBtnRef}
-          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-          className="comms-font-size-regular"
-        >
-          <COMMS_SVGS.SendIcon />
-          Notify Buyer
-        </button>
+        {showNotify ? (
+          <button
+            style={{
+              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+              borderRadius: 16,
+              color: '#FFFFFF',
+              cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
+              border: notifyToBuyerFlag
+                ? '1px solid #4481B4'
+                : '1px solid grey',
+              borderWidth: highlightBtn === 'notify' ? 2 : 1,
+              padding: highlightBtn === 'notify' ? 7 : 8,
+              boxShadow:
+                highlightBtn === 'notify'
+                  ? '#4481b4c2 0px 0px 10px 1px'
+                  : 'none',
+            }}
+            onClick={handleNotifyToBuyer}
+            ref={notifyBtnRef}
+            onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+            className="comms-font-size-regular"
+          >
+            <COMMS_SVGS.SendIcon />
+            Notify Buyer
+          </button>
+        ) : null}
       </div>
     </footer>
   );

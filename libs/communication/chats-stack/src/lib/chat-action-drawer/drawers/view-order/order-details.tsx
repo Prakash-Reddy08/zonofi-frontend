@@ -308,6 +308,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     return false;
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
+  const showNotify = useMemo(() => {
+    return shouldApproveBeRendered && ['AddingItems'].includes(data?.status);
+  }, [shouldApproveBeRendered, data?.status]);
+
   useEffect(() => {
     if (deletedRowInput !== -1) {
       if (deletedRowInput === filteredData?.length) {
@@ -451,6 +455,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           notifyToBuyerFlag={notifyToBuyerFlag}
           highlightBtn={highlightBtn}
           keyboardHandler={handleKeyPress}
+          showNotify={showNotify}
         />
       )}
     </>
