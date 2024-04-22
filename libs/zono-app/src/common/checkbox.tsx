@@ -3,6 +3,8 @@ import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
 import { colors } from '../styles';
+import { AppName } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface CheckBoxProps {
   onPress?: (checked: boolean) => void;
@@ -17,6 +19,8 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
   disabled = false,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
+
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
 
   const handleCheckboxPress = () => {
     setChecked((prev) => {
@@ -43,6 +47,8 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
         uncheckedBorderColor={
           disabled
             ? colors['lightTheme'].grey25Opacity
+            : isZonoDigital
+            ? colors['lightTheme'].textSecondaryGRey
             : colors['lightTheme'].brandiesBlue
         }
       />

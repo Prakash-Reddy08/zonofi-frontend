@@ -17,6 +17,7 @@ import {
   POLineData,
   CartSummary,
   OrderData as OrderData1,
+  LineData,
 } from './model';
 import _ from 'lodash';
 
@@ -40,6 +41,8 @@ interface OrderData {
   cartSummary: CartSummary;
   currentPOFile?: PoOrderDetailsResponse;
   latestOrder?: OrderData1;
+  reOrderProductsList: LineData[];
+  reOrderProductsSelectedList: LineData[];
 }
 
 export const initialOrderState: OrderData = {
@@ -73,6 +76,8 @@ export const initialOrderState: OrderData = {
     totalOrderValue: 0,
     grossOrderNumber: 0,
   },
+  reOrderProductsList: [],
+  reOrderProductsSelectedList: [],
 };
 
 export const ordersSlice = createSlice({
@@ -122,6 +127,15 @@ export const ordersSlice = createSlice({
     },
     updateCartSummary(state, action: PayloadAction<CartSummary>) {
       state.cartSummary = action.payload;
+    },
+    updateReOrderProductList(state, action: PayloadAction<LineData[]>) {
+      state.reOrderProductsList = action.payload;
+    },
+    updateReOrderProductsSelectedList(
+      state,
+      action: PayloadAction<LineData[]>
+    ) {
+      state.reOrderProductsSelectedList = action.payload;
     },
     updatePOFileLine(
       state,
@@ -365,6 +379,8 @@ export const {
   updatePOFile,
   updateCurrentPoFile,
   updateLatestOrder,
+  updateReOrderProductList,
+  updateReOrderProductsSelectedList,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -377,6 +393,16 @@ export const getOrdersSliceState = (rootState: RootState): OrderData =>
 export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.principalWorkspaceDetails
+);
+
+export const getReOrderProductsList = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderProductsList
+);
+
+export const getReOrderProductsSelectedList = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderProductsSelectedList
 );
 
 export const getOrderRequest = createSelector(

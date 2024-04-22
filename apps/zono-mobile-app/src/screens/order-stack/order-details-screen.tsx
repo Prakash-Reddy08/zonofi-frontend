@@ -27,6 +27,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetOrderDetailsMutation,
+  updateReOrderProductList,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
@@ -221,9 +222,12 @@ export const OrderDetailsScreen: React.FC<
           headerText={Strings.ORDER_DETAILS}
           subHeaderText={selectedPrincipalAccount?.spaceName}
           showSearch
-          showReorder={false}
+          showReorder={true}
           showMenuOptions
-          onReorderClick={handleReorderModalPress}
+          onReorderClick={() => {
+            dispatch(updateReOrderProductList(response?.data?.lines));
+            handleReorderModalPress();
+          }}
           onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
           onSearchClick={showSearchModal}
           onGoBack={() => {

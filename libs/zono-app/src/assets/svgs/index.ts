@@ -177,6 +177,8 @@ import CheckIn from './CheckIn.svg';
 import CalendarIcon from './calendarIcon.svg';
 import InvoiceCleared from './invoiceCleared.svg';
 import LockIcon from './lock_icon.svg';
+import NeonGreenCheck from './neonGreenCheck.svg';
+import BlackCheckmark from './blackCheckmark.svg';
 import RightArrowDot from './right_arrow_dot.svg';
 
 export const SVGS = {
@@ -350,5 +352,7 @@ export const SVGS = {
   CalendarIcon: CalendarIcon,
   InvoiceCleared: InvoiceCleared,
   LockIcon: LockIcon,
+  NeonGreenCheck: NeonGreenCheck,
+  BlackCheckmark: BlackCheckmark,
   RightArrowDot: RightArrowDot,
 };
