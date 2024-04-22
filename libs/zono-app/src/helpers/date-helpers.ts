@@ -41,7 +41,8 @@ export const formatDateWithYearCheck = (
 export const getChartDateLabel = (
   startDate: string,
   endDate: string,
-  format: string
+  format: string,
+  isIncludeCurrentYear: boolean = true
 ) => {
   const currentYear = moment().year();
   const tempStartDate = moment(startDate, format);
@@ -62,19 +63,13 @@ export const getChartDateLabel = (
     return formatDateWithYearCheck(tempStartDate.format());
   }
 
-  // if (startMonth === endMonth && startYear === endYear) {
-  //   return `${
-  //     (tempStartDate.format('D'), formatDateWithYearCheck(tempEndDate.format()))
-  //   }, `;
-  // }
-
   if (startYear === endYear) {
     return `${formatDateWithYearCheck(
       tempStartDate.format(),
-      startYear === currentYear
+      startYear === currentYear && isIncludeCurrentYear
     )}\n${formatDateWithYearCheck(
       tempEndDate.format(),
-      startYear === currentYear
+      startYear === currentYear && isIncludeCurrentYear
     )}`;
   }
 

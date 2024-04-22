@@ -75,22 +75,17 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
     () =>
       data?.map((item) => {
         const dateRange = item.order_date_range.split(' - ');
-        if (
-          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
-          !checkIfDateIsOfCurrentYear(dateRange[1])
-        ) {
-          setIsAllDatesOfCurrentYear(false);
-        }
         return {
           ...item,
           order_date_range: getChartDateLabel(
             dateRange[0],
             dateRange[1],
-            'DD-MM-YYYY'
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
           ),
         };
       }) || [],
-    [data]
+    [data, isAllDatesOfCurrentYear]
   );
 
   const maxOrders = isEmpty(chartData)
@@ -125,6 +120,21 @@ export const OrdersBarChart: React.FC<Props> = ({ isLoading, data }) => {
       label: Strings.CUSTOMER_ORDERS,
     },
   ];
+
+  React.useEffect(() => {
+    if (!isEmpty(data)) {
+      setIsAllDatesOfCurrentYear(
+        data.every((item) => {
+          const dateRange = item.order_date_range.split(' - ');
+          return (
+            checkIfDateIsOfCurrentYear(dateRange[0]) ||
+            checkIfDateIsOfCurrentYear(dateRange[1])
+          );
+        })
+      );
+    }
+  }, [data]);
+
   return (
     <View
       style={[

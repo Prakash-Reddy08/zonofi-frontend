@@ -81,40 +81,51 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
 
   const maxPayment = isEmpty(data?.data)
     ? 0
-    : Math.max(...data?.data.map((item) => Math.abs(item.paymentsMaid)));
+    : Math.max(
+        ...(data?.data.map((item) => Math.abs(item.paymentsMaid)) || [])
+      );
 
   const chartData = React.useMemo(
     () =>
       data?.data.map((item) => {
         const dateRange = item.payments_date_range.split(' - ');
-        if (
-          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
-          !checkIfDateIsOfCurrentYear(dateRange[1])
-        ) {
-          setIsAllDatesOfCurrentYear(false);
-        }
         return {
           ...item,
           payments_date_range: getChartDateLabel(
             dateRange[0],
             dateRange[1],
-            'DD-MM-YYYY'
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
           ),
         };
       }) || [],
-    [data?.data]
+    [data?.data, isAllDatesOfCurrentYear]
   );
 
   const chartLegendData = [
     {
       boxFillColor: colors['lightTheme'].lightPurple,
-      label: Strings.PAYMENTS_MAID,
+      label: Strings.PAYMENTS_MADE,
     },
   ];
 
   const yformatTick = (value) => {
     return formatLargeNumber(value);
   };
+
+  React.useEffect(() => {
+    if (!isEmpty(data?.data)) {
+      setIsAllDatesOfCurrentYear(
+        data?.data.every((item) => {
+          const dateRange = item.payments_date_range.split(' - ');
+          return (
+            checkIfDateIsOfCurrentYear(dateRange[0]) ||
+            checkIfDateIsOfCurrentYear(dateRange[1])
+          );
+        })
+      );
+    }
+  }, [data?.data]);
 
   return (
     <View
@@ -143,7 +154,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
               { color: colors['lightTheme'].textPrimaryGrey },
             ]}
           >
-            {Strings.PAYMENTS_MAID}
+            {Strings.PAYMENTS_MADE}
           </Text>
         </View>
       </View>
