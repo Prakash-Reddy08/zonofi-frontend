@@ -5,6 +5,7 @@ import {
   OnGuestUserAuthenticated,
   useLazyGetCustomerInviteDetailsQuery,
 } from '@zonofi/zono-money-store';
+import axios from 'axios';
 import React, { useEffect } from 'react';
 import {
   useLocation,
@@ -32,14 +33,39 @@ export const InviteLoadingScreen: React.FC = () => {
     useLazyGetCustomerInviteDetailsQuery();
 
   useEffect(() => {
+    console.log('1st console log');
     if (token) {
       dispatch(OnGuestUserAuthenticated(token));
     }
   }, [token]);
 
   useEffect(() => {
+    console.log('2nd consle log');
     if (inviteId) {
-      fetchInviteDetails(inviteId);
+      console.log('before fetching inviteId', inviteId);
+      const url = `https://api-qa.zono.digital/invite/${inviteId}`;
+      // fetchInviteDetails(inviteId);
+      // Define the URL
+
+      // Make a GET request using Axios
+      axios
+        .get(url)
+        .then((response) => {
+          // Log the response data
+          console.log('Response:', response.data);
+
+          // Store the response data in a variable or wherever you need
+          // For example, you can assign it to a variable
+          const responseData = response.data;
+
+          // Now you can work with the responseData object
+          // For example, you can access its properties like responseData.propertyName
+        })
+        .catch((error) => {
+          // Log any errors that occurred during the Axios request
+          console.error('Axios Error:', error);
+        });
+      console.log('after fetching inviteId', inviteId);
     }
   }, [inviteId]);
 
@@ -61,11 +87,13 @@ export const InviteLoadingScreen: React.FC = () => {
       const urlParams = getQueryParams(reqParam);
       url = `${url}&${urlParams}`;
     }
-
+    console.log('1');
     window.location.assign(url);
+    console.log('2');
   };
 
   useEffect(() => {
+    console.log('before get redirecut url', redirectUrl);
     if (redirectUrl) {
       getRedirectUrl();
     } else if (inviteDetailsResponse?.isSuccess) {
@@ -80,6 +108,7 @@ export const InviteLoadingScreen: React.FC = () => {
       else navigate(WEBROUTES.ERROR_SCREEN);
     }
   }, [inviteDetailsResponse, invoiceId, orderId, redirectUrl]);
+  console.log('loader rendering');
 
   return (
     <div
