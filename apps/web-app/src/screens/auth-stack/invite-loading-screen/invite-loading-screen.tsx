@@ -3,6 +3,7 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
   OnGuestUserAuthenticated,
+  onSuccess,
   useLazyGetCustomerInviteDetailsQuery,
 } from '@zonofi/zono-money-store';
 import axios from 'axios';
@@ -49,14 +50,31 @@ export const InviteLoadingScreen: React.FC = () => {
 
       // Make a GET request using Axios
       axios
-        .get(url)
+        .get(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
         .then((response) => {
           // Log the response data
           console.log('Response:', response.data);
-
           // Store the response data in a variable or wherever you need
           // For example, you can assign it to a variable
           const responseData = response.data;
+          dispatch(onSuccess(responseData));
+          if (redirectUrl) {
+            getRedirectUrl();
+          } else {
+            if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+            else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+            else if (docNumbers.length > 0)
+              navigate(
+                `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+                  .map((docNumber) => `docNumbers=${docNumber}`)
+                  .join('&')}`
+              );
+            else navigate(WEBROUTES.ERROR_SCREEN);
+          }
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
@@ -92,23 +110,23 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2');
   };
 
-  useEffect(() => {
-    console.log('before get redirecut url', redirectUrl);
-    if (redirectUrl) {
-      getRedirectUrl();
-    } else if (inviteDetailsResponse?.isSuccess) {
-      if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-      else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-      else if (docNumbers.length > 0)
-        navigate(
-          `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
-            .map((docNumber) => `docNumbers=${docNumber}`)
-            .join('&')}`
-        );
-      else navigate(WEBROUTES.ERROR_SCREEN);
-    }
-  }, [inviteDetailsResponse, invoiceId, orderId, redirectUrl]);
-  console.log('loader rendering');
+  // useEffect(() => {
+  //   console.log('before get redirecut url', redirectUrl);
+  //   if (redirectUrl) {
+  //     getRedirectUrl();
+  //   } else if (inviteDetailsResponse?.isSuccess) {
+  //     if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+  //     else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+  //     else if (docNumbers.length > 0)
+  //       navigate(
+  //         `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+  //           .map((docNumber) => `docNumbers=${docNumber}`)
+  //           .join('&')}`
+  //       );
+  //     else navigate(WEBROUTES.ERROR_SCREEN);
+  //   }
+  // }, [inviteDetailsResponse, invoiceId, orderId, redirectUrl]);
+  // console.log('loader rendering');
 
   return (
     <div
