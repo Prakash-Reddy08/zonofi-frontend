@@ -16,13 +16,13 @@ interface ReorderHeaderProps {
 export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
   handleCloseModalPress,
 }) => {
-  const Products = useAppSelector(getReOrderProductsList);
+  const products = useAppSelector(getReOrderProductsList);
 
-  const totalProductsCount = Products?.length;
+  const totalProductsCount = products?.length;
 
   const selectedProducts = () => {
     dispatch(
-      updateReOrderProductList(Products?.map((i) => ({ ...i, selected: true })))
+      updateReOrderProductList(products?.map((i) => ({ ...i, selected: true })))
     );
   };
 

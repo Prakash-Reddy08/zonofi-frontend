@@ -575,6 +575,8 @@ export interface LineData {
   refOrderNumber: string;
   invoiceLineSummary: invoiceLineSummary;
   selected?: boolean;
+  name?: string;
+  minOrderQty?: string;
 }
 
 export interface invoiceLineSummary {
