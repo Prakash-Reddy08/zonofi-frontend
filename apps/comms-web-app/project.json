@@ -55,7 +55,8 @@
       "options": {
         "buildTarget": "comms-web-app:build",
         "hmr": false,
-        "port": 4201
+        "port": 443,
+        "host": "https://d2cw6sl2ssxnsz.cloudfront.net"
       },
       "configurations": {
         "development": {
@@ -91,7 +92,8 @@
       "executor": "@nrwl/web:file-server",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "port": 4201
+        "port": 443,
+        "host": "https://d2cw6sl2ssxnsz.cloudfront.net"
       },
       "configurations": {
         "development": {
