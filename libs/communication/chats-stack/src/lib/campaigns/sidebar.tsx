@@ -103,7 +103,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             setindexHistory={setindexHistory}
           />
         )}
-        {Tab === 'TEXT' && (
+        {Tab === 'FontStyles' && (
           <TextTab
             setArrayObjectsLayer={setArrayObjectsLayer}
             arrayObjectsLayer={arrayObjectsLayer}
@@ -114,7 +114,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             handleStyleChange={handleStyleChange}
           />
         )}
-        {Tab === 'Elements' && (
+        {Tab === 'TEXT' && (
           <Elements
             setArrayObjectsLayer={setArrayObjectsLayer}
             arrayObjectsLayer={arrayObjectsLayer}

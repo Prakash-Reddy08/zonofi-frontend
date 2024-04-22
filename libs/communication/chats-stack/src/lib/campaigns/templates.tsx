@@ -1,25 +1,24 @@
 import React, { useRef, useContext, useState } from 'react';
-import {
-  Text,
-} from 'react-konva';
-import { CanvasBackground} from './campaigns';
+import { Text } from 'react-konva';
+import { CanvasBackground } from './campaigns';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
-import {
-  StyleSheet,
-  TextInput,
-} from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import './konva.scss';
 import _ from 'lodash';
+import { randomObj } from './diwali';
+import { goodMorning } from './goodmorning';
 
 interface TemplatesProps {
   canvasDataList: any[];
   setSelectedCanvasLayout: any;
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
-  setBackgroundCanvasImage: React.Dispatch<React.SetStateAction<CanvasBackground>>;
-  setEntityId: React.Dispatch<React.SetStateAction<string>>
+  setBackgroundCanvasImage: React.Dispatch<
+    React.SetStateAction<CanvasBackground>
+  >;
+  setEntityId: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -27,7 +26,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setSelectedCanvasLayout,
   setShowCanvas,
   setBackgroundCanvasImage,
-  setEntityId
+  setEntityId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -47,6 +46,122 @@ export const Templates: React.FC<TemplatesProps> = ({
       {text}
     </Text>
   );
+
+  const parseLinearGradientString = (linearGradientString) => {
+    const angleRegex = /(\d+)deg/;
+    const colorStops = [];
+    let startPointX = 0;
+    let startPointY = 0;
+
+    const angleMatch = linearGradientString.match(angleRegex);
+    if (angleMatch) {
+      const startYMatch = linearGradientString.match(/(\d+)%\)/);
+      startPointY = startYMatch ? parseFloat(startYMatch[1]) * 10.8 : 0; // Convert percentage to pixels
+    }
+
+    const regex = /rgba?\([^)]+\)\s*\d*%?/g;
+    linearGradientString.replace(regex, (match, offset) => {
+      if (offset === 0) {
+        const angleXMatch = linearGradientString.match(/(\d+)deg/);
+        startPointX = angleXMatch ? parseInt(angleXMatch[1]) * 10.8 : 0;
+      } else {
+        const stopParts = match.split(' ');
+        const color = stopParts.slice(0, -1).join(' ');
+        colorStops.push(parseFloat(stopParts[stopParts.length - 1]) / 100);
+        colorStops.push(color);
+      }
+    });
+
+    return {
+      fillLinearGradientColorStops: colorStops,
+      fillLinearGradientStartPointX: startPointX,
+      fillLinearGradientStartPointY: startPointY,
+      fillPriority: 'linear-gradient',
+    };
+  }
+  const transformToExpectedFormat = (randomObj) => {
+    const expectedFormatJson = {
+      attrs: {
+        width: randomObj.width,
+        height: randomObj.height,
+      },
+      className: 'Stage',
+      children: [],
+      preview: '',
+      entityId: '7b2372ce-ad78-4ec9-b663-1740d54c7f9a',
+    };
+
+    randomObj.pages.forEach((page) => {
+      const layer = {
+        attrs: {},
+        className: 'Layer',
+        children: [],
+      };
+
+      page.children.forEach((child) => {
+        let childObject = null;
+
+        if (child.type === 'figure' && child.subType === 'rect') {
+          childObject = {
+            className: 'Rect',
+            attrs: {
+              width: child.width,
+              height: child.height,
+              ...parseLinearGradientString(child.fill),
+              background: false,
+            },
+          };
+        } else if (child.type === 'image') {
+          childObject = {
+            className: 'Image',
+            attrs: {
+              width: child.width,
+              height: child.height,
+              src: child.src,
+              x: child.x,
+              y: child.y,
+              draggable: child.draggable,
+              id: child.id,
+            },
+          };
+        } else if (child.type === 'text') {
+          // Convert 'text' to Text object
+          childObject = {
+            className: 'Text',
+            attrs: {
+              textEditVisible: false,
+              fill: child.fill,
+              textValue: child.text,
+              fontSize: child.fontSize,
+              fontFamily: child.fontFamily,
+              width: child.width,
+              y: child.y,
+              x: child.x,
+              height: child.height,
+              fontStyle: child.fontStyle,
+              id: child.id,
+              type: 'text',
+              draggable: child.draggable,
+            },
+          };
+        }
+
+        // Add the converted child object to the layer's children array
+        if (childObject) {
+          layer.children.push(childObject);
+        }
+      });
+
+      // Add the layer to the expectedFormatJson children array
+      expectedFormatJson.children.push(layer);
+    });
+
+    return expectedFormatJson;
+  };
+
+  const transformed = transformToExpectedFormat(randomObj);
+
+  console.log('transformed', transformed);
 
   return (
     <div style={styles.container}>
@@ -172,13 +287,13 @@ export const Templates: React.FC<TemplatesProps> = ({
                     borderWidth: hovered ? 2 : 0,
                     borderStyle: hovered && 'solid',
                     borderColor: hovered ? '#b88bfe' : 'none',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
                   }}
                   onClick={() => {
-                    setEntityId(uuidv4())
+                    setEntityId(uuidv4());
                     setSelectedCanvasLayout({});
-                    setShowCanvas(true)
-                    setBackgroundCanvasImage({})
+                    setShowCanvas(true);
+                    setBackgroundCanvasImage({});
                   }}
                 >
                   {getText(
@@ -188,7 +303,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
               )}
             </Hoverable>
-            {canvasDataList?.map((data) => {
+            {[transformed]?.map((data) => {
               return (
                 <Hoverable>
                   {({ hovered }) => (
@@ -203,7 +318,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                         marginBottom: 14,
                       }}
                       onClick={() => {
-                        setEntityId(data?.entityId)
+                        setEntityId(data?.entityId);
                         setSelectedCanvasLayout(data);
                         setShowCanvas(true);
                       }}
@@ -341,7 +456,6 @@ const styles = StyleSheet.create({
     marginRight: 12,
     backgroundColor: colors.white.color,
     borderRadius: 4,
-    
   },
   templateContainer: {
     padding: 12,

@@ -213,6 +213,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         backgroundGradients: {
           fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
           fillLinearGradientColorStops: newObj?.fillLinearGradientColorStops,
+          fillLinearGradientStartPointY: newObj?.fillLinearGradientStartPointY,
           fillPriority: newObj?.fillPriority,
         },
       });
@@ -225,6 +226,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       });
     }
   };
+  console.log(backgroundCanvasImage, 'backgroundCanvasImage');
 
   useEffect(() => {
     if (
@@ -318,108 +320,108 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         handleStyleChange={handleStyleChange}
       />
       <View style={styles.separator} />
-      <Stage
-        ref={stageRef}
-        width={virtualWidth}
-        height={virtualHeight}
-        onMouseDown={(e) => {
-          const clickedOnEmpty = e.target === e.target.getStage();
-          if (clickedOnEmpty) {
-            setSelectedObject(null);
-          }
-        }}
-        style={styles.stageContainer}
-      >
-        <Layer>
-          {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
-            <Image
-              image={image_}
-              width={window.innerWidth - 600}
-              zIndex={-1}
-              height={window.innerHeight}
-              // draggable={true}
-              src={backgroundCanvasImage?.backgroundImage}
-              background
-              onMouseDown={(e) => {
-                setSelectedObject(null);
-              }}
-            />
-          ) : (
-            <Rect
-              {...rectElement}
-              width={window.innerWidth}
-              height={window.innerHeight}
-              zIndex={-1}
-              fill={
-                !_.isEmpty(backgroundCanvasImage?.backgroundColor)
-                  ? backgroundCanvasImage?.backgroundColor
-                  : rectElement?.fill ?? '#FFFFFF'
-              }
-              {...(!_.isEmpty(
-                backgroundCanvasImage?.backgroundGradients
-                  ?.fillLinearGradientColorStops
-              )
-                ? { ...backgroundCanvasImage?.backgroundGradients }
-                : {})}
-              // draggable
-              onMouseDown={(e) => {
-                setSelectedObject(null);
-              }}
-            />
-          )}
+        <Stage
+          ref={stageRef}
+          width={virtualWidth}
+          height={virtualHeight}
+          onMouseDown={(e) => {
+            const clickedOnEmpty = e.target === e.target.getStage();
+            if (clickedOnEmpty) {
+              setSelectedObject(null);
+            }
+          }}
+          style={styles.stageContainer}
+        >
+          <Layer>
+            {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
+              <Image
+                image={image_}
+                width={window.innerWidth - 600}
+                zIndex={-1}
+                height={window.innerHeight}
+                // draggable={true}
+                src={backgroundCanvasImage?.backgroundImage}
+                background
+                onMouseDown={(e) => {
+                  setSelectedObject(null);
+                }}
+              />
+            ) : (
+              <Rect
+                {...rectElement}
+                width={window.innerWidth}
+                height={window.innerHeight}
+                zIndex={-1}
+                fill={
+                  !_.isEmpty(backgroundCanvasImage?.backgroundColor)
+                    ? backgroundCanvasImage?.backgroundColor
+                    : rectElement?.fill ?? '#FFFFFF'
+                }
+                {...(!_.isEmpty(
+                  backgroundCanvasImage?.backgroundGradients
+                    ?.fillLinearGradientColorStops
+                )
+                  ? { ...backgroundCanvasImage?.backgroundGradients }
+                  : {})}
+                // draggable
+                onMouseDown={(e) => {
+                  setSelectedObject(null);
+                }}
+              />
+            )}
 
-          {arrayObjectsLayer &&
-            arrayObjectsLayer.map((item, index) => {
-              return item.type === 'StickerImage' ? (
-                <IndividualStickerData
-                  imageProps={item}
-                  isSelected={selectedObject && item.id === selectedObject.id}
-                  onSelect={() => {
-                    setSelectedObject(item);
-                  }}
-                  onChange={(newAttrs) => {
-                    const items = arrayObjectsLayer.slice();
-                    items[index] = newAttrs;
-                    setArrayObject(items);
-                  }}
-                />
-              ) : item.type === 'uploadImage' ? (
-                <SingleImage
-                  imageProps={{ ...item, image: item?.src || item?.image }}
-                  isSelected={selectedObject && item.id === selectedObject.id}
-                  onSelect={() => {
-                    setSelectedObject(item);
-                  }}
-                  onChange={(newAttrs) => {
-                    const items = arrayObjectsLayer.slice();
-                    items[index] = newAttrs;
-                    setArrayObject(items);
-                  }}
-                />
-              ) : item?.type === 'text' ? (
-                <Texto
-                  onSelect={() => {
-                    selectShape(item, index + 1);
-                  }}
-                  shapeProps={item}
-                  isSelected={selectedObject && item.id === selectedObject.id}
-                  handleTextDblClick={(e) => handleTextDblClick(e, index)}
-                  index={index}
-                  onChange={(newAttrs) => {
-                    const items = arrayObjectsLayer.slice();
-                    items[index] = newAttrs;
-                    setArrayObject(items);
-                  }}
-                  onChangeEvent={(newAttrs) => {
-                    const items = arrayObjectsLayer.slice();
-                    items[index] = newAttrs;
-                    setArrayObjectEvent(items);
-                  }}
-                />
-              ) : null;
-            })}
-        </Layer>
-      </Stage>
+            {arrayObjectsLayer &&
+              arrayObjectsLayer.map((item, index) => {
+                return item.type === 'StickerImage' ? (
+                  <IndividualStickerData
+                    imageProps={item}
+                    isSelected={selectedObject && item.id === selectedObject.id}
+                    onSelect={() => {
+                      setSelectedObject(item);
+                    }}
+                    onChange={(newAttrs) => {
+                      const items = arrayObjectsLayer.slice();
+                      items[index] = newAttrs;
+                      setArrayObject(items);
+                    }}
+                  />
+                ) : item.type === 'uploadImage' ? (
+                  <SingleImage
+                    imageProps={{ ...item, image: item?.src || item?.image }}
+                    isSelected={selectedObject && item.id === selectedObject.id}
+                    onSelect={() => {
+                      setSelectedObject(item);
+                    }}
+                    onChange={(newAttrs) => {
+                      const items = arrayObjectsLayer.slice();
+                      items[index] = newAttrs;
+                      setArrayObject(items);
+                    }}
+                  />
+                ) : item?.type === 'text' ? (
+                  <Texto
+                    onSelect={() => {
+                      selectShape(item, index + 1);
+                    }}
+                    shapeProps={item}
+                    isSelected={selectedObject && item.id === selectedObject.id}
+                    handleTextDblClick={(e) => handleTextDblClick(e, index)}
+                    index={index}
+                    onChange={(newAttrs) => {
+                      const items = arrayObjectsLayer.slice();
+                      items[index] = newAttrs;
+                      setArrayObject(items);
+                    }}
+                    onChangeEvent={(newAttrs) => {
+                      const items = arrayObjectsLayer.slice();
+                      items[index] = newAttrs;
+                      setArrayObjectEvent(items);
+                    }}
+                  />
+                ) : null;
+              })}
+          </Layer>
+        </Stage>
 
       <div style={styles.flexCenter}>
         <label
@@ -518,7 +520,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 108,
     marginTop: 50,
-    marginLeft: 108,
+    alignSelf: 'center',
+    borderColor: '#d5d5d4',
+    borderStyle: 'solid',
+    bordereWidth: 1,
   },
   selectedText: {
     color: 'red',

@@ -46,7 +46,7 @@ interface BackgroundsProps {
   setBackgroundCanvasImage: React.Dispatch<
     React.SetStateAction<CanvasBackground>
   >;
-  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 interface Gradient {
@@ -63,7 +63,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   setindexHistory,
   handleStyleChange,
   setBackgroundCanvasImage,
-  setShowCanvas
+  setShowCanvas,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -72,7 +72,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [colourPopup, setColourPopup] = useState(false);
   const [color, setColor] = useState('#4072D2');
   const [colorId, setColorId] = useState('');
-  const [backgroundsData, setBackgroundData] = useState<any[]>([])
+  const [backgroundsData, setBackgroundData] = useState<any[]>([]);
   const [loadedGradientColors, setLoadedGradientColor] = useState<Gradient[]>(
     []
   );
@@ -181,20 +181,18 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     active: false,
   });
 
-
   const getBackgroundsData = async () => {
     const backgroundData_ = backgrounds?.map(async (x) => {
       const backgroundUrl = await convertImageUrlToBase64(x);
-      return backgroundUrl
+      return backgroundUrl;
     });
     const result: any[] = await Promise.all(backgroundData_);
     setBackgroundData(result);
-  }
-
+  };
 
   useEffect(() => {
-    getBackgroundsData()
-  },[])
+    getBackgroundsData();
+  }, []);
 
   const inputRef = useRef(null) as any;
 
@@ -242,7 +240,10 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 Directions
               </p>
               <div
-                style={{ ...styles.directionContainer, ...{ marginTop: -19 } }}
+                style={{
+                  ...styles.directionContainer,
+                  ...{ marginTop: -19, position: 'relative', zIndex: 23234234 },
+                }}
               >
                 {gradientDirections?.map((x) => (
                   <p
@@ -410,14 +411,14 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     backgroundGradients: {
                       fillLinearGradientStartPoint: {
                         x: 0,
-                        y: 0
+                        y: 0,
                       },
                       fillLinearGradientEndPoint: {
                         x: 0,
-                        y: 0
+                        y: 0,
                       },
                       fillLinearGradientColorStops: [],
-                      fillPriority: ''
+                      fillPriority: '',
                     },
                   });
                   handleBackgroundChange(data?.backgroundCode);
@@ -538,32 +539,34 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => {
-            setHistory([]);
-            setShowCanvas(false);
-          }}>
-          <Icon
-            type="antdesign"
-            name="left"
-            color="#000000"
-            size={16}
-            style={{ marginRight: 10 }}
-          />
-        </TouchableOpacity>
-  
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            fontSize: 16,
-            marginBottom: 3,
-          }}
-        >
-          Back to Templates
-        </Text>
-      </View>
-      <View style={[styles.separator, {marginVertical: 0}]} />
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => {
+              setHistory([]);
+              setShowCanvas(false);
+            }}
+          >
+            <Icon
+              type="antdesign"
+              name="left"
+              color="#000000"
+              size={16}
+              style={{ marginRight: 10 }}
+            />
+          </TouchableOpacity>
+
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontSize: 16,
+              marginBottom: 3,
+            }}
+          >
+            Back to Templates
+          </Text>
+        </View>
+        <View style={[styles.separator, { marginVertical: 0 }]} />
         <Hoverable>
           {({ hovered }) => (
             <View

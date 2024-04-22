@@ -44,14 +44,15 @@ export interface StylesObj {
   zIndex?: number;
   fillLinearGradientColorStops?: any[];
   fillLinearGradientStartPointX?: number;
+  fillLinearGradientStartPointY?: number;
   fillPriority?: string;
   sticker?: boolean;
 }
 
 export const sidebarNav = [
   { id: 'IMAGES', text: 'Images' },
-  { id: 'TEXT', text: 'Font Styles' },
-  { id: 'Elements', text: 'Elements' },
+  { id: 'FontStyles', text: 'Font Styles' },
+  { id: 'TEXT', text: 'Text' },
 ];
 
 export interface StylesObject {
@@ -76,6 +77,7 @@ interface linearGradientColorProps {
   fillLinearGradientColorStops: (string | number)[];
   fillPriority: string;
   fillLinearGradientStartPointX?: number;
+  fillLinearGradientStartPointY?: number;
 }
 
 export interface CanvasBackground {
@@ -406,7 +408,7 @@ export const Campaigns: React.FC = () => {
   };
 
   const handleStyleChange = (selectedObject: StylesObj) => {
-    console.log('selectedObject', selectedObject);
+    
     const styles = {
       ...(selectedObject?.fill && { color: selectedObject.fill }),
       ...(selectedObject?.fontSize && {
