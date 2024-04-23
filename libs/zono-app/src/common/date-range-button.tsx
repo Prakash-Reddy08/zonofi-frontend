@@ -1,4 +1,9 @@
-import { Text, TouchableOpacity } from 'react-native';
+import {
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -10,9 +15,14 @@ interface Props {
     startDate: string;
     endDate: string;
   };
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
-export const DateRangeButton: React.FC<Props> = ({ onPress, dateRange }) => {
+export const DateRangeButton: React.FC<Props> = ({
+  onPress,
+  dateRange,
+  containerStyle,
+}) => {
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -26,6 +36,7 @@ export const DateRangeButton: React.FC<Props> = ({ onPress, dateRange }) => {
           borderColor: colors['lightTheme'].black,
           backgroundColor: colors['lightTheme'].white,
         },
+        containerStyle,
       ]}
     >
       <SVGS.CalendarIcon />
