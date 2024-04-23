@@ -65,7 +65,43 @@ const getStylesForExpdableRow = ({
   };
 };
 
-export const AllInclusiveTable = (props: any) => {
+interface AllInclusiveTableProps {
+  columns?: any;
+  data?: any;
+  ExpandableComponent?: any;
+  isExpandable?: any;
+  wrapperClassName?: any;
+  containerRef?: any;
+  currentActiveIndex?: any;
+  listItemRefs?: any;
+  isFixed?: any;
+  customStyles?: any;
+  TableStyles?: any;
+  minHeight?: any;
+  maxHeight?: any;
+  tableContainerStyles?: any;
+  onScrollList?: any;
+  overrideCellWidth?: boolean;
+}
+
+export const AllInclusiveTable = ({
+  columns,
+  data,
+  ExpandableComponent = null,
+  isExpandable = false,
+  wrapperClassName,
+  containerRef = null,
+  currentActiveIndex = -1,
+  listItemRefs,
+  isFixed,
+  customStyles,
+  TableStyles,
+  minHeight = '80vh',
+  maxHeight = '85vh',
+  tableContainerStyles,
+  onScrollList,
+  overrideCellWidth,
+}: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
   useEffect(() => {
@@ -80,22 +116,6 @@ export const AllInclusiveTable = (props: any) => {
     };
   }, []);
 
-  const {
-    columns,
-    data,
-    ExpandableComponent = null,
-    isExpandable = false,
-    wrapperClassName,
-    containerRef = null,
-    currentActiveIndex = -1,
-    listItemRefs,
-    isFixed,
-    customStyles,
-    TableStyles,
-    minHeight = '80vh',
-    maxHeight = '85vh',
-    tableContainerStyles,
-  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const tableInstance = useReactTable({
@@ -129,7 +149,7 @@ export const AllInclusiveTable = (props: any) => {
     const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
-      paddingRight: 20,
+      paddingRight: overrideCellWidth ? 12 : 20,
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
@@ -184,6 +204,7 @@ export const AllInclusiveTable = (props: any) => {
       }}
       className={wrapperClassName}
       ref={containerRef}
+      onScroll={onScrollList}
     >
       <Table
         className="generic-table"
@@ -209,14 +230,14 @@ export const AllInclusiveTable = (props: any) => {
                   style={{
                     textAlign: 'left',
                     paddingLeft: 12,
-                    paddingRight: 20,
+                    paddingRight: overrideCellWidth ? 12 : 20,
                     borderTop:
                       customStyles?.borderTop ??
                       `2px solid ${theme.table.highlight}`,
                     borderBottom:
                       customStyles?.borderBottom ??
                       `2px solid ${theme.table.highlight}`,
-                    minWidth: 100,
+                    minWidth: overrideCellWidth ? 'fit-content' : 100,
                     backgroundColor: theme.dropDown.background,
                   }}
                 >

@@ -7,6 +7,7 @@ import {
 import {
   AllInclusiveTable,
   ColumnConfig,
+  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -57,21 +58,32 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
       name: images.length === 0 ? 'Parsed Text' : 'Image to Text',
     },
     mappedItem: { name: 'Mapped Items', isComponent: true },
-    orderedQty: { name: 'Order Quantity' },
+    uploadedQuantity: { name: 'Order Quantity' },
   };
 
   const columns = useReactTableCell(tableConfig);
 
   const getRowCellDataMap = (data: OrderDataLine[]) =>
     data?.map((line) => ({
-      parsedText: line.uploadedName || '-',
+      parsedText: (
+        <div
+          style={{
+            fontSize: 14,
+            ...theme.fontConfig.semiBold,
+            color: theme.text.primary,
+          }}
+        >
+          {line?.uploadedProductName ?? '-'}
+        </div>
+      ),
       mappedItem: line?.productVariantId ? (
         <div
           style={{
-            fontSize: 16,
+            fontSize: 14,
             ...theme.fontConfig.regular,
             color: theme.text.primary,
           }}
+          className="comms-font-size-regular"
         >
           {line?.title}
         </div>
@@ -82,11 +94,22 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
             ...theme.fontConfig.regular,
             color: '#EA0500',
           }}
+          className="comms-font-size-regular"
         >
-          Not Mapped
+          Unmapped
         </div>
       ),
-      orderedQty: line?.uploadedQty || '-',
+      uploadedQuantity: (
+        <div
+          style={{
+            fontSize: 16,
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+          }}
+        >
+          {line.uploadedQuantity ?? '-'}
+        </div>
+      ),
     }));
 
   return (
@@ -151,12 +174,18 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
           )}
         </div>
       )}
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(lines) || []}
-        customStyles={{ borderTop: 'none' }}
-        tableContainerStyles={{ overflow: 'hidden' }}
-      />
+      {response?.isLoading ? (
+        <div style={{ flex: 1 }}>
+          <TableSkeleton columnCount={3} />
+        </div>
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(lines) || []}
+          customStyles={{ borderTop: 'none' }}
+          tableContainerStyles={{ overflow: 'hidden' }}
+        />
+      )}{' '}
     </div>
   );
 };

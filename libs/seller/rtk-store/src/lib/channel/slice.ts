@@ -21,7 +21,6 @@ import {
 } from './helpers';
 import _ from 'lodash';
 import { MessageAction, MessagePayload } from '../message';
-import { string } from 'prop-types';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -79,6 +78,7 @@ export interface CommsState {
   whatsappTemplateData: GetWhatsappTemplateResponse[];
   logInTracked: boolean;
   isSessionStarted: boolean;
+  zoai: Record<string, ChannelDetails>;
 }
 
 export const initialCommsState: CommsState = {
@@ -131,6 +131,7 @@ export const initialCommsState: CommsState = {
   whatsappTemplateData: [],
   logInTracked: false,
   isSessionStarted: false,
+  zoai: {},
 };
 
 export const commsSlice = createSlice({
@@ -247,17 +248,20 @@ export const commsSlice = createSlice({
           ...state.channels,
           ...state.appChannels,
           ...state.threads,
+          ...state.zoai,
         }[cId];
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
-        const { type, channelType } = updatedData;
+        const { type, channelType, channelName } = updatedData;
         const threadTypes = [
           ChannelTypeEnum.THREAD,
           ChannelTypeEnum.ISSUETHREAD,
           ChannelTypeEnum.CUSTOMERTHREAD,
         ] as string[];
         const targetState =
-          type === ChannelTypeEnum.APP
+          channelName === 'zo.ai'
+            ? state.zoai
+            : type === ChannelTypeEnum.APP
             ? state.appChannels
             : threadTypes.includes(type) || threadTypes.includes(channelType)
             ? state.threads
@@ -548,4 +552,9 @@ export const getLogInTracked = createSelector(
 export const getIsSessionStarted = createSelector(
   getCommsSliceState,
   (state) => state.isSessionStarted
+);
+
+export const getZoeyChannel = createSelector(
+  getCommsSliceState,
+  (state) => Object.keys(state.zoai)?.[0]
 );

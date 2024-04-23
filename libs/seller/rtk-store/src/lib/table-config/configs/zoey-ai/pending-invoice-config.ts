@@ -4,13 +4,26 @@ export const zoeyPendingInvoiceConfig: Record<
   ZoeyPendingInvoiceColumnKey,
   ColumnConfig
 > = {
+  invoice: {
+    name: 'Invoice',
+  },
+  status: {
+    name: 'Status',
+    isComponent: true,
+  },
   customerName: {
     name: 'Customer Name',
+    field: 'avatarNameStatus',
   },
-  totalInvoices: {
-    name: 'Total Invoices',
+  dueDate: {
+    name: 'Due Date',
+    alignment: 'flex-end',
   },
-  outstandingAmt: {
-    name: 'Outstanding Amount',
+  invoiceAmt: {
+    name: 'Invoice Amount',
+    alignment: 'flex-end',
+  },
+  action: {
+    name: '',
   },
 };

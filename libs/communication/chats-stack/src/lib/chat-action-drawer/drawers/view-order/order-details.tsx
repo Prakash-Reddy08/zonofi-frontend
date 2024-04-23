@@ -1,11 +1,16 @@
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import React, { KeyboardEvent, useEffect, useMemo, useState } from 'react';
+import React, {
+  KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ViewOrderTable } from './view-order-table';
 import { OrderData, OrderDataLine } from './interface';
 import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ManualProductMappingResponse,
   ProductVariants,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
@@ -13,34 +18,39 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
-  useManualProductMappingMutation,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
+import { ApproveFooter } from './approve-footer';
 
 interface OrderDetailsProps {
   data: OrderData;
   customerId: string;
   allowEdit: boolean;
   isPO: boolean;
-  onSave: (
-    id: number,
-    replace?: boolean,
-    replaceData?: ManualProductMappingResponse,
-    selectedPoLineId?: string
-  ) => any;
-  updateLines: (lines: OrderDataLine[]) => void;
-  editLineId: number;
-  setEditLineId: (val: number) => any;
-  onDelete: () => any;
-  onAddNewProduct: (product: ProductVariants) => any;
-  onIncrementDecrement: () => any;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  editLineId: string | number;
+  setEditLineId: (val: string | number) => void;
+  onDelete: () => void;
+  onAddNewProduct: (product: ProductVariants) => void;
+  onIncrementDecrement: () => void;
   saveLoading: boolean;
-  onReplace: (
-    replacedProductInfo: ManualProductMappingResponse,
-    selectedPoLineId: string
-  ) => any;
+  onReplace: (product: ProductVariants) => void;
+  filteredData: OrderDataLine[];
+  setFilteredData: (val: OrderDataLine[]) => void;
+  searchActive: boolean;
+  setSearchActive: (val: boolean) => void;
+  searchKey: string;
+  setSearchKey: (val: string) => void;
+  orderId: string;
+  onCloseActionDrawer: () => void;
+  notifyToBuyerFlag: boolean;
+  selectedPoLineId: string;
+  setSelectedPoLineId: (val: string) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -49,7 +59,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   allowEdit,
   isPO,
   onSave,
-  updateLines,
   editLineId,
   setEditLineId,
   onDelete,
@@ -57,16 +66,33 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   onIncrementDecrement,
   saveLoading,
   onReplace,
+  filteredData,
+  setFilteredData,
+  searchActive,
+  setSearchActive,
+  searchKey,
+  setSearchKey,
+  orderId,
+  onCloseActionDrawer,
+  notifyToBuyerFlag,
+  selectedPoLineId,
+  setSelectedPoLineId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
+  const searchInputRef = useRef(null);
+
   const [selectedTab, setSelectedTab] = useState('products');
-  const [activeRowInput, setActiveRowInput] = useState<number>();
-  const [filteredData, setFilteredData] = useState<OrderDataLine[]>([]);
-  const [searchKey, setSearchKey] = useState<string>('');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
+  const [highlightBtn, setHighlightBtn] = useState<
+    'approve' | 'notify' | undefined
+  >(undefined);
+  const [activeRowInput, setActiveRowInput] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
+    'price'
+  );
+  const [deletedRowInput, setDeletedRowInput] = useState(-1);
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -85,111 +111,147 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         : [fetchCfaProducts, fetchCfaProductsResponse],
     [loggedInUser, fetchCustomerProductsResponse, fetchCfaProductsResponse]
   );
-  const [replaceProduct, replaceProductResponse] =
-    useManualProductMappingMutation();
-
-  const onReplaceProduct = (selectedProduct: ProductVariants) => {
-    replaceProduct({
-      inviteId: customerId,
-      body: {
-        workspaceId: workspaceId,
-        POLines: [
-          {
-            POFileId: data?.poFileId,
-            POLineId: selectedPoLineId,
-            principleProductName: selectedProduct?.name,
-            productVariantId: selectedProduct?.productVariantId,
-            principalErpSku: selectedProduct?.sku,
-            isOrderSubmitted: true,
-          },
-        ],
-      },
-    });
-  };
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
+    setSearchActive(true);
     if (allowEdit) {
       if (value === '') setProductsList([]);
       else {
         fetchProducts({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          params: { pageNo: 1, pageSize: 10, customerId: customerId },
+          params: { pageNo: 1, pageSize: 40, customerId: customerId },
           body: { searchKey: value },
         });
-      }
-    } else {
-      if (value === '') setFilteredData(data?.lines);
-      else {
-        const matches = filteredData.filter(
-          (item) =>
-            item?.title
-              ?.toLowerCase()
-              .replace(' ', '')
-              .includes(searchKey.toLowerCase().replace(' ', '')) ||
-            item?.skuCode
-              ?.toLowerCase()
-              .replace(' ', '')
-              .includes(searchKey.toLowerCase().replace(' ', ''))
-        );
-        setFilteredData(matches);
       }
     }
   };
 
-  const keyboardHandler = (
-    actionType: string,
+  const handleKeyPress = (
     itemIndex: number,
-    event?: KeyboardEvent<HTMLInputElement>
+    jumpToFooter: boolean,
+    event: KeyboardEvent,
+    toggleBtn?: boolean
   ) => {
-    console.log(event, itemIndex);
-
-    if (actionType === 'blur') {
-      setActiveRowInput(-1);
-    } else if (event.shiftKey && event.code === 'Tab') {
+    if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (jumpToFooter || activeInputType === 'price') {
+        if (itemIndex === 0) {
+          return;
+        }
+        const nextIndex = itemIndex - 1;
+        setActiveRowInput(nextIndex);
+        !jumpToFooter && setActiveInputType('quantity');
+      } else if (toggleBtn) {
+        if (highlightBtn === 'notify') {
+          setHighlightBtn('approve');
+        } else {
+          setHighlightBtn(undefined);
+          setActiveRowInput(filteredData?.length - 1);
+          setActiveInputType('quantity');
+        }
+      } else {
+        setActiveInputType('price');
+      }
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (jumpToFooter || activeInputType === 'quantity') {
+        if (itemIndex === filteredData?.length - 1) {
+          setHighlightBtn('approve');
+        } else {
+          const nextIndex = itemIndex + 1;
+          setActiveRowInput(nextIndex);
+          !jumpToFooter && setActiveInputType('price');
+        }
+      } else if (toggleBtn) {
+        if (highlightBtn === 'approve') {
+          setHighlightBtn('notify');
+        } else {
+          setHighlightBtn(undefined);
+          setActiveRowInput(0);
+          setActiveInputType('price');
+        }
+      } else {
+        setActiveInputType('quantity');
+      }
+    } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (itemIndex === 0) {
         return;
       }
       const nextIndex = itemIndex - 1;
       setActiveRowInput(nextIndex);
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (itemIndex === data?.lines?.length - 1) {
+      if (itemIndex === filteredData?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
       setActiveRowInput(nextIndex);
+    } else if (event.key === 'Delete') {
+      const item = filteredData?.[activeRowInput];
+      setEditLineId(item?.productVariantId || item?.poFileLineId || '');
+      setDeletedRowInput(itemIndex);
+      onDelete();
+    } else if (event.code === 'KeyR') {
+      event.preventDefault();
+      const selectedLine = filteredData[activeRowInput];
+      if (selectedLine?.poFileLineId) {
+        let val = selectedLine?.productVariantId
+          ? selectedLine?.title
+          : selectedLine?.uploadedProductName;
+        let poFileLineId = selectedLine.poFileLineId || '';
+        setSearchKey(val);
+        setSearchActive(true);
+        searchInputRef?.current?.focus();
+        setSelectedPoLineId(poFileLineId);
+        onSearchHandler(val);
+        setEditLineId(
+          selectedLine?.productVariantId || selectedLine?.poFileLineId || ''
+        );
+      }
+    } else if (event.ctrlKey && event.code === 'KeyF') {
+      event.preventDefault();
+
+      setSearchActive(true);
+      searchInputRef?.current?.focus();
+
+      setActiveRowInput(-1);
+      setActiveInputType('price');
     }
   };
 
   const { action, ...rest } = columnConfigOrder;
   const viewConfig = { ...rest };
-
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
-  // const columnConfig = isEdit ? editConfig : viewConfig;
 
   const tabData: Record<string, JSX.Element> = {
     products: (
       <ViewOrderTable
         columnConfig={columnConfig}
         data={filteredData || []}
-        setData={(val) => {
-          keyboardHandler('blur', activeRowInput);
-          updateLines(val);
-        }}
-        activeRowInput={activeRowInput}
-        keyboardHandler={keyboardHandler}
+        setData={setFilteredData}
         onReplace={(val: string, poFileLineId: string) => {
           setSearchKey(val);
+          setSearchActive(true);
+          searchInputRef?.current?.focus();
           setSelectedPoLineId(poFileLineId);
           onSearchHandler(val);
         }}
         onSave={onSave}
         editLineId={editLineId}
         setEditLineId={setEditLineId}
-        onDelete={onDelete}
+        onDelete={() => {
+          setDeletedRowInput(activeRowInput);
+          onDelete();
+        }}
         saveLoading={saveLoading}
+        isEdit={allowEdit}
+        activeRowInput={activeRowInput}
+        activeInputType={activeInputType}
+        setActiveInputType={setActiveInputType}
+        setActiveRowInput={setActiveRowInput}
+        keyboardHandler={handleKeyPress}
       />
     ),
     orderData: (
@@ -203,10 +265,23 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   };
 
   useEffect(() => {
-    if (data?.lines?.length !== 0) {
-      setFilteredData(data?.lines || []);
+    if (!allowEdit) {
+      if (searchKey.length > 0) {
+        const matches = [...(data?.lines || [])].filter(
+          (item) =>
+            item?.title
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', '')) ||
+            item?.skuCode
+              ?.toLowerCase()
+              .replace(' ', '')
+              .includes(searchKey.toLowerCase().replace(' ', ''))
+        );
+        setFilteredData(matches);
+      } else setFilteredData(data?.lines);
     }
-  }, [data]);
+  }, [allowEdit, data, searchKey]);
 
   const tabs = isPO ? ['products', 'orderData'] : ['products'];
 
@@ -219,104 +294,170 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [fetchProductsResponse]);
 
-  useEffect(() => {
-    if (replaceProductResponse?.isSuccess) {
-      const updatedLineData = replaceProductResponse?.data;
+  const isCFAPermittedToCreateOrder = useGetIsUserPermitted([
+    'sales_order_write',
+  ]);
 
-      onReplace(updatedLineData, selectedPoLineId);
+  const shouldApproveBeRendered = useMemo(() => {
+    if (
+      !['distributor', 'sales'].includes(loggedInUser) &&
+      ['Submitted', 'AddingItems'].includes(data?.status)
+    ) {
+      return isCFAPermittedToCreateOrder && editLineId === -1;
     }
-  }, [replaceProductResponse]);
+    return false;
+  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
-  return (
+  const showNotify = useMemo(() => {
+    return shouldApproveBeRendered && ['AddingItems'].includes(data?.status);
+  }, [shouldApproveBeRendered, data?.status]);
+
+  useEffect(() => {
+    if (deletedRowInput !== -1) {
+      if (deletedRowInput === filteredData?.length) {
+        setActiveRowInput(filteredData?.length - 1);
+      } else {
+        setActiveRowInput(deletedRowInput);
+      }
+      setActiveInputType('price');
+      setDeletedRowInput(-1);
+    }
+  }, [filteredData]);
+
+  return _.isEmpty(data) ? (
     <section className="main-section">
-      <div className="order-header">
-        <div className="tab-navigator">
-          {tabs.map((tab, index) => (
-            <span
-              key={index}
-              className={`tab ${selectedTab === tab ? 'selected' : ''}`}
-              onClick={() => setSelectedTab(tab)}
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...(selectedTab === tab
-                  ? {
-                      color: theme.secondary,
-                      borderColor: theme.secondary,
-                    }
-                  : { color: '#808285', borderColor: 'transparent' }),
-              }}
-            >
-              {_.startCase(_.camelCase(tab))}
-            </span>
-          ))}
-        </div>
-
-        <div className="search-container">
-          <div className="search_bar">
-            <COMMS_SVGS.Search className="icon" />
-            <input
-              onChange={(e) => {
-                onSearchHandler(e.target.value);
-              }}
-              placeholder={'Search SKU, Product Name'}
-              style={theme.fontConfig.regular}
-              value={searchKey}
-            />
-            {searchKey?.length !== 0 && (
-              <COMMS_SVGS.CloseCross
-                className="close-icon"
-                onClick={() => {
-                  onSearchHandler('');
-                  setEditLineId(-1);
-                  setSelectedPoLineId(undefined);
+      <span
+        className="comms-font-size-medium"
+        style={{ ...theme.fontConfig.regular, padding: 16 }}
+      >
+        Items are not available in this order.
+      </span>
+    </section>
+  ) : (
+    <>
+      <section className="main-section">
+        <div className="order-header">
+          <div className="tab-navigator">
+            {tabs.map((tab, index) => (
+              <span
+                key={index}
+                className={`tab ${
+                  selectedTab === tab ? 'selected' : ''
+                } comms-font-size-regular`}
+                onClick={() => setSelectedTab(tab)}
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...(selectedTab === tab
+                    ? {
+                        color: theme.secondary,
+                        borderColor: theme.secondary,
+                      }
+                    : { color: '#808285', borderColor: 'transparent' }),
                 }}
-              />
-            )}
+              >
+                {_.startCase(_.camelCase(tab))}
+              </span>
+            ))}
           </div>
 
-          {fetchProductsResponse?.isLoading && (
-            <div className="product-list">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
-          {productsList.length !== 0 && (
-            <div className="product-list">
-              {productsList?.map((x) => (
-                <ProductCard
-                  product={x}
-                  lines={data?.lines}
-                  poFileLineId={selectedPoLineId}
-                  onAddNewProduct={() => {
-                    onAddNewProduct(x);
-                    setEditLineId(x?.id);
-                  }}
-                  onDelete={() => {
-                    onDelete();
-                    setEditLineId(x?.id);
-                  }}
-                  onIncrementDecrement={() => {
-                    onIncrementDecrement();
-                    setEditLineId(x?.id);
-                  }}
-                  isLoading={saveLoading && editLineId === x?.id}
-                  onReplace={() => {
-                    onReplaceProduct(x);
-                    setEditLineId(x?.id);
+          <div className="search-container">
+            <div className="search_bar">
+              <COMMS_SVGS.Search className="icon" />
+              {selectedPoLineId ? (
+                <div className="search-replace-text-container">
+                  <span
+                    className="search-replace-text"
+                    style={theme.fontConfig.regular}
+                  >
+                    Replace with
+                  </span>
+                </div>
+              ) : null}
+              <input
+                onChange={(e) => {
+                  onSearchHandler(e.target.value);
+                }}
+                placeholder={
+                  allowEdit
+                    ? 'Search and add Product title'
+                    : 'Search SKU, Product Name'
+                }
+                style={theme.fontConfig.regular}
+                value={searchKey}
+                ref={searchInputRef}
+              />
+              {(searchKey?.length !== 0 || searchActive) && (
+                <COMMS_SVGS.CloseCross
+                  className="close-icon"
+                  onClick={() => {
+                    onSearchHandler('');
+                    setSearchActive(false);
+                    setEditLineId(-1);
+                    setSelectedPoLineId(undefined);
                   }}
                 />
-              ))}
+              )}
             </div>
-          )}
-          {fetchProductsResponse?.data?.products?.length === 0 && (
-            <div className="product-list">
-              <span style={{ ...theme.fontConfig.regular, paddingLeft: 10 }}>
-                No products found
-              </span>
-            </div>
-          )}
+
+            {fetchProductsResponse?.isLoading && (
+              <div className="product-list">
+                <LoadingSpinner size={'small'} />
+              </div>
+            )}
+            {productsList.length !== 0 && searchActive && (
+              <div className="product-list">
+                {productsList?.map((x) => (
+                  <ProductCard
+                    product={x}
+                    lines={data?.lines}
+                    poFileLineId={selectedPoLineId}
+                    onAddNewProduct={() => {
+                      onAddNewProduct(x);
+                      setEditLineId(x?.id);
+                    }}
+                    onDelete={() => {
+                      onDelete();
+                      setEditLineId(x?.id);
+                    }}
+                    onIncrementDecrement={() => {
+                      onIncrementDecrement();
+                      setEditLineId(x?.id);
+                    }}
+                    isLoading={saveLoading && editLineId === x?.id}
+                    onReplace={() => {
+                      onReplace(x);
+                      setEditLineId(x?.id);
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+            {fetchProductsResponse?.data?.products?.length === 0 &&
+              searchActive && (
+                <div className="product-list">
+                  <span
+                    style={{ ...theme.fontConfig.regular, paddingLeft: 10 }}
+                  >
+                    No products found
+                  </span>
+                </div>
+              )}
+          </div>
         </div>
-      </div>
-      {tabData[selectedTab]}
-    </section>
+        {tabData[selectedTab]}
+      </section>
+      {shouldApproveBeRendered && (
+        <ApproveFooter
+          skuCount={Number(data?.skuCount || 0)}
+          customerId={customerId}
+          orderId={orderId}
+          onClose={onCloseActionDrawer}
+          notifyToBuyerFlag={notifyToBuyerFlag}
+          highlightBtn={highlightBtn}
+          keyboardHandler={handleKeyPress}
+          showNotify={showNotify}
+        />
+      )}
+    </>
   );
 };

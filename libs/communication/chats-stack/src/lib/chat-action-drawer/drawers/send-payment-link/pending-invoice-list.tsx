@@ -15,6 +15,7 @@ import {
   ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
+  TableSkeleton,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -208,7 +209,33 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     }
   }, [downloadInvoiceResponse]);
 
-  return (
+  return response.isLoading ? (
+    <div
+      style={{
+        height: '70vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+      }}
+    >
+      <LoadingSpinner />
+    </div>
+  ) : response?.isError ? (
+    <span
+      className="comms-font-size-medium"
+      style={{ ...theme.fontConfig.regular, padding: 16 }}
+    >
+      Something went wrong!
+    </span>
+  ) : response?.data?.invoices?.length === 0 ? (
+    <span
+      className="comms-font-size-medium"
+      style={{ ...theme.fontConfig.regular, padding: 16 }}
+    >
+      No invoices available for this customer
+    </span>
+  ) : (
     <div className="pending-invoice-list">
       <AllInclusiveTable
         columns={columns}

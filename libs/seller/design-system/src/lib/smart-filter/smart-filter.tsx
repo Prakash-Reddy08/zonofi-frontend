@@ -558,6 +558,42 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.paymentStatus:
+            
+          // PAID = 'P',
+          // FAILED = 'F',
+          // CREATED = 'C',
+          // CONFIRMED = 'CNF',
+          // Cancelled = 'N',
+          // Settled = 'SS',
+          // Settlment_Initiated = 'SSI'
+
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.paymentStatus,
+                inputItems: [
+                  { id: 'P', value: 'Paid', selected: false },
+                  { id: 'F', value: 'Failed', selected: false },
+
+                  {
+                    id: 'C',
+                    value: 'Created',
+                    selected: false,
+                  },
+                  {
+                    id: 'CNF',
+                    value: 'Confirmed',
+                    selected: false,
+                  },
+                  {
+                    id: 'N',
+                    value: 'Cancelled',
+                    selected: false,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.view:
             dispatch(
               addListInputItems({

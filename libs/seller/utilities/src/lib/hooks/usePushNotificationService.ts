@@ -8,6 +8,12 @@ import { getConfigValue } from '@zonofi/shared';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '../functions';
 
+enum NotificationTypeEnum {
+  REMINDER = 'REMINDER',
+  TRANSACTION = 'TRANSACTION',
+  CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+}
+
 interface CustomMessagePayload {
   from: string;
   messageId: string;
@@ -38,6 +44,8 @@ interface CustomData {
   cfaId: string;
   inviteId: string;
   orderDate: string;
+  notificationType: any;
+  channelId: string;
 }
 
 export const usePushNotificationService = () => {
@@ -85,6 +93,8 @@ export const usePushNotificationService = () => {
             orderId: payload?.data?.orderId,
             inviteId: payload?.data?.inviteId,
             loggedInUserType: loggedInUserType,
+            notificationType: payload?.data?.notificationType,
+            channelId: payload?.data?.channelId,
           });
       });
     }

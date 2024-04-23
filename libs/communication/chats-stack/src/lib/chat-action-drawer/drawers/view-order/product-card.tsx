@@ -11,16 +11,17 @@ import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { OrderDataLine } from './interface';
 import Icon from 'react-native-easy-icon';
+import { xml } from 'd3';
 
 interface ProductCardProps {
   product: ProductVariants;
   lines: OrderDataLine[];
   poFileLineId?: string;
-  onAddNewProduct: () => any;
-  onDelete: () => any;
-  onIncrementDecrement: () => any;
+  onAddNewProduct: () => void;
+  onDelete: () => void;
+  onIncrementDecrement: () => void;
   isLoading: boolean;
-  onReplace: () => any;
+  onReplace: () => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -38,23 +39,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const orderline: OrderDataLine = useMemo(
     () =>
       lines
-        .filter((x) => !x.deleted)
-        .find((x) => x.productVariantId === product.id) || {
+        .filter((x) => !x?.deleted)
+        .find((x) => x?.productVariantId === product.id) || {
         deleted: false,
         isEdited: true,
         moq: product.minOrderQty,
         newQty: 0,
+        sequence: 0,
         quantity: 0,
         price: product.price / 100,
+        newPrice: product.price / 100,
         productVariantId: product.id,
         skuCode: product.sku,
         title: product.name,
         total: 0,
         poFileLineId: poFileLineId,
-
         discountedPrice: product.price / 100,
         discountedTotal: 0,
         promotionIds: [],
+        promotionNames: [],
       },
     [lines, product]
   );
@@ -122,16 +125,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div className="product-search-card">
       <div>
         <div
-          className="name"
+          className="name comms-font-size-regular"
           style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
         >
           {product.name}
         </div>
         <div
-          className="sub-text"
+          className="sub-text comms-font-size-small"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
-          {`PTS: ${getFormattedAmount(product?.price)} | MOQ: ${
+          {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
             product?.minOrderQty
           } | SKU Code: ${product?.sku}`}
         </div>
@@ -177,7 +180,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <span
-            className="add"
+            className="add comms-font-size-small"
             style={{ ...theme.fontConfig.bold, color: theme.secondary }}
             onClick={isEmpty(poFileLineId) ? onAddNewProduct : onReplace}
           >
@@ -192,7 +195,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         )}
         {moqError && (
-          <div className="moq-error" style={theme.fontConfig.semiBold}>
+          <div
+            className="moq-error comms-font-size-small"
+            style={theme.fontConfig.semiBold}
+          >
             Qty can’t be below product MOQ
           </div>
         )}

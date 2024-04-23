@@ -1,30 +1,126 @@
-import React from 'react';
-import { ZoeyMessageBubble } from '../zoey-components';
+import React, { useEffect, useRef, useState } from 'react';
+import { ZoeyEmptyChat, ZoeyMessageBubble } from '../zoey-components';
 import './zoey-conversation.scss';
+import {
+  dispatch,
+  getIsScrollToBottom,
+  getZoeyActiveScreen,
+  updateScrollToBottom,
+  updateZoeyScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  PendingDraftOrders,
+  PendingInvoices,
+  PendingSubmittedOrders,
+} from '../zoey-pages';
+import { useMessageListCore } from '@zonofi/communication-components';
 
-export const ZoeyConversation: React.FC<any> = () => {
+export const ZoeyConversation: React.FC = () => {
+  const conversationRef = useRef<HTMLDivElement>(null);
+  const zoeyCurrentScreen = useAppSelector(getZoeyActiveScreen);
+  const newMessageSent = useAppSelector(getIsScrollToBottom);
+
+  const [loadMore, setLoadMore] = useState(false);
+
+  const {
+    channel,
+    fetchHistory,
+    messages,
+    prevChannel,
+    prevMessages,
+    scrolledBottom,
+    setScrolledBottom,
+    initMessagesLoaded,
+  } = useMessageListCore({ isZoey: true });
+
+  async function fetchMoreHistory() {
+    await fetchHistory();
+    setLoadMore(false);
+  }
+
+  const scrollToBottom = () => {
+    if (!conversationRef.current || !conversationRef.current.scroll) return;
+    setScrolledBottom(true);
+    conversationRef.current.scroll({
+      top: conversationRef.current.scrollHeight,
+    });
+  };
+
+  const renderConversation = () => {
+    switch (zoeyCurrentScreen) {
+      case 'welcome':
+        return <ZoeyEmptyChat />;
+      case 'chat':
+        return messages?.map((m) => {
+          const { message, timetoken } = m;
+          return (
+            <ZoeyMessageBubble
+              message={message}
+              key={timetoken}
+              timetoken={timetoken}
+            />
+          );
+        });
+      case 'pendingInvoices':
+        return <PendingInvoices />;
+      case 'pendingSubmittedOrders':
+        return <PendingSubmittedOrders />;
+      case 'pendingDraftOrders':
+        return <PendingDraftOrders />;
+      default:
+        return null;
+    }
+  };
+
+  const handleScroll = () => {
+    if (conversationRef.current) {
+      const { scrollTop } = conversationRef.current;
+      if (scrollTop <= 200) {
+        setLoadMore(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (newMessageSent) {
+      dispatch(updateScrollToBottom(false));
+    }
+    if (!scrolledBottom) return;
+    if (prevChannel !== channel) {
+      scrollToBottom();
+    }
+  }, [channel, newMessageSent, prevChannel, scrolledBottom]);
+
+  useEffect(() => {
+    if (messages.length > 0 && zoeyCurrentScreen === 'welcome')
+      setTimeout(() => {
+        dispatch(updateZoeyScreen('chat'));
+      }, 200);
+  }, [messages.length]);
+
+  useEffect(() => {
+    if (!loadMore || !initMessagesLoaded?.[channel]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channel, loadMore]);
+
+  useEffect(() => {
+    if (conversationRef.current && zoeyCurrentScreen === 'chat') {
+      scrollToBottom();
+    }
+  }, [zoeyCurrentScreen]);
+
   return (
-    <div className="zoey-conversation">
-      <ZoeyMessageBubble message={'Hi Ramesh. Good Morning!'} author={'zoey'} />
-      <ZoeyMessageBubble message={'Hi Zoey'} author={'me'} />
-      <ZoeyMessageBubble
-        message={
-          "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum."
-        }
-        author={'zoey'}
-      />
-      <ZoeyMessageBubble
-        message={
-          "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
-        }
-        author="me"
-      />
-      <ZoeyMessageBubble
-        message={
-          'Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin'
-        }
-        author={'zoey'}
-      />
+    <div
+      className={`zoey-conversation ${
+        zoeyCurrentScreen === 'chat' || zoeyCurrentScreen === 'welcome'
+          ? 'zoey-conversation-chat-bg'
+          : 'zoey-conversation-page-bg'
+      }`}
+      ref={conversationRef}
+      onScroll={handleScroll}
+    >
+      {renderConversation()}
     </div>
   );
 };

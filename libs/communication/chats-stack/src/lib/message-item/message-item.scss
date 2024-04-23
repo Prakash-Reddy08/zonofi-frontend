@@ -24,6 +24,26 @@
 
   --boxShadow: 0px 3px 6px #00000014;
   --border: 1px solid var(--chat--light__border--1);
+
+  --msg__reaction--hover__background: var(--chat--light__hover--4);
+  --msg__reaction--hover__border: 1px solid var(--chat--light__border--2);
+  --msg__reaction--active__background: rgba(
+    var(--chat--light__background--5-rgb),
+    0.2
+  );
+  --msg__reaction--active__border: 1px solid transparent;
+  --msg__reaction--active--hover__background: rgba(
+    var(--chat--light__background--5-rgb),
+    0.24
+  );
+  --msg__reaction--active--hover__border: 1px solid
+    rgba(var(--chat--light__background--5-rgb), 0.4);
+  --msg__reaction__background: var(--chat--light__background--4);
+  --msg__reaction__border: 1px solid var(--chat--light__border--1);
+  --msg__reaction__borderRadius: 15px;
+  --msg__reaction__margin: 10px 5px 0 0;
+  --msg__reaction__padding: 0 7px 0 3px;
+  --msg__reaction__wordSpacing: 2px;
 }
 
 .pn-msg {
@@ -52,6 +72,7 @@
     display: flex;
     flex-direction: row;
     max-width: 100%;
+    cursor: pointer;
 
     &__own {
       flex-direction: row-reverse;
@@ -108,9 +129,29 @@
           align-items: flex-end;
         }
 
+        .reply-bubble {
+          background: var(--msg__background);
+          display: flex;
+          flex-direction: column;
+          padding: 4px 8px;
+          border-radius: 8px;
+
+          &__isOwn {
+            background: var(--msg-own__background);
+          }
+
+          .reply-msg {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid;
+            flex: 1;
+            color: var(--text-black);
+            opacity: 0.65;
+          }
+        }
+
         .bubble {
           background: var(--msg__background);
-          // font: var(--font-regular-16);
           color: var(--text-black);
           border-radius: 8px;
           padding: 8px 16px;
@@ -121,6 +162,8 @@
           border: 1px solid #d5dae380;
           white-space: pre-line;
           box-shadow: 0px 7px 10px 6px #0000000a;
+          word-wrap: break-word;
+          max-width: 50vw;
 
           &__own {
             background: var(--msg-own__background);
@@ -405,6 +448,40 @@
   &:hover {
     .actions {
       display: flex;
+    }
+  }
+
+  &__reactions {
+    position: relative;
+    bottom: 5px;
+    margin-bottom: -5px;
+
+    .reaction {
+      background: var(--msg__reaction__background);
+      border: var(--msg__reaction__border);
+      border-radius: var(--msg__reaction__borderRadius);
+      color: var(--msg__bubble__color);
+      cursor: pointer;
+      display: inline-block;
+      font-size: var(--msg__bubble__fontSize);
+      font-weight: var(--msg__bubble__fontWeight);
+      padding: var(--msg__reaction__padding);
+      word-spacing: var(--msg__reaction__wordSpacing);
+
+      &:hover {
+        background: var(--msg__reaction--hover__background);
+        border: var(--msg__reaction--hover__border);
+      }
+
+      &--active {
+        background: var(--msg__reaction--active__background);
+        border: var(--msg__reaction--active__border);
+      }
+
+      &--active:hover {
+        background: var(--msg__reaction--active--hover__background);
+        border: var(--msg__reaction--active--hover__border);
+      }
     }
   }
 }

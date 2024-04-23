@@ -1,6 +1,6 @@
 .zoey-footer {
   display: flex;
-  padding: 12px;
+  padding: 12px 22px;
 }
 
 .zoey-input-box {
@@ -9,7 +9,7 @@
   flex: 1;
   border-radius: var(--zoey-ai-border-radius);
   border: 1px solid #dfe0e0;
-  padding: 10px 20px;
+  padding: 15px 20px;
   background-color: #ffffff;
 }
 
@@ -39,4 +39,14 @@
 
 .zoey-input-send-icon-disabled path {
   fill: #808285;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
 }

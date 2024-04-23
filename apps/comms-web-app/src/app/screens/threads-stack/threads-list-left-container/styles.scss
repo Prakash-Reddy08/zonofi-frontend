@@ -1,3 +1,7 @@
+.comms-threads-list-container {
+  transition: all 0.5s;
+}
+
 .MuiInputBase-input .MuiInput-input {
   font: 'unset';
   background: red;
@@ -145,3 +149,8 @@
   // padding: 5px;
   cursor: pointer;
 }
+
+// .comms-threads-list-container-collapse {
+//   width: 18% !important;
+//   overflow: hidden !important;
+// }

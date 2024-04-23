@@ -32,6 +32,7 @@ import {
   DivisionScreen,
   PaymentDetailsScreen,
   BulkUploadScreen,
+  PaymentsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -114,7 +115,9 @@ export const AppNavigator = () => {
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
+          CUSTOMER_COMMERCE_APP_ROUTES.PAYMENTS_VIEW_DETAILS.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.PAYMENTS_VIEW_DETAILS,
           CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
         ].map((path) => ({
           path,
@@ -167,6 +170,19 @@ export const AppNavigator = () => {
 
       {useRoutes(
         [
+          CFA_COMMERCE_APP_ROUTES.PAYMENTS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.PAYMENTS_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.permissions,
+            PaymentsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [
           CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
@@ -199,7 +215,9 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-            loggedInUserType === 'cfa' ? CfaOrderScreen : OrderScreen
+            loggedInUserType === 'cfa' || loggedInUserType === 'sales'
+              ? CfaOrderScreen
+              : OrderScreen
           ),
         }))
       )}

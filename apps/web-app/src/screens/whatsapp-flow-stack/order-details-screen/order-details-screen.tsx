@@ -1,4 +1,10 @@
-import { Button, OrderStatusEnum, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  LoadingSpinner,
+  OrderStatusEnum,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -66,7 +72,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
   return (
     <div className="screen" style={{ background: colors.cultured.color }}>
-      {orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
+      {response?.isUninitialized || response?.isLoading ? (
+        <LoadingSpinner />
+      ) : orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (
         <OrderEditView
           orderData={orderData}
           getOrder={getOrder}

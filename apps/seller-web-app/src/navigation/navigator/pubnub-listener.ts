@@ -218,7 +218,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
 
   const handlePresenceEvent = useCallback((event: PresenceEvent) => {
     try {
-      console.log(event);
+      // console.log(event);
     } catch (e) {
       console.error(e);
     }

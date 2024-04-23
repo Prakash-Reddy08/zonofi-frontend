@@ -58,6 +58,7 @@ export const getSidebarLeftCustomerList = (
       displayText: 'Sales',
       icon: SHARED_SVGS.SidebarSalesIcon,
       iconHighlightPaths: [
+        CUSTOMER_COMMERCE_APP_ROUTES.PAYMENTS_LIST.method,
         getZonoMoneyRoute(
           ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
           ALL_ROUTES.DAYBOOK_DETAILS.path

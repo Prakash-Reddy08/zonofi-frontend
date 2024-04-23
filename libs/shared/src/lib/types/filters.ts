@@ -41,6 +41,7 @@ export enum ListInputItemOptions {
   view = 'View',
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ',
+  paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
   //  Bulk Import

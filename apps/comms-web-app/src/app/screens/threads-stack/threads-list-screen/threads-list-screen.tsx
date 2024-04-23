@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ChannelDetailsTabs,
+  ChatActionType,
   MultiToast,
   MultiToastType,
   ThemeContext,
@@ -11,17 +12,15 @@ import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
 import {
   getIsCreateNewThread,
-  getViewOrderDrawerState,
   useAppSelector,
-  updateViewOrderDrawerState,
   dispatch,
-  getCurrentChannel,
   getActionToastData,
   updateActionToastDataVisibility,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
-import { OrderDrawer } from '../order-drawer/order-drawer';
-import { ThreadListCustomerDetails } from '../threads-list-customer-details/threads-list-customer-details';
+import './threads-list-screen.scss';
+import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 
 const getStyles = (): Record<string, React.CSSProperties> => ({
   root: {
@@ -46,6 +45,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
     setDetailsDrawerState(true);
@@ -53,11 +53,13 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const actionToastData = useAppSelector(getActionToastData);
 
-  const orderDrawerState = useAppSelector(getViewOrderDrawerState);
-
-  const orderDrawerOpen = orderDrawerState?.state;
+  const showOrderDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_ORDER
+    );
+  }, [actionDrawer]);
 
   React.useEffect(() => {
     //  updating root css variables value  as per env
@@ -67,18 +69,27 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, []);
 
-  const actionToastData = useAppSelector(getActionToastData);
-
   return (
-    <div style={styles.root}>
-      <ThreadsListLeftContainer />
-      <div style={styles.content}>
+    <div className="threads-root">
+      <ThreadsListLeftContainer showOrderDrawer={showOrderDrawer} />
+      <div
+        className={`threads-conversation-container  ${
+          showOrderDrawer ? 'threads-conversation-collapse' : ''
+        }`}
+      >
         {isCreateNewThread ? (
           <CreateThreadPanel />
         ) : (
           <Conversation openDetailsDrawer={openChannelDetails} />
         )}
         {/* {currentChannel?.id && <ThreadListCustomerDetails />} */}
+      </div>
+      <div
+        className={`threads-order-drawer ${
+          showOrderDrawer ? 'threads-order-drawer-open' : ''
+        }`}
+      >
+        <ChatActionViewOrderDrawer isWindowComponent={true} />
       </div>
       <ChannelDetailsDrawer
         isThread={true}
@@ -104,11 +115,6 @@ export const ThreadsListScreen: React.FC = () => {
             },
           ]}
         />
-      )}
-      {orderDrawerOpen && (
-        <div style={{ width: '30%' }}>
-          <OrderDrawer />
-        </div>
       )}
     </div>
   );

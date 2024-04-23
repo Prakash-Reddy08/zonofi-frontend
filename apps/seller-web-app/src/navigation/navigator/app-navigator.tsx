@@ -539,7 +539,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
@@ -598,7 +598,9 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
   if (
     location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread')
+    location.pathname.split('/').includes('thread') || 
+    location.pathname.split('/').includes('campaigns')
+
   ) {
     matching = true;
   }

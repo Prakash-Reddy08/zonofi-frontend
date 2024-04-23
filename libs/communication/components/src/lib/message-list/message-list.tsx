@@ -13,6 +13,7 @@ import {
   getCurrentChannel,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
+  getZoeyChannel,
   updateChannelPagination,
   updateMessagesByChannelId,
   useAppSelector,
@@ -45,8 +46,8 @@ export interface CommonMessageListProps {
   /** Option to provide a custom file renderer to change how images and other files are shown. */
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
-  isThread?: boolean;
-  channel?: string;
+
+  isZoey?: boolean;
 }
 
 /**
@@ -57,10 +58,11 @@ export interface CommonMessageListProps {
  * user names, avatars, the time when a message was sent, and attachments (links, images) and allows to react to
  * messages with emojis and to show those reactions immediately.
  */
-export const useMessageListCore = () => {
+export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
   const pubnub = usePubNub();
+  const zoeyChannel = useAppSelector(getZoeyChannel);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const channel = currentChannel?.id;
+  const channel = isZoey ? zoeyChannel : currentChannel?.id;
   const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
   const requestMissingUser = (user: UserData) => {
@@ -93,7 +95,9 @@ export const useMessageListCore = () => {
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [reactingToMessage, setReactingToMessage] = useState(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
-  const [initMessagesLoaded, setInitMessagesLoaded] = useState({});
+  const [initMessagesLoaded, setInitMessagesLoaded] = useState<
+    Record<string, boolean>
+  >({});
 
   const threadTypes = [
     ChannelTypeEnum.THREAD,
@@ -184,7 +188,7 @@ export const useMessageListCore = () => {
         count: 25,
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
-        includeMeta: true,
+        // includeMeta: true,
       };
       const response = (await pubnub.fetchMessages(
         options
@@ -220,14 +224,11 @@ export const useMessageListCore = () => {
     users,
   ]);
 
-  const addReaction = async (
-    reaction: string,
-    messageTimetoken: string | number
-  ) => {
+  const addReaction = async (reaction: string, messageTimetoken: string) => {
     try {
       await pubnub.addMessageAction({
-        channel: channel,
-        messageTimetoken: String(messageTimetoken),
+        channel,
+        messageTimetoken: messageTimetoken,
         action: {
           type: 'reaction',
           value: reaction,
@@ -240,12 +241,12 @@ export const useMessageListCore = () => {
 
   const removeReaction = async (
     reaction: string,
-    messageTimetoken,
-    actionTimetoken
+    messageTimetoken: string,
+    actionTimetoken: string
   ) => {
     try {
       await pubnub.removeMessageAction({
-        channel: channel,
+        channel,
         messageTimetoken,
         actionTimetoken,
       });

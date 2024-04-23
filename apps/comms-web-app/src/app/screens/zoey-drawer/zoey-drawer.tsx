@@ -4,21 +4,28 @@ import {
   closeZoeyDrawer,
   dispatch,
   getZoeyDrawerIsOpen,
+  updateZoeyScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ZoeyChat } from '@zonofi/communication-zoey-stack';
 import './zoey-drawer.scss';
 
-export const ZoeyDrawer: React.FC<any> = () => {
+export const ZoeyDrawer: React.FC = () => {
   const isOpen = useAppSelector(getZoeyDrawerIsOpen);
 
   return (
     <Drawer
       open={isOpen}
-      onClose={() => dispatch(closeZoeyDrawer())}
+      onClose={() => {
+        dispatch(updateZoeyScreen('chat'));
+        dispatch(closeZoeyDrawer());
+      }}
       anchor="right"
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '68%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+      style={{
+        backdropFilter: 'blur(8px)',
       }}
       id="zoey-drawer-root"
     >

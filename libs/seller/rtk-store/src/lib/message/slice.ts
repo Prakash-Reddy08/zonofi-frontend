@@ -78,52 +78,64 @@ export const msgSlice = createSlice({
     },
     upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
       const message = action.payload;
-      if (typeof message.channel !== 'undefined') {
-        const msgChnl = message.channel;
-        const existingChannel = state.messages[msgChnl];
-        if (existingChannel) {
-          if (typeof message.message?._id !== 'undefined') {
-            const existingMessages = Object.fromEntries(
-              existingChannel?.map((x) => [x.message._id, x])
-            );
-            const oldMessage = existingMessages[message.message._id];
-            if (oldMessage) {
-              const oldMedia = Object.fromEntries(
-                oldMessage?.message?.media?.map((x, index) => [
-                  x?._id || index.toString(),
-                  x,
-                ]) || []
-              );
-              const media: Media[] =
-                message.message?.media?.map((item, index) => ({
-                  ...oldMedia?.[item?._id || index.toString()],
-                  ...item,
-                })) || [];
-              if (media.length) {
-                message.message.media = media;
-              }
-              existingMessages[message.message._id] = {
-                ...oldMessage,
-                ...message,
-              };
-            } else {
-              existingMessages[message.message._id] =
-                message as MessageEnvelope;
-            }
-            state.messages[msgChnl] = Object.values(existingMessages).sort(
-              (a, b) => (a.timetoken as number) - (b.timetoken as number)
-            );
-          } else if (message.message) {
-            message.message._id = uuid.v4() as string;
-            existingChannel.push(message as MessageEnvelope);
-            state.messages[msgChnl] = existingChannel.sort(
-              (a, b) => (a.timetoken as number) - (b.timetoken as number)
-            );
-          }
-        } else {
-          state.messages[msgChnl] = [message as MessageEnvelope];
-        }
+      if (!message || !message.channel || !message.message) {
+        return;
       }
+      const { channel, message: messagePayload } = message;
+
+      const existingChannel = [...(state.messages[channel] || [])];
+
+      if (messagePayload._id) {
+        if (messagePayload?.poFileId) {
+          const replyForMsg = existingChannel.find(
+            (x) => x.message?.data?.poFileId === messagePayload?.poFileId
+          )?.message;
+          messagePayload.rFor = replyForMsg?._id;
+        }
+        // Update existing message
+        const existingMessageIndex = existingChannel.findIndex((msg) => {
+          const curr = { ...msg.message };
+          return curr._id === messagePayload._id;
+        });
+        if (existingMessageIndex !== -1) {
+          const oldMessage = {
+            ...existingChannel[existingMessageIndex],
+          };
+          const oldMedia = Object.fromEntries(
+            oldMessage?.message?.media?.map((x, index) => {
+              const media = { ...x };
+              return [media?._id || index.toString(), media];
+            }) || []
+          );
+          const media: Media[] =
+            message.message?.media?.map((item, index) => ({
+              ...oldMedia?.[item?._id || index.toString()],
+              ...item,
+            })) || [];
+          if (media.length) {
+            message.message.media = media;
+          }
+          existingChannel[existingMessageIndex] = {
+            ...oldMessage,
+            ...message,
+          };
+        } else {
+          // Insert new message
+          existingChannel.push(message as MessageEnvelope);
+        }
+      } else {
+        // Insert new message without _id
+        const newMessage = {
+          ...message,
+          message: { ...messagePayload, _id: uuid.v4() },
+        } as MessageEnvelope;
+        existingChannel.push(newMessage);
+      }
+
+      // Sort messages based on timetoken
+      existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
+
+      state.messages[channel] = existingChannel;
     },
     updateUnreadMessageCount(
       state,
@@ -145,7 +157,8 @@ export const msgSlice = createSlice({
 
       const channelUnread = Object.values(unreadMessageCount).filter(
         (x) =>
-          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          (_.isUndefined(x.type) ||
+            ![...threadTypes, 'zo.ai'].includes(x.type)) &&
           x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(

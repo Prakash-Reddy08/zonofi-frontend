@@ -1,20 +1,40 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { OrderStatusTags, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { OrderData } from './interface';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
 interface DetailsHeaderProps {
   data: OrderData;
   onClose: () => void;
+  onOpenKeyboardInfo: () => void;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   data,
   onClose,
+  onOpenKeyboardInfo,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const loggedInUserType = useGetLoggedInUserType();
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
 
   return (
     <section className="header-section">
@@ -26,16 +46,17 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               <Avatar
                 id={data?.customerId}
                 size={'x_mini'}
-                title={data?.customerName}
+                title={currentChannel?.channelName}
               />
               <span
                 style={{
-                  ...theme.fontConfig.regular,
+                  ...theme.fontConfig.bold,
                   color: theme.text.primary,
                   marginLeft: -4,
                 }}
+                className="comms-font-size-regular"
               >
-                {data?.customerName}
+                {currentChannel?.channelName}
               </span>
             </span>
           )}
@@ -49,28 +70,45 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         >
           <div className="sub-title-item">
             <COMMS_SVGS.DateSkyBg />
-            {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+            <span className="comms-font-size-regular">
+              {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+            </span>
           </div>
           <div className="sub-title-item">
             <COMMS_SVGS.ThreadOrangeBg />
             {data?.orderNumber && (
-              <div style={theme.fontConfig.semiBold}>
+              <span
+                style={theme.fontConfig.semiBold}
+                className="comms-font-size-regular"
+              >
                 {`Order No: ${data?.orderNumber || '-'}`}
-              </div>
+              </span>
             )}
           </div>
           {data?.status && (
-            <div className="tag" style={theme.fontConfig.bold}>
-              {data.status}
-            </div>
+            <OrderStatusTags
+              orderStatus={getStatus(data.status)}
+              inList={false}
+            />
           )}
         </div>
       </div>
-      <COMMS_SVGS.CloseCross
-        color={colors.gray.primary}
-        onClick={onClose}
-        style={{ cursor: 'pointer' }}
-      />
+      <div className="header-close">
+        {loggedInUserType !== 'distributor' ? (
+          <COMMS_SVGS.AccessibilityIcon
+            width={22}
+            height={22}
+            style={{ cursor: 'pointer' }}
+            onClick={onOpenKeyboardInfo}
+          />
+        ) : null}
+        <COMMS_SVGS.CloseCross
+          height={22}
+          color={colors.gray.primary}
+          onClick={onClose}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
     </section>
   );
 };
