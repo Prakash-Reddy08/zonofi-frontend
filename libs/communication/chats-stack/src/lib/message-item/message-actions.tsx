@@ -198,7 +198,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       forward: {
         tooltip: 'Forward Message',
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
-        condition: true,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMER ||
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+            type === MessageType.WHATSAPP_TEMPLATE),
       },
       reply: {
         tooltip: 'Reply',
@@ -241,17 +244,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       [ChannelTypeEnum.ZOAI]: [],
     };
 
-    const msgActions: MessageActionKeys[] = channelActions[channelType].filter(
-      (x: MessageActionKeys) => {
-        let match = true;
-        if (![MessageType.TEXT, MessageType.MEDIA].includes(type)) {
-          match = match && x !== 'copy';
-        }
-        return match;
-      }
+    return (channelActions[channelType] as MessageActionKeys[]).map(
+      (action) => allActions[action]
     );
-
-    return msgActions.map((action) => allActions[action]);
   }, [
     text,
     isOwn,

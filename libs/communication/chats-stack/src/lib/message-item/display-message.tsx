@@ -242,7 +242,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         }
       />
     ),
-    priceList: (
+    [MessageType.PRICE_LIST]: (
       <PriceListMessage
         data={data as PriceListMessageItem[]}
         text={msgText}
@@ -250,7 +250,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onProductDetails={onProductDetails}
       />
     ),
-    schemeList: (
+    [MessageType.SCHEME_LIST]: (
       <SchemeListMessage
         data={data as SchemeListMessageItem[]}
         text={msgText}
@@ -258,7 +258,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onProductDetails={onProductDetails}
       />
     ),
-    requirement: (
+    [MessageType.REQUIREMENT]: (
       <OrderCard
         data={{ ...data, text: msgText } as OrderMessage}
         onActionButton={onOrderActionButton}
@@ -268,7 +268,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isReply={isReply}
       />
     ),
-    order: (
+    [MessageType.ORDER]: (
       <OrderCard
         data={data as OrderMessage}
         onActionButton={onOrderActionButton}
@@ -277,7 +277,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isReply={isReply}
       />
     ),
-    payment: (
+    [MessageType.PAYMENT]: (
       <PaymentCard
         isOwn={isOwn}
         data={data as PaymentMesssage}
@@ -287,7 +287,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         actions={actions}
       />
     ),
-    invoice: (
+    [MessageType.INVOICE]: (
       <OrderCard
         data={data as InvoiceMessage}
         onActionButton={onOrderActionButton}
@@ -296,7 +296,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         buttonIsLoading={buttonIsLoading}
       />
     ),
-    media: (
+    [MessageType.MEDIA]: (
       <MediaMessage
         text={initialText}
         media={media}
@@ -319,7 +319,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         allowActions={allowActions}
       />
     ),
-    text: (
+    [MessageType.TEXT]: (
       <TextMessage
         text={initialText}
         className={className}
@@ -328,13 +328,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         onCancel={onCancelEdit}
       />
     ),
-    invoiceList: (
+    [MessageType.INVOICE_LIST]: (
       <InvoiceListMessage
         data={data as InvoiceListMessageItem[]}
         isOwn={isOwn}
       />
     ),
-    customerNotFound: (
+    [MessageType.CUSTOMER_NOT_FOUND]: (
       <TextMessage
         customStyle={{ width: 350 }}
         text={
@@ -352,7 +352,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         actions={actions}
       />
     ),
-    [MessageType.WHATSAPP_CAMPAIGN]: (
+    [MessageType.WHATSAPP_TEMPLATE]: (
       <TemplateMessage
         messageData={template as TemplateFormat}
         templateData={whatsappTemplateData}
