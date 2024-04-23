@@ -86,8 +86,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const [rectElement, setRectElement] = useState<StylesObj>();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [virtualWidth, setVirtualWidth] = useState(window.innerWidth - 600);
-  const [virtualHeight, setVirtualHeight] = useState(window.innerHeight - 200);
+  const [virtualWidth, setVirtualWidth] = useState(570);
+  const [virtualHeight, setVirtualHeight] = useState(570);
+  const [isCanvasHovered, setIsCanvasHovered] = useState(false);
+  const [isCanvasClicked, setIsCanvasClicked] = useState(false);
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -228,6 +230,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   };
   console.log(backgroundCanvasImage, 'backgroundCanvasImage');
 
+  const isCanvasSelected = isCanvasHovered || isCanvasClicked;
+
   useEffect(() => {
     if (
       !_.isUndefined(selectedCanvasLayout) &&
@@ -320,108 +324,117 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         handleStyleChange={handleStyleChange}
       />
       <View style={styles.separator} />
-        <Stage
-          ref={stageRef}
-          width={virtualWidth}
-          height={virtualHeight}
-          onMouseDown={(e) => {
-            const clickedOnEmpty = e.target === e.target.getStage();
-            if (clickedOnEmpty) {
-              setSelectedObject(null);
-            }
-          }}
-          style={styles.stageContainer}
-        >
-          <Layer>
-            {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
-              <Image
-                image={image_}
-                width={window.innerWidth - 600}
-                zIndex={-1}
-                height={window.innerHeight}
-                // draggable={true}
-                src={backgroundCanvasImage?.backgroundImage}
-                background
-                onMouseDown={(e) => {
-                  setSelectedObject(null);
-                }}
-              />
-            ) : (
-              <Rect
-                {...rectElement}
-                width={window.innerWidth}
-                height={window.innerHeight}
-                zIndex={-1}
-                fill={
-                  !_.isEmpty(backgroundCanvasImage?.backgroundColor)
-                    ? backgroundCanvasImage?.backgroundColor
-                    : rectElement?.fill ?? '#FFFFFF'
-                }
-                {...(!_.isEmpty(
-                  backgroundCanvasImage?.backgroundGradients
-                    ?.fillLinearGradientColorStops
-                )
-                  ? { ...backgroundCanvasImage?.backgroundGradients }
-                  : {})}
-                // draggable
-                onMouseDown={(e) => {
-                  setSelectedObject(null);
-                }}
-              />
-            )}
+      <Stage
+        ref={stageRef}
+        width={virtualWidth}
+        height={virtualHeight}
+        onMouseUp={() => setIsCanvasClicked(false)}
+        onMouseEnter={() => setIsCanvasHovered(true)}
+        onMouseLeave={() => setIsCanvasHovered(false)}
+        style={{
+          ...styles.stageContainer,
+          ...{
+            borderColor: isCanvasSelected ? '#cc66c9' : '#d5d5d4',
+          },
+        }}
+        onMouseDown={(e) => {
+          setIsCanvasClicked(true);
+          const clickedOnEmpty = e.target === e.target.getStage();
+          if (clickedOnEmpty) {
+            setSelectedObject(null);
+          }
+        }}
+      >
+        <Layer>
+          {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
+            <Image
+              image={image_}
+              width={virtualWidth}
+              zIndex={-1}
+              height={virtualHeight}
+              // draggable={true}
+              src={backgroundCanvasImage?.backgroundImage}
+              background
+              onMouseDown={(e) => {
+                setSelectedObject(null);
+              }}
+            />
+          ) : (
+            <Rect
+              {...rectElement}
+              width={window.innerWidth}
+              height={window.innerHeight}
+              zIndex={-1}
+              fill={
+                !_.isEmpty(backgroundCanvasImage?.backgroundColor)
+                  ? backgroundCanvasImage?.backgroundColor
+                  : rectElement?.fill ?? '#FFFFFF'
+              }
+              {...(!_.isEmpty(
+                backgroundCanvasImage?.backgroundGradients
+                  ?.fillLinearGradientColorStops
+              )
+                ? { ...backgroundCanvasImage?.backgroundGradients }
+                : {})}
+              // draggable
+              onMouseDown={(e) => {
+                setSelectedObject(null);
+              }}
+            />
+          )}
 
-            {arrayObjectsLayer &&
-              arrayObjectsLayer.map((item, index) => {
-                return item.type === 'StickerImage' ? (
-                  <IndividualStickerData
-                    imageProps={item}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    onSelect={() => {
-                      setSelectedObject(item);
-                    }}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                  />
-                ) : item.type === 'uploadImage' ? (
-                  <SingleImage
-                    imageProps={{ ...item, image: item?.src || item?.image }}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    onSelect={() => {
-                      setSelectedObject(item);
-                    }}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                  />
-                ) : item?.type === 'text' ? (
-                  <Texto
-                    onSelect={() => {
-                      selectShape(item, index + 1);
-                    }}
-                    shapeProps={item}
-                    isSelected={selectedObject && item.id === selectedObject.id}
-                    handleTextDblClick={(e) => handleTextDblClick(e, index)}
-                    index={index}
-                    onChange={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObject(items);
-                    }}
-                    onChangeEvent={(newAttrs) => {
-                      const items = arrayObjectsLayer.slice();
-                      items[index] = newAttrs;
-                      setArrayObjectEvent(items);
-                    }}
-                  />
-                ) : null;
-              })}
-          </Layer>
-        </Stage>
+          {arrayObjectsLayer &&
+            arrayObjectsLayer.map((item, index) => {
+              return item.type === 'StickerImage' ? (
+                <IndividualStickerData
+                  imageProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : item.type === 'uploadImage' ? (
+                <SingleImage
+                  imageProps={{ ...item, image: item?.src || item?.image }}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  onSelect={() => {
+                    setSelectedObject(item);
+                  }}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                />
+              ) : item?.type === 'text' ? (
+                <Texto
+                  onSelect={() => {
+                    selectShape(item, index + 1);
+                  }}
+                  shapeProps={item}
+                  isSelected={selectedObject && item.id === selectedObject.id}
+                  handleTextDblClick={(e) => handleTextDblClick(e, index)}
+                  index={index}
+                  onChange={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObject(items);
+                  }}
+                  onChangeEvent={(newAttrs) => {
+                    const items = arrayObjectsLayer.slice();
+                    items[index] = newAttrs;
+                    setArrayObjectEvent(items);
+                  }}
+                />
+              ) : null;
+            })}
+        </Layer>
+      </Stage>
 
       <div style={styles.flexCenter}>
         <label
@@ -523,7 +536,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderColor: '#d5d5d4',
     borderStyle: 'solid',
-    bordereWidth: 1,
+    bordereWidth: 3,
   },
   selectedText: {
     color: 'red',

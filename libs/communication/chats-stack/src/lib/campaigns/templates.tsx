@@ -286,7 +286,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                     ...styles.flexCenter,
                     borderWidth: hovered ? 2 : 0,
                     borderStyle: hovered && 'solid',
-                    borderColor: hovered ? '#b88bfe' : 'none',
+                    borderColor: hovered ? '#d2a0d0' : 'none',
                     cursor: 'pointer',
                   }}
                   onClick={() => {
@@ -313,7 +313,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                         ...styles.flexCenter,
                         borderWidth: hovered ? 2 : 0,
                         borderStyle: hovered && 'solid',
-                        borderColor: hovered ? '#b88bfe' : 'none',
+                        borderColor: hovered ? '#d2a0d0' : 'none',
                         cursor: 'pointer',
                         marginBottom: 14,
                       }}

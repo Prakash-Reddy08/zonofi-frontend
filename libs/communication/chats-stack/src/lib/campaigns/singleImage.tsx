@@ -64,6 +64,8 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
         <Transformer
           ref={trRef}
           flipEnabled={false}
+          // style={{  border: '2px solid red',
+          // boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)', }}
           boundBoxFunc={(oldBox, newBox) => {
             if (Math.abs(newBox.width) < 5 || Math.abs(newBox.height) < 5) {
               return oldBox;
