@@ -46,31 +46,31 @@ function formatLargeNumber(num: number) {
 }
 
 const paymentResponse = {
-  paymentsMaid: -18655,
+  paymentsMade: -18655,
   data: [
     {
       payments_date_range: '31-08-2023 - 04-09-2023',
-      paymentsMaid: 0,
+      paymentsMade: 0,
     },
     {
       payments_date_range: '05-09-2023 - 09-09-2023',
-      paymentsMaid: -16817,
+      paymentsMade: -16817,
     },
     {
       payments_date_range: '10-09-2023 - 14-09-2023',
-      paymentsMaid: -1838,
+      paymentsMade: -1838,
     },
     {
       payments_date_range: '15-09-2023 - 19-09-2023',
-      paymentsMaid: 0,
+      paymentsMade: 0,
     },
     {
       payments_date_range: '20-09-2023 - 24-09-2023',
-      paymentsMaid: 0,
+      paymentsMade: 0,
     },
     {
       payments_date_range: '25-09-2023 - 29-09-2023',
-      paymentsMaid: 0,
+      paymentsMade: 0,
     },
   ],
 };
@@ -82,7 +82,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
   const maxPayment = isEmpty(data?.data)
     ? 0
     : Math.max(
-        ...(data?.data.map((item) => Math.abs(item.paymentsMaid)) || [])
+        ...(data?.data.map((item) => Math.abs(item.paymentsMade)) || [])
       );
 
   const chartData = React.useMemo(
@@ -210,7 +210,7 @@ export const PaymentBarChart: React.FC<Props> = ({ isLoading, data }) => {
           <VictoryBar
             data={chartData}
             x="payments_date_range"
-            y="paymentsMaid"
+            y="paymentsMade"
             barWidth={15}
             style={{
               data: { fill: colors['lightTheme'].lightPurple },
