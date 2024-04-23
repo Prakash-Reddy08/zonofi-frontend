@@ -23,12 +23,15 @@ export const formatDateTimeWithYearCheck = (date: string) => {
   return moment(date).format('D MMM YY, hh:mm a');
 };
 
-export const formatDateWithYearCheck = (date: string) => {
+export const formatDateWithYearCheck = (
+  date: string,
+  isIncludeYear: boolean = true
+) => {
   if (!date) return '';
 
   const currentYear = new Date().getFullYear();
 
-  if (new Date(date).getFullYear() === currentYear) {
+  if (isIncludeYear && new Date(date).getFullYear() === currentYear) {
     return moment(date).format('D-MM');
   }
 
@@ -38,8 +41,10 @@ export const formatDateWithYearCheck = (date: string) => {
 export const getChartDateLabel = (
   startDate: string,
   endDate: string,
-  format: string
+  format: string,
+  isIncludeCurrentYear: boolean = true
 ) => {
+  const currentYear = moment().year();
   const tempStartDate = moment(startDate, format);
   const tempEndDate = moment(endDate, format);
   const startDatee = tempStartDate.date();
@@ -58,21 +63,20 @@ export const getChartDateLabel = (
     return formatDateWithYearCheck(tempStartDate.format());
   }
 
-  // if (startMonth === endMonth && startYear === endYear) {
-  //   return `${
-  //     (tempStartDate.format('D'), formatDateWithYearCheck(tempEndDate.format()))
-  //   }, `;
-  // }
-
   if (startYear === endYear) {
-    return `${tempStartDate.format('D-MM')}\n${formatDateWithYearCheck(
-      tempEndDate.format()
+    return `${formatDateWithYearCheck(
+      tempStartDate.format(),
+      startYear === currentYear && isIncludeCurrentYear
+    )}\n${formatDateWithYearCheck(
+      tempEndDate.format(),
+      startYear === currentYear && isIncludeCurrentYear
     )}`;
   }
 
   return `${formatDateWithYearCheck(
-    tempStartDate.format()
-  )}\n${formatDateWithYearCheck(tempEndDate.format())}`;
+    tempStartDate.format(),
+    false
+  )}\n${formatDateWithYearCheck(tempEndDate.format(), false)}`;
 };
 
 //to use this helper date must be a string of format 'DD-MM-YYYY'
