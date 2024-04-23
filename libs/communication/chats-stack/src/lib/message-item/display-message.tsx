@@ -85,6 +85,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const {
     text: msgText,
     media: msgMedia,
+    fileUrl,
     data,
     source,
     template,
@@ -281,7 +282,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       <PaymentCard
         isOwn={isOwn}
         data={data as PaymentMesssage}
-        media={media?.[0]}
+        media={fileUrl}
         messageId={message._id}
         messageTimetoken={timetoken}
         actions={actions}
