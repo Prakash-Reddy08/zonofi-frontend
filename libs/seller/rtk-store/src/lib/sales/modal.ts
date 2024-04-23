@@ -82,7 +82,7 @@ export interface SalesPaymentsReportRes {
 
 export interface SalesPaymentsData {
   payments_date_range: string;
-  paymentsMaid: number;
+  paymentsMade: number;
 }
 export interface SalesReportRequest {
   startDate: string;

@@ -51,13 +51,9 @@ export const salesApi = Api.injectEndpoints({
       SalesOrdersReportReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-order-report/total-customer-orders',
+        url: 'hub/reports/api/v1/sales-order-report/total-customer-orders',
         method: 'GET',
-        params: {
-          startDate: arg.startDate,
-          endDate: arg.endDate,
-          teamMemberId: arg.teamMemberId,
-        },
+        params: arg,
       }),
     }),
     getSalesInvoicesReport: builder.mutation<
@@ -65,7 +61,7 @@ export const salesApi = Api.injectEndpoints({
       SalesInvoicesReportReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-daily-invoice/customers/invoices',
+        url: 'hub/reports/api/v1/sales-daily-invoice/customers/invoices',
         method: 'POST',
         body: arg,
       }),
@@ -75,7 +71,7 @@ export const salesApi = Api.injectEndpoints({
       SalesPaymentsReportReq
     >({
       query: (arg) => ({
-        url: 'reports/api/v1/sales-daily-payments/customers/payments',
+        url: 'hub/reports/api/v1/sales-daily-payments/customers/payments',
         method: 'POST',
         body: arg,
       }),

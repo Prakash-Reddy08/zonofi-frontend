@@ -40,9 +40,9 @@ export const AllCustomersChartCard: React.FC<Props> = () => {
   });
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
-    { key: 'first', title: 'Promotions' },
-    { key: 'second', title: 'Offers' },
-    { key: 'third', title: 'Payments' },
+    { key: 'first', title: Strings.ORDERS },
+    { key: 'second', title: Strings.PAYMENTS },
+    { key: 'third', title: Strings.INVOICES },
   ]);
 
   const onDismiss = React.useCallback(() => {
