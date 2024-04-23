@@ -1,4 +1,4 @@
-import { getQueryParams } from '@zonofi/shared';
+import { getConfigValue, getQueryParams } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -44,7 +44,8 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2nd consle log');
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
-      const url = `https://api-qa.zono.digital/invite/${inviteId}`;
+      const baseUrl = getConfigValue('API_ENDPOINT');
+      const url = `${baseUrl}invite/${inviteId}`;
       // fetchInviteDetails(inviteId);
       // Define the URL
 
