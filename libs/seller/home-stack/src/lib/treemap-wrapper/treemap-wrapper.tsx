@@ -14,8 +14,8 @@ import {
   LoadingSpinner,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  Strings,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 

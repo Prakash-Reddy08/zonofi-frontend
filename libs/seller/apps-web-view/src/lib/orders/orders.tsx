@@ -4,14 +4,18 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import React, { useRef, useState } from 'react';
-import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
+import React, { useState } from 'react';
+import {
+  getConfigValue,
+  LoadingSpinner,
+  shareFile,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import { CommonActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 interface OrdersProps {

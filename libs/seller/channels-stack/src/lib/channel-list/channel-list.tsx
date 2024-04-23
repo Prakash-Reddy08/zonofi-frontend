@@ -10,9 +10,9 @@ import {
   fontConfig,
   titleTruncate,
   useAppNavigation,
-  ThemeContext
+  ThemeContext,
+  SELLER_NATIVE_APP_ROUTES,
 } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { Platform, StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -22,7 +22,7 @@ import { useSearchParams } from 'react-router-dom';
 export const ChannelList = (props: any) => {
   const themeOld = useTheme();
   const currentTheme = useContext(ThemeContext);
-  const  theme  = currentTheme?.theme;
+  const theme = currentTheme?.theme;
   // const navigation = useNavigation();
   const { appNavigation } = useAppNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,33 +31,33 @@ export const ChannelList = (props: any) => {
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
     ? //@ts-ignore
-    themeOld.colors.white
+      themeOld.colors.white
     : '#9295a5';
 
-    const backGrounds = [
-      //@ts-ignore
-      theme.listItems.listItemColor1,
-      //@ts-ignore
-      theme.listItems.listItemColor2,
-      //@ts-ignore
-      theme.listItems.listItemColor3,
-      //@ts-listItems
-      theme.listItems.listItemColor4,
-      //@ts-ignore
-      theme.listItems.listItemColor5,
-      //@ts-ignore
-      theme.listItems.listItemColor6,
-      //@ts-ignore
-      theme.listItems.listItemColor7,
-      //@ts-ignore
-      theme.listItems.listItemColor8,
-      //@ts-ignore
-      theme.listItems.listItemColor9,
-      //@ts-ignore
-      theme.listItems.listItemColor10,
-      //@ts-ignore
-      theme.listItems.listItemColor11,
-    ];
+  const backGrounds = [
+    //@ts-ignore
+    theme.listItems.listItemColor1,
+    //@ts-ignore
+    theme.listItems.listItemColor2,
+    //@ts-ignore
+    theme.listItems.listItemColor3,
+    //@ts-listItems
+    theme.listItems.listItemColor4,
+    //@ts-ignore
+    theme.listItems.listItemColor5,
+    //@ts-ignore
+    theme.listItems.listItemColor6,
+    //@ts-ignore
+    theme.listItems.listItemColor7,
+    //@ts-ignore
+    theme.listItems.listItemColor8,
+    //@ts-ignore
+    theme.listItems.listItemColor9,
+    //@ts-ignore
+    theme.listItems.listItemColor10,
+    //@ts-ignore
+    theme.listItems.listItemColor11,
+  ];
 
   // const backGrounds = [
   //   colors.pastelRed.color,
@@ -88,12 +88,12 @@ export const ChannelList = (props: any) => {
           Platform.OS === 'web'
             ? setSearchParams({ channelId: channel.id })
             : appNavigation(
-              (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
-              {
-                screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-                params: { channelId: channel?.id },
-              })
-            );
+                (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
+                {
+                  screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+                  params: { channelId: channel?.id },
+                })
+              );
           dispatch(selectChannelInfo({ id: channel?.id }));
           if (channel.channelType === 'C') {
             const payload = {
@@ -109,7 +109,7 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingLeft: 10
+            paddingLeft: 10,
           }}
         >
           <Text
@@ -125,7 +125,9 @@ export const ChannelList = (props: any) => {
           <Text
             style={[
               {
-                color: theme.enableEdit ? unreadMessageCountFontColor : theme.text.primary ,
+                color: theme.enableEdit
+                  ? unreadMessageCountFontColor
+                  : theme.text.primary,
                 alignItems: 'center',
                 textTransform: 'capitalize',
                 ...fontConfig.default.medium,

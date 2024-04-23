@@ -1,8 +1,12 @@
 //@ts-nocheck
-import { PnGcmMessageType, shift, Strings } from '@zonofi/shared';
+import {
+  PnGcmMessageType,
+  shift,
+  Strings,
+  navigationRef,
+} from '@zonofi/shared';
 import notifee, { AndroidColor, EventType } from '@notifee/react-native';
 // import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { navigationRef } from '@zonofi/zono-money-helpers';
 import { getConditionalNavigationShiftCases } from '../functions';
 import {
   MessageAdditionalInfo,

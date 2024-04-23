@@ -1,9 +1,12 @@
-import { colors, fontConfig, ShimmerText, ShimmerView } from '@zonofi/shared';
 import {
+  colors,
+  fontConfig,
+  ShimmerText,
+  ShimmerView,
   ShimmerRefObject,
   ShimmerTextRefObject,
   Strings,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import moment from 'moment';
 import React, { memo } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';

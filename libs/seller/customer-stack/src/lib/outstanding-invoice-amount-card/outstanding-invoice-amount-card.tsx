@@ -1,34 +1,29 @@
-import { Button, fontConfig } from '@zonofi/seller-design-system';
-import { colors } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import {
   getFormattedAmount,
   getFormattedDate,
-  getFormattedString,
   useAppSelector,
 } from '@zonofi/seller-utilities';
-import { Divider } from 'react-native-paper';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,
-  updateAmountToPay,
   useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { LoadingSpinner, shareMessage, Strings } from '@zonofi/shared';
-import { useDispatch } from 'react-redux';
-import { ShimmerText } from '@zonofi/shared';
 import {
+  LoadingSpinner,
+  Strings,
+  areNil,
+  ShimmerTextRefObject,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import { useDispatch } from 'react-redux';
+
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {
   onPress: () => void;

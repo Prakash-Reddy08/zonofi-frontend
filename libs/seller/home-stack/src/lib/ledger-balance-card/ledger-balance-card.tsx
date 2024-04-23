@@ -1,15 +1,7 @@
 import { colors } from '@zonofi/seller-design-system';
-import {
-  getWorkspace,
-  useLazyGetPrincipalLedgerBalanceQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  getFormattedAmount,
-  getFormattedDate,
-  useAppSelector,
-} from '@zonofi/seller-utilities';
-import { HeaderSubheader } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
+import { HeaderSubheader, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';

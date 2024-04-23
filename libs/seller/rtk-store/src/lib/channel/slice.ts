@@ -233,7 +233,7 @@ export const commsSlice = createSlice({
     ) {
       state.threadTabNavigationValue = action.payload;
     },
-    updateIsSessionStarted(state, action: any) {
+    updateIsSessionStarted(state, action: PayloadAction<boolean>) {
       state.isSessionStarted = action.payload;
     },
 

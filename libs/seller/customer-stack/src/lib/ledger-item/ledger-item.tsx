@@ -8,8 +8,9 @@ import {
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  ShimmerTextRefObject,
+  Strings,
 } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 

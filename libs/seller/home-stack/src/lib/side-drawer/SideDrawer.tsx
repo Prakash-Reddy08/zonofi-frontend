@@ -15,9 +15,13 @@ import {
   Workspace,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { Avatar, GradientView, Strings } from '@zonofi/shared';
+import {
+  Avatar,
+  GradientView,
+  Strings,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import _ from 'lodash';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface SideDrawerProps {}

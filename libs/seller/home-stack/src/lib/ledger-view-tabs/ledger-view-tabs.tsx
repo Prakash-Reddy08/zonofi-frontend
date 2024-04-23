@@ -2,8 +2,8 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
+  Strings,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';

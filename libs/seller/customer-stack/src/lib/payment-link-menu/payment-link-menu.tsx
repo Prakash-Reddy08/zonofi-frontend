@@ -1,12 +1,12 @@
 import { Menu } from 'react-native-paper';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 

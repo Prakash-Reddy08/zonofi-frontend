@@ -3,8 +3,7 @@ import {
   MessageAdditionalInfo,
   PaymentAdditionalInfo,
 } from '@zonofi/seller-rtk-store';
-import { PnGcmMessageType } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { PnGcmMessageType, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const getConditionalNavigationShiftCases = (
   navigateToScreen: (stack: string, screen: string, params?: object) => void,

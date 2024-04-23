@@ -5,8 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
-import { ShimmerText } from '@zonofi/shared';
+import { ShimmerText, ShimmerTextRefObject } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentItemDataProps {

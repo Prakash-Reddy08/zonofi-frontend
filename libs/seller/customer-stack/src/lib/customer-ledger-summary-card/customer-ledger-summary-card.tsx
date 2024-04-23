@@ -5,9 +5,12 @@ import {
   getFormattedAmount,
   useAppSelector,
 } from '@zonofi/seller-utilities';
-import { areNil, Strings } from '@zonofi/zono-money-helpers';
 import { View, StyleSheet } from 'react-native';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  areNil,
+  Strings,
+} from '@zonofi/shared';
 import {
   getCustomerInvoiceItemData,
   getWorkspaceId,

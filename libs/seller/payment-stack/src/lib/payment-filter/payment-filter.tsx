@@ -13,8 +13,8 @@ import {
   EmptyCheckWrapper,
   CheckListItem,
   Accordion,
+  Strings,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,

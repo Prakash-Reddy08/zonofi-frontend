@@ -8,7 +8,6 @@ import {
   useAddCustomerDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { ErrorVariants, useAppSelector } from '@zonofi/seller-utilities';
-import { navigationRef } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';

@@ -2,17 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
+import { Checkbox } from 'react-native-paper';
+import { useDispatch } from 'react-redux';
+import { showToast, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
+  FloatingLabelInput,
   ErrorVariants,
   InputKeyboardType,
   mobileNumberValidate,
   Strings,
   valueRequired,
-} from '@zonofi/zono-money-helpers';
-import { Checkbox } from 'react-native-paper';
-import { useDispatch } from 'react-redux';
-import { showToast, useSendOTPMutation } from '@zonofi/seller-rtk-store';
-import { FloatingLabelInput } from '@zonofi/shared';
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {

@@ -86,8 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
-        "port": 443
+        "port": 4204
       },
       "configurations": {
         "development": {

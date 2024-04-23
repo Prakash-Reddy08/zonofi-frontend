@@ -1,7 +1,9 @@
 import { ShimmerText } from '@zonofi/shared';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { widthPercentageToDPBoundsViewPort as wvp } from '@zonofi/shared';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import {
+  widthPercentageToDPBoundsViewPort as wvp,
+  ShimmerTextRefObject,
+} from '@zonofi/shared';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {

@@ -1,34 +1,9 @@
-import { Button, fontConfig } from '@zonofi/seller-design-system';
+import { fontConfig } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import _ from 'lodash';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
-import {
-  getFormattedAmount,
-  getFormattedDate,
-  getFormattedString,
-  useAppSelector,
-} from '@zonofi/seller-utilities';
-import { Divider } from 'react-native-paper';
-import {
-  getCustomerInvoiceItemData,
-  getWorkspace,
-  updateAmountToPay,
-  useGetCustomerInvoicesMutation,
-  useLazyGetPaymentLinkQuery,
-} from '@zonofi/seller-rtk-store';
-import { shareMessage } from '@zonofi/shared';
-import { useDispatch } from 'react-redux';
-import { ShimmerText } from '@zonofi/shared';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { ShimmerText, ShimmerTextRefObject } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsCardItemProps {

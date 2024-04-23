@@ -80,8 +80,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
-        "port": 443
+        "port": 4202
       },
       "configurations": {
         "development": {

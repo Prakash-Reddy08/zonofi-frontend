@@ -19,14 +19,14 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/seller-utilities';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
+  heightPercentageToDPBoundsViewPort as hvp,
   ErrorVariants,
   getDefaultOnNull,
   getValueFromKey,
   PaymentMode,
   RecordPaymentInputFormKeys,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';

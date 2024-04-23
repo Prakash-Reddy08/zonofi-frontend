@@ -1,5 +1,3 @@
-import { colors, ShimmerText } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 
 import { View, StyleSheet } from 'react-native';
@@ -10,7 +8,13 @@ import {
 import _ from 'lodash';
 import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
 import { fontConfig } from '@zonofi/seller-design-system';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  colors,
+  ShimmerText,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface PaidInvoiceItemProps {

@@ -1,5 +1,4 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
@@ -7,6 +6,7 @@ import {
   LoadingSpinner,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  Strings,
 } from '@zonofi/shared';
 import {
   DueCustomerSegments,

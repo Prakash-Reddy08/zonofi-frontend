@@ -2,8 +2,10 @@ import { colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  Strings,
+} from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,

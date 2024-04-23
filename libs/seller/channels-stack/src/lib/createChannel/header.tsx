@@ -3,10 +3,11 @@ import { useNavigation } from '@react-navigation/native';
 import { Text, Pressable, View, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
-import _ from 'lodash';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export default (props) => {
   const navigation = useNavigation();

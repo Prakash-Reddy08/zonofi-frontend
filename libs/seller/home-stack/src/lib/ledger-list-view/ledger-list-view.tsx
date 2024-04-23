@@ -1,25 +1,17 @@
-import { ShimmerText } from '@zonofi/shared';
 import { colors, fontConfig } from '@zonofi/shared';
 import {
   getLedgerFilters,
   getLedgerSearchKey,
-  getWorkspace,
   LedgerList,
   updateListLength,
   useLazyGetLedgerTransactionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
-import { LoadingSpinner } from '@zonofi/shared';
-import {
-  ShimmerTextRefObject,
-  Strings,
-  usePagination,
-} from '@zonofi/zono-money-helpers';
-import React, { useState } from 'react';
+import { LoadingSpinner, Strings } from '@zonofi/shared';
+import React from 'react';
 import { View, Text, StyleSheet, SectionList } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import LedgerListItem from '../ledger-list-item/ledger-list-item';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 

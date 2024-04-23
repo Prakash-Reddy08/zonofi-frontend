@@ -496,6 +496,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               <CountDown
                 key={key}
                 until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                // @ts-ignore
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {

@@ -8,11 +8,6 @@ import {
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import {
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
-import {
   getCurrentFinancialYearDates,
   getFormattedAmount,
   getFormattedDate,
@@ -25,7 +20,13 @@ import {
   useLazyGetCollectionByTeamMembersQuery,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { ShimmerText, ShimmerView } from '@zonofi/shared';
+import {
+  ShimmerText,
+  ShimmerView,
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/shared';
 import { PaymentDetailsCardItem } from '../payment-details-card-item/payment-details-card-item';
 import moment from 'moment';
 

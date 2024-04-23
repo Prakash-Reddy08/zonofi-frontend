@@ -6,8 +6,8 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
   fontConfig,
+  SELLER_NATIVE_APP_ROUTES,
 } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { TouchableOpacity, View, StyleSheet, Text } from 'react-native';

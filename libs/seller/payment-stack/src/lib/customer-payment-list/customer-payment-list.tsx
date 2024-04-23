@@ -6,8 +6,7 @@ import {
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { colors, LoadingSpinner, Strings } from '@zonofi/shared';
-import { areNil } from '@zonofi/zono-money-helpers';
+import { colors, LoadingSpinner, Strings, areNil } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';

@@ -1,24 +1,9 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  FlatList,
-  ActivityIndicator,
-  TouchableOpacity,
-} from 'react-native';
-import { Divider } from 'react-native-paper';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import moment from 'moment';
-import {
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
-} from '@zonofi/shared';
-
 import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
-import { ShimmerText } from '@zonofi/shared';
-import { fontConfig, colors } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { fontConfig } from '@zonofi/seller-design-system';
 
 const getStatusStyle = (paymentStatus: any) => {
   switch (paymentStatus) {

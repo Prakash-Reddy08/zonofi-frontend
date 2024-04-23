@@ -19,15 +19,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import {
-  getOverDueDays,
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-} from '@zonofi/zono-money-helpers';
-import {
   ShimmerText,
   ShimmerView,
   Strings,
   titleTruncate,
+  getOverDueDays,
+  ShimmerRefObject,
+  ShimmerTextRefObject,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';

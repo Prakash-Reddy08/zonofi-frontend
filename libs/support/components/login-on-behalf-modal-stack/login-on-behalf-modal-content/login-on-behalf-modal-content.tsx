@@ -163,6 +163,5 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
-    width: '15vw',
   },
 });

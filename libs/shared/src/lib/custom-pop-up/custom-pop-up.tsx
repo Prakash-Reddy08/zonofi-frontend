@@ -36,8 +36,8 @@ export interface CustomPopUpProps {
   };
   borderRadius?: number;
   disabled?: boolean;
-  arrowStyles?:  React.CSSProperties;
-  containerStyles?:  StyleProp<ViewStyle>;
+  arrowStyles?: React.CSSProperties;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -64,7 +64,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   borderRadius,
   disabled,
   arrowStyles,
-  containerStyles
+  containerStyles,
 }) => {
   return (
     <View>
@@ -79,7 +79,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         }}
         arrowStyle={{
           color: color,
-          ...arrowStyles
+          ...arrowStyles,
         }}
         arrow={arrow}
         open={open}
@@ -108,7 +108,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
               shadowRadius: shadowRadius ?? 12,
               shadowOffset: shadowOffset ?? { height: 4, width: 0 },
             },
-            containerStyles
+            containerStyles,
           ]}
         >
           {content}

@@ -22,9 +22,8 @@ import Icon from 'react-native-easy-icon';
 import { Button, useTheme } from 'react-native-paper';
 import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useCreateChannelMutation } from '@zonofi/seller-rtk-store';
-import { isWeb, ThemeContext } from '@zonofi/shared';
+import { isWeb, ThemeContext, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 const AddChannel = (props) => {
   const themeOld = useTheme();
@@ -136,7 +135,7 @@ const AddChannel = (props) => {
             <Icon
               type="ionicon"
               name="chevron-back-outline"
-              style={[ { color: theme.text.primary } ,styles.cameraIconStyle]}
+              style={[{ color: theme.text.primary }, styles.cameraIconStyle]}
             />
           </Pressable>
           <View
@@ -243,7 +242,9 @@ const AddChannel = (props) => {
           </TouchableOpacity>
         )}
         <View style={{ marginBottom: 25 }}>
-          <Text style={[ { color: theme.text.primary} ,styles.textStyle]}>Choose channel picture</Text>
+          <Text style={[{ color: theme.text.primary }, styles.textStyle]}>
+            Choose channel picture
+          </Text>
         </View>
 
         {/* <FloatingTextInput 
@@ -400,7 +401,9 @@ const AddChannel = (props) => {
             </Text>
           </Button>
           <View style={{ position: 'absolute', right: 60, top: 5 }}>
-            {isLoading && <ActivityIndicator size="large" color={theme.text.primary} />}
+            {isLoading && (
+              <ActivityIndicator size="large" color={theme.text.primary} />
+            )}
           </View>
         </LinearGradient>
       ) : (

@@ -1,26 +1,21 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  ShimmerText,
+  areNil,
+  ShimmerTextRefObject,
+  Strings,
 } from '@zonofi/shared';
-import { ShimmerText } from '@zonofi/shared';
 import {
   getCurrentFinancialYearDates,
   getFormattedAmount,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import {
-  DaybookSummaryResponse,
-  useLazyGetDaybookSummaryQuery,
-} from '@zonofi/seller-rtk-store';
+import { useLazyGetDaybookSummaryQuery } from '@zonofi/seller-rtk-store';
 import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
 import moment from 'moment';
 

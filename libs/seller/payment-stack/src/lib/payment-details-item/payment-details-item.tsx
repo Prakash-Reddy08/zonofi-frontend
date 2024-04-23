@@ -8,8 +8,8 @@ import {
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  Strings,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
 /* eslint-disable-next-line */
 export interface PaymentDetailsItemProps {
   heading: string;

@@ -6,13 +6,12 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import _ from 'lodash';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
-import { ShimmerText } from '@zonofi/shared';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  ShimmerTextRefObject,
+  ShimmerText,
 } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface BankDetailsItemProps {

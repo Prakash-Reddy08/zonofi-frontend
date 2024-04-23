@@ -6,7 +6,6 @@ import {
   useLazyGetCustomerGroupsQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   ScrollView,
   StyleSheet,
@@ -19,7 +18,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import { HeaderCreateChannel } from '.';
 import CustomerGroupItem from './customerGroupItem';
-import { isWeb, ThemeContext } from '@zonofi/shared';
+import { isWeb, ThemeContext, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const CreateChannelMain = (props) => {
   const { navigation } = props;
@@ -59,7 +58,9 @@ export const CreateChannelMain = (props) => {
         <View
           style={{ alignSelf: 'center', marginTop: 25, flexDirection: 'row' }}
         >
-          <Text style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}>
+          <Text
+            style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}
+          >
             Create new channel
           </Text>
           <TouchableOpacity
@@ -97,7 +98,7 @@ export const CreateChannelMain = (props) => {
           <Icon
             type="font-awesome5"
             name="broadcast-tower"
-            style={[ {color: theme.text.primary}, styles.iconStyle]}
+            style={[{ color: theme.text.primary }, styles.iconStyle]}
           />
           <Text
             style={[
@@ -131,7 +132,7 @@ export const CreateChannelMain = (props) => {
             style={[
               fonts.regular,
               fontSize.p2,
-              { color: theme.text.primary , alignItems: 'center' },
+              { color: theme.text.primary, alignItems: 'center' },
             ]}
           >
             My Channels
@@ -306,7 +307,6 @@ const styles = StyleSheet.create({
     marginVertical: 40,
   },
   iconStyle: {
-    
     fontSize: 50,
     alignSelf: 'center',
     marginBottom: 25,

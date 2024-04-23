@@ -5,9 +5,9 @@ import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  ShimmerText,
+  ShimmerTextRefObject,
 } from '@zonofi/shared';
-import { ShimmerText } from '@zonofi/shared';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 
 interface DividerSplitDataItemProps {
   primaryHeader: string;

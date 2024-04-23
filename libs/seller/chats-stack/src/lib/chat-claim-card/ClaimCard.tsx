@@ -6,7 +6,6 @@ import moment from 'moment';
 import { CustomAvatar } from '../../lib';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useNavigate } from 'react-router-dom';
 // import { useNavigation } from '@react-navigation/native';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
@@ -118,9 +117,8 @@ export const ClaimCard = (props) => {
                 { color: '#9295a5', letterSpacing: 1.2 },
               ]}
             >
-              {currentMessage.user?.fName ?? ''}{!_.isEmpty(
-                currentMessage.claimSubmissionDate
-              )
+              {currentMessage.user?.fName ?? ''}
+              {!_.isEmpty(currentMessage.claimSubmissionDate)
                 ? moment(new Date(currentMessage.claimSubmissionDate)).format(
                     'hh:mm A'
                   )

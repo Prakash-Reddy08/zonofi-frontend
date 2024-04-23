@@ -93,11 +93,11 @@ export const userApi = Api.injectEndpoints({
       // },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
-        dispatch(updateOtpValue(VerifyOTPRequest));
+      query: (args) => {
+        dispatch(updateOtpValue(args));
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: args,
           method: 'POST',
         };
       },
@@ -112,11 +112,11 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTPPrincipalInvite: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
-        dispatch(updateOtpValue(VerifyOTPRequest));
+      query: (args) => {
+        dispatch(updateOtpValue(args));
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: args,
           method: 'POST',
         };
       },
@@ -188,7 +188,7 @@ export const userApi = Api.injectEndpoints({
           dispatch(storeSupportUserTokens(request.workspaceId));
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
-          dispatch(updateInviteUserType(response.data.inviteUserType));
+          dispatch(updateInviteUserType(response.data.inviteUserType || ''));
           // dispatch(updateLoggedInOnBehalf(true));
         });
       },
@@ -218,7 +218,7 @@ export const userApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             response?.data?.workspaceRoles &&
-              dispatch(updateUserRoles(response?.data?.workspaceRoles));
+              dispatch(updateUserRoles(response?.data?.workspaceRoles || []));
           })
           .catch((x) => {
             console.error(x);

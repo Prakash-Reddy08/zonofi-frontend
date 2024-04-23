@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 /* eslint-disable-next-line */
 export interface ListingPageBaseLayoutProps {
   colors: (string | number)[];
+  children: React.ReactNode | React.ReactNode[];
 }
 
 export const ListingPageBaseLayout: React.FC<ListingPageBaseLayoutProps> = ({
@@ -26,7 +27,7 @@ export const ListingPageBaseLayout: React.FC<ListingPageBaseLayoutProps> = ({
         height: '100%',
         marginTop: 8,
         minHeight: '87.5vh',
-        maxWidth: '110vw'
+        maxWidth: '110vw',
       }}
     >
       {children}

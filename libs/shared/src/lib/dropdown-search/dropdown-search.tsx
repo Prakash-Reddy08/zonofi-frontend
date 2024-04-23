@@ -167,7 +167,7 @@ export const DropDownSearch: React.FC<DropDownSearchProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             width: '100%',
-            height: '40px',
+            height: 40,
           }}
         >
           <Text style={[styles.regularText14Grey, { color: '#ccc' }]}>

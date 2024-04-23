@@ -2,15 +2,14 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   LedgerList,
   useLazyGetLedgerSummaryQuery,
-  useLazyGetLedgerTransactionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   LoadingSpinner,
   widthPercentageToDPBoundsViewPort as wvp,
+  Strings,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

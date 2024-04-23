@@ -5,9 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { ShimmerRefObject, Strings } from '@zonofi/zono-money-helpers';
-import { ShimmerView } from '@zonofi/shared';
-import _ from 'lodash';
+import { ShimmerView, ShimmerRefObject, Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */

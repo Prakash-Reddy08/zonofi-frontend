@@ -11,7 +11,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -20,15 +19,17 @@ import {
   getCustomerInvoiceItemData,
   useGetAccountDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { ShimmerRefObject, ShimmerTextRefObject } from '@zonofi/shared';
-import { ShimmerText, ShimmerView } from '@zonofi/shared';
-import { LoadingSpinner } from '@zonofi/shared';
-import { EmptyCheckWrapper } from '@zonofi/shared';
 import {
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+  ShimmerText,
+  ShimmerView,
+  LoadingSpinner,
+  EmptyCheckWrapper,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  Strings,
 } from '@zonofi/shared';
-import { useSelector } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface UserAccountDetailsProps {

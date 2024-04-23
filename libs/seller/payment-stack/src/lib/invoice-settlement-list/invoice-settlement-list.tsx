@@ -16,16 +16,16 @@ import {
   SelectedInvoices,
   getAmountToPay,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import InvoiceItem from '../invoice-item/invoice-item';
 import {
+  LoadingSpinner,
   areNil,
   ErrorVariants,
   formatDueDay,
   UnpaidItemInvoice,
   usePagination,
-} from '@zonofi/zono-money-helpers';
-import _ from 'lodash';
-import InvoiceItem from '../invoice-item/invoice-item';
-import { LoadingSpinner } from '@zonofi/shared';
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface InvoiceSettlementListProps {

@@ -1,4 +1,3 @@
-import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
   NativeScrollEvent,
@@ -7,7 +6,6 @@ import {
   View,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { CheckIndicatorButton } from '@zonofi/shared';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -20,6 +18,8 @@ import {
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  CheckIndicatorButton,
+  Strings,
 } from '@zonofi/shared';
 import { RecordPaymentForm } from '../record-payment-form/record-payment-form';
 

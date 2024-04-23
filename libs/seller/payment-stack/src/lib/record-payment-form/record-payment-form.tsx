@@ -1,12 +1,14 @@
 import { FormKeys } from '@zonofi/seller-utilities';
-import { widthPercentageToDPBoundsViewPort } from '@zonofi/shared';
-import { FormValue, Inputs } from '@zonofi/zono-money-helpers';
-import _, { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { widthPercentageToDP } from 'react-native-responsive-screen';
 import RecordPaymentButton from '../record-payment-button/record-payment-button';
-import { InputForm } from '@zonofi/shared';
+import {
+  InputForm,
+  Inputs,
+  widthPercentageToDPBoundsViewPort,
+} from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import {
   updateFormValid,

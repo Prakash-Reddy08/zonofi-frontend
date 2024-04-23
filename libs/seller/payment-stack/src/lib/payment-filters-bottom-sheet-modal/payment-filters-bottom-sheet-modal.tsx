@@ -1,25 +1,22 @@
 import React, { forwardRef, useState } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
-import BottomSheet, {
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Strings } from '@zonofi/shared';
+import {
   BottomSheetModal,
-  BottomSheetScrollView,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
+// import { BlurView } from '@react-native-community/blur';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   CustomerPaymentFilter,
   customerPaymentFilterList,
-  dispatch,
   getBottomSheetModalState,
   getCustomerNameFilterList,
   toggleBottomSheetModal,
 } from '@zonofi/seller-rtk-store';
-import { Portal, Modal as RNPModal } from 'react-native-paper';
 import { PaymentFilter } from '../payment-filter/payment-filter';
 import { useDispatch } from 'react-redux';
 
@@ -69,12 +66,12 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
           style={styles.absolute}
           activeOpacity={1}
         >
-          <BlurView
+          {/* <BlurView
             style={styles.absolute}
             blurType="dark"
             blurAmount={10}
             reducedTransparencyFallbackColor="white"
-          />
+          /> */}
         </TouchableOpacity>
       );
     };
