@@ -4,12 +4,16 @@ import { InvoiceStatusEnum } from '../types';
 
 export const getInvoiceStatus = (status: string) => {
   switch (status) {
-    case InvoiceStatusEnum.CANCELLED:
-      return Strings.CANCELLED;
     case InvoiceStatusEnum.PAID:
       return Strings.PAID;
     case InvoiceStatusEnum.PARTIALLY_PAID:
       return Strings.PARTIALLY_PAID;
+    case InvoiceStatusEnum.CANCELLED:
+      return Strings.CANCELLED;
+    case InvoiceStatusEnum.UNPAID:
+      return Strings.UNPAID;
+    case InvoiceStatusEnum.OVER_DUE:
+      return Strings.OVERDUE;
     default:
       return Strings.PENDING;
   }
