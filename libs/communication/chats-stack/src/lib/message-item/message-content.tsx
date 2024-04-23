@@ -77,7 +77,12 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   const myElementRef = useRef<any>();
 
   const allowMessageActions =
-    allowActions && [MessageType.TEXT, MessageType.MEDIA].includes(type);
+    allowActions &&
+    [
+      MessageType.TEXT,
+      MessageType.MEDIA,
+      MessageType.WHATSAPP_TEMPLATE,
+    ].includes(type);
   const reaction = Object.entries(actions?.['reaction'] || {});
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
