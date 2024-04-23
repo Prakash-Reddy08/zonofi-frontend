@@ -1,18 +1,19 @@
 {
+  "name": "zono-money",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/zono-money/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/zono-money"],
       "options": {
         "jestConfig": "libs/zono-money/jest.config.ts",

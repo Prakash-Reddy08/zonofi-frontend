@@ -14,12 +14,7 @@ import {
   useUpdateTeamMobileMutation,
 } from '@zonofi/seller-rtk-store';
 import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  imageTitle
-} from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig, imageTitle } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import {
   Alert,
@@ -33,7 +28,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FloatingTextInput } from '@zonofi/seller-components';
 
 interface SupportUserDetails {

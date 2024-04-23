@@ -1,5 +1,5 @@
 /**
- * @type {import('@nrwl/react/module-federation').ModuleFederationConfig}
+ * @type {import('@nx/react/module-federation').ModuleFederationConfig}
  **/
 const shared = (arg1, arg2) => arg2;
 

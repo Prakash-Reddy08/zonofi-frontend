@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 
 const federatedWebpack = withModuleFederation({
@@ -8,7 +8,6 @@ const federatedWebpack = withModuleFederation({
 module.exports = new Promise((resolve) => {
   federatedWebpack.then((fn) => {
     resolve((config) => {
-
       console.log('using dev webpack - comms');
 
       config.resolve.alias = {
@@ -79,7 +78,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       useBuiltIns: 'usage',

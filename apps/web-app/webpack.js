@@ -1,4 +1,4 @@
-const getWebpackConfig = require('@nrwl/react/plugins/webpack');
+const getWebpackConfig = require('@nx/react/plugins/webpack');
 
 function getCustomWebpackConfig(webpackConfig) {
   const config = getWebpackConfig(webpackConfig);
@@ -58,7 +58,7 @@ function getCustomWebpackConfig(webpackConfig) {
             cacheDirectory: true,
             presets: [
               [
-                '@nrwl/react/babel',
+                '@nx/react/babel',
                 {
                   runtime: 'automatic',
                   importSource: 'react',

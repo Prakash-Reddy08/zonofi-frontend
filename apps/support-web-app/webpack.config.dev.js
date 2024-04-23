@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 
 const federatedWebpack = withModuleFederation({
   name: 'support-web-app',
@@ -82,7 +82,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       importSource: 'react',

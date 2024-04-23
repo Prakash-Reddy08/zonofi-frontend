@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 
 const federatedWebpack = withModuleFederation({
   name: 'communication-web-app-old',
@@ -81,7 +81,7 @@ module.exports = new Promise((resolve) => {
               options: {
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       useBuiltIns: 'usage',

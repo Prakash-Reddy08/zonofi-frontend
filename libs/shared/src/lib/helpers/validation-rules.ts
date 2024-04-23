@@ -1,4 +1,4 @@
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { ValidationRule } from './function-types';
 import { ValidationResult, InputErrorType } from '../types';
 
@@ -37,7 +37,7 @@ export const mobileNumberValidate: ValidationRule = (
 export const validateGSTNumber: ValidationRule = (
   value: string,
   error = 'Please enter a valid gst number'
-  ) => {
+) => {
   const regex =
     /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
   const trimmedGSTNumber = value.replace(/\s/g, '');

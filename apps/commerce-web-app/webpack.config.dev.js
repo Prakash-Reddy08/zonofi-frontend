@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 
 const federatedWebpack = withModuleFederation({
@@ -23,10 +23,10 @@ module.exports = new Promise((resolve) => {
       config.resolve.extensions.unshift('.web.js');
       config.resolve.extensions.unshift('.ts');
       config.resolve.extensions.unshift('.tsx');
+      config.experiments = { outputModule: true };
+      config.externalsType = 'import';
+      config.output.environment = { module: true, dynamicImport: true };
 
-      (config.experiments = { outputModule: true }),
-        (config.externalsType = 'import'),
-        (config.output.environment = { module: true, dynamicImport: true });
       config.module.rules.push(
         {
           test: /\.(ttf|otf)$/i,
@@ -80,7 +80,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       useBuiltIns: 'usage',
