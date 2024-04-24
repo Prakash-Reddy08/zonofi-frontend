@@ -12,8 +12,10 @@ import {
   useGetTrackPODetailsMutation,
   useEditOrderMutation,
   OrderLine,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import {
+  ErrorVariants,
   OrderStatusEnum,
   TableSkeleton,
   ThemeContext,
@@ -21,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
@@ -47,6 +49,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -284,26 +287,52 @@ export const ChatActionViewOrderDrawer: React.FC<{
     }
   }, [fetchPoFileResponse]);
 
+  const getErrorMessages = (
+    errors: {
+      msg: string;
+      productVariantId: number;
+    }[]
+  ) => {
+    if (Array.isArray(errors)) {
+      errors?.forEach((error) => {
+        dispatch(
+          showToast({
+            message: error?.msg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      });
+    }
+  };
+
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      let result: OrderDataLine[] = [...filteredData];
-      if (editOrderResponse?.data?.deletedPoLines?.length > 0) {
-        result = result?.filter(
-          (x) =>
-            !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
+      if (!isEmpty(editOrderResponse?.data?.errors)) {
+        getErrorMessages(editOrderResponse?.data?.errors);
+      } else {
+        let result: OrderDataLine[] = [...filteredData];
+        if (editOrderResponse?.data?.deletedPoLines?.length > 0) {
+          result = result?.filter(
+            (x) =>
+              !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
+          );
+        }
+        const newResponse = extractDataFromOrder(
+          editOrderResponse?.data?.order
         );
+        result = getUpdatedNonUpdatedAndNewObjects(
+          result,
+          newResponse?.lines || []
+        );
+        setData({
+          ...newResponse,
+          lines: [...result],
+        });
+        setEditLineId(-1);
+        setShowWarningModal(false);
       }
-      const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
-      result = getUpdatedNonUpdatedAndNewObjects(
-        result,
-        newResponse?.lines || []
-      );
-      setData({
-        ...newResponse,
-        lines: [...result],
-      });
-      setEditLineId(-1);
-      setShowWarningModal(false);
     }
   }, [editOrderResponse]);
 

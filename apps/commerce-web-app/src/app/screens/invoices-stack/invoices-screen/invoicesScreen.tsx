@@ -163,13 +163,14 @@ export const InvoicesScreen: React.FC = () => {
       ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor' ?  { inviteId } : []),
     };
 
-    // if (loggedInUserType === 'distributor') {
-    //   requestObject.inviteId = selectedPrincipal.inviteId;
-    // }
+    if (loggedInUserType === 'distributor') {
+      requestObject.inviteId = selectedPrincipal.inviteId;
+    }
 
     if (invoiceStatus?.length > 0) {
       requestObject = {
         invoiceStatus,
+        inviteId,
         ...requestObject,
       };
     }
