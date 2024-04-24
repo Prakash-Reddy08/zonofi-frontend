@@ -76,18 +76,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     setFotSize(Number(selectedObject?.fontSize ?? 16));
   }, [selectedStyles, selectedObject]);
 
-  const removeItem = () => {
-    if (selectedObject) {
-      const updateArray = arrayObjectsLayer.filter(
-        (each) => each.id !== selectedObject.id
-      );
-
-      setArrayObjectsLayer(updateArray);
-      setHistory((prevHistory) => prevHistory.concat([updateArray]));
-      setindexHistory((prevIndex) => prevIndex + 1);
-      setSelectedObject(null);
-    }
-  };
 
   const setUnderline = (underline) => {
     if (arrayObjectsLayer[index]) {
@@ -605,28 +593,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         'Alignment'
       )}
 
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...{
-              backgroundColor:
-                popup.id === 'Trash' && popup.active
-                  ? '#f3f2f5'
-                  : 'transparent',
-            },
-          }}
-          onClick={() => {
-            removeItem();
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.DeleteIcon }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Trash'
-      )}
+      
     </View>
   );
 };

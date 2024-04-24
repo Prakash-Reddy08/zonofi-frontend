@@ -28,7 +28,7 @@ import {
   useAppSelector,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { Button, ThemeContext, colors, fontConfig } from '@zonofi/shared';
+import { Button, ThemeContext, colors, fontConfig,  SHARED_SVGS, CustomPopUp } from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -90,6 +90,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const [virtualHeight, setVirtualHeight] = useState(570);
   const [isCanvasHovered, setIsCanvasHovered] = useState(false);
   const [isCanvasClicked, setIsCanvasClicked] = useState(false);
+  const [popup, setPopup] = useState({
+    id: '',
+    active: false,
+  });
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -112,6 +116,19 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     if (indexHistory < History.length - 1) {
       setindexHistory((prevIndex) => prevIndex + 1);
       setArrayObjectsLayer(History[indexHistory + 1]);
+    }
+  };
+
+  const removeItem = () => {
+    if (selectedObject) {
+      const updateArray = arrayObjectsLayer.filter(
+        (each) => each.id !== selectedObject.id
+      );
+
+      setArrayObjectsLayer(updateArray);
+      setHistory((prevHistory) => prevHistory.concat([updateArray]));
+      setindexHistory((prevIndex) => prevIndex + 1);
+      setSelectedObject(null);
     }
   };
 
@@ -229,7 +246,47 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
-  const renderCanvasPopup = () => {}
+  const getToolTip = (content: JSX.Element, title: string) => (
+    <CustomPopUp
+      icon={content}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      open={popup.id === title && popup.active}
+      boxShadow={false}
+      onOpen={() => {
+        setPopup({ id: title, active: true });
+      }}
+      onClose={() => {
+        setPopup({ id: '', active: false });
+      }}
+      content={
+        <span
+          style={{
+            backgroundColor: '#9399B0',
+            color: colors.white.color,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+            fontWeight: 500,
+            paddingLeft: 4,
+            paddingRight: 4,
+            paddingTop: 0.7,
+            paddingBottom: 1.8,
+          }}
+        >
+          {title}
+        </span>
+      }
+      padding={'3.5px'}
+      borderRadius={6}
+      border={{
+        borderRadius: 6,
+      }}
+      containerStyles={{ borderRadius: 6 }}
+      arrowStyles={{ marginTop: 4 }}
+    />
+  );
+
 
   const isCanvasSelected = isCanvasHovered || isCanvasClicked;
 
@@ -325,6 +382,48 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         handleStyleChange={handleStyleChange}
       />
       <View style={styles.separator} />
+
+      {arrayObjectsLayer &&
+        arrayObjectsLayer.map((item, index) => {
+          return (
+            item?.id === selectedObject?.id && (
+              <div
+                style={{
+                  ...styles.canvasToolTipContainer,
+                  ...{
+                    top: item?.y + 100,
+                    left: item?.x + 64 + item?.width / 2,
+                  },
+                }}
+              >
+                {getToolTip(
+                  <div
+                    style={{
+                      ...styles.styleButton,
+                      ...{
+                        backgroundColor:
+                          popup.id === 'Trash' && popup.active
+                            ? '#f3f2f5'
+                            : 'transparent',
+                      },
+                    }}
+                    onClick={() => {
+                      removeItem();
+                    }}
+                  >
+                    <img
+                      src= {SHARED_SVGS.DeleteIcon}
+                      alt="*"
+                      style={styles.iconImage}
+                    />
+                  </div>,
+                  'Delete',
+                )}
+              </div>
+            )
+          );
+        })}
+
       <Stage
         ref={stageRef}
         width={virtualWidth}
@@ -573,5 +672,45 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     width: '100%',
     justifyContent: 'space-evenly',
+  },
+  canvasToolTipContainer: {
+    backgroundColor: colors.white.color,
+    width: 215,
+    height: 40,
+    position: 'absolute',
+    zIndex: 923932424242334,
+    elevation: 3, // Android elevation
+    boxShadow:
+      '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#d5d5d4',
+    display: 'flex', 
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    borderRadius: 4,
+  },
+  styleButton: {
+    marginRight: 8,
+    padding: 3.4,
+    cursor: 'pointer',
+    height: 25,
+    width: 25,
+    justifyContent: 'center',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    borderRadius: 4,
+  },
+  activeStyleButton: {
+    backgroundColor: '#e2e5e6',
+    borderRadius: 4,
+    height: 25,
+    width: 25,
+    marginRight: 8,
+  },
+  iconImage: {
+    width: 24,
+    height: 24,
   },
 });
