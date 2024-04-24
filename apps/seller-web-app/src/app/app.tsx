@@ -3,7 +3,6 @@ import { Provider as PaperProvider } from 'react-native-paper';
 import { Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Routes } from '../navigation';
-import { ZonoDarkTheme } from '@zonofi/seller-styles';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
@@ -58,7 +57,7 @@ export default () => {
             <ReduxProvider store={store}>
               <PersistGate loading={null} persistor={persistor}>
                 <ThemeContextProvider>
-                  <PaperProvider theme={ZonoDarkTheme}>
+                  <PaperProvider>
                     <Router>
                       <Routes />
                     </Router>

@@ -1,4 +1,3 @@
-import { useLinkTo } from '@react-navigation/native';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Popup from 'reactjs-popup';
@@ -6,6 +5,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import { Hoverable } from 'react-native-web-hover';
 import { SHARED_SVGS } from '../assets';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
@@ -29,7 +29,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   shareLinkHandler,
   onClickEdit,
 }) => {
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -217,7 +217,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   };
 
   const onNavigationToGroup = (item: any) => {
-    linkTo(
+    navigate(
       `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.senderUserId}&from=zonomoney`
     );
   };

@@ -14,8 +14,6 @@ module.exports = {
         'react-native',
         'prop-types',
         'react-native-extended-stylesheet',
-        '@react-navigation/native',
-        '@react-navigation/devtools',
         'moment-timezone',
         'react-router-dom',
         '@react-native-async-storage',
@@ -36,7 +34,6 @@ module.exports = {
         '@zonofi/seller-design-system',
         '@zonofi/commerce-masters-stack',
         '@zonofi/seller-onboarding-stack',
-        '@zonofi/seller-styles',
       ].includes(libraryName)
     ) {
       return { ...libraryConfig, eager: true, requiredVersion: false };
