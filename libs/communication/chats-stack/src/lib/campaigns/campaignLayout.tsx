@@ -392,7 +392,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   ...styles.canvasToolTipContainer,
                   ...{
                     top: item?.y + 100,
-                    left: item?.x + 64 + item?.width / 2,
+                    left: item?.x + 78 + (item?.width / 2),
                   },
                 }}
               >

@@ -80,6 +80,7 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
           anchorSize={12}
           borderStroke={'#cc66c9'}
           borderStrokeWidth={1.9}
+          rotateEnabled={false}
           boundBoxFunc={(oldBox, newBox) => {
             if (Math.abs(newBox.width) < 5 || Math.abs(newBox.height) < 5) {
               return oldBox;

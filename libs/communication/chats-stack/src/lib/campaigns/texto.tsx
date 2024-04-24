@@ -118,6 +118,7 @@ export const Texto: React.FC<TextoProps> = ({
           anchorSize={12}
           borderStroke={'#cc66c9'}
           borderStrokeWidth={1.9}
+          rotateEnabled={false}
         />
       )}
     </>
