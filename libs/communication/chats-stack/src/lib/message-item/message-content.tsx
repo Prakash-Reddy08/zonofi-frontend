@@ -76,8 +76,6 @@ export const MessageContent: React.FC<MessageContentProps> = ({
 
   const myElementRef = useRef<any>();
 
-  const allowMessageActions =
-    allowActions && [MessageType.TEXT, MessageType.MEDIA].includes(type);
   const reaction = Object.entries(actions?.['reaction'] || {});
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
@@ -245,7 +243,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             </div>
           )}
         </div>
-        {allowMessageActions && (
+        {allowActions && (
           <MessageActions
             envelope={envelope}
             onForwardMessage={() =>

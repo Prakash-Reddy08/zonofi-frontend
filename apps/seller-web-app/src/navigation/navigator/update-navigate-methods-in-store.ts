@@ -51,7 +51,7 @@ export const useUpdateNavigateMethodsInStore = () => {
             selectedPrincipalName
           )
         );
-      } else if (userType === 'cfa') {
+      } else {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
           state: { parentPath: location.pathname },
         });

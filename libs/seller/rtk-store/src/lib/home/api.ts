@@ -42,7 +42,7 @@ export const homeApi = Api.injectEndpoints({
       query(params: OrderRequest) {
         const { workspaceId, ...otherParams } = params;
         return {
-          url: `commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}?sellerWorkspaceId=${otherParams.sellerWorkspaceId}`,
           method: 'GET',
           params: otherParams,
         };
@@ -57,7 +57,7 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/orders/cumulative/${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/orders/cumulative/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,

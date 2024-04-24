@@ -1643,6 +1643,7 @@ export interface OrderLine {
   minOrderQty: number;
   divisionId: string;
   headDivisionId: string;
+  poFileLineId: string;
 }
 
 export interface UpdatedProductVariant {

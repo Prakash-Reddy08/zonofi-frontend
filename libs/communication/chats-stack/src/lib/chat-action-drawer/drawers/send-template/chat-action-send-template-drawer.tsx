@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { Button, OutlinedInput, Tab, Tabs } from '@mui/material';
+import { Button } from '@mui/material';
 import { MessageType, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import uuid from 'react-native-uuid';
 
@@ -21,7 +21,6 @@ import {
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
-import Typography from '@mui/material/Typography';
 
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
@@ -431,7 +430,7 @@ export const ChatDrawerForSendTemplate: React.FC<
     const message: MessagePayload = {
       cId: channelId,
       sId: userId,
-      type: MessageType.WHATSAPP_CAMPAIGN,
+      type: MessageType.WHATSAPP_TEMPLATE,
       _id: messageId,
       cAt: moment().valueOf(),
       user: {
