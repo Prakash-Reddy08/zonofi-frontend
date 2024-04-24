@@ -227,7 +227,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: { ...args.body, includePromotionData: true },
       }),
@@ -289,7 +289,7 @@ export const ordersApi = Api.injectEndpoints({
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
       providesTags: ['ActiveOrder'],
@@ -656,7 +656,7 @@ export const ordersApi = Api.injectEndpoints({
       TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: {
           ...args.body,
