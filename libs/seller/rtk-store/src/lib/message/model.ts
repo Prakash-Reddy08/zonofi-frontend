@@ -118,8 +118,8 @@ export interface MessagePayload {
   pn_gcm?: PnGcm;
   source?: string;
   template?: TemplateFormat;
-  poFileId?: string;
-  fileUrl?: any;
+  fileUrl?: string;
+  isZoey?: boolean;
 }
 
 export interface Media {

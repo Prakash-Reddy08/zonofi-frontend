@@ -13,6 +13,7 @@ import {
   getCurrentChannel,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
+  getUserData,
   getZoeyChannel,
   updateChannelPagination,
   updateMessagesByChannelId,
@@ -60,7 +61,8 @@ export interface CommonMessageListProps {
  */
 export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
   const pubnub = usePubNub();
-  const zoeyChannel = useAppSelector(getZoeyChannel);
+  const userId = useAppSelector(getUserData)?.id;
+  const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
   const currentChannel = useAppSelector(getCurrentChannel);
   const channel = isZoey ? zoeyChannel : currentChannel?.id;
   const prevChannel = usePrevious(channel);
@@ -197,13 +199,21 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
         (response?.channels[channel] || []).map((m) => {
           if (!users?.[m.uuid] && m.message.user)
             requestMissingUser(m.message.user);
-          setMessageDelivered(pubnub, m);
+          if (
+            _.isUndefined(
+              m.actions?.['status']?.['delivered'].find(
+                (x) => x.uuid === userId
+              )
+            )
+          )
+            setMessageDelivered(pubnub, m);
           return updateMessage(m);
         }) as MessageEnvelope[]
       );
-      const allMessages = [...messages, ...newMessages].sort(
-        (a, b) => (a.timetoken as number) - (b.timetoken as number)
-      );
+      const allMessages = [
+        ...messages,
+        ...newMessages.filter((m) => (isZoey ? m.message?.isZoey : true)),
+      ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
       setMessages(allMessages);
       setPaginationEnd(
         !response.more && (!allMessages.length || newMessages.length !== 25)
