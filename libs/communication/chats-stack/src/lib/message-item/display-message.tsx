@@ -111,7 +111,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   );
 
   const replyForMessage = useMemo(() => {
-    if (rFor) {
+    if (!isReply && rFor) {
       return messages?.find((x) => x.message._id === rFor);
     }
     return undefined;
@@ -327,6 +327,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         isEdit={isEdit}
         onConfirm={onEditMessage}
         onCancel={onCancelEdit}
+        isReply={isReply}
       />
     ),
     [MessageType.INVOICE_LIST]: (

@@ -269,7 +269,6 @@ export const commsSlice = createSlice({
 
         targetState[cId] = updatedData as ChannelDetails;
       }
-
       state.tempThreadsData = state.threads;
     },
     updateThreadListSearchQuery(state, action: PayloadAction<string>) {
