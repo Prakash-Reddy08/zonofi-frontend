@@ -200,11 +200,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         let val = selectedLine?.productVariantId
           ? selectedLine?.title
           : selectedLine?.uploadedProductName;
-        let poFileLineId = selectedLine.poFileLineId || '';
         setSearchKey(val);
         setSearchActive(true);
         searchInputRef?.current?.focus();
-        setSelectedPoLineId(poFileLineId);
+        setSelectedPoLineId(selectedLine.poFileLineId || '');
         onSearchHandler(val);
         setEditLineId(
           selectedLine?.productVariantId || selectedLine?.poFileLineId || ''

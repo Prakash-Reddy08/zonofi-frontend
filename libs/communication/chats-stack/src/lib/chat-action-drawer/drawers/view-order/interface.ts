@@ -18,7 +18,7 @@ export interface OrderData {
 }
 
 export interface OrderDataLine {
-  sequence: number;
+  sequence: string;
   orderId?: number;
   orderLineId?: number;
   poFileLineId?: string;
