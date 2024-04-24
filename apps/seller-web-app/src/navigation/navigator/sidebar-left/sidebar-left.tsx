@@ -1,8 +1,4 @@
 import {
-  CustomAvatar,
-  ProtectedTouchableOpacity,
-} from '@zonofi/seller-components';
-import {
   Workspace,
   clearAllMessageData,
   clearAppliedFilter,
@@ -31,14 +27,22 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { MutableRefObject, useContext } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import {
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Text,
+  ScrollView,
+} from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 import { sideBar } from '../sidebar/sideBar';
 import _ from 'lodash';
+import { CustomAvatar } from '@zonofi/seller-components';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;

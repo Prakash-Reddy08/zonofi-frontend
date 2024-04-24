@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo } from '@react-navigation/native';
 import { isWeb } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 const MOBILE_DIGITS = 10;
@@ -22,7 +22,7 @@ const CreateFirm = (props) => {
   //   invite?.inviteDetails?.physicalAddress
   // );
   const [warning, setWarning] = useState(false);
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;

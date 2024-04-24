@@ -1,9 +1,0 @@
-export { default as WorkspaceContainer } from './WorkspaceContainer';
-export { default as ChannelItem } from './ChannelItem';
-export { default as ChannelListItem } from './ChannelListItem';
-export { default as CustomerChannels } from './CustomerChannels';
-export { default as LinkedWorkspaceChannelList } from './LinkedWorkspaceChannelList';
-export { default as PendingTeamInviteModal } from './PendingTeamInviteModal';
-export { default as PrincipaLInviteAcceptModal } from './PrincipalInviteAcceptModal';
-export { default as WorkspaceHeader } from './WorkspaceHeader';
-export { default as WorkspaceTitle } from './WorkspaceTitle';

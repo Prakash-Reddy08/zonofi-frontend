@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../AlertMessage';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
@@ -15,7 +15,7 @@ const FirmDetails = (props: any) => {
   const [companyName, setCompanyName] = useState(data?.companyName ?? '');
   const [distributorCode, setDistributorCode] = useState(data?.distributorCode);
   const [status, setStatus] = useState(data?.invite?.status);
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   useEffect(() => {
@@ -27,7 +27,6 @@ const FirmDetails = (props: any) => {
   if (status === 'A') {
     AlertMessage('Invite Accepted!!!', 'Invite has been already accepted.');
   }
-
 
   return (
     <View

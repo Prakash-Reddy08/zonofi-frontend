@@ -154,11 +154,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
       default: OrdersAppWebView,
     }))
   );
-  const ChequeBookPartyListLayout = lazy(() =>
-    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
-      default: ChequeBookPartyListLayout,
-    }))
-  );
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
       default: PageNotFoundLayout,
@@ -501,21 +496,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
               />
             }
           />
-
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.CHEQUE_BOOK.permissions,
-                  ChequeBookPartyListLayout
-                )}
-              />
-            }
-          />
           <Route
             path={ALL_ROUTES.ORDER_LIST.path}
             element={
@@ -598,9 +578,8 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
   if (
     location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread') || 
+    location.pathname.split('/').includes('thread') ||
     location.pathname.split('/').includes('campaigns')
-
   ) {
     matching = true;
   }

@@ -17,12 +17,12 @@ import {
 import { Button } from '../button/button';
 import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import {
+//   BottomSheetModal,
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
 import { Strings, getSelectedDates } from '@zonofi/shared';
@@ -31,7 +31,7 @@ import { Strings, getSelectedDates } from '@zonofi/shared';
 export interface DatePickerModalProps {
   closeModal: () => void;
   currentSegment: SelectedDateFilterType;
-  ref?: React.ForwardedRef<BottomSheetModalMethods>;
+  ref?: React.ForwardedRef<any>;
 }
 
 export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
@@ -39,12 +39,12 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    // const {
+    //   animatedHandleHeight,
+    //   animatedSnapPoints,
+    //   animatedContentHeight,
+    //   handleContentLayout,
+    // } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const blurBackground = () => {
       return (
@@ -133,58 +133,60 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
     };
 
     return (
-      <BottomSheetModal
-        ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
-        style={styles.gunMetalBackgroundColor}
-        handleIndicatorStyle={styles.quartzBackgroundColor}
-        handleStyle={styles.gunMetalBackgroundColor}
-        backdropComponent={blurBackground}
-      >
-        <BottomSheetView
-          style={styles.bottomSheetViewContainer}
-          onLayout={handleContentLayout}
-        >
-          <Text style={styles.header}>{Strings.DATE_RANGE}</Text>
-          <View style={styles.container}>
-            {dateFilterOptions.map((item, index) => {
-              return (
-                <DatePickerModalData
-                  key={index}
-                  text={item}
-                  displayArrow={item === FilterType.SELECT_DATE_RANGE}
-                  selected={index === selectedOption}
-                  onPress={() => {
-                    setSelectedOption(index);
-                    if (item === FilterType.SELECT_DATE_RANGE) {
-                      setOpenDateRange(true);
-                    }
-                  }}
-                />
-              );
-            })}
-            <Button
-              variant="gradient"
-              text="Apply Date Filter"
-              onPress={applyFilter}
-              outerStyle={{ marginHorizontal: wp(5), marginBottom: hp(2) }}
-            />
-            <RNDatePickerModal
-              locale="en"
-              mode="range"
-              visible={openDateRange}
-              onDismiss={onDismiss}
-              startDate={dateSelection.startDate}
-              endDate={dateSelection.endDate}
-              onConfirm={onConfirm}
-            />
-          </View>
-        </BottomSheetView>
-      </BottomSheetModal>
+      // <BottomSheetModal
+      //   ref={ref}
+      //   snapPoints={animatedSnapPoints}
+      //   handleHeight={animatedHandleHeight}
+      //   contentHeight={animatedContentHeight}
+      //   activeOffsetX={activeOffsetX}
+      //   activeOffsetY={activeOffsetY}
+      //   style={styles.gunMetalBackgroundColor}
+      //   handleIndicatorStyle={styles.quartzBackgroundColor}
+      //   handleStyle={styles.gunMetalBackgroundColor}
+      //   backdropComponent={blurBackground}
+      // >
+      //   <BottomSheetView
+      //     style={styles.bottomSheetViewContainer}
+      //     onLayout={handleContentLayout}
+      //   >
+      <View>
+        <Text style={styles.header}>{Strings.DATE_RANGE}</Text>
+        <View style={styles.container}>
+          {dateFilterOptions.map((item, index) => {
+            return (
+              <DatePickerModalData
+                key={index}
+                text={item}
+                displayArrow={item === FilterType.SELECT_DATE_RANGE}
+                selected={index === selectedOption}
+                onPress={() => {
+                  setSelectedOption(index);
+                  if (item === FilterType.SELECT_DATE_RANGE) {
+                    setOpenDateRange(true);
+                  }
+                }}
+              />
+            );
+          })}
+          <Button
+            variant="gradient"
+            text="Apply Date Filter"
+            onPress={applyFilter}
+            outerStyle={{ marginHorizontal: wp(5), marginBottom: hp(2) }}
+          />
+          <RNDatePickerModal
+            locale="en"
+            mode="range"
+            visible={openDateRange}
+            onDismiss={onDismiss}
+            startDate={dateSelection.startDate}
+            endDate={dateSelection.endDate}
+            onConfirm={onConfirm}
+          />
+        </View>
+      </View>
+      //   </BottomSheetView>
+      // </BottomSheetModal>
     );
   }
 );

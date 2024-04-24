@@ -3,13 +3,13 @@ import { View, TouchableOpacity, Platform } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
 import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import { isWeb } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;
@@ -35,7 +35,7 @@ const OTPForm = () => {
   const [isWorkspaceExists, setIsWorkspaceExists] = useState(false);
   const [userData, setUserData] = useState();
   const [loginType, setLoginType] = useState('');
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;

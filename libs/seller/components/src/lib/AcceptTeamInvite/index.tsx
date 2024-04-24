@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, Image, ScrollView } from 'react-native';
 import { useTheme, Button, Modal } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PNGS } from '../Assets';
@@ -15,6 +14,7 @@ import {
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const isWebPlatform = isWeb();
 
@@ -23,7 +23,7 @@ const AcceptTeamInvite = () => {
   const teamInviteData = useAppSelector(getTeamInvites);
   const [acceptTeamInvite, response] = useAcceptTeamInviteMutation();
   const theme = useTheme();
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 

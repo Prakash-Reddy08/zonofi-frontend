@@ -1,11 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-} from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -46,7 +41,6 @@ const SentTeamInviteListContainer = () => {
   const theme2 = useTheme() as any;
   // const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme2;
-  const linkTo = useLinkTo();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

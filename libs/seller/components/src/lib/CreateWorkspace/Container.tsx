@@ -1,22 +1,21 @@
-//@ts-nocheck
+// @ts-nocheck
 import React, { useState } from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { FloatingTextInput } from '../FloatingTextInput';
 import Header from './header';
 import { PNGS } from '../Assets';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();
 
 const Container = () => {
   const theme = useTheme();
-  const navigation = useNavigation();
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const [name, setName] = useState('');
   //@ts-ignore
   const { colors, fontSize, fonts } = theme;
@@ -77,7 +76,7 @@ const Container = () => {
   return (
     <>
       {!isWebPlatform && (
-        <Header goBack={() => navigation.goBack()} title={'Create Firm'} />
+        <Header goBack={() => linkTo(-1)} title={'Create Firm'} />
       )}
       <LinearGradient
         colors={['#21222b', '#000000']}

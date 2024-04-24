@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
 import {
@@ -59,7 +58,7 @@ const HierarchyList = (props) => {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               paddingTop: 20,
               paddingLeft: 20,
-              paddingBottom: 10
+              paddingBottom: 10,
             },
           ]}
         >

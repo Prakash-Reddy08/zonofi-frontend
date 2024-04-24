@@ -10,7 +10,6 @@ import { Appbar, useTheme, Button, Menu } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-// import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {

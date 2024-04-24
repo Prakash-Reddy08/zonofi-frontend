@@ -12,11 +12,11 @@ import {
 } from 'react-native-confirmation-code-field';
 import { PNGS } from '../Assets';
 import { AlertMessage } from '../AlertMessage';
-import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
 import OTP from './OTP.web';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
@@ -49,7 +49,7 @@ export default ({
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const [visible, setVisible] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const showModal = () => setVisible(true);

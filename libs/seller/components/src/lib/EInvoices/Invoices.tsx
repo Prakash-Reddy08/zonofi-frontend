@@ -8,9 +8,9 @@ import UploadView from './UploadView';
 import Header from './header';
 import DateInput from './DatePicker';
 import SubHeader from './SubHeader';
-import { useLinkTo } from '@react-navigation/native';
 import { BlurView } from '../BlurView';
 import { getConfigValue, getJSONDocumentAsync } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const API_ENDPOINT = getConfigValue('API_ENDPOINT');
 
@@ -25,7 +25,7 @@ const Invoices = (props) => {
   // } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const [showUploadView, setShowUploadView] = useState(true);
   // const date = new Date();
   // date.setDate(date.getDate() - 7);

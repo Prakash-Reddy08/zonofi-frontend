@@ -2,7 +2,6 @@ import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ActionSheetForMobile } from '../Chats';
 import {
   CustomPopUp,
   ThemeContext,
@@ -361,19 +360,6 @@ export const Profile: React.FC<ProfileProps> = ({
             )}
           </View>
         )
-      )}
-
-      {isActionSheet && (
-        <ActionSheetForMobile
-          isModalVisible={isActionSheet}
-          onPressGallery={() => {
-            setIsActionSheet(false);
-          }}
-          onPressCamera={() => {
-            setIsActionSheet(false);
-          }}
-          onModalClose={() => setIsActionSheet(false)}
-        />
       )}
       <WarningModal
         open={openWarningModal}

@@ -1,4 +1,4 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button } from '@zonofi/seller-design-system';
 import {
   getKycData,
@@ -41,7 +41,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
   setCurrentStep,
   // navigate,
 }) => {
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const bottomSheetModalRef = React.useRef<any>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);

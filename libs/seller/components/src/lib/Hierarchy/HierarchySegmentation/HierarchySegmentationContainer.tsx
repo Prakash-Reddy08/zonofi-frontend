@@ -4,7 +4,6 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../header';
 import _isEmpty from 'lodash/isEmpty';
 import HierarchySegmentationLevel from './HierarchySegmentationLevel';

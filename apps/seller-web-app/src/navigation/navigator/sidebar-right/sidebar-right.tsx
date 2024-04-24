@@ -1,4 +1,3 @@
-import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -28,8 +27,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { StyleSheet, View, Text } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { StyleSheet, View, Text, ScrollView } from 'react-native';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
@@ -37,7 +35,10 @@ import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-sele
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
-import { PoweredBy } from '@zonofi/seller-design-system';
+import {
+  PoweredBy,
+  ProtectedTouchableOpacity,
+} from '@zonofi/seller-design-system';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -301,7 +302,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop, isPrincipalsSelected)}
             // permissions={prop.permissions}
-          ></ProtectedTouchableOpacity>
+          />
         </>
       );
     });

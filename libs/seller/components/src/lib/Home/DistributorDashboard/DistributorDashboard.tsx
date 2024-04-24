@@ -2,9 +2,9 @@ import { Strings, ThemeContext } from '@zonofi/shared';
 import React, { MutableRefObject, useContext } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { PNGS, SVGS } from '../../Assets';
-import { useLinkTo } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 import { Divider } from 'react-native-paper';
+import { useNavigate } from 'react-router-dom';
 
 export interface DistributorDashboardProps {
   tourRef?: MutableRefObject<any>;
@@ -14,7 +14,7 @@ const DistributorDashboard = ({ tourRef }: DistributorDashboardProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
 
   const data = [
     {

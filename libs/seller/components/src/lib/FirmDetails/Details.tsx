@@ -6,7 +6,7 @@ import {
   useCreateUserMutation,
   useLazyGetGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   route: any;
@@ -17,7 +17,7 @@ const Details = (props: Props) => {
   const {
     params: { gst },
   } = route;
-  const navigation = useNavigation();
+  const navigation = useNavigate();
   const userData = useAppSelector(getUserData);
   const [onUpdateUserToServer, userResponse] = useCreateUserMutation();
   const [getDetailsFromGST, response] = useLazyGetGSTDetailsQuery();

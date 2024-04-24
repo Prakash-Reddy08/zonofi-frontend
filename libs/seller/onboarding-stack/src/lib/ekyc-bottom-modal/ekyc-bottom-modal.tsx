@@ -1,7 +1,7 @@
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+// import BottomSheet, {
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors, fontConfig, GradientView, Strings } from '@zonofi/shared';
 import React from 'react';
@@ -19,7 +19,7 @@ export const EkycBottomModal: React.FC<EkycBottomModalProps> = ({
   navigate,
   closeModal,
 }) => {
-  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+  const bottomSheetModalRef = React.useRef<any>(null);
 
   const snapPoints = React.useMemo(
     () => ['CONTENT_HEIGHT', 'CONTENT_HEIGHT'],
@@ -27,46 +27,43 @@ export const EkycBottomModal: React.FC<EkycBottomModalProps> = ({
   );
   const activeOffsetX = [-999, 999];
   const activeOffsetY = [-20, 20];
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
+  // const {
+  //   animatedHandleHeight,
+  //   animatedSnapPoints,
+  //   animatedContentHeight,
+  //   handleContentLayout,
+  // } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   return (
-    <BottomSheet
-      ref={bottomSheetModalRef}
-      snapPoints={animatedSnapPoints}
-      handleHeight={animatedHandleHeight}
-      contentHeight={animatedContentHeight}
-      activeOffsetX={activeOffsetX}
-      activeOffsetY={activeOffsetY}
-      style={styles.gunMetalBackgroundColor}
-      handleIndicatorStyle={styles.quartzBackgroundColor}
-      handleStyle={styles.gunMetalBackgroundColor}
-    >
-      <BottomSheetView
-        style={styles.bottomSheetViewContainer}
-        onLayout={handleContentLayout}
-      >
-        <GradientView>
-          <TouchableOpacity
-            style={{ alignSelf: 'flex-end' }}
-            onPress={closeModal}
-          >
-            <Z_SVGS.Cancel />
-          </TouchableOpacity>
-          <StartEkycInfo />
-          <Button
-            variant={'gradient'}
-            text={Strings.START_EKYC}
-            outerStyle={{ marginVertical: hp(1) }}
-            onPress={navigate}
-          />
-        </GradientView>
-      </BottomSheetView>
-    </BottomSheet>
+    // <BottomSheet
+    //   ref={bottomSheetModalRef}
+    //   snapPoints={animatedSnapPoints}
+    //   handleHeight={animatedHandleHeight}
+    //   contentHeight={animatedContentHeight}
+    //   activeOffsetX={activeOffsetX}
+    //   activeOffsetY={activeOffsetY}
+    //   style={styles.gunMetalBackgroundColor}
+    //   handleIndicatorStyle={styles.quartzBackgroundColor}
+    //   handleStyle={styles.gunMetalBackgroundColor}
+    // >
+    //   <BottomSheetView
+    //     style={styles.bottomSheetViewContainer}
+    //     onLayout={handleContentLayout}
+    //   >
+    <GradientView>
+      <TouchableOpacity style={{ alignSelf: 'flex-end' }} onPress={closeModal}>
+        <Z_SVGS.Cancel />
+      </TouchableOpacity>
+      <StartEkycInfo />
+      <Button
+        variant={'gradient'}
+        text={Strings.START_EKYC}
+        outerStyle={{ marginVertical: hp(1) }}
+        onPress={navigate}
+      />
+    </GradientView>
+    //   </BottomSheetView>
+    // </BottomSheet>
   );
 };
 

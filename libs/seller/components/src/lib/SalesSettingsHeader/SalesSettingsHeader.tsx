@@ -8,8 +8,6 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-// import { useNavigation, useRoute } from '@react-navigation/native';
-import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import {
   ALL_ROUTES,

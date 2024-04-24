@@ -1,10 +1,9 @@
-//@ts-nocheck
+// @ts-nocheck
 import React from 'react';
 import { Text, View, Dimensions, ScrollView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo } from '@react-navigation/native';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
 import { stateOptions } from './constants';
@@ -18,6 +17,7 @@ import {
   isValidState,
   isWeb,
 } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = isWebPlatform ? 26 : 20;
@@ -27,7 +27,7 @@ const marginRight = isWebPlatform ? 20 : 26;
 
 export default (props) => {
   const theme = useTheme();
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   const { colors, fontSize, fonts } = theme;
   const {
     gst,

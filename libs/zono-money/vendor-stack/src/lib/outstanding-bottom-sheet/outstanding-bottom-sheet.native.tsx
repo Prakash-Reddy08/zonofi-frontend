@@ -58,18 +58,21 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
     }
   }, [custInviteData]);
 
-  
-
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-    
-      setCustomer(partyAccountData?.data.customers?.find(
-        (x) => x.inviteId === custInviteData?.inviteId
-      ))
-      if (partyAccountData?.data.customers?.find(
-        (x) => x.inviteId === custInviteData?.inviteId
-      )?.overdueAmount) setCanViewOverDueSection(true);
+
+      setCustomer(
+        partyAccountData?.data.customers?.find(
+          (x) => x.inviteId === custInviteData?.inviteId
+        )
+      );
+      if (
+        partyAccountData?.data.customers?.find(
+          (x) => x.inviteId === custInviteData?.inviteId
+        )?.overdueAmount
+      )
+        setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
   }, [partyAccountData]);

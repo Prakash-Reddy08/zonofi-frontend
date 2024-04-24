@@ -1,8 +1,8 @@
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import BottomSheet, {
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
+// import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Button } from '@zonofi/seller-design-system';
 import { getFirmAddress, getFirmName } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -19,7 +19,7 @@ import ConfirmLocationButton from '../confirm-location-button/confirm-location-b
 
 /* eslint-disable-next-line */
 export interface FirmLocationBottomSheetProps {
-  ref?: React.ForwardedRef<BottomSheetMethods>;
+  ref?: React.ForwardedRef<any>;
   navigate: () => void;
 }
 
@@ -28,49 +28,49 @@ export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT', '30%'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    // const {
+    //   animatedHandleHeight,
+    //   animatedSnapPoints,
+    //   animatedContentHeight,
+    //   handleContentLayout,
+    // } = useBottomSheetDynamicSnapPoints(snapPoints);
     const firmName = useAppSelector(getFirmName);
     const userAddress = useAppSelector(getFirmAddress);
     return (
-      <BottomSheet
-        ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
-        style={styles.gunMetalBackgroundColor}
-        handleIndicatorStyle={styles.gunMetalBackgroundColor}
-        handleStyle={styles.gunMetalBackgroundColor}
-      >
-        <BottomSheetView
-          style={styles.bottomSheetViewContainer}
-          onLayout={handleContentLayout}
-        >
-          <Text style={styles.header}>
-            {Strings.FIRM_LOCATION.toLocaleUpperCase()}
-          </Text>
-          <View
-            style={{ paddingVertical: hvp(20), paddingHorizontal: wvp(25) }}
-          >
-            <Text style={styles.boldText}>{firmName}</Text>
-            <Text style={styles.regularText}>{userAddress}</Text>
-          </View>
-          <ConfirmLocationButton navigate={navigate} />
-          {/* <Button
+      // <BottomSheet
+      //   ref={ref}
+      //   snapPoints={animatedSnapPoints}
+      //   handleHeight={animatedHandleHeight}
+      //   contentHeight={animatedContentHeight}
+      //   activeOffsetX={activeOffsetX}
+      //   activeOffsetY={activeOffsetY}
+      //   style={styles.gunMetalBackgroundColor}
+      //   handleIndicatorStyle={styles.gunMetalBackgroundColor}
+      //   handleStyle={styles.gunMetalBackgroundColor}
+      // >
+      //   <BottomSheetView
+      //     style={styles.bottomSheetViewContainer}
+      //     onLayout={handleContentLayout}
+      //   >
+      <View>
+        <Text style={styles.header}>
+          {Strings.FIRM_LOCATION.toLocaleUpperCase()}
+        </Text>
+        <View style={{ paddingVertical: hvp(20), paddingHorizontal: wvp(25) }}>
+          <Text style={styles.boldText}>{firmName}</Text>
+          <Text style={styles.regularText}>{userAddress}</Text>
+        </View>
+        <ConfirmLocationButton navigate={navigate} />
+        {/* <Button
             variant="plain"
             text={Strings.CHANGE_LOCATION}
             outerStyle={{ marginHorizontal: wvp(25), marginVertical: hvp(15) }}
             style={styles.buttonStyle}
             textStyle={styles.buttonText}
           /> */}
-        </BottomSheetView>
-      </BottomSheet>
+      </View>
+      //   </BottomSheetView>
+      // </BottomSheet>
     );
   });
 

@@ -1,7 +1,5 @@
 import React, { useContext, useState } from 'react';
-
-import { StyleSheet, Text, View, Image } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import {
   dispatch,
   updateSelectedPrincipal,
@@ -136,11 +134,11 @@ export const PrincipalCard = (props: principalCardProps) => {
         break;
       case 'Invoices':
         navigate &&
-        navigate(
-          connectedPod.pod === 'pharmConnect'
-            ? ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principalName)
-            : ALL_ROUTES.INVOICE_LIST_COMMERCE.method(principalName)
-        );
+          navigate(
+            connectedPod.pod === 'pharmConnect'
+              ? ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principalName)
+              : ALL_ROUTES.INVOICE_LIST_COMMERCE.method(principalName)
+          );
         break;
       default:
         break;

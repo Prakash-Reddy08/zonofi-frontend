@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
 import { isWeb } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 // interface NewChatProps {
 //   channels: ChannelPayload[];
@@ -25,7 +25,7 @@ const NewChatContainer = (props) => {
   const [selectedChannels, setSelectedChannels] = useState(new Map());
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const linkTo = useLinkTo();
+  const linkTo = useNavigate();
   console.log('props', props.navigation, props.route);
 
   const onChannelClicked = (item) => {

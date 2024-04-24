@@ -1,14 +1,14 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import {
+//   BottomSheetModal,
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 // import { BlurView } from '@react-native-community/blur';
 import { Button } from '@zonofi/seller-design-system';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React, { forwardRef } from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -16,7 +16,7 @@ import {
 
 /* eslint-disable-next-line */
 export interface BankConfirmModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
+  ref: React.ForwardedRef<any>;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -26,12 +26,12 @@ export const BankConfirmModal: React.FC<BankConfirmModalProps> = forwardRef(
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    // const {
+    //   animatedHandleHeight,
+    //   animatedSnapPoints,
+    //   animatedContentHeight,
+    //   handleContentLayout,
+    // } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const blurBackground = () => {
       return null;
@@ -46,36 +46,32 @@ export const BankConfirmModal: React.FC<BankConfirmModalProps> = forwardRef(
     };
 
     return (
-      <BottomSheetModal
-        ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
-        style={styles.gunMetalBackgroundColor}
-        handleIndicatorStyle={styles.quartzBackgroundColor}
-        handleStyle={styles.gunMetalBackgroundColor}
-        backdropComponent={blurBackground}
-      >
-        <BottomSheetView
-          style={styles.bottomSheetViewContainer}
-          onLayout={handleContentLayout}
-        >
-          <Text style={styles.header}>{Strings.CONFIRM_BANK_ACCOUNT}</Text>
-          <Text style={styles.content}>
-            {Strings.CONFIRM_BANK_ACCOUNT_INFO}
-          </Text>
-          <Button
-            variant="gradient"
-            text={Strings.CONFIRM}
-            onPress={onConfirm}
-          />
-          <TouchableOpacity onPress={onCancel} style={styles.buttonStyle}>
-            <Text style={styles.buttonText}>{Strings.CANCEL}</Text>
-          </TouchableOpacity>
-        </BottomSheetView>
-      </BottomSheetModal>
+      // <BottomSheetModal
+      //   ref={ref}
+      //   snapPoints={animatedSnapPoints}
+      //   handleHeight={animatedHandleHeight}
+      //   contentHeight={animatedContentHeight}
+      //   activeOffsetX={activeOffsetX}
+      //   activeOffsetY={activeOffsetY}
+      //   style={styles.gunMetalBackgroundColor}
+      //   handleIndicatorStyle={styles.quartzBackgroundColor}
+      //   handleStyle={styles.gunMetalBackgroundColor}
+      //   backdropComponent={blurBackground}
+      // >
+      //   <BottomSheetView
+      //     style={styles.bottomSheetViewContainer}
+      //     onLayout={handleContentLayout}
+      //   >
+      <View>
+        <Text style={styles.header}>{Strings.CONFIRM_BANK_ACCOUNT}</Text>
+        <Text style={styles.content}>{Strings.CONFIRM_BANK_ACCOUNT_INFO}</Text>
+        <Button variant="gradient" text={Strings.CONFIRM} onPress={onConfirm} />
+        <TouchableOpacity onPress={onCancel} style={styles.buttonStyle}>
+          <Text style={styles.buttonText}>{Strings.CANCEL}</Text>
+        </TouchableOpacity>
+      </View>
+      //   </BottomSheetView>
+      // </BottomSheetModal>
     );
   }
 );

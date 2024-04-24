@@ -1,12 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Header from '../header';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
 import GroupSegmentation from './GroupSegmentation';
 import _ from 'lodash';
 import {

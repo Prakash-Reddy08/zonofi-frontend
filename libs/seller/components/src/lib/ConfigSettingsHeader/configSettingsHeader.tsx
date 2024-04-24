@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-// import { useRoute, useNavigation } from '@react-navigation/native';
 import {
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -68,8 +67,8 @@ export const ConfigSettingsHeader: React.FC = () => {
             styles.mainView,
             {
               backgroundColor: theme.header.primary,
-              borderRadius: 12
-            }
+              borderRadius: 12,
+            },
           ]}
         >
           <Animated.View>
