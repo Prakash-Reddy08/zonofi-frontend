@@ -1,11 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import // useIsFocused,
-// useLinkTo,
-// useNavigation,
-// useRoute,
-'@react-navigation/native';
+
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';

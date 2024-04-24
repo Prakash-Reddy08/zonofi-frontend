@@ -1,5 +1,4 @@
 import React, { Suspense, useEffect } from 'react';
-import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import { NavigationService } from '@zonofi/seller-utilities';
 import moment from 'moment-timezone';
 import {
@@ -18,8 +17,6 @@ function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
   const navigatorRef = React.useRef();
   const Navigator = React.lazy(() => import('../navigator/app-navigator'));
-
-  useReduxDevToolsExtension(navigatorRef);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);

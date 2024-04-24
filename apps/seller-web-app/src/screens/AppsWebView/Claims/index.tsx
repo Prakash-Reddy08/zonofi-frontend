@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import // useIsFocused,
-// useLinkTo,
-// useNavigation,
-'@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
