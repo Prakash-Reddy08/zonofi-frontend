@@ -46,7 +46,7 @@
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
+      "executor": "@nx/webpack:dev-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
@@ -62,7 +62,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"]

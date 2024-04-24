@@ -17,7 +17,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
 import { Environment, getConfigValue } from '@zonofi/shared';
-import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 
 const LazyLoadedDistributorHome = lazy(() =>
   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
@@ -41,6 +40,15 @@ const LazyLoadedZonoDigitalHome = lazy(() =>
     default: ZonoDigitalHome,
   }))
 );
+
+const LazyLoadedNotificationPermissionPopUp = lazy(() =>
+  import('@zonofi/seller-components').then(
+    ({ NotificationPermissionPopUp }) => ({
+      default: NotificationPermissionPopUp,
+    })
+  )
+);
+
 export const HomeLayout = () => {
   const userType = useGetLoggedInUserType();
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
@@ -124,7 +132,7 @@ export const HomeLayout = () => {
       ) : (
         <LazyLoadedHome />
       )}
-      <NotificationPermissionPopUp
+      <LazyLoadedNotificationPermissionPopUp
         show={showRequestPopUp}
         onDeny={() => setShowRequestPopUp(false)}
         onAllow={onAllow}

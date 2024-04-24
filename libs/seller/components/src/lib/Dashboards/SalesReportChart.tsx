@@ -11,7 +11,7 @@ import {
 import { curveCardinal } from 'd3-shape';
 import { ThemeContext } from '@zonofi/shared';
 import { WrapperChartComponent } from './WrapperComponent';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
 
 const data = [

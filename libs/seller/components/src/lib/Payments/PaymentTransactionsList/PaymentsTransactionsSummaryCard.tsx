@@ -3,7 +3,6 @@ import { StyleProp, Text, TextStyle, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentSyles } from '../style';
 import { Theme, ThemeContext, currencyFormat } from '@zonofi/shared';
-import { DashboardColors } from '../../Dashboard/colors';
 
 interface PaymentsTransactionsSummaryCardProps {
   amountTextStyle: StyleProp<TextStyle>;

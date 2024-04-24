@@ -5,7 +5,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import Header from './header';
-import { Styles } from '../InviteCustomers/index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
 import {
   LinearGradientCard,
@@ -14,6 +13,7 @@ import {
   fontConfig,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { Styles } from '../Onboarding/index.styles';
 
 const CreateHierarchy = (props) => {
   const theme2 = useTheme() as any;

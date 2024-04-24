@@ -18,9 +18,9 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
 } from '@zonofi/shared';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
-import { DateFilter } from '../Dashboard/enum';
+import { DateFilter } from './enum';
 import {
   OtifRecivedOrdersDetail,
   getAppliedFilters,

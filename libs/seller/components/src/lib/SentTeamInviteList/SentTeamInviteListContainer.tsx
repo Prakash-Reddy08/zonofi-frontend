@@ -7,7 +7,7 @@ import Icon from 'react-native-easy-icon';
 import Header from './Header';
 import ListView from './ListView';
 import ListViewWeb from './ListView.web';
-import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
+// import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
 import { BlurView } from '../BlurView';
 
 import {
@@ -90,17 +90,17 @@ const SentTeamInviteListContainer = () => {
             backdropFilter: 'blur(8px)',
           }}
         />
-        <View style={styles.Modal}>
+        {/* <View style={styles.Modal}>
           {isWebPlatform ? (
             <AddTeamInviteContainerWeb
               onModalClose={() => setShowModal(false)}
             />
           ) : (
             <View style={{ flex: 1 }}>
-              {/* <AddTeamInviteContainer {...props} /> */}
+              <AddTeamInviteContainer {...props} />
             </View>
           )}
-        </View>
+        </View> */}
         {/* <AddTeamInviteContainer /> */}
       </Modal>
     );

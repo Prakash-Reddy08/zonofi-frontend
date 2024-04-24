@@ -5,8 +5,7 @@ import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
-import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, getMapOfPaymentsModeCode } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsTable = ({ data }) => {
   const currentTheme = useContext(ThemeContext);

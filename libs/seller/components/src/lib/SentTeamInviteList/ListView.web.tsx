@@ -11,10 +11,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { CustomAvatar } from '../Threads/Web';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
 import { ThemeContext, Avatar, isWeb, imageTitle } from '@zonofi/shared';
+import CustomAvatar from '../CustomAvatar';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -133,7 +133,6 @@ export default (props) => {
             style={[
               fonts.semiBold,
               fontSize.p1,
-              ,
               {
                 color: theme.text.primary,
               },
@@ -231,7 +230,7 @@ export default (props) => {
                       style={[
                         fonts.semiBold,
                         fontSize.p1,
-                        ,
+
                         {
                           color: theme.text.primary,
                         },
@@ -259,7 +258,7 @@ export default (props) => {
                         style={[
                           fonts.semiBold,
                           fontSize.p1,
-                          ,
+
                           {
                             color: '#e85b49',
                           },
@@ -289,7 +288,7 @@ export default (props) => {
                         style={[
                           fonts.semiBold,
                           fontSize.p1,
-                          ,
+
                           {
                             color: '#00c17f',
                           },
@@ -319,7 +318,7 @@ export default (props) => {
                         style={[
                           fonts.semiBold,
                           fontSize.p1,
-                          ,
+
                           {
                             color: '#00c17f',
                           },

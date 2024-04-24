@@ -21,8 +21,7 @@
           "apps/super-admin-web-app/src/assets"
         ],
         "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/super-admin-web-app/webpack.config.js"
+        "scripts": []
       },
       "configurations": {
         "development": {
@@ -30,7 +29,8 @@
           "optimization": false,
           "sourceMap": true,
           "vendorChunk": true,
-          "outputHashing": "none"
+          "outputHashing": "none",
+          "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js"
         },
         "production": {
           "fileReplacements": [
@@ -50,7 +50,7 @@
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
+      "executor": "@nx/webpack:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
@@ -67,7 +67,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/super-admin-web-app/**/*.{ts,tsx,js,jsx}"]

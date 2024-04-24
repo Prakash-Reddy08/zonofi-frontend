@@ -4,7 +4,6 @@ import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import _ from 'lodash';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import {
@@ -14,6 +13,7 @@ import {
   updatePaymentSelectionById,
   updatePaymentSelectionForAll,
 } from '@zonofi/seller-rtk-store';
+import { getMapOfPaymentsModeCode } from '@zonofi/shared';
 
 const RecordReceivingTable = ({ data, selectAllCheckBoxState }) => {
   const handleCheckBoxSelection = (selectedId, isSelected) => {
