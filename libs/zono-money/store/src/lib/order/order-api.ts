@@ -30,7 +30,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       OrderDetailsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -40,7 +40,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/pofiles/details/${args.workspaceId}`,
+        url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -50,7 +50,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       OrderLogsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/order-logs`,
+        url: `hub/commerce-v2/order-logs?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args,
       }),
@@ -121,7 +121,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       AddItemToActiveOrderRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args,
       }),
@@ -130,7 +130,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => {
         const { workspaceId, poFileImportSource, ...otherParams } = args;
         return {
-          url: `commerce-v2/poFile/${workspaceId}`,
+          url: `hub/commerce-v2/poFile/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'DELETE',
           body: otherParams,
         };
@@ -143,7 +143,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
         };
@@ -153,7 +153,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => {
         const { workspaceId, ...body } = args;
         return {
-          url: `commerce-v2/orders/update/${workspaceId}`,
+          url: `hub/commerce-v2/orders/update/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: body,
         };
@@ -166,7 +166,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `commerce-v2/poFile/line/available-mapping/${workspaceId}`,
+          url: `hub/commerce-v2/poFile/line/available-mapping/${workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'GET',
           params: params,
         };
@@ -177,7 +177,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         query(arg) {
           const { inviteId, ...body } = arg;
           return {
-            url: `/commerce-v2/poFile/map/${inviteId}`,
+            url: `/hub/commerce-v2/poFile/map/${inviteId}?sellerWorkspaceId=${arg.workspaceId}`,
             method: 'POST',
             body: body,
           };
