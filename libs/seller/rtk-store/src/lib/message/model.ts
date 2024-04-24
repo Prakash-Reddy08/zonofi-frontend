@@ -119,6 +119,7 @@ export interface MessagePayload {
   source?: string;
   template?: TemplateFormat;
   poFileId?: string;
+  fileUrl?: any;
 }
 
 export interface Media {

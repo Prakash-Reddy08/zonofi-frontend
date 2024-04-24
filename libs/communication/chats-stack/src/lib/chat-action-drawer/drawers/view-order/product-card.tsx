@@ -45,7 +45,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         isEdited: true,
         moq: product.minOrderQty,
         newQty: 0,
-        sequence: 0,
+        sequence: '0',
         quantity: 0,
         price: product.price / 100,
         newPrice: product.price / 100,
