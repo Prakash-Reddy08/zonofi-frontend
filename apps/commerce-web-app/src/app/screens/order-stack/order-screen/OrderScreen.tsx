@@ -144,7 +144,8 @@ export const OrderScreen: React.FC = () => {
   const handleNavigate = (
     id: number,
     customerId?: string,
-    importSource?: string
+    importSource?: string,
+    poFileId?: string
   ) => {
     if (loggedInUserType === 'distributor') {
       navigate(
@@ -166,7 +167,7 @@ export const OrderScreen: React.FC = () => {
       navigate(
         `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
           id
-        )}?customerId=${customerId}`,
+        )}?customerId=${customerId}&poFileId=${poFileId}`,
         {
           state: {
             selectedTab,
@@ -414,7 +415,8 @@ export const OrderScreen: React.FC = () => {
           handleNavigate(
             item?.id?.toString(),
             item?.customerId,
-            item?.poFile?.importSource
+            item?.poFile?.importSource,
+            item?.poFile?.id
           )
         }
         orderId={item?.id}
@@ -707,11 +709,11 @@ export const OrderScreen: React.FC = () => {
               pageSize: selectedTab === 1 ? poPageSize : pageSize,
               setPageSize: onSelectPage,
             }}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
+            // tabs={{
+            //   setSelectedTab: setSelectedTab,
+            //   selectedTab: selectedTab,
+            //   tabContent: tabs,
+            // }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,

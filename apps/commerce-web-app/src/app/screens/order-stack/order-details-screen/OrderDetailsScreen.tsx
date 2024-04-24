@@ -54,6 +54,7 @@ import {
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -105,6 +106,8 @@ export const OrderDetailsScreen: React.FC = () => {
   >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
+  const poFileId = searchParams.get('poFileId');
+
   const [toast, setToast] = useState(false);
 
   const searchScreenName = 'orderDetailsScreen';
@@ -408,6 +411,7 @@ export const OrderDetailsScreen: React.FC = () => {
       };
     }
     const body = {
+      poFileId: '',
       filter,
       searchKey: searchTerm,
       includeInvoice: true,
