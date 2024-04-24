@@ -228,7 +228,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       });
     }
   };
-  console.log(backgroundCanvasImage, 'backgroundCanvasImage');
+
+  const renderCanvasPopup = () => {}
 
   const isCanvasSelected = isCanvasHovered || isCanvasClicked;
 

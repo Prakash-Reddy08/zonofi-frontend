@@ -66,8 +66,13 @@ export const IndividualStickerData = ({
         <Transformer
           ref={trRef}
           flipEnabled={false}
-          
-          style={{ borderColor: '#cc66c9' }}
+          anchorStroke= {'#909194'}
+          anchorStrokeWidth={1}
+          anchorCornerRadius={10} 
+          anchorFill= {'#fff'}
+          anchorSize={12}
+          borderStroke={'#cc66c9'}
+          borderStrokeWidth={1.9}
           boundBoxFunc={(oldBox, newBox) => {
             if (Math.abs(newBox.width) < 5 || Math.abs(newBox.height) < 5) {
               return oldBox;
