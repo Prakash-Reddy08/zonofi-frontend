@@ -44,9 +44,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
   const getRowCellDataMap = (payments: PaymentInvoiceMap[]) => {
     return payments?.map((item) => {
       return {
+        billingDocumentNumber: item?.invoice?.docNumber,
         invoiceDate: formatDate(item?.invoice?.invoiceDate),
         dueDate: formatDate(item?.invoice?.dueDate),
-        invoiceNumber: item?.invoice?.docNumber,
         transactionType: getDocType(item?.invoice.docType),
         invoiceAmount: currencyFormat.format(item?.invoice?.invoiceAmount),
         amountCleared: currencyFormat.format(item?.amountCleared),

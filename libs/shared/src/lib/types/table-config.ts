@@ -995,9 +995,9 @@ export type CFAListColumnKey =
   | 'options';
 
 export type PaymentTransactionKey =
+  | 'billingDocumentNumber'
   | 'invoiceDate'
   | 'dueDate'
-  | 'invoiceNumber'
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'

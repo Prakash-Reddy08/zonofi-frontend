@@ -253,6 +253,8 @@ export interface OfflinePaymentDetails {
   statusCode: number;
   responseStatus: string;
   clearingDate: string;
+  clearingDocumentNo: any;
+  divisionName: string;
 }
 
 export interface PaymentInvoiceMap {

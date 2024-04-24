@@ -4,13 +4,13 @@ export const paymentTransactionConfig: Record<
   PaymentTransactionKey,
   ColumnConfig
 > = {
-  invoiceNumber: {
-    name: 'Invoice Number',
-    // headerExtra: {
-    //   type: 'info',
-    //   details: '',
-    //   title: 'Invoice Number',
-    // },
+  billingDocumentNumber: {
+    name: 'Billing Document Number',
+    headerExtra: {
+      type: 'info',
+      details: '',
+      title: 'Billing Document Number',
+    },
   },
   invoiceDate: {
     name: 'Invoice Date',

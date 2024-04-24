@@ -82,6 +82,18 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
         currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ?? '-',
       size: 1,
     },
+    {
+      id: 'clearingDocumentNumber',
+      header: 'Clearing Document No',
+      value: paymentDetails?.clearingDocumentNo ?? '-',
+      size: 1,
+    },
+    {
+      id: 'divisionName',
+      header: 'Division Name',
+      value: paymentDetails?.divisionName ?? '-',
+      size: 1,
+    }
   ];
 
   const displayData = (item: SummaryItem) => {
@@ -92,7 +104,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 200 },
+          { width: 170 },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
