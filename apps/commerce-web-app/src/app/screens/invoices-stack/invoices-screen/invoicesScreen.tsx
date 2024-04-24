@@ -160,17 +160,14 @@ export const InvoicesScreen: React.FC = () => {
       ...(invoiceStatus ? { invoiceStatus } : []),
       ...(inviteId ? { inviteId } : []),
       workspaceId: selectedPrincipal.sellerId,
-      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor' ?  { inviteId } : []),
+      ...(loggedInUserType === 'distributor'
+        ? { inviteId: selectedPrincipal.inviteId }
+        : []),
     };
-
-    if (loggedInUserType === 'distributor') {
-      requestObject.inviteId = selectedPrincipal.inviteId;
-    }
 
     if (invoiceStatus?.length > 0) {
       requestObject = {
         invoiceStatus,
-        inviteId,
         ...requestObject,
       };
     }
@@ -236,7 +233,9 @@ export const InvoicesScreen: React.FC = () => {
     const payloadObj: searchInvoice = {
       workspaceId: selectedPrincipal.sellerId,
       searchKey: searchText,
-      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor' ?  { inviteId } : []),
+      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor'
+        ? { inviteId }
+        : []),
     };
 
     if (eventType === 'searchTerm') {
