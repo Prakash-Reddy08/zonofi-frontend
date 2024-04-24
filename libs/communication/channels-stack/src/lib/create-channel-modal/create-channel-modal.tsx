@@ -1,7 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Modal } from '@mui/material';
 import Icon from 'react-native-easy-icon';
-import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
+import {
+  GradientButton,
+  PlainButton,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import {
   CreateChannelRequest,
   upsertChannel,
@@ -18,7 +23,9 @@ import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
-import { selectedChannelType } from '../move-channel-modal/move-channel-modal';
+import { SelectedChannelType } from '../channel-side-panel-list/channels-side-panel-list';
+import { colorShadeConfig } from '../channel-side-panel-list/colorConfig';
+import { getChannelPathMetaData } from '@zonofi/comms-helpers';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
@@ -26,7 +33,7 @@ export interface ICreateChannelModalProps {
   addChannelMembersModalOpen?: (val: boolean) => void;
   selectedFolderIdForCreateChannel?: string;
   isRenameModal?: true;
-  channelData?: selectedChannelType;
+  channelData?: SelectedChannelType;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
@@ -43,6 +50,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
+  const folderList = useAppSelector(getAllFolders);
   const folderListData = Object.values(useAppSelector(getAllFolders));
 
   useEffect(() => {
@@ -68,7 +76,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       props.channelData?.emojiId &&
         setSelectedEmojiId(props.channelData?.emojiId);
     }
-  }, []);
+  }, [props]);
 
   const modalContainerStyle: React.CSSProperties = {
     background: 'white',
@@ -149,6 +157,63 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
     };
     createChannel(payload);
+  };
+
+  const channelPathMetaData = getChannelPathMetaData(
+    folderList,
+    props?.selectedFolderIdForCreateChannel || ''
+  );
+
+  console.log('channelPathMetaData: ', channelPathMetaData);
+  console.log('props: ', props);
+
+  const renderPath = () => {
+    return (
+      <>
+        <span
+          style={{
+            ...theme.fontConfig.semiBold,
+            fontSize: 12,
+            letterSpacing: '0.4px',
+            display: 'flex',
+            alignItems: 'center',
+            color: colors.gray.primary,
+          }}
+        >
+          {channelPathMetaData?.map((item) => {
+            if (item?.parentId) {
+              return (
+                <>
+                  /&nbsp;
+                  <Icon
+                    name="folder"
+                    size={18}
+                    color={
+                      colorShadeConfig[channelPathMetaData?.[0]?.colorCode]?.[
+                        Number(item?.shadeVariation)
+                      ]
+                    }
+                    type="ionicon"
+                  />
+                  &nbsp;{item?.name}
+                </>
+              );
+            }
+            return (
+              <>
+                <Icon
+                  name="megaphone"
+                  size={18}
+                  color={item.colorCode ? item.colorCode : '#5995C7'}
+                  type="foundation"
+                />
+                &nbsp;{item?.name}&nbsp;
+              </>
+            );
+          })}
+        </span>
+      </>
+    );
   };
 
   const getPathFormat = () => {
@@ -236,9 +301,10 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         </div>
         {props.selectedFolderIdForCreateChannel && (
           <div style={modalSubtitleStyle}>
-            <Icon type="material-community" name="broadcast" size={16} />{' '}
+            {/* <Icon type="material-community" name="broadcast" size={16} />{' '}
             {getPathFormat().f1}
-            {getPathFormat().f2 && childPathRender()}
+            {getPathFormat().f2 && childPathRender()} */}
+            {renderPath()}
           </div>
         )}
       </div>
@@ -251,7 +317,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     </div>
   );
 
-  const ModalContainer = () => (
+  const ModalContainer = (
     <div style={modalContainerStyle}>
       {modalHeader()}
 
@@ -285,7 +351,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         height: '100%',
       }}
     >
-      <ModalContainer />
+      {ModalContainer}
     </Modal>
   );
 };

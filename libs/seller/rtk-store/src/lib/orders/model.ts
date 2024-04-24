@@ -1,10 +1,12 @@
+import { OrderStatusEnum } from '@zonofi/shared';
+
 export enum OrderLogsTypes {
   UPDATE = 'update',
   DELETE = 'delete',
   INSERT = 'insert',
   REMAPPED = 'remapped',
 }
-/* eslint-disable @typescript-eslint/no-empty-interface */
+
 export enum ModifiedQtyInput {
   APPLIED = 'Applied',
   NOT_APPLIED = 'NotApplied',
@@ -52,6 +54,8 @@ export interface CreateOrderResponse {
   customerName?: string;
   distributorName?: string;
   poFileLineId?: string;
+  notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -540,6 +544,7 @@ export interface LineData {
   proratedLinePriceWithTax: string;
   proratedLineTax: string;
   isDeleted: boolean;
+  packSize: number;
   id: number;
   refundId: any;
   customFields: CustomFieldsDataList;
@@ -562,6 +567,9 @@ export interface LineData {
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
   multiMapping?: string;
+  moqError?: boolean;
+  updatedQty?: number;
+  promotionNames?: Array<string>;
 }
 
 export interface invoiceLineSummary {
@@ -723,7 +731,7 @@ export interface FacetValue {
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
-    customerWorkspaceId: string;
+    customerWorkspaceId?: string;
   };
   body: {
     workspaceId: string;
@@ -732,8 +740,8 @@ export interface ListOrderRequest {
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
@@ -752,7 +760,7 @@ export interface ListOrderRequest {
     includeCFA?: boolean;
     includeDivision?: boolean;
     includeStatus?: boolean;
-    skip?: boolean;
+    skip?: number | boolean;
   };
   dispatchFilters?: boolean;
 }
@@ -1018,7 +1026,6 @@ export interface UploadOrderFileResponse {
   isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
-
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1073,6 +1080,7 @@ export interface InvoiceData {
 export interface POLineData {
   id: string;
   divisionName: string;
+  creditLimit?: number;
   proratedLinePrice: string;
   proratedLinePriceWithTax: string;
   status: string;
@@ -1109,6 +1117,7 @@ export interface PoProduct {
   name: string;
   packSize?: number;
   productVariantId?: number;
+  dtProductName?: string;
 }
 
 export interface PoSummary {
@@ -1175,6 +1184,7 @@ export interface POLines {
   proratedLineTax?: string;
   isDeleted?: boolean;
   refundId?: any;
+  promotionNames?: Array<string>;
   customFields?: {
     perItemPrice: null;
     skuType: null;
@@ -1184,6 +1194,9 @@ export interface POLines {
     translations?: {
       name?: string;
     }[];
+    MOQ?: number;
+    packSize?: number;
+    productVariantId?: number;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1257,6 +1270,8 @@ export interface POLines {
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
   uploadedProductName?: string;
+  moqError?: boolean;
+  updatedQty?: number;
 }
 
 export interface ManualProductMappingRequest {
@@ -1313,8 +1328,12 @@ export interface PoOrderDetailsResponse {
   userType: string;
   userName: string;
   companyName: string;
-  orderedBy: OrderBy;
+  orderedBy: string;
   invoiceSummary: POInvoice;
+  orderState?: OrderStatusEnum;
+  refOrderNumber?: string;
+  notifyToBuyer?: boolean;
+  promotionNames?: Array<string>;
 }
 
 export interface PODivision {
@@ -1435,6 +1454,7 @@ export interface DownloadOrderInvoiceRequest {
   downloadFormat: string;
   startDate: string;
   endDate: string;
+  includeHeaders?: boolean;
 }
 
 export interface TrackPODetailsRequest {
@@ -1554,7 +1574,7 @@ export interface EditLineData {
   multiMapping?: string;
   orderedAmt: number;
   orderNumber?: string;
-  productVariantId: number;
+  productVariantId?: number;
   id: number | string;
   newQty?: number;
   orderedQty?: number;
@@ -1581,6 +1601,7 @@ export interface EditLineData {
   packSize?: number;
   distributorErpSku?: string;
   errorMsg?: string;
+  updatedQty?: number;
 }
 
 export interface ProductTitle {
@@ -1591,24 +1612,27 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId: string;
+    orderId?: string;
     customerId: string;
     lines: UpdatedLine[];
+    poFileId?: string;
   };
 }
 
 export interface UpdatedLine {
-  productVariantId: number;
+  productVariantId?: number;
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
+  unitPrice?: number;
 }
 
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: any[];
   order: CreateOrderResponse;
+  deletedPoLines: string[];
 }
 
 export interface OrderLine {
@@ -1619,6 +1643,7 @@ export interface OrderLine {
   minOrderQty: number;
   divisionId: string;
   headDivisionId: string;
+  poFileLineId: string;
 }
 
 export interface UpdatedProductVariant {
@@ -1910,4 +1935,16 @@ export interface UpdatePoFileRequest {
 export interface UpdatePoFileResponse {
   message: string;
   errorsResponse: string[];
+}
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
+}
+
+export interface NotifyToBuyerRequest {
+  sellerWorkspaceId: string;
+  poFileId: string;
 }

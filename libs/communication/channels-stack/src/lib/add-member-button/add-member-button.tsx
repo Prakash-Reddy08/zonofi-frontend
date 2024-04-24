@@ -165,7 +165,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
-            color: isDisabled ? '#808285' : '#4481B4',
+            color: isDisabled ? '#808285' : theme.secondary,
             cursor: !isDisabled ? 'pointer' : undefined,
           }}
           onClick={() => {
@@ -176,7 +176,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
             type="antdesign"
             name="plus"
             size={14}
-            color={isDisabled ? '#808285' : '#4481B4'}
+            color={isDisabled ? '#808285' : theme.secondary}
             style={{ marginRight: 4 }}
           />
           Add

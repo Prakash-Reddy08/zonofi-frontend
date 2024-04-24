@@ -26,7 +26,7 @@ export const getOrderStatusText = (
     case OrderStatusEnum.APPROVED:
       return 'APPROVED';
     case OrderStatusEnum.APPROVED_BY_CFA:
-      return 'ACKNOWLEDGED BY CFA';
+      return 'ACCEPTED';
     case OrderStatusEnum.CONFIRMED:
       return 'CONFIRMED';
     case OrderStatusEnum.ORDER_SUBMITTED:
@@ -52,7 +52,7 @@ export const getOrderStatusText = (
     case OrderStatusEnum.DISPATCHED:
       return 'DISPATCHED';
     case OrderStatusEnum.ADDING_ITEMS:
-      return 'IN-CART';
+      return 'DRAFT';
     case OrderStatusEnum.DRAFT:
       return 'DRAFT'  
     default:

@@ -16,6 +16,9 @@ import {
   GetChannelNameRequest,
   RemoveChannelMemberRequest,
   ChannelMedia,
+  AllMediaRequest,
+  GetWhatsappTemplateRequest,
+  GetWhatsappTemplateResponse,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
@@ -321,7 +324,7 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
-    getChannelName: builder.mutation<void, GetChannelNameRequest>({
+    getChannelName: builder.mutation<Channel, GetChannelNameRequest>({
       query: (arg) => {
         const { channelId, ...params } = arg;
         return {
@@ -331,18 +334,59 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getAllMedia: builder.query<ChannelMedia[], string>({
+    getAllMedia: builder.query<ChannelMedia[], AllMediaRequest>({
       query(arg) {
-        return { url: `channels/media`, method: 'GET', params: { id: arg } };
+        return { url: `/signUrl/list`, method: 'GET', params: arg };
       },
     }),
     publishMessage: builder.mutation<
       void,
-      { sellerWorkspaceId: string; channelId: string; message: MessagePayload }
+      {
+        sellerWorkspaceId: string;
+        channelId?: string;
+        inviteIds?: string[];
+        message: MessagePayload;
+      }
     >({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    publishToBot: builder.mutation<void, { body: any }>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/messages?sellerWorkspaceId=${
+            arg.body.sellerWorkspaceId || arg.body?.activity?.workspaceId
+          }`,
+          method: 'POST',
+          body: arg.body.formData || arg.body,
+        };
+      },
+    }),
+    getWhatsappTemplates: builder.mutation<
+      GetWhatsappTemplateResponse[],
+      GetWhatsappTemplateRequest
+    >({
+      query: (arg) => {
+        const { ...params } = arg;
+        return {
+          url: `hub/communication-v2/api/communicate/wa-templates`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    forwardToCustomer: builder.mutation<
+      void,
+      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/forward',
           method: 'POST',
           body: arg,
         };
@@ -369,4 +413,7 @@ export const {
   useGetChannelNameMutation,
   useLazyGetAllMediaQuery,
   usePublishMessageMutation,
+  usePublishToBotMutation,
+  useGetWhatsappTemplatesMutation,
+  useForwardToCustomerMutation,
 } = communicationApi;

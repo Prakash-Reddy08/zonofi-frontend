@@ -1,23 +1,15 @@
-export const getQueryParams = (params: any) => {
-  const queryParams = Object.keys(params)
-    .map((key) => {
-      const qString: string[] = [];
-      //@ts-ignore
-      if (Array.isArray(params[key])) {
-        //@ts-ignore
-        for (let index = 0; index < params[key].length; index++) {
-          //@ts-ignore
-          const value = params[key][index];
-          qString.push(
-            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-          );
-        }
-        return qString.join('&');
+import _ from 'lodash';
+
+export const getQueryParams = (params: Record<string, any>) => {
+  const queryParams = Object.entries(params)
+    .map(([key, value]) => {
+      if (_.isArray(value)) {
+        return value
+          .map((x) => `${encodeURIComponent(key)}=${encodeURIComponent(x)}`)
+          .join('&');
+      } else {
+        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
       }
-      return `${encodeURIComponent(key)}=${encodeURIComponent(
-        //@ts-ignore
-        params[key]
-      )}`;
     })
     .join('&');
   return queryParams;

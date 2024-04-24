@@ -39,7 +39,7 @@ const isZonoMoney = () => {
 };
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('REQUEST_BASE_URL'),
+  baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = isZonoMoney()
       ? getToken(store.getState())

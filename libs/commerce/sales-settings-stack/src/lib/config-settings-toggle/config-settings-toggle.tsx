@@ -25,8 +25,8 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
         styles.settingsContainer,
         {
           backgroundColor: theme.enableEdit
-            ? colors.darkGunmetal.primary
-            : '#F4F9FB',
+          ? 'trsnsparent'
+          : theme?.menu?.background,
         },
       ]}
     >

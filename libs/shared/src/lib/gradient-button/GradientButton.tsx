@@ -17,7 +17,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   const { theme } = useContext(ThemeContext);
   return (
     <LinearGradient
-      colors={['#4481B4', '#22415A']}
+      colors={Object.values(theme.gradientButton)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 1.0 }}
       style={[

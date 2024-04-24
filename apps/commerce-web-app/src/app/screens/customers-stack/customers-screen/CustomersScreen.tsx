@@ -21,9 +21,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
@@ -44,6 +41,9 @@ import {
   CustomPopUp,
   CustomSvg,
   Environment,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -93,7 +93,8 @@ const Customers: React.FC = () => {
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = useGetLoggedInUserType() === 'cfa';
+  const cfaView =
+    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const loggedInUser = useGetLoggedInUserType();
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -370,6 +371,7 @@ const Customers: React.FC = () => {
       includeWorkspaceMembers: 1,
       ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
       searchKey: searchText,
+      includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
       fetchCustomerSearchList(payloadObj);
@@ -658,7 +660,7 @@ const Customers: React.FC = () => {
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
+                // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
                 ListInputItemOptions.onboardingStatus,
               ],

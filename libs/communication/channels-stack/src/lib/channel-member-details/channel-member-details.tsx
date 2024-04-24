@@ -4,6 +4,7 @@ import {
   ThemeContext,
   globalStyles,
   ChannelTypeEnum,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -13,7 +14,6 @@ import {
 import {
   ChannelCustomer,
   ChannelTeamMember,
-  ListInputItemOptions,
   dispatch,
   getConfigByTableKey,
   getCurrentChannel,
@@ -141,7 +141,7 @@ export default function ChannelMemberDetails(
       } else {
         const filteredData = teamMembers?.filter((x) => searchTeamMember(x));
         setFilteredCustomers(customers || []);
-        setFilteredTeamMembers(filteredData as ChannelCustomer[]);
+        setFilteredTeamMembers(filteredData as ChannelTeamMember[]);
       }
     }
     setFilteredCustomers(customers || []);

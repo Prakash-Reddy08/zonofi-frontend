@@ -340,6 +340,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           data={
             productDetails && productDetails?.cfa ? productDetails?.cfa : []
           }
+          division={productDetails?.division ?? []}
           isLoading={false}
           type={'Product'}
         />

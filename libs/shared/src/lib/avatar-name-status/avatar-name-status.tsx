@@ -129,11 +129,13 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               whiteSpace: 'nowrap',
-              cursor: 'pointer',
               textDecoration:
                 props.isHyperLink === false ? 'none' : 'underline',
+              cursor: props.isHyperLink === false ? 'default' : 'pointer',
               color:
-                props.isHyperLink === false ? theme.text.primary : theme.table.underline,
+                props.isHyperLink === false
+                  ? theme.text.primary
+                  : theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
             }}
             id="generic-table-cell-text"
@@ -191,6 +193,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                   textOverflow: 'ellipsis',
                   textDecoration: 'underline',
                   color: theme.table.underline,
+                  cursor: 'pointer',
                   ...(props.textStyle ? props.textStyle : {}),
                 }}
                 id="generic-table-cell-text"

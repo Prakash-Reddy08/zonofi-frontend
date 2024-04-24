@@ -28,48 +28,10 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
     selectedEmojiId,
   } = props;
 
-  const StreamInput = (): JSX.Element => {
-    return (
-      <OutlinedInput
-        id="channel-name"
-        key="channel-name-2"
-        startAdornment={
-          <InputAdornment position="start">
-            {' '}
-            <Emoji unified={selectedEmojiId} size={16} />
-          </InputAdornment>
-        }
-        endAdornment={
-          <InputAdornment position="end">
-            {props.channelName.length}/24
-          </InputAdornment>
-        }
-        inputProps={{
-          style: {
-            ...theme.fontConfig.regular,
-            fontSize: 16,
-          },
-        }}
-        disabled={props.disableInput || false}
-        value={props.channelName}
-        label="Channel Name"
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          const maxLength = 24;
-
-          if (e.target.value.length <= maxLength) {
-            setChannelName(e.target.value);
-            setCreateClicked(false);
-          }
-        }}
-        autoFocus={true}
-      />
-    );
-  };
   const { theme } = React.useContext(ThemeContext);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ marginBottom: 8 }}>
+      <div style={{ marginBottom: 10 }}>
         <FormControl
           style={{ width: '100%' }}
           error={props.validationError}
@@ -87,7 +49,44 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
           >
             Channel Name
           </InputLabel>
-          {StreamInput()}
+          <OutlinedInput
+            id="channel-name"
+            key="channel-name-2"
+            startAdornment={
+              <InputAdornment position="start">
+                {' '}
+                <Emoji unified={selectedEmojiId} size={16} />
+              </InputAdornment>
+            }
+            endAdornment={
+              <InputAdornment
+                position="end"
+                style={{ fontSize: 13, ...theme.fontConfig.regular }}
+              >
+                {props.channelName.length}/24
+              </InputAdornment>
+            }
+            inputProps={{
+              style: { fontSize: 13 },
+            }}
+            disabled={props.disableInput || false}
+            value={channelName}
+            label="Channel Name"
+            style={{
+              flex: 1,
+              marginBottom: 15,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+            onChange={(e) => {
+              const maxLength = 24;
+
+              if (e.target.value.length <= maxLength) {
+                setChannelName(e.target.value);
+                setCreateClicked(false);
+              }
+            }}
+            autoFocus={true}
+          />
           {validationError && (
             <FormHelperText
               sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
@@ -99,7 +98,14 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
           )}
         </FormControl>
       </div>
-      <div style={{ ...theme.fontConfig.regular, color: '#808285' }}>
+      <div
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#808285',
+          fontSize: 16,
+          lineHeight: '22px',
+        }}
+      >
         Channels forum can be used for conversations. Use a name that is easy to
         find and understandable.
       </div>

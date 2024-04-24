@@ -10,6 +10,7 @@ import {
   updateChannelListSearchQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface IChannelsSidePanelSearchProps {
   test?: any;
@@ -28,59 +29,43 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
     };
   }, []);
   return (
-    <div
+    <FormControl
       style={{
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexRowAlCenterJcCenter,
-        ...globalStyles.width100,
+        borderBottom: '1px solid #BFC0C2',
+        height: 60,
       }}
     >
-      <FormControl
+      <Input
         style={{
-          ...globalStyles.width100,
           display: 'flex',
-          justifyContent: 'flex-end',
-          borderStyle: 'solid',
-          borderTopWidth: 1,
-          borderBottomWidth: 1,
-          borderColor: '#BFC0C2',
-          borderLeft: 0,
-          borderRight: 0,
+          justifyContent: 'center',
+          flex: 1,
+          marginLeft: 16,
+          width: 'auto',
+          background: '#ECF0F4',
+          margin: 10,
+          borderRadius: 4,
         }}
-      >
-        <Input
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            height: 52,
-            marginLeft: 16,
-            width: 'auto',
-          }}
-          disableUnderline={true}
-          value={channelListSearchQuery}
-          onChange={(e) => {
-            dispatch(updateChannelListSearchQuery(e.target.value));
-          }}
-          sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
-          placeholder="Search channel or folder"
-          startAdornment={
-            <InputAdornment
-              onClick={() => {
-                dispatch(updateChannelListSearchQuery(''));
-              }}
-              position="end"
-              style={{ marginRight: 16, cursor: 'pointer' }}
-            >
-              <Icon
-                type="antdesign"
-                size={20}
-                name={channelListSearchQuery === '' ? 'search1' : 'close'}
-                color="#808285"
-              />
-            </InputAdornment>
-          }
-        />
-      </FormControl>
-    </div>
+        className="comms-font-size-regular"
+        disableUnderline={true}
+        value={channelListSearchQuery}
+        onChange={(e) => {
+          dispatch(updateChannelListSearchQuery(e.target.value));
+        }}
+        sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
+        placeholder="Search channel or folder"
+        startAdornment={
+          <InputAdornment
+            onClick={() => {
+              dispatch(updateChannelListSearchQuery(''));
+            }}
+            position="end"
+            style={{ marginRight: 10, cursor: 'pointer' }}
+          >
+            <COMMS_SVGS.Search color="#808285" />
+          </InputAdornment>
+        }
+      />
+    </FormControl>
   );
 };

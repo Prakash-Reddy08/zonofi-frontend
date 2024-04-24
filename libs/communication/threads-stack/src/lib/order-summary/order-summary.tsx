@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
+import { Skeleton } from '@mui/material';
+import { ThemeContext } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface OrderSummaryProps {
@@ -13,6 +15,7 @@ export interface OrderSummaryProps {
   selectedTab: string;
   setSelectedTab: (tab: string) => void;
   onClose: () => void;
+  isLoading?: boolean;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -24,11 +27,14 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   selectedTab,
   setSelectedTab,
   onClose,
+  isLoading,
 }) => {
   const statusVariant = useMemo(
     () => getOrderCardVariant(status || ''),
     [status]
   );
+
+  const { theme } = useContext(ThemeContext);
 
   const data = [
     { header: 'SKU Count', value: skuCount },
@@ -40,7 +46,9 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
     <div className="summary-card">
       <div className="summary-card__header">
         <span>
-          <span className="text">Order Details</span>
+          <span className="text" style={theme.fontConfig.semiBoldRegFW}>
+            Order Details
+          </span>
           <span className={`tag tag__${statusVariant}`}>
             <span className="tag__text">{statusVariant}</span>
           </span>
@@ -50,11 +58,32 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
       <div className="item-container">
         {data.map(({ header, value, color }) => (
           <div className="item">
-            <div className="item__header">{header}</div>
+            <div className="item__header" style={theme.fontConfig.regular}>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 8, marginBottom: '3px' }}
+                  width={70}
+                />
+              ) : (
+                header
+              )}
+            </div>
             <div
               className={`item__value ${color ? `item__value__${color}` : ''}`}
+              style={theme.fontConfig.semiBoldRegFW}
             >
-              {value}
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{ fontSize: 10 }}
+                  width={120}
+                />
+              ) : (
+                value
+              )}
             </div>
           </div>
         ))}
@@ -69,6 +98,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
               className={`tab__text ${
                 selectedTab === tab ? 'tab__text__selected' : ''
               }`}
+              style={theme.fontConfig.semiBoldRegFW}
             >
               {_.startCase(_.camelCase(tab))}
             </div>

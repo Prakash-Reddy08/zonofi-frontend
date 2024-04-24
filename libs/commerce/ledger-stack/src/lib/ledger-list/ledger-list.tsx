@@ -1,6 +1,9 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
@@ -57,16 +60,56 @@ export const LedgerList: React.FC<LedgerListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const textStyle = {
     fontSize: 16,
     fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
+  const getReconFlag = () => (
+    <p
+      style={{
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        fontSize: 11,
+        padding: 2,
+        paddingLeft: 4,
+        paddingRight: 4,
+        height: 17,
+        width: 75,
+        marginTop: 0,
+        marginBottom: 0,
+        color: theme.orderStatusTags.waiting.text,
+        backgroundColor: theme.orderStatusTags.waiting.backgroundColor,
+        borderRadius: theme.orderStatusTags.waiting.borderRadius,
+      }}
+    >
+      Recon-Pending
+    </p>
+  );
+
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
-        documentNumber: ledger?.docNumber ?? '-',
+        documentNumber:
+          (
+            <div
+              style={{ display: 'flex', flexDirection: 'column', margin: 0 }}
+            >
+              <p
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  marginBottom: 2,
+                  marginTop: 0,
+                }}
+              >
+                {ledger?.docNumber}
+              </p>
+              {ledger?.isProvisional && getReconFlag()}
+            </div>
+          ) ?? '-',
         date: ledger?.transactionDate
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
@@ -75,7 +118,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         credited: (
           <Text
             style={{
-              color: theme.orderStatusTags.cancelled.text,
+              color:
+                loggedInUserType === 'distributor'
+                  ? theme.orderStatusTags.cancelled.text
+                  : colors.middleGreen.color,
               ...textStyle,
             }}
           >
@@ -86,13 +132,20 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         debited: (
           <Text
             style={{
-              color: colors.middleGreen.color,
+              color:
+                loggedInUserType === 'distributor'
+                  ? colors.middleGreen.color
+                  : theme.orderStatusTags.cancelled.text,
               ...textStyle,
             }}
           >
             {getFormattedAmount(ledger?.debitAmount)}
           </Text>
         ),
+        referenceNumber: ledger?.chequeNumber ?? '-',
+        clearingDate: ledger?.clearingDate
+          ? moment(ledger?.clearingDate).format('DD/MM/YYYY')
+          : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
             {getFormattedAmount(ledger.balance)}
@@ -135,7 +188,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
       <AllInclusiveTable
         data={getRowCellDataMap(ledgers) ?? []}
         columns={newColumns}
-        className
+        wrapperClassName="fixActionColumn"
       />
     </View>
   );

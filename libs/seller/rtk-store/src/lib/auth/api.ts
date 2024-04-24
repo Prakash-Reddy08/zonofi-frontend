@@ -23,6 +23,10 @@ import {
   ResendOTPResponse,
   AddMFAChannelRequest,
   AddMFAChannelResponse,
+  WorkspaceAutRequest,
+  WorkspaceAutResponse,
+  TrackEventRequest,
+  TrackEventType,
 } from './model';
 import {
   updateOtpValue,
@@ -35,6 +39,7 @@ import {
   updateUser,
 } from './slice';
 import moment from 'moment';
+import { updateLogInTracked } from '../channel';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -143,6 +148,19 @@ export const userApi = Api.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_IN,
+          })
+        );
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+        };
+      },
+    }),
+    getUserPermissionsSignUp: build.query<UserPermissionsResponse[], void>({
+      query: () => {
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -152,7 +170,7 @@ export const userApi = Api.injectEndpoints({
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
-          url: 'communication/fcm/details',
+          url: `/hub/communication-v2/api/fcm`,
           body: FCMTokenRequest,
           method: 'POST',
         };
@@ -228,9 +246,60 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+
     logout: build.mutation<any, void>({
       query() {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_OUT,
+          })
+        );
         return { url: 'logout', method: 'PUT' };
+      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled.then((response) => {
+      //     dispatch(
+      //       userApi.endpoints.trackEvent.initiate({
+      //         eventType: TrackEventType.LOG_OUT,
+      //       })
+      //     );
+      //   });
+      // },
+    }),
+
+    getWorkspaceAuthDetails: build.query<
+      WorkspaceAutResponse,
+      WorkspaceAutRequest
+    >({
+      query(arg) {
+        return {
+          url: `admin/workspaceAuthentication/details`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    generateWorkspaceAuth: build.query<any, WorkspaceAutRequest>({
+      query(arg) {
+        return {
+          url: `admin/authkey/generate`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    trackEvent: build.mutation<any, TrackEventRequest>({
+      query(arg) {
+        if (arg.eventType === TrackEventType.LOG_IN) {
+          dispatch(updateLogInTracked(true));
+        }
+        return {
+          url: `track`,
+          method: 'POST',
+          body: arg,
+          keepalive: true,
+        };
       },
     }),
   }),
@@ -253,6 +322,10 @@ export const {
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useLazyGetUserPermissionsQuery,
+  useLazyGetUserPermissionsSignUpQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetWorkspaceAuthDetailsQuery,
+  useLazyGenerateWorkspaceAuthQuery,
+  useTrackEventMutation,
 } = userApi;

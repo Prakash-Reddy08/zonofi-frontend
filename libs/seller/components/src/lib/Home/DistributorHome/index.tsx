@@ -6,7 +6,6 @@ import {
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
   useGetCumulativeOrdersMutation,
@@ -18,6 +17,7 @@ import {
   ThemeContext,
   getFormattedAmount,
   getCalculatedAmount,
+  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,6 +52,7 @@ export const DistributorHome: React.FC = () => {
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
   const [showMFAModal, setShowMFAModal] = useState(false);
@@ -97,6 +98,8 @@ export const DistributorHome: React.FC = () => {
 
     fetchCumulativeOrders({
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      sellerWorkspaceId:
+        linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
       params: {
         customerWorkspaceId: workspaceId,
       },
@@ -162,21 +165,23 @@ export const DistributorHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value:
-              // cumulativeReturnsResponse.data?.totalReturns ??
-              0,
+            value: isProdEnv
+              ? 0
+              : cumulativeReturnsResponse.data?.totalReturns ?? 0,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: getCalculatedAmount(
-              // cumulativeReturnsResponse?.data?.totalReturnAmount ??
-              '0'
-            ),
-            fullAmount: getFormattedAmount(
-              // Number(cumulativeReturnsResponse.data?.totalReturnAmount) ??
-              0
-            ),
+            value: isProdEnv
+              ? getCalculatedAmount('0')
+              : getCalculatedAmount(
+                  cumulativeReturnsResponse?.data?.totalReturnAmount ?? '0'
+                ),
+            fullAmount: isProdEnv
+              ? getFormattedAmount(0)
+              : getFormattedAmount(
+                  Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
+                ),
           },
         ],
       },
@@ -190,7 +195,11 @@ export const DistributorHome: React.FC = () => {
   );
 
   useEffect(() => {
-    if (!_.isEmpty(linkedWorkspaces) && !selectedLinkedWorkSpace.id) {
+    if (
+      !_.isEmpty(linkedWorkspaces) &&
+      (!selectedLinkedWorkSpace.id ||
+        selectedLinkedWorkSpace.workspaceId !== workspaceId)
+    ) {
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkspaces[0].spaceName,
@@ -202,19 +211,8 @@ export const DistributorHome: React.FC = () => {
           referenceNumber: 0,
         })
       );
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: linkedWorkspaces[0].principalWorkspaceId,
-          customerId: linkedWorkspaces[0].clientWorkspaceId,
-          type: '',
-          inviteId: linkedWorkspaces[0].inviteId,
-          id: linkedWorkspaces[0].id,
-          isCfa: isCfa,
-          spaceName: linkedWorkspaces[0].spaceName,
-        })
-      );
     }
-  }, []);
+  }, [linkedWorkspaces]);
 
   useEffect(() => {
     if (
@@ -275,12 +273,19 @@ export const DistributorHome: React.FC = () => {
             flexDirection: 'row',
             justifyContent: 'flex-start',
             flexWrap: 'wrap',
+            // @ts-ignore
+            gap: 20,
           }}
         >
           <CustomerInfoCard />
           {summary.map((details, index) => {
             return (
-              <DisplayCard cardInfo={details} key={index} selected={index} />
+              <DisplayCard
+                cardInfo={details}
+                key={index}
+                selected={index}
+                isProdEnv={isProdEnv}
+              />
             );
           })}
         </View>
@@ -313,7 +318,8 @@ export const DistributorHome: React.FC = () => {
             }}
           />
         ) : null}{' '}
-        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
+        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 &&
+        linkedWorkspaces?.length <= 1 ? (
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >

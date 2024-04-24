@@ -5,7 +5,6 @@ import {
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -88,25 +87,13 @@ const PrincipalSelectionDropDownButton = ({
                   workspaceId: el.clientWorkspaceId,
                 })
               );
-              console.log('im updating 3');
 
-              dispatch(
-                updatePrincipalWorkspaceDetails({
-                  sellerId: el.principalWorkspaceId,
-                  customerId: el.clientWorkspaceId,
-                  type: '',
-                  inviteId: el.inviteId,
-                  id: el.id,
-                  isCfa: false,
-                  spaceName: el.spaceName,
-                })
-              );
               dispatch(clearAllChannelData());
               dispatch(clearUnreadData());
               navigate(
                 location.pathname.replace(
-                  selectedLinkedWorkSpace.spaceName,
-                  el.spaceName
+                  selectedLinkedWorkSpace.spaceName.split(' ').join('-'),
+                  el.spaceName.split(' ').join('-')
                 )
               );
             }}
@@ -195,12 +182,11 @@ const PrincipalSelectionDropDownButton = ({
             {({ hovered }) => ( */}
           <div
             style={{
-              width: 65,
               justifyContent: 'center',
               alignItems: 'center',
               paddingTop: 8,
               paddingBottom: 8,
-              paddingLeft: 9,
+              paddingLeft: 8,
               display: 'flex',
               flexDirection: 'row',
               cursor: 'pointer',

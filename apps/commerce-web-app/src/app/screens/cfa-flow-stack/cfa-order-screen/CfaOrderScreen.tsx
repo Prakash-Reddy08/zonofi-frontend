@@ -8,19 +8,18 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
-  LoadingSpinner,
   CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
   useComponentDidUpdate,
   getSelectedFilterIds,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
   getConfigValue,
   Environment,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -29,7 +28,6 @@ import {
   useListOrdersMutation,
   dispatch,
   updateColumnToggleState,
-  ListInputItemOptions,
   getSearchKey,
   updateSearchKey,
   updateSearchActive,
@@ -42,7 +40,6 @@ import {
   useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
-  updateSelectedTab,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -61,13 +58,19 @@ export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
+  const currentDate = new Date(moment().format());
+
+  const addDays = (date: Date) => {
+    const date_ = new Date(date);
+    return date_.setDate(date_.getDate() + 1);
+  };
 
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+        ? new Date(moment().subtract(30, 'days').format())
+        : new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(addDays(currentDate)),
   };
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -121,8 +124,8 @@ export const CfaOrderScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
-  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
+  const startDate = moment(defaultInitialDates.startDate).format().toString();
+  const endDate = moment(defaultInitialDates.endDate).format().toString();
 
   const handleNavigate = (
     id: number,
@@ -199,12 +202,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeDivision: true,
         searchKeyword: searchTerm,
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
           headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
@@ -249,12 +250,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeDivision: true,
         searchKeyword: searchTerm,
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
@@ -369,9 +368,7 @@ export const CfaOrderScreen: React.FC = () => {
         ];
   }, [selectedTab]);
 
-  const tabs = isPharmConnect
-    ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
-    : ['All', `Waiting For Approval (${wfcCount})`];
+  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Track PO'];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -439,10 +436,10 @@ export const CfaOrderScreen: React.FC = () => {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
@@ -457,10 +454,12 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedTab !== 2) {
-      getFilters();
-    }
-  }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
+    getFilters();
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
@@ -555,8 +554,13 @@ export const CfaOrderScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: filtersList,
-
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.headDivision,
+                ListInputItemOptions.orderStatus,
+                ListInputItemOptions.customers,
+                ListInputItemOptions.importSource,
+              ],
               stringInputItemOptions: [],
             }}
             pagination={{

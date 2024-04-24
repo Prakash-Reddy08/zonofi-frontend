@@ -1,5 +1,6 @@
+import { ListInputItemOptions } from '@zonofi/shared';
 import { Api } from '../api';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { addListInputItems } from '../filter';
 import {
   CreateBuyXGetYRequest,
   Scheme,
@@ -18,7 +19,7 @@ export const schemesApi = Api.injectEndpoints({
         const { params } = arg;
         const { body, ...restParams } = params || {};
         return {
-          url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'POST',
           params: restParams,
           body: body,
@@ -69,7 +70,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
+          url: `hub/commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -80,7 +81,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };
@@ -92,7 +93,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };

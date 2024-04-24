@@ -10,7 +10,6 @@ import {
   getConfigByTableKey,
   updateHeaderVisible,
   getAppliedFilters,
-  ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
   getCartModalState,
@@ -27,10 +26,8 @@ import {
   OrderFilterRequest,
 } from '@zonofi/seller-rtk-store';
 import {
-  getFormattedAmount,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   useComponentDidUpdate,
   getSelectedFilterIds,
@@ -40,6 +37,7 @@ import {
   TableSkeleton,
   getConfigValue,
   Environment,
+  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -74,13 +72,19 @@ export const OrderScreen: React.FC = () => {
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
+  const currentDate = new Date(moment().format());
+
+  const addDays = (date: Date) => {
+    const date_ = new Date(date);
+    return date_.setDate(date_.getDate() + 1);
+  };
 
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+        ? new Date(moment().subtract(30, 'days').format())
+        : new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(addDays(currentDate)),
   };
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
@@ -130,8 +134,8 @@ export const OrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
-  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
+  const startDate = moment(defaultInitialDates.startDate).format().toString();
+  const endDate = moment(defaultInitialDates.endDate).format().toString();
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -207,21 +211,18 @@ export const OrderScreen: React.FC = () => {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
         : endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-        status:  getSelectedIds(ListInputItemOptions.orderStatus),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
-        importSource:
-          selectedTab === 1
-            ? getSelectedIds(ListInputItemOptions.poImportSource)[0]
-            : getSelectedIds(ListInputItemOptions.importSource)[0],
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
       },
     };
     fetchOrderFilters(body);
@@ -247,14 +248,10 @@ export const OrderScreen: React.FC = () => {
           includeInvoice: true,
           includeStatus: true,
           startDate: !_.isEmpty(selectedDateFilters)
-            ? moment(dateSelectionRange?.startDate?.toString()).format(
-                'YYYY-MM-DD'
-              )
+            ? moment(dateSelectionRange?.startDate).format().toString()
             : startDate,
           endDate: !_.isEmpty(selectedDateFilters)
-            ? moment(dateSelectionRange?.endDate?.toString()).format(
-                'YYYY-MM-DD'
-              )
+            ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
             : endDate,
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
@@ -335,7 +332,11 @@ export const OrderScreen: React.FC = () => {
     if (!cartModal && selectedTab === 0) {
       getFilters();
     }
-  }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -357,12 +358,10 @@ export const OrderScreen: React.FC = () => {
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
@@ -489,8 +488,8 @@ export const OrderScreen: React.FC = () => {
       if (!_.isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
         const selectionRange = {
-          startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
-          endDate: new Date(moment(temp[1], 'DD MMMM YYYY').toISOString()),
+          startDate: new Date(moment(temp[0]).format().toString()),
+          endDate: new Date(addDays(new Date(moment(temp[1]).format()))),
         };
         setDateSelectionRange(selectionRange);
         dispatch(
@@ -520,7 +519,7 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = isPharmConnect ? ['Orders', 'Track PO'] : ['Orders'];
+  const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {
     totalOrders:

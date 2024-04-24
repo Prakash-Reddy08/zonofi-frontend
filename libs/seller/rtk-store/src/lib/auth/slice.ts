@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { userApi } from './api';
+import { userApi, useTrackEventMutation } from './api';
 import {
   SendOTPResponse,
   UserTokens,
@@ -9,8 +9,9 @@ import {
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
+  TrackEventType,
 } from './model';
-import { RootState } from '../root';
+import { dispatch, RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -115,6 +116,11 @@ export const userSlice = createSlice({
     onAuthSuccess(state, action: PayloadAction<User>) {
       console.log('auth success is happening on login on behalf', action);
       console.log(action);
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_IN,
+      //   })
+      // );
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -142,6 +148,11 @@ export const userSlice = createSlice({
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
       state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
+      // dispatch(
+      //   userApi.endpoints.trackEvent.initiate({
+      //     eventType: TrackEventType.LOG_OUT,
+      //   })
+      // );
     },
     switchUserDataToSupperUserData(state) {
       state.userData = state.tempSupportUserData;
@@ -210,6 +221,7 @@ export const userSlice = createSlice({
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
+
     updateUserPermissions(
       state,
       action: PayloadAction<UserPermissionsResponse[]>
@@ -267,12 +279,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-    // builder.addMatcher(
-    //   userApi.endpoints.getUser.matchFulfilled,
-    //   (state, action) => {
-    //     userSlice.caseReducers.onAuthSuccess(state, action);
-    //   }
-    // );
+    builder.addMatcher(
+      userApi.endpoints.trackEvent.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
     // builder.addMatcher(
     // userApi.endpoints.loginOnBehalf.matchFulfilled,
     // (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
@@ -411,3 +423,4 @@ export const getPushNotificationToken = createSelector(
   getUserAuthState,
   (state) => state.pushNotificationToken
 );
+

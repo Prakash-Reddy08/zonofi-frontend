@@ -14,7 +14,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import { useContext } from 'react';
+import React, { useContext } from 'react';
 
 interface ShareModalProps {
   channelId: string;
@@ -68,6 +68,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           ...globalStyles.mT8,
           background: '#F5F5F5',
           border: '1px solid #DFE0E080',
+          maxWidth: 400,
         }}
       >
         <span
@@ -75,6 +76,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             ...theme.fontConfig.regular,
             color: theme.text.primary,
             fontSize: 16,
+            whiteSpace: 'nowrap',
+            overflow: 'auto'
           }}
         >
           {`${window.location.hostname === 'localhost' ? 'http' : 'https'}://${

@@ -249,6 +249,15 @@ export interface GetCustomersResponse {
   statusCode: number;
   responseStatus: string;
 }
+export interface GetCustomersRequest {
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  isSeller?: boolean;
+  isBuyer?: boolean;
+  searchKey?: string;
+}
 
 export interface CustomerWorkspace {
   id: string;
@@ -256,6 +265,7 @@ export interface CustomerWorkspace {
   user: Customer;
   principalCount?: number;
   teamMemberCount: number;
+  gstIn: string;
   isSeller: boolean;
   isBuyer: boolean;
   customerCount?: number;
@@ -265,4 +275,5 @@ interface Customer {
   id: string;
   firstName?: string;
   mobile?: string;
+  email?: string;
 }

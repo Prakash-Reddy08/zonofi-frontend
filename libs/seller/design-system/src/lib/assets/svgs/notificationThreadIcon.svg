@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <g id="CFA" transform="translate(-404 -96)">
+    <rect id="Rectangle_113240" data-name="Rectangle 113240" width="40" height="40" rx="20" transform="translate(404 96)" fill="#def8ed"/>
+    <g id="Group_378310" data-name="Group 378310" transform="translate(-3445 10748.961)">
+      <rect id="Rectangle_111828" data-name="Rectangle 111828" width="24" height="24" transform="translate(3857 -10644.961)" fill="#2abb7f" opacity="0"/>
+      <path id="icons8-email_sign" d="M14,4A10,10,0,1,0,24,14,10.011,10.011,0,0,0,14,4Zm0,1.5A8.5,8.5,0,1,1,5.5,14,8.489,8.489,0,0,1,14,5.5ZM14,7a7,7,0,1,0,2.46,13.556.75.75,0,1,0-.527-1.4A5.5,5.5,0,1,1,19.5,14v.75a1.25,1.25,0,1,1-2.5,0v-3.5a.75.75,0,0,0-1.479-.181A3.053,3.053,0,0,0,13.75,10.5,3.391,3.391,0,0,0,10.5,14a3.391,3.391,0,0,0,3.25,3.5,3.118,3.118,0,0,0,2.332-1.07A2.744,2.744,0,0,0,21,14.75V14A7.011,7.011,0,0,0,14,7Zm-.25,5a1.884,1.884,0,0,1,1.75,2,1.884,1.884,0,0,1-1.75,2A1.884,1.884,0,0,1,12,14,1.884,1.884,0,0,1,13.75,12Z" transform="translate(3855 -10646.961)" fill="#2abb7f"/>
+    </g>
+  </g>
+</svg>

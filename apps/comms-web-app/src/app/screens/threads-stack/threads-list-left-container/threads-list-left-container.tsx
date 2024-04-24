@@ -10,8 +10,8 @@ import {
   updateChannelListSearchQuery,
   updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
-import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import ThreadsTabNavigator from '../threads-tab-navigator/threads-tab-navigator';
+import './styles.scss';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -45,7 +45,9 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsListLeftContainer: React.FC = () => {
+export const ThreadsListLeftContainer: React.FC<{
+  showOrderDrawer: boolean;
+}> = ({ showOrderDrawer }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
@@ -80,17 +82,14 @@ export const ThreadsListLeftContainer: React.FC = () => {
   return (
     <div
       style={{
-        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcFlexStart,
-        ...globalStyles.flex1,
-        ...globalStyles.height100,
-        background: 'white',
+        ...globalStyles.flexColumn,
       }}
+      className={` comms-threads-list-container ${
+        showOrderDrawer ? 'comms-threads-list-container-collapse' : ''
+      } `}
     >
-      {/* <ThreadsSidePanelHeader /> */}
-      <ThreadsSidePanelSearch />
-
+      <ThreadsSidePanelHeader />
       <ThreadsTabNavigator />
       <ThreadsSidePanelList />
       {/* <CreateThreadButton /> */}

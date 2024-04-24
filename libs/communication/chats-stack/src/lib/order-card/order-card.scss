@@ -9,28 +9,47 @@
   --tag-blue__text: #4481b4;
   --tag-orange__background: #f089431a;
   --tag-orange__text: #f08943;
+  --msg-own__background: #edf3fd;
 }
 
-.msg-card {
-  border: 1px solid var(--chat--light__border--3);
-  border-radius: 12px;
-  flex-wrap: wrap;
+.msg {
+  max-width: 300px;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
 
-  &__header {
+  .reply-view {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .card {
+    border: 1px solid var(--chat--light__border--3);
+    border-radius: 12px;
+    background: var(--chat--light__background--1);
+    color: var(--chat--light__color--1);
+    box-shadow: 0px 5px 20px 0px rgb(0 0 0 / 3%);
+
+    &__isOwn {
+      background: var(--msg-own__background);
+    }
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 300 / 144;
+  }
+
+  .header {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 12px 14px;
     border-radius: 12px 12px 0 0;
     gap: 12px;
-
-    &__text {
-      font: normal normal normal 14px/19px var(--chat__font-regular);
-
-      .bold {
-        font: normal normal 600 14px/19px var(--chat__font-semibold);
-      }
-    }
+    font-size: 14px;
+    line-height: 19px;
 
     &__addingItems,
     &__submitted {
@@ -40,6 +59,7 @@
 
     &__waitingForCNF {
       background: var(--header-orange-background);
+      color: var(--chat--light__color--1);
     }
 
     &__confirmed,
@@ -50,99 +70,65 @@
 
     &__billed {
       background: var(--header-lavender-background);
+      color: var(--chat--light__color--1);
     }
   }
 
-  &__content {
+  .dashed-line {
+    width: 100%;
+    border-bottom: 1px dashed var(--chat--light__border--6);
+  }
+
+  .content {
     padding: 12px 16px;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: space-between;
-    background: white;
-    border-radius: 0 0 12px 12px;
+    gap: 12px;
+    border-bottom: 1px solid var(--chat--light__border--3);
 
-    &__left {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      align-items: flex-start;
-
-      &__item {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 4px;
-
-        &__key {
-          font: normal normal normal 14px/19px var(--chat__font-regular);
-          color: var(--chat--light__color--2);
-        }
-
-        &__value {
-          font: normal normal normal 14px/19px var(--chat__font-regular);
-          color: var(--chat--light__color--1);
-        }
-      }
-
-      &__buttons {
-        display: flex;
-        flex-direction: row;
-        gap: 12px;
-        margin: 4px 0;
-
-        &__container {
-          border: 1px solid var(--chat--light__border--3);
-          border-radius: 4px;
-          padding: 8px 12px;
-          cursor: pointer;
-        }
-
-        &__text {
-          font: normal normal 600 14px/19px var(--chat__font-semibold);
-          color: var(--chat--light__hover--1);
-        }
-      }
+    .text {
+      line-height: 19px;
+      letter-spacing: -0.14px;
     }
 
-    &__right {
-      &__tag {
-        border-radius: 4px;
-        padding: 2px 8px;
+    .item {
+      line-height: 24px;
+      letter-spacing: -0.14px;
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+    }
 
-        &__text {
-          font: normal normal bold 12px/16px var(--chat__font-bold);
-          letter-spacing: 1.2px;
-          text-transform: uppercase;
-        }
-
-        &__addingItems,
-        &__submitted,
-        &__approved,
-        &__confirmed {
-          background: var(--tag-green__background);
-          color: var(--tag-green__text);
-        }
-
-        &__waitingForCNF {
-          background: var(--tag-orange__background);
-          color: var(--tag-orange__text);
-        }
-
-        &__billed {
-          background: var(--tag-blue__background);
-          color: var(--tag-blue__text);
-        }
-      }
+    .link {
+      line-height: 19px;
+      letter-spacing: -0.14px;
+      color: var(--tag-blue__text);
     }
   }
 
-  &__bell-icon {
-    height: 40px;
-    width: 40px;
-    border-radius: 20px;
+  .button-container {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--chat--light__background--1);
+    flex-direction: column;
+
+    button {
+      border: none;
+      border-bottom: 1px solid var(--chat--light__border--1);
+      text-transform: none;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media screen and (max-width: 1440px) {
+      button {
+        padding: 12px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      button {
+        padding: 16px;
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, currencyFormat } from '@zonofi/shared';
+import { ThemeContext, DetailsItem, currencyFormat, } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
@@ -47,26 +47,39 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       id: 'paymentDate',
       header: 'Payment Date',
       value: formatDate(paymentDetails?.paymentDate) ?? '-',
-      size: 1,
+      size: 2,
+    },
+    // {
+    //   id: 'paymentMode',
+    //   header: 'Payment Mode',
+    //   value: paymentDetails?.paymentMode ?? '-',
+    //   size: 1,
+    // },
+    {
+      id: 'referenceNumber',
+      header: 'Reference Number',
+      value: paymentDetails?.instrumentNumber ?? '-',
+      size: 2,
     },
     {
-      id: 'paymentMode',
-      header: 'Payment Mode',
-      value: paymentDetails?.paymentMode ?? '-',
-      size: 1,
+      id: 'clearingDate',
+      header: 'Clearing Date',
+      value: paymentDetails?.clearingDate
+        ? formatDate(paymentDetails?.clearingDate)
+        : '-',
+      size: 2,
     },
     {
       id: 'transactionReference',
       header: 'Transaction Reference',
       value: paymentDetails?.paymentRefCode ?? '-',
-      size: 1,
+      size: 2,
     },
     {
       id: 'amountPaid',
       header: 'Amount Paid',
       value:
-        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ??
-        '-',
+        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ?? '-',
       size: 1,
     },
   ];
@@ -79,7 +92,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 250 },
+          { marginRight: 60,},
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,

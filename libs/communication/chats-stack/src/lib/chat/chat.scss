@@ -15,8 +15,9 @@
   --chat--light__background--2: #eaeef3;
   --chat--light__background--3: #ebf0f7;
   --chat--light__background--4: #fdfeff;
-  --chat--light__background--5-rgb: #{hexToRGB(#ef3a43)};
+  --chat--light__background--5: #ecf0f4;
   --chat--light__background--6: #{rgba(#1c1c1c, 0.8)};
+  --chat__light__background--7: #F4F0FF;
   --chat--light__color--1: #1d1d22;
   --chat--light__color--2: #808285;
   --chat--light__color--2-rgb: #{hexToRGB(#999999)};
@@ -24,12 +25,16 @@
 
   --chat--light__border--1: #dfe0e0;
   --chat--light__border--2: #bcc6d1;
-  --chat--light__border--3: #d5dae3;
+  --chat--light__border--3: #d5dae380;
+  --chat--light__border--4: #4500FF;
+  --chat--light-border--5: #EA0500;
+  --chat--light__border--6: #6b6c6d;
   --chat--light__hover--1: #4481b4;
   --chat--light__hover--2: #e0f2ff;
   --chat--light__hover--3: #e8e9ee66;
   --chat--light__hover--4: #e1e8f0;
   --chat--light-shadow: #0000001f;
+  --chat--light-shadow-1: #b6b6b8;
 
   --chat--dark__background--1: #1c1c28;
   --chat--dark__background--2: #2a2a39;

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -83,7 +83,7 @@ export const UploadedBulkFileView: React.FC = () => {
         return 'bulkCfaUpload';
       case 'DIVISION_MASTER':
         return 'bulkDivisionUpload';
-      case 'HEAD_DIVISION_MASTER':
+      case 'HEADER_DIVISION_MASTER':
         return 'bulkHeadDivisionUpload';
       case 'PRODUCT_MASTER':
         return 'bulkProductUpload';
@@ -94,10 +94,121 @@ export const UploadedBulkFileView: React.FC = () => {
     }
   }, [entity]);
 
+  const getData = (entity, data) => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return data?.map((i) => {
+          return {
+            cfaName: i?.supplierName ?? '',
+            cfaCode: i?.fulfillmentLocationCode ?? '',
+            mobileNumber: i?.phone ?? '',
+            email: i?.email ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+          };
+        });
+      case 'DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            divisionName: i?.name ?? '',
+            divisionCode: i?.code ?? '',
+            headDivisionName: i?.headDivisionCode ?? '',
+          };
+        });
+      case 'HEADER_DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            headDivisionName: i?.name ?? '',
+            headDivisionCode: i?.code ?? '',
+          };
+        });
+      case 'PRODUCT_MASTER':
+        return data?.map((i) => {
+          return {
+            productName: i?.name ?? '',
+            description: i?.shortDescription ?? '',
+            skuCode: i?.sku ?? '',
+            upcCode: i?.upcCode ?? '',
+            hsnCode: i?.hsnCode ?? '',
+            headDivisionCode: '',
+            divisionCode:
+              `"${i?.divisionCFACodes
+                ?.map((i) => i?.divisionCode)
+                ?.join(',')}"` ?? '',
+            manufacturingDate: i?.manufacturingDate ?? '',
+            expiryDate: i?.expiryDate ?? '',
+            expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
+            expiryPeriod: i?.bestAfter ?? '',
+            buyerPrice: i?.listPrice ?? '',
+            sellerPrice: i?.PTR ?? '',
+            mrp: i?.MRP ?? '',
+            taxCategory: i?.taxCategoryCode ?? '',
+            minOrderQuantity: i?.minOrderQty ?? '',
+            maxOrderQuantity: i?.maxOrderQty ?? '',
+            baseUnitOfMeasurement: i?.baseUom ?? '',
+            quantity: i?.quantity ?? '',
+            packSize: i?.packSize ?? '',
+            quantityMultiplier: i?.qtyMultiplier ?? '',
+            currentStock: i?.stock ?? '',
+            cfaInventory: '',
+            sales: i?.sales ?? '',
+            inventoryDays: '',
+            sortOrder: i?.sortOrder ?? '',
+            shelfLife: i?.minRemShelfLife ?? '',
+            conditions: i?.condition ?? '',
+            warrantyInformation: i?.warrentyInformation ?? '',
+            grossWeight: i?.grossWeight ?? '',
+            netWeight: i?.grossWeight ?? '',
+            volume: i?.volume ?? '',
+            cfa:
+              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
+              '',
+          };
+        });
+      case 'CUSTOMER_MASTER':
+        return data?.map((i) => {
+          return {
+            firmName: i?.companyName ?? '',
+            customerName: i?.name ?? '',
+            customerCode: i?.distributorCode ?? '',
+            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            email: i?.email ?? '',
+            gstNumber: i?.gstin ?? '',
+            cstNumber: i?.CSTNumber ?? '',
+            licenseNumber: i?.dlNumber ?? '',
+            licenseExpiryDate: i?.dlExpiry ?? '',
+            grossCreditLimit: i?.grossCreditLimit ?? '',
+            creditLimitPeriod: i?.creditLimitPeriod ?? '',
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
+            division:
+              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
+              '',
+            addressLine1: i?.address1 ?? '',
+            addressLine2: i?.address2 ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+            shippingAddressIsSameAsPhysicalAddress: '',
+            shippingAddressLine1: i?.shippingAddress1 ?? '',
+            shippingAddressLine2: i?.shippingAddress2 ?? '',
+            shippingPinCode: i?.pincode ?? '',
+            shippingCity: i?.city ?? '',
+            shippingState: i?.state ?? '',
+          };
+        });
+      default:
+        return {};
+    }
+  };
+
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
+  const filteredColumns = { ...columnConfig };
+  delete filteredColumns.actions;
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
-    ...columnConfig,
+    ...filteredColumns,
+    reason: { name: 'Reason', field: 'component' },
     taskStatus: { name: 'Task Status' },
   };
 
@@ -116,7 +227,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const Processing = 0;
 
-  const Failed = formattedData?.filter((i) => !i?.isMsgConsumed)?.length;
+  const Failed = formattedData?.filter((i) => i?.status === 'FAILED')?.length;
 
   const tabs = [
     `All (${formattedData?.length})`,
@@ -152,7 +263,7 @@ export const UploadedBulkFileView: React.FC = () => {
             ...i?.customerDetails,
             ...i?.customerDetails?.physicalAddress,
             ...i?.customerDetails?.shippingAddress,
-            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+            cfa: i?.cfa,
           };
 
           delete newObj.creditLimitDetails;
@@ -164,7 +275,25 @@ export const UploadedBulkFileView: React.FC = () => {
         });
       }
 
-      const csvArray = data?.map(function (el) {
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
+      const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+
+      const csvArray = newArr?.map(function (el) {
         const val = Object.assign({}, el);
 
         Object.keys(val).map(function (key) {
@@ -181,7 +310,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: 'uploadedFile',
+        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
       };
 
       saveAsCsv({ ...csvReport });
@@ -194,7 +323,7 @@ export const UploadedBulkFileView: React.FC = () => {
         ? formattedData
         : selectedTab === 1
         ? []
-        : formattedData?.filter((i) => !i?.isMsgConsumed);
+        : formattedData?.filter((i) => i?.status === 'FAILED');
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
@@ -306,7 +435,16 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item: ', item);
+      let divisionCode = '-';
+      let cfaCodes;
+      if (item?.divisionCFACodes?.length) {
+        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+      }
+      if (item?.divisionCFACodes?.length) {
+        cfaCodes = item?.divisionCFACodes?.map((i) => i?.cfaCode);
+      } else {
+        cfaCodes = '-';
+      }
       return {
         rowNo: index + 1,
         cfaName: {
@@ -343,7 +481,11 @@ export const UploadedBulkFileView: React.FC = () => {
 
         productName: item?.name,
 
-        description: item?.productVariants_shortDescription,
+        description: item?.description
+          ? item?.description
+          : item?.productVariants_shortDescription
+          ? item?.productVariants_shortDescription
+          : '',
         skuCode: item?.productVariants?.[0]?.sku,
         upcCode: item?.productVariants?.[0]?.upcCode,
         hsnCode: item?.productVariants?.[0]?.hsnCode,
@@ -373,11 +515,9 @@ export const UploadedBulkFileView: React.FC = () => {
         grossWeight: item?.productVariants?.[0]?.grossWeight,
         netWeight: item?.productVariants?.[0]?.netWeight,
         volume: item?.productVariants?.[0]?.volume ?? '-',
-
-
         headDivisionCode: '-',
         // divisionCode: '-',
-        divisionCode: item?.code,
+        divisionCode: item?.code || divisionCode,
         headDivisionName: item?.headDivisionCode
           ? item?.headDivisionCode
           : item?.name
@@ -391,12 +531,12 @@ export const UploadedBulkFileView: React.FC = () => {
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
-        division: item?.cfa?.[0]?.divisionCodes
-          ?.map((i) => i?.label)
-          ?.join(','),
+        division: item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(','),
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
-        cfa: item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+        cfa: isArray(cfaCodes)
+          ? cfaCodes?.join(',')
+          : item?.cfa?.map((i) => i?.cfaCode)?.join(','),
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
@@ -406,6 +546,15 @@ export const UploadedBulkFileView: React.FC = () => {
         shippingPinCode: item?.shippingAddress?.pincode,
         shippingCity: item?.shippingAddress?.city,
         shippingState: item?.shippingAddress?.state,
+        cfaCodes: cfaCodes,
+        reason:
+          item?.status === 'FAILED' ? (
+            <View style={{ minWidth: '230px' }}>
+              <Text>{item?.mdmerror?.message}</Text>
+            </View>
+          ) : (
+            '-'
+          ),
       };
     });
   };
@@ -415,6 +564,7 @@ export const UploadedBulkFileView: React.FC = () => {
       const newParsedArray = recordsResponse?.data?.records?.map((i) => {
         let newObj = {
           ...i,
+          mdmerror: { ...i?.mdmerror },
           entityObj: JSON.parse(i?.entityObj),
           status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
         };
@@ -422,20 +572,21 @@ export const UploadedBulkFileView: React.FC = () => {
           newObj = {
             ...newObj,
             ...newObj.entityObj?.data,
-            status: newObj?.status,
             ...newObj.entityObj?.data?.customerDetails,
           };
           delete newObj.entityObj?.data.customerDetails;
           return newObj;
         }
-        return { ...newObj.entityObj?.data, status: newObj?.status };
+        return {
+          ...newObj.entityObj?.data,
+          status: newObj?.status,
+          mdmerror: { ...newObj?.mdmerror },
+        };
       });
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
   }, [recordsResponse]);
-
-  console.log('editableData', editableData);
 
   return (
     <>
@@ -462,20 +613,10 @@ export const UploadedBulkFileView: React.FC = () => {
           >
             <CustomHeader
               left={['tabs']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter']}
               headingStyle={{
                 fontSize: 16,
                 fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
               }}
               filter={{
                 listInputItemOptions: [],

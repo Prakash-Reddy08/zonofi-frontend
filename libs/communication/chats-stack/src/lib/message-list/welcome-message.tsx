@@ -14,6 +14,7 @@ import {
   MultiToastType,
   actionToastContent,
   ChannelTypeEnum,
+  ThemeContext,
 } from '@zonofi/shared';
 
 interface WelcomeMessageProps {
@@ -23,6 +24,7 @@ interface WelcomeMessageProps {
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
 }) => {
+  const { theme } = React.useContext(ThemeContext);
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -30,7 +32,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   const actions = [
     {
-      icon: <COMMS_SVGS.LinkIcon />,
+      icon: <COMMS_SVGS.LinkIcon color={theme.secondary} />,
       text: 'Copy Invite Link',
       onPress: () => {
         const protocol =
@@ -55,7 +57,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   if (channel?.role === 'ADMIN') {
     actions.unshift({
-      icon: <COMMS_SVGS.AddCustomer />,
+      icon: <COMMS_SVGS.AddCustomer color={theme.secondary} />,
       text: 'Add Customers',
       onPress: addCustomerModal,
     });
@@ -69,14 +71,14 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         id={channel?.id}
         emoji={channel?.emojiId}
       />
-      <div className="pn-msg-welcome__header">
+      <div className="pn-msg-welcome__header comms-font-size-heading-large">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">
           &nbsp;{channel?.channelName}&nbsp;
-        </span>{' '}
+        </span>
         channel!
       </div>
-      <div className="pn-msg-welcome__subText">
+      <div className="pn-msg-welcome__subText comms-font-size-medium">
         This is the very beginning of the &nbsp;
         <Emoji unified={channel?.emojiId} size={16} />
         &nbsp;
@@ -97,7 +99,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
           {actions.map(({ icon, onPress, text }) => (
             <div className="pn-msg-welcome__actions__button" onClick={onPress}>
               <span className="pn-msg-welcome__actions__icon">{icon}</span>
-              <span>{text}</span>
+              <span style={{ color: theme.secondary }}>{text}</span>
             </div>
           ))}
         </div>

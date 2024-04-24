@@ -11,6 +11,8 @@ import {
   usePublishMessageMutation,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  updateScrollToBottom,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
@@ -70,6 +72,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
   const selectedPrincipal = useAppSelector(
     getSelectedPrincipalAccount
   )?.principalWorkspaceId;
+  const [publishToBot] = usePublishToBotMutation();
 
   const publishMessage = async (
     channel: string,
@@ -87,23 +90,11 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     ).includes(channelType);
 
     try {
-      dispatch(
-        upsertMessage({
-          channel,
-          message: {
-            ...message,
-            media: localFiles ? localFiles : message.media,
-          },
-          timetoken: Date.now() + '0000',
-          publisher: uuid,
-        })
-      );
-
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
         await publish({
           sellerWorkspaceId: selectedPrincipal || workspaceId,
           channelId: channel,
-          message,
+          message: { ...message, source: 'system' },
         })
           .unwrap()
           .then(async () => {
@@ -118,6 +109,17 @@ export const usePublishMessage = (pubnub: Pubnub) => {
             console.error(error);
           });
       } else {
+        dispatch(
+          upsertMessage({
+            channel,
+            message: {
+              ...message,
+              media: localFiles ? localFiles : message.media,
+            },
+            timetoken: Date.now() + '0000',
+            publisher: uuid,
+          })
+        );
         pubnub.publish({ channel, message }, async function (status) {
           if (!status.error) {
             await updateLatestMessageInChannelMetaData(
@@ -129,10 +131,27 @@ export const usePublishMessage = (pubnub: Pubnub) => {
           }
         });
       }
+      dispatch(updateScrollToBottom(true));
     } catch (error) {
       console.error(error);
     }
   };
 
-  return { publishMessage };
+  const publishBotMessage = async (
+    sellerWorkspaceId: string,
+    message: any,
+    onSuccess?: () => void
+  ) => {
+    const formData = new FormData();
+
+    formData.append('activity', JSON.stringify(message));
+    publishToBot({
+      body: { formData, sellerWorkspaceId },
+    })
+      .unwrap()
+      .then(() => onSuccess && onSuccess())
+      .catch((e) => console.error(e));
+  };
+
+  return { publishMessage, publishBotMessage };
 };

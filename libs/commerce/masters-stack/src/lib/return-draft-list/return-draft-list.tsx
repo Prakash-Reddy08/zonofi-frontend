@@ -639,6 +639,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         data={getRowDataMap(data || [])}
         minHeight={'75vh'}
         maxHeight={'75vh'}
+        TableStyles={{
+          borderCollapse: 'collapse',
+        }}
       />
       {_.isEmpty(data) ? (
         <EmptyView

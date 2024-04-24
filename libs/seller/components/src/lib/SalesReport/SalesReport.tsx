@@ -1,14 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, ListInputItemOptions } from '@zonofi/shared';
 import {
-  ListInputItemOptions,
   addListInputItems,
   dispatch,
   getCompanyCodeMap,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
@@ -21,11 +19,11 @@ import {
 import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
-
 import { SalesReportHeader } from './SalesReportHeader';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
+
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,8 +32,7 @@ const SalesReport = () => {
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
-  const [fetchLedgerDetails] =
-    useGetCustomerInvoicesMutation();
+  const [fetchLedgerDetails] = useGetCustomerInvoicesMutation();
   const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
   const workspaceData = useAppSelector(getWorkspace);
@@ -53,24 +50,6 @@ const SalesReport = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
-
-  useEffect(() => {
-    if (loggedInUserType === 'distributor') {
-      linkedWorkSpaces.map((lw) => {
-        fetchLedgerDetails({
-          sellerWorkspaceId: lw.principalWorkspaceId,
-          inviteId: lw?.inviteId,
-          startDate: formatDate(
-            new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))
-          ),
-          endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
-          includeOpeningBalance: true,
-          includeCredit: true,
-        });
-      });
-    }
-  }, []);
-
   useEffect(() => {
     if (loggedInUserType !== 'distributor') {
       fetchCfas({
@@ -83,6 +62,20 @@ const SalesReport = () => {
         eitherOr: false,
       });
       fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: false });
+    }
+    if (loggedInUserType === 'distributor') {
+      linkedWorkSpaces.forEach((lw) => {
+        fetchLedgerDetails({
+          sellerWorkspaceId: lw.principalWorkspaceId,
+          inviteId: lw?.inviteId,
+          startDate: formatDate(
+            new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))
+          ),
+          endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
+          includeOpeningBalance: true,
+          includeCredit: true,
+        });
+      });
     }
   }, []);
 
@@ -170,19 +163,12 @@ const SalesReport = () => {
               maxWidth: '100vw',
               justifyContent: 'flex-start',
               flexWrap: 'wrap',
-              maxHeight: '85vh'
+              maxHeight: '85vh',
             }}
           >
-            <OTIFChart
-              companyName={companyName}
-              minWidth={500}
-            />
-            <GaugeChart
-              companyName={companyName}
-            />
-            <ReceiveOrderChart
-              companyName={companyName}
-            />
+            <OTIFChart companyName={companyName} minWidth={500} />
+            <GaugeChart companyName={companyName} />
+            <ReceiveOrderChart companyName={companyName} />
           </div>
         </View>
       </ScrollView>

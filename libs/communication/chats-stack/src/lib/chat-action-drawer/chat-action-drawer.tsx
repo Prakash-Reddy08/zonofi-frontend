@@ -1,38 +1,151 @@
 import React from 'react';
-import { ChatActionType } from '@zonofi/shared';
-import { ChatActionPricesDrawer } from './chat-action-prices-drawer';
-import { ChatActionSchemesDrawer } from './chat-action-schemes-drawer';
+import { ChatActionType, MessageType } from '@zonofi/shared';
+import { usePubNub } from 'pubnub-react';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import {
+  MessagePayload,
+  TrackEventType,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useTrackEventMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import uuid from 'react-native-uuid';
+import {
+  ChatActionCreateInvoiceDrawer,
+  ChatActionInvoicesDrawer,
+  ChatActionPricesDrawer,
+  ChatActionProductDetails,
+  ChatActionReviewInvoiceDrawer,
+  ChatActionSchemesDrawer,
+  ChatActionSendPaymentLink,
+  ChatActionViewInvoiceDrawer,
+  ChatActionViewOrderDrawer,
+  ChatActionsLedgersDrawer,
+  ChatDrawerForCreateCustomer,
+  ChatDrawerForCreateOrder,
+  ChatDrawerForSendTemplate,
+} from './drawers';
+import './chat-action-drawer.scss';
 
-interface ActionDrawer {
-  open: boolean;
-  type: ChatActionType;
-  subHeading: string | any;
-}
+export const ChatActionDrawer: React.FC = () => {
+  const pubnub = usePubNub();
+  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
+  const userDetails = useAppSelector(getUserData);
+  const userId = userDetails?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-interface ChatActionDrawerProps {
-  actionDrawer: ActionDrawer;
-  onCloseDrawer: any;
-}
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const [trackEventAPI] = useTrackEventMutation();
+  const { type, suggestions, timetoken } = actionDrawer;
 
-export const ChatActionDrawer: React.FC<ChatActionDrawerProps> = ({
-  actionDrawer,
-  onCloseDrawer,
-}) => {
-  if (actionDrawer?.type === ChatActionType.SEND_PRICES) {
-    return (
-      <ChatActionPricesDrawer
-        actionDrawer={actionDrawer}
-        onCloseDrawer={onCloseDrawer}
-      />
-    );
+  const onPublishMessage = async (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => {
+    try {
+      const messageId = uuid.v4() as string;
+
+      const message: MessagePayload = {
+        cId: channelId,
+        sId: userId,
+        type,
+        _id: messageId,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: channel?.channelType,
+        _v: 2,
+        data,
+        text,
+      };
+      if (!isBot)
+        await publishMessage(channelId, message, userId).then(() => {
+          const messageTypeEventTypeConfig = {
+            [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+            [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+            [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          };
+          const trackEventType = messageTypeEventTypeConfig[type];
+          if (trackEventType) {
+            trackEventAPI({ eventType: trackEventType });
+          }
+          if (timetoken)
+            pubnub.addMessageAction({
+              channel: channelId,
+              messageTimetoken: timetoken,
+              action: { type: type, value: messageId },
+            });
+        });
+      else {
+        const messageTypeEventTypeConfig = {
+          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+        };
+        const trackEventType = messageTypeEventTypeConfig[type];
+        if (trackEventType) {
+          trackEventAPI({ eventType: trackEventType });
+        }
+        await publishBotMessage(sellerWorkspaceId, data, onSuccess);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  switch (type) {
+    case ChatActionType.SEND_PRICES:
+      return (
+        <ChatActionPricesDrawer
+          publishMessage={onPublishMessage}
+          suggestions={suggestions}
+        />
+      );
+    case ChatActionType.SEND_INVOICES:
+      return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_SCHEMES:
+      return <ChatActionSchemesDrawer publishMessage={onPublishMessage} />;
+    case ChatActionType.CREATE_INVOICE:
+      return <ChatActionCreateInvoiceDrawer />;
+    case ChatActionType.SEND_ORDERS:
+      return <ChatDrawerForCreateOrder publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_LEDGER:
+      return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
+    // case ChatActionType.VIEW_ORDER:
+    //   return <ChatActionViewOrderDrawer />;
+    case ChatActionType.VIEW_INVOICE:
+      return <ChatActionViewInvoiceDrawer />;
+    case ChatActionType.PRODUCT_DETAILS:
+      return <ChatActionProductDetails />;
+    case ChatActionType.ACCEPT_CUSTOMER:
+      return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_PAYMENT_REQUEST:
+      return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
+    case ChatActionType.SEND_TEMPLATE:
+      return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
+    case ChatActionType.REVIEW_PAYMENT_INVOICE:
+      return <ChatActionReviewInvoiceDrawer />;
+    default:
+      return null;
   }
-  if (actionDrawer?.type === ChatActionType.SEND_SCHEMES) {
-    return (
-      <ChatActionSchemesDrawer
-        actionDrawer={actionDrawer}
-        onCloseDrawer={onCloseDrawer}
-      />
-    );
-  }
-  return <></>;
 };

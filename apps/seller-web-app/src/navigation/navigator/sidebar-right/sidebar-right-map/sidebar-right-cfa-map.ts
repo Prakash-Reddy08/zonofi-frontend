@@ -23,6 +23,42 @@ type SidebarRightMap = {
 
 const mapValueForCFAAndHome: SidebarRightItem[] = [
   {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    displayText: 'Threads',
+    permissions: [],
+    icon: SHARED_SVGS.threadsSideBarIcon,
+  },
+  {
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    displayText: 'Channels',
+    permissions: [],
+    icon: SHARED_SVGS.channelsSideBarIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+    displayText: 'Orders',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
+    displayText: 'Invoices',
+    icon: SVGS.InvoiceTabIcon,
+    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.PAYMENTS_LIST,
+    displayText: 'Payments',
+    icon: SVGS.PaymentsIcon,
+    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+    displayText: 'Ledger',
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+    icon: SVGS.LedgerTabIcon,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
     displayText: 'Products',
@@ -41,28 +77,10 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
     icon: SVGS.CustomersTabIcon,
   },
   {
-    path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
-    permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-    displayText: 'Orders',
-    icon: SVGS.OrdersTabIcon,
-  },
-  {
     path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
     displayText: 'Returns',
     icon: SHARED_SVGS.sidebarReturnsIcon,
-  },
-  {
-    path: CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
-    displayText: 'Invoices',
-    icon: SVGS.InvoiceTabIcon,
-    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
-  },
-  {
-    path: CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-    displayText: 'Ledger',
-    permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
-    icon: SVGS.LedgerTabIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
@@ -70,18 +88,7 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
-  {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-    displayText: 'Channels',
-    permissions: [],
-    icon: SHARED_SVGS.channelsSideBarIcon,
-  },
-  {
-    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
-    displayText: 'Threads',
-    permissions: [],
-    icon: SHARED_SVGS.threadsSideBarIcon,
-  },
+
 ];
 
 export const sidebarRightCFAMap: SidebarRightMap = {

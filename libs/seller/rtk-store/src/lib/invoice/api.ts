@@ -1,4 +1,8 @@
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import {
+  ListInputItemOptions,
+  getConfigValue,
+  getQueryParams,
+} from '@zonofi/shared';
 import { Api } from '../api/root-api';
 import {
   workspaceDetails,
@@ -23,11 +27,13 @@ import {
   GraphDataRequest,
   InvoiceReportsGraphDataResponse,
   InvoiceDetailsRequest,
+  CreateInvoiceRequest,
 } from './model';
 import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
+import { addListInputItems } from '../filter';
 
 let INVITE_ID: string;
 
@@ -90,6 +96,17 @@ export const invoiceApi = Api.injectEndpoints({
         }
       },
     }),
+    getAllInvoice: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, body, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/all/${workspaceId}`,
+          method: 'POST',
+          body: body || {},
+          params: params,
+        };
+      },
+    }),
     getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -99,20 +116,22 @@ export const invoiceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
-      //   try {
-      //     const { data } = await queryFulfilled;
-      //     let workspaces = store.getState().workspace.workspaces;
-      //     workspaces = workspaces.map((x) =>
-      //       x.id === id.workspaceId
-      //         ? { ...x, isPaymentInvoicesAvailable: data.totalInvoices > 0 }
-      //         : x
-      //     );
-      //     dispatch(addWorkspace(workspaces));
-      //   } catch (err) {
-      //     console.log(err, 'dispatchErr');
-      //   }
-      // },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const customerInputItems = response?.data?.customers?.map((x) => ({
+            id: x?.customerId,
+            value: x?.name,
+            selected: false,
+            eitherOr: true,
+          }));
+          dispatch(
+            addListInputItems({
+              inputItems: customerInputItems,
+              key: ListInputItemOptions.cfaPrincipalCustomers,
+            })
+          );
+        });
+      },
     }),
     getCommunicationTemplate: builder.query<
       CommunicationResponse,
@@ -149,6 +168,16 @@ export const invoiceApi = Api.injectEndpoints({
           url: `invoiceservice/invoice/${inviteId}?includePayment=true`,
           method: 'GET',
           params: params,
+        };
+      },
+    }),
+    createInvoice: builder.mutation<Invoice, CreateInvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/invoice/${workspaceId}`,
+          method: 'POST',
+          body: body,
         };
       },
     }),
@@ -232,6 +261,7 @@ export const {
   useLazyGetInvoiceListQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
+  useCreateInvoiceMutation,
   useUpdateInvoiceMutation,
   useTriggerShareEventMutation,
   useGetAllIdsMutation,
@@ -241,4 +271,5 @@ export const {
   useLazyGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceDailyReportsGraphDataQuery,
   useGetInvoiceDailyReportsGraphDataQuery,
+  useGetAllInvoiceMutation,
 } = invoiceApi;

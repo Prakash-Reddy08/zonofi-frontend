@@ -11,6 +11,7 @@ export const SUPER_ADMIN_ROUTES: any = {
 export const USERS_LIST: any = {
   USERS: '/support/users',
   MANAGE_ACCESS: '/support/users/access',
+  PRINCIPAL_USERS: '/principal/users',
 };
 
 export type allRoutesType = {
@@ -104,6 +105,11 @@ export const ALL_ROUTES: any = {
   /// Commerce END
   COMMUNICATION_BASE_ROUTE: {
     path: '/admin/communication',
+    permissions: ['channel_read'],
+    method: () => '/admin/communication',
+  },
+  CAMPAIGNS_BASE_ROUTE: {
+    path: '/admin/campaigns',
     permissions: ['channel_read'],
     method: () => '/admin/communication',
   },
@@ -358,6 +364,10 @@ export const ALL_ROUTES: any = {
     //     .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
     // permissions: ['invoice_read'],
   },
+  WHATSAPP_ONBOARDING_SCREEN: {
+    path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -465,6 +475,20 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/invoices`,
     permissions: ['invoice_read'],
   },
+  PAYMENTS_LIST: {
+    path: '/admin/principal/:principal/payments',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/payments`,
+    permissions: ['payments_read'],
+  },
+  PAYMENTS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/payments/details',
+    method: (id: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/payments/details?id=${id}`,
+    permissions: ['payments_read'],
+  },
   INVOICES_VIEW_DETAILS: {
     path: '/admin/principal/:principal/invoices/details',
     method: (id: string, inviteId: string, principalName: string) =>
@@ -503,7 +527,9 @@ export const PERMISSIONS_LIST = {
   THREADS: {
     permissions: [],
   },
-
+  PAYMENTS: {
+    permissions: ['payments_read'],
+  }
   // PRINCIPAL SETTINGS CASES
 };
 

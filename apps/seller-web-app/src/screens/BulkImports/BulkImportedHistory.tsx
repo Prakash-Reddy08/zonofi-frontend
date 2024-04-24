@@ -1,99 +1,183 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import _ from 'lodash';
 import {
-  ThemeContext,
-  LinearGradientCard,
-  AllInclusiveTable,
-  colors,
-  CustomSvg,
-  CustomPopUp,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  CustomPopUp,
+  CustomSvg,
+  LinearGradientCard,
+  ListInputItemOptions,
   TableSkeleton,
+  ThemeContext,
+  colors,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
+import _, { capitalize } from 'lodash';
 
-import {
-  useAppSelector,
-  getWorkspaceId,
-  useLazyGetNotificationsQuery,
-  useUpdateNotificationsMutation,
-  PartyType,
-  NotificationType,
-  AppId,
-  Notification_,
-  getConfigByTableKey,
-  useLazyGetBulkImportsQuery,
-  getWorkspace,
-  useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import { useJsonToCsv } from 'react-json-csv';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Hoverable } from 'react-native-web-hover';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { Pressable } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import {
+  BulkImport,
+  BulkImportEntityType,
+  BulkImportResponse,
+  BulkImportStatus,
+  addListInputItems,
+  dispatch,
+  getAppliedFilters,
+  getConfigByTableKey,
+  getSearchKey,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetBulkImportsQuery,
+  useLazyGetuploadedFileDataQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { useJsonToCsv } from 'react-json-csv';
+import { Pressable } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Hoverable } from 'react-native-web-hover';
+import { useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
 
 export const BulkImports: React.FC = () => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [getNotifications, notificationsResponse] =
-    useLazyGetNotificationsQuery();
-  const [updateNotifications] = useUpdateNotificationsMutation();
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const userType = useGetLoggedInUserType();
+  const { theme } = useContext(ThemeContext);
   const headers: any = {};
-
-  const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
-  const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
-  const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
 
   const [getBulkImports, importsResponse] = useLazyGetBulkImportsQuery();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [searchData, setSearchData] = useState([]);
-
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const { saveAsCsv } = useJsonToCsv();
 
-  const [editableData, setEditableData] = useState<any>([]);
+  const [editableData, setEditableData] = useState<BulkImportResponse>([]);
 
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
 
   const companyCode = workspaceDetails?.code;
 
-  const isDistributor = userType === 'distributor';
+  const getData = (entity, data) => {
+    switch (entity) {
+      case 'CFA_MASTER':
+        return data?.map((i) => {
+          return {
+            cfaName: i?.supplierName ?? '',
+            cfaCode: i?.fulfillmentLocationCode ?? '',
+            mobileNumber: i?.phone ?? '',
+            email: i?.email ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+          };
+        });
+      case 'DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            divisionName: i?.name ?? '',
+            divisionCode: i?.code ?? '',
+            headDivisionName: i?.headDivisionCode ?? '',
+          };
+        });
+      case 'HEADER_DIVISION_MASTER':
+        return data?.map((i) => {
+          return {
+            headDivisionName: i?.name ?? '',
+            headDivisionCode: i?.code ?? '',
+          };
+        });
+      case 'PRODUCT_MASTER':
+        return data?.map((i) => {
+          return {
+            productName: i?.name ?? '',
+            description: i?.shortDescription ?? '',
+            skuCode: i?.sku ?? '',
+            upcCode: i?.upcCode ?? '',
+            hsnCode: i?.hsnCode ?? '',
+            headDivisionCode: '',
+            divisionCode:
+              `"${i?.divisionCFACodes
+                ?.map((i) => i?.divisionCode)
+                ?.join(',')}"` ?? '',
+            manufacturingDate: i?.manufacturingDate ?? '',
+            expiryDate: i?.expiryDate ?? '',
+            expiryBeforeAfter: i?.bestBeforeOrAfter ?? '',
+            expiryPeriod: i?.bestAfter ?? '',
+            buyerPrice: i?.listPrice ?? '',
+            sellerPrice: i?.PTR ?? '',
+            mrp: i?.MRP ?? '',
+            taxCategory: i?.taxCategoryCode ?? '',
+            minOrderQuantity: i?.minOrderQty ?? '',
+            maxOrderQuantity: i?.maxOrderQty ?? '',
+            baseUnitOfMeasurement: i?.baseUom ?? '',
+            quantity: i?.quantity ?? '',
+            packSize: i?.packSize ?? '',
+            quantityMultiplier: i?.qtyMultiplier ?? '',
+            currentStock: i?.stock ?? '',
+            cfaInventory: '',
+            sales: i?.sales ?? '',
+            inventoryDays: '',
+            sortOrder: i?.sortOrder ?? '',
+            shelfLife: i?.minRemShelfLife ?? '',
+            conditions: i?.condition ?? '',
+            warrantyInformation: i?.warrentyInformation ?? '',
+            grossWeight: i?.grossWeight ?? '',
+            netWeight: i?.grossWeight ?? '',
+            volume: i?.volume ?? '',
+            cfa:
+              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
+              '',
+          };
+        });
+      case 'CUSTOMER_MASTER':
+        return data?.map((i) => {
+          return {
+            firmName: i?.companyName ?? '',
+            customerName: i?.name ?? '',
+            customerCode: i?.distributorCode ?? '',
+            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            email: i?.email ?? '',
+            gstNumber: i?.gstin ?? '',
+            cstNumber: i?.CSTNumber ?? '',
+            licenseNumber: i?.dlNumber ?? '',
+            licenseExpiryDate: i?.dlExpiry ?? '',
+            grossCreditLimit: i?.grossCreditLimit ?? '',
+            creditLimitPeriod: i?.creditLimitPeriod ?? '',
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
+            division:
+              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
+              '',
+            addressLine1: i?.address1 ?? '',
+            addressLine2: i?.address2 ?? '',
+            pinCode: i?.postalCode ?? '',
+            state: i?.stateCode ?? '',
+            city: i?.cityName ?? '',
+            shippingAddressIsSameAsPhysicalAddress: '',
+            shippingAddressLine1: i?.shippingAddress1 ?? '',
+            shippingAddressLine2: i?.shippingAddress2 ?? '',
+            shippingPinCode: i?.pincode ?? '',
+            shippingCity: i?.city ?? '',
+            shippingState: i?.state ?? '',
+          };
+        });
+      default:
+        return {};
+    }
+  };
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('bulkUploadImportsConfig')
   );
+
   const selectedConfig = columnConfig;
 
   const defaultInitialDates = {
@@ -118,6 +202,8 @@ export const BulkImports: React.FC = () => {
     // navigate(-1);
   };
 
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   const columns = useReactTableCell(
     selectedConfig,
     setSortBy,
@@ -126,39 +212,6 @@ export const BulkImports: React.FC = () => {
     SVGS.sortbyIcon,
     handleNavigate
   );
-
-  React.useEffect(() => {
-    getNotifications({ workspaceId });
-  }, []);
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <CustomerSearchCard
-        companyName={item?.companyName ?? '-'}
-        customerCode={item?.distributorCode}
-        mobile={item?.phone ?? '-'}
-        status={item?.status ?? '-'}
-        cityName={item?.cityName ?? '-'}
-        isActive={item?.isActive === 1 ? true : false}
-        showViewDetail={false}
-      />
-    );
-  };
-
-  const getCustomerSearchList = (eventType: any) => {
-    return;
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getCustomerSearchList('keyEnter');
-    // buildData()
-  };
 
   useEffect(() => {
     getBulkImports({
@@ -182,7 +235,7 @@ export const BulkImports: React.FC = () => {
             ...i?.customerDetails,
             ...i?.customerDetails?.physicalAddress,
             ...i?.customerDetails?.shippingAddress,
-            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+            cfa: i?.cfa,
           };
 
           delete newObj.creditLimitDetails;
@@ -194,7 +247,25 @@ export const BulkImports: React.FC = () => {
         });
       }
 
-      const csvArray = data?.map(function (el) {
+      if (fileDataResponse?.data?.records[0]?.productVariants) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.productAttributes[0],
+            ...i?.productVariants[0],
+          };
+
+          delete newObj.customFields;
+          delete newObj.productAttributes;
+          delete newObj.facets;
+          delete newObj.productVariants;
+          return newObj;
+        });
+      }
+
+      const newArr = getData(fileDataResponse?.data?.entity, data) ?? [];
+
+      const csvArray = newArr?.map(function (el) {
         const val = Object.assign({}, el);
 
         Object.keys(val).map(function (key) {
@@ -211,12 +282,61 @@ export const BulkImports: React.FC = () => {
       const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: 'uploadedFile',
+        filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
       };
 
       saveAsCsv({ ...csvReport });
     }
   }, [fileDataResponse]);
+
+  React.useEffect(() => {
+    const entityItem = getSelectedIds(
+      ListInputItemOptions.bulkImportEntityType
+    )[0] as BulkImportEntityType;
+
+    const taskStatus = getSelectedIds(
+      ListInputItemOptions.bulkImportTaskStatus
+    )[0] as BulkImportStatus;
+
+    // date range format e.g. [14 February 2024, 21 February 2024]
+    const selectedDateRange = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem)?.flat(1)[0]?.split('-')
+      : [];
+
+    let filteredData = [...(importsResponse?.data ?? [])];
+
+    if (selectedDateRange?.length === 2) {
+      filteredData = filteredData.filter((data) =>
+        moment(data.createdAt).isBetween(
+          selectedDateRange[0],
+          selectedDateRange[1],
+          undefined,
+          '[]'
+        )
+      );
+    }
+
+    if (entityItem) {
+      filteredData = filteredData.filter(
+        (data) => data?.entity?.toLowerCase() === entityItem?.toLowerCase()
+      );
+    }
+
+    if (taskStatus) {
+      filteredData = filteredData.filter(
+        (data) => data?.status?.toLowerCase() === taskStatus?.toLowerCase()
+      );
+    }
+
+    filteredData = filteredData.filter(
+      (data) =>
+        data?.entity?.toLowerCase()?.includes(searchKey.toLowerCase()) ||
+        data?.fileName?.toLowerCase().includes(searchKey.toLowerCase()) ||
+        data?.status?.toLowerCase()?.includes(searchKey.toLowerCase())
+    );
+
+    setEditableData(filteredData);
+  }, [searchKey, appliedFilters]);
 
   const CreateProductDropdown = () => {
     return (
@@ -278,6 +398,54 @@ export const BulkImports: React.FC = () => {
                   borderStyle: 'solid',
                 }}
               >
+                <Pressable
+                  onPress={() =>
+                    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD)
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Product Masters
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() =>
+                    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD)
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Customer Masters
+                    </Text>
+                  </View>
+                </Pressable>
                 <Pressable
                   onPress={() =>
                     navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD)
@@ -396,7 +564,7 @@ export const BulkImports: React.FC = () => {
             </Text>
           </View>
         );
-      case 'success':
+      case 'successful':
         return (
           <View
             style={{
@@ -418,28 +586,37 @@ export const BulkImports: React.FC = () => {
     }
   };
 
-  const getRowCellDataMap = (data: any[]) => {
-    return data?.map((item: any, index: any) => {
+  const getRowCellDataMap = (data: BulkImport[]) => {
+    return data?.map((item: BulkImport, index: number) => {
       return {
         sNO: index + 1,
         fileName: {
           title: item?.fileName ?? '',
           image: null,
-          isHyperLink: true,
+          isHyperLink: item?.processedRecords === 0 ? false : true,
           navigate: () =>
-            navigate(
-              ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
-                id: item?.id,
-                entity: item?.entity,
-                fileName: item?.fileName,
-                status: item?.status,
-              })
-            ),
+            item?.processedRecords === 0
+              ? null
+              : navigate(
+                  ALL_ROUTES_VARIABLES.BULK_IMPORT_DETAILS({
+                    id: item?.id,
+                    entity: item?.entity,
+                    fileName: item?.fileName,
+                    status: item?.status,
+                  })
+                ),
         },
         timeOfUpload: item?.createdAt
-          ? moment(item?.createdAt).format('DD/MM/YYYY hh:mm a')
+          ? moment(item?.createdAt)
+              .tz('Asia/Kolkata')
+              .format('DD/MM/YYYY hh:mm a')
           : '',
-        taskType: item?.entity ? item?.entity : '',
+        taskType: item?.entity
+          ? item?.entity
+              ?.split('_')
+              ?.map((item) => capitalize(item))
+              .join(' ')
+          : '',
         noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',
         processed: item?.processedRecords?.toString()
           ? item?.processedRecords
@@ -448,79 +625,121 @@ export const BulkImports: React.FC = () => {
           ? item?.successfulRecords
           : '',
         failed: item?.failedRecords?.toString() ? item?.failedRecords : '',
-        taskStatus: item?.status ? getTaskTag(item?.status) : '',
-        actions: (
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <Popup
-              trigger={
-                <span
-                  style={{
-                    color: '#9295a5',
-                    fontSize: 24,
-                    cursor: 'pointer',
-                  }}
-                >
-                  &#8942;
-                </span>
-              }
-              position={['bottom right']}
-              on={['click']}
-              closeOnDocumentClick
-              nested
-            >
-              <View style={styles.popupContainer}>
-                <Hoverable>
-                  {({ hovered }) => (
-                    <TouchableOpacity
-                      style={[
-                        {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
-                          display: 'flex',
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-around',
-                        },
-                        styles.paddingRow,
-                      ]}
-                      onPress={() => {
-                        getUploadedFileData({
-                          uploadBatchId: item?.id,
-                          companyCode: companyCode,
-                        });
-                      }}
-                    >
-                      <Icon
-                        type={'antdesign'}
-                        name={'download'}
-                        size={18}
-                        style={{
-                          marginTop: 2,
-                          marginLeft: 3,
-                          fontWeight: 'bold',
-                        }}
-                      />
-                      <Text
+        taskStatus: (
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              minWidth: 180,
+            }}
+          >
+            <View>{item?.status ? getTaskTag(item?.status) : '-'}</View>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+              <Popup
+                trigger={
+                  <span
+                    style={{
+                      color: '#9295a5',
+                      fontSize: 24,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    &#8942;
+                  </span>
+                }
+                position={['bottom right']}
+                on={['click']}
+                closeOnDocumentClick
+                nested
+              >
+                <View style={styles.popupContainer}>
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
                         style={[
                           {
-                            fontSize: 16,
-                            marginLeft: 4,
-                            color: theme.text.primary,
-                            ...theme.fontConfig.regular,
+                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-around',
                           },
+                          styles.paddingRow,
                         ]}
+                        onPress={() => {
+                          getUploadedFileData({
+                            uploadBatchId: item?.id,
+                            companyCode: companyCode,
+                          });
+                        }}
                       >
-                        Download
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </Hoverable>
-              </View>
-            </Popup>
+                        <Icon
+                          type={'antdesign'}
+                          name={'download'}
+                          size={18}
+                          style={{
+                            marginTop: 2,
+                            marginLeft: 3,
+                            fontWeight: 'bold',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              marginLeft: 4,
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          Download
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                </View>
+              </Popup>
+            </View>
           </View>
         ),
       };
     });
   };
+
+  React.useEffect(() => {
+    // filter handling
+    const entityItem = Object.values(BulkImportEntityType).map((entity) => ({
+      id: entity,
+      value: entity
+        .split('_')
+        .map((item) => capitalize(item))
+        .join(' '),
+      selected: false,
+      eitherOr: true,
+    }));
+
+    const statusItem = Object.values(BulkImportStatus).map((status) => ({
+      id: status,
+      value: capitalize(status),
+      selected: false,
+      eitherOr: true,
+    }));
+
+    dispatch(
+      addListInputItems({
+        inputItems: entityItem,
+        key: ListInputItemOptions.bulkImportEntityType,
+      })
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: statusItem,
+        key: ListInputItemOptions.bulkImportTaskStatus,
+      })
+    );
+  }, []);
 
   return (
     <LinearGradientCard cardStyle={[styles.modalContent]}>
@@ -534,14 +753,7 @@ export const BulkImports: React.FC = () => {
         >
           <CustomHeader
             left={['heading', 'customComponent']}
-            right={[
-              'search',
-              'filter',
-              'calendar',
-              'other',
-              'break',
-              'pagination',
-            ]}
+            right={['search', 'filter', 'calendar', 'other']}
             heading={{
               text: `Import Source`,
             }}
@@ -555,24 +767,16 @@ export const BulkImports: React.FC = () => {
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions: [
+                ListInputItemOptions.bulkImportEntityType,
+                ListInputItemOptions.bulkImportTaskStatus,
+              ],
             }}
             search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: searchData ?? [],
-              showSearchCard: showSearchCard,
+              handleKeyEnter: () => {},
+              searchData: editableData,
+              showSearchCard: false,
             }}
             customComponents={[
               <View style={[styles.flexRowCenter, { marginTop: 3 }]}>

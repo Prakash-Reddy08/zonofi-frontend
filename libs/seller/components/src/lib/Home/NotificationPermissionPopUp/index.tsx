@@ -53,6 +53,7 @@ const NotificationPermissionPopUp: React.FC<
             borderWidth: 0,
             padding: 0,
             backgroundColor: colors.grey.color,
+            cursor: 'pointer',
           }}
           onClick={onDeny}
         >

@@ -230,7 +230,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
         style={{
-          fontSize: 16,
           color:
             loggedInUserType === 'cfa'
               ? isActiveForOrder
@@ -243,6 +242,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           marginBottom: 3,
           marginRight: 5,
         }}
+        id="generic-table-cell-text"
       >
         {name}
       </p>
@@ -310,6 +310,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const isActiveForOrder = product?.isActiveForOrderCfaIds
         ? product?.isActiveForOrderCfaIds?.includes(cfaId)
         : true;
+
+      let discountedPrice;
+      if (disc) {
+        const orgPrice = product?.price / 100;
+        const discAmt = (orgPrice / 100) * disc;
+        discountedPrice = orgPrice - discAmt;
+      }
+
       return {
         id: product.id,
         skuCode: product.sku,
@@ -377,6 +385,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           navigate: () => {
             onOpenDrawer(Number(product?.id));
           },
+          textOverflowLimit: 50,
         },
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
@@ -388,7 +397,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   icon={
                     <p
                       style={{
-                        fontSize: 16,
                         color:
                           loggedInUserType === 'cfa'
                             ? isActiveForOrder
@@ -401,6 +409,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         marginBottom: 3,
                         marginRight: 5,
                       }}
+                      id="generic-table-cell-text"
                     >
                       {titleTruncate(product.name ?? '-', 20)}
                     </p>
@@ -415,6 +424,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         fontSize: 16,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
+                      nativeID="generic-table-cell-text"
                     >
                       {product?.name}
                     </Text>
@@ -540,19 +550,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         scheme: promotion?.promotion ?? '-',
         pts: (
           <View style={styles.ptsWrapper}>
-            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
-            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' && (
-              <Text
-                style={[
-                  styles.strikedText,
-                  {
-                    // color: 'rgba(128,128,128,0.7)'
-                    color: theme.details.subheader,
-                  },
-                ]}
-              >
-                {getFormattedAmount((product.price ?? 0) / (100 - disc))}
-              </Text>
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
+              <>
+                <Text>
+                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+                </Text>
+                <Text
+                  style={[
+                    styles.strikedText,
+                    {
+                      // color: 'rgba(128,128,128,0.7)'
+                      color: theme.details.subheader,
+                    },
+                  ]}
+                >
+                  {getFormattedAmount((product.price ?? 0) / 100)}
+                </Text>
+              </>
+            ) : (
+              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
           </View>
         ),
@@ -604,7 +620,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToOrder: {
           product: product,
           productInOrder: productInOrder,
+          showDelete: orderData && orderData?.length > 1,
           setOrderData: setOrderData,
+          editable: true,
+          fromAddProduct: true,
         },
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
@@ -645,6 +664,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
                         Edit
                       </Text>
@@ -673,6 +693,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
+                        nativeID="generic-table-cell-text"
                       >
                         {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>

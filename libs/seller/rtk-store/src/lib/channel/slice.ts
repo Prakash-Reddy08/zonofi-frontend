@@ -5,12 +5,14 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
+  GetWhatsappTemplateResponse,
 } from './model';
 import { communicationApi } from './api';
 import {
   MultiToastType,
   UnreadMessageCount,
   ChannelTypeEnum,
+  MessageType,
 } from '@zonofi/shared';
 import {
   updateChannelListForSearchQueryHelper,
@@ -18,6 +20,7 @@ import {
   getChannelsAndFolders,
 } from './helpers';
 import _ from 'lodash';
+import { MessageAction, MessagePayload } from '../message';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -39,6 +42,19 @@ export interface InviteChannelData {
   modalOpen: boolean;
 }
 
+interface OrderDrawerState {
+  state: boolean;
+  orderId: number;
+  customerId: string;
+}
+
+interface SelectedMessageData {
+  channel: string;
+  message: MessagePayload;
+  actions: MessageAction;
+  timetoken: string;
+}
+
 export interface CommsState {
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
@@ -55,8 +71,14 @@ export interface CommsState {
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
-  viewOrderDrawer: { state: boolean; orderId: number; customerId: string };
+  viewOrderDrawer: OrderDrawerState;
   threadTabNavigationValue: ChannelTypeEnum;
+  replyingToMessage: MessagePayload | undefined;
+  selectedMessageData: SelectedMessageData;
+  whatsappTemplateData: GetWhatsappTemplateResponse[];
+  logInTracked: boolean;
+  isSessionStarted: boolean;
+  zoai: Record<string, ChannelDetails>;
 }
 
 export const initialCommsState: CommsState = {
@@ -90,6 +112,26 @@ export const initialCommsState: CommsState = {
     customerId: '',
   },
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
+  replyingToMessage: undefined,
+  selectedMessageData: {
+    channel: '',
+    message: {
+      cId: '',
+      sId: '',
+      //@ts-ignore
+      type: MessageType.CUSTOMER_NOT_FOUND,
+      _id: '',
+      cAt: 0,
+      chnType: '',
+      _v: 0,
+    },
+    actions: {},
+    timetoken: '',
+  },
+  whatsappTemplateData: [],
+  logInTracked: false,
+  isSessionStarted: false,
+  zoai: {},
 };
 
 export const commsSlice = createSlice({
@@ -103,6 +145,7 @@ export const commsSlice = createSlice({
         orderId: 0,
         customerId: '',
       };
+      state.replyingToMessage = undefined;
     },
     updateChannelListForUnread(
       state,
@@ -190,6 +233,9 @@ export const commsSlice = createSlice({
     ) {
       state.threadTabNavigationValue = action.payload;
     },
+    updateIsSessionStarted(state, action: any) {
+      state.isSessionStarted = action.payload;
+    },
 
     upsertChannel(
       state,
@@ -202,17 +248,20 @@ export const commsSlice = createSlice({
           ...state.channels,
           ...state.appChannels,
           ...state.threads,
+          ...state.zoai,
         }[cId];
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
-        const { type, channelType } = updatedData;
+        const { type, channelType, channelName } = updatedData;
         const threadTypes = [
           ChannelTypeEnum.THREAD,
           ChannelTypeEnum.ISSUETHREAD,
           ChannelTypeEnum.CUSTOMERTHREAD,
         ] as string[];
         const targetState =
-          type === ChannelTypeEnum.APP
+          channelName === 'zo.ai'
+            ? state.zoai
+            : type === ChannelTypeEnum.APP
             ? state.appChannels
             : threadTypes.includes(type) || threadTypes.includes(channelType)
             ? state.threads
@@ -220,7 +269,6 @@ export const commsSlice = createSlice({
 
         targetState[cId] = updatedData as ChannelDetails;
       }
-
       state.tempThreadsData = state.threads;
     },
     updateThreadListSearchQuery(state, action: PayloadAction<string>) {
@@ -269,14 +317,7 @@ export const commsSlice = createSlice({
     updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
       state.isCreateNewThread = action.payload;
     },
-    updateViewOrderDrawerState(
-      state,
-      action: PayloadAction<{
-        state: boolean;
-        orderId: number;
-        customerId: string;
-      }>
-    ) {
+    updateViewOrderDrawerState(state, action: PayloadAction<OrderDrawerState>) {
       state.viewOrderDrawer = action.payload;
     },
     clearAllChannelData(state) {
@@ -306,6 +347,21 @@ export const commsSlice = createSlice({
         orderId: 0,
         customerId: '',
       };
+    },
+    updateReplyingToMessage(
+      state,
+      action: PayloadAction<MessagePayload | undefined>
+    ) {
+      state.replyingToMessage = action.payload;
+    },
+    updateSelectedMessageData(
+      state,
+      action: PayloadAction<SelectedMessageData>
+    ) {
+      state.selectedMessageData = action.payload;
+    },
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.logInTracked = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -348,6 +404,12 @@ export const commsSlice = createSlice({
         commsSlice.caseReducers.removeChannel(state, payload);
       }
     );
+    builder.addMatcher(
+      communicationApi.endpoints.getWhatsappTemplates.matchFulfilled,
+      (state, action) => {
+        state.whatsappTemplateData = action.payload;
+      }
+    );
   },
 });
 
@@ -369,6 +431,10 @@ export const {
   toggleViewOpenThreads,
   updateViewOrderDrawerState,
   updateThreadTabNavigationValue,
+  updateReplyingToMessage,
+  updateSelectedMessageData,
+  updateLogInTracked,
+  updateIsSessionStarted,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -460,4 +526,34 @@ export const getViewOrderDrawerState = createSelector(
 export const getThreadTabNavigationValue = createSelector(
   getCommsSliceState,
   (state) => state.threadTabNavigationValue
+);
+
+export const getReplyingToMessage = createSelector(
+  getCommsSliceState,
+  (state) => state.replyingToMessage
+);
+
+export const getSelectedMessageData = createSelector(
+  getCommsSliceState,
+  (state) => state.selectedMessageData
+);
+
+export const getWhatsappTemplateData = createSelector(
+  getCommsSliceState,
+  (state) => state.whatsappTemplateData
+);
+
+export const getLogInTracked = createSelector(
+  getCommsSliceState,
+  (state) => state.logInTracked
+);
+
+export const getIsSessionStarted = createSelector(
+  getCommsSliceState,
+  (state) => state.isSessionStarted
+);
+
+export const getZoeyChannel = createSelector(
+  getCommsSliceState,
+  (state) => Object.keys(state.zoai)?.[0]
 );

@@ -1,10 +1,12 @@
 import {
+  COMMS_SVGS,
   getNameInitials,
   getPredefinedColor,
 } from '@zonofi/communication-components';
-import React from 'react';
+import React, { useContext } from 'react';
 import './avatar.scss';
 import { Emoji } from 'emoji-picker-react';
+import { SHARED_SVGS, ThemeContext, colors, hash } from '@zonofi/shared';
 
 interface AvatarProps {
   id: string;
@@ -12,6 +14,7 @@ interface AvatarProps {
   imgUrl?: string;
   size: 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
   emoji?: string;
+  source?: string;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -20,16 +23,54 @@ export const Avatar: React.FC<AvatarProps> = ({
   imgUrl,
   size,
   emoji,
+  source = '',
 }) => {
   const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
+  const { theme } = useContext(ThemeContext);
+  const backGrounds = [
+    // colors.lightGoldenrodYellow.color,
+    // colors.paleLavenderPink.color,
+    // colors.alabaster.color,
+    // colors.roseQuartz.color,
+    // colors.powderBlue.color,
+    // colors.paleGreen.color,
+    // colors.periwinkle.color,
+    // colors.lightCyan.color,
+    // colors.lightSteelBlue.color,
+    // colors.antiqueWhite.color,
+    // colors.lightGoldenrodYellow.color,
+    colors.avatarColor1.color,
+    colors.avatarColor2.color,
+    colors.avatarColor3.color,
+    colors.avatarColor4.color,
+    colors.avatarColor5.color,
+    colors.avatarColor6.color,
+    colors.avatarColor7.color,
+    colors.avatarColor8.color,
+    colors.avatarColor9.color,
+    colors.avatarColor10.color,
+  ];
+
+  const bgColor = backGrounds[hash(title, backGrounds.length)];
   return (
     <div
       className={`pn-avatar pn-avatar__${size}`}
-      style={{
-        backgroundColor: getPredefinedColor(id),
-      }}
+      style={
+        title === 'bot'
+          ? {
+              backgroundColor: '#F4F0FF',
+              border: '1px solid #4500FF',
+            }
+          : {
+              backgroundColor: bgColor,
+            }
+      }
     >
-      {imgUrl ? (
+      {source === 'whatsapp' ? (
+        <img src={SHARED_SVGS.WhatsAppIcon} alt="User avatar" />
+      ) : title === 'bot' ? (
+        <COMMS_SVGS.ZoeyIcon />
+      ) : imgUrl ? (
         <img
           src={imgUrl}
           alt="User avatar"
@@ -39,7 +80,10 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : emoji ? (
         <Emoji unified={emoji} size={fontSize[size]} />
       ) : (
-        <div style={{ fontSize: fontSize[size] }}>
+        <div
+          style={{ fontSize: fontSize[size], ...theme.fontConfig.regular }}
+          className="comms-avatar-font-size"
+        >
           {getNameInitials(title || id)}
         </div>
       )}

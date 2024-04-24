@@ -372,7 +372,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}-2`,
+          url: `hub/commerce-v2/customer/summary/${arg.principalWorkspaceId}-2?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'GET',
           params: arg,
         };
@@ -433,6 +433,22 @@ export const customersApi = Api.injectEndpoints({
       query(args) {
         return {
           url: `customers/create/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    updateCustomers: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+        inviteId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `customer/update/${args.inviteId}`,
           method: 'POST',
           body: args.body,
         };
@@ -511,6 +527,7 @@ export const {
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
+  useUpdateCustomersMutation,
   useLazyGetAssignedMembersListQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,

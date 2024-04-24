@@ -76,7 +76,7 @@ export interface ProductUpload {
   upcCode: string;
   hsnCode: string;
   headDivisionCode: string;
-  divisionCode: string;
+  divisionCode: divisionCodes;
   manufacturingDate: string;
   expiryDate: string;
   expiryBeforeAfter: string;
@@ -103,6 +103,18 @@ export interface ProductUpload {
   grossWeight: string;
   netWeight: string;
   volume: string;
+  cfa: string;
+}
+
+export interface divisionCodes {
+  divisionCode?: string;
+  name?: string;
+  headDivision?: headDivision;
+}
+
+export interface headDivision {
+  headDivisionName?: string;
+  headDivisionCode?: string;
 }
 
 export interface CfaSummary {
@@ -207,7 +219,7 @@ export interface ProductVariants {
   upcCode?: null | string;
   productInCart: number;
   productInOrder: boolean;
-  margin: any;
+  margin: string;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
 
@@ -236,12 +248,12 @@ export interface Promotion {
 }
 
 export interface ProductsTaxCategory {
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   name: string;
   code?: string;
-  isDefault: boolean;
-  id: number;
+  isDefault?: boolean;
+  id?: number;
 }
 
 export interface ProductsRequestBody {
@@ -262,6 +274,8 @@ export interface ProductsRequestBody {
   sortDirection?: string;
   sortBy?: string;
   customerId?: string;
+  cfaIds?: string[];
+  schemeType?: string[];
 }
 
 export interface ProductsRequestParams {

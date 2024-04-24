@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ChannelMetadata,
   Theme,
@@ -17,10 +17,15 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
+  closeChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
-import './styles.css';
+import './styles.scss';
+import { ListItem, ListItemButton } from '@mui/material';
+import PulseDot from 'react-pulse-dot';
+import 'react-pulse-dot/dist/index.css';
+import { Hoverable } from 'react-native-web-hover';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -28,6 +33,7 @@ interface ThreadTab extends ChannelMetadata {
 
 interface IThreadsTab {
   tab: ThreadTab;
+  index?: number;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -45,19 +51,16 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   dateTimeText: {
     ...theme.fontConfig.regular,
     fontSize: 10,
-    color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     minWidth: 0,
     whiteSpace: 'nowrap',
     borderRadius: 2,
-    padding: '2px 6px 2px 6px',
-    backgroundColor: '#DBE1EA',
+    padding: '0px 6px 0px 6px',
+    color: theme.text.tertiary,
+    // backgroundColor: '#DBE1EA',
   },
   textBlack: {
-    ...theme.fontConfig.regular,
-    fontSize: 14,
-    lineHeight: '20px',
     color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
@@ -69,32 +72,37 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     // borderRadius: 4,
     cursor: 'pointer',
-    paddingInline: 4,
+    paddingInline: 8,
+    paddingLeft: 16,
     paddingBlock: 12,
-    // borderBottom: '1px #BFC0C2 solid',
+    // borderBottom: '1px #DFE0E0 solid',
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
     color: '#FFFFFF',
-    fontSize: 10,
-    backgroundColor: '#808285',
-    borderRadius: 2,
-    paddingInline: 4,
-    paddingBlock: 1,
+    backgroundColor: theme.secondary,
+    borderRadius: 6,
+    paddingInline: 2,
+    paddingBottom: 2,
+    paddingBlock: 2,
     marginLeft: 4,
     marginRight: 4,
     width: 16,
     height: 14,
     textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tag: {
-    paddingInline: 6,
+    paddingInline: 4,
+    paddingRight: 6,
     ...theme.fontConfig.semiBold,
     fontSize: 10,
     letterSpacing: -0.1,
-    lineHeight: '15px',
+    lineHeight: '12px',
     textTransform: 'uppercase',
-    borderRadius: 2,
+    borderRadius: 3,
     background: '#E4D9FF',
     color: '#4600FF',
     display: 'flex',
@@ -102,7 +110,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
+export const ThreadsTab: React.FC<IThreadsTab> = ({ tab, index }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -110,10 +118,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
+  const [selectedRow, setSelectedRow] = React.useState(-1);
+
   const onPress = () => {
     const threadId = tab.id;
     dispatch(updateIsCreateNewThread(false));
     dispatch(updateCurrentChannel(threadId));
+    dispatch(closeChatActionDrawer());
     dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
       channelId: threadId,
@@ -122,56 +133,145 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     });
   };
 
+  const unreadMessages = useMemo(() => {
+    return tab?.unreadCount > 0;
+  }, [tab?.unreadCount]);
+
   return (
-    <div
-      style={{
-        ...styles.container,
-        backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
-        borderRight: currentThread === tab.id ? '#4481B4 solid 4px' : null,
+    <Hoverable>
+      {({ hovered }) => {
+        return (
+          <ListItem
+            disablePadding
+            onClick={() => {
+              setSelectedRow(index);
+              onPress();
+            }}
+            className={`${
+              tab?.id === currentThread || hovered
+                ? 'threads-tab-list-item-selected'
+                : 'threads-tab-list-item'
+            }`}
+          >
+            <ListItemButton disableGutters style={styles.container}>
+              <Avatar
+                title={tab.channelName || tab.description || tab.id}
+                id={tab.id}
+                size={'small'}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  ...globalStyles.flexColumn,
+                  ...globalStyles.flex1,
+                  justifyContent: 'center',
+                  // alignItems: 'flex-start',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  <div
+                    style={
+                      unreadMessages
+                        ? {
+                            ...theme.fontConfig.semiBoldRegFW,
+                            ...styles.textBlack,
+                          }
+                        : { ...theme.fontConfig.regular, ...styles.textBlack }
+                    }
+                    className="comms-font-size-regular"
+                  >
+                    {titleTruncate(
+                      tab?.channelName?.toLowerCase() || tab.description,
+                      30
+                    )}
+                  </div>
+                  {unreadMessages && (
+                    <div
+                      style={{ ...styles.unreadCount, marginRight: 0 }}
+                      className="comms-font-size-small"
+                    >
+                      {tab.unreadCount}
+                    </div>
+                  )}
+                </div>
+                <div
+                  style={{
+                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                    ...globalStyles.displayFlex,
+                    marginBottom: 4,
+                  }}
+                >
+                  <div
+                    style={{ ...styles.text, maxWidth: 200 }}
+                    className="comms-font-size-small"
+                  >
+                    {titleTruncate(tab.latestMessage || '', 40)}
+                  </div>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'row' }}>
+                    {tab?.hasLatestOrder && (
+                      <div style={{ ...styles.tag, marginRight: 4 }}>
+                        <PulseDot
+                          color="#4500FF"
+                          style={{ fontSize: '0.5em' }}
+                        />{' '}
+                        {'Order'}
+                      </div>
+                    )}
+                    {tab?.hasLatestPayment && (
+                      <div style={{ ...styles.tag, marginRight: 4 }}>
+                        <PulseDot
+                          color="#4500FF"
+                          style={{ fontSize: '0.5em' }}
+                        />{' '}
+                        {'Payment'}
+                      </div>
+                    )}
+                    {tab?.hasPriceListEnquiry && (
+                      <div
+                        style={{
+                          ...styles.tag,
+                          background: '#F1EFE6',
+                          color: '#A38E4E',
+                        }}
+                      >
+                        <PulseDot
+                          color="#A38E4E"
+                          style={{ fontSize: '0.5em', color: '#A38E4E' }}
+                        />{' '}
+                        {'Price Enquiry'}
+                      </div>
+                    )}
+                  </div>
+                  <div
+                    style={{
+                      ...styles.dateTimeText,
+                      color: unreadMessages
+                        ? theme.secondary
+                        : theme.text.tertiary,
+                    }}
+                    className="comms-font-size-small"
+                  >
+                    {displayDateTime(
+                      tab.latestMessageTimeToken || '0',
+                      'short'
+                    )}
+                  </div>
+                </div>
+              </div>
+            </ListItemButton>
+          </ListItem>
+        );
       }}
-      onClick={onPress}
-    >
-      <Avatar
-        title={tab.channelName || tab.description || tab.id}
-        id={tab.id}
-        size={'small'}
-      />
-      <div
-        style={{
-          display: 'flex',
-          ...globalStyles.flexColumn,
-          ...globalStyles.flex1,
-          marginRight: 11,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-          }}
-        >
-          <div style={styles.textBlack}>
-            {titleTruncate(tab.channelName || tab.description, 30)}
-          </div>
-          {tab.unreadCount > 0 && (
-            <div style={styles.unreadCount}>{tab.unreadCount}</div>
-          )}
-        </div>
-        <div
-          style={{
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            ...globalStyles.displayFlex,
-          }}
-        >
-          <div style={styles.text}>
-            {titleTruncate(tab.latestMessage || '', 40)}
-          </div>
-          <div style={styles.dateTimeText}>
-            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-          </div>
-        </div>
-        <div style={styles.tag}>{tab.latestTransactionMessage}</div>
-      </div>
-    </div>
+    </Hoverable>
   );
 };

@@ -26,6 +26,8 @@ import {
   getChannelActions,
   getChannelPath,
 } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { Hoverable } from 'react-native-web-hover';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -55,6 +57,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
@@ -103,8 +107,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           alignItems: 'flex-start',
           flexDirection: 'column',
           justifyContent: 'start',
-          marginLeft: 12,
-          marginRight: 12,
+          padding: 40,
         }}
       >
         <div
@@ -140,23 +143,31 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
           {Object.entries(contentMap).map(([key, { title }]) => (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                ...theme.fontConfig.semiBold,
-                fontSize: 14,
-                color: selectedTab === key ? 'black' : '#808285',
-                backgroundColor:
-                  selectedTab === key ? '#E0F2FF' : 'transparent',
-                borderRadius: 4,
-                cursor: 'pointer',
-                padding: 12,
+            <Hoverable>
+              {({ hovered }) => {
+                return (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 14,
+                      color: selectedTab === key ? 'black' : '#808285',
+                      backgroundColor:
+                        selectedTab === key || hovered
+                          ? '#E0F2FF'
+                          : 'transparent',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      padding: 12,
+                    }}
+                    onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+                  >
+                    {title}
+                  </div>
+                );
               }}
-              onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
-            >
-              {title}
-            </div>
+            </Hoverable>
           ))}
         </div>
         {Object.entries(channelActions).length > 0 && (
@@ -220,63 +231,45 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   };
 
   return (
-    <Drawer anchor={'right'} open={open} onClose={() => onClose()}>
+    <Drawer
+      anchor={'right'}
+      open={open}
+      onClose={() => onClose()}
+      PaperProps={{
+        sx: { width: '75%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+    >
       <div
         style={{
-          width: '100vw',
           height: '100vh',
-          background: 'transparent',
+          background: '#FFFFFF',
           display: 'flex',
           flexDirection: 'row',
-          overflow: 'clip',
         }}
       >
+        <DrawerLeft />
         <div
           style={{
-            background: '#DFE0E021',
-            flex: 0.33,
-            alignItems: 'flex-start',
-            justifyContent: 'end',
-            width: '100%',
-            height: '100%',
-            flexDirection: 'row',
-            display: 'flex',
-            paddingTop: 42,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              width: '50%',
-            }}
-          >
-            <DrawerLeft />
-          </div>
-        </div>
-        <div
-          style={{
-            background: '#FFFFFF',
-            flex: 0.67,
+            flex: 1,
             padding: 40,
           }}
         >
           {contentMap[selectedTab].component}
-          <div
-            onClick={onClose}
-            style={{
-              position: 'absolute',
-              top: 40,
-              right: 40,
-              cursor: 'pointer',
-            }}
-          >
-            <CustomSvg
-              svg={SHARED_SVGS.CloseIcon}
-              colors={{ fill: theme.closeIcon }}
-            />
-          </div>
         </div>
+      </div>
+      <div
+        onClick={onClose}
+        style={{
+          position: 'absolute',
+          top: 20,
+          right: 20,
+          cursor: 'pointer',
+        }}
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.CloseIcon}
+          colors={{ fill: theme.closeIcon }}
+        />
       </div>
       <WarningModal
         open={warningModal.open}

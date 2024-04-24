@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  LinearGradientCard,
+  ThemeContext,
+} from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
@@ -13,6 +17,9 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 export const BulkUploadScreen: React.FC<any> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -59,12 +66,21 @@ export const BulkUploadScreen: React.FC<any> = () => {
       />
       <View style={{ marginHorizontal: 10 }}>
         {convertedData?.length === 0 ? (
-          <BulkUploadView
-            convertedData={convertedData}
-            setParsedData={setConvertedData}
-            screen={screen}
-            setFileName={setFileName}
-          />
+          <View
+            style={{
+              height: '100%',
+              marginTop: 10,
+              maxHeight: '85vh',
+              overflow: 'scroll',
+            }}
+          >
+            <BulkUploadView
+              convertedData={convertedData}
+              setParsedData={setConvertedData}
+              screen={screen}
+              setFileName={setFileName}
+            />
+          </View>
         ) : screen === 'Cfas' ? (
           <BulkUploadCfa convertedData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' ? (

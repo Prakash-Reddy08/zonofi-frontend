@@ -173,6 +173,7 @@ export interface PaymentsRequest {
   sellerWorkspaceId: string;
   includeSettlement?: boolean;
   inviteIds?: string;
+  searchKey?: string;
 }
 export interface PaymentsResponse {
   payments: PaymentList[];
@@ -252,6 +253,7 @@ export interface OfflinePaymentDetails {
   teamMemberName: string;
   statusCode: number;
   responseStatus: string;
+  clearingDate: string;
 }
 
 export interface PaymentInvoiceMap {

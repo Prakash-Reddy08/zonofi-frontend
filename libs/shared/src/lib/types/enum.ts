@@ -1,3 +1,9 @@
+export enum NotificationTypeEnum {
+  REMINDER = 'REMINDER',
+  TRANSACTION = 'TRANSACTION',
+  CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+}
+
 export enum ThreadTypesEnum {
   Thread = 'TH',
   IssueThread = 'THT',
@@ -309,6 +315,130 @@ export const PaymentTypes = [
   },
 ];
 
+export const taxOptions = [
+  {
+    label: 'GST-28',
+    value: 'GST-28',
+  },
+  {
+    label: 'GST-12',
+    value: 'GST-12',
+  },
+  {
+    label: 'GST-5',
+    value: 'GST-5',
+  },
+  {
+    label: 'GST-18',
+    value: 'GST-18',
+  },
+  {
+    label: 'GST-0',
+    value: 'GST-0',
+  },
+];
+
+export const expiryBeforeAfterOptions = [
+  {
+    label: 'Before',
+    value: 'Before',
+  },
+  {
+    label: 'After',
+    value: 'After',
+  },
+];
+
+export const periodOptions = [
+  {
+    label: '1 Months',
+    value: '1 Months',
+  },
+  {
+    label: '2 Months',
+    value: '2 Months',
+  },
+  {
+    label: '3 Months',
+    value: '3 Months',
+  },
+  {
+    label: '6 Months',
+    value: '6 Months',
+  },
+  {
+    label: '9 Months',
+    value: '9 Months',
+  },
+  {
+    label: '12 Months',
+    value: '12 Months',
+  },
+  {
+    label: '15 Months',
+    value: '15 Months',
+  },
+  {
+    label: '18 Months',
+    value: '18 Months',
+  },
+];
+
+export const uomOptions = [
+  {
+    label: 'DZ',
+    value: 'DZ',
+  },
+  {
+    label: 'PC',
+    value: 'PC',
+  },
+  {
+    label: 'CSE',
+    value: 'CSE',
+  },
+  {
+    label: 'KG',
+    value: 'KG',
+  },
+  {
+    label: 'GM',
+    value: 'GM',
+  },
+  {
+    label: 'M',
+    value: 'M',
+  },
+  {
+    label: 'CM',
+    value: 'CM',
+  },
+  {
+    label: 'PU',
+    value: 'PU',
+  },
+  {
+    label: 'PCK',
+    value: 'PCK',
+  },
+  {
+    label: 'PH',
+    value: 'PH',
+  },
+  {
+    label: 'STR',
+    value: 'STR',
+  },
+  {
+    label: 'VLS',
+    value: 'VLS',
+  },
+  {
+    label: 'BTL',
+    value: 'BTL',
+  },
+];
+
 export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
@@ -448,59 +578,6 @@ export enum AllReturnTypes {
   NearExpiry = 'NE',
 }
 
-export enum ListInputItemOptions {
-  customers = 'customers',
-  status = 'status',
-  routes = 'Routes',
-  products = 'products',
-  teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
-  schemeType = 'Scheme Type',
-  divisions = 'Divisions',
-  distributors = 'Distributors',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status',
-}
-
-export enum StringInputItemOptions {
-  paymentId = 'paymentId',
-  skuCode = 'SKU Code',
-  customerCode = 'Customer Code',
-  mobileNumber = 'Mobile Number',
-  composition = 'Composition',
-}
-
-export enum BooleanInputItemOptions {
-  PendingPayment = 'Include Pending Payment',
-}
-
-export enum ArithmeticOperatorInputOptions {
-  outstandingPayment = 'outstandingPayment',
-  pendingPayment = 'pendingPayment',
-  paidAmount = 'paidAmount',
-  receivedAmount = 'receivedAmount',
-}
-
-export enum Operator {
-  less_than = 'lt',
-  equal_to = 'eq',
-  greater_than = 'gt',
-}
-
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
@@ -513,11 +590,20 @@ export enum ModalType {
 
 export enum MessageType {
   TEXT = 'text',
-  FILE = 'file',
-  IMAGE = 'image',
+  MEDIA = 'media',
   FORWARD = 'forward',
   ISSUE = 'issue',
   ORDER = 'order',
+  PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
+  PAYMENT = 'payment',
+  INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
+  CUSTOMER_NOT_FOUND = 'customerNotFound',
+  WHATSAPP_TEMPLATE = 'waCustomTemplate',
+  ZOEY_ORDER_REPORT = 'orderReport',
+  ZOEY_INVOICE_REPORT = 'invoiceReport',
 }
 
 export enum AppId {
@@ -553,6 +639,7 @@ export enum ChannelTypeEnum {
   THREAD = 'TH',
   CUSTOMERTHREAD = 'CTH',
   ISSUETHREAD = 'ITH',
+  ZOAI = 'zo.ai',
 }
 
 export enum ChatActionType {
@@ -561,4 +648,83 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
+  REVIEW_PAYMENT_INVOICE = 'Review Invoices',
+  CREATE_INVOICE = 'Upload Invoice',
+  VIEW_ORDER = 'View Order',
+  DOWNLOAD_INVOICE = 'Download Invoice',
+  VIEW_INVOICE = 'View Invoice',
+  PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
+  PRODUCT_DETAILS = 'Product Details',
+  ACCEPT_CUSTOMER = 'Accept and create Customer',
+  SEND_TEMPLATE = 'Send Template',
+}
+
+export enum ZoeyMessageType {
+  TEXT = 'text',
+  CUSTOM_COMPONENT = 'any',
+  PAYMENT_REQUEST_REMINDER = 'payment_request_reminder',
+  CONFIRM_ORDER_REMINDER = 'confirm_order_reminder',
+  CREATE_INVOICE_REMINDER = 'create_invoice_reminder',
+  COMPLETE_ORDER_REMINDER = 'complete_order_reminder',
+}
+
+export enum PaymentModeCode {
+  OfflineCash = 'CASH',
+  OfflineCheque = 'CHQ',
+  Online = 'ONLINE',
+  offlineDD = 'DD',
+  OfflineBankTransfer = 'BNTR',
+  UPI = 'UPI',
+  Wallet = 'WALLET',
+  NetBanking = 'NET_BANKING',
+  Card = 'CARD',
+  creditCard = 'CREDIT_CARD',
+  CreditNote = 'CN',
+}
+
+export enum PaymentMode {
+  OfflineCash = 'Cash',
+  OfflineCheque = 'Cheque',
+  Online = 'Online',
+  offlineDD = 'Demand Draft',
+  OfflineBankTransfer = 'Bank Transfer',
+  Upi = 'UPI',
+  Wallet = 'Wallet',
+  NetBanking = 'Net Banking',
+  creditCard = 'Credit Card',
+  CreditNote = 'Credit Note',
+}
+
+export enum PaymentStatusCode {
+  PAID = 'P',
+  SENT = 'SNT',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  Cancelled = 'N',
+  Settled = 'SS',
+  Settlment_Initiated = 'SSI',
+}
+
+export enum PaymentStatus {
+  Paid = 'PAID',
+  UnPaid = 'UNPAID',
+  OverDue = 'OVER_DUE',
+}
+
+export enum PaymentSummaryStatus {
+  All_Payments = 'All payments',
+  OverDue = 'Over due',
+  UnPaid = 'Unpaid',
+  Paid = 'Paid',
+  Default = '-',
+}
+
+export enum PaymentSummaryParamCode {
+  All_Payments = '',
+  OverDue = 'O',
+  UnPaid = 'U',
+  Paid = 'P',
 }

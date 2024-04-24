@@ -1,5 +1,6 @@
+import { ListInputItemOptions } from '@zonofi/shared';
 import { Api } from '../api';
-import { dispatch, store } from '../root';
+import { store } from '../root';
 import {
   FilterCustomers,
   FilterState,
@@ -9,7 +10,6 @@ import {
   TeamMember,
   TranslationsResponseData,
   TeamMembersRequest,
-  ListInputItemOptions,
   customerFilterRequest,
   OrderFilterResponse,
   OrderFilterRequest,
@@ -46,9 +46,9 @@ export const filtersApi = Api.injectEndpoints({
             }
           });
         },
-        transformResponse: (res: { customers: FilterCustomers[] }) => {
-          return res.customers ?? [];
-        },
+        // transformResponse: (res: { customers: FilterCustomers[] }) => {
+        //   return res.customers ?? [];
+        // },
       }
     ),
     filterHierarchyList: builder.query<Routes[], string>({
@@ -80,7 +80,7 @@ export const filtersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/products/search/${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/products/search/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
             customerWorkspaceId: arg.customerWorkspaceId,
@@ -112,11 +112,9 @@ export const filtersApi = Api.injectEndpoints({
     }),
     filterTeamMembersList: builder.query<TeamMember[], TeamMembersRequest>({
       query: (args) => ({
-        url: `teams/list/${
-          args.workspaceId
-        }?includeCustomerGroups=${true}`,
+        url: `teams/list/${args.workspaceId}?includeCustomerGroups=${true}`,
         method: 'GET',
-        params: args
+        params: args,
       }),
       providesTags: ['TeamInvites'],
     }),
@@ -131,7 +129,7 @@ export const filtersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/collections/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -156,14 +154,13 @@ export const filtersApi = Api.injectEndpoints({
     }),
     ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
       query: (args) => ({
-        url: 'commerce-v2/order-filter',
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            
             const appliedFilters =
               store.getState()?.filtersData?.appliedFilters;
 
@@ -173,20 +170,15 @@ export const filtersApi = Api.injectEndpoints({
               valueKey: any,
               name: string
             ) => {
-              let selectedOptions: any[] = [];
+              const selectedOptions: any[] = [];
+              const key = name as ListInputItemOptions;
               if (
                 appliedFilters?.listInputItem &&
-                appliedFilters?.listInputItem[name] &&
-                appliedFilters?.listInputItem[name]?.length
+                appliedFilters?.listInputItem?.[key] &&
+                appliedFilters?.listInputItem[key]?.length
               ) {
-                let optionsArray: {
-                  id: string;
-                  value: string;
-                  selected: boolean;
-                  eitherOr: boolean;
-                  // @ts-ignore
-                }[] = appliedFilters?.listInputItem
-                  ? appliedFilters?.listInputItem[name]
+                const optionsArray = appliedFilters?.listInputItem
+                  ? appliedFilters?.listInputItem[key]
                   : [];
                 optionsArray?.forEach((option) => {
                   if (option?.selected) {
@@ -258,9 +250,11 @@ export const filtersApi = Api.injectEndpoints({
                 case 'SubmittedByCustomer':
                   return 'Submitted';
                 case 'Approved':
-                  return 'Acknowledged by CFA';
+                  return 'Accepted';
                 case 'WaitingForCNF':
                   return 'Waiting For CNF';
+                case 'AddingItems':
+                  return 'Draft';
                 default:
                   return status;
               }
@@ -281,13 +275,7 @@ export const filtersApi = Api.injectEndpoints({
                       ListInputItemOptions.orderStatus
                     ]?.length
                   ) {
-                    let optionsArray: {
-                      id: string;
-                      value: string;
-                      selected: boolean;
-                      eitherOr: boolean;
-                      // @ts-ignore
-                    }[] = appliedFilters?.listInputItem
+                    const optionsArray = appliedFilters?.listInputItem
                       ? appliedFilters?.listInputItem[
                           ListInputItemOptions.orderStatus
                         ]

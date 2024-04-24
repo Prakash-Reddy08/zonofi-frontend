@@ -5,8 +5,13 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import {
+  InputItem,
+  LinearGradientCard,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -20,9 +25,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
   updateSearchActive,
   updateSearchKey,
   updateSelectedCustomerDetails,
@@ -39,7 +41,7 @@ interface SortBy {
   sortDirection: string;
 }
 
-export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
+export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

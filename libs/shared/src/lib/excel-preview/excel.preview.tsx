@@ -193,6 +193,8 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
         styles.container1,
         {
           backgroundColor: theme.drawer.background,
+          paddingLeft: 3,
+          paddingTop: 10,
           width: animatedWidth.interpolate({
             inputRange: [0, 1],
             outputRange: ['35%', '100%'],

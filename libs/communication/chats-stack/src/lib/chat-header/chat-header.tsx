@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import {
@@ -13,6 +13,7 @@ import {
   ChannelDetailsTabs,
   titleTruncate,
   ChannelTypeEnum,
+  ThemeContext,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
@@ -56,16 +57,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const isThread = threadTypes.includes(type);
 
-  const subText = useMemo(
-    () =>
-      loggedInUserType === 'distributor'
-        ? `Company Users - ${teamMembers?.length || 0}`
-        : `Customers - ${customers?.length || 0}, Company Users - ${
-            teamMembers?.length || 0
-          }`,
-    [customers?.length, loggedInUserType, teamMembers?.length]
-  );
-
   const namesString = customers
     ?.map((obj, index, array) =>
       index === array.length - 1 && teamMembers?.length === 0
@@ -97,21 +88,32 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     });
   };
 
+  const { theme } = useContext(ThemeContext);
+
   return (
-    <div className="pn-header">
+    <div
+      className="pn-header"
+      onClick={
+        isApp
+          ? () => {
+              openDetailsDrawer(ChannelDetailsTabs.ABOUT);
+            }
+          : null
+      }
+    >
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
-          <div className="pn-header__left__text">{title}</div>
-          {/* {isApp && <div className="pn-header__left__about">{subText}</div>} */}
+          <div
+            style={theme.fontConfig.semiBold}
+            className="pn-header__left__text comms-font-size-regular"
+          >
+            {title}
+          </div>
           {isApp && (
             <div
-              style={
-                {
-                  // textOverflow: 'ellipsis',
-                }
-              }
-              className="pn-header__left__about__2"
+              style={theme.fontConfig.regular}
+              className="pn-header__left__about"
             >
               {typeof (namesString + namesString2) === 'string' && (
                 <CustomEllipsis
@@ -119,11 +121,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   maxLength={160}
                   disableHoverText={true}
                   customTextStyle={{
-                    fontSize: 12,
                     color: 'var(--chat--light__color--2)',
                     fontWeight: 400,
                     marginTop: 4,
                   }}
+                  customClass={'comms-font-size-small'}
                 />
               )}
             </div>
@@ -137,23 +139,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
           )}
-          {/* <span
-            style={{ cursor: 'pointer' }}
-            onClick={() => {
-              openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
-            }}
-            className="pn-header__right__button"
-          > */}
-          {/* <Tooltip title="Members"> */}
-          {/* <Icon
-              name="options-vertical"
-              type="simple-line-icon"
-              color="#676769"
-              size={16}
-            /> */}
-          {/* <COMMS_SVGS.MemberIcon /> */}
-          {/* </Tooltip> */}
-          {/* </span> */}
           <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
@@ -162,7 +147,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             className="pn-header__right__button"
           >
             <Tooltip title="Info">
-              <COMMS_SVGS.InfoIcon />
+              <COMMS_SVGS.InfoIcon style={{ transform: 'translateY(2px)' }} />
             </Tooltip>
           </span>
         </div>

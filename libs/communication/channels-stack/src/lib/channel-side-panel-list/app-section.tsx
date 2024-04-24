@@ -67,7 +67,6 @@ export const AppSection: React.FC = () => {
     alignItems: 'center',
     ...theme.fontConfig.regular,
     color: '#808285',
-    fontSize: 14,
   };
 
   const listItemIconStyle: React.CSSProperties = {
@@ -82,9 +81,7 @@ export const AppSection: React.FC = () => {
 
   const appHeaderTextStyle: React.CSSProperties = {
     ...theme.fontConfig.bold,
-    fontSize: 14,
     color: colors.raisinBlack.secondary,
-    padding: 8,
   };
 
   const appChannelList = appChannels
@@ -92,13 +89,13 @@ export const AppSection: React.FC = () => {
     .filter((ch) => !_.isNull(ch));
 
   return (
-    <div>
+    <div style={{ width: '100%' }}>
       <ListItemButton
         onClick={() => {
           setOpen(!open);
         }}
       >
-        <ListItemIcon style={listItemIconStyle}>
+        <ListItemIcon style={{ ...listItemIconStyle, marginRight: 0 }}>
           <Icon
             name={open ? 'caretdown' : 'caretright'}
             style={{ marginRight: 8 }}
@@ -107,7 +104,9 @@ export const AppSection: React.FC = () => {
             type="antdesign"
           />
         </ListItemIcon>
-        <div style={appHeaderTextStyle}> APPS </div>
+        <div style={appHeaderTextStyle} className="comms-font-size-regular">
+          APP CHANNELS
+        </div>
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
@@ -131,6 +130,7 @@ export const AppSection: React.FC = () => {
                 disableTypography={true}
                 style={listItemTextStyle}
                 primary={channel?.name}
+                className="comms-font-size-regular"
               />
             </ListItemButton>
           ))}

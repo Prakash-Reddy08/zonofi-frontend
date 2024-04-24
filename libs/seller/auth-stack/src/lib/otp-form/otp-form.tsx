@@ -319,7 +319,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
+      if (
+        event.key === 'Enter' &&
+        !isOTPInputEmpty &&
+        !locked &&
+        !verifyUserResponse?.isLoading &&
+        !workspaces?.isFetching &&
+        !getUserPermissionsResponse?.isFetching
+      ) {
         onSubmit();
       }
     };
@@ -327,7 +334,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     return () => {
       document.removeEventListener('keydown', submitOnEnter);
     };
-  }, [isOTPInputEmpty, locked]);
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyUserResponse,
+    workspaces,
+    getUserPermissionsResponse,
+  ]);
 
   const onSubmit = () => {
     isMobile === true
@@ -426,7 +439,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               <Button
                 variant="gradient"
                 text="EDIT"
-                gradientColors={Object.values(colors.darkBlueLinearGradient)}
+                gradientColors={Object.values(theme.gradientButton)}
                 onPress={() =>
                   navigateToAddMobile &&
                   navigateToAddMobile(invite?.buyer.email ?? '')

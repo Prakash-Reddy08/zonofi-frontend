@@ -1,14 +1,13 @@
-import { CartButton } from '@zonofi/seller-design-system';
+import { CartButton, CustomEllipsis } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
   updateHeaderVisible,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
-  useOrderSchemeSummaryMutation
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -18,7 +17,7 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount
+  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -32,6 +31,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   principal: Principal;
@@ -141,17 +141,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      })
-    );
-
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        spaceName: principal?.spaceName,
-        id: principal?.id,
-        inviteId: principal?.inviteId,
-        sellerId: principal?.principalWorkspaceId,
-        customerId: principal?.clientWorkspaceId,
-        isCfa: false,
       })
     );
   };
@@ -275,6 +264,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     ? allcreateOrderDropDownList
     : allcreateOrderDropDownList.slice(0, 2);
 
+  const loggedInUser = useGetLoggedInUserType();
+
   const placeOrderPopupContent = (
     <View
       style={{
@@ -371,7 +362,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   };
   return (
     <div
-      style={styles.container}
+      style={styles.container as React.CSSProperties}
       className="principal-card"
       id="dt-tour-principal-card"
     >
@@ -400,20 +391,21 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           )}
           <View style={{ marginLeft: 10 }}>
             <div
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', display: 'flex' }}
               onClick={() => navigateToPrincipalScreen('Products')}
               onMouseEnter={() => setIsAvatarTextHover(true)}
               onMouseLeave={() => setIsAvatarTextHover(false)}
             >
-              <Text
-                style={{
+              <CustomEllipsis
+                content={principal?.spaceName || ''}
+                customTextStyle={{
                   ...theme.fontConfig.semiBold,
                   fontSize: 20,
                   textDecorationLine: isAvatarTextHover ? 'underline' : 'none',
+                  width: '60%',
                 }}
-              >
-                {principal?.spaceName}
-              </Text>
+                maxLength={24}
+              />
             </div>
             <Text
               style={[
@@ -457,21 +449,23 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               fontSize: 16,
             }}
           >
-            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
-          </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              color:
-                ledgerClosingBalance === 0
-                  ? colors.eerieBlack.color
-                  : ledgerClosingBalance < 0
-                  ? colors.zonoDigitalGreen.color
-                  : colors.persianRed.color,
-              fontSize: 16,
-            }}
-          >
-            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            {loggedInUser !== 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Receive: ' : 'To Pay: ')}
+            {loggedInUser === 'distributor' &&
+              (ledgerClosingBalance < 0 ? 'To Pay: ' : 'To Receive: ')}
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                color:
+                  ledgerClosingBalance === 0
+                    ? colors.eerieBlack.color
+                    : ledgerClosingBalance < 0
+                    ? colors.zonoDigitalGreen.color
+                    : colors.persianRed.color,
+              }}
+            >
+              {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+            </Text>
           </Text>
         </div>
         <div
@@ -583,6 +577,7 @@ const styles = StyleSheet.create({
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
+    boxSizing: 'border-box',
   },
   ledgerStrip: {
     display: 'flex',

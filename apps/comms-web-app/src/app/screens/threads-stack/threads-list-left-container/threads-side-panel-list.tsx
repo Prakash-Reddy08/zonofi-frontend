@@ -14,6 +14,7 @@ import {
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { List } from '@mui/material';
 
 export const ThreadsSidePanelList: React.FC = () => {
   const pubnub = usePubNub();
@@ -42,6 +43,9 @@ export const ThreadsSidePanelList: React.FC = () => {
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+          hasLatestOrder: thread.hasLatestOrder,
+          hasLatestPayment: thread.hasLatestPayment,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
         }))
         .sort(
           (a, b) =>
@@ -56,19 +60,16 @@ export const ThreadsSidePanelList: React.FC = () => {
   }, [switchState]);
 
   return (
-    <div
+    <List
       style={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-start',
-        overflowY: 'auto',
-        overflowX: 'hidden',
+        flex: 1,
+        height: '100%',
+        overflow: 'auto',
       }}
     >
-      {threadData.map((tab) => (
-        <ThreadsTab key={tab.id} tab={tab} />
+      {threadData.map((tab, index) => (
+        <ThreadsTab key={tab.id} tab={tab} index={index} />
       ))}
-    </div>
+    </List>
   );
 };

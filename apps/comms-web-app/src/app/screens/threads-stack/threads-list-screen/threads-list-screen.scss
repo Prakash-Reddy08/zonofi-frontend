@@ -1,0 +1,33 @@
+.threads-root {
+  display: flex;
+  flex: 1;
+  border: 1px solid #dfe0e0;
+  border-radius: 4px;
+  margin: 8px;
+  background: #fff;
+  overflow: hidden;
+  transition: all 0.5s;
+}
+
+.threads-conversation-container {
+  flex: 1;
+  border-left: 1px solid #dfe0e0;
+  display: flex;
+}
+
+.threads-conversation-collapse {
+  flex: 0.7;
+}
+
+.threads-order-drawer {
+  width: 0;
+  flex: 0;
+  border-left: 1px solid #dfe0e0;
+  transition: 0.3s;
+  display: flex;
+}
+
+.threads-order-drawer-open {
+  width: 100%;
+  flex: 1;
+}

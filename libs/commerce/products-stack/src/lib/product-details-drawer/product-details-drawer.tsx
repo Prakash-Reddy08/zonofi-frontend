@@ -15,6 +15,7 @@ import {
   usePostProductDetailsMutation,
   useLazyGetDivisionsQuery,
   useAddDivisionsToProductMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -110,12 +111,13 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     useAddDivisionsToProductMutation();
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
     []
   );
 
   useEffect(() => {
-    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
+    fetchTaxCategories(selectedPrincipal?.sellerId ?? workspaceId);
   }, []);
 
   const getData = (id: number) => {

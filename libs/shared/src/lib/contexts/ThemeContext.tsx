@@ -2,7 +2,6 @@ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
-import { fontConfig } from '../fonts/fonts';
 
 const appTheme: AppTheme = {
   dark: {
@@ -453,7 +452,6 @@ const appTheme: AppTheme = {
       },
     },
   },
-
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -872,6 +870,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
       },
+      semiBoldRegFW: {
+        fontFamily: 'Segoe-UI-SemiBold',
+        fontWeight: '500' as const,
+      },
       regular: {
         fontFamily: 'Segoe-UI',
         fontWeight: '500' as const,
@@ -940,7 +942,7 @@ const appTheme: AppTheme = {
       },
       sideBar: {
         background: colors.blackCrow.color,
-        foreground: colors.blueGray.color,
+        foreground: colors.zonoDigitalBlue.color,
         background2: colors.zonoWhite.color,
         right: {
           iconColor: 'rgb(128, 130, 133)',
@@ -1326,43 +1328,39 @@ const appTheme: AppTheme = {
       },
       fontConfig: {
         bold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'Segoe-UI-Bold',
           fontWeight: '900' as const,
         },
         semiBold: {
-          fontFamily: 'HelveticaNeue',
+          fontFamily: 'Segoe-UI-SemiBold',
           fontWeight: '600' as const,
         },
-        medium: {
-          fontFamily: 'HelveticaNeue-Medium',
-          fontWeight: '600' as const,
+        semiBoldRegFW: {
+          fontFamily: 'Segoe-UI-SemiBold',
+          fontWeight: '500' as const,
         },
         regular: {
-          fontFamily: 'HelveticaNeue-Regular',
+          fontFamily: 'Segoe-UI',
           fontWeight: '500' as const,
         },
-        italic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
-          fontWeight: '500' as const,
+        medium: {
+          fontFamily: 'Segoe-UI-Bold',
+          fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'HelveticaNeue-Light',
-          fontWeight: '500' as const,
+          fontFamily: 'Segoe-UI',
+          fontWeight: '300' as const,
         },
-        thin: {
-          fontFamily: 'HelveticaNeue-Thin',
-          fontWeight: '500' as const,
-        },
-        ultraThin: {
-          fontFamily: 'HelveticaNeue-Ultralight',
-          fontWeight: '500' as const,
+        italic: {
+          fontFamily: 'Segoe-UI-Italic',
+          fontWeight: '400' as const,
         },
         boldItalic: {
-          fontFamily: 'HelveticaNeue-Regular',
+          fontFamily: 'Segoe-UI-BoldItalic',
           fontWeight: '900' as const,
         },
         semiBoldItalic: {
-          fontFamily: 'HelveticaNeue-RegularItalic',
+          fontFamily: '',
           fontWeight: '600' as const,
         },
         condensedRegular: {

@@ -8,12 +8,18 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useUpdateOrderByCfaMutation,
+  useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { LoadingSpinner, OrderStatusEnum, colors } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  OrderStatusEnum,
+  ThemeContext,
+  colors,
+  debounce,
+} from '@zonofi/shared';
 import { isEmpty } from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import { EditProductCard } from './edit-product-card';
 import { ProductSearchCard } from './product-search-card';
@@ -58,26 +64,13 @@ const getEditableMappedData = (orderlines: LineData[]): EditLineData[] => {
   }));
 };
 
-/*
- * @param {F} fn - The function to debounce.
- * @param {number} t - The number of milliseconds to delay.
- * @return {F} - The debounced version of the input function.
- */
-function debounce<F extends (...args: any[]) => void>(fn: F, t: number): F {
-  let timer: ReturnType<typeof setTimeout>;
-  return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), t);
-  } as F;
-}
-
 export const ProductDetails: React.FC<ProductDetails> = ({
   orderData,
   orderId,
   customerId,
   getOrder,
 }) => {
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
@@ -282,9 +275,11 @@ export const ProductDetails: React.FC<ProductDetails> = ({
     }
   }, [isEdit]);
 
+  const { theme } = useContext(ThemeContext);
+
   return (
     <main className="product-details-container">
-      <section className="search-section">
+      <section className="search-section" style={theme.fontConfig.regular}>
         <input
           type="text"
           name="product search"

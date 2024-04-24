@@ -27,6 +27,10 @@ import {
   UpiVerificationTimerScreen,
   PaymentOptionsScreen,
   UpiQRCodeScreen,
+  InviteLoadingScreen,
+  OrderDetailsScreen,
+  ViewInvoiceScreen,
+  ReviewInvoicesScreen,
 } from '../../screens';
 import {
   getIsAuthenticated,
@@ -56,16 +60,19 @@ export const AppNavigator = () => {
         />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
-          element={<CustomerInviteLoadingScreen />}
+          element={<InviteLoadingScreen />}
         >
-          <Route path=":inviteId" element={<CustomerInviteLoadingScreen />} />
+          <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
         {/* <Route path={'/'} element={<LoginScreen />} /> */}
         <Route element={<RequireGuestAuth />}>
           {/* <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} /> */}
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />
-          <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
-            <Route path=":invoiceId" element={<InvoiceScreen />} />
+          <Route
+            path={WEBROUTES.INVOICE_SCREEN}
+            element={<ViewInvoiceScreen />}
+          >
+            <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
           </Route>
           <Route
             path={WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}
@@ -99,6 +106,13 @@ export const AppNavigator = () => {
           >
             <Route path=":paymentId" element={<DownloadReceiptScreen />} />
           </Route>
+          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
+            <Route path=":orderId" element={<OrderDetailsScreen />} />
+          </Route>
+          <Route
+            path={WEBROUTES.REVIEW_INVOICES}
+            element={<ReviewInvoicesScreen />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

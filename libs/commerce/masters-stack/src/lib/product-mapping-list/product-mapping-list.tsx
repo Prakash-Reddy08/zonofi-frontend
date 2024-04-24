@@ -849,7 +849,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                     if (indexToUpdate !== -1) {
                       modifiedResponse[indexToUpdate] = {
                         ...modifiedResponse[indexToUpdate],
-                        isMapped: true,
+                        isMapped: obj?.isMapped,
                         productVariantId: obj?.productVariantId,
                         pts: Number(obj?.pts) / 100,
                         principalErpSku: obj?.principalErpSku ?? '',

@@ -8,3 +8,5 @@ export * from './products-cfa-config';
 export * from './schemes-cfa-config';
 export * from './order-details-default-config';
 export * from './customer-config';
+export * from './invoice-config';
+export * from './payments-config';

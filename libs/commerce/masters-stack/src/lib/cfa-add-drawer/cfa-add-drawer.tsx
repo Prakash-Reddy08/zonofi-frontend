@@ -203,16 +203,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       return;
     }
     let newCfa: CfaUpdateRequest = {
-      supplierName: cfaDetails?.name,
-      fulfillmentLocationCode: cfaDetails?.code,
-      fulfillmentAddress: cfaDetails?.address,
-      GSTNumber: cfaDetails?.gstNumber,
-      businessPan: cfaDetails?.businessPan,
-      postalCode: cfaDetails?.pin,
-      stateCode: cfaDetails?.state?.value,
+      supplierName: cfaDetails?.name ?? '',
+      fulfillmentLocationCode: cfaDetails?.code ?? '',
+      fulfillmentAddress: cfaDetails?.address ?? '',
+      GSTNumber: cfaDetails?.gstNumber ?? '',
+      businessPan: cfaDetails?.businessPan ?? '',
+      postalCode: cfaDetails?.pin ?? '',
+      stateCode: cfaDetails?.state?.value ?? '',
       country: 'IN',
-      workspaceId: workspaceId,
-      cityName: cfaDetails?.city,
+      workspaceId: workspaceId ?? '',
+      cityName: cfaDetails?.city ?? '',
       phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
     };
@@ -231,6 +231,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   const onBulkEditSave = () => {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     const editedCfa: any = {
       cfaName: bulkEditRow?.name,
       cfaCode: bulkEditRow?.code,

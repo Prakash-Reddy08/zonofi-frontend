@@ -35,6 +35,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
+import { getTag } from '../MyAccount/selectDropDown';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -54,116 +55,6 @@ enum ActionType {
   NONE = '',
 }
 
-const getBackgrounds = (enableEdit: boolean) => {
-  return enableEdit
-    ? [
-        colors.colorVarient.varientA,
-        colors.colorVarient.varientB,
-        colors.colorVarient.varientC,
-        colors.colorVarient.varientD,
-        colors.colorVarient.varientE,
-        colors.colorVarient.varientF,
-        colors.colorVarient.varientG,
-        colors.colorVarient.varientH,
-        colors.colorVarient.varientI,
-        colors.colorVarient.varientJ,
-        colors.colorVarient.varientK,
-      ]
-    : [
-        { background: '#DBD1F5', color: '#24118A' },
-        { background: '#EFFBDA', color: '#7AA049' },
-        { background: '#F6DDD4', color: '#A38E4E' },
-        { background: '#DEF0FC', color: '#862E29' },
-        { background: '#FDF6D6', color: '#5E9A75' },
-        { background: '#F9E9D4', color: '#8D532F' },
-        { background: '#F1D5D6', color: '#862E29' },
-        { background: '#F1EFE6', color: '#A38E4E' },
-        { background: '#DFFBEF', color: '#5E9A75' },
-      ];
-};
-
-export const getTag = (
-  mainText: string,
-  truncate: number,
-  enableEdit: boolean,
-  isEdit?: boolean | string,
-  onDelete?: () => void
-) => {
-  const backGrounds = getBackgrounds(enableEdit);
-  const bgColor = backGrounds[hash(mainText, backGrounds.length)];
-  return (
-    <View
-      style={[
-        //@ts-ignore
-        {
-          //@ts-ignore
-          backgroundColor: enableEdit ? bgColor : bgColor.background,
-          borderColor: enableEdit ? bgColor : 'transparent',
-        },
-        styles.tagContainer,
-        { width: 'auto', height: 18 },
-      ]}
-    >
-      {mainText?.length < 17 ? (
-        <Text
-          style={[
-            styles.tagText,
-            //@ts-ignore
-            { color: enableEdit ? colors.white.color : bgColor?.color },
-          ]}
-        >
-          {titleTruncate(mainText, truncate)}
-        </Text>
-      ) : (
-        <Popup
-          trigger={
-            <Text
-              style={[
-                styles.tagText,
-                //@ts-ignore
-                { color: enableEdit ? colors.white.color : bgColor?.color },
-              ]}
-            >
-              {titleTruncate(mainText ?? '-', 17)}
-            </Text>
-          }
-          arrowStyle={{ color: 'transparent' }}
-          on={['hover', 'focus']}
-        >
-          <Text
-            style={[
-              styles.tagText,
-
-              {
-                //@ts-ignore
-                color: enableEdit ? colors.white.color : bgColor?.color,
-                //@ts-ignore
-                backgroundColor: enableEdit ? bgColor : bgColor.background,
-              },
-            ]}
-          >
-            {mainText}
-          </Text>
-        </Popup>
-      )}
-      {isEdit && (
-        <TouchableOpacity
-          style={styles.circle}
-          onPress={() => {
-            onDelete();
-          }}
-        >
-          <Icon
-            type="entypo"
-            name="cross"
-            size={12}
-            color={colors.white.color}
-          />
-        </TouchableOpacity>
-      )}
-    </View>
-  );
-};
 export interface ToastObj {
   title: ToastType;
   message: string;
@@ -594,14 +485,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   >
                     {itemsList
                       ?.slice(0, maxLimit)
-                      .map((item) =>
-                        getTag(
-                          item[key],
-                          truncate,
-                          theme?.enableEdit,
-                          false,
-                          () => null
-                        )
+                      .map(
+                        (item) =>
+                          item &&
+                          getTag(
+                            item[key],
+                            truncate,
+                            theme?.enableEdit,
+                            false,
+                            () => null
+                          )
                       )}
                   </View>
                   {itemsList?.length > maxLimit && (
@@ -809,6 +702,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         customer: {
           text: 'Assign',
           value: item?.teamCustomers?.length,
+          hide: item?.inviteType === 'teamowner',
           onPress: () => {
             setAssignedCustomerToTeamMember({
               teamMemberId: item.id,

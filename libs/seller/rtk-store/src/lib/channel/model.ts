@@ -147,6 +147,10 @@ export interface ChannelDetails {
   latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
+  hasLatestOrder?: boolean;
+  hasLatestPayment?: boolean;
+  hasPriceListEnquiry?: boolean;
+  latestWaMessageTimeToken?: string;
 }
 
 export interface ChannelCustomer {
@@ -167,6 +171,7 @@ export interface ChannelTeamMember {
   isActive?: boolean;
   mobile?: string;
   role?: 'MEMBER' | 'ADMIN' | null;
+  userId?: string;
 }
 
 export interface MoveChannelRequest {
@@ -193,8 +198,35 @@ export interface DeleteChannelV2Request {
   sellerWorkspaceId: string;
 }
 
+export interface AllMediaRequest {
+  id: string;
+  destination: string;
+  path: string;
+}
+
 export interface ChannelMedia {
   filename: string;
   type: string;
   file: string;
+}
+
+export interface GetWhatsappTemplateRequest {
+  sellerWorkspaceId: string;
+}
+
+interface Component {
+  type: string;
+  text: string;
+  example?: {
+    body_text: string[][];
+  };
+}
+
+export interface GetWhatsappTemplateResponse {
+  name: string;
+  components: Component[];
+  language: string;
+  status: string;
+  category: string;
+  id: string;
 }

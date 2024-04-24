@@ -3,6 +3,7 @@ import { ColumnConfig, LedgerColumnKey } from '@zonofi/shared';
 export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   documentNumber: {
     name: 'Document Number',
+    isComponent: true,
     headerExtra: {
       type: 'info',
       details: 'Ledger transaction Number',
@@ -58,6 +59,14 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       title: 'BALANCE',
     },
     sortField: 'balance',
+  },
+  referenceNumber: {
+    name: 'Reference Number',
+  },
+  clearingDate: {
+    name: 'Clearing Date',
+    isAdditional: true,
+    isVisible: false,
   },
   action: {
     name: '',

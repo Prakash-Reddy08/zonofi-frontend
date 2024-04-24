@@ -10,11 +10,9 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
-  ListInputItemOptions,
   Location,
   UpdateProps,
   dispatch,
-  getConfigByDrawerKey,
   getNavigateFunctions,
   getAppliedFilters,
   getConfigByTableKey,
@@ -31,6 +29,7 @@ import {
   CustomSvg,
   Environment,
   LinearGradientCard,
+  ListInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,

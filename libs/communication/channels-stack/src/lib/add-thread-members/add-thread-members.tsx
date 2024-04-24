@@ -50,7 +50,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
 
   React.useEffect(() => {
     fetchDivisions({ workspaceId, dispatchFilter: true });
-    fetchCfa({ workspaceId });
+    // fetchCfa({ workspaceId });
   }, [workspaceId]);
 
   React.useState<string>('customers');
@@ -135,6 +135,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             left: window.innerWidth * 0.25,
             background: theme.primary,
             zIndex: -1,
+            overflow: 'scroll',
           }}
         >
           <AddThreadMembersHeader onClose={onClose} />
@@ -146,7 +147,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
               ...globalStyles.flexColumn,
               borderRadius: 4,
               border: '1px solid #DFE0E0',
-              overflow: 'scroll',
               marginTop: 24,
             }}
           >
@@ -172,8 +172,8 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                       height: 35,
                     }}
                   >
-                    {OPTIONS.map(({ value, label }) => (
-                      <div style={{ ...globalStyles.pR16 }}>
+                    {OPTIONS.map(({ value, label }, index) => (
+                      <div style={{ ...globalStyles.pR16 }} key={index}>
                         <RadioButton
                           text={label}
                           isSelected={selectedType === value}

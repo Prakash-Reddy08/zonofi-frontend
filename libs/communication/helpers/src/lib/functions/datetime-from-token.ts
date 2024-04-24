@@ -37,7 +37,7 @@ export const displayDateTime = (
     case 'short':
       if (isToday) return date.toLocaleString('en-US', timeOptions);
       if (isYesterday) return 'Yesterday';
-      return date.toLocaleString('en-US', dateOptions);
+      return date.toLocaleString('en-US', { ...dateOptions, year: undefined });
     case 'date':
       if (isToday) return 'Today';
       if (isYesterday) return 'Yesterday';
@@ -53,4 +53,13 @@ export const displayDateTime = (
         dateOptions
       )} at ${date.toLocaleString('en-US', timeOptions)}`;
   }
+};
+
+export const timeDiffIs24Hrs = (timestamp: string) => {
+  const dateTime = new Date(parseInt(timestamp) / 10000).getTime();
+  const currentDate = new Date().getTime();
+  const timeDifference = Math.abs(currentDate - dateTime);
+  const millisecondsIn24Hours = 24 * 60 * 60 * 1000;
+  const is24HoursDifference = timeDifference === millisecondsIn24Hours;
+  return is24HoursDifference;
 };

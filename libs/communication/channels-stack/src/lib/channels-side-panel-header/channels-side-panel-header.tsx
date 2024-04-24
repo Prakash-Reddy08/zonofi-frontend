@@ -73,9 +73,8 @@ export const ChannelsSidePanelHeader = (
         ...globalStyles.width100,
         borderColor: '#BFC0C2',
         borderStyle: 'solid',
-        borderLeftWidth: 1,
-        // borderTopWidth: 1,
-        borderTopWidth: 1,
+        borderLeftWidth: 0,
+        borderTopWidth: 0,
         borderBottomWidth: 1,
         borderRightWidth: 0,
       }}
@@ -83,12 +82,11 @@ export const ChannelsSidePanelHeader = (
       <div
         style={{
           color: 'black',
-          fontSize: 14,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           marginLeft: 16,
         }}
+        className="comms-font-size-sub-heading"
       >
-        {' '}
         All Channels
       </div>
       <div
@@ -98,18 +96,16 @@ export const ChannelsSidePanelHeader = (
           marginRight: 8,
         }}
       >
-        <img src={SHARED_SVGS.CommsSearchIcon} />
-        {/* <div
+        <div
           style={{
             color: colors.grey.color,
-            fontSize: 14,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
+          className="comms-font-size-medium"
         >
           Unread
         </div>
         <div style={{ marginLeft: 4 }}>
-         
           <UnreadSwitch
             isUnreadSwitchEnabled={isUnreadSwitchEnabled}
             onChange={() => {
@@ -125,7 +121,7 @@ export const ChannelsSidePanelHeader = (
               }
             }}
           />
-        </div> */}
+        </div>
       </div>
     </div>
   );

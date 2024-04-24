@@ -30,12 +30,29 @@ import {
   updateMessageForThread,
 } from '@zonofi/communication-components';
 import { usePublishMessage } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
   onForwardMessage: () => void;
   onEditMessage: () => void;
   onCreateThread: () => void;
+  chatBubbleWidth: number;
+  onReplyMessage: () => void;
+}
+
+type MessageActionKeys =
+  | 'copy'
+  | 'edit'
+  | 'reply'
+  | 'forward'
+  | 'thread'
+  | 'delete';
+
+interface MessageActionInterface {
+  tooltip: string;
+  icon: JSX.Element;
+  condition: boolean;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -43,11 +60,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   onForwardMessage,
   onEditMessage,
   onCreateThread,
+  chatBubbleWidth,
+  onReplyMessage,
 }) => {
   const pubnub = usePubNub();
   const navigate = useNavigate();
 
-  const { message, actions, channel, timetoken, uuid, publisher } = envelope;
+  const loggedInUser = useGetLoggedInUserType();
+
+  const { message, actions, channel, timetoken, uuid } = envelope;
   const publishFunction = usePublishMessage(pubnub);
 
   const editedText = (
@@ -66,14 +87,16 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id } = message;
-  const isPrinicpalTeamMember = ['Member', 'CFA'].includes(inviteUserType);
+  const { text, type, _id, sId, template } = message;
+  const isPrinicpalTeamMember =
+    loggedInUser !== 'distributor' &&
+    ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const isOwn = isOwnMessage(pubnub, uuid || publisher || '');
+  const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
   const ownThread = msgThreads
     .flatMap((x) => x)
-    .find((val) => isOwnMessage(pubnub, val.uuid));
+    .find((val) => isOwnMessage(val.uuid));
 
   const onDeleteMessage = () => {
     try {
@@ -152,13 +175,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   }, [response]);
 
   const requiredActions = useMemo(() => {
-    const allActions: {
-      [key: string]: {
-        tooltip: string;
-        icon: JSX.Element;
-        condition: boolean;
-      };
-    } = {
+    const allActions: Record<MessageActionKeys, MessageActionInterface> = {
       copy: {
         tooltip: 'Copy Message',
         icon: (
@@ -166,7 +183,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: text?.length !== 0,
+        condition:
+          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
+          (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
@@ -181,6 +200,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       forward: {
         tooltip: 'Forward Message',
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMER ||
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+            !_.isUndefined(template)),
+      },
+      reply: {
+        tooltip: 'Reply',
+        icon: (
+          <COMMS_SVGS.ForwardArrow
+            style={{ transform: 'scale(-1, 1)' }}
+            onClick={onReplyMessage}
+          />
+        ),
         condition: true,
       },
       delete: {
@@ -196,25 +228,27 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       },
     };
 
-    let msgActions: string[] = [];
-    if (![MessageType.ISSUE, MessageType.ORDER].includes(type)) {
-      if (channelType === ChannelTypeEnum.PRINCIPAL)
-        msgActions = ['copy', 'thread', 'forward'];
-      else if (channelType === ChannelTypeEnum.CUSTOMER)
-        if (isPrinicpalTeamMember)
-          msgActions = ['edit', 'copy', 'thread', 'forward', 'delete'];
-        else msgActions = ['edit', 'copy', 'forward', 'delete'];
-      else if (
-        (
-          [
-            ChannelTypeEnum.CUSTOMERTHREAD,
-            ChannelTypeEnum.ISSUETHREAD,
-          ] as string[]
-        ).includes(channelType)
-      )
-        msgActions = ['edit', 'copy', 'delete'];
-    }
-    return msgActions.map((action) => allActions[action]);
+    const channelActions: Record<ChannelTypeEnum, MessageActionKeys[]> = {
+      [ChannelTypeEnum.APP]: [],
+      [ChannelTypeEnum.PRINCIPAL]: ['copy', 'forward', 'thread'],
+      [ChannelTypeEnum.CUSTOMER]: isPrinicpalTeamMember
+        ? ['copy', 'edit', 'forward', 'thread', 'delete']
+        : ['copy', 'edit', 'forward', 'delete'],
+      [ChannelTypeEnum.THREAD]: [],
+      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward'],
+      [ChannelTypeEnum.ISSUETHREAD]: [
+        'copy',
+        'edit',
+        'reply',
+        'forward',
+        'delete',
+      ],
+      [ChannelTypeEnum.ZOAI]: [],
+    };
+
+    return (channelActions[channelType] as MessageActionKeys[]).map(
+      (action) => allActions[action]
+    );
   }, [
     text,
     isOwn,
@@ -226,10 +260,27 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     isPrinicpalTeamMember,
   ]);
 
+  let chatActionPostionStyle = {};
+
+  if (!isOwn) {
+    chatActionPostionStyle = { left: `${50 + chatBubbleWidth - 48 - 70}px` };
+  } else {
+    chatActionPostionStyle = {
+      right: '50px',
+      transform: 'translateY(-30px)',
+    };
+  }
+
   return (
     requiredActions.length !== 0 && (
       <>
-        <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
+        <div
+          className={`actions actions__${isOwn ? 'left' : 'right'}`}
+          style={{
+            position: 'absolute',
+            ...chatActionPostionStyle,
+          }}
+        >
           {requiredActions.map(({ condition, icon, tooltip }, index) =>
             condition ? (
               <Tooltip key={index} title={tooltip}>

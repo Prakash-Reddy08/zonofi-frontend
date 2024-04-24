@@ -1,4 +1,4 @@
-import { getQueryParams } from '@zonofi/shared';
+import { ListInputItemOptions, getQueryParams } from '@zonofi/shared';
 import { Api } from '../api/root-api';
 import {
   AssignDivisionRequest,
@@ -10,7 +10,7 @@ import {
   HeadDivision,
   CreateHeadDivision,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { addListInputItems } from '../filter';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -133,7 +133,7 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `division/team-member/add`,
+          url: `division/team-member/add/${arg.workspaceId}`,
           body: arg,
           method: 'POST',
         };

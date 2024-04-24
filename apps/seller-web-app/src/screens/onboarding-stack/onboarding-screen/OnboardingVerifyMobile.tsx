@@ -23,7 +23,10 @@ import {
   updateUserRoles,
   useAppSelector,
   useLazyGetUserPermissionsQuery,
+  useTrackEventMutation,
   useVerifyOTPMutation,
+  TrackEventType,
+  useLazyGetUserPermissionsSignUpQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -57,7 +60,9 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const otpFromStore = useAppSelector(getOtp);
 
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
-  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
+  const [trackEventAPI] = useTrackEventMutation();
+
+  const [getUserPermissions] = useLazyGetUserPermissionsSignUpQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -245,7 +250,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
       <Button
         disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={verifyMobileResponse?.isLoading ? 'Please Wait...' : 'Verify'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}

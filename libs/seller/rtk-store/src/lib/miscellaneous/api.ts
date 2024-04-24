@@ -1,5 +1,9 @@
 import { Api } from '../api';
-import { BulkImportDataResponse, BulkUploadRequest } from './model';
+import {
+  BulkImportDataResponse,
+  BulkImportResponse,
+  BulkUploadRequest,
+} from './model';
 
 export const miscellaneousApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,17 +27,20 @@ export const miscellaneousApi = Api.injectEndpoints({
       },
     }),
 
-    getBulkImports: builder.query<any, any>({
-      query(arg) {
-        return {
-          url: `mdm-integration/uploadbatch/allUploadedBatches`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
+    getBulkImports: builder.query<BulkImportResponse, { companyCode: string }>(
+      {
+        query(arg) {
+          return {
+            url: `mdm-integration/uploadbatch/allUploadedBatches`,
+            method: 'GET',
+            params: arg,
+          };
+        },
+      }
+    ),
   }),
 });
+
 export const {
   useBulkUploadMutation,
   useLazyGetBulkImportsQuery,

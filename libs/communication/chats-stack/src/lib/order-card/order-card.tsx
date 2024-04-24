@@ -1,105 +1,214 @@
-import React, { useMemo } from 'react';
-import Icon from 'react-native-easy-icon';
+import React, { useContext, useMemo } from 'react';
 import './order-card.scss';
-import Parser from 'html-react-parser';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import { displayData } from './display-data';
-import { OrderMessage } from '@zonofi/seller-rtk-store';
-import { currencyFormat } from '@zonofi/shared';
+import { OrderCardData } from './order-card-data';
+import {
+  InvoiceMessage,
+  MessageAction,
+  OrderMessage,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  ChatActionType,
+  MessageType,
+  OrderStatusEnum,
+  ThemeContext,
+} from '@zonofi/shared';
 import { getOrderCardVariant } from '@zonofi/comms-helpers';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import { Button } from '@mui/material';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface OrderCardProps {
-  data: OrderMessage;
+  data: OrderMessage | InvoiceMessage;
+  onActionButton?: (type: ChatActionType) => void;
+  type?: MessageType;
+  isOwn: boolean;
+  buttonIsLoading: {
+    [key: string]: boolean;
+  };
+  text?: string;
+  actions?: MessageAction;
+  isReply?: boolean;
 }
 
-export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
-  const variant = useMemo(
-    () => getOrderCardVariant(data?.addInfo?.status || ''),
-    [data?.addInfo?.status]
-  );
+export const OrderCard: React.FC<OrderCardProps> = ({
+  data,
+  onActionButton,
+  type,
+  isOwn,
+  buttonIsLoading,
+  actions = {},
+  isReply = false,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const variant = useMemo(() => {
+    if (!_.isUndefined(type)) return type;
+    if (
+      (data as OrderMessage)?.isModified &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS
+    )
+      return 'modified';
+    return getOrderCardVariant(data?.status || '');
+  }, [data, type]);
+  const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const getValue = (keys: string[]) => {
-    let value = data;
+  const loggedInUserType = useGetLoggedInUserType();
 
-    for (const key of keys) {
-      value = value?.[key];
+  const sellerName = useMemo(() => {
+    if (
+      loggedInUserType === 'principal' ||
+      loggedInUserType === 'cfa' ||
+      loggedInUserType === 'sales'
+    ) {
+      return workspace?.spaceName;
     }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
 
-    return (value as unknown as string) || '-';
-  };
+  const cardData = OrderCardData(
+    theme,
+    data,
+    onActionButton,
+    loggedInUserType,
+    buttonIsLoading
+  )[variant];
 
-  const cardData = useMemo(() => {
-    const values = displayData(data?.addInfo?.orderId, data?.addInfo?.inviteId)[
-      variant
-    ];
-    const { header, information, tag, buttons } = values || {};
-
-    return {
-      header:
-        (header?.replace
-          ? header?.text?.replace('X', getValue(header?.replace))
-          : header?.text) || '',
-      information: information?.map(({ key, value, type }) => ({
-        key,
-        value:
-          type === 'amount'
-            ? currencyFormat.format(Number(getValue(value) || '0'))
-            : getValue(value),
-      })),
-      tag,
-      buttons,
-    };
-  }, [data.addInfo, variant]);
-
-  return (
-    <div className="msg-card">
-      <div className={`msg-card__header msg-card__header__${variant}`}>
-        <div className="msg-card__bell-icon">
-          <Icon
-            name="notifications-outline"
-            type="ionicon"
-            color="#808285"
-            size={16}
-          />
-        </div>
-        <div className={`msg-card__header__text`}>
-          {Parser(cardData?.header)}
+  return cardData ? (
+    isReply ? (
+      <div className="msg">
+        <span
+          style={{ ...theme.fontConfig.semiBoldRegFW }}
+          className="reply-view comms-font-size-medium"
+        >
+          <COMMS_SVGS.MsgImage />
+          {`🏠 ${sellerName}`}
+        </span>
+        <div className="dashed-line" />
+        <div
+          className="comms-font-size-medium"
+          style={theme.fontConfig.semiBoldRegFW}
+        >
+          {cardData?.title}...
         </div>
       </div>
-      <div className="msg-card__content">
-        <div className="msg-card__content__left">
-          {cardData.information?.map(({ key, value }, index) => (
-            <div className="msg-card__content__left__item">
-              {index === 0 ? <COMMS_SVGS.Order /> : <COMMS_SVGS.OrderDetail />}
-              <span className="msg-card__content__left__item__key">{key}</span>
-              <span className="msg-card__content__left__item__value">
-                {value}
-              </span>
+    ) : (
+      <div className="msg">
+        <div className={`card ${isOwn ? 'card__isOwn' : ''}`}>
+          {cardData?.image && (
+            <div>
+              <img src={cardData.image} alt={variant} />
             </div>
-          ))}
-          <div className="msg-card__content__left__buttons">
-            {cardData.buttons?.map(({ text, onClick }) => (
-              <div
-                className="msg-card__content__left__buttons__container"
-                onClick={onClick}
-              >
-                <div className="msg-card__content__left__buttons__text">
-                  {text}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="msg-card__content__right">
+          )}
           <div
-            className={`msg-card__content__right__tag msg-card__content__right__tag__${variant}`}
+            className="content"
+            style={
+              _.isUndefined(cardData?.buttons) || _.isEmpty(cardData?.buttons)
+                ? { border: 'none' }
+                : {}
+            }
           >
-            <div className="msg-card__content__right__tag__text">
-              {cardData.tag || ''}
-            </div>
+            <span
+              style={{ ...theme.fontConfig.semiBoldRegFW }}
+              className="comms-font-size-medium"
+            >
+              {`🏠 ${sellerName}`}
+            </span>
+
+            <div className="dashed-line" />
+
+            {cardData?.title && (
+              <div
+                className="text comms-font-size-medium"
+                style={theme.fontConfig.semiBoldRegFW}
+              >
+                {cardData?.title}
+              </div>
+            )}
+            {cardData?.subHeading}
+            {cardData?.subTitle && (
+              <div
+                className="text comms-font-size-regular"
+                style={theme.fontConfig.semiBoldRegFW}
+              >
+                {cardData?.subTitle}
+              </div>
+            )}
+            {cardData?.infoSection1 && (
+              <div>
+                {cardData?.infoSection1?.map(({ key, value }, index) => (
+                  <div className="item comms-font-size-regular" key={index}>
+                    <span style={theme.fontConfig.regular}>{key}</span>
+                    <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {cardData?.footerText && (
+              <div
+                className="text comms-font-size-regular"
+                style={theme.fontConfig.regular}
+              >
+                <br />
+                {cardData?.footerText}
+              </div>
+            )}
           </div>
+          {cardData?.buttons?.length !== 0 && (
+            <div className="button-container">
+              {cardData?.buttons?.map(
+                (
+                  { id, text, onClick, color = theme.secondary, isLoading },
+                  index
+                ) => (
+                  <Button
+                    variant="text"
+                    key={index}
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color,
+                      borderBottomWidth:
+                        index === cardData?.buttons?.length - 1 ? 0 : 1,
+                    }}
+                    onClick={onClick}
+                    className="comms-font-size-regular"
+                    disabled={isLoading || Object.keys(actions).includes(id)}
+                  >
+                    {isLoading ? 'Please Wait...' : text}
+                  </Button>
+                )
+              )}
+            </div>
+          )}
         </div>
+        {variant === 'requirement' && (
+          <div
+            className={`card ${isOwn ? 'card__isOwn' : ''}`}
+            style={{ marginTop: 4, padding: 16 }}
+          >
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontStyle: 'italic',
+                fontSize: 14,
+                letterSpacing: -0.14,
+              }}
+              aria-label=""
+              role="img"
+            >
+              💥📄Note: Copy and send this message to get instant estimate.
+              Order would be created after your confirmation.💥
+            </span>
+          </div>
+        )}
       </div>
-    </div>
-  );
+    )
+  ) : null;
 };

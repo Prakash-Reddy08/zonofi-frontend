@@ -12,14 +12,13 @@ import { Text } from 'react-native-paper';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload, FilterIcon } from '../../Icons';
 import { SmartFilter } from '@zonofi/seller-design-system';
-
 import {
+  ThemeContext,
   ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
   ListInputItemOptions,
   StringInputItemOptions,
-} from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+} from '@zonofi/shared';
 
 interface PaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;

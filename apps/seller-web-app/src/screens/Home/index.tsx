@@ -8,7 +8,9 @@ import {
   dispatch,
   getIsAuthenticated,
   getPushNotificationToken,
+  getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
   updatePushNotificationToken,
   useAppSelector,
   useUpdateFCMTokenMutation,
@@ -44,6 +46,9 @@ export const HomeLayout = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
@@ -62,6 +67,10 @@ export const HomeLayout = () => {
         token: clientToken,
         userId: userData?.id,
         devicePlatform: DevicePlatform.WEB,
+        sellerWorkspaceId: workspaceId,
+        // userType === 'distributor'
+        //   ? selectedPrincipal?.principalWorkspaceId
+        //   : workspaceId,
       });
     }
   };
@@ -89,6 +98,13 @@ export const HomeLayout = () => {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (Notification.permission === 'granted') {
+      updateToken();
+    }
+  }, [selectedPrincipal]);
+
   const podEnv = getConfigValue('ENV');
 
   return (

@@ -14,6 +14,8 @@ import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import { Button } from '@mui/material';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -57,7 +59,12 @@ export const ChannelsListLeftContainer = (
     >
       <div style={{ marginRight: 8 }}> {icon}</div>
       <div
-        style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 14,
+          alignSelf: 'center',
+          color: 'black',
+        }}
       >
         {' '}
         {name}{' '}
@@ -67,17 +74,16 @@ export const ChannelsListLeftContainer = (
 
   const CreateButton = () => {
     const buttonProperties = {
-      background: '#E0F1FF',
+      // background: '#E0F1FF',
       borderWidth: 1,
       borderStyle: 'solid',
-      borderColor: '#4481B4',
+      borderColor: theme.secondary,
       boxShadow: '0px 3px 12px #0000001F',
       borderRadius: '74px',
       opacity: 1,
       width: 97,
       height: 36,
       ...theme.fontConfig.semiBold,
-      fontSize: 14,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -86,17 +92,17 @@ export const ChannelsListLeftContainer = (
     const popupItemContent = [
       {
         name: 'Folder',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.Folder />,
         onClick: () => setCreateFolderModalOpen(true),
       },
       {
         name: 'Sub-folder',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.SubFolder />,
         onClick: () => setCreateSubFolderModalOpen(true),
       },
       {
         name: 'Channel',
-        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        icon: <COMMS_SVGS.Channel />,
         onClick: () => setCreateChannelModalOpen(true),
       },
     ];
@@ -122,16 +128,29 @@ export const ChannelsListLeftContainer = (
       >
         <Popup
           trigger={(open) => (
-            <div style={buttonProperties}>
+            <Button style={buttonProperties} variant="outlined">
+              {' '}
               <Icon
                 type="antdesign"
                 style={{ marginRight: 8 }}
                 name="pluscircle"
-                color="#4481B4"
+                color={theme.secondary}
                 size={16}
               />
-              <div>Create</div>
-            </div>
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.secondary,
+                  marginBottom: 1,
+                }}
+                className="comms-font-size-regular"
+              >
+                Create
+              </div>
+            </Button>
+            // <div style={buttonProperties}>
+
+            // </div>
           )}
           position="top right"
           closeOnDocumentClick
@@ -166,22 +185,13 @@ export const ChannelsListLeftContainer = (
   return (
     <div
       style={{
-        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcFlexStart,
-        ...globalStyles.flex1,
-        ...globalStyles.height100,
-        borderColor: '#BFC0C2',
-        borderStyle: 'solid',
-        borderLeftWidth: 1,
-        borderTopWidth: 0,
-        // borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderRightWidth: 0,
-        background: 'white',
+        ...globalStyles.flexColumn,
+        ...globalStyles.posRelative,
       }}
+      className="comms-channels-list-container"
     >
-      {/* <ChannelsSidePanelHeader /> */}
+      <ChannelsSidePanelHeader />
       <ChannelsSidePanelSearch />
       <ChannelsSidePanelList
         setSelectedFolderIdForCreateChannel={

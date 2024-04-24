@@ -11,6 +11,8 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -22,8 +24,6 @@ import {
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
-  ListInputItemOptions,
-  StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
   useUpdateActiveOrderItemMutation,
@@ -81,8 +81,8 @@ export const ProductsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
-  const cfaView = selectedPrincipal.isCfa;
   const userType = useGetLoggedInUserType();
+  const cfaView = selectedPrincipal.isCfa || userType === 'sales';
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -608,7 +608,9 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     if (disableEnableProductResponse.isSuccess) {
-      getProducts();
+      setTimeout(() => {
+        getProducts();
+      }, 500);
     }
   }, [disableEnableProductResponse]);
 

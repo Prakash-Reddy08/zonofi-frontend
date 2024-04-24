@@ -17,21 +17,27 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  UploadedBulkFileView,
 } from '../../screens';
 import {
+  TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
+  getIsSessionStarted,
   getLinkedWorkspaces,
+  getLogInTracked,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
-  updatePrincipalWorkspaceDetails,
+  updateIsSessionStarted,
+  updateLogInTracked,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -40,6 +46,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
   useGetUnreadMessageCount,
+  getConfigValue,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
@@ -60,19 +67,20 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
-import { UploadedBulkFileView } from '../../screens/BulkImports/uploadedImportView';
+import { usePubnubListener } from './pubnub-listener';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
   const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-41d06f24-55d9-4f16-b31b-7bc7b06063dc',
-        subscribeKey: 'sub-c-f5a7b2b8-8db1-49d3-b343-57eb8bcfeefb',
-        secretKey: 'sec-c-NTY3YmY2OTYtM2FmMC00MThlLWEwNzEtYTVjMzZmMzRmNWZk',
+        publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+        subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+        secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
         userId: userId,
       });
       setPubnub(newPubnub);
@@ -115,11 +123,16 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const globalKeydownHandler = useGlobalKeyboardEvents();
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
+  const isSessionStarted = useAppSelector(getIsSessionStarted);
+  const loginTracked = useAppSelector(getLogInTracked);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
     selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
   );
+
+  usePubnubListener(pubnub);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -197,17 +210,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
               referenceNumber: 0,
             })
           );
-          dispatch(
-            updatePrincipalWorkspaceDetails({
-              sellerId: foundPrincipal.principalWorkspaceId,
-              customerId: foundPrincipal.clientWorkspaceId,
-              type: '',
-              inviteId: foundPrincipal.inviteId,
-              id: foundPrincipal.id,
-              isCfa: false,
-              spaceName: foundPrincipal.spaceName,
-            })
-          );
         }
       }
     }
@@ -238,17 +240,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                 spaceName: foundPrincipal.spaceName,
                 workspaceId: foundPrincipal.clientWorkspaceId,
                 referenceNumber: 0,
-              })
-            );
-            dispatch(
-              updatePrincipalWorkspaceDetails({
-                sellerId: foundPrincipal.principalWorkspaceId,
-                customerId: foundPrincipal.clientWorkspaceId,
-                type: '',
-                inviteId: foundPrincipal.inviteId,
-                id: foundPrincipal.id,
-                isCfa: false,
-                spaceName: foundPrincipal.spaceName,
               })
             );
           }
@@ -307,39 +298,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     }
   }, [pubnub, unreadMessages, userId]);
 
-  // const handleMessage = useCallback(
-  //   (message: MessageEnvelope) => {
-  //     dispatch(
-  //       updateUnreadMessageCount({
-  //         [message.channel]: {
-  //           ...unreadMessages[message.channel],
-  //           count: unreadMessages[message.channel].count + 1,
-  //         },
-  //       })
-  //     );
-  //   },
-  //   [unreadMessages]
-  // );
-
-  // React.useEffect(() => {
-  //   const listener = {
-  //     message: (m: MessageEnvelope) => handleMessage(m),
-  //   };
-
-  //   if (pubnub) {
-  //     try {
-  //       pubnub.addListener(listener);
-  //     } catch (e) {
-  //       console.error(e);
-  //     }
-  //   }
-  //   return () => {
-  //     if (pubnub && pubnub.removeListener) {
-  //       pubnub.removeListener(listener);
-  //     }
-  //   };
-  // }, [handleMessage, pubnub]);
-
   if (
     !isAuthenticated &&
     !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
@@ -382,20 +340,11 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={
-            loggedInUserType === 'principal'
-              ? [
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
-                  PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-                ].includes(location.pathname)
-              : false
-          }
+          configSettingsHeader={false}
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
@@ -429,6 +378,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     route.element
                     // route.isSellerPath
                   )}
+                  header={route.value.includes('report')}
                 />
               }
             />
@@ -589,7 +539,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
@@ -648,7 +598,9 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
   if (
     location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread')
+    location.pathname.split('/').includes('thread') || 
+    location.pathname.split('/').includes('campaigns')
+
   ) {
     matching = true;
   }

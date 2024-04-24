@@ -220,7 +220,7 @@ export interface FCMTokenRequest {
   deviceId?: string;
   token: string;
   userId: string;
-  workspaceId?: string;
+  sellerWorkspaceId?: string;
   devicePlatform: DevicePlatform;
 }
 export interface FCMTokenResponse {
@@ -271,6 +271,7 @@ export interface UserSubscriptionResponse {
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
+  purpose?: string;
 }
 
 export interface SubscriptionRequest {
@@ -362,4 +363,74 @@ export interface MappedWorskpaceForSupportResponse {
   workspaceRoles: WorkspaceRoleEntry[];
   statusCode?: number;
   responseStatus?: string;
+}
+
+export interface PrincipalUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  profilePic?: string;
+  email: string;
+  mobile: string;
+  gst: string;
+}
+
+export interface WorkspaceAutRequest {
+  workspaceId: string;
+  purpose?: string;
+}
+
+export enum TrackEventType {
+  LOG_IN = 'log_in',
+  LOG_OUT = 'log_out',
+  SESSION_START = 'session_start',
+  SESSION_END = 'session_end',
+  SEND_PRICE_ENQUIRY = 'price_enquiry',
+  SEND_INVOICES = 'send_invoices',
+  SEND_SCHEMES = 'send_schemes',
+  SEND_PAYMENT_REQUEST = 'send_payment_request',
+  WAPP_INVITE_SHARED = 'wa_invite_shared',
+  WAPP_INVITE_CLICKED = 'wa_invite_clicked',
+  SIGN_UP = 'user_register',
+}
+
+export interface TrackEventRequest {
+  eventType: TrackEventType;
+}
+
+interface workspace {
+  id: string;
+  spaceName: string;
+  code: string;
+  location: number[];
+  address: any;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: any;
+  profilePic: any;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  defaultCurrencyCode: string;
+  isoLanguageCode: any;
+  isoCountryCode: string;
+}
+
+interface workspacesDetails {
+  id: string;
+  clientId: string;
+  clientSecret: string;
+  token: string;
+  createdDate: string;
+  updatedDate: string;
+  isDisable: boolean;
+  workspaceId: string;
+  workspace: workspace;
+}
+
+export interface WorkspaceAutResponse {
+  workspacesDetails: workspacesDetails;
+  statusCode: number;
+  responseStatus: string;
 }

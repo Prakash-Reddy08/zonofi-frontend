@@ -4,9 +4,10 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { titleTruncate } from '../helpers';
 import { Avatar } from '../avatar/avatar';
+import _ from 'lodash';
 
 interface CheckboxNavigateProps {
-  title: string;
+  title: string | JSX.Element;
   image: any;
   navigate?: () => void;
   isHyperLink?: boolean;
@@ -29,7 +30,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   navigate,
   isHyperLink,
   alignment,
-  textOverflowLimit,
+  textOverflowLimit = 12,
   icon,
   profilePic,
 }) => {
@@ -43,79 +44,86 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
       }}
     >
       {image}
-      {icon && (
+      {icon && _.isString(title) && (
         <View style={{ marginRight: 10 }}>
           <Avatar title={title} profileUrl={profilePic} size={32} cfa={true} />
         </View>
       )}
-      {title?.length < (textOverflowLimit ?? 12) ? (
-        <span
-          onClick={() => navigate && navigate()}
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            whiteSpace: 'nowrap',
-            cursor: 'pointer',
-            textDecoration: isHyperLink === false ? 'none' : 'underline',
-            color: isHyperLink === false ? theme.text.primary : theme.table.underline,
-          }}
-          id="generic-table-cell-text"
-        >
-          {title}
-        </span>
-      ) : (
-        <Popup
-          trigger={
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-                textDecoration: 'underline',
-                color: theme.table.underline,
-                cursor: 'pointer',
-              }}
-              onClick={() => navigate && navigate()}
-              id="generic-table-cell-text"
-            >
-              {titleTruncate(title ?? '-', textOverflowLimit ?? 12)}
-            </span>
-          }
-          arrowStyle={{ color: 'transparent' }}
-          on={['hover', 'focus']}
-        >
-          <TouchableOpacity
+      {_.isString(title) ? (
+        title?.length < textOverflowLimit ? (
+          <span
+            onClick={() => navigate && navigate()}
             style={{
-              width: '100%',
-              backgroundColor: theme?.menu?.background,
-              padding: 10,
-              borderRadius: 5,
-              elevation: 3,
-              shadowColor: '#00000029',
-              shadowOffset: {
-                width: 0,
-                height: 3,
-              },
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              whiteSpace: 'nowrap',
+              cursor: 'pointer',
+              textDecoration: isHyperLink === false ? 'none' : 'underline',
+              color:
+                isHyperLink === false
+                  ? theme.text.primary
+                  : theme.table.underline,
             }}
-            onPress={() => navigate && navigate()}
+            id="generic-table-cell-text"
           >
-            <span
+            {title}
+          </span>
+        ) : (
+          <Popup
+            trigger={
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  textDecoration: 'underline',
+                  color: theme.table.underline,
+                  cursor: 'pointer',
+                }}
+                onClick={() => navigate && navigate()}
+                id="generic-table-cell-text"
+              >
+                {titleTruncate(title ?? '-', textOverflowLimit ?? 12)}
+              </span>
+            }
+            arrowStyle={{ color: 'transparent' }}
+            on={['hover', 'focus']}
+          >
+            <TouchableOpacity
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-                textDecoration: 'underline',
-                color: theme.table.underline,
+                width: '100%',
+                backgroundColor: theme?.menu?.background,
+                padding: 10,
+                borderRadius: 5,
+                elevation: 3,
+                shadowColor: '#00000029',
+                shadowOffset: {
+                  width: 0,
+                  height: 3,
+                },
+                shadowOpacity: 0.6,
+                shadowRadius: 6,
               }}
-              id="generic-table-cell-text"
+              onPress={() => navigate && navigate()}
             >
-              {title}
-            </span>
-          </TouchableOpacity>
-        </Popup>
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  textDecoration: 'underline',
+                  color: theme.table.underline,
+                }}
+                id="generic-table-cell-text"
+              >
+                {title}
+              </span>
+            </TouchableOpacity>
+          </Popup>
+        )
+      ) : (
+        title
       )}
     </View>
   );
@@ -132,21 +140,25 @@ export const CheckboxText: React.FC<CheckboxNavigateProps> = ({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {image}
-      <Text
-        style={{
-          ...(isHyperLink
-            ? {
-                color: theme.table.underline,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                textDecorationLine: 'underline',
-                cursor: 'pointer',
-              }
-            : {}),
-        }}
-        nativeID="generic-table-cell-text"
-      >
-        {title}
-      </Text>
+      {_.isString(title) ? (
+        <Text
+          style={{
+            ...(isHyperLink
+              ? {
+                  color: theme.table.underline,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textDecorationLine: 'underline',
+                  cursor: 'pointer',
+                }
+              : {}),
+          }}
+          nativeID="generic-table-cell-text"
+        >
+          {title}
+        </Text>
+      ) : (
+        title
+      )}
     </View>
   );
 };

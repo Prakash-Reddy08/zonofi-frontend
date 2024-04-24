@@ -16,7 +16,7 @@ export const useGetAllChannelsMetaData = (
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
     const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
-    const filterType = `channel.custom.type == "issuethread" || channel.custom.type == "customerthread"`;
+    const filterType = `channel.custom.type == "issuethread" || (channel.custom.type == "customerthread" && channel.custom.title != "") || channel.custom.title == "zo.ai"`;
 
     const filter =
       filterId && filterType
@@ -52,7 +52,9 @@ export const useGetAllChannelsMetaData = (
                   channelCustom['isActive'] = true;
                 }
                 const type =
-                  channelCustom['type'] === 'issuethread'
+                  channelCustom['title'] === 'zo.ai'
+                    ? ChannelTypeEnum.ZOAI
+                    : channelCustom['type'] === 'issuethread'
                     ? ChannelTypeEnum.ISSUETHREAD
                     : channelCustom['type'] === 'customerthread'
                     ? ChannelTypeEnum.CUSTOMERTHREAD
@@ -63,6 +65,13 @@ export const useGetAllChannelsMetaData = (
                     channelCustom['description']) as string,
                   type,
                   latestMessage: channelCustom['latestMessage'] as string,
+                  hasLatestOrder: channelCustom['hasLatestOrder'] as boolean,
+                  hasLatestPayment: channelCustom[
+                    'hasLatestPayment'
+                  ] as boolean,
+                  hasPriceListEnquiry: channelCustom[
+                    'hasPriceListEnquiry'
+                  ] as boolean,
                   latestTransactionMessage: channelCustom[
                     'latestTransactionMessage'
                   ] as string,
@@ -70,6 +79,9 @@ export const useGetAllChannelsMetaData = (
                     'latestMessageTimeToken'
                   ] as string,
                   isActive: channelCustom['isActive'] as boolean,
+                  latestWaMessageTimeToken: channelCustom[
+                    'latestWaMessageTimeToken'
+                  ] as string,
                 };
               }
             });

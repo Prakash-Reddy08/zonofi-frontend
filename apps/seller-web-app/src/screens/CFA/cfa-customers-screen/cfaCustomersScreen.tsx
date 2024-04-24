@@ -10,15 +10,18 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  ListInputItemOptions,
+  InputItem,
+  StringInputItemOptions,
+} from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,

@@ -17,11 +17,12 @@ import {
   ThemeContext,
   colors,
   fontConfig,
+  hash,
   textInputValidate,
+  titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getTag } from '../TeamInvites/TeamInviteList';
 
 interface selectDropDownProps {
   value?: string;
@@ -387,6 +388,130 @@ const styles = EStyleSheet.create({
     padding: 3,
     ...fontConfig.default.regular,
   },
+  tagContainer: {
+    borderWidth: 0.5,
+    borderRadius: 3,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 2,
+    marginVertical: 3,
+    alignItems: 'center',
+  },
+  tagText: {
+    fontSize: 12,
+    color: colors.white.color,
+    lineHeight: 25,
+    ...fontConfig.default.regular,
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 14,
+    width: 14,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.manatee.color,
+  },
 });
 
 export default SelectDropDown;
+
+const getBackgrounds = (enableEdit: boolean) => {
+  return enableEdit
+    ? [
+        { background: colors.colorVarient.varientA, color: colors.white.color },
+        { background: colors.colorVarient.varientB, color: colors.white.color },
+        { background: colors.colorVarient.varientC, color: colors.white.color },
+        { background: colors.colorVarient.varientD, color: colors.white.color },
+        { background: colors.colorVarient.varientE, color: colors.white.color },
+        { background: colors.colorVarient.varientF, color: colors.white.color },
+        { background: colors.colorVarient.varientG, color: colors.white.color },
+        { background: colors.colorVarient.varientH, color: colors.white.color },
+        { background: colors.colorVarient.varientI, color: colors.white.color },
+        { background: colors.colorVarient.varientJ, color: colors.white.color },
+        { background: colors.colorVarient.varientK, color: colors.white.color },
+      ]
+    : [
+        { background: '#DBD1F5', color: '#24118A' },
+        { background: '#EFFBDA', color: '#7AA049' },
+        { background: '#F6DDD4', color: '#A38E4E' },
+        { background: '#DEF0FC', color: '#862E29' },
+        { background: '#FDF6D6', color: '#5E9A75' },
+        { background: '#F9E9D4', color: '#8D532F' },
+        { background: '#F1D5D6', color: '#862E29' },
+        { background: '#F1EFE6', color: '#A38E4E' },
+        { background: '#DFFBEF', color: '#5E9A75' },
+      ];
+};
+
+export const getTag = (
+  mainText: string,
+  truncate: number,
+  enableEdit: boolean,
+  isEdit?: boolean | string,
+  onDelete?: () => void
+) => {
+  const backGrounds = getBackgrounds(enableEdit);
+  const bgColor = backGrounds[hash(mainText, backGrounds.length)];
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: bgColor.background,
+          borderColor: 'transparent',
+        },
+        styles.tagContainer,
+        { width: 'auto', height: 18 },
+      ]}
+    >
+      {mainText?.length < 17 ? (
+        <Text style={[styles.tagText, { color: bgColor?.color }]}>
+          {titleTruncate(mainText, truncate)}
+        </Text>
+      ) : (
+        <Popup
+          trigger={
+            <Text style={[styles.tagText, { color: bgColor?.color }]}>
+              {titleTruncate(mainText ?? '-', 17)}
+            </Text>
+          }
+          arrowStyle={{ color: 'transparent' }}
+          on={['hover', 'focus']}
+        >
+          <Text
+            style={[
+              styles.tagText,
+
+              {
+                color: bgColor?.color,
+                padding: 2,
+                paddingHorizontal: 3,
+                borderRadius:2,
+                backgroundColor: bgColor.background,
+              },
+            ]}
+          >
+            {mainText}
+          </Text>
+        </Popup>
+      )}
+      {isEdit && (
+        <TouchableOpacity
+          style={styles.circle}
+          onPress={() => {
+            onDelete();
+          }}
+        >
+          <Icon
+            type="entypo"
+            name="cross"
+            size={12}
+            color={colors.white.color}
+          />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};
