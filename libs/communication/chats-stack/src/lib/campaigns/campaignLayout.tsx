@@ -11,6 +11,7 @@ import {
   Image,
 } from 'react-konva';
 import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
 import { CanvasBackground, StylesObj, StylesObject } from './campaigns';
@@ -28,7 +29,15 @@ import {
   useAppSelector,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { Button, ThemeContext, colors, fontConfig,  SHARED_SVGS, CustomPopUp } from '@zonofi/shared';
+import {
+  Button,
+  ThemeContext,
+  colors,
+  fontConfig,
+  SHARED_SVGS,
+  CustomPopUp,
+  CustomSvg,
+} from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -287,7 +296,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     />
   );
 
-
   const isCanvasSelected = isCanvasHovered || isCanvasClicked;
 
   useEffect(() => {
@@ -392,10 +400,31 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   ...styles.canvasToolTipContainer,
                   ...{
                     top: item?.y + 100,
-                    left: item?.x + 78 + (item?.width / 2),
+                    left: item?.x + 78 + item?.width / 2,
                   },
                 }}
               >
+                {getToolTip(
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setArrayObjectsLayer([
+                        ...arrayObjectsLayer,
+                        { ...item, y: 90, x: 90, id: uuidv4()},
+                      ]);
+                    }}
+                  >
+                    <Icon
+                      type="ionicon"
+                      name="duplicate-outline"
+                      color={theme.text.primary}
+                      size={22}
+                      style={{ marginRight: 10 }}
+                    />
+                  </div>,
+                  'Duplicate'
+                )}
+
                 {getToolTip(
                   <div
                     style={{
@@ -411,13 +440,24 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                       removeItem();
                     }}
                   >
-                    <img
-                      src= {SHARED_SVGS.DeleteIcon}
-                      alt="*"
-                      style={styles.iconImage}
+                    <CustomSvg
+                      colors={{ fill: theme.text.primary }}
+                      width={23}
+                      height={23}
+                      svg={SHARED_SVGS.DeleteIcon}
                     />
                   </div>,
-                  'Delete',
+                  'Delete'
+                )}
+                {getToolTip(
+                  <Icon
+                    type="entypo"
+                    name="dots-three-vertical"
+                    color={theme.text.primary}
+                    size={18}
+                    style={{ marginRight: 10, marginLeft: -2 }}
+                  />,
+                  'More'
                 )}
               </div>
             )
@@ -685,7 +725,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: '#d5d5d4',
-    display: 'flex', 
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'flex-end',
     borderRadius: 4,
