@@ -102,18 +102,55 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   };
   const parsedText = () => {
     return (
-      <span
-        style={{
-          ...theme.fontConfig.regular,
-          padding: 0,
-          margin: 0,
-          color: '#808285',
-          whiteSpace: 'nowrap',
-        }}
-        className="comms-font-size-small"
-      >
-        {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
-      </span>
+      <>
+        <CustomPopUp
+          icon={
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                padding: 0,
+                margin: 0,
+                color: '#808285',
+                whiteSpace: 'nowrap',
+              }}
+              className="comms-font-size-regular"
+            >
+              {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+            </span>
+          }
+          arrow={true}
+          color={'#9399B0'}
+          event={'hover'}
+          content={
+            <span
+              style={{
+                color: colors.white.color,
+                ...theme.fontConfig.regular,
+              }}
+              id="generic-table-cell-text"
+              className="comms-font-size-regular"
+            >
+              {uploadedProductName}
+            </span>
+          }
+          padding={'10px'}
+          border={{
+            borderRadius: 3,
+          }}
+        />
+        {/* <span
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 0,
+            margin: 0,
+            color: '#808285',
+            whiteSpace: 'nowrap',
+          }}
+          className="comms-font-size-small"
+        >
+          {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+        </span> */}
+      </>
     );
   };
   const promotionNameRender = () => {

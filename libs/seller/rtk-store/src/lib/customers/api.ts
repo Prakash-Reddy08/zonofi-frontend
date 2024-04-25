@@ -372,7 +372,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}-2`,
+          url: `hub/commerce-v2/customer/summary/${arg.principalWorkspaceId}-2?sellerWorkspaceId=${arg.principalWorkspaceId}`,
           method: 'GET',
           params: arg,
         };

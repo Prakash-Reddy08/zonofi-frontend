@@ -26,6 +26,7 @@ main.order-container {
           letter-spacing: -0.12px;
           color: #676769;
           display: flex;
+          align-items: center;
 
           .customer {
             display: flex;
@@ -141,7 +142,8 @@ main.order-container {
         z-index: 999;
         position: absolute;
         top: 45px;
-        width: 100%;
+        right: 0;
+        width: 160%;
         padding: 8px 0;
         border-radius: 8px;
         background-color: #ffffff;
@@ -150,19 +152,17 @@ main.order-container {
         overflow: scroll;
 
         .product-search-card {
-          padding: 16px;
+          padding: 14px 16px;
           display: flex;
           flex-direction: row;
           align-items: center;
           justify-content: space-between;
 
           .name {
-            font-size: 16px;
             line-height: 21px;
           }
 
           .sub-text {
-            font-size: 12px;
             line-height: 21px;
           }
 
@@ -178,7 +178,6 @@ main.order-container {
             .add {
               color: #34a7e8;
               padding: 4px 12px;
-              font-size: 12px;
               line-height: 15px;
               border-radius: 4px;
               cursor: pointer;
@@ -221,7 +220,6 @@ main.order-container {
               color: #ffffff;
               border-radius: 4px;
               padding: 2px 4px;
-              font-size: 10px;
               text-align: center;
             }
           }
@@ -350,7 +348,6 @@ main.order-container {
         flex-direction: row;
         justify-content: center;
         align-items: center;
-        padding: 8px;
         min-width: 125px;
         gap: 8px;
         cursor: pointer;

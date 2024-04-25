@@ -1630,7 +1630,7 @@ export interface UpdatedLine {
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: any[];
   order: CreateOrderResponse;
   deletedPoLines: string[];
 }
@@ -1643,6 +1643,7 @@ export interface OrderLine {
   minOrderQty: number;
   divisionId: string;
   headDivisionId: string;
+  poFileLineId: string;
 }
 
 export interface UpdatedProductVariant {

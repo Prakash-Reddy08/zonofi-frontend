@@ -80,7 +80,7 @@ export const filtersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/products/search/${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/products/search/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
             customerWorkspaceId: arg.customerWorkspaceId,
@@ -129,7 +129,7 @@ export const filtersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/collections/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -154,7 +154,7 @@ export const filtersApi = Api.injectEndpoints({
     }),
     ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
       query: (args) => ({
-        url: 'commerce-v2/order-filter',
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args,
       }),
@@ -254,7 +254,7 @@ export const filtersApi = Api.injectEndpoints({
                 case 'WaitingForCNF':
                   return 'Waiting For CNF';
                 case 'AddingItems':
-                  return 'Draft'  
+                  return 'Draft';
                 default:
                   return status;
               }

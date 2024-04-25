@@ -87,7 +87,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id, sId } = message;
+  const { text, type, _id, sId, template } = message;
   const isPrinicpalTeamMember =
     loggedInUser !== 'distributor' &&
     ['Member', 'CFA'].includes(inviteUserType);
@@ -183,7 +183,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: (editedText || text)?.length !== 0,
+        condition:
+          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
+          (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
@@ -198,7 +200,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       forward: {
         tooltip: 'Forward Message',
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
-        condition: true,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMER ||
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+            !_.isUndefined(template)),
       },
       reply: {
         tooltip: 'Reply',
@@ -241,17 +246,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       [ChannelTypeEnum.ZOAI]: [],
     };
 
-    const msgActions: MessageActionKeys[] = channelActions[channelType].filter(
-      (x: MessageActionKeys) => {
-        let match = true;
-        if (![MessageType.TEXT, MessageType.MEDIA].includes(type)) {
-          match = match && x !== 'copy';
-        }
-        return match;
-      }
+    return (channelActions[channelType] as MessageActionKeys[]).map(
+      (action) => allActions[action]
     );
-
-    return msgActions.map((action) => allActions[action]);
   }, [
     text,
     isOwn,
