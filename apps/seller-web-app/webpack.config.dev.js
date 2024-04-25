@@ -5,7 +5,7 @@ const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
 
-const CircularDependencyPlugin = require('circular-dependency-plugin');
+// const CircularDependencyPlugin = require('circular-dependency-plugin');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -66,11 +66,11 @@ module.exports = composePlugins(
     config.externalsType = 'import';
     config.output.environment = { module: true, dynamicImport: true };
 
-    config.plugins.push(
-      new CircularDependencyPlugin({
-        exclude: /node_modules/,
-      })
-    );
+    // config.plugins.push(
+    //   new CircularDependencyPlugin({
+    //     exclude: /node_modules/,
+    //   })
+    // );
 
     config.module.rules.push(
       {

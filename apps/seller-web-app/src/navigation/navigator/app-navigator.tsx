@@ -11,6 +11,8 @@ import {
 import {
   SupportWebApp,
   SuperAdminWebApp,
+  CommerceWebApp,
+  CommsWebApp,
   AppsSubscriptionLayout,
   CreateHierarchyLayout,
   HierarchyListLayout,
@@ -134,16 +136,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
   usePubnubListener(pubnub);
 
-  const CommerceWebApp = lazy(() =>
-    import('../../screens').then(({ CommerceWebApp }) => ({
-      default: CommerceWebApp,
-    }))
-  );
-  const CommunicationWebAppScreen = lazy(() =>
-    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
-      default: CommunicationWebAppScreen,
-    }))
-  );
   const ClaimsAppWebView = lazy(() =>
     import('../../screens').then(({ ClaimsAppWebView }) => ({
       default: ClaimsAppWebView,
@@ -344,7 +336,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommsWebApp />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
@@ -598,9 +590,8 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
   if (
     location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread') || 
+    location.pathname.split('/').includes('thread') ||
     location.pathname.split('/').includes('campaigns')
-
   ) {
     matching = true;
   }

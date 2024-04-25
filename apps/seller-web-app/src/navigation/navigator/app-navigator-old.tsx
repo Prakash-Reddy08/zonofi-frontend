@@ -10,7 +10,7 @@ import {
 } from 'react-router-dom';
 import {
   CommerceWebApp,
-  CommunicationWebAppScreen,
+  CommsWebApp,
   OrdersAppWebView,
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
@@ -169,7 +169,7 @@ const AppNavigator: React.FC = () => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommsWebApp />} />
       ) : (
         <Routes>
           {connectedPOD.pod === 'pharmConnect' ? (
@@ -263,7 +263,7 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={false}
-                component={<CommunicationWebAppScreen />}
+                component={<CommsWebApp />}
               />
             }
           />
