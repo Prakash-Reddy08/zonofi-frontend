@@ -5,11 +5,11 @@ export const paymentTransactionConfig: Record<
   ColumnConfig
 > = {
   billingDocumentNumber: {
-    name: 'Billing Document Number',
+    name: 'Billing Doc No',
     headerExtra: {
       type: 'info',
       details: '',
-      title: 'Billing Document Number',
+      title: 'Billing Doc No',
     },
   },
   divisionName: {
