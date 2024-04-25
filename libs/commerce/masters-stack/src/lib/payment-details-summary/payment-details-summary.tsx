@@ -86,16 +86,29 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       size: 1,
     },
     {
-      id: 'amountPaid',
-      header: 'Amount Paid',
+      id: 'amount',
+      header: 'Amount',
       value:
         currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ?? '-',
       size: 1,
     },
     {
-      id: 'clearingDocumentNumber',
-      header: 'Clearing Document No',
-      value: paymentDetails?.partyAccountBook?.clearingDocNum ?? '-',
+      id: 'balance',
+      header: 'Remaining Amt',
+      value:
+        currencyFormat.format(Number(paymentDetails?.remaingBalance ?? 0)) ??
+        '-',
+      size: 1,
+    },
+    {
+      id: 'clearingDocNumber',
+      header: 'Clearing Doc No',
+      value: (
+        <TexWithTruncate
+          title={paymentDetails?.partyAccountBook?.clearingDocNum ?? '-'}
+          truncateValue={15}
+        />
+      ),
       size: 1,
     },
   ];
@@ -108,7 +121,11 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 190 },
+          {
+            width: 170,
+            marginRight: item?.id === 'transactionReference' ? 25 : 0,
+            marginLeft: item?.id === 'transactionReference' ? -22 : 0,
+          },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,

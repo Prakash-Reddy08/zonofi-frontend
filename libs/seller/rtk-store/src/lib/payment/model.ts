@@ -223,6 +223,7 @@ export interface OfflinePaymentDetails {
   inviteId: string;
   paymentDate: string;
   amountPaid: number;
+  remaingBalance: number;
   allocatedAmount: number;
   currencyCode: string;
   status: string;

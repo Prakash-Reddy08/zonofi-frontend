@@ -113,7 +113,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </Text>
         ),
         action:
-          ledger.paymentId && ledger?.transactionType !== 'CN' ? (
+          (ledger.paymentId || ledger?.transactionType === 'CN') &&
+          ledger?.transactionType !== 'DN' ? (
             <TouchableOpacity
               onPress={() => {
                 setSelectedId(ledger?.id);

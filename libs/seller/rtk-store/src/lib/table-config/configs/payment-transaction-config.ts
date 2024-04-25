@@ -8,7 +8,7 @@ export const paymentTransactionConfig: Record<
     name: 'Billing Doc No',
     headerExtra: {
       type: 'info',
-      details: '',
+      details: 'Invoice/Debit Note',
       title: 'Billing Doc No',
     },
   },
@@ -16,11 +16,11 @@ export const paymentTransactionConfig: Record<
    name: 'Division'
   },
   invoiceDate: {
-    name: 'Invoice Date',
+    name: 'Date',
     sortField: 'date',
     headerExtra: {
       type: 'info',
-      details: 'Created Invoice Date',
+      details: 'Created Date',
       title: 'Invoice Date',
     },
   },
@@ -35,7 +35,7 @@ export const paymentTransactionConfig: Record<
   },
 
   invoiceAmount: {
-    name: 'Invoice Amount',
+    name: 'Amount',
     sortField: 'invoiceAmount',
     // headerExtra: {
     //   type: 'info',
@@ -49,7 +49,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'amountCleared',
     headerExtra: {
       type: 'info',
-      details: '',
+      details: 'Cleared from the current payment',
       title: 'Amount Cleared',
     },
     alignment: 'flex-end',
@@ -59,7 +59,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'totalSettled',
     headerExtra: {
       type: 'info',
-      details: '',
+      details: 'Total Doc amount settled',
       title: 'Total Settled',
     },
     alignment: 'flex-end',
@@ -69,7 +69,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'totalPending',
     headerExtra: {
       type: 'info',
-      details: '',
+      details: 'Balance Amount',
       title: 'Total Pending',
     },
     alignment: 'flex-end',

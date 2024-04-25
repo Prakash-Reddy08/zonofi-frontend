@@ -7,7 +7,7 @@ import {
   ColumnKey,
   currencyFormat,
   ThemeContext,
-  TexWithTruncate
+  TexWithTruncate,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
@@ -45,13 +45,21 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
   const getRowCellDataMap = (payments: PaymentInvoiceMap[]) => {
     return payments?.map((item) => {
       return {
-        billingDocumentNumber: item?.invoice?.docNumber,
-        divisionName: (item?.divisionName || item?.invoice?.divisionName) ? (
+        billingDocumentNumber: (
           <TexWithTruncate
-            title={item?.divisionName || item?.invoice?.divisionName}
-            truncateValue={15}
+            title={item?.invoice?.docNumber}
+            truncateValue={20}
           />
-        ) : '-',
+        ),
+        divisionName:
+          item?.divisionName || item?.invoice?.divisionName ? (
+            <TexWithTruncate
+              title={item?.divisionName || item?.invoice?.divisionName}
+              truncateValue={15}
+            />
+          ) : (
+            '-'
+          ),
         invoiceDate: formatDate(item?.invoice?.invoiceDate),
         dueDate: formatDate(item?.invoice?.dueDate),
         transactionType: getDocType(item?.invoice.docType),
