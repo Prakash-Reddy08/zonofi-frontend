@@ -1,0 +1,293 @@
+import {
+  POLineData,
+  dispatch,
+  getSelectedPos,
+  getSelectedPrincipalAccount,
+  getTabsCurrentIndex,
+  getWorkspaceId,
+  showToast,
+  store,
+  updateSelectedPos,
+  useAppSelector,
+  useCheckoutOrdersMutation,
+  useDeleteFromActiveOrderMutation,
+  useDeletePoFileMutation,
+  useLazyGetEventsQuery,
+} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ZONOAPPROUTES } from '../constants';
+import {
+  CheckoutModal,
+  CongratulationsCartModal,
+  OrderDetailsCheckoutModal,
+} from '../cart-stack';
+import { SearchBottomSheetModal } from './search-modal';
+import _ from 'lodash';
+import moment from 'moment';
+
+interface CartScreenModalGroupProps {
+  navigation: any;
+  enableOrderDetailsCheckOutModal?: boolean;
+}
+
+export const CartScreenModalGroup = forwardRef(
+  (
+    props: CartScreenModalGroupProps,
+    ref: Ref<CartScreenModalGroupRefObject>
+  ) => {
+    const { navigation, enableOrderDetailsCheckOutModal = true } = props;
+    const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+    const [isDeleteModal, setIsDeleteModal] = React.useState(false);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
+
+    const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
+    const [deletePoId, setDeletePoId] = React.useState<string>('');
+    const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+    const [deleteManualOrder, manualOrderDeleteResponse] =
+      useDeleteFromActiveOrderMutation();
+    const [deletePo, deletePoResponse] = useDeletePoFileMutation();
+    const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
+    const orderDetailsCheckoutModalRef = React.useRef<BottomSheet>(null);
+    const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+    const searchModalRef = React.useRef<BottomSheetModal>(null);
+    const [fetchEvents] = useLazyGetEventsQuery();
+    const workspaceId = useAppSelector(getWorkspaceId);
+
+    const showCheckOutModal = () => {
+      checkoutModalRef?.current?.present();
+      setIsDeleteModal(false);
+    };
+
+    const hideCheckOutModal = () => {
+      checkoutModalRef?.current?.dismiss();
+    };
+
+    const hideOrderDetailsCheckOutModal = () => {
+      orderDetailsCheckoutModalRef?.current?.close();
+    };
+    const showCongratulationsCartModal = () => {
+      congratulationsCartModalRef?.current?.present();
+    };
+    const hideCongratulationsCartModal = () => {
+      congratulationsCartModalRef?.current?.dismiss();
+    };
+
+    const showOrderDetailsCheckOutModal = () => {
+      orderDetailsCheckoutModalRef?.current?.expand();
+    };
+
+    const showSearchModal = () => {
+      searchModalRef?.current?.present();
+    };
+
+    const navigateToOrders = () => {
+      navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+      hideCongratulationsCartModal();
+    };
+
+    React.useImperativeHandle(ref, () => ({
+      onDeletePress,
+      showOrderDetailsCheckOutModal,
+      showSearchModal,
+      onDeletePoFile,
+      deletePoFileLineIdsInThePoFile,
+      showCheckOutModal,
+    }));
+
+    const onManualDelete = () => {
+      deleteManualOrder({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+        lines: deleteLines?.map((x) => ({
+          orderId: x?.orderId,
+          orderLineId: x?.orderLineId,
+        })),
+      });
+    };
+
+    const onPoFileDelete = () => {
+      if (deleteLines.length > 0) {
+        deletePo({
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          poFileLineIds: deleteLines?.map((x) => x.poFileLineId),
+          poFileId: deletePoId,
+          customerId: selectedPrincipal?.inviteId,
+        });
+      } else {
+        deletePo({
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          poFileId: deletePoId,
+          customerId: selectedPrincipal.inviteId,
+        });
+      }
+    };
+
+    const onDeletePress = (data: POLineData[]) => {
+      setDeleteLines(data);
+      showCheckOutModal();
+      setIsDeleteModal(true);
+    };
+
+    function deletePoFileLineIdsInThePoFile<T>(data: T[], poFileId: string) {
+      setDeleteLines(data);
+      setDeletePoId(poFileId);
+      showCheckOutModal();
+      setIsDeleteModal(true);
+    }
+
+    const onDeletePoFile = (id: string) => {
+      setDeletePoId(id);
+      showCheckOutModal();
+      setIsDeleteModal(true);
+    };
+
+    const selectedPos = useAppSelector(getSelectedPos);
+    const onCheckout = () => {
+      if (selectedPrincipal) {
+        checkout({
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          customerId: selectedPrincipal?.inviteId,
+          poFileIds: selectedPos,
+        });
+      }
+    };
+
+    React.useEffect(() => {
+      if (
+        checkoutResponse?.isSuccess &&
+        checkoutResponse.data &&
+        checkoutResponse.data.orders?.length > 0
+      ) {
+        hideOrderDetailsCheckOutModal();
+        hideCheckOutModal();
+        showCongratulationsCartModal();
+        fetchEvents({
+          workspaceId: workspaceId,
+          params: {
+            startDate: moment().format('MM-DD-YYYY'),
+            pageNo: 1,
+          },
+        });
+      } else if (
+        checkoutResponse?.isError ||
+        checkoutResponse?.data?.orders?.length === 0
+      ) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Failed to checkout order',
+            responseStatus: '',
+            type: ErrorVariants.DANGER,
+          })
+        );
+        hideCheckOutModal();
+      }
+    }, [checkoutResponse]);
+
+    React.useEffect(() => {
+      if (
+        manualOrderDeleteResponse?.isSuccess &&
+        manualOrderDeleteResponse?.data
+      ) {
+        hideCheckOutModal();
+        setDeleteLines([]);
+      } else if (manualOrderDeleteResponse?.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `Error deleting manual order`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.DANGER,
+          })
+        );
+        hideCheckOutModal();
+      }
+    }, [manualOrderDeleteResponse]);
+
+    React.useEffect(() => {
+      if (deletePoResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `Error deleting PO file`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.DANGER,
+          })
+        );
+        hideCheckOutModal();
+      } else if (deletePoResponse.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: deletePoResponse.data.message,
+            responseStatus: 'SUCCESS',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        hideCheckOutModal();
+        if (
+          _.isNil(deletePoResponse.originalArgs.poFileLineIds) ||
+          _.isEmpty(deletePoResponse.originalArgs.poFileLineIds)
+        ) {
+          updateSelectedPos([]);
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.CART_SCREEN,
+          });
+        }
+      }
+      setDeletePoId('');
+    }, [deletePoResponse]);
+
+    React.useEffect(() => {
+      if (currentTabIndex !== 0) {
+        hideOrderDetailsCheckOutModal();
+      } else {
+        showOrderDetailsCheckOutModal();
+      }
+    }, [currentTabIndex]);
+
+    return (
+      <React.Fragment>
+        <CheckoutModal
+          ref={checkoutModalRef}
+          variant={isDeleteModal ? 'delete' : 'success'}
+          cancelButtonOnPress={hideCheckOutModal}
+          primaryButtonOnPress={() => {
+            if (isDeleteModal) {
+              if (currentTabIndex === 0) onManualDelete();
+              else onPoFileDelete();
+            } else onCheckout();
+          }}
+          isLoading={
+            isDeleteModal
+              ? manualOrderDeleteResponse?.isLoading ||
+                deletePoResponse?.isLoading
+              : checkoutResponse?.isLoading
+          }
+          deleteLinesCount={deleteLines?.length}
+        />
+        <CongratulationsCartModal
+          ordersCount={checkoutResponse?.data?.orders?.length}
+          ref={congratulationsCartModalRef}
+          navigateToOrders={navigateToOrders}
+        />
+
+        {enableOrderDetailsCheckOutModal && (
+          <OrderDetailsCheckoutModal
+            ref={orderDetailsCheckoutModalRef}
+            onPress={() => {
+              showCheckOutModal();
+              setIsDeleteModal(false);
+            }}
+          />
+        )}
+
+        <SearchBottomSheetModal ref={searchModalRef} />
+      </React.Fragment>
+    );
+  }
+);

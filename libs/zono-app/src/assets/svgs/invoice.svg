@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="74" height="64" viewBox="0 0 74 64">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#faa4cd"/>
+      <stop offset="1" stop-color="#f25aa5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#fca0cf"/>
+      <stop offset="1" stop-color="#e2338a"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_364643" data-name="Group 364643" transform="translate(-298 -595)">
+    <rect id="Rectangle_115610" data-name="Rectangle 115610" width="74" height="64" rx="8" transform="translate(298 595)" fill="#ffe2f1"/>
+    <g id="icons8-activity_history" transform="translate(315 607)">
+      <path id="Path_345326" data-name="Path 345326" d="M30.105,5,26.842,8.263,23.579,5,20.316,8.263,17.053,5,13.789,8.263,10.526,5,7.263,8.263,4,5V30.7H30.105Z" transform="translate(0)" fill="url(#linear-gradient)"/>
+      <path id="Path_345327" data-name="Path 345327" d="M10,14h9.789v1.632H10Zm12.237,0h4.079v1.632H22.237ZM10,17.263h4.895v1.632H10Zm7.342,0h8.974v1.632H17.342ZM10,20.526h3.263v1.632H10Zm5.711,0h4.895v1.632H15.711Zm7.342,0h3.263v1.632H23.053Z" transform="translate(-1.105 -1.658)" fill="#ffb9dd"/>
+      <path id="Path_345328" data-name="Path 345328" d="M33.172,30H9.514L9.478,40.605s22.5,0,23.658,0c2.478.007,4.495-2.361,4.5-5.289S35.649,30.007,33.172,30Z" transform="translate(-1.009 -4.605)" fill="#ffa1d1"/>
+      <path id="Path_345329" data-name="Path 345329" d="M10,26h8.158v1.632H10Zm9.789,0h6.526v1.632H19.789Z" transform="translate(-1.105 -3.868)" fill="#ffb9dd"/>
+      <path id="Path_345330" data-name="Path 345330" d="M8.5,30C6.026,29.993,4.01,32.361,4,35.289S5.991,40.6,8.469,40.605s4.495-2.361,4.5-5.289S10.982,30.007,8.5,30Z" transform="translate(0 -4.605)" fill="url(#linear-gradient-2)"/>
+      <path id="Path_345331" data-name="Path 345331" d="M9.047,33C8.085,33,7.007,34.217,7,35.85a3.321,3.321,0,0,0,.794,2.223,1.771,1.771,0,0,0,1.235.638h0c.961,0,2.04-1.217,2.047-2.85S10.013,33,9.05,33Z" transform="translate(-0.553 -5.158)" fill="#b42b72"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,278 @@
+import {
+  DrawerContentComponentProps,
+  DrawerContentScrollView,
+  DrawerItem,
+} from '@react-navigation/drawer';
+import { LayoutChangeEvent, Text, View } from 'react-native';
+import { Avatar } from '../common';
+import {
+  dispatch,
+  getUserData,
+  getWorkspace,
+  logOut,
+  store,
+} from '@zonofi/seller-rtk-store';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
+import { colors, globalStyles } from '../styles';
+import { SVGS } from '../assets';
+import { getFormattedName, useGetLoggedInUserType } from '../helpers';
+import { ScrollView } from 'react-native-gesture-handler';
+import React from 'react';
+import { InviteUserType, LoggedInUserType } from '../types';
+import { Divider } from 'react-native-paper';
+
+export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
+  props
+) => {
+  const user = getUserData(store.getState());
+  const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
+  const workspaceName = getWorkspace(store.getState())?.spaceName;
+  const [height, setHeight] = React.useState(50);
+  const loggedInUserType = useGetLoggedInUserType();
+  const firmNameWithLabel = `${
+    isSalesRoleEnabled ? 'Sales Rep · ' : ''
+  }${getFormattedName(workspaceName || '')}`;
+
+  const onLayoutChange = (event: LayoutChangeEvent) => {
+    setHeight(event.nativeEvent.layout.height);
+  };
+
+  const profilePicTag = React.useMemo(() => {
+    let tag = user?.workspaceRoles?.[0];
+
+    if (
+      user?.workspaceRoles?.length > 1 &&
+      loggedInUserType === LoggedInUserType.CFA
+    ) {
+      if (user.workspaceRoles[0] === Strings.ADM) {
+        tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
+      } else {
+        tag = user.workspaceRoles[1];
+      }
+    } else if (
+      user?.workspaceRoles?.length > 0 &&
+      user.workspaceRoles[0] === Strings.ADM
+    ) {
+      tag = Strings.ADMIN;
+    }
+
+    return tag;
+  }, [user, loggedInUserType]);
+
+  const topItem = [
+    {
+      name: Strings.FIRM_DETAILS,
+      icon: <SVGS.FirmBlack />,
+      onPress: () => {
+        props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
+        });
+        props.navigation.closeDrawer();
+      },
+    },
+    {
+      name: Strings.MY_TEAM,
+      icon: <SVGS.TeamDarkBlue />,
+      onPress: () => {},
+    },
+  ];
+  const bottomItem = [
+    {
+      name: Strings.CONFIG_SETTINGS,
+      icon: <SVGS.SettingsGrey />,
+      onPress: () => {},
+    },
+    {
+      name: Strings.NOTIFICATION_SETTINGS,
+      icon: <SVGS.BellGrey />,
+      onPress: () => {
+        props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
+        });
+        props.navigation.closeDrawer();
+      },
+    },
+    {
+      name: Strings.HELP,
+      icon: <SVGS.HelpGrey />,
+      onPress: () => {
+        props.navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.HELP_SCREEN,
+        });
+        props.navigation.closeDrawer();
+      },
+    },
+    {
+      name: Strings.ABOUT,
+      icon: <SVGS.HelpGrey />,
+      onPress: () => {
+        props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.ABOUT_SCREEN,
+        });
+        props.navigation.closeDrawer();
+      },
+    },
+    {
+      name: Strings.LOGOUT,
+      icon: <SVGS.LogoutRed />,
+      onPress: () => {
+        dispatch(logOut());
+      },
+      color: '#DE350B',
+    },
+  ];
+  return (
+    <DrawerContentScrollView
+      scrollEnabled={false}
+      {...props}
+      style={[globalStyles.flexColumn, globalStyles.pV16]}
+    >
+      <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
+        <Avatar
+          title={user?.firstName || ''}
+          profileUrl={user.profilePic}
+          size={56}
+        />
+        <View style={[globalStyles.gap6, globalStyles.mL16]}>
+          <View style={[globalStyles.flexRow, globalStyles.gap6]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold20,
+                globalStyles.pV2,
+                globalStyles.lineHeight20,
+                { color: '#091E42', maxWidth: ACTUAL_WIDTH * 0.6 },
+              ]}
+            >
+              {getFormattedName(user?.firstName)}
+            </Text>
+            {profilePicTag && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight14,
+                  globalStyles.textAlignCenter,
+                  globalStyles.borderRd4,
+                  globalStyles.pV2,
+                  globalStyles.pH6,
+                  {
+                    color: '#2ABB7F',
+                    backgroundColor: '#CDFAE4',
+                    alignSelf: 'flex-start',
+                  },
+                ]}
+              >
+                {profilePicTag}
+              </Text>
+            )}
+          </View>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.lineHeight14,
+              {
+                color: '#626F86',
+              },
+            ]}
+          >
+            {`${user?.email || ''} ${
+              user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
+            }`}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.lineHeight14,
+              {
+                color: '#626F86',
+              },
+            ]}
+          >
+            {firmNameWithLabel}
+          </Text>
+        </View>
+      </View>
+      <Divider
+        style={{
+          backgroundColor: colors['lightTheme'].chineseWhite,
+          height: 1,
+          marginTop: 16,
+        }}
+      />
+      <ScrollView
+        style={[
+          [
+            globalStyles.flex1,
+            {
+              height: ACTUAL_HEIGHT - (height + 120),
+              borderBottomRightRadius: 16,
+            },
+          ],
+        ]}
+        contentContainerStyle={[
+          globalStyles.flex1,
+          globalStyles.flexColJcSpaceBetn,
+        ]}
+        scrollEnabled={true}
+      >
+        <View>
+          {topItem.map((item, index) => (
+            <DrawerItem
+              key={index}
+              label={({ focused }) => (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium18,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {item.name}
+                </Text>
+              )}
+              icon={({ focused }) => item.icon}
+              onPress={item.onPress}
+            />
+          ))}
+        </View>
+        <View>
+          {bottomItem.map((item, index) => (
+            <DrawerItem
+              key={index}
+              label={({ focused }) => (
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium18,
+                    { color: item?.color || '#626F86' },
+                  ]}
+                >
+                  {item.name}
+                </Text>
+              )}
+              icon={({ focused }) => item.icon}
+              onPress={item.onPress}
+            />
+          ))}
+          <DrawerItem
+            label={({ focused }) => (
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular16,
+                  globalStyles.lineHeight16,
+                  globalStyles.mB18,
+                  { color: '#B3B9C4', letterSpacing: -0.14 },
+                ]}
+              >
+                {Strings.POWERED_BY_ZOTOK}
+              </Text>
+            )}
+            onPress={() => {}}
+          />
+        </View>
+      </ScrollView>
+    </DrawerContentScrollView>
+  );
+};

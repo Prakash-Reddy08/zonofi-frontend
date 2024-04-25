@@ -151,7 +151,8 @@
       ],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+      "zono-app": ["libs/zono-app/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
