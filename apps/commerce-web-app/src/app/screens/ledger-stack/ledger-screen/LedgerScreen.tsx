@@ -155,7 +155,6 @@ export const LedgerScreen: React.FC = () => {
 
   const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
 
-  console.log('dateSelectionRange', location.state?.dateSelectionRange, dateSelectionRange)
 
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
@@ -194,7 +193,6 @@ export const LedgerScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
-    console.log('selectedDateFilters', !_.isEmpty(selectedDateFilters), dateSelectionRange.startDate)
     const formattedStartDate = !_.isEmpty(selectedDateFilters) || !_.isEmpty(location.state?.dateSelectionRange)
       ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
       : startDate;
