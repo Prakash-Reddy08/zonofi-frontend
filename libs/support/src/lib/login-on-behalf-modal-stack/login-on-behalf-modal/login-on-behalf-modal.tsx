@@ -3,14 +3,14 @@ import { Modal } from '@zonofi/shared';
 import React, { Dispatch, SetStateAction, useState } from 'react';
 import { LoginOnBehalfContent } from '../login-on-behalf-modal-content/login-on-behalf-modal-content';
 
-type Props = {
+interface Props {
   modalOpen: boolean;
   setModalOpen: Dispatch<SetStateAction<boolean>>;
   onConfirm: () => void;
   selectedUserData: WorkspaceRoleEntry;
-};
+}
 
-export const LoginOnBehalfModal = ({
+export const LoginOnBehalfModal: React.FC<any> = ({
   modalOpen,
   setModalOpen,
   onConfirm,

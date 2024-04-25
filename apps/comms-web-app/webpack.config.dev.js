@@ -3,6 +3,8 @@ const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
 
+// const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+
 const moduleFederationConfig = require('./module-federation.config');
 
 module.exports = composePlugins(
@@ -31,6 +33,15 @@ module.exports = composePlugins(
       })
     );
 
+    // config.plugins.push(
+    //   new MiniCssExtractPlugin({
+    //     // Options similar to the same options in webpackOptions.output
+    //     // both options are optional
+    //     filename: '[name].css',
+    //     chunkFilename: '[name].css',
+    //   })
+    // );
+
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
@@ -47,6 +58,20 @@ module.exports = composePlugins(
           name: 'static/media/[path][name].[ext]',
         },
       },
+      // {
+      //   test: /\.scss$/,
+      //   use: [
+      //     {
+      //       loader: 'css-loader',
+      //       options: {
+      //         modules: true,
+      //         sourceMap: true,
+      //         importLoader: 2,
+      //       },
+      //     },
+      //     'sass-loader',
+      //   ],
+      // },
       {
         test: /\.(js|jsx|ts||tsx)$/,
         exclude: function (content) {

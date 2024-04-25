@@ -4,16 +4,6 @@
   "sourceRoot": "libs/support/src",
   "projectType": "library",
   "targets": {
-    "build": {
-      "executor": "@nrwl/js:tsc",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "outputPath": "dist/libs/support",
-        "main": "libs/support/src/index.ts",
-        "tsConfig": "libs/support/tsconfig.lib.json",
-        "assets": ["libs/support/*.md"]
-      }
-    },
     "lint": {
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],

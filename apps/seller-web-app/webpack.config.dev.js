@@ -81,6 +81,10 @@ module.exports = composePlugins(
           name: 'static/media/[path][name].[ext]',
         },
       },
+      // {
+      //   test: /\.scss$/,
+      //   loader: require.resolve('sass-loader'),
+      // },
       {
         test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
