@@ -29,7 +29,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 interface PaymentRequestCardProps {
   isOwn: boolean;
   data: PaymentMesssage;
-  media?: Media;
+  media?: string;
   messageId: string;
   messageTimetoken: string;
   actions?: MessageAction;
@@ -140,7 +140,8 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     theme,
     channelName,
     data,
-    media?.cUrl || media?.path || ''
+    media
+    // media?.cUrl || media?.path || ''
   )[variant];
 
   return cardData ? (

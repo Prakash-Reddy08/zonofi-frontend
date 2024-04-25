@@ -81,14 +81,29 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
     } as MessagePayload;
     if (selectedOption === 'customer') {
       msg.template = message.template;
+      if (message.type === MessageType.FORWARD) {
+        msg.data = message.data;
+      }
     }
     return msg;
   };
 
   const forwardMessage = async (channel: string) => {
-    const msg = updateMessage();
-
+    const msg = updateMessage(channel);
     await publishMessage(channel, msg, userDetails?.id);
+  };
+
+  const onForwardMessage = () => {
+    if (selectedOption === 'customer') {
+      forwardToCustomer({
+        sellerWorkspaceId: workspaceId,
+        inviteIds: selectedIds,
+        message: updateMessage(),
+      });
+    } else {
+      selectedIds.map((id) => forwardMessage(id));
+    }
+    onClose();
   };
 
   return (
@@ -142,18 +157,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           className={`pn-forward__button ${
             selectedIds.length === 0 ? 'pn-forward__button__disabled' : ''
           }`}
-          onClick={() => {
-            if (selectedOption === 'customer') {
-              forwardToCustomer({
-                sellerWorkspaceId: workspaceId,
-                inviteIds: selectedIds,
-                message: updateMessage(),
-              });
-            } else {
-              selectedIds.map((id) => forwardMessage(id));
-              onClose();
-            }
-          }}
+          onClick={onForwardMessage}
         >
           <div
             className={`pn-forward__button__text ${

@@ -87,7 +87,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id, sId } = message;
+  const { text, type, _id, sId, template } = message;
   const isPrinicpalTeamMember =
     loggedInUser !== 'distributor' &&
     ['Member', 'CFA'].includes(inviteUserType);
@@ -183,7 +183,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: (editedText || text)?.length !== 0,
+        condition:
+          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
+          (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
@@ -201,7 +203,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         condition:
           channelType === ChannelTypeEnum.CUSTOMER ||
           (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-            type === MessageType.WHATSAPP_TEMPLATE),
+            !_.isUndefined(template)),
       },
       reply: {
         tooltip: 'Reply',
