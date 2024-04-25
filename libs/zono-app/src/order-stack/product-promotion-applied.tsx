@@ -8,22 +8,23 @@ import { colors, globalStyles } from '../styles';
 interface ProductPromotionProps {
   scheme: Scheme;
   savings?: number;
-  item?: LineData | POLines;
+  unitPrice: string;
+  linePrice: string;
 }
 
 export const ProductPromotionApplied: React.FC<ProductPromotionProps> = ({
   scheme,
   savings,
-  item,
+  unitPrice,
+  linePrice,
 }) => {
-
   const getPromotionText = () => {
     let promotion = { offer: '', order: '', savings: '' };
 
     if (scheme) {
       const { promotionType, qtyY, discountPercentage, minimumQty } = scheme;
-      const discount = Number(item.unitPrice) * Number(qtyY);
-      const total = (discountPercentage / 100) * Number(item?.linePrice);
+      const discount = Number(unitPrice) * Number(qtyY);
+      const total = (discountPercentage / 100) * Number(linePrice);
       switch (promotionType) {
         case SchemeTypes.BUYXGETY:
           promotion = {

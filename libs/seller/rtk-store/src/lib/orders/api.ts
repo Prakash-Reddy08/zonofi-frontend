@@ -81,7 +81,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
-        url: 'commerce-v2/orders',
+        url: 'hub/commerce-v2/orders',
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -318,7 +318,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),

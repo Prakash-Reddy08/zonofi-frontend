@@ -190,7 +190,6 @@ export const OrderDetailsScreen: React.FC<
         {response?.data?.lines?.map((item, index) => (
           <View style={[globalStyles.pH12]}>
             <OrderedProductsListItem
-              item={{ ...item, ...item?.productVariant }}
               navigateToProduct={() =>
                 item?.productVariant?.id &&
                 navigateToProductDetails(item?.productVariant?.id)
@@ -213,6 +212,10 @@ export const OrderDetailsScreen: React.FC<
               promotionPrice={Number(item.discountedLinePrice)}
               invoicedItems={item?.invoiceLineSummary?.totalQty}
               showDivider={index !== response?.data?.lines?.length - 1}
+              uploadedProductName={item?.uploadedProductName}
+              lineTax={item?.lineTax}
+              discountedLinePrice={item?.discountedLinePrice}
+              linePrice={item.linePrice}
             />
           </View>
         ))}
@@ -279,6 +282,12 @@ export const OrderDetailsScreen: React.FC<
             promotionId={item.promotionIds}
             promotionPrice={Number(item.discountedLinePrice)}
             invoicedItems={item?.invoiceLineSummary?.totalQty}
+            // @ts-ignore
+            uploadedProductName={item?.uploadedProductName}
+            // @ts-ignore
+            lineTax={item?.lineTax || '0'}
+            discountedLinePrice={item?.discountedLinePrice}
+            linePrice={item?.linePrice}
           />
         )}
       />

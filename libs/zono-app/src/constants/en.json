@@ -41,6 +41,7 @@
   "VIEW_OFFERS_PROMOTIONS": "View Offers / Promotions",
   "INVOICE_NUMBER": "Invoice Number",
   "INVOICE_QTY": "Invoiced Qty",
+  "INVOICE_DETAILS": "Invoice Details",
   "SETTLED": "Settled",
   "ORDER_NUMBER": "Order Number",
   "ORDER_SAVINGS": "Order Savings",
@@ -604,5 +605,14 @@
   "LOCATION_REQUEST_TIMOUT_MESSAGE": "Location request timed out",
   "ACCEPTED": "Accepted",
   "USER_LOCKED": "User is Locked",
-  "SElECT_CUSTOMER_TEXT": "Please select a customer to initiate the order placement !!"
+  "SElECT_CUSTOMER_TEXT": "Please select a customer to initiate the order placement !!",
+  "LR_NUMBER": "LR Number",
+  "LR_Date": "LR Date",
+  "NO_BOXES": "No. Of Boxes",
+  "GOODS_RECIEVED_ON": "Goods Received on",
+  "VEHICLE_DETAILS": "Vehicle Details",
+  "LR_DETAILS": "LR DETAILS",
+  "X_PRODUCTS_INVOICED": "X PRODUCTS INVOICED",
+  "INVOICED_ITEMS": "Invoiced Items:",
+  "INVOICED_AMOUNT": "Invoiced Amount:"
 }

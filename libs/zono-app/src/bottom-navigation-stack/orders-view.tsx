@@ -166,6 +166,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       params: {
         customerWorkspaceId: customerWorkspaceId,
         workspaceId: sellerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
       },
       body: {
         workspaceId: sellerWorkspaceId,
