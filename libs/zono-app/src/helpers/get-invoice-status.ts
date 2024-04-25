@@ -26,6 +26,7 @@ export const getInvoiceStyle = (status: string) => {
         backgroundColor: colors['lightTheme'].roseQuartz,
         text: colors['lightTheme'].limeGreen,
       };
+    case InvoiceStatusEnum.OVER_DUE:
     case InvoiceStatusEnum.CANCELLED:
       return {
         backgroundColor: colors['lightTheme'].cherryRedOpacity10,
