@@ -50,6 +50,11 @@ export interface Invoice {
   erpOrderNmber: string;
 }
 
+export interface InvoiceDetailsRequest {
+  workspaceId: string;
+  inviteId: string;
+}
+
 export interface CustomersEntity {
   sellerWorkspaceId: string;
   buyerWorkspaceId: string;

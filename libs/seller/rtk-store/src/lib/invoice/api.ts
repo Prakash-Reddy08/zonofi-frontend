@@ -22,6 +22,7 @@ import {
   InvoiceAgingGraphDataResponse,
   GraphDataRequest,
   InvoiceReportsGraphDataResponse,
+  InvoiceDetailsRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -137,11 +138,13 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    getInvoiceDetails: builder.query<Invoice, string>({
+    getInvoiceDetails: builder.query<Invoice, InvoiceDetailsRequest>({
       query(arg) {
+        const { inviteId, ...params } = arg;
         return {
-          url: `invoiceservice/invoice/${arg}?includePayment=true`,
+          url: `invoiceservice/invoice/${inviteId}?includePayment=true`,
           method: 'GET',
+          params: params,
         };
       },
     }),
