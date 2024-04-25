@@ -210,6 +210,8 @@ export interface PaymentList {
   teamMemberName: string;
   source: string;
   invoices: PaymentInvoices[];
+  clearingDocNum?: string;
+  invoiceRefNum?: string;
 }
 
 export interface OfflinePaymentDetails {
@@ -253,8 +255,7 @@ export interface OfflinePaymentDetails {
   statusCode: number;
   responseStatus: string;
   clearingDate: string;
-  clearingDocumentNo: any;
-  divisionName: string;
+  partyAccountBook: PaymentList;
 }
 
 export interface PaymentInvoiceMap {
@@ -265,6 +266,7 @@ export interface PaymentInvoiceMap {
   invoiceId: string;
   paymentTransactionId: string;
   invoice: InvoiceMap;
+  divisionName?: string;
 }
 
 export interface InvoiceMap {
@@ -288,6 +290,7 @@ export interface InvoiceMap {
   workspaceId: string;
   inviteId: string;
   linkedWorkspacesId: string;
+  divisionName?: string;
 }
 
 export interface PaymentInvoices {
@@ -312,6 +315,7 @@ export interface PaymentInvoices {
   inviteId: string;
   linkedWorkspacesId: string;
   amountCleared: number;
+  divisionName: string;
 }
 
 export interface RecordPaymentRequest {

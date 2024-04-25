@@ -996,6 +996,7 @@ export type CFAListColumnKey =
 
 export type PaymentTransactionKey =
   | 'billingDocumentNumber'
+  | 'divisionName'
   | 'invoiceDate'
   | 'dueDate'
   | 'invoiceAmount'

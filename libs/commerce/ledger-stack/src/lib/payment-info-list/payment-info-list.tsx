@@ -45,6 +45,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
     return payments?.map((item) => {
       return {
         billingDocumentNumber: item?.invoice?.docNumber,
+        divisionName: (item?.divisionName || item?.invoice?.divisionName) ?? '-',
         invoiceDate: formatDate(item?.invoice?.invoiceDate),
         dueDate: formatDate(item?.invoice?.dueDate),
         transactionType: getDocType(item?.invoice.docType),

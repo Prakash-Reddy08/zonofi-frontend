@@ -155,6 +155,8 @@ export const LedgerScreen: React.FC = () => {
 
   const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
 
+  console.log('dateSelectionRange', location.state?.dateSelectionRange, dateSelectionRange)
+
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
     navigate(`${location.pathname}/paymentDetails/${id}`, {
@@ -192,10 +194,11 @@ export const LedgerScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
-    const formattedStartDate = !_.isEmpty(selectedDateFilters)
+    console.log('selectedDateFilters', !_.isEmpty(selectedDateFilters), dateSelectionRange.startDate)
+    const formattedStartDate = !_.isEmpty(selectedDateFilters) || !_.isEmpty(location.state?.dateSelectionRange)
       ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
       : startDate;
-    const formattedEndDate = !_.isEmpty(selectedDateFilters)
+    const formattedEndDate = !_.isEmpty(selectedDateFilters) || !_.isEmpty(location.state?.dateSelectionRange)
       ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
       : endDate;
     const inviteId =
@@ -645,6 +648,7 @@ export const LedgerScreen: React.FC = () => {
     principalWorkspaceDetails.sellerId,
     selectedFilter,
     pageSize,
+    dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     searchKey,
     selectedDivisionId,
@@ -674,7 +678,7 @@ export const LedgerScreen: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    if (isEmpty(selectedDateFilters)) {
+    if (_.isEmpty(selectedDateFilters) ) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),

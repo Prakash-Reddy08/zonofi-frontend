@@ -12,6 +12,9 @@ export const paymentTransactionConfig: Record<
       title: 'Billing Document Number',
     },
   },
+  divisionName: {
+   name: 'Division'
+  },
   invoiceDate: {
     name: 'Invoice Date',
     sortField: 'date',
