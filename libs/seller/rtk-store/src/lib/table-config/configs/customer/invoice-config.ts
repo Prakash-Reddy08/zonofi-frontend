@@ -1,6 +1,9 @@
-import { ColumnConfig, CustomerInvoiceColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerInvoiceColumnKey } from '../../model';
 
-export const customerInvoiceConfig: Record<CustomerInvoiceColumnKey, ColumnConfig> = {
+export const customerInvoiceConfig: Record<
+  CustomerInvoiceColumnKey,
+  ColumnConfig
+> = {
   invoiceNumber: {
     name: 'Invoice Number',
     isCheckboxField: true,

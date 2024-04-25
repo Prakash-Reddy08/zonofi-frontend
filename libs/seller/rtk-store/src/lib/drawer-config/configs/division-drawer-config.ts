@@ -1,4 +1,4 @@
-import { DrawerConfigValues, DivisionDrawerKey } from '@zonofi/shared';
+import { DivisionDrawerKey, DrawerConfigValues } from '../model';
 
 export const DivisionDrawerConfig: Record<
   DivisionDrawerKey,

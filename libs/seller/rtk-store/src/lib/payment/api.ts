@@ -30,7 +30,7 @@ import {
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import { getConfigValue, getQueryParams } from '../helpers';
 import { updateReceivedPaymentsData } from './slice';
 
 export const paymentApi = Api.injectEndpoints({

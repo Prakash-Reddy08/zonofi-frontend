@@ -10,8 +10,7 @@ import {
   ListInputItemOptions,
   Operator,
   StringInputItemOptions,
-  StringInputItem,
-} from '@zonofi/shared';
+} from './enum';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 

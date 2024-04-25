@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '../helpers';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',

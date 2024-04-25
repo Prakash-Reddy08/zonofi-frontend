@@ -1,6 +1,9 @@
-import { ColumnConfig, LedgerOutstandingKey } from '@zonofi/shared';
+import { ColumnConfig, LedgerOutstandingKey } from '../model';
 
-export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig> = {
+export const ledgerOutstandingConfig: Record<
+  LedgerOutstandingKey,
+  ColumnConfig
+> = {
   documentNumber: {
     name: 'Document Number',
     isComponent: true,
@@ -51,9 +54,9 @@ export const ledgerOutstandingConfig: Record<LedgerOutstandingKey, ColumnConfig>
     sortField: 'balance',
   },
   referenceNumber: {
-    name: 'Reference Number'
+    name: 'Reference Number',
   },
   clearingDate: {
-    name: 'Clearing Date'
+    name: 'Clearing Date',
   },
 };

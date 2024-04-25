@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaOrderDetailsUploadColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaOrderDetailsUploadColumnKey } from '../../model';
 
 export const cfaOrderDetailsUploadConfig: Record<
   CfaOrderDetailsUploadColumnKey,
@@ -6,7 +6,7 @@ export const cfaOrderDetailsUploadConfig: Record<
 > = {
   sequence: {
     name: 'sequence',
-    sortField: 'sequence', 
+    sortField: 'sequence',
     alignment: 'flex-end',
     field: 'checkboxNavigate',
     isCheckboxField: true,
@@ -17,11 +17,11 @@ export const cfaOrderDetailsUploadConfig: Record<
   },
   dtProductTitle: {
     name: 'DT Product Title',
-    isComponent: true
+    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   orderedQty: {

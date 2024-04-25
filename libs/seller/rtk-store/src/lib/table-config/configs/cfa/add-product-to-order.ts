@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaAddProductToOrderConfig } from '@zonofi/shared';
+import { ColumnConfig, CfaAddProductToOrderConfig } from '../../model';
 
 export const cfaAddProductToOrderConfig: Record<
   CfaAddProductToOrderConfig,

@@ -1,4 +1,3 @@
-import { ListInputItemOptions, getQueryParams } from '@zonofi/shared';
 import { Api } from '../api/root-api';
 import {
   AssignDivisionRequest,
@@ -10,7 +9,8 @@ import {
   HeadDivision,
   CreateHeadDivision,
 } from './model';
-import { addListInputItems } from '../filter';
+import { ListInputItemOptions, addListInputItems } from '../filter';
+import { getQueryParams } from '../helpers';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({

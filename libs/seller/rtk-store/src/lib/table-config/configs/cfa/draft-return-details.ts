@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaReturnDetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaReturnDetailsColumnKey } from '../../model';
 
 export const cfaDraftReturnConfig: Record<
   CfaReturnDetailsColumnKey,

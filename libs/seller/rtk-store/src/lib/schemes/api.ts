@@ -1,4 +1,4 @@
-import { ListInputItemOptions } from '@zonofi/shared';
+import { ListInputItemOptions } from '../helpers';
 import { Api } from '../api';
 import { addListInputItems } from '../filter';
 import {

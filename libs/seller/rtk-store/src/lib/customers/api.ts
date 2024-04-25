@@ -47,8 +47,8 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
-import { getQueryParams } from '@zonofi/shared';
 import { dispatch } from '../root';
+import { getQueryParams } from '../helpers';
 
 let INVITE_ID: string;
 let USER_ID: string;

@@ -1,4 +1,4 @@
-import { ColumnConfig, OrderDetailsUploadColumnKey } from '@zonofi/shared';
+import { ColumnConfig, OrderDetailsUploadColumnKey } from '../model';
 
 export const orderDetailsUploadConfig: Record<
   OrderDetailsUploadColumnKey,
@@ -6,7 +6,7 @@ export const orderDetailsUploadConfig: Record<
 > = {
   sequence: {
     name: 'sequence',
-    sortField: 'sequence', 
+    sortField: 'sequence',
     alignment: 'flex-end',
     field: 'checkboxNavigate',
     isCheckboxField: true,
@@ -17,11 +17,11 @@ export const orderDetailsUploadConfig: Record<
   },
   dtProductTitle: {
     name: 'DT Product Title',
-    isComponent: true
+    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },

@@ -1,4 +1,4 @@
-import { CartColumnKey, ColumnConfig, colors } from '@zonofi/shared';
+import { CartColumnKey, ColumnConfig } from '../model';
 
 export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   skuCode: {
@@ -11,14 +11,14 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
     field: 'multiLine',
   },
   dtProductTitle: {
-    name: 'DT Product Name'
+    name: 'DT Product Name',
   },
   division: { name: 'Division' },
   pts: { name: 'PTS', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   savings: {
     name: 'Scheme Savings',
-    color: colors.middleGreen.color,
+    color: '#4F9E52',
     alignment: 'flex-end',
   },
   total: { name: 'Total', alignment: 'flex-end' },

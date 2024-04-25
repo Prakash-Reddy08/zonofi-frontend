@@ -1,4 +1,4 @@
-import { ColumnConfig, CommsDetailsTeamMembersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CommsDetailsTeamMembersColumnKey } from '../../model';
 
 export const commsDetailsTeamMembersConfig: Record<
   CommsDetailsTeamMembersColumnKey,

@@ -16,7 +16,7 @@ import {
   ProductLockRequest,
 } from './model';
 import { addListInputItems } from '../filter';
-import { ListInputItemOptions } from '@zonofi/shared';
+import { ListInputItemOptions } from '../helpers';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

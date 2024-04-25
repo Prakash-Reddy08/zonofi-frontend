@@ -1,7 +1,7 @@
 import { createSelector } from 'reselect';
 import _filter from 'lodash/filter';
 import { sentTeamInvitesAdapter } from './slice';
-import { store } from '@zonofi/seller-rtk-store';
+import { store } from '../root';
 
 export const sentTeamInvitesNativeSelectors =
   sentTeamInvitesAdapter.getSelectors();

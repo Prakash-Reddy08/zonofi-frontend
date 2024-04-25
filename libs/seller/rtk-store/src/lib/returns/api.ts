@@ -21,7 +21,7 @@ import {
   CategoryEnum,
   ListInputItemOptions,
   ReturnOrderLineStatusEnum,
-} from '@zonofi/shared';
+} from '../helpers';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

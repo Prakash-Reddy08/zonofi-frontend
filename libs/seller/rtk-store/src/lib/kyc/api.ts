@@ -1,4 +1,3 @@
-import { KYCStatus } from '@zonofi/shared';
 import { Api } from '../api/root-api';
 import {
   AadharVerificationRequest,
@@ -48,7 +47,7 @@ export const kycApi = Api.injectEndpoints({
       query(params) {
         return { url: `invoiceservice/kyc`, method: 'GET', params: params };
       },
-      
+
       // async onQueryStarted(id, { dispatch, queryFulfilled }) {
       //   try {
       //     const { data } = await queryFulfilled;

@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
+import { ColumnKey, ColumnConfig, TableKey } from '../helpers';
 import {
   cfaTrackPOConfig,
   customerTrackPOConfig,

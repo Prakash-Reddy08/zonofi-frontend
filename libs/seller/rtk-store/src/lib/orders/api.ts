@@ -52,7 +52,7 @@ import { addListInputItems } from '../filter';
 import { updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
-import { ListInputItemOptions } from '@zonofi/shared';
+import { ListInputItemOptions } from '../helpers';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({

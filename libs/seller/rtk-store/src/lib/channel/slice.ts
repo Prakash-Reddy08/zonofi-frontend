@@ -9,18 +9,18 @@ import {
 } from './model';
 import { communicationApi } from './api';
 import {
-  MultiToastType,
-  UnreadMessageCount,
-  ChannelTypeEnum,
-  MessageType,
-} from '@zonofi/shared';
-import {
   updateChannelListForSearchQueryHelper,
   updateChannelListForUnreadHelper,
   getChannelsAndFolders,
 } from './helpers';
 import _ from 'lodash';
 import { MessageAction, MessagePayload } from '../message';
+import {
+  ChannelTypeEnum,
+  MessageType,
+  MultiToastType,
+  UnreadMessageCount,
+} from '../helpers';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -118,7 +118,6 @@ export const initialCommsState: CommsState = {
     message: {
       cId: '',
       sId: '',
-      //@ts-ignore
       type: MessageType.CUSTOMER_NOT_FOUND,
       _id: '',
       cAt: 0,

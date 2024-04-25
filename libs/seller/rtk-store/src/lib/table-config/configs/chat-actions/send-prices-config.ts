@@ -1,4 +1,4 @@
-import { ChatActionSendPricesColumnKey, ColumnConfig } from '@zonofi/shared';
+import { ChatActionSendPricesColumnKey, ColumnConfig } from '../../model';
 
 export const chatActionSendPricesConfig: Record<
   ChatActionSendPricesColumnKey,
