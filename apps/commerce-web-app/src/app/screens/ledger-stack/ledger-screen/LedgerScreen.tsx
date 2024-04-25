@@ -49,6 +49,7 @@ import {
   updateListSearchInputItem,
   updateAppliedFilters,
   updateListInputItem,
+  updateCalendarInputItem
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -146,7 +147,7 @@ export const LedgerScreen: React.FC = () => {
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
   const showCreditLimit =
     configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-      CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
   const getOutstandingList = (list: PartyAccountBook[]) =>
     list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
@@ -193,10 +194,10 @@ export const LedgerScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
-    const formattedStartDate = !_.isEmpty(selectedDateFilters) || !_.isEmpty(location.state?.dateSelectionRange)
+    const formattedStartDate = !_.isEmpty(selectedDateFilters)
       ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
       : startDate;
-    const formattedEndDate = !_.isEmpty(selectedDateFilters) || !_.isEmpty(location.state?.dateSelectionRange)
+    const formattedEndDate = !_.isEmpty(selectedDateFilters)
       ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
       : endDate;
     const inviteId =
@@ -317,6 +318,25 @@ export const LedgerScreen: React.FC = () => {
     [connectedPOD]
   );
 
+
+  useEffect(() => {
+    if (!_.isEmpty(location.state?.dateSelectionRange)) {
+      setTimeout(() => {
+        dispatch(
+          updateCalendarInputItem({
+            key: `${moment(location.state?.dateSelectionRange?.startDate).format(
+              'DD MMMM YYYY'
+            )} - ${moment(location.state?.dateSelectionRange?.endDate).format(
+              'DD MMMM YYYY'
+            )}`,
+            value: 'Applied Date',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      }, 1000);
+    }
+  },[])
+
   const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const fetchV1Ledger = () => {
@@ -328,7 +348,7 @@ export const LedgerScreen: React.FC = () => {
         toDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalEnd,
         paginate: true,
         pageNo: pageNo,
-        ...(selectedTab === 1 ? {isOutstanding: true} : {}),
+        ...(selectedTab === 1 ? { isOutstanding: true } : {}),
         searchKey: searchKey,
         filter:
           selectedFilter.size > 0
@@ -545,7 +565,7 @@ export const LedgerScreen: React.FC = () => {
       pageNo: searchKey ? 1 : pageNo,
       searchKey,
       sortDirection: sortDirection,
-      ...(selectedTab === 1 ? {isOutstanding: true} : {}),
+      ...(selectedTab === 1 ? { isOutstanding: true } : {}),
     };
     const summaryPayload = {
       ...commonPayload,
@@ -676,7 +696,7 @@ export const LedgerScreen: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters) ) {
+    if (_.isEmpty(selectedDateFilters) && _.isEmpty(location.state?.dateSelectionRange)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),

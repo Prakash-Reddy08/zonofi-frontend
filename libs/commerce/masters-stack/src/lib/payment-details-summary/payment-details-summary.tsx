@@ -1,5 +1,10 @@
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, currencyFormat } from '@zonofi/shared';
+import {
+  ThemeContext,
+  DetailsItem,
+  currencyFormat,
+  TexWithTruncate,
+} from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
@@ -72,7 +77,12 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
     {
       id: 'transactionReference',
       header: 'Transaction Reference',
-      value: paymentDetails?.paymentRefCode ?? '-',
+      value: (
+        <TexWithTruncate
+          title={paymentDetails?.paymentRefCode ?? '-'}
+          truncateValue={20}
+        />
+      ),
       size: 1,
     },
     {
@@ -98,7 +108,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 180 },
+          { width: 190 },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
