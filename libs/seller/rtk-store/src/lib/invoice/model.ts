@@ -60,6 +60,11 @@ export interface Invoice {
   orderIds?: number[];
 }
 
+export interface InvoiceDetailsRequest {
+  workspaceId: string;
+  inviteId: string;
+}
+
 export interface CustomersEntity {
   sellerWorkspaceId: string;
   buyerWorkspaceId: string;
