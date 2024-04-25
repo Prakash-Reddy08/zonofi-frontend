@@ -2,14 +2,15 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
+import RemoteApp from 'commerce-web-app/Module';
 
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const CommerceWebApp = React.lazy(
-    async () => await import('commerce-web-app/Module')
-  );
+  // const CommerceWebApp = React.lazy(
+  //   async () => await import('commerce-web-app/Module')
+  // );
 
   return (
     <LinearGradient
@@ -23,7 +24,7 @@ const CommerceWebApp: React.FC = () => {
           </View>
         }
       >
-        <CommerceWebApp />
+        <RemoteApp />
       </Suspense>
     </LinearGradient>
   );
