@@ -41,6 +41,7 @@ export const ZONOAPPROUTES = {
   PO_DETAILS_SCREEN: 'PoDetailsScreen',
   SPLASH_SCREEN: 'SplashScreen',
   INVOICE_SCREEN: 'InvoiceScreen',
+  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen',
   HELP_SCREEN: 'HelpScreen',
   ACCOUNT_SCREEN: 'AccountScreen',
   PERSONAL_DETAILS_SCREEN: 'PersonalDetailsScreen',

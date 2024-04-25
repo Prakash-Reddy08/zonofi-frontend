@@ -2,7 +2,7 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '../helpers';
 import {
@@ -12,12 +12,14 @@ import {
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Divider } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
+  const navigation = useNavigation();
   const invoiceStatus = {
     PD: {
       color: colors['lightTheme'].limeGreen,
@@ -65,8 +67,17 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
     return <SVGS.LatestInvoice />;
   };
 
+  const onPress = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+      params: {
+        id: item.id,
+      },
+    });
+  };
   return (
     <ThreeVerticalSectionsCard
+      onPress={onPress}
       firstSection={
         <>
           <View
