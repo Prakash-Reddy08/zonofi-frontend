@@ -13,7 +13,7 @@ export const ReorderSuccessView = ({ route, navigation }) => {
   const skuCount = route?.params?.skuCount;
 
   const navigateToHomeScreen = () => {
-    navigation.dispatch(StackActions.replace(ZONOAPPROUTES.HOME_SCREEN));
+    navigation.navigate(ZONOAPPROUTES.HOME_SCREEN);
   };
 
   const navigateToCart = () => {
