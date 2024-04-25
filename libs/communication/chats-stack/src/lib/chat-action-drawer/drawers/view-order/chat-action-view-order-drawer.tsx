@@ -11,8 +11,11 @@ import {
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useEditOrderMutation,
+  OrderLine,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import {
+  ErrorVariants,
   OrderStatusEnum,
   TableSkeleton,
   ThemeContext,
@@ -20,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
@@ -46,6 +49,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -204,6 +208,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
           includeInvoice: true,
           includeTax: true,
           pofileId: String(orderId),
+          sortBy: 'sequence',
+          sortDirection: 'ASC',
         },
       });
     } else {
@@ -251,11 +257,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
       });
     }
 
-    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects]?.sort(
-      (a, b) => {
-        return a?.productVariantId - b?.productVariantId;
-      }
-    );
+    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
   };
 
   useEffect(() => {
@@ -285,43 +287,71 @@ export const ChatActionViewOrderDrawer: React.FC<{
     }
   }, [fetchPoFileResponse]);
 
+  const getErrorMessages = (
+    errors: {
+      msg: string;
+      productVariantId: number;
+    }[]
+  ) => {
+    if (Array.isArray(errors)) {
+      errors?.forEach((error) => {
+        dispatch(
+          showToast({
+            message: error?.msg,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      });
+    }
+  };
+
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      let result: OrderDataLine[] = [...filteredData];
-      if (editOrderResponse?.data?.deletedPoLines?.length > 0) {
-        result = result?.filter(
-          (x) =>
-            !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
+      if (!isEmpty(editOrderResponse?.data?.errors)) {
+        getErrorMessages(editOrderResponse?.data?.errors);
+      } else {
+        let result: OrderDataLine[] = [...filteredData];
+        if (editOrderResponse?.data?.deletedPoLines?.length > 0) {
+          result = result?.filter(
+            (x) =>
+              !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
+          );
+        }
+        const newResponse = extractDataFromOrder(
+          editOrderResponse?.data?.order
         );
+        result = getUpdatedNonUpdatedAndNewObjects(
+          result,
+          newResponse?.lines || []
+        );
+        setData({
+          ...newResponse,
+          lines: [...result],
+        });
+        setEditLineId(-1);
+        setShowWarningModal(false);
       }
-      const newResponse = extractDataFromOrder(editOrderResponse?.data?.order);
-      result = getUpdatedNonUpdatedAndNewObjects(
-        result,
-        newResponse?.lines || []
-      );
-      setData({
-        ...newResponse,
-        lines: [...result],
-      });
-      setEditLineId(-1);
-      setShowWarningModal(false);
     }
   }, [editOrderResponse]);
 
   useEffect(() => {
     if (replaceOrderLineResponse?.isSuccess) {
-      let result: OrderDataLine[] = [...filteredData];
       const newResponse = extractDataFromOrder(
-        replaceOrderLineResponse?.data?.order
+        replaceOrderLineResponse?.data?.order,
+        replaceOrderLineResponse?.data?.orderLines
       );
 
-      result = getUpdatedNonUpdatedAndNewObjects(
-        result,
-        newResponse?.lines || []
+      const updatedLines = updateReplacedLine(
+        [...filteredData],
+        newResponse?.lines,
+        selectedPoLineId
       );
+
       setData({
         ...newResponse,
-        lines: [...result],
+        lines: [...updatedLines],
       });
     }
   }, [replaceOrderLineResponse]);
@@ -483,7 +513,10 @@ export const ChatActionViewOrderDrawer: React.FC<{
   return drawerComponent(mainComponent);
 };
 
-const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
+const extractDataFromOrder = (
+  data: CreateOrderResponse,
+  updateResponseOrderLines?: OrderLine[]
+): OrderData => {
   if (_.isUndefined(data)) return undefined;
   const {
     skucount,
@@ -502,53 +535,49 @@ const extractDataFromOrder = (data: CreateOrderResponse): OrderData => {
     total,
     notifyToBuyer,
   } = data || {};
-  const orderlines: OrderDataLine[] = lines
-    ?.map((line, index) => {
-      const {
-        productVariant,
-        minOrderQty,
-        quantity,
-        unitPrice,
-        linePriceWithTax,
-        id: orderLineId,
-        poFileLineId,
-        discountedUnitPrice,
-        discountedLinePriceWithTax,
-        promotionIds,
-        packSize,
-        promotionNames,
-        uploadedProductName,
-        uploadedQty,
-      } = line || {};
-      return {
-        sequence: index + 1,
-        skuCode: productVariant?.sku || '-',
-        title: productVariant?.translations?.[0]?.name || '-',
-        moq: minOrderQty,
-        quantity,
-        price: Number(unitPrice),
-        newPrice: Number(discountedUnitPrice),
-        total: Number(linePriceWithTax),
-        orderId,
-        orderLineId,
-        poFileLineId,
-        newQty: quantity,
-        productVariantId: productVariant?.id,
-        deleted: false,
-        isEdited: false,
+  const orderlines: OrderDataLine[] = lines?.map((line) => {
+    const {
+      productVariant,
+      minOrderQty,
+      quantity,
+      unitPrice,
+      linePriceWithTax,
+      id: orderLineId,
+      poFileLineId,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
+      packSize,
+      promotionNames,
+      uploadedProductName,
+      uploadedQty,
+    } = line || {};
+    return {
+      sequence: line?.sequence,
+      skuCode: productVariant?.sku || '-',
+      title: productVariant?.translations?.[0]?.name || '-',
+      moq: minOrderQty,
+      quantity,
+      price: Number(unitPrice),
+      newPrice: Number(discountedUnitPrice),
+      total: Number(linePriceWithTax),
+      orderId,
+      orderLineId,
+      poFileLineId: poFileLineId || updateResponseOrderLines?.[0]?.poFileLineId,
+      newQty: quantity,
+      productVariantId: productVariant?.id,
+      deleted: false,
+      isEdited: false,
 
-        discountedPrice: Number(discountedUnitPrice),
-        discountedTotal: Number(discountedLinePriceWithTax),
-        promotionIds: promotionIds,
-        packSize,
-        promotionNames,
-        uploadedProductName,
-        uploadedQuantity: uploadedQty,
-      };
-    })
-    ?.sort((a, b) => {
-      return a?.sequence - b?.sequence;
-    });
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
+      packSize,
+      promotionNames,
+      uploadedProductName,
+      uploadedQuantity: uploadedQty,
+    };
+  });
 
   return {
     skuCount: skucount?.toString(),
@@ -590,54 +619,50 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total,
     notifyToBuyer,
   } = data || {};
-  const polines: OrderDataLine[] = lines
-    ?.map((line, index) => {
-      const {
-        productVariant,
-        MOQ,
-        unitPrice,
-        quantity,
-        linePriceWithTax,
-        orderId,
-        orderLineId,
-        poFileLineId,
-        distributorProductName,
-        uploadedQty,
-        discountedUnitPrice,
-        discountedLinePriceWithTax,
-        promotionIds,
-        packSize,
-        promotionNames,
-      } = line || {};
-      return {
-        sequence: index + 1,
-        skuCode: productVariant?.sku || '-',
-        title: productVariant?.translations?.[0]?.name || '',
-        moq: MOQ || productVariant?.MOQ || 1,
-        price: Number(unitPrice),
-        newPrice: Number(discountedUnitPrice),
-        quantity,
-        total: Number(linePriceWithTax),
-        orderId,
-        orderLineId,
-        poFileLineId,
-        promotionNames,
-        newQty: quantity,
-        productVariantId: productVariant?.productVariantId,
-        deleted: false,
-        isEdited: false,
-        uploadedProductName: distributorProductName,
-        uploadedQty,
-        discountedPrice: Number(discountedUnitPrice),
-        discountedTotal: Number(discountedLinePriceWithTax),
-        promotionIds: promotionIds,
-        packSize,
-        uploadedQuantity: uploadedQty,
-      };
-    })
-    ?.sort((a, b) => {
-      return a?.sequence - b?.sequence;
-    });
+  const polines: OrderDataLine[] = lines?.map((line) => {
+    const {
+      productVariant,
+      MOQ,
+      unitPrice,
+      quantity,
+      linePriceWithTax,
+      orderId,
+      orderLineId,
+      poFileLineId,
+      distributorProductName,
+      uploadedQty,
+      discountedUnitPrice,
+      discountedLinePriceWithTax,
+      promotionIds,
+      packSize,
+      promotionNames,
+    } = line || {};
+    return {
+      sequence: line?.sequence,
+      skuCode: productVariant?.sku || '-',
+      title: productVariant?.translations?.[0]?.name || '',
+      moq: MOQ || productVariant?.MOQ || 1,
+      price: Number(unitPrice),
+      newPrice: Number(discountedUnitPrice),
+      quantity,
+      total: Number(linePriceWithTax),
+      orderId,
+      orderLineId,
+      poFileLineId,
+      promotionNames,
+      newQty: quantity,
+      productVariantId: productVariant?.productVariantId,
+      deleted: false,
+      isEdited: false,
+      uploadedProductName: distributorProductName,
+      uploadedQty,
+      discountedPrice: Number(discountedUnitPrice),
+      discountedTotal: Number(discountedLinePriceWithTax),
+      promotionIds: promotionIds,
+      packSize,
+      uploadedQuantity: uploadedQty,
+    };
+  });
 
   return {
     skuCount: skuCount,
@@ -660,4 +685,20 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total: Number(total),
     notifyToBuyer: notifyToBuyer,
   };
+};
+
+const updateReplacedLine = (
+  oldArray: OrderDataLine[],
+  updatedArray: OrderDataLine[],
+  selectedPoLineId: string
+) => {
+  return oldArray?.map((oldLine) => {
+    if (
+      oldLine?.poFileLineId === selectedPoLineId &&
+      oldLine?.poFileLineId === updatedArray?.[0]?.poFileLineId
+    ) {
+      return updatedArray?.[0];
+    }
+    return oldLine;
+  });
 };

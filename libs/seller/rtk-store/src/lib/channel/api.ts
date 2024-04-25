@@ -341,7 +341,12 @@ export const communicationApi = Api.injectEndpoints({
     }),
     publishMessage: builder.mutation<
       void,
-      { sellerWorkspaceId: string; channelId: string; message: MessagePayload }
+      {
+        sellerWorkspaceId: string;
+        channelId?: string;
+        inviteIds?: string[];
+        message: MessagePayload;
+      }
     >({
       query(arg) {
         return {
@@ -375,6 +380,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    forwardToCustomer: builder.mutation<
+      void,
+      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/forward',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -398,4 +415,5 @@ export const {
   usePublishMessageMutation,
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
+  useForwardToCustomerMutation,
 } = communicationApi;

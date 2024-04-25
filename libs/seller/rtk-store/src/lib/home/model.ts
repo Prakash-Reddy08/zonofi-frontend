@@ -123,6 +123,7 @@ export interface CumulativeOrderResponse {
 
 export interface CumulativeOrderRequest {
   principalWorkspaceId: string;
+  sellerWorkspaceId: string;
   params: {
     customerWorkspaceId: string;
   };

@@ -98,6 +98,8 @@ export const DistributorHome: React.FC = () => {
 
     fetchCumulativeOrders({
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      sellerWorkspaceId:
+        linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
       params: {
         customerWorkspaceId: workspaceId,
       },
