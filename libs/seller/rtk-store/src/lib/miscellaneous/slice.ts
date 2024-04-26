@@ -10,6 +10,7 @@ import {
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '../helpers';
+import { isArray } from 'lodash';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -50,6 +51,15 @@ export const initialMiscellaneousState: Miscellaneous = {
     navigateToUploadSchemes: () => {},
     navigateToUploadCfa: () => {},
   },
+  runTour: false,
+  activeKeyboardHandler: null,
+  bottomTabBarHeight: 0,
+  tabsCurrentIndex: {
+    CartScreen: 0,
+    OrdersScreen: 0,
+    ProductsScreen: 0,
+  },
+  selectedPos: [],
 };
 
 export const miscellaneousSlice = createSlice({
@@ -140,6 +150,37 @@ export const miscellaneousSlice = createSlice({
     updateNavigateFunctions(state, action: PayloadAction<any>) {
       state.navigateFunctions = action.payload;
     },
+    updateRunTour(state, action: PayloadAction<boolean>) {
+      state.runTour = action.payload;
+    },
+    updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
+      state.activeKeyboardHandler = action.payload;
+    },
+    updateBottomTabBarHeight(state, action: PayloadAction<number>) {
+      if (state.bottomTabBarHeight !== action.payload) {
+        state.bottomTabBarHeight = action.payload;
+      }
+    },
+    updateTabsCurrentIndex(
+      state,
+      action: PayloadAction<{ screen: string; currIndex: number }>
+    ) {
+      const tabIndex = action.payload.currIndex;
+      if (state.tabsCurrentIndex[action.payload.screen] !== tabIndex) {
+        state.tabsCurrentIndex[action.payload.screen] =
+          action.payload.currIndex;
+      }
+    },
+    updateSelectedPos(state, action: PayloadAction<string | string[]>) {
+      if (isArray(action.payload)) {
+        state.selectedPos = action.payload;
+      } else {
+        state.selectedPos = [action.payload];
+      }
+    },
+    clearSelectedPos(state) {
+      state.selectedPos = [];
+    },
   },
 });
 
@@ -163,6 +204,12 @@ export const {
   updateCartTab,
   updateIsZonoMoneyState,
   updateNavigateFunctions,
+  updateRunTour,
+  updateActiveKeyboardHandler,
+  updateBottomTabBarHeight,
+  updateTabsCurrentIndex,
+  updateSelectedPos,
+  clearSelectedPos,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -238,4 +285,29 @@ export const getIsZonoMoneyState = createSelector(
 export const getNavigateFunctions = createSelector(
   getMiscellaneousSliceState,
   (state) => state.navigateFunctions
+);
+
+export const getTourState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.runTour
+);
+
+export const getActiveKeyboardHandler = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.activeKeyboardHandler
+);
+
+export const getBottomTabBarHeight = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.bottomTabBarHeight
+);
+
+export const getTabsCurrentIndex = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.tabsCurrentIndex
+);
+
+export const getSelectedPos = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedPos
 );
