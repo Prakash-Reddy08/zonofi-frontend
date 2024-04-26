@@ -33,13 +33,6 @@ export const Texto: React.FC<TextoProps> = ({
     }
   }, [isSelected]);
 
-  // React.useEffect(() => {
-  // if (isSelected) {
-  //   onSelect(index);
-  //   handleTextDblClick({}, index);
-  // }
-  // },[isSelected, shapeProps.textValue])
-
   return (
     <>
       <Group>

@@ -14,7 +14,12 @@ import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
-import { CanvasBackground, StylesObj, StylesObject, elementEnum } from './campaigns';
+import {
+  CanvasBackground,
+  StylesObj,
+  StylesObject,
+  elementEnum,
+} from './campaigns';
 import Icon from 'react-native-easy-icon';
 import {
   ScrollView,
@@ -37,6 +42,7 @@ import {
   SHARED_SVGS,
   CustomPopUp,
   CustomSvg,
+  CustomFooter,
 } from '@zonofi/shared';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
@@ -89,7 +95,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   setShowCanvas,
   loadCanvasData,
   setSelectedElementType,
-  selectedElementType
+  selectedElementType,
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -99,14 +105,21 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const [rectElement, setRectElement] = useState<StylesObj>();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [virtualWidth, setVirtualWidth] = useState(570);
-  const [virtualHeight, setVirtualHeight] = useState(570);
   const [isCanvasHovered, setIsCanvasHovered] = useState(false);
   const [isCanvasClicked, setIsCanvasClicked] = useState(false);
+  const [percentage, setPercentage] = useState(96);
+
   const [popup, setPopup] = useState({
     id: '',
     active: false,
   });
+
+  const width = Math.round(
+    (percentage / 100) * (selectedCanvasLayout?.attrs?.width ?? 570)
+  );
+  const height = Math.round(
+    (percentage / 100) * (selectedCanvasLayout?.attrs?.height ?? 570)
+  );
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -191,12 +204,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory([]);
   };
 
-  const handleWidthChange = (event) => {
-    setVirtualWidth(event.target.value);
-  };
-
-  const handleHeightChange = (event) => {
-    setVirtualHeight(event.target.value);
+  const handlePercentageChange = (event) => {
+    const newPercentage = parseInt(event.target.value);
+    setPercentage(newPercentage);
   };
 
   const onDownload = async () => {
@@ -307,8 +317,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
-      setVirtualHeight(selectedCanvasLayout?.attrs?.height);
-      setVirtualWidth(selectedCanvasLayout?.attrs?.width);
+      // setVirtualHeight(selectedCanvasLayout?.attrs?.height);
+      // setVirtualWidth(selectedCanvasLayout?.attrs?.width);
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -405,7 +415,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 style={{
                   ...styles.canvasToolTipContainer,
                   ...{
-                    top: item?.y + 100,
+                    top: item?.y + 80,
                     left: item?.x + 78 + item?.width / 2,
                   },
                 }}
@@ -416,7 +426,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     onClick={() => {
                       setArrayObjectsLayer([
                         ...arrayObjectsLayer,
-                        { ...item, y: 90, x: 90, id: uuidv4()},
+                        { ...item, y: 90, x: 90, id: uuidv4() },
                       ]);
                     }}
                   >
@@ -472,13 +482,12 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
       <Stage
         ref={stageRef}
-        width={virtualWidth}
-        height={virtualHeight}
+        width={width}
+        height={height}
         onMouseUp={() => setIsCanvasClicked(false)}
-        onMouseEnter={() => { 
-          setIsCanvasHovered(true)
-          setSelectedObject(null);
-          setSelectedElementType(elementEnum.BACKGROUND)
+        onMouseEnter={() => {
+          setIsCanvasHovered(true);
+          setSelectedElementType(elementEnum.BACKGROUND);
         }}
         onMouseLeave={() => setIsCanvasHovered(false)}
         style={{
@@ -489,19 +498,20 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         }}
         onMouseDown={(e) => {
           setIsCanvasClicked(true);
-          setSelectedElementType(elementEnum.BACKGROUND)
+          setSelectedElementType(elementEnum.BACKGROUND);
           const clickedOnEmpty = e.target === e.target.getStage();
-          setSelectedObject(null);
-
+          if (clickedOnEmpty) {
+            setSelectedObject(null);
+          }
         }}
       >
         <Layer>
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-              width={virtualWidth}
+              width={width}
               zIndex={-1}
-              height={virtualHeight}
+              height={height}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
               background
@@ -528,10 +538,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 : {})}
               // draggable
               onMouseDown={(e) => {
-                setSelectedElementType(elementEnum.BACKGROUND)
+                setSelectedElementType(elementEnum.BACKGROUND);
                 setSelectedObject(null);
               }}
-              // onMouseLeave={() => setSelectedElementType(elementEnum.NONE)}
             />
           )}
 
@@ -543,7 +552,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
-                    setSelectedElementType(elementEnum.IMAGE)
+                    setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -557,7 +566,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
-                    setSelectedElementType(elementEnum.IMAGE)
+                    setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -569,9 +578,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 <Texto
                   onSelect={() => {
                     selectShape(item, index + 1);
-                    setSelectedElementType(elementEnum.TEXT)
+                    setSelectedElementType(elementEnum.TEXT);
                   }}
-                  shapeProps={{...item}}
+                  shapeProps={{ ...item }}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   handleTextDblClick={(e) => handleTextDblClick(e, index)}
                   index={index}
@@ -579,13 +588,12 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     const items = arrayObjectsLayer.slice();
                     items[index] = newAttrs;
                     setArrayObject(items);
-                    setSelectedElementType(elementEnum.TEXT)
+                    setSelectedElementType(elementEnum.TEXT);
                   }}
                   onChangeEvent={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
                     items[index] = newAttrs;
                     setArrayObjectEvent(items);
-                
                   }}
                 />
               ) : null;
@@ -593,48 +601,58 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         </Layer>
       </Stage>
 
-      <div style={styles.flexCenter}>
-        <label
+      <div
+        style={{
+          zIndex: 999999,
+          top: '95%',
+          position: 'absolute',
+          bottom: 0,
+          width: '100%',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <div
           style={{
-            ...styles.rangerLabel,
-            ...{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginRight: 10,
-            },
+            width: '98%',
+            height: 35,
+            backgroundColor: theme.feed.background,
+            justifyContent: 'space-between',
+            paddingLeft: 10,
+            paddingRight: 10,
+            boxShadow:
+              '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: '#d5d5d4',
+            display: 'flex',
+            alignItems: 'center',
           }}
         >
-          Width:
-          <input
-            type="range"
-            min={100}
-            max={window.innerWidth - 600}
-            value={virtualWidth}
-            onChange={handleWidthChange}
-            style={{ marginTop: 4 }}
-          />
-          <span>{virtualWidth}px</span>
-        </label>
-
-        <label
-          style={{
-            ...styles.rangerLabel,
-            ...{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          }}
-        >
-          Height:
-          <input
-            type="range"
-            min={100}
-            max={window.innerHeight - 200}
-            value={virtualHeight}
-            onChange={handleHeightChange}
-          />
-          <span>{virtualHeight}px</span>
-        </label>
+          <div />
+          <div style={{marginRight: 10}}>
+            <label
+              style={{
+                ...styles.rangerLabel,
+                ...{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginRight: 12,
+                },
+              }}
+            >
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={percentage}
+                onChange={handlePercentageChange}
+                className="range-input"
+              />
+              <span>{percentage}%</span>
+            </label>
+          </div>
+        </div>
       </div>
     </View>
   );
@@ -657,12 +675,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 10,
     width: '100%',
-  },
-  flexCenter: {
-    display: 'flex',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginRight: 14,
   },
   headerIcons: {
     flexDirection: 'row',
@@ -689,7 +701,7 @@ const styles = StyleSheet.create({
   stageContainer: {
     position: 'absolute',
     top: 108,
-    marginTop: 50,
+    marginTop: 30,
     alignSelf: 'center',
     borderColor: '#d5d5d4',
     borderStyle: 'solid',
@@ -699,8 +711,6 @@ const styles = StyleSheet.create({
     color: 'red',
   },
   rangerLabel: {
-    marginLeft: 10,
-    marginTop: 10,
     display: 'flex',
     alignItems: 'center',
     fontSize: 14,
