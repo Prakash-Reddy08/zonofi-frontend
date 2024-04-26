@@ -122,6 +122,12 @@ export interface Principal {
   inviteId: string;
   dlNumber: string;
   dlExpiry: string;
+  customerCode?: string;
+  teamMember?: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  };
 }
 
 export interface Channel2 {
