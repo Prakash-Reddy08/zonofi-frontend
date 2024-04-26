@@ -14,6 +14,7 @@ import {
   UpdateRecommendedProductRequest,
   RecommendedProducts,
   ProductLockRequest,
+  CollectionData,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
 
@@ -222,7 +223,6 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-
     updateProductLockByCfa: builder.mutation<
       string,
       {
@@ -235,6 +235,26 @@ export const productsApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+    }),
+    collectionList: builder.query<
+      { collections: CollectionData[] },
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (res: any) => {
+        return {
+          collections: res?.items?.map((x: any) =>
+            x?.translations?.map((y: any) => {
+              return { parentId: x?.id, ...y };
+            })
+          ),
+        };
+      },
     }),
   }),
 });
@@ -250,4 +270,5 @@ export const {
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
   useUpdateProductLockByCfaMutation,
+  useLazyCollectionListQuery,
 } = productsApi;
