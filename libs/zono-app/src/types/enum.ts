@@ -210,6 +210,9 @@ export enum InvoiceStatusEnum {
   CANCELLED = 'C',
   PAID = 'PD',
   PARTIALLY_PAID = 'PP',
+  ALL_PAYMENTS = '',
+  OVER_DUE = 'OD',
+  UNPAID = 'UD',
 }
 
 export enum ErrorVariants {

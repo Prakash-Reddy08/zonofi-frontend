@@ -577,6 +577,7 @@ export interface LineData {
   selected?: boolean;
   name?: string;
   minOrderQty?: string;
+  uploadedProductName?: string;
 }
 
 export interface invoiceLineSummary {
@@ -733,6 +734,7 @@ export interface ListOrderRequest {
   params: {
     workspaceId: string;
     customerWorkspaceId: string;
+    sellerWorkspaceId: string;
   };
   body: {
     workspaceId: string;

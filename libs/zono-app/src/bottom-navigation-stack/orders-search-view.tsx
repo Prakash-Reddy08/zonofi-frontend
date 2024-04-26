@@ -39,6 +39,7 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
         params: {
           customerWorkspaceId: selectedPrincipal.workspaceId,
           workspaceId: selectedPrincipal.principalWorkspaceId,
+          sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
         },
         body: {
           workspaceId: selectedPrincipal.principalWorkspaceId,

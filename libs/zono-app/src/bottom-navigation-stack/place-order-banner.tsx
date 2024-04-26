@@ -97,6 +97,8 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
         params: {
           customerWorkspaceId: selectedPrincipal.workspaceId,
           workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+          sellerWorkspaceId:
+            selectedPrincipal.principalWorkspaceId || workspaceId,
         },
         body: {
           workspaceId: selectedPrincipal.principalWorkspaceId,

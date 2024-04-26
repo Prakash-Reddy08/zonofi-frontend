@@ -12,3 +12,4 @@ export * from './invoice-view';
 export * from './invoice-search-modal';
 export * from './invoice-screen-modal-group';
 export * from './ledger-information-details-card';
+export * from './invoice-info-card';

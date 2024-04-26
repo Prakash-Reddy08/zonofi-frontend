@@ -63,6 +63,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       params: {
         customerWorkspaceId: selectedPrincipal.workspaceId,
         workspaceId: selectedPrincipal.principalWorkspaceId,
+        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       },
       body: {
         workspaceId: selectedPrincipal.principalWorkspaceId,

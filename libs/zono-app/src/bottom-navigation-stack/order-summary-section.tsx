@@ -20,6 +20,7 @@ export const OrderSummarySection: React.FC = () => {
       params: {
         customerWorkspaceId: selectedPrincipal.id,
         workspaceId: selectedPrincipal.principalWorkspaceId,
+        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       },
       body: {
         workspaceId: selectedPrincipal.principalWorkspaceId,
