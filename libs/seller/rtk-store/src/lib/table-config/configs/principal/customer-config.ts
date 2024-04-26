@@ -1,8 +1,4 @@
-import {
-  ColumnConfig,
-  CustomersColumnKey,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-} from '../../model';
+import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerSelection: {

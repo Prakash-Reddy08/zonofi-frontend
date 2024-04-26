@@ -22,24 +22,18 @@ import {
   UploadedBulkFileView,
 } from '../../screens';
 import {
-  TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
-  getIsSessionStarted,
   getLinkedWorkspaces,
-  getLogInTracked,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
-  updateIsSessionStarted,
-  updateLogInTracked,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
-  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -75,7 +69,6 @@ const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
   const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
-  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (userId) {
@@ -125,9 +118,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
-  const isSessionStarted = useAppSelector(getIsSessionStarted);
-  const loginTracked = useAppSelector(getLogInTracked);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -136,21 +126,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
   usePubnubListener(pubnub);
 
-  const ClaimsAppWebView = lazy(() =>
-    import('../../screens').then(({ ClaimsAppWebView }) => ({
-      default: ClaimsAppWebView,
-    }))
-  );
-  const OrdersAppWebView = lazy(() =>
-    import('../../screens').then(({ OrdersAppWebView }) => ({
-      default: OrdersAppWebView,
-    }))
-  );
-  const ChequeBookPartyListLayout = lazy(() =>
-    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
-      default: ChequeBookPartyListLayout,
-    }))
-  );
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
       default: PageNotFoundLayout,
@@ -479,47 +454,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
               }
             />
           ))}
-
-          {/* ZONO APP CASES */}
-          <Route
-            path={ALL_ROUTES.CLAIMS_LIST.path}
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.CLAIMS_LIST.permissions,
-                  ClaimsAppWebView
-                )}
-              />
-            }
-          />
-
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.CHEQUE_BOOK.permissions,
-                  ChequeBookPartyListLayout
-                )}
-              />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.ORDER_LIST.path}
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.ORDER_LIST.permissions,
-                  OrdersAppWebView
-                )}
-              />
-            }
-          />
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

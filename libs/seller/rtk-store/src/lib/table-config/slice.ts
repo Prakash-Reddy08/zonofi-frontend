@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ColumnKey, ColumnConfig, TableKey } from '../helpers';
 import {
   cfaTrackPOConfig,
   customerTrackPOConfig,
@@ -92,6 +91,7 @@ import {
   zoeyOrderListConfig,
   zoeyPOListConfig,
 } from './configs';
+import { ColumnConfig, ColumnKey, TableKey } from './model';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 

@@ -8,9 +8,8 @@ import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-import { LinearGradientCard, ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import {
-  addCustomerGroups,
   clearAppliedFilter,
   dispatch,
   getLinkedWorkspaces,
@@ -92,21 +91,21 @@ const AddCustomerGroups = (props) => {
 
   useEffect(() => {
     if (customerSubGroups.isSuccess && customerSubGroups.data) {
-      dispatch(addCustomerGroups(customerSubGroups?.data?.customerGroups));
+      // dispatch(addCustomerGroups(customerSubGroups?.data?.customerGroups));
       setCustomerGroupData(customerSubGroups?.data?.customerGroups);
     }
   }, [customerSubGroups]);
 
   useEffect(() => {
     if (hiearachySubGroups.isSuccess && hiearachySubGroups.data) {
-      dispatch(
-        addCustomerGroups(
-          hiearachySubGroups.data.customerGroups?.map((v) => ({
-            ...v,
-            isParent: true,
-          }))
-        )
-      );
+      // dispatch(
+      //   addCustomerGroups(
+      //     hiearachySubGroups.data.customerGroups?.map((v) => ({
+      //       ...v,
+      //       isParent: true,
+      //     }))
+      //   )
+      // );
       setCustomerGroupData(
         hiearachySubGroups.data.customerGroups?.map((v) => ({
           ...v,

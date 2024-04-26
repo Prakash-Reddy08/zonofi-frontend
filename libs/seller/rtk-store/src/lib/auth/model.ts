@@ -74,6 +74,7 @@ interface InviteDetaills {
   distributorCode: string;
   stateId: string;
   state: { stateCode: string };
+  email?: string;
 }
 export interface ICfaDivision {
   id: string;

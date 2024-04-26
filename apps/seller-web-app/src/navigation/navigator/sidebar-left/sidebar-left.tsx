@@ -1,7 +1,4 @@
-import {
-  CustomAvatar,
-  ProtectedTouchableOpacity,
-} from '@zonofi/seller-components';
+import { CustomAvatar } from '@zonofi/seller-components';
 import {
   Workspace,
   clearAllMessageData,
@@ -39,6 +36,7 @@ import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 import { sideBar } from '../sidebar/sideBar';
 import _ from 'lodash';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;

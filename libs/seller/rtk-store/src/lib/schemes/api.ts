@@ -1,6 +1,5 @@
-import { ListInputItemOptions } from '../helpers';
 import { Api } from '../api';
-import { addListInputItems } from '../filter';
+import { addListInputItems, ListInputItemOptions } from '../filter';
 import {
   CreateBuyXGetYRequest,
   Scheme,

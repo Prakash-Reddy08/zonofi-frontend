@@ -1,5 +1,6 @@
 import { createEntityAdapter } from '@reduxjs/toolkit';
 import { Workspace } from './model';
+import { RootState, store } from '../root';
 
 export const workspaceAdapter = createEntityAdapter<Workspace>({
   selectId: (workspace) => workspace.id,

@@ -15,8 +15,7 @@ import {
   RecommendedProducts,
   ProductLockRequest,
 } from './model';
-import { addListInputItems } from '../filter';
-import { ListInputItemOptions } from '../helpers';
+import { addListInputItems, ListInputItemOptions } from '../filter';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
