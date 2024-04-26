@@ -500,7 +500,7 @@ export const getCartSummary = createSelector(
   (state) => state?.cartSummary
 );
 
-export const getActivePOOrder = createSelector(
+export const getActivePoOrderFiles = createSelector(
   getOrdersSliceState,
   (state) => state?.activePOOrder?.files ?? emptyPOFileArray
 );
