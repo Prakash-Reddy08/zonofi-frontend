@@ -54,6 +54,8 @@ export interface WorkSpaceBusinessDetails {
   isAutoInvoiceComm: boolean;
   communicationHierarchy: string;
   routeHierarchy: string;
+  spaceName?: string;
+  companyRefCode?: string;
 }
 
 export interface PhysicalAddress {
@@ -64,6 +66,7 @@ export interface PhysicalAddress {
   state: string;
   country: string;
   postcode: string;
+  formatted?: string;
 }
 
 export interface WorkspaceMember {

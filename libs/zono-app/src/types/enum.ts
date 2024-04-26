@@ -294,3 +294,31 @@ export enum CheckinModalType {
   HOME_SCREEN = 'home-screen-checkin',
   CUTOMER_SCREEN = 'cusotmer-screen-checkin',
 }
+
+export enum FirmDetailsFieldErrors {
+  EMAIL_EMPTY = "Firm Email can't be empty.",
+  INVALID_EMAIL = 'Please enter a valid email.',
+  NAME_EMPTY = "Firm Name can't be empty.",
+  INVALID_NAME = 'Please enter a valid name.',
+  ADDRESS_EMPTY = "Address can't be empty.",
+  INVALID_ADDRESS = 'Address must be 4 characters.',
+  PINCODE_EMPTY = "Pincode can't be empty.",
+  INVALID_PINCODE = 'Please enter a valid pincode.',
+  CITY_EMPTY = "City can't be empty.",
+  INVALID_CITY = 'Please enter a valid city name.',
+  STATE_EMPTY = "State can't be empty.",
+}
+
+export enum FirmDetailsStatus {
+  UPDATE_SUCCESS = 'Firm details updated successfully',
+  UPDATE_FAILED = 'Firm details update failed',
+}
+
+export enum AccountDetailsFieldErrors {
+  EMPTY_NAME = "Full Name can't be empty.",
+}
+
+export enum AccountDetailsStatus {
+  UPDATE_SUCCESS = 'User details updated successfully',
+  UPDATE_FAILED = 'User details update failed',
+}
