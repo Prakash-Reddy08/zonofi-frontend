@@ -178,6 +178,7 @@ export const CustomersScreen: React.FC<
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
+                backGroundColor={colors['lightTheme'].white}
                 headerText={Strings.NO_CUSTOMERS_FOUND}
               />
             )}
