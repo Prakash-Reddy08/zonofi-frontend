@@ -214,7 +214,7 @@ export const productsApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/collections/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/collections/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'GET',
         };
       },
