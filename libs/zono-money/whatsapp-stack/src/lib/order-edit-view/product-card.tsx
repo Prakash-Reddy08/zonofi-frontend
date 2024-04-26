@@ -63,7 +63,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 label="OFFER APPLIED"
                 style={tagStyle}
                 fontSize={8}
-                iconLeft={<SVGS.DoubleTick height={12} width={12} />}
+                iconLeft={
+                  <img
+                    src={SVGS.DoubleTick}
+                    alt=""
+                    style={{ height: 12, width: 12 }}
+                  />
+                }
               />
             )}
           </div>
@@ -113,8 +119,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           {isEdit && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <SVGS.Replace
+              <img
+                src={SVGS.Replace}
                 onClick={() => setPoFileLineId(orderline.poFileLineId || '')}
+                alt=""
               />
               <div
                 style={{

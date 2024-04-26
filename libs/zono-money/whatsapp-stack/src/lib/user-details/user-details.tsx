@@ -29,7 +29,7 @@ export const UserDetails: React.FC<UserDetailsProps> = ({ variant }) => {
         className="buyer"
         style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
       >
-        <SVGS.User height={16} />
+        <img src={SVGS.User} alt="" style={{ height: 16 }} />
         {`Welcome, ${_.startCase(_.camelCase(buyer?.name || ''))}`}
       </div>
       <div className="divider" />
@@ -39,7 +39,7 @@ export const UserDetails: React.FC<UserDetailsProps> = ({ variant }) => {
         </div>
         <div className="details">
           <div className="icon">
-            <SVGS.Shop height={18} color={'#768895'} />
+            <img src={SVGS.Shop} alt="" style={{ height: 18 }} />
           </div>
           <div className="seller">
             <div
@@ -47,7 +47,7 @@ export const UserDetails: React.FC<UserDetailsProps> = ({ variant }) => {
               style={{ ...theme.fontConfig.medium, color: theme.text.primary }}
             >
               {seller?.name}
-              <SVGS.Verified height={16} />
+              <img src={SVGS.Verified} alt="" style={{ height: 16 }} />
             </div>
           </div>
         </div>
