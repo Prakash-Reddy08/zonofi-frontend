@@ -39,14 +39,16 @@ export interface TopHeaderProps {
   onDownloadClick?: (() => void) | false;
   onMenuOptionClick?: (() => void) | false;
   onReorderClick?: (() => void) | false;
-
+  onEditClick?: (() => void) | false;
+  onCheckIconClick?: (() => void) | false;
   // Display options
   showSearch?: boolean;
   showFilter?: boolean;
   showMenuOptions?: boolean;
   showReorder?: boolean;
   showCalender?: boolean;
-
+  showEditIcon?: boolean;
+  showCheckIcon?: boolean;
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
   blurryBackground?: boolean;
@@ -55,12 +57,11 @@ export interface TopHeaderProps {
 export const TopHeader: React.FC<TopHeaderProps> = ({
   onNavigateToFeeds,
   onGoBack,
-
   headerText,
   subHeaderText,
-
   onOpenMenuDrawer,
   onWhatsAppClick,
+  onEditClick,
   onCartClick,
   onFilterClick,
   onSearchClick,
@@ -68,13 +69,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onDownloadClick,
   onMenuOptionClick,
   onReorderClick,
-
   showFilter = false,
   showSearch = false,
   showMenuOptions = false,
   showReorder = false,
   showCalender = false,
-
+  showEditIcon = false,
+  showCheckIcon = false,
+  onCheckIconClick,
   containerStyles,
   blurryBackground = true,
 }) => {
@@ -148,6 +150,28 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         </View>
         {/* right section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {showEditIcon && (
+            <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
+              <Icon
+                name="pencil"
+                type="octicon"
+                size={22}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {showCheckIcon && (
+            <TouchableOpacity
+              onPress={() => onCheckIconClick && onCheckIconClick?.()}
+            >
+              <Icon
+                name="check"
+                type="feather"
+                size={26}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
           {onWhatsAppClick && (
             <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
               <SVGS.WhatsAppIcon />
