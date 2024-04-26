@@ -606,7 +606,7 @@
   "CASH": "Cash",
   "CHEQUE": "Cheque",
   "UPI": "UPI",
-  "PAYMENTS_MAID": "Payments Maid",
+  "PAYMENTS_MADE": "Payments Made",
   "INVOICES_RAISED": "Invoices Raised",
   "NO_DATA_FOUND": "No Data Found!",
   "NO_CUSTOMERS_FOUND": "No Customers Found",

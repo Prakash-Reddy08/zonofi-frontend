@@ -15,6 +15,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { getCalculatedAmount } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
+import { camelCase, startCase } from 'lodash';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {}
 
@@ -148,7 +149,7 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
                         { color: colors['lightTheme'].primaryTextBlack },
                       ]}
                     >
-                      {data.name}
+                      {startCase(camelCase(data.name || ''))}
                     </Text>
                     <Text
                       style={[
@@ -189,7 +190,9 @@ export const SalesLeaderBoard: React.FC<Props> = () => {
                   { color: colors['lightTheme'].white },
                 ]}
               >
-                {salesLeaderBoardRes.data?.teamMember?.name}
+                {startCase(
+                  camelCase(salesLeaderBoardRes.data?.teamMember?.name || '')
+                )}
               </Text>
               <Text
                 style={[

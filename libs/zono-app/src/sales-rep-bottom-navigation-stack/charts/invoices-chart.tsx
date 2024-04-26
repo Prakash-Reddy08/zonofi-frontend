@@ -67,29 +67,26 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
 
   const maxInvoice = isEmpty(data?.data)
     ? 0
-    : Math.max(...data?.data.map((item) => Math.abs(item.invoicesRaised)));
+    : Math.max(
+        ...(data?.data.map((item) => Math.abs(item.invoicesRaised)) || [])
+      );
 
   const chartData = React.useMemo(
     () =>
       data?.data.map((item) => {
         const dateRange = item.invoice_date_range.split(' - ');
-        if (
-          !checkIfDateIsOfCurrentYear(dateRange[0]) ||
-          !checkIfDateIsOfCurrentYear(dateRange[1])
-        ) {
-          setIsAllDatesOfCurrentYear(false);
-        }
         return {
           ...item,
           invoicesRaised: Math.abs(item.invoicesRaised),
           invoice_date_range: getChartDateLabel(
             dateRange[0],
             dateRange[1],
-            'DD-MM-YYYY'
+            'DD-MM-YYYY',
+            isAllDatesOfCurrentYear
           ),
         };
       }) || [],
-    [data?.data]
+    [data?.data, isAllDatesOfCurrentYear]
   );
 
   const chartLegendData = [
@@ -98,6 +95,21 @@ export const InvoicesBarChart: React.FC<Props> = ({ isLoading, data }) => {
       label: Strings.INVOICES_RAISED,
     },
   ];
+
+  React.useEffect(() => {
+    if (!isEmpty(data?.data)) {
+      setIsAllDatesOfCurrentYear(
+        data.data.every((item) => {
+          const dateRange = item.invoice_date_range.split(' - ');
+          return (
+            checkIfDateIsOfCurrentYear(dateRange[0]) ||
+            checkIfDateIsOfCurrentYear(dateRange[1])
+          );
+        })
+      );
+    }
+  }, [data?.data]);
+
   return (
     <View
       style={[
