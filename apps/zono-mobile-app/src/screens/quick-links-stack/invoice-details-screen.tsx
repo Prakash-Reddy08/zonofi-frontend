@@ -63,7 +63,9 @@ export const InvoiceDetailsScreen: React.FC<
         subHeaderText={selectedPrincipal?.spaceName || ''}
         onGoBack={() => navigation.goBack()}
       />
-      {invoiceDetailsRes.isSuccess && (
+      {invoiceDetailsRes.isLoading ? (
+        <ActivityIndicator />
+      ) : (
         <View
           style={[
             globalStyles.borderRd16,
@@ -117,8 +119,6 @@ export const InvoiceDetailsScreen: React.FC<
           </TouchableOpacity>
         </View>
       )}
-      {invoiceDetailsRes.isLoading && <ActivityIndicator />}
-
       <ScrollView style={[globalStyles.pH16]}>
         {invoicedProducts.length > 0 && (
           <Text

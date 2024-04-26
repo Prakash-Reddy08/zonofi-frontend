@@ -71,7 +71,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
       params: {
-        id: item.id,
+        id: item?.id,
       },
     });
   };
@@ -89,7 +89,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
             ]}
           >
             <View style={[globalStyles.gap24, globalStyles.flexRow]}>
-              {getInvoiceIcon(item.invoiceStatus)}
+              {getInvoiceIcon(item?.invoiceStatus)}
               <View>
                 <Text
                   style={[
@@ -111,9 +111,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
             </View>
 
             <Tag
-              text={invoiceStatus[item.invoiceStatus]?.text}
-              backgroundColor={invoiceStatus[item.invoiceStatus]?.background}
-              textColor={invoiceStatus[item.invoiceStatus]?.color}
+              text={invoiceStatus[item?.invoiceStatus]?.text}
+              backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
+              textColor={invoiceStatus[item?.invoiceStatus]?.color}
             />
           </View>
           <Divider
@@ -136,12 +136,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
           />
           <HeaderWithSub
             header={Strings.INVOICE_DATE}
-            sub={moment(item.invoiceDate).format('MMMM D, YYYY')}
+            sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
             containerStyle={globalStyles.flex1}
           />
           <HeaderWithSub
             header={Strings.DUE_DATE}
-            sub={moment(item.invoiceDate).format('MMMM D, YYYY')}
+            sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
             containerStyle={globalStyles.flex1}
           />
         </View>
