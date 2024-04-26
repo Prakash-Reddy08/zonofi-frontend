@@ -6,7 +6,6 @@ import { Toast } from '../common';
 import { SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
-  getLatestOrder,
   getLatestReturn,
   getSelectedPrincipalAccount,
   useAppSelector,
