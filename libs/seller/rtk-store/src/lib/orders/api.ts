@@ -55,7 +55,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -65,7 +65,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/additemtoorder/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -101,7 +101,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
       query: (args) => ({
-        url: `commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args,
       }),
@@ -389,7 +389,7 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => {
         const { workspaceId, ...otherParams } = args;
         return {
-          url: `commerce-v2/poFile/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/commerce-v2/poFile/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'DELETE',
           body: otherParams,
         };
@@ -564,7 +564,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/checkout/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/orders/checkout/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: {
           customerId: args.customerId,
@@ -599,7 +599,7 @@ export const ordersApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
         };
@@ -772,7 +772,7 @@ export const ordersApi = Api.injectEndpoints({
       { sellerWorkspaceId: string; customerId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
     }),
@@ -781,7 +781,7 @@ export const ordersApi = Api.injectEndpoints({
       OrderSchemeSummaryRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
+        url: `/hub/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
