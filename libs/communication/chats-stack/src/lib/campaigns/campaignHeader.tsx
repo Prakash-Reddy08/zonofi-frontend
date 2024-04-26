@@ -25,6 +25,7 @@ interface CampaignHeaderProps {
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
   setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
+  selectedElementType: elementEnum;
 }
 
 const alignments = ['left', 'right', 'center'];
@@ -40,7 +41,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setTab,
   selectedStyles,
   handleStyleChange,
-  setSelectedElementType
+  setSelectedElementType,
+  selectedElementType,
 }) => {
   const [color, setColor] = useState('');
   const [fontSize, setFotSize] = useState(
@@ -56,6 +58,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const [fontFamilyActive, setFontFamilyActive] = useState(false);
 
   const { theme } = currentTheme;
+
+  console.log('selectedElementType', selectedElementType)
 
   const [popup, setPopup] = useState({
     id: '',
@@ -263,9 +267,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     />
   );
 
-  return (
-    <View style={styles.header}>
-      <Hoverable>
+
+  const tools = {
+    [elementEnum.IMAGE]: null,
+    [elementEnum.TEXT] : <>
+     <Hoverable>
         {({ hovered }) => (
           <TouchableOpacity
             style={{
@@ -371,48 +377,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           'Increase Font Size'
         )}
       </View>
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...(backgroundsActive
-              ? styles.activeStyleButton
-              : {
-                  backgroundColor:
-                    popup.id === 'Backgrounds' && popup.active
-                      ? '#f3f2f5'
-                      : 'transparent',
-                }),
-            ...{ height: 25, width: 25 },
-          }}
-          onClick={() => {
-            setBackgroundsActive(!backgroundsActive);
-            setSelectedSidebar('backgrounds');
-            setColorsActive(false);
-            setFontFamilyActive(false);
-            // handleColorChange(color);
-          }}
-        >
-          <Icon
-            name="background-color"
-            type="foundation"
-            size={22}
-            color={theme.text.primary}
-            style={{ marginTop: -7 }}
-          />
-          <div
-            style={{
-              ...styles.colorContainer,
-              ...{
-                background:
-                  'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
-              },
-            }}
-          />
-        </div>,
-        'Backgrounds'
-      )}
-
       {getToolTip(
         <div
           style={{
@@ -595,6 +559,72 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>,
         'Alignment'
       )}
+    </>,
+    [elementEnum.BACKGROUND] : <>
+     {getToolTip(
+        <div
+          style={{
+            ...styles.styleButton,
+            ...(backgroundsActive
+              ? styles.activeStyleButton
+              : {
+                  backgroundColor:
+                    popup.id === 'Backgrounds' && popup.active
+                      ? '#f3f2f5'
+                      : 'transparent',
+                }),
+            ...{ height: 25, width: 25 },
+          }}
+          onClick={() => {
+            setBackgroundsActive(!backgroundsActive);
+            setSelectedSidebar('backgrounds');
+            setColorsActive(false);
+            setFontFamilyActive(false);
+            // handleColorChange(color);
+          }}
+        >
+          <Icon
+            name="background-color"
+            type="foundation"
+            size={22}
+            color={theme.text.primary}
+            style={{ marginTop: -7 }}
+          />
+          <div
+            style={{
+              ...styles.colorContainer,
+              ...{
+                background:
+                  'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
+              },
+            }}
+          />
+        </div>,
+        'Backgrounds'
+      )}
+    </>,
+    [elementEnum.NONE] : null
+
+  }
+
+  const renderTools = () => {
+    switch (selectedElementType) {
+      case elementEnum.IMAGE:
+      return tools[elementEnum.IMAGE];
+      case elementEnum.TEXT:
+      return  tools[elementEnum.TEXT];
+      case elementEnum.BACKGROUND:
+        return tools[elementEnum.BACKGROUND];
+      case elementEnum.NONE:
+        return tools[elementEnum.NONE]
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <View style={styles.header}>
+      {renderTools()}
     </View>
   );
 };

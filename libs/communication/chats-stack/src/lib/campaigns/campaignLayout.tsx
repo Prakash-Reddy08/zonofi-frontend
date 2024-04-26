@@ -65,6 +65,7 @@ interface CampaignLayoutProps {
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
   loadCanvasData: () => void;
   setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
+  selectedElementType: elementEnum;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -87,7 +88,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   entityId,
   setShowCanvas,
   loadCanvasData,
-  setSelectedElementType
+  setSelectedElementType,
+  selectedElementType
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -391,6 +393,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         selectedStyles={selectedStyles}
         handleStyleChange={handleStyleChange}
         setSelectedElementType={setSelectedElementType}
+        selectedElementType={selectedElementType}
       />
       <View style={styles.separator} />
 
@@ -473,8 +476,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         height={virtualHeight}
         onMouseUp={() => setIsCanvasClicked(false)}
         onMouseEnter={() => { 
-          setSelectedElementType(elementEnum.BACKGROUND)
           setIsCanvasHovered(true)
+          setSelectedObject(null);
+          setSelectedElementType(elementEnum.BACKGROUND)
         }}
         onMouseLeave={() => setIsCanvasHovered(false)}
         style={{
@@ -485,10 +489,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         }}
         onMouseDown={(e) => {
           setIsCanvasClicked(true);
+          setSelectedElementType(elementEnum.BACKGROUND)
           const clickedOnEmpty = e.target === e.target.getStage();
-          if (clickedOnEmpty) {
-            setSelectedObject(null);
-          }
+          setSelectedObject(null);
+
         }}
       >
         <Layer>
@@ -524,8 +528,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 : {})}
               // draggable
               onMouseDown={(e) => {
+                setSelectedElementType(elementEnum.BACKGROUND)
                 setSelectedObject(null);
               }}
+              // onMouseLeave={() => setSelectedElementType(elementEnum.NONE)}
             />
           )}
 
@@ -563,8 +569,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 <Texto
                   onSelect={() => {
                     selectShape(item, index + 1);
+                    setSelectedElementType(elementEnum.TEXT)
                   }}
-                  shapeProps={item}
+                  shapeProps={{...item}}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   handleTextDblClick={(e) => handleTextDblClick(e, index)}
                   index={index}
@@ -578,6 +585,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     const items = arrayObjectsLayer.slice();
                     items[index] = newAttrs;
                     setArrayObjectEvent(items);
+                
                   }}
                 />
               ) : null;

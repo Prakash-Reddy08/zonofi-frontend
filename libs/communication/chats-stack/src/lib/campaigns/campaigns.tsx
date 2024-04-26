@@ -577,6 +577,7 @@ export const Campaigns: React.FC = () => {
             setShowCanvas={setShowCanvas}
             loadCanvasData={loadCanvasData}
             setSelectedElementType={setSelectedElementType}
+            selectedElementType={selectedElementType}
           />
         )}
       </View>
