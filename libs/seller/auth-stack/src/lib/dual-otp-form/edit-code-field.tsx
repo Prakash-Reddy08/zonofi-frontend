@@ -133,6 +133,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
                 <CountDown
                   key={key}
                   until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                  // @ts-ignore
                   digitStyle={styles.digitBackgroundStyle}
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {

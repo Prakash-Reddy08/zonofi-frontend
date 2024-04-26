@@ -55,50 +55,50 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
   const otpFromStore = useAppSelector(getEmailOtp);
 
   const [verifyEmail, verifyEmailResponse] = useVerifyOTPMutation();
-    const [trackEventAPI] = useTrackEventMutation();
+  const [trackEventAPI] = useTrackEventMutation();
 
-    const numberRegexCheck = (otpCode: string) => {
-      const numbers = otpCode.match(/\d+/g);
-      const validCode = Array.isArray(numbers) ? numbers.join('') : '';
-      return validCode;
-    };
+  const numberRegexCheck = (otpCode: string) => {
+    const numbers = otpCode.match(/\d+/g);
+    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+    return validCode;
+  };
 
-    const [props, getCellOnLayoutHandler] = useClearByFocusCell({
-      value: value,
-      setValue: setValue,
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: value,
+    setValue: setValue,
+  });
+
+  const onSubmit = () => {
+    verifyEmail({
+      authChannel: 'email',
+      email: email,
+      otp: value,
+      mfaStatus: false,
     });
+  };
 
-    const onSubmit = () => {
-      verifyEmail({
-        authChannel: 'email',
-        email: email,
-        otp: value,
-        mfaStatus: false,
-      });
-    };
+  useEffect(() => {
+    const codearr = value?.split('');
+    if (codearr.length === 4) {
+      setIsOTPInputEmpty(false);
+    } else {
+      setIsOTPInputEmpty(true);
+    }
+  }, [value]);
 
-    useEffect(() => {
-      const codearr = value?.split('');
-      if (codearr.length === 4) {
-        setIsOTPInputEmpty(false);
-      } else {
-        setIsOTPInputEmpty(true);
-      }
-    }, [value]);
+  useEffect(() => {
+    if (otpFromStore) {
+      setValue(otpFromStore);
+    }
+  }, [otpFromStore]);
 
-    useEffect(() => {
-      if (otpFromStore) {
-        setValue(otpFromStore);
-      }
-    }, [otpFromStore]);
-
-    useEffect(() => {
-      if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
-        onContactsVerified(isLogin);
-      } else if (verifyEmailResponse?.isError) {
-        onError((verifyEmailResponse?.error as any)?.data?.message);
-      }
-    }, [verifyEmailResponse]);
+  useEffect(() => {
+    if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
+      onContactsVerified(isLogin);
+    } else if (verifyEmailResponse?.isError) {
+      onError((verifyEmailResponse?.error as any)?.data?.message);
+    }
+  }, [verifyEmailResponse]);
 
   return (
     <View style={styles.root}>
@@ -174,6 +174,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
             <CountDown
               key={key}
               until={locked ? 0 : RESEND_COUNTER_SECONDS}
+              // @ts-ignore
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {
