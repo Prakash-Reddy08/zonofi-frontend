@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomPopUp, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 
-import { StylesObj, StylesObject } from './campaigns';
+import { StylesObj, StylesObject, elementEnum } from './campaigns';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ interface CampaignHeaderProps {
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
+  setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
 }
 
 const alignments = ['left', 'right', 'center'];
@@ -39,6 +40,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setTab,
   selectedStyles,
   handleStyleChange,
+  setSelectedElementType
 }) => {
   const [color, setColor] = useState('');
   const [fontSize, setFotSize] = useState(
@@ -59,7 +61,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     id: '',
     active: false,
   });
-  
+
   let index;
   if (selectedObject) {
     index = arrayObjectsLayer.findIndex(
@@ -75,7 +77,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   useEffect(() => {
     setFotSize(Number(selectedObject?.fontSize ?? 16));
   }, [selectedStyles, selectedObject]);
-
 
   const setUnderline = (underline) => {
     if (arrayObjectsLayer[index]) {
@@ -93,7 +94,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const ChangeFontSize = (fontText: string, fontSize_?: number) => {
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
-      const prev = updateObject.fontSize ?? fontSize;
+      const prev = updateObject.fontSize
+        ? Math.ceil(updateObject.fontSize)
+        : Math.ceil(fontSize);
       if (prev > 6 && fontText === 'Decrement') {
         updateObject.fontSize = prev - 2;
         setFotSize(prev - 2);
@@ -334,7 +337,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     : 'transparent',
               },
             ]}
-            value={fontSize?.toString()}
+            value={Math.ceil(fontSize)?.toString()}
             editable={true}
             onChangeText={(text) => {
               const filteredInput = text.replace(/\D/g, '');
@@ -592,8 +595,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>,
         'Alignment'
       )}
-
-      
     </View>
   );
 };

@@ -14,7 +14,7 @@ import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
-import { CanvasBackground, StylesObj, StylesObject } from './campaigns';
+import { CanvasBackground, StylesObj, StylesObject, elementEnum } from './campaigns';
 import Icon from 'react-native-easy-icon';
 import {
   ScrollView,
@@ -64,6 +64,7 @@ interface CampaignLayoutProps {
   entityId: string;
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
   loadCanvasData: () => void;
+  setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -86,6 +87,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   entityId,
   setShowCanvas,
   loadCanvasData,
+  setSelectedElementType
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -388,6 +390,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         setTab={setTab}
         selectedStyles={selectedStyles}
         handleStyleChange={handleStyleChange}
+        setSelectedElementType={setSelectedElementType}
       />
       <View style={styles.separator} />
 
@@ -469,7 +472,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         width={virtualWidth}
         height={virtualHeight}
         onMouseUp={() => setIsCanvasClicked(false)}
-        onMouseEnter={() => setIsCanvasHovered(true)}
+        onMouseEnter={() => { 
+          setSelectedElementType(elementEnum.BACKGROUND)
+          setIsCanvasHovered(true)
+        }}
         onMouseLeave={() => setIsCanvasHovered(false)}
         style={{
           ...styles.stageContainer,
@@ -531,6 +537,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
+                    setSelectedElementType(elementEnum.IMAGE)
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -544,6 +551,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
+                    setSelectedElementType(elementEnum.IMAGE)
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -564,6 +572,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     const items = arrayObjectsLayer.slice();
                     items[index] = newAttrs;
                     setArrayObject(items);
+                    setSelectedElementType(elementEnum.TEXT)
                   }}
                   onChangeEvent={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();

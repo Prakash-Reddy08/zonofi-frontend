@@ -15,6 +15,12 @@ import {
   useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
+export enum elementEnum {
+  IMAGE = 'IMAGE',
+  TEXT = 'TEXT',
+  BACKGROUND ='BACKGROUND',
+  NONE ='NONE',
+}
 
 export interface StylesObj {
   textEditVisible?: boolean;
@@ -106,6 +112,7 @@ export const Campaigns: React.FC = () => {
   const editableRef = useRef(null);
   const [updatedHtml, setUpdatedHtml] = useState([]);
   const [showCanvas, setShowCanvas] = useState(false);
+  const [selectedElementType, setSelectedElementType] = useState<elementEnum>(elementEnum.NONE)
   const [backgroundCanvasImage, setBackgroundCanvasImage] =
     useState<CanvasBackground>({
       backgroundImage: '',
@@ -569,6 +576,7 @@ export const Campaigns: React.FC = () => {
             entityId={entityId}
             setShowCanvas={setShowCanvas}
             loadCanvasData={loadCanvasData}
+            setSelectedElementType={setSelectedElementType}
           />
         )}
       </View>
