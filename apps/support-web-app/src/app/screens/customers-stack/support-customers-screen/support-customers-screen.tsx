@@ -5,7 +5,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { SupportCustomersList } from '@zonofi/support-components';
+import { SupportCustomersList } from '@zonofi/support';
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { View } from 'react-native';

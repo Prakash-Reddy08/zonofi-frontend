@@ -46,12 +46,12 @@
       "executor": "@nx/webpack:dev-server",
       "options": {
         "buildTarget": "web-app:build",
-        "hmr": true
+        "hmr": false,
+        "port": 4200
       },
       "configurations": {
         "production": {
-          "buildTarget": "web-app:build:production",
-          "hmr": false
+          "buildTarget": "web-app:build:production"
         },
         "development": {
           "buildTarget": "web-app:build:development"
@@ -71,6 +71,21 @@
       "outputs": ["{workspaceRoot}/coverage/apps/web-app"],
       "options": {
         "jestConfig": "apps/web-app/jest.config.ts"
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "web-app:build",
+        "port": 4200
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "web-app:build:production"
+        }
       }
     }
   },

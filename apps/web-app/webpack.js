@@ -1,119 +1,120 @@
-const getWebpackConfig = require('@nx/react/plugins/webpack');
+const { composePlugins, withNx } = require('@nx/webpack');
+// const { withReact } = require('@nx/react');
+const webpack = require('webpack');
 
-function getCustomWebpackConfig(webpackConfig) {
-  const config = getWebpackConfig(webpackConfig);
-  const isProduction = webpackConfig.mode === 'production';
+module.exports = composePlugins(withNx(), async (config) => {
+  config.resolve.alias = {
+    'react-native$': 'react-native-web',
+    'react-native-linear-gradient': 'react-native-web-linear-gradient',
+    'react-native-localization': 'react-localization',
+    'react-native-maps': 'react-native-web-maps',
+    'victory-native': 'victory',
+  };
 
-  if (!isProduction || isProduction) {
-    config.resolve.alias = {
-      'react-native': 'react-native-web',
-      'react-native-linear-gradient': 'react-native-web-linear-gradient',
-      'react-native-localization': 'react-localization',
-      'react-native-maps': 'react-native-web-maps',
-      'victory-native': 'victory',
-    };
+  config.plugins.push(
+    new webpack.DefinePlugin({
+      __DEV__: process.env.NODE_ENV !== 'production',
+    })
+  );
 
-    config.resolve.extensions.unshift('.web.js');
-    config.resolve.extensions.unshift('.ts');
-    config.resolve.extensions.unshift('.tsx');
+  config.resolve.extensions.unshift('.web.js');
+  config.resolve.extensions.unshift('.ts');
+  config.resolve.extensions.unshift('.tsx');
 
-    config.module.rules.push(
-      {
-        test: /\.ttf$/,
-        loader: require.resolve('file-loader'),
-        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+  config.experiments = { outputModule: true };
+  config.externalsType = 'import';
+  config.output.environment = { module: true, dynamicImport: true };
+  config.module.rules.push(
+    {
+      test: /\.(ttf|otf)$/i,
+      loader: require.resolve('file-loader'),
+      options: {
+        esModule: false,
+        name: 'static/media/[path][name].[ext]',
       },
-      {
-        test: /\.otf$/,
-        loader: require.resolve('file-loader'),
-        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+    },
+    {
+      test: /\.(js|jsx|ts|tsx)$/,
+      exclude: function (content) {
+        return (
+          /node_modules/.test(content) &&
+          !/\/react-native-paper\//.test(content) &&
+          !/\/react-native-otp-input\//.test(content) &&
+          !/\/react-native-countdown-component\//.test(content) &&
+          !/\/react-native-confirmation-code-field\//.test(content) &&
+          !/\/react-native-shimmer-placeholder\//.test(content) &&
+          !/\/react-native-pg-react-native-sdk\//.test(content) &&
+          !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
+          !/\/react-native-animatable\//.test(content) &&
+          !/\/react-native-vector-icons\//.test(content) &&
+          !/\/react-native-parallax-header\//.test(content) &&
+          !/\/react-native-floating-action\//.test(content) &&
+          !/\/react-native-parsed-text\//.test(content) &&
+          !/\/react-native-gifted-chat\//.test(content) &&
+          !/\/react-native-blob-util\//.test(content) &&
+          !/\/react-native-lightbox-v2\//.test(content) &&
+          !/\/react-native-easy-icon\//.test(content)
+        );
       },
-      {
-        test: /\.(js|jsx|ts|tsx)$/,
-        exclude: function (content) {
-          return (
-            /node_modules/.test(content) &&
-            !/\/react-native-paper\//.test(content) &&
-            !/\/react-native-otp-input\//.test(content) &&
-            !/\/react-native-countdown-component\//.test(content) &&
-            !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content) &&
-            !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
-            !/\/react-native-animatable\//.test(content) &&
-            !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-parallax-header\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
-            !/\/react-native-parsed-text\//.test(content) &&
-            !/\/react-native-gifted-chat\//.test(content) &&
-            !/\/react-native-blob-util\//.test(content) &&
-            !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
-          );
-        },
-        use: {
-          loader: require.resolve('@nx/webpack/src/utils/web-babel-loader.js'),
-          options: {
-            cacheDirectory: true,
-            presets: [
-              [
-                '@nx/react/babel',
-                {
-                  runtime: 'automatic',
-                  importSource: 'react',
-                  useBuiltIns: 'usage',
-                  loose: true,
-                  decorators: {
-                    decoratorsBeforeExport: true,
-                    legacy: false,
-                  },
-                  classProperties: {
-                    loose: false,
-                  },
+      use: {
+        loader: require.resolve('babel-loader'),
+        options: {
+          cacheDirectory: true,
+          presets: [
+            [
+              '@nx/react/babel',
+              {
+                runtime: 'automatic',
+                importSource: 'react',
+                useBuiltIns: 'usage',
+                decorators: {
+                  decoratorsBeforeExport: true,
+                  legacy: false,
                 },
-              ],
-              [
-                '@babel/preset-env',
-                {
-                  useBuiltIns: 'entry',
-                  loose: true,
-                  shippedProposals: true,
-                  corejs: 3,
-                },
-              ],
-              '@babel/preset-react',
-              '@babel/preset-flow',
+                loose: false,
+              },
             ],
-            plugins: [
-              [
-                'module-resolver',
-                {
-                  alias: {
-                    '^react-native$': 'react-native-web',
-                    'react-native-linear-gradient':
-                      'react-native-web-linear-gradient',
-                    'react-native-localization': 'react-localization',
-                    'react-native-maps': 'react-native-web-maps',
-                    'victory-native': 'victory',
-                  },
-                },
-              ],
-              ['@babel/plugin-proposal-private-methods', { loose: true }],
-              [
-                '@babel/plugin-proposal-private-property-in-object',
-                { loose: true },
-              ],
-              ['@babel/plugin-proposal-class-properties', { loose: true }],
-              ['@babel/plugin-transform-react-jsx', { loose: true }],
-              ['@babel/plugin-proposal-export-default-from', { loose: true }],
+            [
+              '@babel/preset-env',
+              {
+                useBuiltIns: 'entry',
+                loose: true,
+                shippedProposals: true,
+                corejs: 3,
+              },
             ],
-          },
+            '@babel/preset-react',
+            '@babel/preset-flow',
+          ],
+          plugins: [
+            [
+              'module-resolver',
+              {
+                alias: {
+                  '^react-native$': 'react-native-web',
+                  'react-native-linear-gradient':
+                    'react-native-web-linear-gradient',
+                  'react-native-localization': 'react-localization',
+                  'react-native-maps': 'react-native-web-maps',
+                  'victory-native': 'victory',
+                },
+              },
+            ],
+            ['react-native-web'],
+            ['@babel/plugin-proposal-private-methods', { loose: true }],
+            [
+              '@babel/plugin-proposal-private-property-in-object',
+              { loose: true },
+            ],
+            ['@babel/plugin-proposal-class-properties', { loose: true }],
+            ['@babel/plugin-transform-react-jsx', { loose: true }],
+            ['@babel/plugin-proposal-export-default-from', { loose: true }],
+            ['@babel/plugin-transform-private-methods', { loose: false }],
+          ],
         },
-      }
-    );
-  }
+      },
+    }
+  );
 
   return config;
-}
-
-module.exports = getCustomWebpackConfig;
+});

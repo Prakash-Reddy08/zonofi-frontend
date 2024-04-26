@@ -6,7 +6,7 @@ import { Routes } from '../navigation';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { fonts } from '../fonts';
+// import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
 import { BrowserRouter as Router } from 'react-router-dom';
@@ -23,6 +23,8 @@ import './animations/animations.css';
 import { initializeApp } from '@firebase/app';
 import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
+import './styles.css';
+import './fonts.css';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -54,7 +56,7 @@ export default () => {
               height: isWeb() ? '100vh' : '100%',
             }}
           >
-            <style type="text/css">{fonts}</style>
+            {/* <style type="text/css">{fonts}</style> */}
             <ReduxProvider store={store}>
               <PersistGate loading={null} persistor={persistor}>
                 <ThemeContextProvider>

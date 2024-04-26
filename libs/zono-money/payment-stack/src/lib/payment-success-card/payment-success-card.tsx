@@ -136,10 +136,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                   )}`
                 }
                 size={38}
-              >
-                {getPaymentResponse.data &&
-                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
-              </GradientText>
+              />
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (

@@ -122,7 +122,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const globalKeydownHandler = useGlobalKeyboardEvents();
+  const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();

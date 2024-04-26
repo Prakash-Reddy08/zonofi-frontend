@@ -46,6 +46,7 @@ export interface SendOtpResponse {
   attemptsLeft: number;
   loginAttemptsLeftmessage: string;
   otp: number;
+  message?: string;
 }
 
 export interface UserTokens {

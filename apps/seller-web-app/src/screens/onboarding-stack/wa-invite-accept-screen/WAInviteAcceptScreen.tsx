@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LoadingSpinner, getConfigValue } from '@zonofi/shared';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import './WAInviteAcceptScreen.scss';
+import './WAInviteAcceptScreen.css';
 import {
   TrackEventType,
   useTrackEventMutation,

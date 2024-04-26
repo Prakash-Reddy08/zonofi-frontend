@@ -21,7 +21,10 @@ import { dummyData } from './../../support-customers-stack/support-customers-lis
 import { default as profilePic } from './../../support-customers-stack/support-customers-list/company-images/1.png';
 import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
 
-type Props = { onConfirm: () => void; selectedUserData: WorkspaceRoleEntry };
+interface Props {
+  onConfirm: () => void;
+  selectedUserData: WorkspaceRoleEntry;
+}
 
 export const LoginOnBehalfContent: React.FC<Props> = ({
   onConfirm,
