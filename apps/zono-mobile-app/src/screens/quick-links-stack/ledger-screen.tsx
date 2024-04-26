@@ -24,6 +24,7 @@ import {
   SVGS,
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  DateRangeButton,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
@@ -120,38 +121,12 @@ export const LedgerScreen: React.FC<
               globalStyles.mB8,
             ]}
           >
-            <TouchableOpacity
-              onPress={() => setOpenDateRange(true)}
-              style={[
-                globalStyles.borderRd20,
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.p6,
-                globalStyles.pH14,
-                {
-                  borderWidth: 1,
-                  borderColor: colors['lightTheme'].black,
-                  backgroundColor: colors['lightTheme'].white,
-                },
-              ]}
-            >
-              <SVGS.CalendarIcon />
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium14,
-                  {
-                    color: colors['lightTheme'].black,
-                  },
-                ]}
-              >
-                {'  '}
-                {Strings.DATE_X.replace(
-                  'X',
-                  `${moment(dateRange.startDate).format('MMMM D')} - ${moment(
-                    dateRange.endDate
-                  ).format('MMMM D')}`
-                )}
-              </Text>
-            </TouchableOpacity>
+            <DateRangeButton
+              onPress={() => {
+                setOpenDateRange(true);
+              }}
+              dateRange={dateRange}
+            />
             <AppliedFilters openFilters={showFilter} />
           </View>
         </ScrollView>

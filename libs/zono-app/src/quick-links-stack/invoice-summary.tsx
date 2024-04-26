@@ -45,24 +45,24 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       style={[globalStyles.mR12, { overflow: 'visible' }]}
     >
       <IconInfoBox
-        Icon={<SVGS.TotalCredit />}
+        Icon={<SVGS.SpeedoMeter />}
         headerText={Strings.TOTAL}
         subText={getCalculatedAmount(String(summaryData?.total ?? 0))}
-        subTextColor={colors['lightTheme'].textPrimary}
+        subTextColor={colors['lightTheme'].primaryTextBlack}
         isLoading={response?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.PAID}
         subText={getCalculatedAmount(String(summaryData?.paid ?? 0))}
-        subTextColor={colors['lightTheme'].cashyGreen}
+        subTextColor={colors['lightTheme'].limeGreen}
         isLoading={response?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
         headerText={Strings.UNPAID}
         subText={getCalculatedAmount(summaryData?.unpaid)}
-        subTextColor={colors['lightTheme'].tangerine}
+        subTextColor={colors['lightTheme'].orange}
         isLoading={response?.isLoading}
       />
       <IconInfoBox

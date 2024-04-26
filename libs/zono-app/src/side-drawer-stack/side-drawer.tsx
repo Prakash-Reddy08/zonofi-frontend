@@ -11,6 +11,7 @@ import {
   getWorkspace,
   logOut,
   store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -25,13 +26,16 @@ import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
 import { InviteUserType, LoggedInUserType } from '../types';
 import { Divider } from 'react-native-paper';
+import { TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   props
 ) => {
-  const user = getUserData(store.getState());
+  const user = useAppSelector(getUserData);
   const isSalesRoleEnabled = user.inviteUserType === InviteUserType.SALES;
   const workspaceName = getWorkspace(store.getState())?.spaceName;
+
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const firmNameWithLabel = `${
@@ -169,6 +173,21 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 {profilePicTag}
               </Text>
             )}
+            <TouchableOpacity
+              onPress={() => {
+                props.navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+                  screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
+                });
+              }}
+              style={[globalStyles.mL10]}
+            >
+              <Icon
+                name="pencil"
+                type="octicon"
+                size={18}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
           </View>
           <Text
             style={[

@@ -114,6 +114,9 @@ export const userSlice = createSlice({
     updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
       state.userData = { ...state.userData, ...action.payload };
     },
+    updateUserName(state, action: PayloadAction<{ firstName: string }>) {
+      state.userData = { ...state.userData, ...action.payload };
+    },
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
@@ -167,6 +170,7 @@ export const {
   updateToken,
   addToken,
   updateUser,
+  updateUserName,
   updateIsInvite,
 } = userSlice.actions;
 

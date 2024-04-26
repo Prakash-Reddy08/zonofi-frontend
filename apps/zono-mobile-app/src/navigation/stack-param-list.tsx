@@ -397,6 +397,7 @@ export type QuickLinksStackParamList = {
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: { isPending?: boolean };
+  InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
   FAQScreen: undefined;
 };
