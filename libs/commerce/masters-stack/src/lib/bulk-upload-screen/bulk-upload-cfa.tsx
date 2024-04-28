@@ -470,6 +470,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         <TableSkeleton columnCount={5} />
       ) : (
         <View
+          // @ts-ignore
           style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
         >
           <AllInclusiveTable

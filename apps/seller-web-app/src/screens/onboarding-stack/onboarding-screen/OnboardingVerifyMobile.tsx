@@ -273,6 +273,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
+    // @ts-ignore
     paddingHorizontal: '6rem',
     paddingVertical: 40,
     borderRadius: 10,
@@ -300,6 +301,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   input: {
+    // @ts-ignore
     marginBottom: '3rem',
   },
   codeFieldRoot: {

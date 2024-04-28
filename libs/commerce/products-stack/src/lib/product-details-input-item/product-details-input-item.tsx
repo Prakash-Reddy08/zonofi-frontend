@@ -28,11 +28,12 @@ export const ProductDetailsInputItem: React.FC<
 }) => {
   return (
     <View
-      style={[
+      // @ts-ignore
+      style={
         !description && {
           width: !width ? '48%' : '31vw',
-        },
-      ]}
+        }
+      }
     >
       <FloatingLabelInput
         label={label}

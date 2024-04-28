@@ -53,6 +53,7 @@ export const BulkUploadModal: React.FC<WarningModalProps> = ({
       open={open}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
+      // @ts-ignore
       customModalStyle={{
         width: width ? width : '32%',
         height: height && height,
@@ -60,7 +61,10 @@ export const BulkUploadModal: React.FC<WarningModalProps> = ({
         borderRadius: 22,
       }}
       modalContent={
-        <View style={{ padding: 30, marginTop: contentMarginTop }}>
+        <View
+          // @ts-ignore
+          style={{ padding: 30, marginTop: contentMarginTop }}
+        >
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
               source={{ uri: icon === 'info' ? SVGS.InfoIcon : SVGS.Tick }}

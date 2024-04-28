@@ -110,6 +110,7 @@ export const SummaryDetailCard: React.FC<Props> = ({
           }}
         >
           <View
+            // @ts-ignore
             style={{
               width: creditLimitUsedPercentage,
               borderRadius: 4,

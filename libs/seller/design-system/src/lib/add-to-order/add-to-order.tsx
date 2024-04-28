@@ -11,7 +11,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Image
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -35,7 +35,7 @@ interface AddToOrderProps {
   fromPoDetails?: boolean;
   editable?: boolean;
   showInfo?: boolean;
-  fromAddProduct?: boolean
+  fromAddProduct?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -167,10 +167,10 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   };
 
   useEffect(() => {
-   setTimeout(() => {
-    setJustMounted(false);
-   },1000)
-  },[])
+    setTimeout(() => {
+      setJustMounted(false);
+    }, 1000);
+  }, []);
 
   const onDelete = () => {
     setOrderData &&
@@ -225,7 +225,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   }, [productInOrder?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment}}>
+    <View style={{ alignItems: alignment }}>
       {productInOrder?.newQty ? (
         editable ? (
           <View style={styles.cartContainer}>
@@ -290,6 +290,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
               {moqError && (
                 <View
+                  // @ts-ignore
                   style={{
                     backgroundColor: theme.status.danger,
                     borderRadius: 4,
@@ -329,8 +330,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
                 <Image
-                    source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
-                  />
+                  source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
               </TouchableOpacity>
             ) : null}
           </View>

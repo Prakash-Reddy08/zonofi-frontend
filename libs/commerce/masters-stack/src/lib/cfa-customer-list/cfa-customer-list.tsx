@@ -190,6 +190,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               />
             )}
             <View
+              // @ts-ignore
               style={{
                 width: '8vw',
                 flexDirection: 'row',

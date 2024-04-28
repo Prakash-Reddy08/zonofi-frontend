@@ -72,9 +72,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
   const renderStatus = (status: string) => {
     if (status === 'ORDER_CREATED') {
       return 'AddingItems';
-    } else if (
-      (status === 'MAPPED' || status === 'MAPPING')
-    ) {
+    } else if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
     } else {
       return status;
@@ -135,7 +133,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 color: theme.text.primary,
                 fontSize: 16,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                marginLeft: 20
+                marginLeft: 20,
               }}
             >
               {item?.orderedQty}
@@ -209,7 +207,10 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
     });
   };
   return (
-    <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '90vh', zIndex: -1 }}
+    >
       <AllInclusiveTable
         wrapperClassName="fixActionColumn"
         columns={columns}

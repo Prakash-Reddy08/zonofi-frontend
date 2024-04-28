@@ -437,6 +437,7 @@ const styles = StyleSheet.create({
   regeneratedTag: {
     backgroundColor: '#E85B49',
     marginVertical: '2%',
+    // @ts-ignore
     width: 'fit-content',
   },
   valueText: {

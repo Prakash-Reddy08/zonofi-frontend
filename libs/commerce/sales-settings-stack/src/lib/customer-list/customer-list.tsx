@@ -208,6 +208,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
               />
             )}
             <View
+              // @ts-ignore
               style={{
                 width: '5vw',
                 flexDirection: 'row',

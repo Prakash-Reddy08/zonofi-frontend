@@ -270,7 +270,9 @@ const styles = StyleSheet.create({
   },
   headerProgressLine: {
     width: '5%',
-    border: '1px solid #9295A5',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: ' #9295A5',
     marginHorizontal: '1%',
   },
   nextStep: {
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   },
   uploadOrderIcon: {
     color: '#6BBE4D',
-    marginRight: '5px',
+    marginRight: 5,
   },
   completedStepTextColor: {
     color: '#6BBE4D',

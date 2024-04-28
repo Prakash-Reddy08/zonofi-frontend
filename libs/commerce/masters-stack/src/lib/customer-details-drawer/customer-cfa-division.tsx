@@ -92,7 +92,10 @@ const DivisionComponent = (props: {
                 opacity: 0.3,
               }}
             />
-            <View style={{ overflow: 'scroll', maxHeight: '370px' }}>
+            <View
+              // @ts-ignore
+              style={{ overflow: 'scroll', maxHeight: '370px' }}
+            >
               {divisions.map(
                 (i: {
                   name: string | null | undefined;

@@ -71,7 +71,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   isMapped = true,
   fromPODetails = false,
   isDraft = false,
-  modeOfOrder
+  modeOfOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -369,7 +369,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         updateEditableData(
           'remapLine',
           currentLineData?.productVariantId,
-          {...updatedLineData,  remapped: true},
+          { ...updatedLineData, remapped: true },
           currentLineData?.poFileLineId ?? ''
         );
 
@@ -399,7 +399,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        {...updatedLineData },
+        { ...updatedLineData },
         currentLineData?.poFileLineId ?? ''
       );
 
@@ -528,6 +528,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         <View
           style={[
             styles.popupContainer,
+            // @ts-ignore
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
@@ -725,6 +726,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                   ) {
                     return (
                       <div
+                        // @ts-ignore
                         style={{
                           ...styles.mappingSuggested,
                           backgroundColor:
@@ -765,6 +767,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                   }
                   return (
                     <div
+                      // @ts-ignore
                       style={{
                         ...styles.suggestionItem,
                         backgroundColor:
@@ -850,6 +853,7 @@ const styles = StyleSheet.create({
   popupContainer: {
     borderRadius: 4,
     flexDirection: 'column',
+    // @ts-ignore
     padding: '1em',
     borderStyle: 'solid',
     borderWidth: 1,
@@ -906,6 +910,7 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: 8,
     borderRadius: 5,
+    // @ts-ignore
     cursor: 'pointer',
     display: 'flex',
     flexDirection: 'column',
@@ -978,7 +983,9 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

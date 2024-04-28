@@ -25,7 +25,7 @@ export interface ButtonProps {
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
-  icon?: React.ReactChild;
+  icon?: React.ReactNode;
   plainColor?: string;
 }
 

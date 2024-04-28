@@ -269,6 +269,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
+                // @ts-ignore
                 style={{ height: '32vh' }}
               />
             </View>

@@ -199,6 +199,7 @@ export const CreateSchemesScreen: React.FC = () => {
           }
         />
         <ScrollView
+          // @ts-ignore
           style={{ height: '84vh' }}
           contentContainerStyle={{ justifyContent: 'space-between' }}
         >

@@ -1,4 +1,3 @@
-
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -47,8 +46,8 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth: width ? width + 38 : 'none',
-        maxWidth: width ? width + 38 : 'none',
+        minWidth: width ? width + 38 : 'auto',
+        maxWidth: width ? width + 38 : 'auto',
         marginLeft,
       }}
     >
@@ -63,7 +62,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
               : theme.secondary
             : theme.text.primary,
           marginLeft: 5,
-          minWidth: width ?? 'none',
+          minWidth: width ?? 'auto',
         }}
       >
         {text}

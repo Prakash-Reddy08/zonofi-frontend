@@ -23,10 +23,10 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface ShimmerViewProps {
   style?: StyleProp<ViewStyle>;
   children:
-    | React.ReactChildren
-    | React.ReactChild
-    | React.ReactChild[]
-    | React.ReactChildren[];
+    | React.ReactNoderen
+    | React.ReactNode
+    | React.ReactNode[]
+    | React.ReactNoderen[];
   width?: number;
   shimmerStyle?: StyleProp<ViewStyle>;
 }

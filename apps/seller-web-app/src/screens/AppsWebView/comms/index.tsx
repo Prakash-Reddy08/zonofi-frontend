@@ -13,7 +13,10 @@ export const CommsWebAppScreen: React.FC = () => {
     <View style={{ flex: 1, backgroundColor: theme.communication.containerBg }}>
       <Suspense
         fallback={
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <View
               style={{
                 borderWidth: 1,

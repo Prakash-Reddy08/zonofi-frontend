@@ -506,6 +506,7 @@ export const ReturnsScreen: React.FC = () => {
         <SummaryCardHeader heading={'Returns'} cards={cards} />
       ) : (
         <View
+          // @ts-ignore
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -614,7 +615,10 @@ export const ReturnsScreen: React.FC = () => {
             </View>
             <View style={{ zIndex: -1, flex: 1 }}>
               {isLoading ? (
-                <View style={{ height: '72vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '72vh' }}
+                >
                   <TableSkeleton columnCount={5} />
                 </View>
               ) : !_.isEmpty(allReturns?.returnOrders) ? (

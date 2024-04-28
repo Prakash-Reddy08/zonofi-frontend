@@ -97,7 +97,6 @@ module.exports = composePlugins(
             !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
-            !/\/react-native-gifted-chat\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&

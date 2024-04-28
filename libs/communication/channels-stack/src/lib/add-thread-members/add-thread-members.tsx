@@ -189,6 +189,8 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             </div>
             {filteredCustomersList.length === 0 ? (
               <View
+                // @ts-ignore
+
                 style={{
                   height: '72vh',
                   ...globalStyles.flexRowAlCenterJcCenter,

@@ -339,7 +339,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         {isCopy && disabled && !_.isEmpty(value) && (
           <TouchableOpacity
             onPress={() => handleCopy(value)}
-            style={{ height: 20, width: 20, marginTop: '-6px' }}
+            style={{ height: 20, width: 20, marginTop: -6 }}
           >
             <Image source={{ uri: Z_SVGS.Copy }} style={Styles.iconStyles} />
           </TouchableOpacity>

@@ -10,7 +10,7 @@ import { StyleProp, ViewStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
-  children: React.ReactChild | React.ReactChild[];
+  children: React.ReactNode | React.ReactNode[];
   headerShown?: boolean;
   allowBack?: boolean;
   style?: StyleProp<ViewStyle>;

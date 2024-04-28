@@ -788,7 +788,10 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <View style={{ height: '83vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '83vh' }}
+              >
                 <TableSkeleton
                   // columnCount={Object?.keys(columnConfig)?.length}
                   columnCount={5}

@@ -640,7 +640,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         />
         <AppliedSmartFilterView />
       </View>
-      <View style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}>
+      <View
+        // @ts-ignore
+        style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
+      >
         <AllInclusiveTable
           columns={columns}
           data={getRowCellDataMap(editableData ?? []) ?? []}

@@ -130,13 +130,12 @@ export const Calendar: React.FC<CalendarProps> = ({
             onPress={() => {
               setOpenModal(false);
             }}
-            style={[
-              {
-                position: 'absolute',
-                height: '180vh',
-                width: '100vw',
-              },
-            ]}
+            // @ts-ignore
+            style={{
+              position: 'absolute',
+              height: '180vh',
+              width: '100vw',
+            }}
           />
           <div
             style={{
@@ -147,12 +146,10 @@ export const Calendar: React.FC<CalendarProps> = ({
               top: '42px',
 
               zIndex: 2200,
-              backgroundColor: theme.enableEdit
-              ? '#21222b'
-              : theme.primary,
+              backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
               border: theme.enableEdit ? 'none' : '1px solid #C9CCD680',
               boxShadow: '0px 0px 20px #0000000A',
-              borderRadius: 10,  
+              borderRadius: 10,
               height: 424,
               minWidth: '21.5rem',
               flexDirection: 'column',
@@ -170,9 +167,11 @@ export const Calendar: React.FC<CalendarProps> = ({
                   : colors.steelBlue.color,
               ]}
               maxDate={fiscalEnd}
-              className={theme.enableEdit
-                ? 'darkModeCalenderWrapper'
-                : 'lightModeCalenderWrapper'}
+              className={
+                theme.enableEdit
+                  ? 'darkModeCalenderWrapper'
+                  : 'lightModeCalenderWrapper'
+              }
             />
             <span
               style={{

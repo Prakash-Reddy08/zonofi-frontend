@@ -26,6 +26,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <View
+          // @ts-ignore
           style={{
             overflow: 'scroll',
             maxHeight: '80vh',

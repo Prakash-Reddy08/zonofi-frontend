@@ -363,7 +363,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         overlayOpacity={0.2}
       >
         {submitResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

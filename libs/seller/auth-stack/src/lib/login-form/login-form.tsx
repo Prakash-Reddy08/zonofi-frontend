@@ -222,6 +222,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{ ...styles.svg, width: isPharmConnect ? '15vw' : '8vw' }}
             alt="logo"
           />
@@ -300,11 +301,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },

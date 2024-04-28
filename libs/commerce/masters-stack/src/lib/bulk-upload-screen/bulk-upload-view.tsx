@@ -237,6 +237,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
           <Image
             resizeMode="contain"
             source={{ uri: PNGS.Upload2X }}
+            // @ts-ignore
             style={{
               width: '30vw',
               height: '20vh',
@@ -343,6 +344,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
                     <View
                       style={[
                         styles.fileBox,
+                        // @ts-ignore
                         {
                           backgroundColor: '#33A7E814',
                           height: '18vh',
@@ -432,6 +434,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.fileBox,
+                        // @ts-ignore
                         {
                           backgroundColor: '#33A7E814',
                           height: '15vh',

@@ -168,7 +168,10 @@ export const CustomersGroupsScreen: React.FC = () => {
       style={{ flex: 1 }}
     >
       {isLoading ? (
-        <View style={{ height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
           <LoadingSpinner size={'large'} />
         </View>
       ) : (

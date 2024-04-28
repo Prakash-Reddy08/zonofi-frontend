@@ -5,7 +5,6 @@ import {
   Text,
   Modal,
   TextInput,
-  StyleSheet,
   ActivityIndicator,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -20,12 +19,10 @@ import {
   CustomSvg,
   AvatarNameStatus,
   Button,
-  LoadingSpinner,
   Environment,
   getConfigValue,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   CustomerData,
   useInviteViaEmailMutation,
@@ -38,7 +35,6 @@ import {
   useLazyGetShareInviteQuery,
   updateSearchKey,
   updateSearchActive,
-  TeamMember,
   AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -47,9 +43,8 @@ import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AssignTeamMemberToCustomer } from './assign-team-member-to-customer';
-import { isEmpty } from 'lodash';
-import { PreventRemoveContext } from '@react-navigation/native';
+import EStyleSheet from 'react-native-extended-stylesheet';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -924,8 +919,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     </>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   shareLinkContainer: {

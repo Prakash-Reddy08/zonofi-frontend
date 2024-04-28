@@ -19,7 +19,10 @@ const CommerceWebApp: React.FC = () => {
     >
       <Suspense
         fallback={
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         }

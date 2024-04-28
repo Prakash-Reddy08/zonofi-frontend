@@ -9,7 +9,6 @@ export interface DrawerTabProps {
   text: string;
   width?: number;
   marginLeft?: number;
-
 }
 
 export const DrawerTab: React.FC<DrawerTabProps> = ({
@@ -17,7 +16,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
   icon,
   text,
   width,
-  marginLeft
+  marginLeft,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -31,15 +30,17 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         // borderBottomColor: focused
         //   ? theme.status.success
         //   : colors.transparent.color,
-        borderBottomColor: focused ? theme.drawer.selectedTab : colors.transparent.color,
+        borderBottomColor: focused
+          ? theme.drawer.selectedTab
+          : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 4,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth : width ? width + 38 : 'none',
-        maxWidth : width ? width + 38 : 'none',
-        marginLeft
+        minWidth: width ? width + 38 : 'auto',
+        maxWidth: width ? width + 38 : 'auto',
+        marginLeft,
       }}
     >
       {icon}
@@ -49,7 +50,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
           fontSize: 14,
           color: focused ? theme.drawer.selectedTab : theme.text.primary,
           marginLeft: 5,
-          minWidth : width ?? 'none',
+          minWidth: width ?? 'auto',
         }}
       >
         {text}

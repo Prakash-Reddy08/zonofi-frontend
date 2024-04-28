@@ -442,7 +442,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
             </>
           )}
 
-          {zonoMoneyRoutes.map((route) => (
+          {/* {zonoMoneyRoutes.map((route) => (
             <Route
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
@@ -453,7 +453,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                 />
               }
             />
-          ))}
+          ))} */}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}

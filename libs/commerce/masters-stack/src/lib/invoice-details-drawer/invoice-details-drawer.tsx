@@ -71,7 +71,10 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
         overlayOpacity={0.2}
       >
         {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

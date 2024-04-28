@@ -323,12 +323,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   message: {
+    // @ts-ignore
     marginBottom: '2rem',
     width: '90%',
     justifyContent: 'center',
   },
   heading: {
     fontSize: 23,
+    // @ts-ignore
     marginVertical: '2rem',
   },
   info: {
@@ -340,6 +342,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   input: {
+    // @ts-ignore
     marginBottom: '3rem',
   },
   codeFieldRoot: {

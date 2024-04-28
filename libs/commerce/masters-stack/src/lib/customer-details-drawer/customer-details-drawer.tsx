@@ -221,7 +221,10 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         overlayOpacity={0.2}
       >
         {isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
@@ -249,7 +252,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.bold.fontFamily,
                       fontSize: 22,
-                      marginRight: '8px',
+                      marginRight: 8,
                     }}
                   >
                     {customerDetails.customerName}

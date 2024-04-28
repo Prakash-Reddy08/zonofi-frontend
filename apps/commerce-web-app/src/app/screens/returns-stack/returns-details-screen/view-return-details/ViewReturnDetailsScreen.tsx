@@ -325,7 +325,10 @@ export const ViewReturnDetailsScreen: React.FC<
                 </Text>
               </View>
               {isLoading ? (
-                <View style={{ height: '100vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '100vh' }}
+                >
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(filteredData) ? (

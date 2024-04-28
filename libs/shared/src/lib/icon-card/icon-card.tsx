@@ -1,6 +1,6 @@
 import React from 'react';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 
 import {
   View,
@@ -28,7 +28,7 @@ export interface IconCardProps {
     iconSize?: number;
     iconStyle?: StyleProp<TextStyle>;
   };
-  img?: React.ReactChild;
+  img?: React.ReactNode;
   badgeCounter?: number;
   containerStyle?: StyleProp<ViewStyle>;
   onPress?: () => void;

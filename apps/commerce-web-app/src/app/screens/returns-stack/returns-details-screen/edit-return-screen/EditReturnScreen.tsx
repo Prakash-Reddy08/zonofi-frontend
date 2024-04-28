@@ -600,6 +600,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
           setIsEdit(false);
         }}
         modalContent={headDivisionCard()}
+        // @ts-ignore
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',

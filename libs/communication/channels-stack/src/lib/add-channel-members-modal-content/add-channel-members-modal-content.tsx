@@ -531,13 +531,17 @@ export const AddChannelMembersModalContent = (
         {customersResponse?.isLoading ||
         customerFiltersResponse?.isLoading ||
         teamMemberResponse?.isLoading ? (
-          <View style={{ height: '75vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '75vh' }}
+          >
             <TableSkeleton columnCount={4} />
           </View>
         ) : (selectedType === 'customers' &&
             _.isEmpty(filteredCustomersList)) ||
           (selectedType === 'teamMembers' && _.isEmpty(filteredTeamMembers)) ? (
           <View
+            // @ts-ignore
             style={{ height: '72vh', ...globalStyles.flexRowAlCenterJcCenter }}
           >
             <Text

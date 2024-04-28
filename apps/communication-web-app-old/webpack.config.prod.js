@@ -82,7 +82,6 @@ module.exports = new Promise((resolve) => {
               !/\/react-native-parallax-header\//.test(content) &&
               !/\/react-native-floating-action\//.test(content) &&
               !/\/react-native-parsed-text\//.test(content) &&
-              !/\/react-native-gifted-chat\//.test(content) &&
               !/\/react-native-blob-util\//.test(content) &&
               !/\/react-native-lightbox-v2\//.test(content) &&
               !/\/react-native-easy-icon\//.test(content) &&

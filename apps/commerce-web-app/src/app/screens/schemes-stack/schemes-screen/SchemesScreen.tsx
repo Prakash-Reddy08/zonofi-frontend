@@ -563,9 +563,9 @@ export const SchemesScreen: React.FC = () => {
             }}
             extraJSXElements={
               isZonoDigital && userType === 'principal'
-              ? []
-                // ? [<CreateSchemeDropdown />]
-                : []
+                ? []
+                : // ? [<CreateSchemeDropdown />]
+                  []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -579,7 +579,10 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <View style={{ height: '82vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '82vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

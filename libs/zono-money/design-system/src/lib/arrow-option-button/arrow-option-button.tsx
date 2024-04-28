@@ -12,7 +12,7 @@ import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 
 /* eslint-disable-next-line */
 export interface ArrowOptionButtonProps {
-  icon: React.ReactChild;
+  icon: React.ReactNode;
   heading: string;
   description: string;
   triggerNavigation: () => void;

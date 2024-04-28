@@ -1,4 +1,10 @@
-import { colors, fontConfig, ReactTable, ThemeContext, titleTruncate } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  ThemeContext,
+  titleTruncate,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -191,7 +197,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 fontSize: 14,
                 minWidth: 110,
                 marginRight: 2,
-                color: theme.enableEdit? theme.text.primary : theme.secondary,
+                color: theme.enableEdit ? theme.text.primary : theme.secondary,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
@@ -201,7 +207,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={theme.enableEdit? theme.text.primary : theme.secondary}
+              color={theme.enableEdit ? theme.text.primary : theme.secondary}
               style={{ marginLeft: 4 }}
             />
           </div>
@@ -211,7 +217,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '90vh', zIndex: -1 }}
+    >
       <ReactTable
         columns={columns}
         data={data}

@@ -52,6 +52,7 @@ export default () => {
       <Suspense fallback={null}>
         <SafeAreaProvider>
           <SafeAreaView
+            // @ts-ignore
             style={{
               height: isWeb() ? '100vh' : '100%',
             }}

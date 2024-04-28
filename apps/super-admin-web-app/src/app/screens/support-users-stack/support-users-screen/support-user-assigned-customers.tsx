@@ -837,6 +837,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           {addNewCustomerModalOpen ? 'Add' : 'Edit'} Customer
         </Text>
         <View
+          // @ts-ignore
           style={{
             marginTop: 40,
             marginLeft: 40,
@@ -1360,12 +1361,14 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
 
 const styles = StyleSheet.create({
   dropDownContainerStyles: {
+    // @ts-ignore
     width: '27rem',
     borderColor: '#29346280',
     marginRight: 15,
   },
   selectContainerStyle: {
     height: 50,
+    // @ts-ignore
     width: '27rem',
     marginRight: 15,
     marginVertical: 5,

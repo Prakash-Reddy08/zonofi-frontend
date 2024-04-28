@@ -121,7 +121,11 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       >
         {editable && !_.isEmpty(locationId) ? 'CFA Details' : ''}
       </Text>
-      <ScrollView scrollEnabled style={{ height: '60vh' }}>
+      <ScrollView
+        scrollEnabled
+        // @ts-ignore
+        style={{ height: '60vh' }}
+      >
         {!editable ? (
           <View style={{ paddingVertical: '1%' }}>
             {data.map((item) =>

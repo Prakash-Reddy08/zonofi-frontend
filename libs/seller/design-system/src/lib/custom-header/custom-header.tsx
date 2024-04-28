@@ -107,13 +107,13 @@ export interface CustomHeaderProps {
     isLoading?: boolean;
     placeholderText?: string;
     multipleKeys?: boolean;
-    custom?: React.ReactChild;
+    custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
   share?: JSX.Element;
-  extraJSXElements?: React.ReactChild[];
-  customComponents?: React.ReactChild[];
+  extraJSXElements?: React.ReactNode[];
+  customComponents?: React.ReactNode[];
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
@@ -442,6 +442,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // @ts-ignore
     maxWidth: '110vw',
     paddingVertical: 5,
   },
@@ -469,6 +470,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
+    // @ts-ignore
     cursor: 'pointer',
   },
   margin: {
