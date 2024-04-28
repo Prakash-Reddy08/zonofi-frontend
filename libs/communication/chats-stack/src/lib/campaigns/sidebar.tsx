@@ -1,8 +1,4 @@
 import React, { useContext, useState } from 'react';
-import Images from './images';
-import { TextTab } from './textTab';
-import { Elements } from './elements';
-
 import { StylesObj, StylesObject, sidebarNav } from './campaigns';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -94,37 +90,6 @@ export const SideBar: React.FC<SideBarProps> = ({
             </TouchableOpacity>
           ))}
         </View>
-
-        {Tab === 'IMAGES' && (
-          <Images
-            setSelectedObject={setSelectedObject}
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-          />
-        )}
-        {Tab === 'FontStyles' && (
-          <TextTab
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            arrayObjectsLayer={arrayObjectsLayer}
-            setSelectedObject={setSelectedObject}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-            selectedObject={selectedObject}
-            handleStyleChange={handleStyleChange}
-          />
-        )}
-        {Tab === 'TEXT' && (
-          <Elements
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            arrayObjectsLayer={arrayObjectsLayer}
-            setSelectedObject={setSelectedObject}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-            selectedObject={selectedObject}
-            handleStyleChange={handleStyleChange}
-          />
-        )}
       </View>
     </View>
   );
@@ -133,6 +98,8 @@ export const SideBar: React.FC<SideBarProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    maxHeight: 104,
+    minHeight: 104
   },
   header: {
     padding: 16,

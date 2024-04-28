@@ -260,32 +260,6 @@ export const Colors: React.FC<ColorsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => {
-            setHistory([]);
-            setShowCanvas(false);
-          }}>
-            <Icon
-              type="antdesign"
-              name="left"
-              color="#000000"
-              size={16}
-              style={{ marginRight: 10 }}
-            />
-          </TouchableOpacity>
-
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 16,
-              marginBottom: 3,
-            }}
-          >
-            Back to Templates
-          </Text>
-        </View>
-        <View style={[styles.separator, { marginVertical: 0 }]} />
         <Hoverable>
           {({ hovered }) => (
             <View

@@ -121,6 +121,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     (percentage / 100) * (selectedCanvasLayout?.attrs?.height ?? 570)
   );
 
+  const scale = percentage / 100;
+
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
     setHistory((prevHistory) => prevHistory.concat([items]));
@@ -402,6 +404,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         setTab={setTab}
         selectedStyles={selectedStyles}
         handleStyleChange={handleStyleChange}
+        backgroundCanvasImage={backgroundCanvasImage}
         setSelectedElementType={setSelectedElementType}
         selectedElementType={selectedElementType}
       />
@@ -409,13 +412,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
       {arrayObjectsLayer &&
         arrayObjectsLayer.map((item, index) => {
+          // const scaledX = item.x * scale;
+          const scaledY = item.y * scale;
           return (
             item?.id === selectedObject?.id && (
               <div
                 style={{
                   ...styles.canvasToolTipContainer,
                   ...{
-                    top: item?.y + 80,
+                    top: scaledY + 80,
                     left: item?.x + 78 + item?.width / 2,
                   },
                 }}
@@ -505,7 +510,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           }
         }}
       >
-        <Layer>
+        <Layer scaleX={scale} scaleY={scale}>
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
@@ -546,13 +551,16 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
           {arrayObjectsLayer &&
             arrayObjectsLayer.map((item, index) => {
-              return item.type === 'StickerImage' ? (
+              return item.type === 'StickerImage' ||
+                item.type === 'ShapeImage' ? (
                 <IndividualStickerData
                   imageProps={item}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
-                    setSelectedElementType(elementEnum.IMAGE);
+                    item.type === 'ShapeImage'
+                      ? setSelectedElementType(elementEnum.SHAPE) 
+                      : setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -562,7 +570,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 />
               ) : item.type === 'uploadImage' ? (
                 <SingleImage
-                  imageProps={{ ...item, image: item?.src || item?.image }}
+                  imageProps={{
+                    ...item,
+                    image: item?.src || item?.image,
+                  }}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
@@ -580,7 +591,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     selectShape(item, index + 1);
                     setSelectedElementType(elementEnum.TEXT);
                   }}
-                  shapeProps={{ ...item }}
+                  shapeProps={item}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   handleTextDblClick={(e) => handleTextDblClick(e, index)}
                   index={index}
@@ -630,7 +641,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           }}
         >
           <div />
-          <div style={{marginRight: 10}}>
+          <div style={{ marginRight: 10 }}>
             <label
               style={{
                 ...styles.rangerLabel,
@@ -644,9 +655,11 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               <input
                 type="range"
                 min="0"
-                max="100"
+                max="200"
                 value={percentage}
-                onChange={handlePercentageChange}
+                onChange={(e) => {
+                  handlePercentageChange(e);
+                }}
                 className="range-input"
               />
               <span>{percentage}%</span>

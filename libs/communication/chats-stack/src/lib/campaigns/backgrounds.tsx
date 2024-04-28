@@ -76,6 +76,9 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [loadedGradientColors, setLoadedGradientColor] = useState<Gradient[]>(
     []
   );
+  const [defaultGradientColors, setDefaultGradientColors] = useState<
+    Gradient[]
+  >([]);
 
   const gradientDirections = [
     'to bottom',
@@ -93,6 +96,47 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [backgroundPalettes, setBackgroundPalettes] = useState<
     BackgroundPalette[]
   >([]);
+  const [photoBackgroundPalettes, setphotoBackgroundPalettes] = useState<
+    BackgroundPalette[]
+  >([]);
+
+  const defaultColors: BackgroundPalette[] = defaultColorCodes?.map(
+    (x, index) => ({
+      backgroundId: `${index}`,
+      backgroundCode: x,
+    })
+  );
+
+  const getloadedGradientsPalettes = (list: string[][]) => {
+    return list?.map((data: string[]) => ({
+      direction: 'to right',
+      colors: data,
+    }));
+  };
+
+  React.useEffect(() => {
+    const loadedGradients = [
+      ['#a6a6a6', '#ffffff'],
+      ['#fff7ad', '#ffa9f9'],
+      ['#cdffd8', '#94b9ff'],
+    ];
+    const defaultGradients = [
+      ['#000000', '#737373'],
+      ['#000000', '#c89116'],
+      ['#000000', '#3533cd'],
+      ['#ff3131', '#ff914d'],
+      ['#ff5757', '#8c52ff'],
+      ['#5170ff', '#ff66c4'],
+      ['#004aad', '#cb6ce6'],
+      ['#8c52ff', '#5ce1e6'],
+      ['#5de0e6', '#004aad'],
+      ['#ffde59', '#ff914d'],
+      ['#ff66c4', '#ffde59'],
+      ['#8c52ff', '#ff914d'],
+    ];
+    setLoadedGradientColor(getloadedGradientsPalettes(loadedGradients));
+    setDefaultGradientColors(getloadedGradientsPalettes(defaultGradients));
+  }, []);
 
   const getStartEnd = (direction: string) => {
     switch (direction) {
@@ -165,15 +209,34 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       setindexHistory((prevIndex) => prevIndex + 1);
     }
   };
-
-  useEffect(() => {
-    const defaultBackgrounds = ['#FFFFFF', '#fe904d', '#7ed957', '#ca6de4'];
-
-    const backgroundPalettes = defaultBackgrounds?.map((x) => ({
+  const getBackgroundColorPalettes = (
+    list: string[]
+  ): {
+    backgroundId: string;
+    backgroundCode: string;
+  }[] => {
+    return list?.map((x) => ({
       backgroundId: uuidv4(),
       backgroundCode: x,
     }));
-    setBackgroundPalettes(backgroundPalettes);
+  };
+  useEffect(() => {
+    const defaultBackgrounds = [
+      '#cf703b',
+      '#ebdacc',
+      '#70c1cf',
+      '#d1c39c',
+      '#516f96',
+      '#FFFFFF',
+    ];
+    const photoBackgrounds = ['#3b3b47', '#5c5b67', '#918b91', '#dbc9c0'];
+
+    // const backgroundPalettes = defaultBackgrounds?.map((x) => ({
+    //   backgroundId: uuidv4(),
+    //   backgroundCode: x,
+    // }));
+    setBackgroundPalettes(getBackgroundColorPalettes(defaultBackgrounds));
+    setphotoBackgroundPalettes(getBackgroundColorPalettes(photoBackgrounds));
   }, []);
 
   const [popup, setPopup] = useState({
@@ -486,6 +549,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 setBackgroundCanvasImage({
                   backgroundImage: '',
                   backgroundColor: '',
+                  backgroundGradientString: gradientBackground,
                   backgroundGradients: {
                     fillLinearGradientStartPoint: linearGradient.start,
                     fillLinearGradientEndPoint: linearGradient.end,
@@ -539,34 +603,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => {
-              setHistory([]);
-              setShowCanvas(false);
-            }}
-          >
-            <Icon
-              type="antdesign"
-              name="left"
-              color="#000000"
-              size={16}
-              style={{ marginRight: 10 }}
-            />
-          </TouchableOpacity>
-
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 16,
-              marginBottom: 3,
-            }}
-          >
-            Back to Templates
-          </Text>
-        </View>
-        <View style={[styles.separator, { marginVertical: 0 }]} />
         <Hoverable>
           {({ hovered }) => (
             <View
@@ -637,52 +673,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 </Text>
               </View>
               <View style={styles.documentColorsContainer}>
-                {/* <View style={styles.colorContainer}> */}
-                {/* {getCustomPopup(
-                    getToolTip(
-                      <div
-                        style={{
-                          ...styles.colorPicker,
-                          ...{
-                            borderWidth: isAddColorActive ? 2 : 0,
-                            borderStyle: isAddColorActive && 'solid',
-                            width: isAddColorActive ? 41.5 : 44.5,
-                            height: isAddColorActive ? 41.5 : 44.5,
-                            borderColor: colourPopup
-                              ? '#b88bfe'
-                              : isAddColorActive
-                              ? '#969ba0'
-                              : theme.enableEdit
-                              ? 'transparent'
-                              : '#bfc4c8',
-                            padding:
-                              popup.id === 'Add a new colour' && popup.active
-                                ? 0
-                                : 0,
-                          },
-                        }}
-                        onClick={() => setColourPopup(!colourPopup)}
-                      >
-                        <div
-                          style={{
-                            ...styles.colorPickerContainer,
-                            ...{
-                              width: isAddColorActive ? 36.5 : 44.5,
-                              height: isAddColorActive ? 36.5 : 44.5,
-                              borderRadius: isAddColorActive ? 0 : 5,
-                              transition: 'width 0.1s ease, height 0.1s ease',
-                            },
-                          }}
-                        >
-                          <div style={styles.addButtonStyles}>+</div>
-                        </div>
-                      </div>,
-                      'Add a new colour'
-                    ),
-                    'custom'
-                  )} */}
-                {/* </View> */}
-
                 {getColors(backgroundPalettes, false)}
               </View>
               <View style={styles.separator} />
@@ -693,7 +683,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   fontFamily: theme.fontConfig.semiBold.fontFamily,
                 }}
               >
-                Gradient colors
+                Create Gradient
               </Text>
               <View style={[styles.documentColorsContainer]}>
                 <View style={styles.colorContainer}>
@@ -746,7 +736,24 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
               </View>
 
               <View style={styles.separator} />
-              <View style={[styles.flexRow, { marginBottom: 10 }]}>
+              <View style={[styles.flexRow, { marginBottom: 5 }]}>
+                <Image
+                  source={{ uri: SHARED_SVGS.PhotoIcon }}
+                  style={styles.imageStyles}
+                />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  Photo colours
+                </Text>
+              </View>
+              <View style={styles.documentColorsContainer}>
+                {getColors(photoBackgroundPalettes, true)}
+              </View>
+              <View style={[styles.flexRow]}>
                 <Image
                   source={{ uri: SHARED_SVGS.DefaultColour }}
                   style={styles.imageStyles}
@@ -757,11 +764,36 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                   }}
                 >
-                  Backgrounds
+                  Default Colours
                 </Text>
               </View>
+              <Text
+                style={{
+                  color: colors.gray.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 12,
+                  marginTop: 8,
+                  marginBottom: -1,
+                }}
+              >
+                Solid Colours
+              </Text>
               <View style={styles.documentColorsContainer}>
-                {getBackgrounds()}
+                {getColors(defaultColors, true)}
+              </View>
+              <Text
+                style={{
+                  color: colors.gray.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 12,
+                  marginTop: 8,
+                  marginBottom: -1,
+                }}
+              >
+                Gradient colors
+              </Text>
+              <View style={[styles.documentColorsContainer]}>
+                {getGradientColors(defaultGradientColors)}
               </View>
             </>
           )}

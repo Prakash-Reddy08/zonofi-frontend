@@ -186,7 +186,7 @@ export const Images: React.FC<ImagesProps> = ({
         )}
       </Hoverable>
       <ScrollView
-        style={{ height: 340 }}
+        style={{ height: '67.5%' }}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={true}
       >
