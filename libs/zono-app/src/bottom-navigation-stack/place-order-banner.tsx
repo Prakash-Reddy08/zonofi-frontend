@@ -8,7 +8,6 @@ import { PNGS, SVGS } from '../assets';
 import {
   ListInputItemOptions,
   getAppliedFilters,
-  getLatestOrder,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
@@ -32,7 +31,6 @@ const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   navigateToProducts,
 }) => {
-  const latestOrder = useAppSelector(getLatestOrder);
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());

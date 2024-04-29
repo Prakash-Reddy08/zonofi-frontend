@@ -334,3 +334,15 @@ export interface OrderFilterResponse {
     customerName: string;
   }[];
 }
+
+export enum RecentSearchTypes {
+  PRODUCTS = 'products',
+  SCHEMES = 'schemes',
+  ORDERS = 'orders',
+  TRACKPOS = 'trackPos',
+  CART = 'cart',
+  RETURNS = 'returns',
+  LEDGER = 'ledger',
+  Invoice = 'invoice',
+  CUTOMERS = 'customers'
+}

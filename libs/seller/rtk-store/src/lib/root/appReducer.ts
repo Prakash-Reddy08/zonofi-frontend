@@ -32,6 +32,8 @@ import { commsSlice } from '../channel';
 import { msgSlice } from '../message';
 import { drawerConfigSlice } from '../drawer-config';
 import { zoeySlice } from '../zoey';
+import { homeSlice } from '../home/slice';
+import { visitSlice } from '../visits';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -72,6 +74,8 @@ const appReducer = combineReducers({
   [msgSlice.name]: msgSlice.reducer,
   [drawerConfigSlice.name]: drawerConfigSlice.reducer,
   [zoeySlice.name]: zoeySlice.reducer,
+  [homeSlice.name]: homeSlice.reducer,
+  [visitSlice.name]: visitSlice.reducer,
 });
 
 export default appReducer;

@@ -29,9 +29,10 @@ import {
   InActiveCustomerResponse,
   InActiveCustomerRequest,
   CreateCustomerRequest,
-  AssignedMemberListRequest,
   AssignTeamMemberOrCustomerRequest,
   DeleteTeamMemberOrCustomerRequest,
+  AllCustomersAssignedResponse,
+  AllCustomersAssignedParams,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -454,10 +455,9 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getAssignedMembersList: builder.query<
-      // AssignedMemberListResponse,
-      any,
-      AssignedMemberListRequest
+    getAllAssignedCustomers: builder.query<
+      AllCustomersAssignedResponse,
+      AllCustomersAssignedParams 
     >({
       query(arg) {
         return {
@@ -528,7 +528,7 @@ export const {
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
   useUpdateCustomersMutation,
-  useLazyGetAssignedMembersListQuery,
+  useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
 } = customersApi;

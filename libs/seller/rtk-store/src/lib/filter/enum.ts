@@ -80,6 +80,7 @@ export interface FilterInputs {
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem;
   calendarInputItem?: CalendarInputItem;
+  sortField: SortField;
 }
 
 export type ListInputItem = {
@@ -116,4 +117,14 @@ export interface InputItem {
 export interface ArithmeticOperator {
   operator: Operator;
   value: number;
+}
+
+export enum SortDirection {
+  ASCENDING = 'ASC',
+  DESCENDING = 'DESC',
+}
+
+export interface SortField {
+  field: string;
+  direction: SortDirection;
 }

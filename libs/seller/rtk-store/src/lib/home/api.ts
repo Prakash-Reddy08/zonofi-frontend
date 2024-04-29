@@ -10,6 +10,12 @@ import {
   CumulativeOrderRequest,
   CumulativeReturnResponse,
   CumulativeReturnsRequest,
+  CumulativeCampaignsReq,
+  CumulativeCampaignsRes,
+  AllProductsRes,
+  AllProductsReq,
+  CumulativeSchemesRes,
+  CumulativeSchemesReq,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -77,6 +83,45 @@ export const homeApi = Api.injectEndpoints({
         };
       },
     }),
+    getCumulativeCampaigns: builder.query<
+      CumulativeCampaignsRes,
+      CumulativeCampaignsReq
+    >({
+      query(arg: CumulativeCampaignsReq) {
+        return {
+          url: `campaigns/cumulative/${arg.workspaceId}`,
+          method: 'GET',
+          headers: {
+            defaultbypass: true,
+          },
+        };
+      },
+    }),
+    getAllProducts: builder.mutation<AllProductsRes, AllProductsReq>({
+      query(arg: AllProductsReq) {
+        return {
+          url: `commerce-v2/allProducts/search/${arg.workspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          // headers: {
+          //   defaultbypass: true,
+          // },
+        };
+      },
+    }),
+    getCumulativeSchemes: builder.mutation<
+      CumulativeSchemesRes,
+      CumulativeSchemesReq
+    >({
+      query(arg: CumulativeSchemesReq) {
+        return {
+          url: `commerce-v2/scheme/cumulative/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -86,4 +131,7 @@ export const {
   useLazyGetLatestOrderQuery,
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
+  useLazyGetCumulativeCampaignsQuery,
+  useGetAllProductsMutation,
+  useGetCumulativeSchemesMutation,
 } = homeApi;

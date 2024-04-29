@@ -129,6 +129,16 @@ export const invoiceApi = Api.injectEndpoints({
         });
       },
     }),
+    getInvoices: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
+        return {
+          url: `invoiceservice/invoices/${workspaceId}?${queryParams}`,
+          method: 'GET',
+        };
+      },
+    }),
     getCommunicationTemplate: builder.query<
       CommunicationResponse,
       CommunicationRequest
@@ -255,6 +265,7 @@ export const {
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
   useCreateInvoiceMutation,

@@ -60,6 +60,13 @@ export interface Miscellaneous {
   selectedCartTab: OrderImportSourceEnum;
   isZonoMoney: boolean;
   navigateFunctions: NavigateFunctions;
+  runTour?: boolean;
+  activeKeyboardHandler: any;
+  bottomTabBarHeight: number;
+  tabsCurrentIndex: {
+    [screen: string]: number;
+  };
+  selectedPos: string[];
 }
 
 export interface AppParams {

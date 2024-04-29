@@ -284,6 +284,26 @@ export interface ProductsRequestParams {
   customerId?: string;
   sellerWorkspaceId?: number;
 }
+
+export interface FetchProductsParams {
+  workspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number | undefined;
+    customerId?: string;
+  };
+  body: {
+    searchKey?: string;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    customerId?: string;
+  };
+  dispatchFilter: boolean;
+}
 export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
@@ -676,4 +696,14 @@ export interface ProductLockRequest {
   cfaId: string;
   productVariantId: string;
   isActiveForOrder: boolean;
+}
+export interface CollectionData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+  parentId: number;
 }

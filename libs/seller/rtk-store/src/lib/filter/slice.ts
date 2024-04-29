@@ -10,6 +10,8 @@ import {
   ListInputItemOptions,
   Operator,
   StringInputItemOptions,
+  SortDirection,
+  SortField,
 } from './enum';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
@@ -23,16 +25,43 @@ export interface FiltersState {
   searchActive?: boolean;
   searchActiveScreen?: string;
   pagination?: number;
+  recentSearches: {
+    products: string[];
+    schemes: string[];
+    orders: string[];
+    trackPos: string[];
+    cart: string[];
+    returns: string[];
+    ledger: string[];
+    invoice: string[];
+  };
 }
 
 const initialState: FiltersState = {
-  filters: {},
-  appliedFilters: {},
+  filters: {
+    sortField: { field: '', direction: SortDirection.ASCENDING },
+  },
+  appliedFilters: {
+    sortField: {
+      field: '',
+      direction: SortDirection.ASCENDING,
+    },
+  },
   error: null,
   searchKey: '',
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
+  recentSearches: {
+    products: [],
+    schemes: [],
+    orders: [],
+    trackPos: [],
+    cart: [],
+    returns: [],
+    ledger: [],
+    invoice: [],
+  },
 };
 
 export const filtersSlice = createSlice({
@@ -168,8 +197,12 @@ export const filtersSlice = createSlice({
       state.appliedFilters = state.filters;
     },
     clearAppliedFilter(state) {
-      state.appliedFilters = {};
-      state.filters = {};
+      state.appliedFilters = {
+        sortField: { field: '', direction: SortDirection.ASCENDING },
+      };
+      state.filters = {
+        sortField: { field: '', direction: SortDirection.ASCENDING },
+      };
     },
     addBooleanInputItem(
       state,
@@ -234,6 +267,16 @@ export const filtersSlice = createSlice({
           key as ArithmeticOperatorInputOptions
         ] = { operator, value };
       }
+    },
+    // mobile
+    updateSortField(state, action: PayloadAction<SortField>) {
+      state.filters.sortField = action.payload;
+    },
+    updateInitialSortField(state, action: PayloadAction<SortField>) {
+      const s = { ...state.appliedFilters } as FilterInputs;
+      s.sortField = action.payload;
+      state.appliedFilters = s;
+      state.filters.sortField = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -412,6 +455,8 @@ export const {
   updateSearchKeyList,
   addSearchKeyToList,
   updateSearchActiveScreen,
+  updateSortField,
+  updateInitialSortField,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -449,4 +494,9 @@ export const getPaginationKey = createSelector(
 export const getSearchKeyList = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKeyList
+);
+
+export const getSortField = createSelector(
+  getFiltersSliceState,
+  (state) => state?.filters?.sortField
 );

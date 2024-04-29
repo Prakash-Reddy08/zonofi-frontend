@@ -9,7 +9,7 @@ import {
   POLineData,
   CartPOFileDisplayData,
   PoFile,
-  getActivePOOrder,
+  getActivePoOrderFiles,
   getCartSummary,
   getCartModalState,
   getExtendedCartState,
@@ -66,7 +66,7 @@ export const OrdersCart: React.FC = () => {
   );
   const [fetch] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const activePOOrder = useAppSelector(getActivePOOrder);
+  const activePOOrder = useAppSelector(getActivePoOrderFiles);
   const cartSummary = useAppSelector(getCartSummary);
 
   const miniCartState = useAppSelector(getCartModalState);
@@ -571,7 +571,7 @@ export const OrdersCart: React.FC = () => {
             onmessage(event) {
               console.log('received event');
               console.log('event: ', event);
-              const activePOOrderList = getActivePOOrder(store.getState());
+              const activePOOrderList = getActivePoOrderFiles(store.getState());
               if (!event?.data?.length) {
                 return;
               }
