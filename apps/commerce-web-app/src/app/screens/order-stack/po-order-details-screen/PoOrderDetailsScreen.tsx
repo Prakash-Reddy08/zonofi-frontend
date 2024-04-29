@@ -395,6 +395,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
               status: line?.status,
               packSize: updatedLine?.productVariant?.packSize,
               productVariantId: updatedLine?.productVariant?.id,
+              uploadedProductName: line?.uploadedProductName,
+              uploadedQty: line?.uploadedQty,
+              poFileLineId: editOrderResponse?.data?.order?.poFile?.id,
             };
           }
           return line;
@@ -576,14 +579,23 @@ export const PoOrderDetailsScreen: React.FC = () => {
         ...{ unitPrice: updatedLineData?.price },
       };
     }
+    let body = {
+      customerId: response?.data?.customerId,
+      lines: [lines],
+      poFileId: response?.data?.pofileId,
+      orderId: response?.data?.lines
+        ?.find((x) => x.orderId)
+        ?.orderId?.toString(),
+    };
+    if (updatedLineData?.orderId !== '') {
+      body = {
+        ...body,
+        orderId: updatedLineData?.orderId,
+      };
+    }
     editOrder({
       workspaceId: workspaceId,
-      body: {
-        customerId: response?.data?.customerId,
-        lines: [lines],
-        orderId: updatedLineData?.orderId,
-        poFileId: response?.data?.pofileId,
-      },
+      body: body,
     });
   };
 

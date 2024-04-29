@@ -206,68 +206,74 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ),
         packSize: item?.packSize ?? '-',
         uploadedQty: item?.uploadedQty,
-        orderedQty: isEditable ? (
-          <InputField
-            theme={theme}
-            initialVal={Number(item?.quantity) || 0}
-            onChange={(index, val) => {
-              onSave({
-                qty: val?.toString(),
-                productVariantId: item?.productVariantId || 0,
-                orderId: item?.orderId?.toString() || '0',
-                orderLineId: item?.orderLineId,
-                poFileLineId: item?.poFileLineId,
-              });
-            }}
-            key={index}
-            disabled={isLoading && editingLineId === item?.poFileLineId}
-            itemIndex={index}
-          />
-        ) : (
-          <span
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {item?.quantity}
-          </span>
-        ),
+        orderedQty:
+          item?.productVariantId === null ? (
+            <span>-</span>
+          ) : isEditable ? (
+            <InputField
+              theme={theme}
+              initialVal={Number(item?.quantity) || 0}
+              onChange={(index, val) => {
+                onSave({
+                  qty: val?.toString(),
+                  productVariantId: item?.productVariantId || 0,
+                  orderId: item?.orderId?.toString() || '',
+                  orderLineId: item?.orderLineId,
+                  poFileLineId: item?.poFileLineId,
+                });
+              }}
+              key={index}
+              disabled={isLoading && editingLineId === item?.poFileLineId}
+              itemIndex={index}
+            />
+          ) : (
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.quantity}
+            </span>
+          ),
         roundedAmount: item?.roundedAmount ?? '-',
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')
         ),
-        pts: isEditable ? (
-          <InputField
-            prefix="₹ "
-            theme={theme}
-            initialVal={Number(item?.discountedUnitPrice) || 0}
-            onChange={(index, val) => {
-              onSave({
-                qty: item?.quantity?.toString() || '0',
-                productVariantId: item?.productVariantId || 0,
-                price: val,
-                orderId: item?.orderId?.toString() || '0',
-                orderLineId: item?.orderLineId,
-                poFileLineId: item?.poFileLineId,
-              });
-            }}
-            key={index}
-            disabled={isLoading && editingLineId === item?.poFileLineId}
-            itemIndex={index}
-          />
-        ) : (
-          <span
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {getFormattedAmount(Number(item?.discountedUnitPrice))}
-          </span>
-        ),
+        pts:
+          item?.productVariantId === null ? (
+            <span>-</span>
+          ) : isEditable ? (
+            <InputField
+              prefix="₹ "
+              theme={theme}
+              initialVal={Number(item?.discountedUnitPrice) || 0}
+              onChange={(index, val) => {
+                onSave({
+                  qty: item?.quantity?.toString() || '0',
+                  productVariantId: item?.productVariantId || 0,
+                  price: val,
+                  orderId: item?.orderId?.toString() || '',
+                  orderLineId: item?.orderLineId,
+                  poFileLineId: item?.poFileLineId,
+                });
+              }}
+              key={index}
+              disabled={isLoading && editingLineId === item?.poFileLineId}
+              itemIndex={index}
+            />
+          ) : (
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {getFormattedAmount(Number(item?.discountedUnitPrice))}
+            </span>
+          ),
         tax: getFormattedAmount(
           Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
         ),
@@ -310,7 +316,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                     onSave({
                       qty: updatedLineData?.minOrderQty?.toString() || '0',
                       productVariantId: updatedLineData?.productVariantId || 0,
-                      orderId: item?.orderId?.toString() || '0',
+                      orderId: item?.orderId?.toString() || '',
                       orderLineId: item?.orderLineId,
                       poFileLineId: item?.poFileLineId,
                     });
