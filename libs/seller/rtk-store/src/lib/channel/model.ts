@@ -151,6 +151,7 @@ export interface ChannelDetails {
   hasLatestPayment?: boolean;
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
+  status?: boolean;
 }
 
 export interface ChannelCustomer {

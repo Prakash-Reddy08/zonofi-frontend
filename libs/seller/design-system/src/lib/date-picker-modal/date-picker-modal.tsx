@@ -34,6 +34,7 @@ export interface DatePickerModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
 }
 
+//@ts-ignore
 export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
   ({ closeModal, currentSegment }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
