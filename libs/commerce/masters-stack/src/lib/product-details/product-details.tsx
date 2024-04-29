@@ -402,20 +402,22 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         ))}
       </ScrollView>
       <WarningModal
-        title={'Warning'}
-        show={showWarningModal}
-        onClickClose={() => {
+        heading={'Warning'}
+        open={showWarningModal}
+        onClose={() => {
           setShowWarningModal(false);
         }}
-        description={renderDescription()}
-        btnLeftText={'Cancel'}
-        btnLeftOnClick={() => {
-          setShowWarningModal(false);
+        content={renderDescription()}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setShowWarningModal(false),
         }}
-        btnRightText={!isActiveForOrder ? 'Unlock' : 'Lock'}
-        btnRightOnClick={() => {
-          lockProduct && lockProduct();
-          setShowWarningModal(false);
+        primaryButton={{
+          text: !isActiveForOrder ? 'Unlock' : 'Lock',
+          onPress: () => {
+            lockProduct && lockProduct();
+            setShowWarningModal(false);
+          },
         }}
       />
     </>

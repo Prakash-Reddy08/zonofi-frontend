@@ -711,3 +711,8 @@ export enum PaymentSummaryParamCode {
   UnPaid = 'U',
   Paid = 'P',
 }
+
+export enum SortDirection {
+  ASCENDING = 'ASC',
+  DESCENDING = 'DESC',
+}

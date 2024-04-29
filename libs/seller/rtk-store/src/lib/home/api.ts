@@ -87,12 +87,12 @@ export const homeApi = Api.injectEndpoints({
       CumulativeCampaignsRes,
       CumulativeCampaignsReq
     >({
-      query(arg: CumulativeCampaignsReq) {
+      query(arg) {
         return {
           url: `campaigns/cumulative/${arg.workspaceId}`,
           method: 'GET',
           headers: {
-            defaultbypass: true,
+            defaultbypass: 'true',
           },
         };
       },

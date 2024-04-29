@@ -206,8 +206,8 @@ export interface FetchSchemesParams {
     endDate: string;
     dispatchFilters: boolean;
     body: {
-      cfaFilter: [];
-      divisionFilter: [];
+      cfaFilter: string[];
+      divisionFilter: string[];
     };
   };
 }

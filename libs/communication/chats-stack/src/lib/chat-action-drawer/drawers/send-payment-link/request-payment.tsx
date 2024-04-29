@@ -3,14 +3,14 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { QrImageList } from './qr-image-list';
 import {
-  ChannelMedia,
+  SignedUrlResponse,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetAllMediaQuery,
+  useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
-type ImageSelection = ChannelMedia & { id: string };
+type ImageSelection = SignedUrlResponse & { id: string };
 
 interface RequestPaymentProps {
   publishMessage: (amount: number, url: string, note?: string) => void;
@@ -30,7 +30,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   const [note, setNote] = useState('');
   const [qrCodes, setQrCodes] = useState<ImageSelection[]>([]);
 
-  const [fetch, response] = useLazyGetAllMediaQuery();
+  const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const onBlur = (val: string) => {

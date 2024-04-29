@@ -3,9 +3,9 @@ import {
   clearAppliedFilter,
   clearSession,
   dispatch,
-  getAllWorkspaces,
+  getWorkspaces,
   getBrowseProductsStatus,
-  getCurrentWorkspaceId,
+  getWorkspaceId,
   getLinkedWorkspaces,
   getUser,
   getUserData,
@@ -52,8 +52,8 @@ export interface BaseLayoutProps {
 }
 
 const WorkspaceList = () => {
-  const workspaces = getAllWorkspaces();
-  const workspaceId = getCurrentWorkspaceId();
+  const workspaces = useAppSelector(getWorkspaces);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   return (
     <>

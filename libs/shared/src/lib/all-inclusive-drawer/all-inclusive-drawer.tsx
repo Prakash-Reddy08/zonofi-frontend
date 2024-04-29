@@ -163,19 +163,24 @@ export const AllInclusiveDrawer = ({
         </>
       )}
       <WarningModal
-        show={showWarningModal}
-        onClickClose={() => setShowWarningModal(false)}
-        description={
+        open={showWarningModal}
+        onClose={() => setShowWarningModal(false)}
+        heading="Warning!"
+        content={
           'The changes made will be discarded if you close. Do you still want to close it?'
         }
-        btnLeftText={'Discard'}
-        btnLeftOnClick={() => {
-          setShowWarningModal(false);
-          setFormEdited(false);
-          closeDrawer(false);
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setShowWarningModal(false);
+            setFormEdited(false);
+            closeDrawer(false);
+          },
         }}
-        btnRightText={'Continue Editing'}
-        btnRightOnClick={() => setShowWarningModal(false)}
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () => setShowWarningModal(false),
+        }}
       />
     </Drawer>
   );

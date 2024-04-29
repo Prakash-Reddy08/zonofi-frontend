@@ -6,10 +6,10 @@ import {
   clearSession,
   closeChatActionDrawer,
   dispatch,
-  getAllWorkspaces,
-  getCurrentWorkspaceId,
   getSelectedPrincipalAccount,
   getUserData,
+  getWorkspaceId,
+  getWorkspaces,
   removeEvents,
   selectWorkspace,
   updateCurrentChannel,
@@ -54,47 +54,50 @@ interface SideBarButtonProps {
 }
 
 const WorkspaceList = () => {
-  const workspaces = getAllWorkspaces();
-  const workspaceId = getCurrentWorkspaceId();
-  const user = useAppSelector(getUserData);
-  return workspaces?.map((workspace: Workspace, key) => {
-    return (
-      <TouchableOpacity
-        key={key}
-        style={{
-          justifyContent: 'center',
-          marginTop: 15,
-        }}
-        onPress={() => {
-          dispatch(selectWorkspace(workspace));
-          dispatch(clearSession());
-          dispatch(removeEvents());
-        }}
-        disabled={workspaces.length < 2}
-      >
-        <CustomAvatar
-          style={{
-            opacity: workspaceId === workspace.id ? 1 : 0.5,
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          userName={workspace?.spaceName}
-          source={workspace?.profilePic ?? ''}
-          skipDownload={true}
-          title={imageTitle(workspace?.spaceName, 1)}
-          titleStyle={{
-            fontSize: 28,
-            alignSelf: 'center',
-            fontFamily: 'Fira Sans, sans-serif',
-            fontWeight: '900',
-          }}
-        />
-      </TouchableOpacity>
-    );
-  });
+  const workspaces = useAppSelector(getWorkspaces);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  return (
+    <>
+      {workspaces?.map((workspace: Workspace, key) => {
+        return (
+          <TouchableOpacity
+            key={key}
+            style={{
+              justifyContent: 'center',
+              marginTop: 15,
+            }}
+            onPress={() => {
+              dispatch(selectWorkspace(workspace));
+              dispatch(clearSession());
+              dispatch(removeEvents());
+            }}
+            disabled={workspaces.length < 2}
+          >
+            <CustomAvatar
+              style={{
+                opacity: workspaceId === workspace.id ? 1 : 0.5,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              userName={workspace?.spaceName}
+              source={workspace?.profilePic ?? ''}
+              skipDownload={true}
+              title={imageTitle(workspace?.spaceName, 1)}
+              titleStyle={{
+                fontSize: 28,
+                alignSelf: 'center',
+                fontFamily: 'Fira Sans, sans-serif',
+                fontWeight: '900',
+              }}
+            />
+          </TouchableOpacity>
+        );
+      })}
+    </>
+  );
 };
 
 export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {

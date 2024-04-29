@@ -42,8 +42,8 @@ export const useGetSchemesList = ({
       promotionType: string;
       status: string;
     },
-    divisionFilter: [],
-    cfaFilter: [],
+    divisionFilter: string[],
+    cfaFilter: string[],
     skuCode: string,
     startDate?: Date,
     endDate?: Date
@@ -76,7 +76,7 @@ export const useGetSchemesList = ({
     });
   };
 
-  const getSelectedIds = (key: ListInputItemOptions) => {
+  const getSelectedIds = (key: ListInputItemOptions): string[] => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
@@ -91,8 +91,8 @@ export const useGetSchemesList = ({
     const { listInputItem, calendarInputItem, stringInputItem } =
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
-      ? Object.values(calendarInputItem).reduce(
-          (acc, curr) => acc.concat(curr),
+      ? Object.values(calendarInputItem || {}).reduce(
+          (acc: string[], curr) => acc.concat(curr),
           []
         )
       : [];
@@ -107,8 +107,10 @@ export const useGetSchemesList = ({
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
     const selectedStatus = getSelectedIds(
       ListInputItemOptions.schemeActiveStatus
-    );
-    const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType);
+    )[0];
+    const selectedSchemeType = getSelectedIds(
+      ListInputItemOptions.schemeType
+    )[0];
 
     const filterResult = {
       status: selectedStatus,
@@ -126,7 +128,7 @@ export const useGetSchemesList = ({
     } else {
       getData(
         filterResult,
-        selectedDivisions || [],
+        selectedDivisions,
         selectedCFAs || [],
         skuCode,
         startDate,

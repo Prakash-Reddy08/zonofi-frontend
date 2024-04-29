@@ -1,8 +1,8 @@
 import {
   getCurrentChannelId,
   useAppSelector,
-  ChannelMedia,
-  useLazyGetAllMediaQuery,
+  SignedUrlResponse,
+  useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, openFileInNewTab } from '@zonofi/shared';
 import React, { useEffect, useCallback, useState, useMemo } from 'react';
@@ -13,7 +13,7 @@ export const ChannelMediaView: React.FC = () => {
   const channelId = useAppSelector(getCurrentChannelId);
   const { theme } = React.useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = useState<string>('image');
-  const [fetch, response] = useLazyGetAllMediaQuery();
+  const [fetch, response] = useLazyGetSignedUrlListQuery();
 
   useEffect(() => {
     fetch({
@@ -37,7 +37,7 @@ export const ChannelMediaView: React.FC = () => {
   }, [response, selectedTab]);
 
   const renderItem = useCallback(
-    (media: ChannelMedia, index?: number) => {
+    (media: SignedUrlResponse, index?: number) => {
       const { file, filename, type } = media;
       switch (selectedTab) {
         case 'image':

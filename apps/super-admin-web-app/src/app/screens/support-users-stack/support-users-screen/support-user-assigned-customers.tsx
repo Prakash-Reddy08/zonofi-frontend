@@ -12,6 +12,7 @@ import {
   LoadingSpinner,
   SelectDropDown,
   ThemeContext,
+  WarningModal,
   colors,
   fontConfig,
   hash,
@@ -22,7 +23,6 @@ import React, { useContext, useRef, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-
 import { Popper } from '@mui/material';
 import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
@@ -46,7 +46,6 @@ import {
 import moment from 'moment';
 import { Modal } from 'react-native';
 import Popup from 'reactjs-popup';
-import { WarningModal } from '@zonofi/super-admin-components';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -1315,37 +1314,35 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
       </MuiModal> */}
       <WarningModal
         open={openWarningModal}
-        warningText={
-          actionType === ActionType.DELETE_USER ? 'Are You Sure?' : ''
-        }
-        warningTextStyles={{
+        heading={actionType === ActionType.DELETE_USER ? 'Are You Sure?' : ''}
+        headingStyle={{
           fontFamily: theme.fontConfig.bold.fontFamily,
           fontSize: 22,
         }}
-        contentTextStyles={{
+        contentStyle={{
           fontFamily: theme.fontConfig.regular.fontFamily,
           fontSize: 16,
           color: '#808080',
           fontWeight: '600',
         }}
-        warningMessage={renderWarningMessage}
-        buttonText={
-          actionType === ActionType.DELETE_USER
-            ? 'Remove Customer'
-            : selectedTeamMember?.isActive
-            ? 'Suspend'
-            : 'Re Active'
-        }
-        width="548px"
-        height="502px"
-        contentMarginTop="20px"
-        contentWidth="85%"
-        gradient={true}
-        buttonBackground="transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box"
-        onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() => {
-          deleteCustomer({ id: selectedWorkspaceRoleId });
+        content={renderWarningMessage}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
         }}
+        primaryButton={{
+          text:
+            actionType === ActionType.DELETE_USER
+              ? 'Remove Customer'
+              : selectedTeamMember?.isActive
+              ? 'Suspend'
+              : 'Re Active',
+          onPress: () => {
+            deleteCustomer({ id: selectedWorkspaceRoleId });
+          },
+        }}
+        primaryButtonColors={['#4481B4', '#22415A']}
+        onClose={() => setOpenWarningModal(false)}
       />
       <Toast
         open={toastMessage?.message?.length > 0 && toast}
