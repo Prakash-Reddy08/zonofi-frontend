@@ -9,7 +9,6 @@ import { v4 as uuidv4 } from 'uuid';
 import './konva.scss';
 import _ from 'lodash';
 import { randomObj } from './diwali';
-import { goodMorning } from './goodmorning';
 
 interface TemplatesProps {
   canvasDataList: any[];
