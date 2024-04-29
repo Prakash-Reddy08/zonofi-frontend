@@ -21,6 +21,7 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import {
+  ChannelTypeEnum,
   ListInputItemOptions,
   RadioButton,
   TableSkeleton,
@@ -29,7 +30,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ShareModal } from '../share-modal/share-modal';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AddMembersTable } from './add-members-table';
@@ -365,6 +366,26 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     setPageNo(1);
   };
 
+  const requiredOptions = useMemo(
+    () =>
+      OPTIONS.filter(
+        (item) =>
+          !(
+            loggedInUser === 'distributor' ||
+            channel.type === ChannelTypeEnum.CUSTOMERTHREAD
+          ) && item.value === 'customers'
+      ),
+    []
+  );
+
+  React.useEffect(() => {
+    if (channel?.type === ChannelTypeEnum.CUSTOMERTHREAD) {
+      setSelectedType('teamMembers');
+    } else {
+      setSelectedType('customers');
+    }
+  }, [channel]);
+
   return (
     <div
       style={{
@@ -429,15 +450,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
                 height: 35,
               }}
             >
-              {OPTIONS.filter((item) => {
-                if (
-                  loggedInUser === 'distributor' &&
-                  item.value === 'customers'
-                ) {
-                  return false;
-                }
-                return true;
-              }).map(({ value, label }) => (
+              {requiredOptions.map(({ value, label }) => (
                 <div style={{ ...globalStyles.pR16 }}>
                   <RadioButton
                     text={label}

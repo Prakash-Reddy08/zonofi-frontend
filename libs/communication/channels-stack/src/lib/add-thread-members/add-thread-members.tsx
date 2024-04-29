@@ -4,10 +4,13 @@ import {
   useCreateIssueThreadMutation,
   MessageEnvelope,
   getSelectedPrincipalAccount,
+  getCurrentChannel,
+  CreateIssueThread,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
   Button,
+  ChannelTypeEnum,
   CustomFooter,
   GradientButton,
   LoadingSpinner,
@@ -49,6 +52,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [createIssue, response] = useCreateIssueThreadMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const [selectedType, setSelectedType] = React.useState<string>('customers');
   const [threadCustomerList, setThreadCustomerList] = useState<string[]>([]);
@@ -84,23 +88,34 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
       setThreadCustomerList((prev) => prev.filter((id) => id !== memberId));
     else
       setThreadTeamMemberList((prev) => prev.filter((id) => id !== memberId));
+    setRemoveMemberModal({ open: false, id: '' });
   };
 
   const onRemoveMemberModal = (memberId: string) => {
     setRemoveMemberModal({ open: true, id: memberId });
   };
 
+  const payload: CreateIssueThread = {
+    message: messageEnvelope.message.text || messageEnvelope.message.type,
+    messageId: messageEnvelope.message._id,
+    channelId: messageEnvelope.channel || '',
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+  };
+
   const onStartThread = () => {
     if ([...threadCustomerList, ...threadTeamMemberList].length !== 0) {
-      createIssue({
-        message: messageEnvelope.message.text || messageEnvelope.message.type,
-        messageId: messageEnvelope.message._id,
-        channelId: messageEnvelope.channel || '',
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        customerInviteIds: threadCustomerList,
-        teamMemberIds: threadTeamMemberList,
-      });
+      if (currentChannel?.type === ChannelTypeEnum.CUSTOMERTHREAD)
+        createIssue({
+          ...payload,
+          customerInviteIds: [currentChannel?.customerId || ''],
+          teamMemberIds: threadTeamMemberList,
+        });
+      else
+        createIssue({
+          ...payload,
+          customerInviteIds: threadCustomerList,
+          teamMemberIds: threadTeamMemberList,
+        });
     }
   };
 
