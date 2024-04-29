@@ -5,6 +5,7 @@ export interface CreateIssueThread {
   message?: string;
   customerInviteIds?: string[];
   channelId: string;
+  teamMemberIds?: string[];
 }
 
 export interface Thread {

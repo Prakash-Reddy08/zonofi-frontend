@@ -74,7 +74,7 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
         >
           <ListItemIcon style={listItemIconStyle}>
             <Emoji
-              unified={currentChannelData.emojiId || 'U+1F310'}
+              unified={currentChannelData?.emojiId || 'U+1F310'}
               size={16}
             />
           </ListItemIcon>
