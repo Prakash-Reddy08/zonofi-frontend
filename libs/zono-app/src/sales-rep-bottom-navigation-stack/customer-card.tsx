@@ -115,7 +115,6 @@ export const CustomerCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              ,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
