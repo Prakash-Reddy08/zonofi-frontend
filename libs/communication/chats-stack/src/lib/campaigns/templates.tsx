@@ -161,7 +161,6 @@ export const Templates: React.FC<TemplatesProps> = ({
 
   const transformed = transformToExpectedFormat(randomObj);
 
-  console.log('transformed', transformed);
 
   return (
     <div style={styles.container}>
@@ -303,7 +302,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
               )}
             </Hoverable>
-            {[transformed]?.map((data) => {
+            {canvasDataList?.map((data) => {
               return (
                 <Hoverable>
                   {({ hovered }) => (
