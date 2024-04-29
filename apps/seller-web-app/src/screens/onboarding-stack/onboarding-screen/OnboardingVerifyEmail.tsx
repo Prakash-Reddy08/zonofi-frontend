@@ -171,23 +171,26 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
         <View style={[styles.resendOtp]}>
           <Text style={styles.expireText}>
             {`${Strings.RESEND_OTP_IN} `}
-            <CountDown
-              key={key}
-              until={locked ? 0 : RESEND_COUNTER_SECONDS}
+            {
               // @ts-ignore
-              digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
-              onFinish={() => {
-                if (!locked) {
-                  setResendCodeEnabled(true);
-                }
-                setValue('');
-              }}
-              separatorStyle={styles.seperatorStyle}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+              <CountDown
+                key={key}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                // @ts-ignore
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  if (!locked) {
+                    setResendCodeEnabled(true);
+                  }
+                  setValue('');
+                }}
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            }{' '}
           </Text>
           <TouchableOpacity
             onPress={() => {
