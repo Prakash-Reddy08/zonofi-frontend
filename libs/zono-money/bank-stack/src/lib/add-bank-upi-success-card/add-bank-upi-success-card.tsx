@@ -71,10 +71,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
                   )}`
                 }
                 size={isWeb() ? 50 : 38}
-              >
-                {getPaymentResponse.data &&
-                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
-              </GradientText>
+              />
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (

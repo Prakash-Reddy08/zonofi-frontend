@@ -404,5 +404,12 @@
     "url-loader": "^4.1.1",
     "webpack": "5.75.0",
     "webpack-bundle-analyzer": "^4.9.1"
+  },
+  "resolutions": {
+    "react-native-gesture-handler": "2.9.0",
+    "@types/react": "18.2.0",
+    "@types/react-dom": "18.2.0",
+    "@types/react-native": "0.70.0",
+    "@babel/traverse": "7.22.6"
   }
 }

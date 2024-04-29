@@ -101,7 +101,7 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
 const DownloadButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   return (
     <div className="download" onClick={onClick}>
-      <SVGS.DownloadIcon color="#fff" height={16} width={16} />
+      <img src={SVGS.DownloadIcon} alt="" style={{ height: 16, width: 16 }} />
     </div>
   );
 };
