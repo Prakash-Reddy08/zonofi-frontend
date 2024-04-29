@@ -1,6 +1,6 @@
 import { ColumnConfig, CFATrackPODetailsColumnKey } from '@zonofi/shared';
 
-export const cfaTrackPODetailsConfig: Record<
+export const cfaTrackPODetailsEditConfig: Record<
   CFATrackPODetailsColumnKey,
   ColumnConfig
 > = {
@@ -8,37 +8,38 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Sequence',
     sortField: 'sequence',
   },
+  orderNo: {
+    name: 'Order No.',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  status: {
+    name: 'Status',
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
     isCheckboxField: false,
-  },
-  status: {
-    name: 'Status',
   },
   dtProductTitle: {
     name: 'DT Product Title',
   },
   productTitle: {
     name: 'Product Title',
-
   },
-  pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
+  pts: {
+    name: 'PTS',
+    field: 'component',
+  },
   orderedQty: {
     name: 'Ordered Qty',
-    alignment: 'flex-end',
     sortField: 'orderedQuantity',
-    field: 'addToOrder',
+    field: 'component',
   },
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
     sortField: 'uploadedQty',
-  },
-  orderNo: {
-    name: 'Order No.',
-    field: 'textWithImage',
-    isHyperlink: true,
   },
   tax: {
     name: 'Tax',
