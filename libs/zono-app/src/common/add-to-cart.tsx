@@ -134,6 +134,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
         customerId: selectedPrincipal?.inviteId,
+        importSource: product.importSource,
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],
