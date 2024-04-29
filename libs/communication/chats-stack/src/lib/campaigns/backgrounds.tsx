@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
-import { StylesObj, CanvasBackground } from './campaigns';
+import { StylesObj, CanvasBackground, elementEnum } from './campaigns';
 import { v4 as uuidv4 } from 'uuid';
 import { defaultColorCodes } from './defaultColors';
 import { backgrounds } from './stickerdata';
+import { Buffer } from 'buffer';
 
 import {
   View,
@@ -47,6 +48,7 @@ interface BackgroundsProps {
     React.SetStateAction<CanvasBackground>
   >;
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedElementType: elementEnum;
 }
 
 interface Gradient {
@@ -64,6 +66,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   handleStyleChange,
   setBackgroundCanvasImage,
   setShowCanvas,
+  selectedElementType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -468,23 +471,71 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   },
                 }}
                 onClick={() => {
-                  setBackgroundCanvasImage({
-                    backgroundImage: '',
-                    backgroundColor: data?.backgroundCode,
-                    backgroundGradients: {
-                      fillLinearGradientStartPoint: {
-                        x: 0,
-                        y: 0,
+                  if (selectedElementType === elementEnum?.SHAPE) {
+                    const index = arrayObjectsLayer?.findIndex(
+                      (item) => item?.id === selectedObject?.id
+                    );
+                    if (arrayObjectsLayer[index]) {
+                      const updateObject = { ...arrayObjectsLayer[index] };
+                      const svgString = updateObject?.src.replace(
+                        /^data:image\/svg\+xml;base64,/,
+                        ''
+                      );
+                      const decodedSVG = Buffer.from(
+                        svgString,
+                        'base64'
+                      ).toString('utf-8');
+                      const removedLightGrey = decodedSVG.replace(
+                        'lightgray',
+                        data?.backgroundCode
+                      );
+                      const modifiedSVG = removedLightGrey.replace(
+                        /fill="#[a-fA-F0-9]{6}"/g,
+                        `fill="${data?.backgroundCode}"`
+                      );
+                      const base64ModifiedSVG =
+                        Buffer.from(modifiedSVG).toString('base64');
+
+                      const updatedData = {
+                        ...updateObject,
+                        src: `data:image/svg+xml;base64,${base64ModifiedSVG}`,
+                      };
+
+                      const newArrayObjectLayer = arrayObjectsLayer?.map(
+                        (x) => {
+                          if (x?.id === selectedObject?.id) {
+                            return updatedData;
+                          } else {
+                            return x;
+                          }
+                        }
+                      );
+                      setSelectedObject(updatedData);
+                      setArrayObjectsLayer(newArrayObjectLayer);
+                      setHistory((prevHistory) =>
+                        prevHistory.concat([newArrayObjectLayer])
+                      );
+                      setindexHistory((prevIndex) => prevIndex + 1);
+                    }
+                  } else {
+                    setBackgroundCanvasImage({
+                      backgroundImage: '',
+                      backgroundColor: data?.backgroundCode,
+                      backgroundGradients: {
+                        fillLinearGradientStartPoint: {
+                          x: 0,
+                          y: 0,
+                        },
+                        fillLinearGradientEndPoint: {
+                          x: 0,
+                          y: 0,
+                        },
+                        fillLinearGradientColorStops: [],
+                        fillPriority: '',
                       },
-                      fillLinearGradientEndPoint: {
-                        x: 0,
-                        y: 0,
-                      },
-                      fillLinearGradientColorStops: [],
-                      fillPriority: '',
-                    },
-                  });
-                  handleBackgroundChange(data?.backgroundCode);
+                    });
+                    handleBackgroundChange(data?.backgroundCode);
+                  }
                   !isDefault && setColourPopup(!colourPopup);
                 }}
               >
@@ -546,18 +597,75 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 },
               }}
               onClick={() => {
-                setBackgroundCanvasImage({
-                  backgroundImage: '',
-                  backgroundColor: '',
-                  backgroundGradientString: gradientBackground,
-                  backgroundGradients: {
-                    fillLinearGradientStartPoint: linearGradient.start,
-                    fillLinearGradientEndPoint: linearGradient.end,
-                    fillLinearGradientColorStops: linearGradient.colors,
-                    fillPriority: 'linear-gradient',
-                  },
-                });
-                handleBackgroundChange(gradientBackground);
+                if (selectedElementType === elementEnum?.SHAPE) {
+                  const index = arrayObjectsLayer?.findIndex(
+                    (item) => item?.id === selectedObject?.id
+                  );
+                  if (arrayObjectsLayer[index]) {
+                    const updateObject = { ...arrayObjectsLayer[index] };
+                    const svgString = updateObject?.src.replace(
+                      /^data:image\/svg\+xml;base64,/,
+                      ''
+                    );
+                    const decodedSVG = Buffer.from(
+                      svgString,
+                      'base64'
+                    ).toString('utf-8');
+                    const removedLightGrey = decodedSVG.replace(
+                      'lightgray',
+                      '#1f1f1f'
+                    );
+
+                    let modifiedSVG = removedLightGrey;
+
+                    // console.log('modifiedSVG', modifiedSVG)
+                    linearGradient.colors.forEach((color, index) => {
+                      const regex = new RegExp(
+                        `stop-color="#[a-fA-F0-9]{6}"`,
+                        'g'
+                      );
+                      modifiedSVG = modifiedSVG.replace(
+                        regex,
+                        `stop-color="${color}"`
+                      );
+                    });
+
+                    const base64ModifiedSVG =
+                      Buffer.from(modifiedSVG).toString('base64');
+
+                    const updatedData = {
+                      ...updateObject,
+                      src: `data:image/svg+xml;base64,${base64ModifiedSVG}`,
+                    };
+
+                    const newArrayObjectLayer = arrayObjectsLayer?.map((x) => {
+                      if (x?.id === selectedObject?.id) {
+                        return updatedData;
+                      } else {
+                        return x;
+                      }
+                    });
+                    setSelectedObject(updatedData);
+                    setArrayObjectsLayer(newArrayObjectLayer);
+                    setHistory((prevHistory) =>
+                      prevHistory.concat([newArrayObjectLayer])
+                    );
+                    setindexHistory((prevIndex) => prevIndex + 1);
+                  }
+                } else {
+                  setBackgroundCanvasImage({
+                    backgroundImage: '',
+                    backgroundColor: '',
+                    backgroundGradientString: gradientBackground,
+                    backgroundGradients: {
+                      fillLinearGradientStartPoint: linearGradient.start,
+                      fillLinearGradientEndPoint: linearGradient.end,
+                      fillLinearGradientColorStops: linearGradient.colors,
+                      fillPriority: 'linear-gradient',
+                    },
+                  });
+                  handleBackgroundChange(gradientBackground);
+                }
               }}
             >
               <div
@@ -578,26 +686,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
         </View>
       );
     });
-  };
-
-  const getBackgrounds = () => {
-    return (
-      <div style={styles.backgroundContainer}>
-        {backgroundsData?.map((src) => (
-          <img
-            src={src}
-            alt={src}
-            style={styles.backgroundStyles}
-            onClick={() =>
-              setBackgroundCanvasImage({
-                backgroundImage: src,
-                backgroundColor: '',
-              })
-            }
-          />
-        ))}
-      </div>
-    );
   };
 
   return (

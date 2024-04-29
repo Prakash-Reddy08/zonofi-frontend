@@ -563,6 +563,7 @@ export const Campaigns: React.FC = () => {
               handleStyleChange={handleStyleChange}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               setShowCanvas={setShowCanvas}
+              selectedElementType={selectedElementType}
             />
           ) : selectedSidebar === 'backgroundImage' && _.isEmpty(Tab) ? (
             <BackgroundImage
