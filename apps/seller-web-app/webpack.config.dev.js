@@ -2,6 +2,8 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
+// const sass = require('sass');
+// const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -58,6 +60,8 @@ module.exports = composePlugins(
       })
     );
 
+    // config.plugins.push(new MiniCssExtractPlugin({}));
+
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
@@ -82,8 +86,43 @@ module.exports = composePlugins(
         },
       },
       // {
-      //   test: /\.scss$/,
-      //   loader: require.resolve('sass-loader'),
+      //   test: /\.css$/,
+      //   use: [
+      //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //       options: { esModule: true },
+      //     },
+      //     {
+      //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //   ],
+      // },
+      // {
+      //   test: /\.(scss|sass)$/,
+      //   use: [
+      //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //     },
+      //     {
+      //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //     {
+      //       loader: 'sass-loader',
+      //       options: {
+      //         sourceMap: true,
+      //       },
+      //     },
+      //   ],
       // },
       {
         test: /\.(js|jsx|ts|tsx)$/,
@@ -162,6 +201,25 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+
+    // const mods = [];
+    // config.module.rules.forEach((rule) => {
+    //   if (rule.test == '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     console.log('rule: ', rule);
+    //     console.log('rule.oneOf: ', rule.oneOf);
+    //     rule.oneOf.forEach((option) => {
+    //       if (option.test == '/\\.scss$|\\.sass$/') {
+    //         console.log('option.use: ', option.use);
+    //       }
+    //     });
+    //   }
+
+    //   if (rule.test != '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     mods.push(rule);
+    //   }
+    // });
+    // console.log('mods: ', mods);
+    // config.module.rules = mods;
 
     return config;
   }
