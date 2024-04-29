@@ -1,4 +1,13 @@
 import {
+  Principal,
+  dispatch,
+  updatePrincipalDetailsModalOpen,
+  useGetCustomerInvoicesMutation,
+  useOrderSchemeSummaryMutation
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import React from 'react';
+import {
   Image,
   Linking,
   Pressable,
@@ -6,29 +15,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
-import { colors, fonts, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
-import { getCalculatedAmount, getFormattedName } from '../helpers';
-import { Avatar } from '../common';
 import { SVGS } from '../assets';
+import { Avatar } from '../common';
 import { Strings } from '../constants';
-import {
-  Principal,
-  TeamMember,
-  UserType,
-  dispatch,
-  updatePrincipalDetailsModalOpen,
-  useGetCustomerInvoicesMutation,
-  useLazyFilterTeamMembersListQuery,
-  useOrderSchemeSummaryMutation,
-} from '@zonofi/seller-rtk-store';
-import moment from 'moment';
+import { getCalculatedAmount, getFormattedName } from '../helpers';
+import { colors, fonts, globalStyles } from '../styles';
 
 const IMAGE_DIMENTION = 60;
 interface Props {
-  isFirstItem: boolean;
-  isLastItem: boolean;
   item: Principal;
   onSelectPrincipal: (principal: Principal) => void;
   toggleBottomSheetModal?: () => void;
@@ -46,8 +41,6 @@ const defaultDateRange = {
 };
 
 export const PrincipalSelectionCard: React.FC<Props> = ({
-  isFirstItem,
-  isLastItem,
   item,
   onSelectPrincipal,
   toggleBottomSheetModal,
@@ -107,6 +100,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       },
     });
   }, []);
+
   return (
     <View
       style={[
@@ -116,7 +110,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         globalStyles.mB8,
         globalStyles.mT8,
         {
-          borderColor: '#F1F2F4',
+          borderColor: colors['lightTheme'].background,
           borderWidth: 1,
           backgroundColor: colors['lightTheme'].white,
         },
@@ -130,7 +124,12 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         ]}
       >
         <View style={[globalStyles.gap4]}>
-          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
             {' '}
             {getFormattedName(item?.spaceName)}
           </Text>
@@ -140,7 +139,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                 style={[
                   globalStyles.ttHovesMedium12,
                   globalStyles.pT2,
-                  { color: '#B3B9C4' },
+                  { color: colors['lightTheme'].textSecondaryGRey },
                 ]}
               >
                 {' '}
@@ -152,7 +151,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                   globalStyles.lineHeight14,
                   globalStyles.pT2,
                   {
-                    color: '#758195',
+                    color: colors['lightTheme'].textSecondary,
                     letterSpacing: -0.12,
                   },
                 ]}
@@ -177,7 +176,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         style={[
           globalStyles.divider,
           globalStyles.mH4,
-          { backgroundColor: '#F1F2F4' },
+          { backgroundColor: colors['lightTheme'].background },
         ]}
       />
       <View
@@ -204,7 +203,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                 globalStyles.ttHovesMedium14,
                 globalStyles.lineHeight14,
                 {
-                  color: '#758195',
+                  color: colors['lightTheme'].textSecondary,
                   letterSpacing: -0.14,
                 },
               ]}
@@ -218,7 +217,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         style={[
           globalStyles.divider,
           globalStyles.mH4,
-          { backgroundColor: '#F1F2F4' },
+          { backgroundColor: colors['lightTheme'].background },
         ]}
       />
       <View
@@ -232,7 +231,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       >
         {item?.teamMember && (
           <View
-            style={[globalStyles.flexRow, globalStyles.gap12, { flex: 0.7 }]}
+            style={[
+              globalStyles.flexRow,
+              globalStyles.gap12,
+              globalStyles.flex70Percent,
+            ]}
           >
             <Avatar
               title={item?.teamMember?.name}
@@ -242,8 +245,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <View style={[globalStyles.gap2]}>
               <Text
                 style={[
-                  fonts.ttHovesMedium,
-                  { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.lineHeight18,
+                  {
+                    color: colors['lightTheme'].tertiaryTextBlack,
+                  },
                 ]}
               >
                 {getFormattedName(item?.teamMember?.name || '')}
@@ -258,16 +264,15 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
               >
                 <Text
                   style={[
-                    fonts.ttHovesMedium,
+                    globalStyles.ttHovesMedium14,
+                    globalStyles.lineHeight14,
                     {
-                      fontSize: 14,
                       color: colors['lightTheme'].skyBlue,
-                      lineHeight: 14,
                       letterSpacing: -0.12,
                     },
                   ]}
                 >
-                  View Details
+                  {Strings.VIEW_DETS}
                 </Text>
               </Pressable>
             </View>
@@ -300,9 +305,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <Text
               style={[
                 fonts.ttHovesDemiBold,
+                globalStyles.ttHovesDemiBold14,
                 {
-                  fontSize: 14,
-                  //   lineHeight: 20,
                   color: colors['lightTheme'].white,
                 },
               ]}

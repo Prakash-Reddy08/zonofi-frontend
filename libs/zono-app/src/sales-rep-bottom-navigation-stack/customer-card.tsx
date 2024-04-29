@@ -115,7 +115,6 @@ export const CustomerCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              ,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -136,7 +135,10 @@ export const CustomerCard: React.FC<Props> = ({
           </Text>
           {data.DueAmount > 0 && (
             <Text
-              style={[globalStyles.ttHovesMedium12]}
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
             >{`${Strings.RUPEE_X.replace(
               'X',
               data.DueAmount.toLocaleString()

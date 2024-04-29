@@ -1,43 +1,40 @@
-import React, { useEffect } from 'react';
-import { SafeAreaView, Text, View } from 'react-native';
-import {
-  AccountDetailsFieldErrors,
-  AccountDetailsStatus,
-  ActionsHeader,
-  AnimatedTextInput,
-  AnimatedTextInputRef,
-  InputField,
-  InputKeyboardType,
-  Strings,
-  Toast,
-  TopHeader,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import { AccountStackNavProps } from '../../navigation';
 import {
   ErrorVariants,
   dispatch,
-  getSelectedPrincipal,
   getUserData,
+  getWorkspaceId,
   hideToast,
   showToast,
   updateUser,
   useAppSelector,
   useLazyGetUserV2Query,
-  useUpdateUserMutation,
+  useUpdateUserMutation
 } from '@zonofi/seller-rtk-store';
+import {
+  AccountDetailsFieldErrors,
+  AccountDetailsStatus,
+  AnimatedTextInput,
+  AnimatedTextInputRef,
+  InputKeyboardType,
+  Strings,
+  Toast,
+  TopHeader,
+  colors,
+  globalStyles
+} from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
+import React, { useEffect } from 'react';
+import { SafeAreaView, Text, View } from 'react-native';
+import { AccountStackNavProps } from '../../navigation';
 
 export const PersonalDetailsScreen: React.FC<
   AccountStackNavProps<'PersonalDetailsScreen'>
 > = ({ navigation }) => {
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const inputRef = React.useRef<AnimatedTextInputRef>();
   const [updateUserToServer, updateUserResponse] = useUpdateUserMutation();
   const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [name, setName] = React.useState('');
   const [errorMessage, setErrorMessage] = React.useState('');
 
@@ -46,7 +43,7 @@ export const PersonalDetailsScreen: React.FC<
   React.useEffect(() => {
     fetchUser({
       includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+      sellerWorkspaceId: workspaceId,
     });
   }, []);
 
@@ -95,7 +92,7 @@ export const PersonalDetailsScreen: React.FC<
     if (updateUserResponse?.isSuccess) {
       fetchUser({
         includeCFA: true,
-        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+        sellerWorkspaceId: workspaceId,
       });
     }
   }, [updateUserResponse?.isSuccess]);
