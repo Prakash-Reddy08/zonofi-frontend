@@ -2,7 +2,7 @@ export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
@@ -151,6 +151,7 @@ export interface ChannelDetails {
   hasLatestPayment?: boolean;
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
+  status?: boolean;
 }
 
 export interface ChannelCustomer {
