@@ -242,7 +242,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           <InputField
             prefix="₹ "
             theme={theme}
-            initialVal={Number(item?.unitPrice) || 0}
+            initialVal={Number(item?.discountedUnitPrice) || 0}
             onChange={(index, val) => {
               onSave({
                 qty: item?.quantity?.toString() || '0',
@@ -265,7 +265,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(Number(item?.unitPrice))}
+            {getFormattedAmount(Number(item?.discountedUnitPrice))}
           </span>
         ),
         tax: getFormattedAmount(
@@ -283,7 +283,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
         actions:
           isLoading && editingLineId === item?.poFileLineId ? (
-            <div>
+            <div style={{ padding: 2 }}>
               <LoadingSpinner size={'small'} />
             </div>
           ) : (

@@ -381,6 +381,25 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
+      const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
+
+      console.log('oldData: ', response?.data?.lines?.[0]);
+      console.log('newData: ', updatedLine);
+
+      setFilteredData([
+        ...filteredData?.map((line) => {
+          if (line?.poFileLineId === editingLineId) {
+            return {
+              ...updatedLine,
+              listPrice: updatedLine?.listPrice?.toString(),
+              status: line?.status,
+              packSize: updatedLine?.productVariant?.packSize,
+              productVariantId: updatedLine?.productVariant?.id,
+            };
+          }
+          return line;
+        }),
+      ]);
     } else if (!_.isEmpty(editOrderResponse?.data?.errors?.length !== 0)) {
       dispatch(updateSearchActive(false));
     } else if (editOrderResponse?.isError) {
