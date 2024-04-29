@@ -234,7 +234,7 @@ export const CartScreenModalGroup = forwardRef(
           _.isEmpty(deletePoResponse.originalArgs.poFileLineIds)
         ) {
           updateSelectedPos([]);
-          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          navigation.navigate(ZONOAPPROUTES.CART_STACK, {
             screen: ZONOAPPROUTES.CART_SCREEN,
           });
         }

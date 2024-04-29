@@ -75,11 +75,16 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
         <TouchableOpacity
           onPress={onPress}
           style={[globalStyles.alignSelfCenter]}
+          disabled={skuCount === 0}
         >
           <Icon
             name="chevron-thin-right"
             type="entypo"
-            color={colors['lightTheme'].brandiesBlue}
+            color={
+              skuCount === 0
+                ? colors['lightTheme'].textSecondaryGRey
+                : colors['lightTheme'].brandiesBlue
+            }
             size={24}
             style={[globalStyles.alignSelfCenter]}
           />

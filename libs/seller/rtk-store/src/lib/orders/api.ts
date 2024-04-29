@@ -49,7 +49,7 @@ import {
   NotifyToBuyerRequest,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
-import { updatePOFile, updatePOFileLine } from './slice';
+import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
 
@@ -441,6 +441,7 @@ export const ordersApi = Api.injectEndpoints({
                 .then((response) => {
                   if (response) {
                     dispatch(updatePOFile({ response }));
+                    dispatch(updateCurrentPoFile(response));
                   }
                 });
               dispatch(
@@ -728,6 +729,10 @@ export const ordersApi = Api.injectEndpoints({
                   })
                 );
               }
+            }
+
+            if (request.body.includeInCartItemsOnly) {
+              dispatch(updateCurrentPoFile(response?.data));
             }
           })
           .catch((error) => console.log(error));
