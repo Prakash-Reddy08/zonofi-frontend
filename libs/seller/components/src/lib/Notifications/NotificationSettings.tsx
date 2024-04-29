@@ -304,6 +304,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 20,
     width: '98.6%',
+    // @ts-ignore
     maxHeight: '89.5vh',
     height: '99%',
     borderRadius: 4,

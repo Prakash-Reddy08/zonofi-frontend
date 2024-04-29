@@ -126,7 +126,10 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         searchInput={searchInput}
       />
       {teamMembersResponse?.isLoading ? (
-        <View style={{ flex: 1, height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ flex: 1, height: '100vh' }}
+        >
           <ActivityIndicator
             color={'#9295A5'}
             animating

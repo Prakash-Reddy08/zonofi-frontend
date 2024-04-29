@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const webpack = require('webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -103,11 +103,9 @@ module.exports = new Promise((resolve) => {
               !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
               !/\/react-native-animatable\//.test(content) &&
               !/\/react-native-vector-icons\//.test(content) &&
-              !/\/react-native-reanimated\//.test(content) &&
               !/\/react-native-parallax-header\//.test(content) &&
               !/\/react-native-floating-action\//.test(content) &&
               !/\/react-native-parsed-text\//.test(content) &&
-              !/\/react-native-gifted-chat\//.test(content) &&
               !/\/react-native-blob-util\//.test(content) &&
               !/\/react-native-lightbox-v2\//.test(content) &&
               !/\/react-native-easy-icon\//.test(content) &&
@@ -133,7 +131,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       useBuiltIns: 'usage',

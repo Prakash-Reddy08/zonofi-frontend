@@ -1,0 +1,23 @@
+<svg viewBox="20.808 19.872 10.872 12.24" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" style="max-height: 500px" width="10.872" height="12.24">
+  <defs>
+    <linearGradient gradientUnits="objectBoundingBox" y2="1" x2="0.5" y1="0.23" x1="0.5" id="linear-gradient">
+      <stop stop-color="#76d1f9" offset="0"/>
+      <stop stop-color="#14abe0" offset="1"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-341 -305.5)" data-name="Group 365969" id="Group_365969">
+    <rect fill="#ccf1ff" transform="translate(341 305.5)" rx="4" height="36" width="36" id="Rectangle"/>
+    <g transform="translate(343 310.5)" id="icons8-bill">
+      <path fill="url(#linear-gradient)" transform="translate(0 0)" d="M8,3H23.238V23H8Z" data-name="Path 345340" id="Path_345340"/>
+      <path fill="#9ae7ff" transform="translate(0 -4.951)" d="M8,11H23.238v.535H8ZM8,24.367H23.238V24.9H8Z" data-name="Path 345341" id="Path_345341"/>
+      <g transform="translate(9.143 4.143)" data-name="Group 364639" id="Group_364639">
+        <path fill="#086c99" transform="translate(-11 -9.574)" d="M11,15h.988v.762H11Zm1.975,0H18.9v.762H12.975Zm9.382,0h1.975v.762H22.357ZM11,16.525h.988v.762H11Zm1.975,0h2.963v.762H12.975Zm9.382,0h1.975v.762H22.357ZM11,18.049h.988v.762H11Zm1.975,0h5.432v.762H12.975Zm9.382,0h1.975v.762H22.357ZM11,19.574h.988v.762H11Zm1.975,0h6.419v.762H12.975Zm9.382,0h1.975v.762H22.357ZM11,21.1h.988v.762H11Zm1.975,0h3.457v.762H12.975Zm9.382,0h1.975v.762H22.357Z" data-name="Path 345342" id="Path_345342"/>
+        <path fill="#086c99" transform="translate(-13.475 -6)" d="M15,6h9.754v.984H15Zm9.754,16.729h2.054v.984H24.754Zm-6.161,0h4.62v.984h-4.62Z" data-name="Path 345343" id="Path_345343"/>
+      </g>
+    </g>
+    <g data-name="Group 365929" id="Group_365929">
+      <rect fill="#fff" transform="translate(357 321.499)" rx="4" height="20" width="20" data-name="Rectangle" id="Rectangle-2"/>
+      <path fill="#9c8743" transform="translate(354 321.5)" d="M9.286,4A1.287,1.287,0,0,0,8,5.286v8.857a1.287,1.287,0,0,0,1.286,1.286h6.429V13.618a1,1,0,0,1-1.136-1.61l1.429-1.429a1.025,1.025,0,0,1,1.136-.188V8.571H13.857a1.287,1.287,0,0,1-1.286-1.286V4Zm4.143.251V7.286a.429.429,0,0,0,.429.429h3.035Zm3.286,6.606a.427.427,0,0,0-.3.126l-1.429,1.429a.429.429,0,0,0,.606.606l.7-.7v3.251a.429.429,0,1,0,.857,0V12.32l.7.7a.429.429,0,0,0,.606-.606l-1.429-1.429A.427.427,0,0,0,16.714,10.857Z" id="icons8-upload_document"/>
+    </g>
+  </g>
+</svg>

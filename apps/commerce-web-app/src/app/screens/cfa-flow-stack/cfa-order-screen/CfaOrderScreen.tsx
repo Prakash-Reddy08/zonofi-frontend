@@ -639,7 +639,10 @@ export const CfaOrderScreen: React.FC = () => {
         {selectedTab === 2 ? (
           <View style={{ zIndex: -1, flex: 1 }}>
             {responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-              <View style={{ height: '72vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '72vh' }}
+              >
                 <TableSkeleton columnCount={5} />
               </View>
             ) : !_.isEmpty(responsePo.data?.files) ||
@@ -673,7 +676,10 @@ export const CfaOrderScreen: React.FC = () => {
         ) : (
           <View style={{ zIndex: -1, flex: 1 }}>
             {response?.isLoading ? (
-              <View style={{ height: '83vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '83vh' }}
+              >
                 <TableSkeleton
                   // columnCount={Object?.keys(columnConfig)?.length}
                   columnCount={5}

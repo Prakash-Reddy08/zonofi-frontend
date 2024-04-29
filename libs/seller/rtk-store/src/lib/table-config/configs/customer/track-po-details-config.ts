@@ -1,4 +1,4 @@
-import { ColumnConfig, CustomerTrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerTrackPODetailsColumnKey } from '../../model';
 
 export const customerTrackPODetailsConfig: Record<
   CustomerTrackPODetailsColumnKey,
@@ -6,8 +6,8 @@ export const customerTrackPODetailsConfig: Record<
 > = {
   sequence: {
     name: 'Sequence',
-    sortField: 'sequence'
-   },
+    sortField: 'sequence',
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -18,7 +18,7 @@ export const customerTrackPODetailsConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   orderNo: {
     name: 'Order No.',

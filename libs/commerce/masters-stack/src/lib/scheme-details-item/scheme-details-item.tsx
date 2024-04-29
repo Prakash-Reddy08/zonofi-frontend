@@ -45,7 +45,9 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
   );
 }
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     // alignItems: 'center',
     justifyContent: 'center',

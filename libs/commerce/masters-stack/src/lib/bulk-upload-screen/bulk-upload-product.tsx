@@ -769,6 +769,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         />
       ) : (
         <View
+          // @ts-ignore
           style={{ height: '100%', maxHeight: '81.5vh', overflow: 'scroll' }}
         >
           <AllInclusiveTable

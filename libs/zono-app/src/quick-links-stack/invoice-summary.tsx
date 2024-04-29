@@ -1,0 +1,77 @@
+import {
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  store,
+  useAppSelector,
+  useLazyGetDaybookSummaryQuery,
+} from '@zonofi/seller-rtk-store';
+import { DateRange } from '../types';
+import { useEffect } from 'react';
+import moment from 'moment';
+import { colors, globalStyles } from '../styles';
+import { ScrollView } from 'react-native';
+import { IconInfoBox } from '../bottom-navigation-stack';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import { getCalculatedAmount } from '../helpers';
+
+interface InvoiceSummaryProps {
+  dateRange: DateRange;
+}
+
+export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
+  dateRange,
+}) => {
+  const [fetch, response] = useLazyGetDaybookSummaryQuery();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  useEffect(() => {
+    fetch({
+      workspaceId: selectedPrincipal.principalWorkspaceId || workspaceId,
+      daybookSummaryRequest: {
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      },
+    });
+  }, [dateRange]);
+
+  const summaryData = response?.data;
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={[globalStyles.mR12, { overflow: 'visible' }]}
+    >
+      <IconInfoBox
+        Icon={<SVGS.TotalCredit />}
+        headerText={Strings.TOTAL}
+        subText={getCalculatedAmount(String(summaryData?.total ?? 0))}
+        subTextColor={colors['lightTheme'].textPrimary}
+        isLoading={response?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.DebitCash />}
+        headerText={Strings.PAID}
+        subText={getCalculatedAmount(String(summaryData?.paid ?? 0))}
+        subTextColor={colors['lightTheme'].cashyGreen}
+        isLoading={response?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.CreditCash />}
+        headerText={Strings.UNPAID}
+        subText={getCalculatedAmount(summaryData?.unpaid)}
+        subTextColor={colors['lightTheme'].tangerine}
+        isLoading={response?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.LendMoney />}
+        headerText={Strings.OVERDUE}
+        subText={getCalculatedAmount(summaryData?.overdue)}
+        subTextColor={colors['lightTheme'].cherryRed}
+        isLoading={response?.isLoading}
+      />
+    </ScrollView>
+  );
+};

@@ -13,12 +13,11 @@ import {
   upsertChannel,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, WarningModal } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { ActivityIndicator } from 'react-native';
-import WarningModal from '../warning-modal/warning-modal';
 
 interface AddThreadMemberButtonProps {
   memberId: string;

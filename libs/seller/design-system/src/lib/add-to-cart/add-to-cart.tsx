@@ -47,7 +47,7 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
   selectedOrder?: any;
-  minWidth?: string | number;
+  minWidth?: any;
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
@@ -547,11 +547,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         )}
         <View
           style={[
-            styles.counterContainer,
             {
+              ...styles.counterContainer,
               minWidth: minWidth,
               borderColor: moqError ? theme.status.danger : '#DFE0E0',
             },
+            // {
           ]}
         >
           <TouchableOpacity
@@ -654,8 +655,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={{
             backgroundColor: theme.status.danger,
             borderRadius: 4,
-            paddingHorizontal: '0.5vw',
-            paddingVertical: '0.2vh',
+            paddingHorizontal: 10,
+            paddingVertical: 4,
             alignItems: 'center',
             position: 'absolute',
             top: '80%',
@@ -699,12 +700,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   infoIcon: {
-    cursor: 'pointer',
+    // cursor: 'pointer',
     zIndex: 9999,
   },
   popupContainer: {
     backgroundColor: '#34353e',
-    padding: '15px',
+    padding: 15,
     borderRadius: 4,
   },
   popupTitle: {
@@ -716,7 +717,7 @@ const styles = StyleSheet.create({
   popupText: {
     margin: 0,
     fontSize: 14,
-    paddingTop: '6px',
+    paddingTop: 6,
   },
   checkIcon: {
     marginLeft: -20,

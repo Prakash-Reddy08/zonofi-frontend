@@ -269,7 +269,9 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     // backgroundColor: colors.darkGunmetal.color,
     paddingHorizontal: '1%',

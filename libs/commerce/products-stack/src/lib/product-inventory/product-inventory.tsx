@@ -124,7 +124,9 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   attribute: {
     flexDirection: 'row',
     justifyContent: 'space-between',

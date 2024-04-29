@@ -1,4 +1,4 @@
-import WarningModal from '../warning-modal/warning-modal';
+import { WarningModal } from '@zonofi/shared';
 import React from 'react';
 
 interface SkipModalProps {

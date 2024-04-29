@@ -27,7 +27,7 @@ export interface DropDownInputProps {
   optionList: {
     mainText: string;
     subText?: string;
-    icon?: React.ReactChild;
+    icon?: React.ReactNode;
     id: string;
   }[];
   onPress?: (selected: string) => void;

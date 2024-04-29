@@ -3,11 +3,12 @@ import React, { useContext } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { List } from 'react-native-paper';
 import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface AccordionListProps {
   list: {
     title: string;
-    // icon?: React.ReactChild;
+    // icon?: React.ReactNode;
     icon?: JSX.Element;
     contents: React.ReactNode;
     selectedIcon?: JSX.Element;
@@ -82,7 +83,7 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
     paddingRight: 12,
     paddingTop: 12,

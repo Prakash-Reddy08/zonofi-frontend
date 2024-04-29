@@ -318,7 +318,9 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   rowContainer: {
     flexDirection: 'row',
     alignItems: 'center',

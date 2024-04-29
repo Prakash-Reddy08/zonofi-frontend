@@ -1,0 +1,93 @@
+import React from 'react';
+import { Text, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getFilters,
+  store,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { Strings } from '../constants';
+import { FilterSelectionSortItem } from './filter-selection-sort-item';
+import { FilterSelectionItem } from './filter-selection-item';
+
+interface FilterSelectionSideViewProps {
+  listInputItemOptions?: ListInputItemOptions[];
+  stringInputItemOptions?: StringInputItemOptions[];
+  hideSort?: boolean;
+  onPressOption: (index: number) => void;
+}
+export const FilterSelectionSideView: React.FC<
+  FilterSelectionSideViewProps
+> = ({
+  listInputItemOptions,
+  stringInputItemOptions = [],
+  hideSort = false,
+  onPressOption,
+}) => {
+  const filterInputs = getFilters(store.getState());
+  const sanitizedListInputOptions = listInputItemOptions?.filter((val) => {
+    return !_.isUndefined(filterInputs.listInputItem[val]);
+  });
+  const totalFilterOptions = [
+    ...(stringInputItemOptions ?? []),
+    ...(sanitizedListInputOptions ?? []),
+  ];
+
+  const [selectedFilter, setSelectedFilter] = React.useState(0);
+
+  const renderItem = React.useCallback(
+    ({ item, index }) => {
+      return (
+        <FilterSelectionItem
+          hideSort={hideSort}
+          index={index}
+          item={item}
+          onPress={() => {
+            if (hideSort) {
+              onPressOption(index);
+              if (selectedFilter !== index) {
+                setSelectedFilter(index);
+              }
+            } else {
+              onPressOption(index + 1);
+              if (selectedFilter !== index + 1) {
+                setSelectedFilter(index + 1);
+              }
+            }
+          }}
+          selectedFilter={selectedFilter}
+          stringInputItemOptions={stringInputItemOptions}
+        />
+      );
+    },
+    [selectedFilter]
+  );
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
+      {!hideSort && (
+        <FilterSelectionSortItem
+          onPressOption={onPressOption}
+          selectedFilter={selectedFilter}
+          updateSelectedFilter={() => {
+            setSelectedFilter(0);
+          }}
+        />
+      )}
+      <Text
+        style={[
+          globalStyles.ttHovesDemiBold10,
+          globalStyles.mT24,
+          globalStyles.pH18,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {Strings.FILTERS}
+      </Text>
+      <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
+    </View>
+  );
+};

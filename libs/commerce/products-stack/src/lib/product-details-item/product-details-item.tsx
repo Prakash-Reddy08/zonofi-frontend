@@ -30,7 +30,9 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   header: {
     justifyContent: 'center',
     marginTop: '3%',

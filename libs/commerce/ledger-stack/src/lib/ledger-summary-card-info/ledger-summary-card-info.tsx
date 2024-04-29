@@ -45,7 +45,9 @@ export const LedgerSummaryCardInfo: React.FC<LedgerSummaryCardInfoProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     alignItems: 'center',
   },

@@ -29,10 +29,10 @@ import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface SearchBarProps {
   left:
-    | React.ReactChildren
-    | React.ReactChild
-    | React.ReactChild[]
-    | React.ReactChildren[];
+    | React.ReactNoderen
+    | React.ReactNode
+    | React.ReactNode[]
+    | React.ReactNoderen[];
   placeholder: string;
   inputTextStyle?: StyleProp<TextStyle>;
 }

@@ -127,7 +127,9 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   item: {
     paddingVertical: 6,
     marginTop: 4,

@@ -3,6 +3,7 @@ import {
   ColumnConfig,
   ColumnKey,
   SHARED_SVGS,
+  WarningModal,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -20,7 +21,6 @@ import {
   ChannelCustomer,
   ChannelTeamMember,
 } from '@zonofi/seller-rtk-store';
-import WarningModal from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {

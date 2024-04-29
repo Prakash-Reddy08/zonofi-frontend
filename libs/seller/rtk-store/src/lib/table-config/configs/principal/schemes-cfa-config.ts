@@ -1,12 +1,12 @@
-import { ColumnConfig, SchemesCfaColumnKey } from '@zonofi/shared';
+import { ColumnConfig, SchemesCfaColumnKey } from '../../model';
 
 export const schemesCfaConfig: Record<SchemesCfaColumnKey, ColumnConfig> = {
-    cfa : {
+  cfa: {
     name: 'CFA Name & ID',
     field: 'multiLine',
-    },
-    currentStock: {
-      name: 'Current Stock',
-      sortField: 'currentStock'
-    }
+  },
+  currentStock: {
+    name: 'Current Stock',
+    sortField: 'currentStock',
+  },
 };

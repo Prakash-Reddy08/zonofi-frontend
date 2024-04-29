@@ -3,9 +3,9 @@ import {
   clearAppliedFilter,
   clearSession,
   dispatch,
-  getAllWorkspaces,
+  getWorkspaces,
   getBrowseProductsStatus,
-  getCurrentWorkspaceId,
+  getWorkspaceId,
   getLinkedWorkspaces,
   getUser,
   getUserData,
@@ -32,10 +32,8 @@ import {
   ConfigSettingsHeader,
   CustomAvatar,
   PrincipalHeaderNew,
-  ProtectedTouchableOpacity,
   SalesSettingsHeader,
   Tooltip,
-  SalesHeader,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -43,6 +41,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 export interface BaseLayoutProps {
   component: any;
@@ -53,8 +52,8 @@ export interface BaseLayoutProps {
 }
 
 const WorkspaceList = () => {
-  const workspaces = getAllWorkspaces();
-  const workspaceId = getCurrentWorkspaceId();
+  const workspaces = useAppSelector(getWorkspaces);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   return (
     <>
@@ -229,7 +228,7 @@ const RenderAppSidebar = (navigate) => {
           prop.sideHighlightPathKey
         )}
         permissions={prop.permissions}
-      ></ProtectedTouchableOpacity>
+      />
     );
   });
 };

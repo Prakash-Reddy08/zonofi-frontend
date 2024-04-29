@@ -412,6 +412,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{
               ...styles.brandLogo,
               width: isPharmConnect ? '15vw' : '8vw',
@@ -509,6 +510,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               <CountDown
                 key={key}
                 until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                // @ts-ignore
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
@@ -599,11 +601,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
     maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
@@ -710,6 +714,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
 });

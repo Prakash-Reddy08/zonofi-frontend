@@ -207,7 +207,10 @@ export const LogoutMenu: React.FC<Props> = ({
               >
                 {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
               </Text>
-              <View style={{ marginTop: 8, width: 'fit-content' }}>
+              <View
+                // @ts-ignore
+                style={{ marginTop: 8, width: 'fit-content' }}
+              >
                 <Tag
                   style={{
                     backgroundColor: '#DFFBEF',
@@ -275,9 +278,8 @@ export const LogoutMenu: React.FC<Props> = ({
               text={'Logout'}
               onPress={() => {
                 if (!isLoggedInOnBehalf) {
-                 
                   logout();
-                   
+
                   dispatch(logOut());
 
                   navigate('/login');

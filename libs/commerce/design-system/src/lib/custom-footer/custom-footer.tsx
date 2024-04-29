@@ -1,16 +1,12 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { View, DimensionValue } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CustomFooterProps {
   left: JSX.Element;
   right: JSX.Element;
-  top?: string;
+  top?: DimensionValue;
 }
 
 export const CustomFooter: React.FC<CustomFooterProps> = ({
@@ -22,6 +18,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   const { theme } = currentTheme;
   return (
     <View
+      // @ts-ignore
       style={{
         zIndex: 999999,
         top,

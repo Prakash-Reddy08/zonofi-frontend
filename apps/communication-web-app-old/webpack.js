@@ -1,4 +1,4 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 
 const federatedWebpack = withModuleFederation({
   name: 'communication-web-app-old',
@@ -64,11 +64,9 @@ module.exports = new Promise((resolve) => {
                 !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
                 !/\/react-native-animatable\//.test(content) &&
                 !/\/react-native-vector-icons\//.test(content) &&
-                !/\/react-native-reanimated\//.test(content) &&
                 !/\/react-native-parallax-header\//.test(content) &&
                 !/\/react-native-floating-action\//.test(content) &&
                 !/\/react-native-parsed-text\//.test(content) &&
-                !/\/react-native-gifted-chat\//.test(content) &&
                 !/\/react-native-blob-util\//.test(content) &&
                 !/\/react-native-lightbox-v2\//.test(content) &&
                 !/\/react-native-easy-icon\//.test(content) &&
@@ -76,24 +74,24 @@ module.exports = new Promise((resolve) => {
               );
             },
             use: [
-              {
-                loader: 'thread-loader',
-                options: {
-                  // Number of worker threads to use, default is the number of CPU cores
-                  workers: require('os').cpus.length,
-                  workerParallelJobs: 2000,
-                  poolRespawn: false,
-                  poolTimeout: 4000,
-                  poolParallelJobs: 200,
-                  workerNodeArgs: ['--max-old-space-size=16384'],
-                },
-              },
+              // {
+              //   loader: 'thread-loader',
+              //   options: {
+              //     // Number of worker threads to use, default is the number of CPU cores
+              //     workers: require('os').cpus.length,
+              //     workerParallelJobs: 2000,
+              //     poolRespawn: false,
+              //     poolTimeout: 4000,
+              //     poolParallelJobs: 200,
+              //     workerNodeArgs: ['--max-old-space-size=16384'],
+              //   },
+              // },
               {
                 loader: require.resolve('babel-loader'),
                 options: {
                   presets: [
                     [
-                      '@nrwl/react/babel',
+                      '@nx/react/babel',
                       {
                         runtime: 'automatic',
                         useBuiltIns: 'usage',

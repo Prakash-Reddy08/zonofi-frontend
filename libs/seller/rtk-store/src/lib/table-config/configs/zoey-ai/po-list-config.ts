@@ -1,4 +1,4 @@
-import { ColumnConfig, ZoeyPOListColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ZoeyPOListColumnKey } from '../../model';
 
 export const zoeyPOListConfig: Record<ZoeyPOListColumnKey, ColumnConfig> = {
   poNo: {

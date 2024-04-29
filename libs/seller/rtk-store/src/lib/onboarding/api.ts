@@ -1,5 +1,5 @@
 import { Api } from '../api/root-api';
-import { updateUser } from '@zonofi/seller-rtk-store';
+import { updateUser } from '../auth';
 import {
   CreateUserRequest,
   CreateUserResponse,

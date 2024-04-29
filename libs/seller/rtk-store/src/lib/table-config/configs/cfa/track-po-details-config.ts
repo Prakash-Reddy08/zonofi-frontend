@@ -1,4 +1,4 @@
-import { ColumnConfig, CFATrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATrackPODetailsColumnKey } from '../../model';
 
 export const cfaTrackPODetailsConfig: Record<
   CFATrackPODetailsColumnKey,
@@ -21,7 +21,6 @@ export const cfaTrackPODetailsConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
   orderedQty: {

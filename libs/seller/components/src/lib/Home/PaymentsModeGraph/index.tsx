@@ -213,6 +213,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
         <ActivityIndicator
           color="#9295A5"
           size={'large'}
+          // @ts-ignore
           style={{
             height: '9.25vh',
             flex: 1,

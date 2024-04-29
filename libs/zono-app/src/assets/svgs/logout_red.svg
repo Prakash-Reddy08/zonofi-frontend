@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <g id="Group_364646" data-name="Group 364646" transform="translate(4629 23435)">
+    <rect id="Rectangle_115564" data-name="Rectangle 115564" width="28" height="28" transform="translate(-4629 -23435)" fill="#091e42" opacity="0"/>
+    <path id="icons8-logout_rounded" d="M14,4a10,10,0,1,0,7.838,16.2.75.75,0,1,0-1.176-.932,8.5,8.5,0,1,1,0-10.537A.75.75,0,1,0,21.838,7.8,9.983,9.983,0,0,0,14,4Zm6.242,6.242a.75.75,0,0,0-.522,1.288l1.719,1.719L11.251,13.24a.75.75,0,1,0,0,1.5l10.191.009L19.72,16.47A.75.75,0,1,0,20.78,17.53l3-3a.75.75,0,0,0,0-1.061l-3-3a.75.75,0,0,0-.538-.228Z" transform="translate(-4629 -23435)" fill="#de350b"/>
+  </g>
+</svg>

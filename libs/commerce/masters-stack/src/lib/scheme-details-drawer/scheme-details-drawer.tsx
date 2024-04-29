@@ -180,7 +180,10 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         overlayOpacity={0.5}
       >
         {response?.isLoading || responseXSKUs?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

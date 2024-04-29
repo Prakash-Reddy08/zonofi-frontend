@@ -154,6 +154,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
     </View>
   );
 };
+
 const styles = EStyleSheet.create({
   container: { marginBottom: '25rem', marginTop: '-10rem' },
   dropDownContainer: {

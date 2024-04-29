@@ -67,7 +67,9 @@ export const RenderOrderActionItems: React.FC<RenderOrderActionItemsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   popOverView: {
     backgroundColor: colors.onyx.color,
     paddingLeft: 15,

@@ -15,13 +15,16 @@ import {
   UploadReturnFileResponse,
   DownloadReturnOrderBody,
 } from './model';
-import { addListInputItems, deleteListInputItem } from '../filter';
+import {
+  addListInputItems,
+  deleteListInputItem,
+  ListInputItemOptions,
+} from '../filter';
 import {
   AllReturnTypes,
   CategoryEnum,
-  ListInputItemOptions,
   ReturnOrderLineStatusEnum,
-} from '@zonofi/shared';
+} from '../helpers';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

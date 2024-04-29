@@ -1,6 +1,6 @@
+import { UnreadMessageCount } from '../../helpers';
 import { StoredFolder } from '../model';
 import { CommsState } from '../slice';
-import { UnreadMessageCount } from '@zonofi/shared';
 
 interface UseUpdateChannelListForUnreadProps {
   commsState: CommsState;

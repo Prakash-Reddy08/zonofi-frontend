@@ -1,6 +1,6 @@
-import { ListInputItemOptions } from '@zonofi/shared';
 import { Api } from '../api';
 import { store } from '../root';
+import { ListInputItemOptions } from './enum';
 import {
   FilterCustomers,
   FilterState,

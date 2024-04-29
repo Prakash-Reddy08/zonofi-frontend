@@ -45,7 +45,9 @@ export const InvoiceDetailsSection: React.FC<InvoiceDetailsSectionProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   heading: {
     fontSize: 16,
   },

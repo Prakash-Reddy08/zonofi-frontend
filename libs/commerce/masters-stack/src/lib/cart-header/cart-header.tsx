@@ -68,7 +68,9 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

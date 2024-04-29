@@ -1,7 +1,7 @@
-// const getWebpackConfig = require('@nrwl/react/plugins/webpack');
+// const getWebpackConfig = require('@nx/react/plugins/webpack');
 const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -145,12 +145,10 @@ module.exports = new Promise((resolve) => {
               !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
               !/\/react-native-animatable\//.test(content) &&
               !/\/react-native-vector-icons\//.test(content) &&
-              !/\/react-native-reanimated\//.test(content) &&
               !/\/react-native-shimmer-placeholder\//.test(content) &&
               !/\/react-native-parallax-header\//.test(content) &&
               !/\/react-native-floating-action\//.test(content) &&
               !/\/react-native-parsed-text\//.test(content) &&
-              !/\/react-native-gifted-chat\//.test(content) &&
               !/\/react-native-floating-action\//.test(content) &&
               !/\/react-native-countdown-component\//.test(content) &&
               !/\/react-native-confirmation-code-field\//.test(content) &&
@@ -161,7 +159,6 @@ module.exports = new Promise((resolve) => {
           },
           // include: function (content) {
           //   return (
-          //     // !/\/react-native-reanimated\//.test(content) &&
           //     // !/\/react-native-easy-icon\//.test(content)
           //   );
           // },
@@ -184,7 +181,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       importSource: 'react',

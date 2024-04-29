@@ -24,7 +24,7 @@ import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
 import Icon from 'react-native-easy-icon';
-import './AppHeader.css'
+import './AppHeader.css';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -147,6 +147,7 @@ export const AppHeader = ({
     >
       <View
         style={[
+          // @ts-ignore
           {
             flexDirection: 'row',
             borderRadius: 4,

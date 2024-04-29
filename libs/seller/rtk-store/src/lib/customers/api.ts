@@ -29,9 +29,10 @@ import {
   InActiveCustomerResponse,
   InActiveCustomerRequest,
   CreateCustomerRequest,
-  AssignedMemberListRequest,
   AssignTeamMemberOrCustomerRequest,
   DeleteTeamMemberOrCustomerRequest,
+  AllCustomersAssignedResponse,
+  AllCustomersAssignedParams,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -47,8 +48,8 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
-import { getQueryParams } from '@zonofi/shared';
 import { dispatch } from '../root';
+import { getQueryParams } from '../helpers';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -454,10 +455,9 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getAssignedMembersList: builder.query<
-      // AssignedMemberListResponse,
-      any,
-      AssignedMemberListRequest
+    getAllAssignedCustomers: builder.query<
+      AllCustomersAssignedResponse,
+      AllCustomersAssignedParams 
     >({
       query(arg) {
         return {
@@ -528,7 +528,7 @@ export const {
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
   useUpdateCustomersMutation,
-  useLazyGetAssignedMembersListQuery,
+  useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
 } = customersApi;

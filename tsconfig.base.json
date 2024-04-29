@@ -119,6 +119,7 @@
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/support-components": ["libs/support/components/index.ts"],
+      "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
         "libs/zono-money/auth-stack/src/index.ts"

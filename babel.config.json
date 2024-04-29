@@ -1,5 +1,5 @@
 {
   "babelrcRoots": ["*"],
-  "plugins": [ "react-native-reanimated/plugin"],
+  "plugins": [["@babel/plugin-proposal-class-properties", { "loose": true }]],
   "sourceType": "unambiguous"
 }

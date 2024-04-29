@@ -48,11 +48,10 @@ import {
   UpdatePOStatusRequest,
   NotifyToBuyerRequest,
 } from './model';
-import { addListInputItems } from '../filter';
-import { updatePOFile, updatePOFileLine } from './slice';
+import { addListInputItems, ListInputItemOptions } from '../filter';
+import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
-import { ListInputItemOptions } from '@zonofi/shared';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -442,6 +441,7 @@ export const ordersApi = Api.injectEndpoints({
                 .then((response) => {
                   if (response) {
                     dispatch(updatePOFile({ response }));
+                    dispatch(updateCurrentPoFile(response));
                   }
                 });
               dispatch(
@@ -729,6 +729,10 @@ export const ordersApi = Api.injectEndpoints({
                   })
                 );
               }
+            }
+
+            if (request.body.includeInCartItemsOnly) {
+              dispatch(updateCurrentPoFile(response?.data));
             }
           })
           .catch((error) => console.log(error));

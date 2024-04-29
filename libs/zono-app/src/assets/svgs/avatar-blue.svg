@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="28" height="28" viewBox="0 0 28 28">
+  <defs>
+    <linearGradient id="linear-gradient" y1="1.138" x2="0.784" y2="-0.123" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#183fcd"/>
+      <stop offset="0.443" stop-color="#1439bb"/>
+      <stop offset="1" stop-color="#1231a6"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_357720" data-name="Group 357720" transform="translate(8166 1081)">
+    <rect id="Rectangle_113852" data-name="Rectangle 113852" width="28" height="28" transform="translate(-8166 -1081)" fill="#8896a8" opacity="0"/>
+    <path id="icons8-user" d="M15.6,4a4.75,4.75,0,1,0,4.75,4.75A4.761,4.761,0,0,0,15.6,4Zm0,1.425A3.325,3.325,0,1,1,12.275,8.75,3.314,3.314,0,0,1,15.6,5.425ZM9.89,15.4A1.9,1.9,0,0,0,8,17.29v.723a4.427,4.427,0,0,0,2.521,3.83A10.691,10.691,0,0,0,15.6,23a10.691,10.691,0,0,0,5.079-1.158,4.591,4.591,0,0,0,2.408-3.117H23.2V17.29A1.9,1.9,0,0,0,21.31,15.4Zm0,1.425H21.31a.455.455,0,0,1,.466.465v.01h0v.713A2.9,2.9,0,0,1,19.991,20.6a9.469,9.469,0,0,1-4.391.98,9.469,9.469,0,0,1-4.391-.98,2.9,2.9,0,0,1-1.784-2.583V17.29A.454.454,0,0,1,9.89,16.825Z" transform="translate(-8168 -1081)" stroke="rgba(0,0,0,0)" stroke-width="1" fill="url(#linear-gradient)"/>
+  </g>
+</svg>

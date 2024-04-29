@@ -1,11 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Workspace, Principal } from './model';
-import { workspaceApi } from './api';
 import _ from 'lodash';
-import { kycApi } from '../kyc';
-import { KYCStatus } from '@zonofi/shared';
-import { invoiceApi } from '../invoice';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 

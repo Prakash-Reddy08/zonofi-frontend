@@ -194,3 +194,28 @@ export interface Slab {
     value: number | string;
   }[];
 }
+export interface FetchSchemesParams {
+  principalWorkspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    startDate: string;
+    endDate: string;
+    dispatchFilters: boolean;
+    body: {
+      cfaFilter: string[];
+      divisionFilter: string[];
+    };
+  };
+}
+export interface FetchSchemesSearchParams {
+  principalWorkspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number;
+    searchKey: string;
+  };
+}

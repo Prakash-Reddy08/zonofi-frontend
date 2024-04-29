@@ -8701,18 +8701,6 @@ react-native-pg-react-native-sdk@*:
   resolved "https://registry.yarnpkg.com/react-native-pg-react-native-sdk/-/react-native-pg-react-native-sdk-2.1.7.tgz#79f0c5f60d569211002c8cc4d57fa09edab5af74"
   integrity sha512-cCmJkzN4c1t2Q7h3i8el0i5rKsmjrCvjDajTvX7AKGCsKXM6mB7hFCi3riX/YJT0PqyAjUSioyMC//jjhTVgCA==
 
-react-native-reanimated@^2.6.0:
-  version "2.6.0"
-  resolved "https://registry.yarnpkg.com/react-native-reanimated/-/react-native-reanimated-2.6.0.tgz#500497339bec2d18fd4979dc07c831997c9aee82"
-  integrity sha512-TG7u0d1iTx6BRQXhUp9DKEW/9K6169qiX9vweC+qOcVffGSZvjDZ+OyyI0faXIDvcf5LRHAud3mNtO3ANaHRhQ==
-  dependencies:
-    "@babel/plugin-transform-object-assign" "^7.16.7"
-    "@types/invariant" "^2.2.35"
-    invariant "^2.2.4"
-    lodash.isequal "^4.5.0"
-    react-native-screens "^3.11.1"
-    setimmediate "^1.0.5"
-    string-hash-64 "^1.0.3"
 
 react-native-responsive-screen@*:
   version "1.4.2"

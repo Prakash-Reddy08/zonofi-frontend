@@ -106,7 +106,11 @@ export const SupportUserDetailsDrawer: React.FC<
             justifyContent: 'space-between',
           }}
         >
-          <ScrollView style={{ height: '84vh' }} contentContainerStyle={{}}>
+          <ScrollView
+            // @ts-ignore
+            style={{ height: '84vh' }}
+            contentContainerStyle={{}}
+          >
             <div>
               <SupportUserAssignedCustomers
                 teamInvitesList={teamInvitesList}

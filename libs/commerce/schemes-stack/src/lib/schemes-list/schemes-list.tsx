@@ -139,14 +139,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           ? sameYear
             ? sameMonth
               ? `${moment(data?.startsAt).format('Do')}-${moment(
-                data?.endsAt
-              ).format('Do MMM[,] YYYY')}`
+                  data?.endsAt
+                ).format('Do MMM[,] YYYY')}`
               : `${moment(data?.startsAt).format('Do MMM')}-${moment(
-                data?.endsAt
-              ).format('Do MMM[,] YYYY')}`
+                  data?.endsAt
+                ).format('Do MMM[,] YYYY')}`
             : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
-              data?.endsAt
-            ).format('Do MMM, YYYY')}`
+                data?.endsAt
+              ).format('Do MMM, YYYY')}`
           : '-';
 
         return (
@@ -182,8 +182,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? data?.skusX
                 : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                  ? data?.sku
-                  : '-'}
+                ? data?.sku
+                : '-'}
             </p>
           </div>
         );
@@ -241,8 +241,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? getSvgComponent(SVGS.PercentageIcon)
-                : null}
+              ? getSvgComponent(SVGS.PercentageIcon)
+              : null}
           </div>
         );
       },
@@ -290,8 +290,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
                 : data?.discountPercentage
-                  ? `${data?.discountPercentage}%`
-                  : '-'}
+                ? `${data?.discountPercentage}%`
+                : '-'}
             </p>
           </div>
         );
@@ -349,6 +349,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       accessor: () => {
         return (
           <Pressable
+            // @ts-ignore
             style={{
               display: 'flex',
               flexDirection: 'row',
@@ -389,7 +390,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, maxHeight: '72vh' }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, maxHeight: '72vh' }}
+    >
       <ReactTable
         columns={columnData}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

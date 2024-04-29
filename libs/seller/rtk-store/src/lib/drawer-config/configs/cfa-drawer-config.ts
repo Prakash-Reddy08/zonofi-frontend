@@ -1,4 +1,4 @@
-import { CFADrawerKey, DrawerConfigValues } from '@zonofi/shared';
+import { CFADrawerKey, DrawerConfigValues } from '../model';
 
 export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
   details: {

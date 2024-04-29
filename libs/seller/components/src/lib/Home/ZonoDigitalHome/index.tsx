@@ -367,6 +367,7 @@ export const ZonoDigitalHome: React.FC = () => {
 const styles = StyleSheet.create({
   videoContainer: {
     display: 'flex',
+    // @ts-ignore
     minHeight: '25vh',
     width: '100%',
     marginBottom: 10,

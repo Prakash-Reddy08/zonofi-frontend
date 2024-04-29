@@ -5,11 +5,10 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '../functions';
-import { useNavigate } from 'react-router-dom';
+import { NavigateFunction, useNavigate } from 'react-router-dom';
 import { ALL_ROUTES, CUSTOMER_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
-export const useGlobalKeyboardEvents = () => {
-  const navigate = useNavigate();
+export const useGlobalKeyboardEvents = (navigate: NavigateFunction) => {
   const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount

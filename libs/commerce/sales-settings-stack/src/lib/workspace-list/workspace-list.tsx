@@ -44,7 +44,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               justifyContent: 'flex-start',
               width: '7vw',
               alignItems: 'center',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             onClick={() => {
               onOpenDrawer(item);
@@ -84,7 +84,10 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, height: '90vh', minHeight: '83vh' }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '90vh', minHeight: '83vh' }}
+    >
       <AllInclusiveTable columns={columns} data={getRowCellDataMap(data)} />
     </View>
   );

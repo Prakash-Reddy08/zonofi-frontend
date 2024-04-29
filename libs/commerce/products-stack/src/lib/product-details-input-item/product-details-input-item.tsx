@@ -28,11 +28,12 @@ export const ProductDetailsInputItem: React.FC<
 }) => {
   return (
     <View
-      style={[
+      // @ts-ignore
+      style={
         !description && {
           width: !width ? '48%' : '31vw',
-        },
-      ]}
+        }
+      }
     >
       <FloatingLabelInput
         label={label}
@@ -47,7 +48,9 @@ export const ProductDetailsInputItem: React.FC<
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   multi: {
     width: '35%',
   },

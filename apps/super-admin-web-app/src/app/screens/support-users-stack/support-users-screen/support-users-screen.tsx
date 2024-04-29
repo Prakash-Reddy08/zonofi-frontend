@@ -11,7 +11,7 @@ import {
 import {
   LinearGradientCard,
   TableSkeleton,
-  ThemeContext
+  ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -129,13 +129,17 @@ export const SupportUserScreen: React.FC = () => {
             searchInput={searchInput}
           />
           {userSupportListResponse?.isLoading ? (
-            <View style={{ flex: 1, height: '100vh' }}>
+            <View
+              // @ts-ignore
+              style={{ flex: 1, height: '100vh' }}
+            >
               <TableSkeleton columnCount={Object?.keys(columnConfig)?.length} />
             </View>
           ) : (
             <View>
               {isSearchEnter && filteredTeamMember?.length === 0 ? (
                 <View
+                  // @ts-ignore
                   style={{
                     height: '80vh',
                     width: '100%',
@@ -153,9 +157,16 @@ export const SupportUserScreen: React.FC = () => {
                   </Text>
                 </View>
               ) : (
-                <View style={{ height: '80vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '80vh' }}
+                >
                   <SupportUserList
-                    teamInvitesList={[...teamsList?.filter(item => item.role === 'support')]}
+                    teamInvitesList={[
+                      ...(teamsList?.filter(
+                        (item) => item.role === 'support'
+                      ) || []),
+                    ]}
                     columnConfig={columnConfig}
                   />
                 </View>

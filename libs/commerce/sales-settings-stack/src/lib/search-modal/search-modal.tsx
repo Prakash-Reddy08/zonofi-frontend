@@ -269,6 +269,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
+                // @ts-ignore
                 style={{ height: '32vh' }}
               />
             </View>
@@ -290,7 +291,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   blur: {
     position: 'absolute',
     top: 0,

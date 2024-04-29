@@ -165,7 +165,9 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   badge: {
     height: 19,
     width: 27,

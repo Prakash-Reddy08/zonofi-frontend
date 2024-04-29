@@ -1,5 +1,5 @@
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem, currencyFormat, } from '@zonofi/shared';
+import { ThemeContext, DetailsItem, currencyFormat } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
@@ -92,7 +92,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { marginRight: 60,},
+          { marginRight: 60 },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
@@ -118,6 +118,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
     <View
       ref={ref}
       onLayout={handleLayout}
+      // @ts-ignore
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,

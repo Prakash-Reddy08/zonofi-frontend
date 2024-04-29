@@ -41,7 +41,7 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
     return (
       <BottomSheetModal
         ref={ref}
-        snapPoints={animatedSnapPoints}
+        // snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         activeOffsetX={activeOffsetX}

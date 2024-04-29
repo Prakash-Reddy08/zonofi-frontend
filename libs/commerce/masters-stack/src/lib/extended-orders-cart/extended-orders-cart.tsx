@@ -353,7 +353,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     flex: 1,
     padding: wp(2),

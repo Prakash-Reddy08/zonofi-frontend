@@ -108,7 +108,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          marginBottom: '5px',
+          marginBottom: 5,
           position: 'relative',
           borderRadius: 8,
           zIndex: 42000,
@@ -245,8 +245,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
         >
           <TouchableOpacity
             style={{
-              width: '85px',
-              height: '32px',
+              width: 85,
+              height: 32,
             }}
             onPress={() => {
               setSelectionRange({
@@ -271,8 +271,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             style={{
-              width: '85px',
-              height: '32px',
+              width: 85,
+              height: 32,
             }}
             onPress={() => {
               setSelectionRange({
@@ -309,8 +309,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             <TouchableOpacity
               style={{
                 marginRight: 12,
-                width: '62px',
-                height: '32px',
+                width: 62,
+                height: 32,
                 borderRadius: 6,
               }}
               onPress={closeDialog}
@@ -332,8 +332,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={{
-                  width: '62px',
-                  height: '32px',
+                  width: 62,
+                  height: 32,
                   justifyContent: 'center',
                   alignItems: 'center',
                   borderRadius: 3,

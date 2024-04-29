@@ -1,7 +1,6 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
-import { channelsSlice } from '../channels';
 import { eventsSlice } from '../events';
 import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
@@ -9,10 +8,6 @@ import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
 import { userPreferenceSlice } from '../user-preference';
 import { workspaceSlice } from '../workspace';
-import { customerChannelGroupsSlice } from '../customer-channel-groups';
-import { customerGroupSlice } from '../customer-group-groups';
-import { messagesReducer } from '../messages';
-import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
@@ -22,7 +17,6 @@ import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
 import { ordersSlice } from '../orders';
 import { mediaSlice } from '../media';
-import { threadsSlice } from '../threads';
 import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
@@ -38,6 +32,8 @@ import { commsSlice } from '../channel';
 import { msgSlice } from '../message';
 import { drawerConfigSlice } from '../drawer-config';
 import { zoeySlice } from '../zoey';
+import { homeSlice } from '../home/slice';
+import { visitSlice } from '../visits';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -55,11 +51,7 @@ const appReducer = combineReducers({
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
   [userPreferenceSlice.name]: userPreferenceSlice.reducer,
-  [channelsSlice.name]: channelsSlice.reducer,
-  [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
-  [customerGroupSlice.name]: customerGroupSlice.reducer,
   [customersSlice.name]: customersSlice.reducer,
-  messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   [inviteSlice.name]: inviteSlice.reducer,
   [onboardingSlice.name]: onboardingSlice.reducer,
   [mediaSlice.name]: mediaSlice.reducer,
@@ -70,7 +62,6 @@ const appReducer = combineReducers({
   [ordersSlice.name]: ordersSlice.reducer,
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
-  [threadsSlice.name]: threadsSlice.reducer,
   [dayBookSlice.name]: dayBookSlice.reducer,
   [sessionSlice.name]: sessionSlice.reducer,
   [filtersSlice.name]: filtersSlice.reducer,
@@ -83,6 +74,8 @@ const appReducer = combineReducers({
   [msgSlice.name]: msgSlice.reducer,
   [drawerConfigSlice.name]: drawerConfigSlice.reducer,
   [zoeySlice.name]: zoeySlice.reducer,
+  [homeSlice.name]: homeSlice.reducer,
+  [visitSlice.name]: visitSlice.reducer,
 });
 
 export default appReducer;

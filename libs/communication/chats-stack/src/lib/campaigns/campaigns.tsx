@@ -151,10 +151,10 @@ export const Campaigns: React.FC = () => {
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
     });
-  }
+  };
 
   useEffect(() => {
-    loadCanvasData()
+    loadCanvasData();
   }, []);
 
   const fetchData = async (url) => {
@@ -501,86 +501,88 @@ export const Campaigns: React.FC = () => {
 
   return showCanvas ? (
     <div style={newStyles['container']}>
+      <View style={styles.container}>
+        <View style={{ maxWidth: 260, width: 260 }}>
+          {selectedSidebar === 'colors' ? (
+            <Colours
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              setSelectedObject={setSelectedObject}
+              setHistory={setHistory}
+              setindexHistory={setindexHistory}
+              selectedObject={selectedObject}
+              arrayObjectsLayer={arrayObjectsLayer}
+              handleStyleChange={handleStyleChange}
+              setShowCanvas={setShowCanvas}
+            />
+          ) : selectedSidebar === 'backgrounds' ? (
+            <Backgrounds
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              setSelectedObject={setSelectedObject}
+              setHistory={setHistory}
+              setindexHistory={setindexHistory}
+              selectedObject={selectedObject}
+              arrayObjectsLayer={arrayObjectsLayer}
+              handleStyleChange={handleStyleChange}
+              setBackgroundCanvasImage={setBackgroundCanvasImage}
+              setShowCanvas={setShowCanvas}
+            />
+          ) : (
+            <SideBar
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              setSelectedObject={setSelectedObject}
+              setHistory={setHistory}
+              setindexHistory={setindexHistory}
+              selectedObject={selectedObject}
+              arrayObjectsLayer={arrayObjectsLayer}
+              setTab={setTab}
+              selectedStyles={selectedStyles}
+              Tab={Tab}
+              setShowCanvas={setShowCanvas}
+              handleStyleChange={handleStyleChange}
+            />
+          )}
+        </View>
 
-    <View style={styles.container}>
-      <View style={{ maxWidth: 260, width: 260 }}>
-        {selectedSidebar === 'colors' ? (
-          <Colours
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            setSelectedObject={setSelectedObject}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-            selectedObject={selectedObject}
-            arrayObjectsLayer={arrayObjectsLayer}
-            handleStyleChange={handleStyleChange}
-            setShowCanvas={setShowCanvas}
-          />
-        ) : selectedSidebar === 'backgrounds' ? (
-          <Backgrounds
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            setSelectedObject={setSelectedObject}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-            selectedObject={selectedObject}
-            arrayObjectsLayer={arrayObjectsLayer}
-            handleStyleChange={handleStyleChange}
-            setBackgroundCanvasImage={setBackgroundCanvasImage}
-            setShowCanvas={setShowCanvas}
-          />
-        ) : (
-          <SideBar
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            setSelectedObject={setSelectedObject}
-            setHistory={setHistory}
-            setindexHistory={setindexHistory}
-            selectedObject={selectedObject}
-            arrayObjectsLayer={arrayObjectsLayer}
-            setTab={setTab}
-            selectedStyles={selectedStyles}
-            Tab={Tab}
-            setShowCanvas={setShowCanvas}
-            handleStyleChange={handleStyleChange}
-          />
-        )}
+        <View style={styles.hrline} />
+        <View
+          // @ts-ignore
+          style={{ flex: 1, width: '100vw' }}
+        >
+          {!_.isElement(entityId) && (
+            <CampaignLayout
+              setSelectedObject={setSelectedObject}
+              setindexHistory={setindexHistory}
+              setHistory={setHistory}
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              arrayObjectsLayer={arrayObjectsLayer}
+              History={History}
+              indexHistory={indexHistory}
+              setSelectedSidebar={setSelectedSidebar}
+              selectedObject={selectedObject}
+              selectedStyles={selectedStyles}
+              setTab={setTab}
+              backgroundCanvasImage={backgroundCanvasImage}
+              canvasAreaLayout={canvasAreaLayout}
+              handleStyleChange={handleStyleChange}
+              setBackgroundCanvasImage={setBackgroundCanvasImage}
+              selectedCanvasLayout={selectedCanvasLayout}
+              entityId={entityId}
+              setShowCanvas={setShowCanvas}
+              loadCanvasData={loadCanvasData}
+            />
+          )}
+        </View>
       </View>
-
-      <View style={styles.hrline} />
-      <View style={{ flex: 1, width: '100vw' }}>
-        {!_.isElement(entityId) && (
-          <CampaignLayout
-            setSelectedObject={setSelectedObject}
-            setindexHistory={setindexHistory}
-            setHistory={setHistory}
-            setArrayObjectsLayer={setArrayObjectsLayer}
-            arrayObjectsLayer={arrayObjectsLayer}
-            History={History}
-            indexHistory={indexHistory}
-            setSelectedSidebar={setSelectedSidebar}
-            selectedObject={selectedObject}
-            selectedStyles={selectedStyles}
-            setTab={setTab}
-            backgroundCanvasImage={backgroundCanvasImage}
-            canvasAreaLayout={canvasAreaLayout}
-            handleStyleChange={handleStyleChange}
-            setBackgroundCanvasImage={setBackgroundCanvasImage}
-            selectedCanvasLayout={selectedCanvasLayout}
-            entityId={entityId}
-            setShowCanvas={setShowCanvas}
-            loadCanvasData={loadCanvasData}
-          />
-        )}
-      </View>
-    </View>
     </div>
   ) : (
     <div style={newStyles['container']}>
-    <Templates
-      canvasDataList={canvasData}
-      setSelectedCanvasLayout={setSelectedCanvasLayout}
-      setShowCanvas={setShowCanvas}
-      setBackgroundCanvasImage={setBackgroundCanvasImage}
-      setEntityId={setEntityId}
-    />
+      <Templates
+        canvasDataList={canvasData}
+        setSelectedCanvasLayout={setSelectedCanvasLayout}
+        setShowCanvas={setShowCanvas}
+        setBackgroundCanvasImage={setBackgroundCanvasImage}
+        setEntityId={setEntityId}
+      />
     </div>
   );
 };

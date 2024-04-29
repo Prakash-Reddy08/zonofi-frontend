@@ -201,7 +201,9 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   listItem: {
     paddingHorizontal: 14,
     paddingVertical: 10,
