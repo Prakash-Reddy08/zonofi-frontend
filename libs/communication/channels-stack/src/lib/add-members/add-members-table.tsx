@@ -20,59 +20,51 @@ import {
   useAppSelector,
   useChangeChannelMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
-import { AddMemberButton } from '../add-member-button/add-member-button';
 import { TouchableOpacity, Image } from 'react-native';
 import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
+import { AddMemberButton } from './add-member-button';
 
-/* eslint-disable-next-line */
-export interface AddChannelMembersTableProps {
+interface AddMembersTableProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   type: string;
   customersList: CustomerData[];
   teamMemberList: TeamMember[];
-  channelMemberList: string[];
-  setChannelMemberList: (value: React.SetStateAction<string[]>) => void;
-  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  memberList: string[];
+  setMemberList: (val: string[]) => void;
+  setSelectedIds: (val: string[]) => void;
   selectedIds: string[];
+  variant: 'channel' | 'thread';
+  onAddMember: (id: string) => void;
+  onRemoveMember: (id: string) => void;
 }
 
-export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
+export const AddMembersTable: React.FC<AddMembersTableProps> = ({
   columnConfig,
   type,
   customersList,
   teamMemberList,
-  channelMemberList,
-  setChannelMemberList,
+  memberList,
+  setMemberList,
   setSelectedIds,
   selectedIds,
+  variant,
+  onAddMember,
+  onRemoveMember,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const [idOfMemberToBeUpdated, setIdOfMemberToBeUpdated] = useState('');
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
-  const addMember = (id: string) => {
-    setChannelMemberList((prev) => [...prev, id]);
-  };
-
-  const removeMember = (id: string) => {
-    setChannelMemberList((prev) => prev.filter((val) => val !== id));
-  };
-
   useEffect(() => {
-    const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
+    if (variant === 'channel') {
+      const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
+      const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
 
-    setChannelMemberList([...customerIds, ...teamMemberIds]);
-  }, [channel]);
-
-  useEffect(() => {
-    const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
-
-    setChannelMemberList([...customerIds, ...teamMemberIds]);
-  }, [channel]);
+      setMemberList([...customerIds, ...teamMemberIds]);
+    } else setMemberList([]);
+  }, []);
 
   const checkboxData = {
     checkboxIcon:
@@ -83,10 +75,10 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       const customerFilterIds = customersList
-        ?.filter((item) => !channelMemberList?.includes(item?.id))
+        ?.filter((item) => !memberList?.includes(item?.id))
         ?.map((y) => y.id);
       const teamMemberFilterIds = teamMemberList
-        ?.filter((item) => !channelMemberList?.includes(item?.id))
+        ?.filter((item) => !memberList?.includes(item?.id))
         ?.map((y) => y.id);
 
       if (type === 'customers') {
@@ -132,11 +124,11 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
               paddingRight: 10,
               paddingLeft: 5,
             }}
-            disabled={channelMemberList?.includes(item?.id)}
+            disabled={memberList?.includes(item?.id)}
           >
             <Image
               source={{
-                uri: channelMemberList?.includes(item?.id)
+                uri: memberList?.includes(item?.id)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : selectedIds.some((id) => id === item.id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
@@ -195,11 +187,10 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           added: (
             <AddMemberButton
               memberId={item?.id}
-              type="customers"
               isDisabled={selectedIds?.includes(item?.id)}
-              memberList={channelMemberList}
-              addMember={addMember}
-              removeMember={removeMember}
+              memberList={memberList}
+              onAddMember={onAddMember}
+              onRemoveMember={onRemoveMember}
             />
           ),
         };
@@ -260,11 +251,10 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           added: (
             <AddMemberButton
               memberId={item?.id}
-              type="teamMembers"
               isDisabled={selectedIds?.includes(item?.id)}
-              memberList={channelMemberList}
-              addMember={addMember}
-              removeMember={removeMember}
+              memberList={memberList}
+              onAddMember={onAddMember}
+              onRemoveMember={onRemoveMember}
             />
           ),
         };
@@ -275,5 +265,3 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
 
   return <AllInclusiveTable columns={columns} data={getRowCellDataMap()} />;
 };
-
-export default AddChannelMembersTable;

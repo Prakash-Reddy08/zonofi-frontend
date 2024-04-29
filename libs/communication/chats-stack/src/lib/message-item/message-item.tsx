@@ -99,7 +99,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         onClose={() => {
           setAddThreadMembersDrawerOpen(false);
         }}
-        tabSelection="customers"
         displayMessage={<MessageItem envelope={envelope} />}
       />
     </>
