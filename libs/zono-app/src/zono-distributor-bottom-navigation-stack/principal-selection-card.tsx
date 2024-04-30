@@ -3,7 +3,8 @@ import {
   dispatch,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
-  useOrderSchemeSummaryMutation
+  useLazyGetDocumentsQuery,
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
@@ -52,6 +53,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
 
+  const [getPrincipalProfile, principalProfileResponse] =
+    useLazyGetDocumentsQuery();
+
   const ledgerClosingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
     [ledgerDetailsResponse]
@@ -98,6 +102,14 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
         sellerWorkspaceId: item?.principalWorkspaceId,
         customerWorkspaceId: item?.clientWorkspaceId,
       },
+    });
+
+    getPrincipalProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: item?.principalWorkspaceId,
+      workspaceId: item?.principalWorkspaceId,
+      documentType: 'customer',
     });
   }, []);
 
@@ -161,9 +173,9 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             </View>
           )}
         </View>
-        {item?.profilePic && (
+        {principalProfileResponse?.data?.[0]?.url && (
           <Image
-            source={{ uri: item.profilePic }}
+            source={{ uri: principalProfileResponse?.data?.[0]?.url }}
             style={{
               width: IMAGE_DIMENTION,
               height: IMAGE_DIMENTION,
