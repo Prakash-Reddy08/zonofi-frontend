@@ -2,7 +2,7 @@ export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;

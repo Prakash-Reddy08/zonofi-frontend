@@ -4,8 +4,8 @@ export interface CreateIssueThread {
   description?: string;
   message?: string;
   customerInviteIds?: string[];
-  channelId: string;
   teamMemberIds?: string[];
+  channelId?: string;
 }
 
 export interface Thread {
