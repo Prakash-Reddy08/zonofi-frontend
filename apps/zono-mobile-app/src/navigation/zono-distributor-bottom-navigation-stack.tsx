@@ -24,6 +24,7 @@ import {
 } from '../screens';
 import { ZonoDistributorBottomNavigationStackParamList } from './stack-param-list';
 import { SideDrawerStack } from './side-drawer-stack';
+import { ThreadsStack } from './threads-stack';
 
 const Tab =
   createBottomTabNavigator<ZonoDistributorBottomNavigationStackParamList>();
@@ -113,11 +114,8 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
         />
       )}
       <Tab.Screen
-        name={ZONOAPPROUTES.THREAD_SCREEN}
-        component={ScreenProgressView}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
+        name={ZONOAPPROUTES.THREADS_STACK}
+        component={ThreadsStack}
         options={{
           headerShown: false,
           tabBarLabel: Strings.THREADS,
