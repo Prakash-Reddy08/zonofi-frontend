@@ -119,7 +119,9 @@ import ZonoGrey from './zonoGrey.svg';
 import CartGrey from './cartGrey.svg';
 import { AppName } from '../../types';
 import Customers from './customers.svg';
+import CustomersBlack from './customers_black.svg';
 import Daybook from './daybook.svg';
+import DaybookBlack from './daybook_black.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
@@ -296,7 +298,9 @@ export const SVGS = {
   ZonoGrey: ZonoGrey,
   CartGrey: CartGrey,
   Customers: Customers,
+  CustomersBlack: CustomersBlack,
   Daybook: Daybook,
+  DaybookBlack: DaybookBlack,
   ShopLocation: ShopLocation,
   SuccessCheckIn: SuccessCheckIn,
   Threads: Threads,

@@ -85,7 +85,6 @@ export const OrderDetailsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const principalWorkspaceId = selectedPrincipal?.principalWorkspaceId;
 
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
 
@@ -121,7 +120,7 @@ export const OrderDetailsScreen: React.FC<
     };
 
     fetch({
-      workspaceId: principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       orderId,
       dispatchFilters: Object.values(filter)?.length === 0,
       body,
