@@ -35,3 +35,4 @@ export * from './ledger-outstanding';
 export * from './workspace-config';
 export * from './chat-actions';
 export * from './zoey-ai';
+export * from './payment-request-config';

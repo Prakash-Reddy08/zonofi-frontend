@@ -13,9 +13,9 @@ import {
   PendingDraftOrders,
   PendingInvoices,
   PendingSubmittedOrders,
+  ChatActionSendPaymentRequest,
 } from '../zoey-pages';
-import { useMessageListCore } from '@zonofi/communication-components';
-
+import { useMessageListCore, } from '@zonofi/communication-components';
 export const ZoeyConversation: React.FC = () => {
   const conversationRef = useRef<HTMLDivElement>(null);
   const zoeyCurrentScreen = useAppSelector(getZoeyActiveScreen);
@@ -63,7 +63,8 @@ export const ZoeyConversation: React.FC = () => {
           );
         });
       case 'pendingInvoices':
-        return <PendingInvoices />;
+        // return <PendingInvoices />;
+        return <ChatActionSendPaymentRequest  />;
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':

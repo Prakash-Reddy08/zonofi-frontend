@@ -963,7 +963,8 @@ export type TableKey =
   | 'cfaPayments'
   | 'customerPayments'
   | 'zoeyOrderList'
-  | 'zoeyPOList';
+  | 'zoeyPOList'
+  | 'paymentRequest';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1043,6 +1044,15 @@ export type PaymentTransactionKey =
   | 'amountCleared'
   | 'totalSettled'
   | 'totalPending';
+
+export type PaymentRequestKey = 
+  | 'invoiceWithDate'
+  | 'orderNumber'
+  | 'status'
+  | 'customerName'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'action'
 
 export interface ColumnConfig {
   name: string;
