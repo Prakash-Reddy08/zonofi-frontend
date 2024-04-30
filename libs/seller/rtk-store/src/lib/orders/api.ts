@@ -318,7 +318,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
