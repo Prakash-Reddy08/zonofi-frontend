@@ -159,7 +159,25 @@ export const PoOrderDetailsScreen: React.FC = () => {
         : 'cfaTrackPODetailsDefault'
       : 'customerTrackPODetails';
 
-  const columnConfig = useAppSelector(getConfigByTableKey(columnKey));
+  function findUniqueValues(array, key) {
+    const uniqueValues = new Set();
+    array.map((item) => uniqueValues.add(item[key]));
+    return Array.from(uniqueValues);
+  }
+
+  const unfilteredColumnConfig = useAppSelector(getConfigByTableKey(columnKey));
+
+  const columnConfig = useMemo(() => {
+    if (
+      response?.data?.lines?.length > 0 &&
+      findUniqueValues(response?.data?.lines, 'orderId')?.length === 1
+    ) {
+      const { orderNo, status, ...rest } = unfilteredColumnConfig;
+      return rest;
+    } else {
+      return unfilteredColumnConfig;
+    }
+  }, [response, unfilteredColumnConfig]);
 
   const poFileId =
     loggedInUserType === 'cfa'
