@@ -37,8 +37,12 @@ const getSvg = (routeName, isFocused) => {
       : SVGS['ZonoGrey'],
     [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
     [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
-    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
-    [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
+    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: isFocused
+      ? SVGS['CustomersBlack']
+      : SVGS['Customers'],
+    [ZONOAPPROUTES.DAYBOOK_SCREEN]: isFocused
+      ? SVGS['DaybookBlack']
+      : SVGS['Daybook'],
     [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
     [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
     [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
