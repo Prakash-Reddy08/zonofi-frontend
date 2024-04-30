@@ -28,7 +28,6 @@ import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -39,6 +38,7 @@ interface LatestOrderCardProps {
   onDownloadPress?: () => void;
   showShadow?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
+  isShowCustomerName?: boolean;
 }
 
 const ICON_SIZE = 15;
@@ -51,6 +51,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   onDownloadPress,
   showShadow = true,
   containerStyles = [],
+  isShowCustomerName = false,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
@@ -58,7 +59,6 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   );
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
-  const route = useRoute();
   return isLoading ? (
     <View
       style={[
@@ -170,7 +170,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {route?.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+                  {isShowCustomerName
                     ? startCase(camelCase(orderItem?.customerName || ''))
                     : importSource.text}
                 </Text>

@@ -82,7 +82,7 @@ export const DayBookScreen: React.FC<
   const onCalendarClick = React.useCallback(() => {
     setOpenDateRange(true);
   }, []);
-  
+
   useFocusEffect(
     React.useCallback(() => {
       return () => {
@@ -118,6 +118,7 @@ export const DayBookScreen: React.FC<
       setDatesChanged={setDatesChanged}
       datesChanged={datesChanged}
       headerTransparentOnScroll={headerTransparentOnScroll}
+      parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
     />
   );
 
@@ -189,6 +190,7 @@ export const DayBookScreen: React.FC<
           navigateToOrderDetails={navigateToOrderDetails}
           navigateToPoDetails={navigateToPODetails}
           placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
+          parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
         />
       )}
       {currentTabIndex === 0 && (
