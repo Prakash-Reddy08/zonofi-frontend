@@ -275,4 +275,8 @@ export const fonts = `
     font-family: 'HelveticaNeue';
     src: url(${require('./assets/fonts/HelveticaNeue.ttf')}) format('truetype');
   }
+  @font-face {
+    font-family: 'BrittanySignature';
+    src: url(${require('./assets/fonts/Brittany-Signature.ttf')}) format('truetype');
+  }
   `;
