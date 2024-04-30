@@ -6,14 +6,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors } from '@zonofi/seller-design-system';
 import {
   ThemeContext,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
+  fontConfig,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
-
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
@@ -24,14 +23,14 @@ export interface LedgerFilterProps {
   selectedFilter: Map<string, string>;
   onFilterSelection: (state: { value: string; voucherType: string }) => void;
   setIsFilterOpen: (val: boolean) => void;
-  voucherTypes: VoucherType[]
+  voucherTypes: VoucherType[];
 }
 
 export const LedgerFilter: React.FC<LedgerFilterProps> = ({
   selectedFilter,
   onFilterSelection,
   setIsFilterOpen,
-  voucherTypes
+  voucherTypes,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,14 +72,14 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
         }}
       >
         <Text
-        style={{
-          fontFamily: 'Fira Sans',
-          fontSize: 10,
-          color: theme.enableEdit ? colors.manatee.color : theme.text.primary,
-        }}
-      >
-        Filters
-      </Text>
+          style={{
+            fontFamily: 'Fira Sans',
+            fontSize: 10,
+            color: theme.enableEdit ? colors.manatee.color : theme.text.primary,
+          }}
+        >
+          Filters
+        </Text>
         <ScrollView
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="always"
@@ -92,7 +91,8 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
         >
           {voucherTypes?.map((item, index) => {
             const isSelected =
-              !_.isUndefined(selectedFilter) && selectedFilter.get(item.voucherType);
+              !_.isUndefined(selectedFilter) &&
+              selectedFilter.get(item.voucherType);
 
             return (
               <TouchableOpacity

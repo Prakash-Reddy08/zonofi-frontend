@@ -20,7 +20,7 @@ import {
   ErrorVariants,
   PaymentProvider,
   Strings,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useDispatch } from 'react-redux';

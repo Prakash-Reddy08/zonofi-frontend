@@ -1,7 +1,7 @@
 import React, { forwardRef, useState } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import BottomSheet, {
   BottomSheetModal,
   BottomSheetScrollView,

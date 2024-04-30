@@ -13,7 +13,7 @@ import {
   useUpdateTeamMemberInviteMutation,
   useUpdateTeamMobileMutation,
 } from '@zonofi/seller-rtk-store';
-import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, fontConfig, imageTitle } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import {
@@ -114,7 +114,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   const userTypesOpt = ['Member'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    // const media = await pickImagesWeb();
   };
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',

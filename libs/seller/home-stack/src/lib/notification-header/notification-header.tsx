@@ -1,7 +1,7 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { updateFeedsScreenLastVisitedTime } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

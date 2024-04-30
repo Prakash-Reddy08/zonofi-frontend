@@ -1,4 +1,4 @@
-import { StatusVariants } from '@zonofi/shared';
+import { StatusVariants, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import {
@@ -6,7 +6,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;

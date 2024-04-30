@@ -5,8 +5,8 @@ import {
   getWorkspaceId,
   showToast,
   useUpdateBankDetailsMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   bankAccountNumberValidate,
   bankIFSCValidate,

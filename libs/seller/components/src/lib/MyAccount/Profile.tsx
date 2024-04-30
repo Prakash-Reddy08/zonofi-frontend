@@ -10,8 +10,8 @@ import {
   RemoveFromS3,
   imageTitle,
   isWeb,
+  imagePicker,
 } from '@zonofi/shared';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WarningModal } from './warningModal';
 import {
@@ -61,7 +61,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
 
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
     setDetails({ ...details, contentType: `${media[0]?.mime}` });
 
     await handleDeleteProfile();

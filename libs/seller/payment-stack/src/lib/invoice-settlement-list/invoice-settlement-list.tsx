@@ -22,7 +22,7 @@ import {
   formatDueDay,
   UnpaidItemInvoice,
   usePagination,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import _ from 'lodash';
 import InvoiceItem from '../invoice-item/invoice-item';
 import { LoadingSpinner } from '@zonofi/shared';

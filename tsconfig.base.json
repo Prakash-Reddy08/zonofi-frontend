@@ -104,7 +104,6 @@
       "@zonofi/seller-settings-stack": [
         "libs/seller/settings-stack/src/index.ts"
       ],
-      "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
       "@zonofi/seller-team-member-stack": [
         "libs/seller/team-member-stack/src/index.ts"
       ],

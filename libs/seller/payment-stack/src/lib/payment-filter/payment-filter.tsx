@@ -14,7 +14,7 @@ import {
   CheckListItem,
   Accordion,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,

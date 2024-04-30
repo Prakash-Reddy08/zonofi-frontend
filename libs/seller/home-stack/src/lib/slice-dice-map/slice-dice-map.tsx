@@ -1,5 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {

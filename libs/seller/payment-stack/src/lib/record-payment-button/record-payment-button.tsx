@@ -26,7 +26,7 @@ import {
   getValueFromKey,
   PaymentMode,
   RecordPaymentInputFormKeys,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';

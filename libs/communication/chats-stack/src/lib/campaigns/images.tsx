@@ -10,10 +10,9 @@ import {
 } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { StylesObj } from './campaigns';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
 import axios from 'axios';
 
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, imagePicker } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { stickersData } from './stickerdata';
@@ -31,7 +30,7 @@ interface Sticker {
   alt: string;
 }
 
-export const convertImageUrlToBase64 = async (imageUrl) => {
+export const convertImageUrlToBase64 = async (imageUrl: string) => {
   try {
     const response = await fetch(imageUrl);
     const blob = await response.blob();
@@ -70,7 +69,7 @@ export const Images: React.FC<ImagesProps> = ({
   const inputRef = useRef(null) as any;
 
   const handleImageLoad = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
 
     const newImage = {
       x: 10,
@@ -85,8 +84,6 @@ export const Images: React.FC<ImagesProps> = ({
     setArrayObjectsLayer((prevArray) => [...prevArray, newImage]);
     setSelectedObject(newImage);
   };
-
-
 
   const setStickersData = async () => {
     const stickersData_ = stickersData?.map(async (x) => {

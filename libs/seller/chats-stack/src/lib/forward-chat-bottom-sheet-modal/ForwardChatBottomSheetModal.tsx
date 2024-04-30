@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { Dimensions, StyleSheet, Text, View } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
-import { FormValue } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
+import { FormValue } from '@zonofi/shared';
 import BottomSheet, {
   BottomSheetModal,
   BottomSheetScrollView,

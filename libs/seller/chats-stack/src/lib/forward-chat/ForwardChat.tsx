@@ -12,7 +12,7 @@ import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import { useBottomSheet } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 /* eslint-disable-next-line */

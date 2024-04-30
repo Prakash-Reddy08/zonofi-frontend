@@ -1,4 +1,4 @@
-import { getTeamInvites, getWorkspace } from '@zonofi/seller-rtk-store';
+import { getTeamInvites, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React from 'react';
 import { Text, View } from 'react-native';
@@ -7,7 +7,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP,
 } from 'react-native-responsive-screen';
-import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface TeamInviteSuccessInfoProps {}
