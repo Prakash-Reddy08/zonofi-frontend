@@ -49,7 +49,7 @@ const getSvg = (routeName, isFocused) => {
     [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
     [ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN]: SVGS['Buy'],
     [ZONOAPPROUTES.SELLER_SCREEN]: SVGS['Sell'],
-    [ZONOAPPROUTES.THREAD_SCREEN]: SVGS['Threads'],
+    [ZONOAPPROUTES.THREADS_STACK]: SVGS['Threads'],
   };
 
   return inactiveIcons[routeName];
@@ -65,7 +65,7 @@ const toShow = {
   [ZONOAPPROUTES.ZONO_DISTRIBUTOR_HOME_SCREEN]: true,
   [ZONOAPPROUTES.ZONO_DISTRIBUTOR_PRINCIPAL_SELECTION_SCREEN]: true,
   [ZONOAPPROUTES.SELLER_SCREEN]: true,
-  [ZONOAPPROUTES.THREAD_SCREEN]: true,
+  [ZONOAPPROUTES.THREADS_STACK]: true,
   [ZONOAPPROUTES.OFFERS_SCREEN]: true,
   [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: true,
   [ZONOAPPROUTES.CUSTOMERS_SCREEN]: true,
@@ -104,7 +104,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         accessibilityState={isFocused ? { selected: true } : {}}
         accessibilityLabel={options.tabBarAccessibilityLabel}
         testID={options.tabBarTestID}
-        onPress={label === 'Threads' ? null : onPress}
+        onPress={onPress}
         onLongPress={onLongPress}
         style={[
           globalStyles.flex1,
@@ -119,29 +119,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         ]}
       >
         <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-          {label === 'Threads' ? (
-            <View
-              style={{
-                backgroundColor: '#0000000F',
-                position: 'absolute',
-                top: -2,
-              }}
-            >
-              <Text
-                style={[
-                  globalStyles.padding1,
-                  globalStyles.p2,
-                  {
-                    fontSize: 8,
-                    ...fonts.ttHovesDemiBold,
-                    color: '#172B4D',
-                  },
-                ]}
-              >
-                COMING SOON
-              </Text>
-            </View>
-          ) : null}
           <SVG
             fill={
               !isFocused

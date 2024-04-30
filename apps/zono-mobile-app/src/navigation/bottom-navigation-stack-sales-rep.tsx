@@ -27,6 +27,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import { ThreadsStack } from './threads-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationSalesRepStackParamList>();
 type TabProps = {};
@@ -92,11 +93,8 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
-        name={ZONOAPPROUTES.THREAD_SCREEN}
-        component={ScreenProgressView}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
+        name={ZONOAPPROUTES.THREADS_STACK}
+        component={ThreadsStack}
         options={{
           headerShown: false,
           tabBarLabel: Strings.THREADS,
