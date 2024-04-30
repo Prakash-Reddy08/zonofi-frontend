@@ -8,7 +8,7 @@ import {
   updateUser,
   useAppSelector,
   useLazyGetUserV2Query,
-  useUpdateUserMutation
+  useUpdateUserMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AccountDetailsFieldErrors,
@@ -20,7 +20,7 @@ import {
   Toast,
   TopHeader,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useEffect } from 'react';
@@ -47,15 +47,15 @@ export const PersonalDetailsScreen: React.FC<
     });
   }, []);
 
+  const user = useAppSelector(getUserData);
+
   const inputOptions = [
-    { label: Strings.FULL_NAME, value: userDetails.data?.firstName ?? '' },
+    { label: Strings.FULL_NAME, value: user?.firstName ?? '' },
     {
       label: Strings.MOBILE_NUM,
-      value: userDetails.data?.inviteDetails?.phone
-        ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
-        : '',
+      value: user?.mobile ? `+${user?.mobile?.slice(1)}` : '',
     },
-    { label: Strings.EMAIL_ID, value: userDetails?.data?.email ?? '' },
+    { label: Strings.EMAIL_ID, value: user?.email ?? '' },
   ];
 
   const isValidate = () => {
@@ -99,7 +99,7 @@ export const PersonalDetailsScreen: React.FC<
 
   const saveUserProfile = async () => {
     const userObj = {
-      email: userDetails?.data?.email,
+      email: user?.email,
       firstName: name,
       contentType: '',
     };
