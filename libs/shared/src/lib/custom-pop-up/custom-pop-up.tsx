@@ -1,4 +1,4 @@
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { DimensionValue, StyleProp, View, ViewStyle } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';
 import { EventType, PopupPosition } from 'reactjs-popup/dist/types';
@@ -14,7 +14,7 @@ export interface CustomPopUpProps {
   width?: number;
   arrow?: boolean;
   color?: string;
-  padding?: string | number;
+  padding?: DimensionValue | undefined | any;
   border?: {
     borderWidth?: number;
     borderColor?: string;
@@ -90,7 +90,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         }}
         disabled={disabled}
       >
-        <div
+        <View
           style={[
             border,
             {
@@ -112,7 +112,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
           ]}
         >
           {content}
-        </div>
+        </View>
       </Popup>
     </View>
   );
