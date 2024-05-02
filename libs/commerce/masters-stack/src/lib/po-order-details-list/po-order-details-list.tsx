@@ -148,11 +148,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       const orderLine: EditLineData = {
         ...getPoFilteredObj(item),
       };
-      const actionType_ = item?.productVariant?.sku
-        ? item?.productVariant?.sku?.length > 0
-          ? 'remapLine'
-          : 'findProduct'
-        : 'findProduct';
 
       return {
         sequence: item?.sequence?.toString()
@@ -289,7 +284,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
         actions:
           isLoading && editingLineId === item?.poFileLineId ? (
-            <div style={{ padding: 2 }}>
+            <div style={{ paddingTop: 2 }}>
               <LoadingSpinner size={'small'} />
             </div>
           ) : (
