@@ -56,6 +56,12 @@ export interface CreateOrderResponse {
   poFileLineId?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+
+  divisionId: any;
+  headDivisionId: any;
+  importSource: string;
+  splitBy: string;
+  showPrice: boolean;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -1235,7 +1241,7 @@ export interface POLines {
   orderId?: number;
   proratedLinePriceWithTax?: string;
   proratedUnitPriceWithTax?: string;
-  sequence?: string | null;
+  sequence?: number;
   linePrice?: string;
   linePriceWithTax?: string;
   discountedLinePrice?: string;
@@ -1335,6 +1341,25 @@ export interface PoOrderDetailsResponse {
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+}
+
+export interface PoDetailsSummaryData {
+  totalWithTax: string;
+  tax: string;
+  skuCount: string;
+  importSource: string;
+  orderedBy: string;
+  userType: string;
+  discount: string;
+  invoiceSummary: {
+    totalAmount: string;
+    discount: string;
+    taxAmount: string;
+    totalQty: string;
+  };
+  uploadedDate: string;
+  orderNo: string;
+  orderStatus: string;
 }
 
 export interface PODivision {

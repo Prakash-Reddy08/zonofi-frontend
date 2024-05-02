@@ -53,11 +53,15 @@ export interface ProductsListProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string,
+    addMultipleLines?: EditLineData[],
+    fromAddProduct?: boolean
   ) => void;
   editOrder?: boolean;
   onClickEdit?: (id: number) => any;
   onClickDisableEnable?: (selectedProductId: number) => any;
+  addingProductToOrder?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -76,6 +80,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   editOrder = false,
   onClickEdit,
   onClickDisableEnable,
+  addingProductToOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -624,6 +629,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setOrderData: setOrderData,
           editable: true,
           fromAddProduct: true,
+          addingProductToOrder: addingProductToOrder,
         },
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>

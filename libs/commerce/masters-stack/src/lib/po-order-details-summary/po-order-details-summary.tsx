@@ -1,14 +1,22 @@
-import React, { useContext } from 'react';
-import { ThemeContext, getFormattedAmount, DetailsItem } from '@zonofi/shared';
+import React, { useContext, useEffect } from 'react';
+import {
+  ThemeContext,
+  getFormattedAmount,
+  DetailsItem,
+  OrderStatusTags,
+} from '@zonofi/shared';
 import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
-import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
+import {
+  PoDetailsSummaryData,
+  PoOrderDetailsResponse,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _, { isFinite } from 'lodash';
 import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
 
 export interface PoOrderDetailsSummaryProps {
-  summary: PoOrderDetailsResponse;
+  summary: PoDetailsSummaryData;
   onDownload?: () => void;
 }
 
@@ -27,6 +35,16 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const renderStatus = (status: string) => {
+    if (status === 'MAPPED' || status === 'MAPPING') {
+      return 'MAPPED';
+    } else {
+      return status;
+    }
+  };
+
+  console.log('summary: ', summary);
 
   const totalOrderValue =
     Number(summary?.totalWithTax) -
@@ -60,6 +78,18 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
         : '-',
       color: '#4481B4',
       underline: true,
+    },
+    {
+      id: 'orderNo',
+      header: 'Order No',
+      value: summary?.orderNo,
+      color: '#4481B4',
+      underline: true,
+    },
+    {
+      id: 'orderStatus',
+      header: 'Order Status',
+      value: summary?.orderStatus,
     },
   ];
 
@@ -165,6 +195,24 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                     downloadFile={onDownload}
                   />
                 </View>
+              )
+            }
+            padding={true}
+            headingFont={theme.fontConfig.bold}
+          />
+        ) : item?.id === 'orderStatus' ? (
+          <DetailsItem
+            heading={item.header}
+            list={
+              item.value ? (
+                <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                  <OrderStatusTags
+                    orderStatus={renderStatus(item?.value)}
+                    inList={false}
+                  />
+                </View>
+              ) : (
+                <Text>-</Text>
               )
             }
             padding={true}

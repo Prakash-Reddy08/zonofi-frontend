@@ -46,10 +46,14 @@ interface AddProductDrawerProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    addMultipleLines?: EditLineData[]
+    poFileLineId?: string,
+    addMultipleLines?: EditLineData[],
+    fromAddProduct?: boolean
   ) => void;
   setSelectedId: (id: number) => void;
   setIsOpen: (state: boolean) => void;
+  poCustomerId?: string;
+  addingProductToOrder?: boolean;
 }
 
 export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
@@ -59,6 +63,8 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   updateEditableData,
   setSelectedId,
   setIsOpen,
+  poCustomerId,
+  addingProductToOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -143,6 +149,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           divisionName: '',
           minOrderQty: 1,
         },
+        '',
         newLines
       );
 
@@ -178,13 +185,13 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (customerId && open) {
+    if ((customerId || poCustomerId) && open) {
       fetchProducts({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerId: customerId,
+          customerId: customerId || poCustomerId,
         },
         body: {
           includeFacets: true,
@@ -193,12 +200,13 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
-          customerId: customerId,
+          customerId: customerId || poCustomerId,
         },
       });
     }
   }, [
     customerId,
+    poCustomerId,
     open,
     selectedPrincipal.sellerId,
     pageNo,
@@ -210,12 +218,12 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   ]);
 
   useEffect(() => {
-    if (searchKey?.length && customerId) {
+    if (searchKey?.length && (customerId || poCustomerId)) {
       productSearch({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
           pageSize: pageSize,
-          customerId: customerId,
+          customerId: customerId || poCustomerId,
         },
         body: {
           includeFacets: true,
@@ -223,7 +231,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           includeCfas: true,
           includeCollections: true,
           searchKey: searchKey,
-          customerId: customerId,
+          customerId: customerId || poCustomerId,
         },
       });
     }
@@ -414,6 +422,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   //@ts-ignore
                   columnConfig={columnConfig}
                   editOrder={true}
+                  addingProductToOrder={addingProductToOrder}
                 />
               )}
             </LinearGradientCard>
