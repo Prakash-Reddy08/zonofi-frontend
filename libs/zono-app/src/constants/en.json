@@ -630,5 +630,7 @@
   "LR_DETAILS": "LR DETAILS",
   "X_PRODUCTS_INVOICED": "X PRODUCTS INVOICED",
   "INVOICED_ITEMS": "Invoiced Items:",
-  "INVOICED_AMOUNT": "Invoiced Amount:"
+  "INVOICED_AMOUNT": "Invoiced Amount:",
+  "ISSUES": "Issues",
+  "GROUPS": "Groups"
 }
