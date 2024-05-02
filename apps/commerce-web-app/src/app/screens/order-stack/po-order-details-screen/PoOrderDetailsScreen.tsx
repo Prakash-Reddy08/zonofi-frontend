@@ -633,7 +633,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onDelete = () => {
-    setEditingLineId(deletingLine?.poFileLineId);
     editOrder({
       workspaceId: workspaceId,
       body: {
@@ -782,7 +781,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         // Delete case
         setFilteredData([
           ...filteredData?.filter(
-            (line) => line?.poFileLineId !== editingLineId
+            (line) => line?.poFileLineId !== deletingLine?.poFileLineId
           ),
         ]);
       }
