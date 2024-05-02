@@ -686,7 +686,10 @@ export const CfaOrderScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
-                handleNavigate={handleNavigate}
+                // handleNavigate={handleNavigate}
+                handleNavigate={(id, customerId, importSource, poFileId) => {
+                  handleNavigatePo(poFileId, customerId);
+                }}
               />
             ) : (
               <EmptyView
