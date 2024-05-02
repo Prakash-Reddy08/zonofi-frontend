@@ -1,4 +1,5 @@
 import { OrderStatusEnum } from '@zonofi/shared';
+import { DiscountType } from 'libs/communication/chats-stack/src/lib/chat-action-drawer/drawers/view-order/interface';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -1626,6 +1627,8 @@ export interface UpdatedLine {
   quantity: string;
   orderLineId?: number;
   unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface UpdateOrderResponse {

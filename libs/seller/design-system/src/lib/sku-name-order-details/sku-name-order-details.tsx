@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import React, { useContext, useRef } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
   CustomPopUp,
@@ -11,6 +11,7 @@ import { Z_SVGS } from '../assets';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { translate } from '@shopify/react-native-skia';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
+import Item from 'libs/seller/components/src/lib/Events/Item';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -20,6 +21,12 @@ export interface SkuNameOrderDetailsProps {
   uploadedProductName: string;
   productVariantId?: number;
   promotionName: string;
+  updateDiscount: (data: DiscountPayloadData) => void;
+}
+
+export interface DiscountPayloadData {
+  discount: number;
+  discountType: 'percent' | 'direct';
 }
 
 export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
@@ -29,8 +36,10 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   uploadedProductName,
   productVariantId,
   promotionName,
+  updateDiscount,
 }) => {
   const currentTheme = useContext(ThemeContext);
+  const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
   const { theme } = currentTheme;
   const productName = () => {
     return text?.length > textOverflowLimit ? (
@@ -114,8 +123,10 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
                 margin: 0,
                 color: '#808285',
                 whiteSpace: 'nowrap',
+                fontStyle: 'italic',
+                fontSize: 12,
               }}
-              className="comms-font-size-regular"
+              className="comms-font-size-small"
             >
               {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
             </span>
@@ -128,9 +139,12 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
               style={{
                 color: colors.white.color,
                 ...theme.fontConfig.regular,
+                fontStyle: 'italic',
+
+                fontSize: 12,
               }}
               id="generic-table-cell-text"
-              className="comms-font-size-regular"
+              className="comms-font-size-small"
             >
               {uploadedProductName}
             </span>
@@ -184,37 +198,80 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   };
 
   const discountRender = () => {
+    const isDiscountApplied = false;
+    // if(Item.)
+    if (!isDiscountApplied)
+      return (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 0,
+            margin: 0,
+            color: '#0067FF',
+            whiteSpace: 'nowrap',
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
+          className="comms-font-size-small"
+          onClick={() => {
+            setDiscountPopupOpen(!discountPopupOpen);
+          }}
+        >
+          <COMMS_SVGS.AddButton
+            style={{
+              height: 10,
+              color: '#0067FF',
+              width: 10,
+              marginRight: 4,
+              transform: 'translateY(1px)',
+            }}
+          />
+          Add Discount
+        </span>
+      );
     return (
       <span
         style={{
           ...theme.fontConfig.regular,
           padding: 0,
           margin: 0,
-          color: '#0067FF',
+          color: '#5B3EF4',
           whiteSpace: 'nowrap',
           display: 'flex',
           alignItems: 'center',
         }}
         className="comms-font-size-small"
       >
-        <COMMS_SVGS.AddButton
+        <COMMS_SVGS.PromotionPurple
           style={{
             height: 10,
-            color: '#0067FF',
+            color: '#5B3EF4',
             width: 10,
             marginRight: 4,
             transform: 'translateY(1px)',
           }}
         />
-        Add Discount
+        10% Inline Discount applied
       </span>
     );
   };
 
   const nameRef = useRef(null);
+
+  const handleApplyDiscount = (data: DiscountPayloadData) => {
+    updateDiscount({
+      discountType: data.discountType,
+      discount: data.discount,
+    });
+  };
   return (
     <div ref={nameRef} style={{ display: 'flex', flexDirection: 'column' }}>
-      <DiscountPopupNew>
+      <DiscountPopupNew
+        setDiscountPopupOpen={setDiscountPopupOpen}
+        discountPopupOpen={discountPopupOpen}
+        handleApplyDiscount={handleApplyDiscount}
+      >
         {productVariantId ? productName() : productNameUnmapped()}
       </DiscountPopupNew>
       {uploadedProductName && parsedText()}

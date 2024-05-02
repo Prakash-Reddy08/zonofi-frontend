@@ -5,11 +5,15 @@ import * as React from 'react';
 import { Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { DiscountPayloadData } from '../sku-name-order-details/sku-name-order-details';
 
 export interface IDiscountPopupProps {
   test?: any;
   ref?: React.Ref<PopupActions>;
   children: JSX.Element;
+  discountPopupOpen: boolean;
+  setDiscountPopupOpen: (val: boolean) => void;
+  handleApplyDiscount: (data: DiscountPayloadData) => void;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
@@ -28,7 +32,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       >
         Add Discount
       </div>
-      <div>
+      <div
+        onClick={() => props.setDiscountPopupOpen(false)}
+        style={{ cursor: 'pointer' }}
+      >
         <Image
           resizeMode="contain"
           source={{ uri: SHARED_SVGS.CrossIcon }}
@@ -167,7 +174,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
+        <div>New Price</div> <div>{73}</div>{' '}
       </div>
       <div
         style={{
@@ -180,7 +187,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
+        <div>Quantity</div> <div>{73}</div>{' '}
       </div>
       <Divider
         sx={{
@@ -226,13 +233,20 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           cursor: 'pointer',
           textTransform: 'none',
         }}
+        onClick={() =>
+          props.handleApplyDiscount({ discount: 10, discountType: 'percent' })
+        }
       >
         Apply
       </Button>
     </div>
   );
   return (
-    <Popup position={'bottom left'} trigger={props.children}>
+    <Popup
+      position={'bottom left'}
+      open={props.discountPopupOpen}
+      trigger={props.children}
+    >
       <div
         style={{
           background: '#091E42',
