@@ -29,6 +29,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
 
 interface Props {
+  index?: number;
   data: CustomerAssignedDetail;
   onOpenCheckInModal: () => void;
   onPressHandle?: () => void;
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export const CustomerCard: React.FC<Props> = ({
+  index,
   data,
   onOpenCheckInModal,
   onPressHandle,
@@ -88,6 +90,7 @@ export const CustomerCard: React.FC<Props> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH24,
         containerStyle,
+        index === 0 && globalStyles.pT10,
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
