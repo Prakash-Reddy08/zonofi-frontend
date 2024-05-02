@@ -215,7 +215,81 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     >
       <span
         style={{
+
+          ...theme.fontConfig.semiBold,
+        }}
+        className="comms-font-size-medium"
+      >
+        Upload Invoice*
+      </span>
+      {errorInput === 'uploadInvoice' && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          Please upload an invoice
+        </span>
+      )}
+      {uploadError?.length !== 0 && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          {uploadError}
+        </span>
+      )}
+       <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            border: '1px dashed #BFC0C2',
+            borderRadius: 5,
+            background: '#f7f9fd',
+            marginTop: 10,
+            marginRight: 10,
+            cursor: 'pointer',
+          }}
+          className="invoice-media-preview"
+          onClick={onUpload}
+        >
+          <img
+            src={SHARED_SVGS.UploadIcon}
+            style={{ flex: 1 }}
+            width={30}
+            height={30}
+            alt=''
+          />
+        </div>
+        {MediaPreview({
+          files: uploadedFiles,
+          theme: theme,
+          handleRemoveFile: handleRemoveFile,
+        })}
+        {/* <MediaPreview
+          type={MessageType.MEDIA}
+          files={uploadedFiles}
+          handleRemoveFile={handleRemoveFile}
+        /> */}
+      </div>
+      <span
+        style={{
           marginBottom: 16,
+          marginTop: 16,
           ...theme.fontConfig.semiBold,
         }}
         className="comms-font-size-medium"
@@ -486,39 +560,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           }}
         />
       </div>
-      <span
-        style={{
-          marginBottom: 16,
-          ...theme.fontConfig.semiBold,
-        }}
-        className="comms-font-size-medium"
-      >
-        Upload Invoice*
-      </span>
-      {errorInput === 'uploadInvoice' && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-regular"
-        >
-          Please upload an invoice
-        </span>
-      )}
-      {uploadError?.length !== 0 && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-regular"
-        >
-          {uploadError}
-        </span>
-      )}
+      
       {/* <div
         style={{
           display: 'flex',
@@ -540,45 +582,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           size={18}
         />
       </div> */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            border: '1px dashed #BFC0C2',
-            borderRadius: 5,
-            background: '#f7f9fd',
-            marginTop: 10,
-            marginRight: 10,
-            cursor: 'pointer',
-          }}
-          className="invoice-media-preview"
-          onClick={onUpload}
-        >
-          <img
-            src={SHARED_SVGS.UploadIcon}
-            style={{ flex: 1 }}
-            width={30}
-            height={30}
-          />
-        </div>
-        {MediaPreview({
-          files: uploadedFiles,
-          theme: theme,
-          handleRemoveFile: handleRemoveFile,
-        })}
-        {/* <MediaPreview
-          type={MessageType.MEDIA}
-          files={uploadedFiles}
-          handleRemoveFile={handleRemoveFile}
-        /> */}
-      </div>
+     
     </div>
   );
 };
