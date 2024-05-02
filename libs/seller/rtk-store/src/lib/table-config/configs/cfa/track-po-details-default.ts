@@ -8,13 +8,18 @@ export const cfaTrackPODetailsDefault: Record<
     name: 'Sequence',
     sortField: 'sequence',
   },
+  orderNo: {
+    name: 'Order No.',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  status: {
+    name: 'Status',
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
     isCheckboxField: false,
-  },
-  status: {
-    name: 'Status',
   },
   dtProductTitle: {
     name: 'DT Product Title',
@@ -27,17 +32,11 @@ export const cfaTrackPODetailsDefault: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
-    field: 'addToOrder',
   },
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
     sortField: 'uploadedQty',
-  },
-  orderNo: {
-    name: 'Order No.',
-    field: 'textWithImage',
-    isHyperlink: true,
   },
   tax: {
     name: 'Tax',

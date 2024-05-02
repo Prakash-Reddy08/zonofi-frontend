@@ -243,6 +243,7 @@ export interface ProductVariant {
   product: ProductDetails;
   price: number;
   priceWithTax: number;
+  packSize: number;
 }
 
 export interface ProductDetails {
@@ -1200,19 +1201,19 @@ export interface POLines {
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
-  discounts?: never[];
+  discounts?: any[];
   taxLines?: {
     taxRate?: string;
     taxAmount?: string;
     taxCategory?: string;
     taxCode?: string;
   }[];
-  promotionIds?: never[];
+  promotionIds?: string[];
   invoiceLineSummary?: {
     totalQty?: number;
     totalAmount?: string;
     invoicedItem?: number;
-    invoiceLines?: never[];
+    invoiceLines?: any[];
   };
   uploadedQty?: number;
   roundedAmount?: string;
