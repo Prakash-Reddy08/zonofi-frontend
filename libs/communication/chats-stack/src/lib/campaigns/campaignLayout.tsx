@@ -44,6 +44,7 @@ import {
   CustomSvg,
   CustomFooter,
 } from '@zonofi/shared';
+import { SelectedSize } from './resize';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -72,6 +73,7 @@ interface CampaignLayoutProps {
   loadCanvasData: () => void;
   setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
   selectedElementType: elementEnum;
+  selectedSize: SelectedSize;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -96,6 +98,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   loadCanvasData,
   setSelectedElementType,
   selectedElementType,
+  selectedSize
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
@@ -107,7 +110,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isCanvasHovered, setIsCanvasHovered] = useState(false);
   const [isCanvasClicked, setIsCanvasClicked] = useState(false);
-  const [percentage, setPercentage] = useState(selectedCanvasLayout?.percentage ?? 96);
+  const [percentage, setPercentage] = useState(
+    selectedCanvasLayout?.percentage ?? selectedSize?.percentage
+  );
+
+
+  useEffect(() => {
+    setPercentage(selectedSize?.percentage)
+  },[selectedSize])
 
   const [popup, setPopup] = useState({
     id: '',
@@ -115,15 +125,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   });
 
   const width = Math.round(
-    (percentage / 100) * (selectedCanvasLayout?.attrs?.width ?? 570)
+    (percentage / 100) * (selectedSize?.width)
   );
   const height = Math.round(
-    (percentage / 100) * (selectedCanvasLayout?.attrs?.height ?? 570)
+    (percentage / 100) * (selectedSize?.height)
   );
 
   const scale = percentage / 100;
 
-  console.log(width,': width','---------', height,': height','-----', selectedCanvasLayout )
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -338,6 +347,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setindexHistory((prevIndex) => prevIndex + 1);
   };
 
+
+  console.log('height', height, window.innerHeight)
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -529,7 +541,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             <Rect
               {...rectElement}
               width={window.innerWidth}
-              height={window.innerHeight}
+              height={height}
               zIndex={-1}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
@@ -560,7 +572,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   onSelect={() => {
                     setSelectedObject(item);
                     item.type === 'ShapeImage'
-                      ? setSelectedElementType(elementEnum.SHAPE) 
+                      ? setSelectedElementType(elementEnum.SHAPE)
                       : setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {

@@ -1,20 +1,42 @@
 import React, { useState, useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ThemeContext, colors, SHARED_SVGS, Button, fontConfig } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  SHARED_SVGS,
+  Button,
+  fontConfig,
+} from '@zonofi/shared';
+import { reSizeList } from './textStyles';
 import { Hoverable } from 'react-native-web-hover';
 
-interface SelectedSize {
+export interface SelectedSize {
   height: number;
   width: number;
+  percentage: number;
 }
 
 interface ResizeProps {
   selectedSize: SelectedSize;
+  setSelectedSize: React.Dispatch<React.SetStateAction<SelectedSize>>;
 }
 
-export const Resize: React.FC<ResizeProps> = ({ selectedSize }) => {
+interface ResizeElement {
+  id: string;
+  type: string;
+  width: number;
+  height: number;
+  percentage: number;
+  icon: any;
+}
+
+export const Resize: React.FC<ResizeProps> = ({
+  selectedSize,
+  setSelectedSize,
+}) => {
   const [width, setWidth] = useState<number>();
   const [height, setHeight] = useState<number>();
+  const [selectedId, setSelectedId] = useState<string>();
   const [canvasSize, setCanvasSize] = useState<SelectedSize>(selectedSize);
   const theme = useContext(ThemeContext).theme;
 
@@ -27,6 +49,17 @@ export const Resize: React.FC<ResizeProps> = ({ selectedSize }) => {
     setWidth(selectedSize?.width);
     setHeight(selectedSize?.height);
   }, []);
+
+  React.useEffect(() => {
+    const selectedObj = reSizeList?.find((x) => x?.id === selectedId);
+    if (selectedObj?.height) {
+      setSelectedSize({
+        height: selectedObj?.height,
+        width: selectedObj?.width,
+        percentage: selectedObj?.percentage,
+      });
+    }
+  }, [selectedId]);
 
   const renderInputItem = (
     label: string,
@@ -51,27 +84,71 @@ export const Resize: React.FC<ResizeProps> = ({ selectedSize }) => {
     );
   };
 
+  const renderResizeElement = (data: ResizeElement) => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <div
+            style={{
+              ...styles.reSizeElement,
+              backgroundColor: hovered ? '#eff1f3' : 'transparent',
+              border: data?.id === selectedId ? '1.5px solid #7fa5e0' : 'none',
+              borderRadius: data?.id === selectedId ? 3 : 0,
+              height: data?.id === selectedId ? 35.5 : 38.5,
+              width: data?.id === selectedId ? 231 : 234,
+            }}
+            onClick={() => {
+              setSelectedId(data?.id);
+            }}
+          >
+            <div style={styles.flexRow}>
+              <img src={data?.icon} alt="" style={{ marginRight: 4 }} />
+              <p
+                style={{
+                  ...fontStyles,
+                  ...styles.inputLabel,
+                  fontWeight: 500,
+                  fontSize: 14,
+                }}
+              >
+                {data?.type}
+              </p>
+            </div>
+            <p
+              style={{
+                ...fontStyles,
+                ...styles.inputLabel,
+                fontWeight: 500,
+                fontSize: 14,
+              }}
+            >{`${data?.width} x ${data?.height}px`}</p>
+          </div>
+        )}
+      </Hoverable>
+    );
+  };
+
   return (
     <View style={styles.container}>
       {renderInputItem('Width (px)', width, setWidth)}
       {renderInputItem('Height (px)', height, setHeight)}
-      <View style={styles.button}>
+      <div style={styles.button}>
         <Button
           variant={'gradient'}
           text={'Resize'}
-          onPress={() =>  {}}
+          onPress={() => {}}
           disabled={false}
           style={styles.buttonContainer2}
-          gradientColors={
-           Object.values(theme.gradientButton)
-
-          }
+          gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             styles.buttonText,
             { fontFamily: theme.fontConfig.regular.fontFamily },
           ]}
         />
-      </View>
+      </div>
+      <div style={styles.flexColumn}>
+        {reSizeList?.map((data: ResizeElement) => renderResizeElement(data))}
+      </div>
     </View>
   );
 };
@@ -121,7 +198,7 @@ const styles = StyleSheet.create({
     height: 50,
     width: '100%',
     backgroundColor: '#fff',
-    flexDirection: 'row',
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -140,5 +217,14 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 14,
     textAlign: 'center',
+  },
+  reSizeElement: {
+    paddingLeft: 8,
+    paddingRight: 8,
+    height: 38.5,
+    width: 234,
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 });

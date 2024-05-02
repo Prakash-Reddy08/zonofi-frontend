@@ -13,7 +13,7 @@ import { BackgroundImage } from './backgroundImage';
 import Images from './images';
 import { Elements } from './elements';
 import { Shapes } from './shapes';
-import { Resize } from './resize';
+import { Resize, SelectedSize } from './resize';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -113,6 +113,11 @@ export const Campaigns: React.FC = () => {
   const [entityId, setEntityId] = useState('');
   const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
+  const [selectedSize, setSelectedSize] = useState<SelectedSize>({
+    width: 570,
+    height: 570,
+    percentage: 96,
+  })
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
@@ -574,10 +579,8 @@ export const Campaigns: React.FC = () => {
             />
           ) : selectedSidebar === 'resize' && _.isEmpty(Tab) ? (
             <Resize
-              selectedSize={{
-                height: 670,
-                width: 670,
-              }}
+              selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
             />
           ) : selectedSidebar === 'fontFamily' && _.isEmpty(Tab) ? (
             <TextTab
@@ -647,6 +650,7 @@ export const Campaigns: React.FC = () => {
               loadCanvasData={loadCanvasData}
               setSelectedElementType={setSelectedElementType}
               selectedElementType={selectedElementType}
+              selectedSize={selectedSize}
             />
           )}
         </View>
