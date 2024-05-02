@@ -30,6 +30,7 @@ import { HomeScreen as SalesRepPrincipalDetailsScreen } from '../screens';
 import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';
+import { ThreadsStack } from './threads-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -77,6 +78,10 @@ export const MainAppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.ACCOUNT_STACK}
         component={AccountStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.THREADS_STACK}
+        component={ThreadsStack}
       />
     </RootStack.Group>
   );
