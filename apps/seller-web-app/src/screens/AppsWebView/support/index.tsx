@@ -1,31 +1,13 @@
 import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import {
-  getLinkedWorkspaces,
-  getSelectedPrincipalAccount,
-  getToken,
-  getWorkspace,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { LoginOnBehalfModal } from '@zonofi/support';
+import RemoteApp from 'support-web-app/Module';
 
 const SupportWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceData = useAppSelector(getWorkspace);
-  const token = useAppSelector(getToken);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
-  const loggedInUserType = useGetLoggedInUserType();
-
-  const SupportWebApp = React.lazy(
-    async () => await import('support-web-app/Module')
-  );
 
   return (
     <LinearGradient
@@ -42,20 +24,10 @@ const SupportWebApp: React.FC = () => {
           </View>
         }
       >
-        <SupportWebApp
-          token={token}
-          clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-          transactionType={loggedInUserType === 'principal' ? 'S' : 'P'}
-          inviteId={selectedPrincipal?.inviteId}
-          principalId={selectedPrincipal?.id}
-          principalWorkspaceId={
-            ['principal', 'cfa'].includes(loggedInUserType)
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
-          }
-          isCfa={loggedInUserType === 'cfa'}
-          spaceName={linkedWorkspace?.spaceName}
-        />
+        <div style={{ display: 'none' }}>
+          <LoginOnBehalfModal />
+        </div>
+        <RemoteApp />
       </Suspense>
     </LinearGradient>
   );
