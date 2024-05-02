@@ -162,6 +162,7 @@ export const CustomersScreen: React.FC<
             renderItem={({ item, index }) => (
               <CustomerCard
                 key={index}
+                index={index}
                 data={item}
                 onOpenCheckInModal={onCheckInModalPress}
               />
