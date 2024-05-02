@@ -42,6 +42,9 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     console.log('2nd consle log');
+    if (redirectUrl) {
+      getRedirectUrl();
+    }
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
@@ -63,19 +66,15 @@ export const InviteLoadingScreen: React.FC = () => {
           // For example, you can assign it to a variable
           const responseData = response.data;
           dispatch(onSuccess(responseData));
-          if (redirectUrl) {
-            getRedirectUrl();
-          } else {
-            if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-            else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-            else if (docNumbers.length > 0)
-              navigate(
-                `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
-                  .map((docNumber) => `docNumbers=${docNumber}`)
-                  .join('&')}`
-              );
-            else navigate(WEBROUTES.ERROR_SCREEN);
-          }
+          if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+          else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
+          else if (docNumbers.length > 0)
+            navigate(
+              `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
+                .map((docNumber) => `docNumbers=${docNumber}`)
+                .join('&')}`
+            );
+          else navigate(WEBROUTES.ERROR_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
