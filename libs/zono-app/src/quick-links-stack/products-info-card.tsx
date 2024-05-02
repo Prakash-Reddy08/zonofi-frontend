@@ -131,7 +131,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {item.packSize}
+              {item.minOrderQty}
             </Text>
           </View>
         </View>

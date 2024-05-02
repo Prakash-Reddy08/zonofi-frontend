@@ -519,6 +519,7 @@ export interface OrderData {
   };
   invoiceSummary: InvoiceRootSummary;
   erpOrderNumber?: number;
+  userType?: string;
 }
 
 export interface LineData {
