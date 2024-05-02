@@ -194,7 +194,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   React.useEffect(() => {
     if (userEditedResponse?.data?.responseStatus === 'SUCCESS') {
       setIsEdit(false);
-      fetchsupportList('');
+      fetchsupportList();
     } else if (userEditedResponse?.error) {
       // setPopupActive(true);
       setToastMessage({

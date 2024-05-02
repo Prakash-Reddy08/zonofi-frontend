@@ -470,7 +470,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
       setOpenOptionsId('');
       setModal(false);
       onClose();
-      fetchsupportList('');
+      fetchsupportList();
       setAddNewCustomerModalOpen(false);
     }
   }, [updateCustomerResponse]);
@@ -487,7 +487,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         setToast(true);
       }
       onClose();
-      fetchsupportList('');
+      fetchsupportList();
     }
   }, [deletedCustomerResponse]);
 

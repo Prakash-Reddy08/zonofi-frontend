@@ -446,6 +446,8 @@ export interface CustomerListRequest {
   searchKey?: string;
   status?: boolean;
   isActive?: boolean;
+  dispatchFilter?: boolean;
+  eitherOr?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;

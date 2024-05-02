@@ -128,3 +128,15 @@ export interface SortField {
   field: string;
   direction: SortDirection;
 }
+
+export enum RecentSearchTypes {
+  PRODUCTS = 'products',
+  SCHEMES = 'schemes',
+  ORDERS = 'orders',
+  TRACKPOS = 'trackPos',
+  CART = 'cart',
+  RETURNS = 'returns',
+  LEDGER = 'ledger',
+  Invoice = 'invoice',
+  CUTOMERS = 'customers',
+}

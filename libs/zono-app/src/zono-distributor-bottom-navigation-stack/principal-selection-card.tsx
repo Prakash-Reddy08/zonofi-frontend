@@ -15,12 +15,9 @@ import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
   Principal,
-  TeamMember,
-  UserType,
   dispatch,
   updatePrincipalDetailsModalOpen,
   useGetCustomerInvoicesMutation,
-  useLazyFilterTeamMembersListQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';

@@ -50,6 +50,7 @@ import {
 } from './slice';
 import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -83,10 +84,27 @@ export const customersApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
           dispatch(addCustomerList(data));
+          if (request?.dispatchFilter) {
+            const inputItems =
+              data?.customers?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.companyName,
+                  selected: false,
+                  eitherOr: request.eitherOr ? request.eitherOr : false,
+                };
+              }) || [];
+            dispatch(
+              addListInputItems({
+                inputItems: inputItems,
+                key: ListInputItemOptions.distributors,
+              })
+            );
+          }
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -457,7 +475,7 @@ export const customersApi = Api.injectEndpoints({
     }),
     getAllAssignedCustomers: builder.query<
       AllCustomersAssignedResponse,
-      AllCustomersAssignedParams 
+      AllCustomersAssignedParams
     >({
       query(arg) {
         return {

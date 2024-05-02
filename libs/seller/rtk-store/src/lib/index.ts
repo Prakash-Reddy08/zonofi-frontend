@@ -43,3 +43,4 @@ export * from './thread';
 export * from './zoey';
 export * from './sales';
 export * from './visits';
+export * from './bulk-import';

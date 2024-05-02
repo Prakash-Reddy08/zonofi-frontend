@@ -16,7 +16,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useLazyFilterTeamMembersListQuery,
+  useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
@@ -97,7 +97,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
     useLazyGetCustomerListSearchQuery();
   const [fetchCities, citiesResponse] = useLazyGetCustomerListSearchQuery();
   const [fetchTeamMember, teamMemberResponse] =
-    useLazyFilterTeamMembersListQuery();
+    useLazyGetChannelMembersSentInviteQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -353,9 +353,8 @@ export const AddMembers: React.FC<AddMembersProps> = ({
           : data;
         setFilteredTeamMembers(filteredList ?? []);
       } else {
-        const data = teamMemberResponse?.data?.filter(
-          (i) => i?.userId !== userId
-        );
+        const data =
+          teamMemberResponse?.data?.filter((i) => i?.userId !== userId) || [];
         setFilteredTeamMembers(data ?? []);
       }
     }

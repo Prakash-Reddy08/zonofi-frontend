@@ -1,12 +1,9 @@
 import React, { useContext, useState } from 'react';
-
-import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator, View, Text } from 'react-native';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-import Header from './Header';
 import {
   useAppSelector,
-  useLazyFilterTeamMembersListQuery,
+  useLazyGetChannelMembersSentInviteQuery,
   getWorkspaceId,
   getUserData,
 } from '@zonofi/seller-rtk-store';
@@ -25,7 +22,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
-    useLazyFilterTeamMembersListQuery();
+    useLazyGetChannelMembersSentInviteQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
   const [isSearchEnter, setIsSearchEnter] = useState(false);
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([

@@ -1,3 +1,4 @@
+import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -19,7 +20,6 @@ import {
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
-import { MultiToastType, actionToastContent } from '../helpers';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({

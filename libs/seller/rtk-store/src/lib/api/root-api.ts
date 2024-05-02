@@ -8,14 +8,14 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import {
   getIsInvite,
-  getIsLoggedInOnBehalf,
-  getLoggedInOnBehalfWorkspaceId,
+  store,
   getRefreshToken,
   getToken,
   logOut,
   onRefreshToken,
-} from '../auth';
-import { store } from '../root/store';
+  getIsLoggedInOnBehalf,
+  getLoggedInOnBehalfWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '../helpers';
 
 interface RefreshTokenResponse {

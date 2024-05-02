@@ -1,6 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ReturnOrder } from './model';
 
 export const RETURNS_FEATURE_KEY = 'returnsData';
 
@@ -13,7 +12,6 @@ interface ReturnsState {
   selectedHeadDivision: SelectedValue;
   selectedCategory: SelectedValue;
   createReturnFromHome: boolean;
-  latestReturn?: ReturnOrder;
 }
 
 const initialReturnState: ReturnsState = {
@@ -39,9 +37,6 @@ export const returnsSlice = createSlice({
     updateCreateReturnFromHome(state, action: PayloadAction<boolean>) {
       state.createReturnFromHome = action.payload;
     },
-    updateLatestReturn(state, action: PayloadAction<ReturnOrder>) {
-      state.latestReturn = action.payload;
-    },
   },
 });
 
@@ -52,7 +47,6 @@ export const {
   updateSelectedHeadDivision,
   updateSelectedCategory,
   updateCreateReturnFromHome,
-  updateLatestReturn
 } = returnsSlice.actions;
 
 export const getReturnsSliceState = (rootState: RootState): ReturnsState =>
@@ -76,9 +70,4 @@ export const getSelectedCategory = createSelector(
 export const getCreateReturnFromHome = createSelector(
   getReturnsSliceState,
   (state) => state.createReturnFromHome
-);
-
-export const getLatestReturn = createSelector(
-  getReturnsSliceState,
-  (state) => state?.latestReturn
 );

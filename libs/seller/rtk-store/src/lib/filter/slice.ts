@@ -1,18 +1,18 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { filtersApi } from './api';
-import _ from 'lodash';
 import {
-  FilterInputs,
   ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
+  FilterInputs,
   InputItem,
   ListInputItemOptions,
   Operator,
-  StringInputItemOptions,
+  RecentSearchTypes,
   SortDirection,
   SortField,
+  StringInputItemOptions,
 } from './enum';
+import _ from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -25,6 +25,7 @@ export interface FiltersState {
   searchActive?: boolean;
   searchActiveScreen?: string;
   pagination?: number;
+  filtersActive?: boolean;
   recentSearches: {
     products: string[];
     schemes: string[];
@@ -41,17 +42,6 @@ const initialState: FiltersState = {
   filters: {
     sortField: { field: '', direction: SortDirection.ASCENDING },
   },
-  appliedFilters: {
-    sortField: {
-      field: '',
-      direction: SortDirection.ASCENDING,
-    },
-  },
-  error: null,
-  searchKey: '',
-  searchActive: false,
-  searchActiveScreen: '',
-  pagination: 20,
   recentSearches: {
     products: [],
     schemes: [],
@@ -62,6 +52,15 @@ const initialState: FiltersState = {
     ledger: [],
     invoice: [],
   },
+  appliedFilters: {
+    sortField: { field: '', direction: SortDirection.ASCENDING },
+  },
+  error: null,
+  searchKey: '',
+  searchActive: false,
+  searchActiveScreen: '',
+  pagination: 20,
+  filtersActive: false,
 };
 
 export const filtersSlice = createSlice({
@@ -196,12 +195,18 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-    clearAppliedFilter(state) {
+    clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
       state.appliedFilters = {
-        sortField: { field: '', direction: SortDirection.ASCENDING },
+        sortField: action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        },
       };
       state.filters = {
-        sortField: { field: '', direction: SortDirection.ASCENDING },
+        sortField: action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        },
       };
     },
     addBooleanInputItem(
@@ -244,8 +249,26 @@ export const filtersSlice = createSlice({
     updateSearchActiveScreen(state, action: PayloadAction<string>) {
       state.searchActiveScreen = action.payload;
     },
+    updateFiltersActive(state, action: PayloadAction<boolean>) {
+      state.filtersActive = action.payload;
+    },
     updatePaginationKey(state, action: PayloadAction<number>) {
       state.pagination = action.payload;
+    },
+    updateRecentSearches(
+      state,
+      action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
+    ) {
+      if (
+        !state.recentSearches[action.payload.typed].includes(
+          action.payload.searchTerm
+        )
+      ) {
+        state.recentSearches[action.payload.typed] = [
+          ...state.recentSearches[action.payload.typed],
+          action.payload.searchTerm,
+        ];
+      }
     },
     addOperationInputItem(
       state,
@@ -268,7 +291,6 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
-    // mobile
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },
@@ -278,160 +300,6 @@ export const filtersSlice = createSlice({
       state.appliedFilters = s;
       state.filters.sortField = action.payload;
     },
-  },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      filtersApi.endpoints.filterCustomerList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.companyName,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.customers,
-            inputItems: inputItems,
-          },
-          type: 'customers/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterHierarchyList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.customerGroupId,
-            value: x.customerGroupName,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.groups,
-            inputItems: inputItems,
-          },
-          type: 'routes/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterProductsList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
-          return {
-            id: x.id,
-            value: x.code,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: 'Product Divisions',
-            inputItems: inputItems,
-          },
-          type: 'products/all/fulfilled',
-        });
-        action.payload.facets?.forEach((x) => {
-          filtersSlice.caseReducers.addListInputItems(state, {
-            payload: {
-              key: x.facetCode,
-              inputItems: x.values?.map((y) => {
-                return {
-                  id: y.id,
-                  value: y.facetValue,
-                  selected: false,
-                  parentId: x.id,
-                };
-              }),
-              parentIdRequired: true,
-            },
-            type: 'products/all/fulfilled',
-          });
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterDivisionList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.divisions?.map((x) => {
-          return {
-            id: x.id,
-            value: x.code,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.divisions,
-            inputItems: inputItems,
-          },
-          type: 'divisions/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterTeamMembersList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.name,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.teamMembers,
-            inputItems: inputItems,
-          },
-          type: 'teamMembers/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterAllStates.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.name,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.states,
-            inputItems: inputItems,
-          },
-          type: 'states/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterCollectionList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.collections?.map(
-          (x) => {
-            return {
-              id: x?.parentId,
-              value: x?.slug,
-              selected: false,
-            };
-          }
-        );
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.collections,
-            inputItems: inputItems,
-          },
-          type: 'collections/all/fulfilled',
-        });
-      }
-    );
   },
 });
 
@@ -447,6 +315,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
   addOperationInputItem,
@@ -455,6 +324,7 @@ export const {
   updateSearchKeyList,
   addSearchKeyToList,
   updateSearchActiveScreen,
+  updateRecentSearches,
   updateSortField,
   updateInitialSortField,
 } = filtersSlice.actions;
@@ -486,6 +356,11 @@ export const getSearchActiveScreen = createSelector(
   (state) => state?.searchActiveScreen
 );
 
+export const getFiltersActive = createSelector(
+  getFiltersSliceState,
+  (state) => state?.filtersActive
+);
+
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
   (state) => state?.pagination
@@ -494,6 +369,11 @@ export const getPaginationKey = createSelector(
 export const getSearchKeyList = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKeyList
+);
+
+export const getRecentSearches = createSelector(
+  getFiltersSliceState,
+  (state) => state?.recentSearches
 );
 
 export const getSortField = createSelector(
