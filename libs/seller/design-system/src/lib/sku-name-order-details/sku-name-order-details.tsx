@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import React, { useContext } from 'react';
+import React, { useContext, useRef } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
   CustomPopUp,
@@ -9,6 +9,8 @@ import {
 } from '@zonofi/shared';
 import { Z_SVGS } from '../assets';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { translate } from '@shopify/react-native-skia';
+import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -162,21 +164,62 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           margin: 0,
           color: '#5B3EF4',
           whiteSpace: 'nowrap',
+          display: 'flex',
+          alignItems: 'center',
         }}
         className="comms-font-size-small"
       >
         <COMMS_SVGS.PromotionPurple
-          style={{ height: 10, color: '#5B3EF4', width: 10, marginRight: 4 }}
+          style={{
+            height: 10,
+            color: '#5B3EF4',
+            width: 10,
+            marginRight: 4,
+            transform: 'translateY(1px)',
+          }}
         />
         {promotionName}
       </span>
     );
   };
+
+  const discountRender = () => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 0,
+          margin: 0,
+          color: '#0067FF',
+          whiteSpace: 'nowrap',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+        className="comms-font-size-small"
+      >
+        <COMMS_SVGS.AddButton
+          style={{
+            height: 10,
+            color: '#0067FF',
+            width: 10,
+            marginRight: 4,
+            transform: 'translateY(1px)',
+          }}
+        />
+        Add Discount
+      </span>
+    );
+  };
+
+  const nameRef = useRef(null);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {productVariantId ? productName() : productNameUnmapped()}
+    <div ref={nameRef} style={{ display: 'flex', flexDirection: 'column' }}>
+      <DiscountPopupNew>
+        {productVariantId ? productName() : productNameUnmapped()}
+      </DiscountPopupNew>
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
+      {discountRender()}
     </div>
   );
 };
