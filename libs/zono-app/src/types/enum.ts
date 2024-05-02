@@ -147,6 +147,7 @@ export enum ImportSourceEnum {
   WHATSAPP = 'whatsapp',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+  SALES = 'SALES',
 }
 
 export enum OrderTypeSourceEnum {

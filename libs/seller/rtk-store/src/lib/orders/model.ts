@@ -525,6 +525,7 @@ export interface OrderData {
     customerName?: string;
   };
   invoiceSummary: InvoiceRootSummary;
+  userType?: string;
 }
 
 export interface LineData {

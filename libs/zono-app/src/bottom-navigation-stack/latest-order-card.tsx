@@ -53,10 +53,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   containerStyles = [],
   isShowCustomerName = false,
 }) => {
-  const importSource = getImportSource(
-    orderItem?.poFile?.importSource,
-    FileTypeEnum.ORDER
-  );
+  const importSource =
+    orderItem?.userType === Strings.UPC_SALES
+      ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
+      : getImportSource(orderItem?.poFile?.importSource, FileTypeEnum.ORDER);
+
   const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
   const orderStyle = getOrderStyle(orderItem?.status);
   return isLoading ? (

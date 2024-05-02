@@ -32,6 +32,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
         globalStyles.pL16,
+        globalStyles.pR4,
         {
           backgroundColor:
             selectedFilter === (hideSort ? index : index + 1)
@@ -43,6 +44,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
       <Text
         style={[
           globalStyles.ttHovesDemiBold16,
+          globalStyles.flex90Percent,
           {
             color:
               selectedFilter === (hideSort ? index : index + 1)
