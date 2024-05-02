@@ -44,6 +44,7 @@ import {
   useEditOrderMutation,
   UpdatedLine,
   PoDetailsSummaryData,
+  useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -119,6 +120,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [editingLineId, setEditingLineId] = useState<string>();
 
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const getFilteredObj = (line: POLines): EditLineData => ({
     sequence: line?.sequence,
@@ -257,6 +259,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
+  };
+
+  const onSubmitOrder = () => {
+    submitOrder({
+      workspaceId: workspaceId,
+      body: [
+        {
+          orderId: response?.data?.lines?.find((x) => x.orderId)?.orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
+    });
   };
 
   const renderWarningModal = (content: {
@@ -508,7 +522,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
           totalQty: response?.data?.invoiceSummary?.totalQty?.toString(),
         },
         uploadedDate: response?.data?.uploadedDate,
-        orderNo: response?.data?.refOrderNumber,
+        orderNo:
+          response?.data?.refOrderNumber !== null
+            ? response?.data?.refOrderNumber
+            : '-',
         orderStatus: response?.data?.orderState,
       });
     }
@@ -777,7 +794,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
       setSummaryData({
         totalWithTax: editOrderResponse?.data?.order?.totalWithTax,
-        tax: editOrderResponse?.data?.order?.tax?.toString(),
+        tax: editOrderResponse?.data?.order?.taxAmount?.toString(),
         skuCount: editOrderResponse?.data?.order?.skucount?.toString(),
         importSource: response?.data?.importSource,
         orderedBy: response?.data?.orderedBy,
@@ -790,7 +807,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
           totalQty: '0',
         },
         uploadedDate: response?.data?.uploadedDate,
-        orderNo: response?.data?.refOrderNumber,
+        orderNo:
+          response?.data?.refOrderNumber !== null
+            ? response?.data?.refOrderNumber
+            : '-',
         orderStatus: response?.data?.orderState,
       });
     } else if (editOrderResponse?.isError) {
@@ -815,6 +835,29 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
     }
   }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (submitResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (submitResponse.isError) {
+      dispatch(
+        showToast({
+          message: (submitResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [submitResponse]);
 
   const accessToken = useAppSelector(getToken);
 
@@ -963,10 +1006,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
           })
         )}
         onDownload={onDownload}
+        onSubmit={onSubmitOrder}
         showReOrderIcon={false}
         isCfaView={loggedInUserType === 'cfa'}
         showOrderLogs={false}
-        fromPoDetails={isEditable}
+        showAcknowledgeBtn={isEditable}
+        isDataEmpty={response?.data?.lines?.length === 0}
         coPopUpRef={undefined}
         tagRequired={true}
         status={getStatus(response?.data?.orderState)}

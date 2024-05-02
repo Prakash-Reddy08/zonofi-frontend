@@ -1,9 +1,10 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import {
   ThemeContext,
   getFormattedAmount,
   DetailsItem,
   OrderStatusTags,
+  OrderStatusEnum,
 } from '@zonofi/shared';
 import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
@@ -235,13 +236,28 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     );
   };
 
+  const summaryWrapperData = useMemo(() => {
+    if (
+      summary?.orderStatus === OrderStatusEnum.ADDING_ITEMS ||
+      summary?.orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
+      summary?.orderStatus === OrderStatusEnum.APPROVED
+    ) {
+      return {
+        upper: summaryLine1,
+        middle: [],
+        lower: summaryLine2,
+      };
+    }
+    return {
+      upper: summaryLine1,
+      middle: summaryLine2,
+      lower: summaryLine3,
+    };
+  }, [summary]);
+
   return (
     <DetailsSummaryWrapper
-      data={{
-        upper: summaryLine1,
-        middle: summaryLine2,
-        lower: summaryLine3,
-      }}
+      data={summaryWrapperData}
       displayItem={displayData}
       divider={{ level1: true, level2: false }}
     />
