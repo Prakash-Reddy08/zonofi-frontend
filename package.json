@@ -139,6 +139,7 @@
     "@microsoft/fetch-event-source": "^2.0.1",
     "@mui/lab": "^5.0.0-alpha.144",
     "@mui/material": "^5.10.12",
+    "@mui/system": "^5.15.15",
     "@mui/x-date-pickers": "^6.13.0",
     "@notifee/react-native": "^7.2.0",
     "@nx/node": "17.1.3",

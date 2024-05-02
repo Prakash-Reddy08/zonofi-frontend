@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-copilot/dist/index.js b/node_modules/react-native-copilot/dist/index.js
-index 32de4af..b8506be 100644
+index b9127da..5f36204 100644
 --- a/node_modules/react-native-copilot/dist/index.js
 +++ b/node_modules/react-native-copilot/dist/index.js
 @@ -294,7 +294,8 @@ var init_SvgMask = __esm({
