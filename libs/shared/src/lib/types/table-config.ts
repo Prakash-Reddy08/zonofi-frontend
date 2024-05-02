@@ -890,7 +890,7 @@ export type TableKey =
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'cfaTrackPODetails'
+  | 'cfaTrackPODetailsEdit'
   | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'

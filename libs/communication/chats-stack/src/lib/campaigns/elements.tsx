@@ -172,8 +172,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   button: {
+    width: '100%',
+    height: 39,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
     borderRadius: 5,
     margin: 5,
     backgroundColor: '#f0f0f0',

@@ -94,9 +94,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
-  const ownThread = msgThreads
-    .flatMap((x) => x)
-    .find((val) => isOwnMessage(val.uuid));
+  const ownThread =
+    msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
 
   const onDeleteMessage = () => {
     try {
@@ -144,14 +143,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   };
 
   const createIssueThread = () => {
-    if (isPrinicpalTeamMember) onCreateThread();
-    else
+    if (channelType === ChannelTypeEnum.PRINCIPAL)
       createIssue({
         sellerWorkspaceId: selectedPrincipalId || workspaceId,
         message: text || type,
         messageId: _id,
         channelId: channel,
       });
+    else onCreateThread();
   };
 
   useEffect(() => {
@@ -195,7 +194,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       thread: {
         tooltip: 'Create Thread',
         icon: <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />,
-        condition: !ownThread,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMERTHREAD
+            ? currentChannel?.status && !ownThread
+            : !ownThread,
       },
       forward: {
         tooltip: 'Forward Message',
@@ -235,7 +237,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         ? ['copy', 'edit', 'forward', 'thread', 'delete']
         : ['copy', 'edit', 'forward', 'delete'],
       [ChannelTypeEnum.THREAD]: [],
-      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward'],
+      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward', 'thread'],
       [ChannelTypeEnum.ISSUETHREAD]: [
         'copy',
         'edit',
@@ -250,13 +252,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       (action) => allActions[action]
     );
   }, [
+    type,
+    editedText,
     text,
     isOwn,
     msgThreads.length,
-    ownThread,
-    type,
-    editedText,
     channelType,
+    currentChannel?.status,
+    ownThread,
+    template,
     isPrinicpalTeamMember,
   ]);
 

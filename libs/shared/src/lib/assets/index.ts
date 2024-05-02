@@ -35,6 +35,7 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import ConfigIconSVG from './svgs/configIcon.svg';
+import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
   brandLogoWhite,
@@ -230,4 +231,5 @@ export const SHARED_SVGS = {
   monospaced,
   Popular,
   CloseIconOutline,
+  PhotoIcon
 };
