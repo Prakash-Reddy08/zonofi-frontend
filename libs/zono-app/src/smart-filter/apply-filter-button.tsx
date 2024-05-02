@@ -7,7 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import _ from 'lodash';
@@ -46,8 +46,8 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 
   const stringFilterCount = React.useMemo(
     () =>
-      Object.values(filterState.stringInputItem).filter((filteralue: string) =>
-        Boolean(filteralue)
+      Object.values(filterState.stringInputItem || {}).filter(
+        (filteralue: string) => Boolean(filteralue)
       ).length,
     [filterState.stringInputItem]
   );

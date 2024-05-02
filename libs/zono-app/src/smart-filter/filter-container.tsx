@@ -10,7 +10,7 @@ import { FilterSelectionSideView } from './filter-selection-side-view';
 import { FilterView } from './filter-view';
 import React from 'react';
 import PagerView from 'react-native-pager-view';
-import { ApplyFilterButton } from './apply-fitler-button';
+import { ApplyFilterButton } from './apply-filter-button';
 import { FilterContainerHeader } from './filter-container-header';
 
 interface FilterContainerProps {

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   AppName,
@@ -11,7 +11,6 @@ import {
   RNSmartFilter,
   Route,
   SceneMap,
-  SortDirection,
   SortFilters,
   Strings,
   TabView,
@@ -20,7 +19,6 @@ import {
   TopHeader,
   colors,
   globalStyles,
-  titleTruncate,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
