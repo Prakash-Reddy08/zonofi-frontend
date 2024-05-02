@@ -6,7 +6,10 @@ import {
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThreadsScreen } from '../screens/threads-stack.tsx';
+import {
+  ConversationScreen,
+  ThreadsScreen,
+} from '../screens/threads-stack.tsx';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
 type ThreadsStackProps = {};
@@ -24,6 +27,11 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
         name={ZONOAPPROUTES.THREAD_SCREEN}
         component={ThreadsScreen}
         initialParams={{ bottomInsets: bottomInsets }}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CONVERSATION_SCREEN}
+        component={ConversationScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

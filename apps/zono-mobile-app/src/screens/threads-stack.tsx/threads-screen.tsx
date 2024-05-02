@@ -1,5 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { ThreadsStackNavProps } from '../../navigation';
+import {
+  ThreadsStackNavProps,
+  ZonoDistributorBottomNavigationStackNavProps,
+} from '../../navigation';
 import {
   FeedsModal,
   InviteUserType,
@@ -22,10 +25,9 @@ import PagerView from 'react-native-pager-view';
 import { CustomersScreen } from './customers-screen';
 
 const DUMMY_MESSAGE_COUNT = 12;
-export const ThreadsScreen: React.FC<ThreadsStackNavProps<'ThreadsScreen'>> = ({
-  navigation,
-  route,
-}) => {
+export const ThreadsScreen: React.FC<
+  ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
+> = ({ navigation, route }) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -51,9 +53,7 @@ export const ThreadsScreen: React.FC<ThreadsStackNavProps<'ThreadsScreen'>> = ({
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         {
-          marginBottom: route?.params?.bottomInsets
-            ? route?.params?.bottomInsets + 10
-            : 80,
+          marginBottom: route?.params?.bottomInsets || 80,
         },
       ]}
     >
@@ -78,17 +78,18 @@ export const ThreadsScreen: React.FC<ThreadsStackNavProps<'ThreadsScreen'>> = ({
           setSelectedTab(e.nativeEvent.position);
         }}
       >
-        <CustomersScreen
-          key="1"
-          bottomInsets={
-            route?.params?.bottomInsets ? route?.params?.bottomInsets + 10 : 80
-          }
-        />
-        <View key="2">
-          <Text>Second page</Text>
+        <CustomersScreen key="1" />
+        <View
+          key="2"
+          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
+        >
+          <Text>Issue Threads Comming Soon</Text>
         </View>
-        <View key="3">
-          <Text>Third page</Text>
+        <View
+          key="3"
+          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
+        >
+          <Text>Group threads Comming Soon</Text>
         </View>
       </PagerView>
       <FeedsModal
@@ -143,19 +144,21 @@ const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
           >
             {item.headerText}
           </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold12,
-              globalStyles.borderRd100,
-              globalStyles.p2,
-              {
-                color: colors['lightTheme'].white,
-                backgroundColor: colors['lightTheme'].cherryRed,
-              },
-            ]}
-          >
-            {DUMMY_MESSAGE_COUNT}
-          </Text>
+          {index === 0 && (
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                globalStyles.borderRd100,
+                globalStyles.p2,
+                {
+                  color: colors['lightTheme'].white,
+                  backgroundColor: colors['lightTheme'].cherryRed,
+                },
+              ]}
+            >
+              {DUMMY_MESSAGE_COUNT}
+            </Text>
+          )}
         </View>
       ))}
     </View>

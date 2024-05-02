@@ -1,18 +1,18 @@
+import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ACTUAL_WIDTH,
   Avatar,
   HeaderWithSub,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { RefreshControl, Text, View } from 'react-native';
+import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 
-interface Props {
-  bottomInsets: number;
-}
+interface Props {}
 interface ThreadData {
   name: string;
   message: string;
@@ -54,9 +54,38 @@ const data = [
     message: 'What is my recent invoice amou…',
     time: '12:52 PM',
   },
+
+  {
+    name: 'Bhavani Medicals',
+    message: 'Thank you!',
+    time: '12:52 PM',
+    messageCount: 88,
+  },
+  {
+    name: 'Daxia Healthcare Pvt Ltd',
+    message: 'Send an image',
+    time: '12:52 PM',
+    messageCount: 88,
+  },
+  {
+    name: 'Dev Life-sciences Pvt Ltd',
+    message: 'Can you send me product list of …',
+    time: '12:52 PM',
+  },
+  {
+    name: 'Ganraj Medico',
+    message:
+      'Get up to 8% off + extra on buying it from afafd  afafaffafafafaasfafafafafafd',
+    time: '12:52 PM',
+  },
+  {
+    name: 'Human Medical Stores 1',
+    message: 'What is my recent invoice amou…',
+    time: '12:52 PM',
+  },
 ];
 
-export const CustomersScreen: React.FC<Props> = ({ bottomInsets }) => {
+export const CustomersScreen: React.FC<Props> = () => {
   const [refreshing, setRefreshing] = React.useState(false);
   const updateRefresh = (val: boolean) => {
     setRefreshing(val);
@@ -67,7 +96,7 @@ export const CustomersScreen: React.FC<Props> = ({ bottomInsets }) => {
       data={data}
       estimatedItemSize={180}
       contentContainerStyle={{
-        // paddingBottom: bottomInsets,
+        paddingBottom: 10,
         backgroundColor: colors['lightTheme'].white,
         paddingTop: 16,
       }}
@@ -75,13 +104,15 @@ export const CustomersScreen: React.FC<Props> = ({ bottomInsets }) => {
       renderItem={({ item, index }) => (
         <CustomerThread key={index} data={item} />
       )}
+      keyExtractor={(_, index) => `${index}`}
       ItemSeparatorComponent={() => (
         <Divider style={[globalStyles.divider, globalStyles.mV16]} />
       )}
+      initialScrollIndex={data.length - 1}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={() => updateRefresh(true)}
+          onRefresh={() => updateRefresh(false)}
         />
       }
     />
@@ -93,8 +124,17 @@ interface CustomerThreadProps {
 }
 
 const CustomerThread: React.FC<CustomerThreadProps> = ({ data }) => {
+  const navigation = useNavigation();
+  const onPress = () => {
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+  };
   return (
-    <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mR16]}>
+    <Pressable
+      style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mR16]}
+      onPress={onPress}
+    >
       <View
         style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.gap4]}
       >
@@ -153,6 +193,6 @@ const CustomerThread: React.FC<CustomerThreadProps> = ({ data }) => {
           </Text>
         )}
       </View>
-    </View>
+    </Pressable>
   );
 };

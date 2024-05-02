@@ -23,6 +23,7 @@ export type RootStackParamList = {
   SalesRepPrincipalDetailsScreen: { address: string };
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
+  ThreadsStack: undefined,
 };
 
 /**
@@ -263,7 +264,6 @@ export type ZonoDistributorBottomNavigationStackParamList = {
     bottomInsets: number;
   };
   SideDrawerStack: undefined;
-  ThreadsStack: undefined;
 };
 
 /**
@@ -609,7 +609,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * Represents the navigation parameter types for the Threads stack in a navigation system.
  * It defines the available screens with navigation parameters.
  *
- * @property ThreadsScreen - Represents the Threads screen with navigation parameters.
+ * @property ConversationScreen - Represents the Threads screen with navigation parameters.
  
  * @example
  * ```
@@ -620,7 +620,7 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
  * @docsCategory StackParamList
  */
 export type ThreadsStackParamList = {
-  ThreadsScreen: { bottomInsets: number };
+  ConversationScreen: undefined;
 };
 
 /**
