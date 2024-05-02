@@ -107,7 +107,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isCanvasHovered, setIsCanvasHovered] = useState(false);
   const [isCanvasClicked, setIsCanvasClicked] = useState(false);
-  const [percentage, setPercentage] = useState(96);
+  const [percentage, setPercentage] = useState(selectedCanvasLayout?.percentage ?? 96);
 
   const [popup, setPopup] = useState({
     id: '',
@@ -122,6 +122,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   );
 
   const scale = percentage / 100;
+
+  console.log(width,': width','---------', height,': height','-----', selectedCanvasLayout )
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -178,6 +180,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     const data = stage.toJSON();
     const stageData = JSON.parse(data);
     stageData.preview = dataURL;
+    stageData.percentage = percentage;
     stageData.entityId = entityId;
     const modifiedJson = JSON.stringify(stageData);
 
@@ -319,8 +322,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
-      // setVirtualHeight(selectedCanvasLayout?.attrs?.height);
-      // setVirtualWidth(selectedCanvasLayout?.attrs?.width);
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -514,9 +515,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-              width={width}
+              width={window.innerWidth}
               zIndex={-1}
-              height={height}
+              height={window.innerHeight}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
               background

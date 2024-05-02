@@ -13,6 +13,7 @@ import { BackgroundImage } from './backgroundImage';
 import Images from './images';
 import { Elements } from './elements';
 import { Shapes } from './shapes';
+import { Resize } from './resize';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -155,7 +156,7 @@ export const Campaigns: React.FC = () => {
   };
 
   const restoreSelection = () => {
-    const textNode = document.createTextNode('arvindraj');
+    const textNode = document.createTextNode('');
     const range = document.createRange();
     range.selectNodeContents(textNode);
     const selection = window.getSelection();
@@ -570,6 +571,13 @@ export const Campaigns: React.FC = () => {
               setHistory={setHistory}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               setShowCanvas={setShowCanvas}
+            />
+          ) : selectedSidebar === 'resize' && _.isEmpty(Tab) ? (
+            <Resize
+              selectedSize={{
+                height: 670,
+                width: 670,
+              }}
             />
           ) : selectedSidebar === 'fontFamily' && _.isEmpty(Tab) ? (
             <TextTab

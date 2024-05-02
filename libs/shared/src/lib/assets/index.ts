@@ -95,6 +95,7 @@ import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
+import Resize from './svgs/resize.svg';
 
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png'
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
@@ -231,5 +232,6 @@ export const SHARED_SVGS = {
   monospaced,
   Popular,
   CloseIconOutline,
-  PhotoIcon
+  PhotoIcon,
+  Resize
 };
