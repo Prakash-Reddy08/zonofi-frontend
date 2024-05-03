@@ -229,7 +229,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const { latestMessage, latestMessageTimeToken } =
+        const { latestMessage, latestMessageTimeToken, isActive } =
           data?.['custom'] || {};
         dispatch(
           upsertChannel({
@@ -237,6 +237,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
               id: channel,
               latestMessage,
               latestMessageTimeToken,
+              isActive,
             },
           })
         );

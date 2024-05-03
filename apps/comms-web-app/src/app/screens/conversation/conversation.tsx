@@ -12,7 +12,7 @@ import _ from 'lodash';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
-  openDetailsDrawer: (val: ChannelDetailsTabs) => void;
+  openDetailsDrawer: () => void;
   addCustomerModal?: () => void;
 }
 
