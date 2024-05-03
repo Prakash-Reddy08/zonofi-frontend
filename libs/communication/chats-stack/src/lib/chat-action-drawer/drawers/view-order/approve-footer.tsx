@@ -15,7 +15,7 @@ import {
   ThemeContext,
   actionToastContent,
 } from '@zonofi/shared';
-import OrderLevelDiscount from 'libs/seller/design-system/src/lib/order-level-discount/order-level-discount';
+import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef } from 'react';
 

@@ -150,6 +150,12 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
+              discountDetails={{
+                oldPrice: item?.newPrice,
+                discount: item?.discount,
+                newPrice: item?.newPrice,
+                quantity: item?.quantity,
+              }}
               promotionName={item?.promotionNames?.[0]}
               updateDiscount={({ discountType, discount }) => {
                 setEditLineId(
