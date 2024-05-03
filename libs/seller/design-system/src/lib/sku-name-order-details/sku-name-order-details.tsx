@@ -9,6 +9,8 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
+import { Svg } from 'react-native-svg';
+import { SvgIcon } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -20,6 +22,14 @@ export interface SkuNameOrderDetailsProps {
   promotionName: string;
   updateDiscount: (data: DiscountPayloadData) => void;
   isEdit: boolean;
+  discountDetails: DiscountDetails;
+}
+
+export interface DiscountDetails {
+  oldPrice: number;
+  newPrice: number;
+  quantity: number;
+  discount: number;
 }
 
 export interface DiscountPayloadData {
@@ -36,6 +46,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   promotionName,
   updateDiscount,
   isEdit,
+  discountDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
@@ -218,14 +229,17 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
             setDiscountPopupOpen(!discountPopupOpen);
           }}
         >
-          <img
-            src={SHARED_SVGS.AddButton}
+          <SvgIcon
+            viewBox={SHARED_SVGS.PromotionPurple}
+            color={'inherit'}
+            htmlColor="#5B3EF4"
             style={{
               height: 10,
-              color: '#0067FF',
+              fill: '#5B3EF4',
+              color: '#5B3EF4',
               width: 10,
               marginRight: 4,
-              transform: 'translateY(1px)',
+              // transform: 'translateY(1px)',
             }}
           />
           Add Discount
@@ -244,14 +258,15 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
         className="comms-font-size-small"
       >
-        <img
-          src={SHARED_SVGS.PromotionPurple}
+        <Svg
+          viewBox={SHARED_SVGS.PromotionPurple}
+          color={'#5B3EF4'}
           style={{
             height: 10,
-            color: '#5B3EF4',
+            // fil: '#5B3EF4',
             width: 10,
             marginRight: 4,
-            transform: 'translateY(1px)',
+            // transform: 'translateY(1px)',
           }}
         />
         10% Inline Discount applied
@@ -273,6 +288,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         setDiscountPopupOpen={setDiscountPopupOpen}
         discountPopupOpen={discountPopupOpen}
         handleApplyDiscount={handleApplyDiscount}
+        discountDetails={discountDetails}
       >
         {productVariantId ? productName() : productNameUnmapped()}
       </DiscountPopupNew>

@@ -11,7 +11,7 @@ export interface IOrderLevelDiscountProps {
   children: JSX.Element;
 }
 
-export default function OrderLevelDiscount(props: IOrderLevelDiscountProps) {
+export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
   const { theme } = React.useContext(ThemeContext);
   const header = () => (
     <div
@@ -229,4 +229,4 @@ export default function OrderLevelDiscount(props: IOrderLevelDiscountProps) {
       </div>
     </Popup>
   );
-}
+};

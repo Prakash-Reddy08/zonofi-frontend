@@ -5,7 +5,10 @@ import * as React from 'react';
 import { Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
-import { DiscountPayloadData } from '../sku-name-order-details/sku-name-order-details';
+import {
+  DiscountDetails,
+  DiscountPayloadData,
+} from '../sku-name-order-details/sku-name-order-details';
 
 export interface IDiscountPopupProps {
   test?: any;
@@ -14,6 +17,7 @@ export interface IDiscountPopupProps {
   discountPopupOpen: boolean;
   setDiscountPopupOpen: (val: boolean) => void;
   handleApplyDiscount: (data: DiscountPayloadData) => void;
+  discountDetails: DiscountDetails;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
@@ -139,7 +143,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
+        <div>Old Price</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
       </div>
       <div
         style={{
@@ -152,45 +156,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>New Price</div> <div>{73}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Quantity</div> <div>{73}</div>{' '}
+        <div>Discount</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
       </div>
       <Divider
         sx={{
@@ -215,7 +181,48 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Inline Total</div> <div>{73}</div>{' '}
+        <div>New Price</div> <div>{props.discountDetails?.newPrice}</div>{' '}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          color: '#F1F2F4',
+          marginBottom: 4,
+        }}
+      >
+        {' '}
+        <div>Quantity</div> <div>{props.discountDetails?.quantity}</div>{' '}
+      </div>
+      <Divider
+        sx={{
+          height: 1,
+          width: '100%',
+          color: 'white',
+          borderColor: 'white',
+          backgroundColor: 'white',
+          marginBottom: '10px',
+          marginTop: '10px',
+        }}
+        orientation="horizontal"
+      />
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          color: '#F1F2F4',
+          marginBottom: 4,
+        }}
+      >
+        {' '}
+        <div>Inline Total</div>{' '}
+        <div>
+          {props.discountDetails?.newPrice * props.discountDetails?.quantity}
+        </div>{' '}
       </div>
     </div>
   );
