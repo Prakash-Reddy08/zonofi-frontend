@@ -59,6 +59,8 @@ interface ReplaceProductProps {
   isDraft?: boolean;
   fromPODetails?: boolean;
   modeOfOrder?: string;
+  openDropdown?: boolean;
+  onCloseDropdown?: () => any;
 }
 
 const boxHeight = 350;
@@ -71,7 +73,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   isMapped = true,
   fromPODetails = false,
   isDraft = false,
-  modeOfOrder
+  modeOfOrder,
+  openDropdown,
+  onCloseDropdown,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -369,12 +373,13 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         updateEditableData(
           'remapLine',
           currentLineData?.productVariantId,
-          {...updatedLineData,  remapped: true},
+          { ...updatedLineData, remapped: true },
           currentLineData?.poFileLineId ?? ''
         );
 
       setOpen(false);
       setSearchedValue('');
+      onCloseDropdown && onCloseDropdown();
     }
   }, [manualMappingResponse]);
 
@@ -399,12 +404,13 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        {...updatedLineData },
+        { ...updatedLineData },
         currentLineData?.poFileLineId ?? ''
       );
 
       setOpen(false);
       setSearchedValue('');
+      onCloseDropdown && onCloseDropdown();
     }
   }, [manualMappingSuggestedResponse]);
 
@@ -413,6 +419,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       (item) => item?.productVariantId?.toString() !== '' && item?.pts !== null
     );
   }, [suggestedProductsResponse]);
+
+  useEffect(() => {
+    if (openDropdown) {
+      openSearch();
+    }
+  }, [openDropdown]);
 
   return (
     <View
@@ -513,7 +525,10 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
       <Modal
         show={open}
-        onHide={() => setOpen(false)}
+        onHide={() => {
+          setOpen(false);
+          onCloseDropdown && onCloseDropdown();
+        }}
         fullscreen
         centered
         style={{
@@ -563,7 +578,10 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                 ...styles.cancel,
                 ...theme.fontConfig.bold,
               }}
-              onPress={() => setOpen(false)}
+              onPress={() => {
+                setOpen(false);
+                onCloseDropdown && onCloseDropdown();
+              }}
             >
               Cancel
             </Text>

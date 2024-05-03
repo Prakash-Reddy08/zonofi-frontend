@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
@@ -42,6 +42,8 @@ export interface PoOrderDetailsListProps {
   onDelete: (selectedLine: POLines) => any;
   isLoading: boolean;
   editingLineId: string;
+  replacingLine: POLines;
+  setReplacingLine: (val: POLines) => any;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -113,9 +115,66 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   onDelete,
   isLoading,
   editingLineId,
+  replacingLine,
+  setReplacingLine,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
+    'price'
+  );
+
+  const keyboardHandler = (itemIndex: number, event: KeyboardEvent) => {
+    if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'price' && itemIndex !== 0) {
+        const nextIndex = itemIndex - 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('quantity');
+      } else {
+        setActiveInputType('price');
+      }
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'quantity' && itemIndex !== data?.length - 1) {
+        const nextIndex = itemIndex + 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('price');
+      } else {
+        setActiveInputType('quantity');
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (itemIndex === data?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'Delete') {
+      const item = data?.[activeRow];
+      onDelete(item);
+    } else if (event.code === 'KeyR') {
+      event.preventDefault();
+      setOpenReplaceDropdown(true);
+      const item = data?.[activeRow];
+      setReplacingLine(item);
+    } else if (event.ctrlKey && event.code === 'KeyF') {
+      event.preventDefault();
+
+      setActiveRow(-1);
+      setActiveInputType('price');
+    }
+  };
 
   const columns = useReactTableCell(
     columnConfig,
@@ -220,6 +279,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               key={index}
               disabled={isLoading && editingLineId === item?.poFileLineId}
               itemIndex={index}
+              activeInput={
+                activeRow === index && activeInputType === 'quantity'
+              }
+              activeInputType={'quantity'}
+              setActiveInputType={setActiveInputType}
+              setActiveRow={setActiveRow}
+              keyboardHandler={keyboardHandler}
             />
           ) : (
             <span
@@ -257,6 +323,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               key={index}
               disabled={isLoading && editingLineId === item?.poFileLineId}
               itemIndex={index}
+              activeInput={activeRow === index && activeInputType === 'price'}
+              activeInputType={'price'}
+              setActiveInputType={setActiveInputType}
+              setActiveRow={setActiveRow}
+              keyboardHandler={keyboardHandler}
             />
           ) : (
             <span
@@ -326,6 +397,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                       : false
                   }
                   fromPODetails={true}
+                  openDropdown={
+                    replacingLine?.poFileLineId === item?.poFileLineId &&
+                    openReplaceDropdown
+                  }
+                  onCloseDropdown={() => setOpenReplaceDropdown(false)}
                 />
               )}
 
@@ -344,6 +420,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       };
     });
   };
+
   return (
     <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
       <AllInclusiveTable
@@ -352,6 +429,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         data={getRowCellDataMap(data ?? [])}
         minHeight={'72vh'}
         maxHeight={'72vh'}
+        currentActiveIndex={activeRow}
       />
     </View>
   );
@@ -364,33 +442,35 @@ const InputField = ({
   theme,
   itemIndex,
   disabled,
-}: // activeInput,
-// activeInputType,
-// setActiveRowInput,
-// setActiveInputType,
-{
+  activeInput,
+  activeInputType,
+  setActiveRow,
+  setActiveInputType,
+  keyboardHandler,
+}: {
   initialVal: number;
   prefix?: string;
   onChange: (index: number, val: number) => void;
   theme: Theme;
   itemIndex: number;
   disabled: boolean;
-  // activeInput: boolean;
-  // activeInputType: 'price' | 'quantity';
-  // setActiveRowInput: (val: any) => any;
-  // setActiveInputType: (val: any) => any;
+  activeInput: boolean;
+  activeInputType: 'price' | 'quantity';
+  setActiveRow: (val: any) => any;
+  setActiveInputType: (val: any) => any;
+  keyboardHandler: (itemIndex: number, e: any) => any;
 }) => {
   const [val, setVal] = useState(
     initialVal !== undefined ? initialVal?.toString() : 0
   );
   const ref = useRef<HTMLInputElement>(null);
 
-  // useEffect(() => {
-  //   if (activeInput) {
-  //     ref?.current?.focus();
-  //     ref?.current?.select();
-  //   }
-  // }, [activeInput]);
+  useEffect(() => {
+    if (activeInput) {
+      ref?.current?.focus();
+      ref?.current?.select();
+    }
+  }, [activeInput]);
 
   return (
     <div
@@ -404,16 +484,15 @@ const InputField = ({
           display: 'flex',
           borderRadius: 4,
           borderWidth: 1,
-          borderColor: `${theme.secondary}80`,
-          // borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
           borderStyle: 'solid',
           minWidth: 40,
           maxWidth: 80,
           alignItems: 'center',
         }}
         onClick={() => {
-          // setActiveRowInput(itemIndex);
-          // setActiveInputType(activeInputType);
+          setActiveRow(itemIndex);
+          setActiveInputType(activeInputType);
         }}
       >
         {prefix && (
@@ -456,11 +535,11 @@ const InputField = ({
                 onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
               }
             }
-            // keyboardHandler(itemIndex, e);
+            keyboardHandler(itemIndex, e);
           }}
           onBlur={() => {
-            // setActiveRowInput(-1);
-            // setActiveInputType(undefined);
+            setActiveRow(-1);
+            setActiveInputType(undefined);
             const newVal = Number(val);
             if (initialVal !== newVal) {
               onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);

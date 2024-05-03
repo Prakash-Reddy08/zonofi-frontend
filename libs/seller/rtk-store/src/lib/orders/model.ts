@@ -1360,7 +1360,6 @@ export interface PoDetailsSummaryData {
     totalQty: string;
   };
   uploadedDate: string;
-  orderNo: string;
   orderStatus: string;
 }
 
