@@ -17,6 +17,7 @@ import {
   getConfigValue,
   Environment,
   ListInputItemOptions,
+  OrderStatusEnum,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
@@ -117,8 +118,10 @@ export const CfaOrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const columnConfig =
-    selectedTab === 2 ? trackPoColumnConfig : ordersColumnConfig;
+  // const columnConfig =
+  //   selectedTab === 2 ? trackPoColumnConfig : ordersColumnConfig;
+
+  const columnConfig = ordersColumnConfig;
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -275,6 +278,52 @@ export const CfaOrderScreen: React.FC = () => {
     }
   };
 
+  const getDraftOrders = (type?: string) => {
+    const commonOptions: ListOrderRequest = {
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+      },
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
+        pageNo,
+        pageSize,
+        sortBy: sortBy,
+        sortDirection: sortDirection,
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
+        searchKeyword: searchTerm,
+        startDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.startDate).format().toString()
+          : startDate,
+        endDate: !_.isEmpty(selectedDateFilters)
+          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
+          : endDate,
+        filterModel: {
+          cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+          status: [OrderStatusEnum.ADDING_ITEMS],
+          customerIds: getSelectedIds(ListInputItemOptions.customers),
+          importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
+        },
+        skip: pageNo,
+      },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+    };
+
+    if (type === 'search') {
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
+    } else {
+      return fetch(commonOptions);
+    }
+  };
+
   const fetchPoList = (type?: string) => {
     const params: any = {
       workspaceId: selectedPrincipal?.sellerId,
@@ -352,36 +401,20 @@ export const CfaOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const filtersList = useMemo(() => {
-    return selectedTab === 2
-      ? [
-          ListInputItemOptions.poImportSource,
-          ListInputItemOptions.orderStatus,
-          ListInputItemOptions.distributors,
-        ]
-      : [
-          ListInputItemOptions.orderStatus,
-          ListInputItemOptions.cfa,
-          ListInputItemOptions.headDivision,
-          ListInputItemOptions.customers,
-          ListInputItemOptions.importSource,
-        ];
-  }, [selectedTab]);
-
-  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Track PO'];
+  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Drafts'];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onSelectPage = (pageSize: number) => {
-    if (selectedTab === 2) {
-      setPoPageSize(pageSize);
-      setPoPageNo(1);
-    } else {
-      setPageSize(pageSize);
-      setPageNo(1);
-    }
+    // if (selectedTab === 2) {
+    //   setPoPageSize(pageSize);
+    //   setPoPageNo(1);
+    // } else {
+    setPageSize(pageSize);
+    setPageNo(1);
+    // }
   };
 
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
@@ -417,7 +450,8 @@ export const CfaOrderScreen: React.FC = () => {
     } else if (selectedTab === 1) {
       getWFCOrders();
     } else if (selectedTab === 2) {
-      fetchPoList();
+      getDraftOrders();
+      // fetchPoList();
     }
   }, [
     selectedTab,
@@ -467,7 +501,8 @@ export const CfaOrderScreen: React.FC = () => {
     } else if (searchTerm?.length > 1 && selectedTab === 1) {
       getWFCOrders('search');
     } else if (searchTerm?.length > 2 && selectedTab === 2) {
-      fetchPoList('search');
+      getDraftOrders('search');
+      // fetchPoList('search');
     }
   }, [searchTerm]);
 
@@ -564,25 +599,28 @@ export const CfaOrderScreen: React.FC = () => {
               stringInputItemOptions: [],
             }}
             pagination={{
-              startRecord:
-                selectedTab === 2
-                  ? responsePo?.data?.startRecord ?? 0
-                  : response?.data?.startRecord ?? 0,
-              endRecord:
-                selectedTab === 2
-                  ? responsePo?.data?.endRecord ?? 0
-                  : response?.data?.endRecord ?? 0,
-              totalRecords:
-                selectedTab === 2
-                  ? responsePo?.data?.totalRecords ?? 0
-                  : response?.data?.totalRecords ?? 0,
-              setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
-              pageNo: selectedTab === 2 ? poPageNo : pageNo,
-              lastPage: Math.ceil(
-                (selectedTab === 2
-                  ? responsePo?.data?.totalRecords
-                  : response?.data?.totalRecords) / pageSize
-              ),
+              startRecord: response?.data?.startRecord ?? 0,
+              // selectedTab === 2
+              //   ? responsePo?.data?.startRecord ?? 0
+              //   : response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              // selectedTab === 2
+              //   ? responsePo?.data?.endRecord ?? 0
+              //   : response?.data?.endRecord ?? 0,
+              totalRecords: response?.data?.totalRecords ?? 0,
+              // selectedTab === 2
+              //   ? responsePo?.data?.totalRecords ?? 0
+              //   : response?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              // setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
+              // pageNo: selectedTab === 2 ? poPageNo : pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
+              // Math.ceil(
+              //   (selectedTab === 2
+              //     ? responsePo?.data?.totalRecords
+              //     : response?.data?.totalRecords) / pageSize
+              // ),
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}
@@ -599,8 +637,8 @@ export const CfaOrderScreen: React.FC = () => {
             }}
             search={{
               showSearchCard: searchTerm?.length > 5 && searchActive,
-              renderSearchCard:
-                selectedTab === 2 ? renderPoSearchCard : renderSearchCard,
+              renderSearchCard: renderSearchCard,
+              // selectedTab === 2 ? renderPoSearchCard : renderSearchCard,
               searchData: filteredData,
               handleKeyEnter: () =>
                 searchTerm?.length > 5
@@ -608,7 +646,7 @@ export const CfaOrderScreen: React.FC = () => {
                     ? fetchCfaOrdersList()
                     : selectedTab === 1
                     ? getWFCOrders()
-                    : fetchPoList('enter')
+                    : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
@@ -623,7 +661,8 @@ export const CfaOrderScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
+                    key: 'cfaOrders',
+                    // key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
                     toggleColumn: val.key,
                   })
                 );
@@ -636,41 +675,42 @@ export const CfaOrderScreen: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
 
-        {selectedTab === 2 ? (
-          <View style={{ zIndex: -1, flex: 1 }}>
-            {responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-              <View style={{ height: '72vh' }}>
-                <TableSkeleton columnCount={5} />
-              </View>
-            ) : !_.isEmpty(responsePo.data?.files) ||
-              !_.isEmpty(poOrderEnterResponse?.data?.files) ? (
-              <PoOrdersList
-                navigate={navigate}
-                data={
-                  isSearchShow
-                    ? poOrderEnterResponse?.data?.files ?? []
-                    : responsePo.data?.files ?? []
-                }
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={trackPoColumnConfig}
-                handleNavigate={handleNavigatePo}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                minHeight={'75vh'}
-                header={
-                  filterEmptyPO
-                    ? 'Sorry, we couldn’t find any Track PO’s.'
-                    : 'No matching track PO’s for the applied filter'
-                }
-                subHeader={''}
-              />
-            )}
-          </View>
-        ) : (
+        {
+          // selectedTab === 2 ? (
+          //   <View style={{ zIndex: -1, flex: 1 }}>
+          //     {responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
+          //       <View style={{ height: '72vh' }}>
+          //         <TableSkeleton columnCount={5} />
+          //       </View>
+          //     ) : !_.isEmpty(responsePo.data?.files) ||
+          //       !_.isEmpty(poOrderEnterResponse?.data?.files) ? (
+          //       <PoOrdersList
+          //         navigate={navigate}
+          //         data={
+          //           isSearchShow
+          //             ? poOrderEnterResponse?.data?.files ?? []
+          //             : responsePo.data?.files ?? []
+          //         }
+          //         setSortBy={setSortBy}
+          //         sortDirection={sortDirection}
+          //         setSortDirection={setSortDirection}
+          //         columnConfig={trackPoColumnConfig}
+          //         handleNavigate={handleNavigatePo}
+          //       />
+          //     ) : (
+          //       <EmptyView
+          //         image={SVGS.NoProducts}
+          //         minHeight={'75vh'}
+          //         header={
+          //           filterEmptyPO
+          //             ? 'Sorry, we couldn’t find any Track PO’s.'
+          //             : 'No matching track PO’s for the applied filter'
+          //         }
+          //         subHeader={''}
+          //       />
+          //     )}
+          //   </View>
+          // ) :
           <View style={{ zIndex: -1, flex: 1 }}>
             {response?.isLoading ? (
               <View style={{ height: '83vh' }}>
@@ -706,7 +746,7 @@ export const CfaOrderScreen: React.FC = () => {
               />
             )}
           </View>
-        )}
+        }
       </LinearGradientCard>
     </View>
   );

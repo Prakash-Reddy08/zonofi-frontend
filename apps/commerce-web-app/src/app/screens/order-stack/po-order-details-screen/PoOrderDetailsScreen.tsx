@@ -119,6 +119,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [deletingLine, setDeletingLine] = useState<POLines | EditLineData>();
   const [editingLineId, setEditingLineId] = useState<string>();
+  const [replacingLine, setReplacingLine] = useState<POLines>();
 
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
@@ -301,7 +302,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const onNotifyBuyer = () => {
-    console.log('lol');
     notifyToBuyer({
       sellerWorkspaceId: workspaceId,
       poFileId: poFileId,
@@ -786,7 +786,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
                   productVariantId: updatedLine?.productVariant?.id,
                   uploadedProductName: line?.uploadedProductName,
                   uploadedQty: line?.uploadedQty,
-                  poFileLineId: editOrderResponse?.data?.order?.poFile?.id,
                   quantity: updatedLine2?.quantity,
                 };
               }
@@ -802,7 +801,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
               listPrice: updatedLine?.listPrice?.toString(),
               packSize: updatedLine?.productVariant?.packSize,
               productVariantId: updatedLine?.productVariant?.id,
-              poFileLineId: editOrderResponse?.data?.order?.poFile?.id,
             },
           ]);
         }
@@ -819,6 +817,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       setShowWarningModal(false);
       setEditingLineId(undefined);
+      setReplacingLine(undefined);
+      setDeletingLine(undefined);
 
       setSummaryData({
         totalWithTax: editOrderResponse?.data?.order?.totalWithTax,
@@ -1035,8 +1035,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  console.log('filteredData: ', filteredData);
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1196,6 +1194,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             }}
             isLoading={editOrderResponse?.isLoading}
             editingLineId={editingLineId}
+            replacingLine={replacingLine}
+            setReplacingLine={setReplacingLine}
           />
         ) : (
           <EmptyView
@@ -1223,9 +1223,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           addMultipleLines,
           fromAddProduct
         ) => {
-          console.log('actionType: ', actionType);
-          console.log('updatedLineData: ', updatedLineData);
-          console.log('addMultipleLines: ', addMultipleLines);
           if (actionType === 'addLine') {
             onAddNewProduct(updatedLineData);
           }
