@@ -568,6 +568,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 handleRemoveFile={handleRemoveFile}
                 currentOrder={fetchOrderDetailsResponse?.data}
                 uploadError={uploadError}
+                isFileLoading={invoiceParsedDataResponse?.isLoading||  invoiceParsedDataResponse?.isFetching}
               />
             ) : (
               <ChatActionCreateInvoiceEdit
