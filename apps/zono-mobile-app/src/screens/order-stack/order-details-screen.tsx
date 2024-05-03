@@ -44,6 +44,7 @@ export const OrderDetailsScreen: React.FC<
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
   const customerId = route?.params?.customerId;
+  const subHeaderText = route?.params?.subHeaderText;
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   // ref
@@ -222,7 +223,9 @@ export const OrderDetailsScreen: React.FC<
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
         <TopHeader
           headerText={Strings.ORDER_DETAILS}
-          subHeaderText={selectedPrincipalAccount?.spaceName}
+          subHeaderText={
+            subHeaderText ? subHeaderText : selectedPrincipalAccount?.spaceName
+          }
           showSearch
           showReorder={true}
           showMenuOptions

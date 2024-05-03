@@ -328,22 +328,28 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <SalesChartHeader
-        headerText={
-          chartType === 'top'
-            ? Strings.TOP_10_CUSTOMERS_BY_ORDER
-            : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
-        }
-        datePicker={{
-          onOpenDatePicker,
-          openDateRange,
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate,
-          onConfirm,
-          onDismiss,
-        }}
-      />
-
+      <View>
+        <SalesChartHeader
+          headerText={
+            chartType === 'top'
+              ? Strings.TOP_10_CUSTOMERS_BY_ORDER
+              : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
+          }
+          datePicker={{
+            onOpenDatePicker,
+            openDateRange,
+            startDate: dateRange.startDate,
+            endDate: dateRange.endDate,
+            onConfirm,
+            onDismiss,
+          }}
+        />
+        <View style={[globalStyles.flexRow, globalStyles.pV6]}>
+          <Text>{`${moment(dateRange.startDate).format(
+            'MMM DD, YYYY'
+          )} - ${moment(dateRange.endDate).format('MMM DD, YYYY')}`}</Text>
+        </View>
+      </View>
       {chartType === 'top' &&
         (customerByOrderValueRes.isLoading ||
           customerByOrderValueRes.isError ||

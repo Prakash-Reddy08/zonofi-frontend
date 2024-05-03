@@ -36,6 +36,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { StatusBar } from 'react-native';
 import { ImportSourceEnum, InviteUserType } from '../types';
+import { ViewCart } from '../common/bottom-view-cart-card';
 
 interface ProductsViewProps {
   navigation: any;
@@ -230,87 +231,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       />
+
       {totalManualSkuCounts > 0 && (
-        <LinearGradient
-          colors={Object.values(colors['lightTheme'].shadowWhiteGradient)}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={[
-            {
-              position: 'absolute',
-              bottom: 0,
-              width: SCREEN_WIDTH,
-              height: SCREEN_HEIGHT * 0.15,
-            },
-            globalStyles.alignSelfCenter,
-            globalStyles.p12,
-            globalStyles.pL16,
-            globalStyles.pV14,
-          ]}
-        >
-          <LinearGradient
-            colors={Object.values(colors['lightTheme'].shadowGreenGradient)}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 1, y: 1 }}
-            style={[
-              {
-                position: 'absolute',
-                bottom: 2,
-                width: SCREEN_WIDTH * 0.95,
-                maxWidth: SCREEN_WIDTH * 0.95,
-              },
-              globalStyles.alignSelfCenter,
-              globalStyles.p12,
-              globalStyles.borderRd10,
-              globalStyles.pL16,
-              globalStyles.pV14,
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-              <View style={[globalStyles.flexColumn]}>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white, fontSize: 14 },
-                    fonts.ttHovesMedium,
-                  ]}
-                >
-                  {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
-                </Text>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white, fontSize: 10 },
-                    fonts.ttHovesRegular,
-                  ]}
-                >
-                  <Text>Savings from scheme</Text>
-                  <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[globalStyles.flexRowAlCenterJcCenter]}
-                onPress={navigateToCart}
-              >
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white },
-                    globalStyles.ttHovesDemiBold16,
-                  ]}
-                >
-                  {Strings.VIEW_CART}
-                </Text>
-                <Icon
-                  type="antdesign"
-                  name="right"
-                  size={18}
-                  style={{
-                    color: colors['lightTheme'].white,
-                    marginLeft: globalStyles.mL8.marginLeft,
-                  }}
-                />
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        </LinearGradient>
+        <ViewCart
+          totalSkuCounts={totalManualSkuCounts}
+          totalOrderValue={totalManualOrderValue}
+          onPress={navigateToCart}
+          disabled={totalManualSkuCounts === 0}
+          buttonText={Strings.ADD_TO_CART}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+        />
       )}
     </>
   );
