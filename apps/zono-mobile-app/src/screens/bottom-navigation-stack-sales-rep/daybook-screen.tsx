@@ -1,12 +1,6 @@
 import React from 'react';
 import { BottomNavigationSalesRepStackNavProps } from '../../navigation';
-import {
-  Text,
-  View,
-  Animated as RNAnimated,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   CheckInsView,
   InitialSortValues,
@@ -21,21 +15,22 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
+  getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
   clearAppliedFilter,
   dispatch,
   getTabsCurrentIndex,
+  getUserData,
+  store,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
-import { BlurView } from '@react-native-community/blur';
 import moment from 'moment';
-import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -57,6 +52,9 @@ export const DayBookScreen: React.FC<
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
+
+  const userData = getUserData(store.getState());
+  const userName = getFormattedName(userData?.firstName || '');
 
   const handlePresentModalPress = React.useCallback(() => {
     filterModalRef.current?.present();
@@ -96,7 +94,7 @@ export const DayBookScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: { id: id, customerId: customerId },
+      params: { id: id, customerId: customerId, subHeaderText: userName },
     });
   };
 
@@ -175,10 +173,11 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter: currentTabIndex == 0,
+          showFilter: currentTabIndex === 0,
           showSearch: currentTabIndex === 0,
           showCalender: true,
           showMenuDrawer: true,
+          subHeaderText: userName,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

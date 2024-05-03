@@ -146,7 +146,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 },
               ]}
             >
-              {getInvoiceStatus(invoiceItem?.status)}
+              {invoiceItem?.status
+                ? getInvoiceStatus(invoiceItem?.status)
+                : '-'}
             </Text>
           </View>
         </>
