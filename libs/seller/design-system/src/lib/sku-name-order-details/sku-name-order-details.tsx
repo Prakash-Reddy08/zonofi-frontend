@@ -3,15 +3,12 @@ import React, { useContext, useRef, useState } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
   CustomPopUp,
+  SHARED_SVGS,
   ThemeContext,
   colors,
   titleTruncate,
 } from '@zonofi/shared';
-import { Z_SVGS } from '../assets';
-import { COMMS_SVGS } from '@zonofi/communication-components';
-import { translate } from '@shopify/react-native-skia';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import Item from 'libs/seller/components/src/lib/Events/Item';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -22,6 +19,7 @@ export interface SkuNameOrderDetailsProps {
   productVariantId?: number;
   promotionName: string;
   updateDiscount: (data: DiscountPayloadData) => void;
+  isEdit: boolean;
 }
 
 export interface DiscountPayloadData {
@@ -37,6 +35,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   productVariantId,
   promotionName,
   updateDiscount,
+  isEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
@@ -183,7 +182,8 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
         className="comms-font-size-small"
       >
-        <COMMS_SVGS.PromotionPurple
+        <img
+          src={SHARED_SVGS.PromotionPurple}
           style={{
             height: 10,
             color: '#5B3EF4',
@@ -218,7 +218,8 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
             setDiscountPopupOpen(!discountPopupOpen);
           }}
         >
-          <COMMS_SVGS.AddButton
+          <img
+            src={SHARED_SVGS.AddButton}
             style={{
               height: 10,
               color: '#0067FF',
@@ -243,7 +244,8 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         }}
         className="comms-font-size-small"
       >
-        <COMMS_SVGS.PromotionPurple
+        <img
+          src={SHARED_SVGS.PromotionPurple}
           style={{
             height: 10,
             color: '#5B3EF4',
@@ -276,7 +278,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       </DiscountPopupNew>
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
-      {discountRender()}
+      {isEdit && discountRender()}
     </div>
   );
 };
