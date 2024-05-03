@@ -18,6 +18,7 @@ export interface IDiscountPopupProps {
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
+  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
   const header = () => (
     <div
       style={{
@@ -101,6 +102,8 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             ...theme.fontConfig.bold,
             fontSize: 14,
           }}
+          type="number"
+          onChange={(e) => setDiscountInputVaue(Number(e.target.value))}
         />
       </div>
     </div>
@@ -234,7 +237,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           textTransform: 'none',
         }}
         onClick={() =>
-          props.handleApplyDiscount({ discount: 10, discountType: 'percent' })
+          props.handleApplyDiscount({
+            discount: discountInputValue,
+            discountType: 'percent',
+          })
         }
       >
         Apply
