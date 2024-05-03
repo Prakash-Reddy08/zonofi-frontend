@@ -166,7 +166,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             {'  '}
             {`Product${skuCount > 1 ? 's' : ''}`}
           </span>
-          <button>click me</button>
+          <button>+ add discount</button>
         </div>
         <div className="button-container">
           {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>

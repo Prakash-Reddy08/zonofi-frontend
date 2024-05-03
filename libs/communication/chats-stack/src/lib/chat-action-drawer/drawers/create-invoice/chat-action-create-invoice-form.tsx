@@ -48,6 +48,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile: (index: number) => any;
   currentOrder: CreateOrderResponse;
   uploadError: string;
+  isFileLoading: boolean;
 }> = ({
   invoiceDetails,
   onChange,
@@ -57,6 +58,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile,
   currentOrder,
   uploadError,
+  isFileLoading,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -215,7 +217,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     >
       <span
         style={{
-
           ...theme.fontConfig.semiBold,
         }}
         className="comms-font-size-medium"
@@ -246,7 +247,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           {uploadError}
         </span>
       )}
-       <div
+      <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
@@ -272,13 +273,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
             style={{ flex: 1 }}
             width={30}
             height={30}
-            alt=''
+            alt=""
           />
         </div>
         {MediaPreview({
           files: uploadedFiles,
           theme: theme,
           handleRemoveFile: handleRemoveFile,
+          isFileLoading: isFileLoading,
         })}
         {/* <MediaPreview
           type={MessageType.MEDIA}
@@ -560,7 +562,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           }}
         />
       </div>
-      
+
       {/* <div
         style={{
           display: 'flex',
@@ -582,7 +584,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           size={18}
         />
       </div> */}
-     
     </div>
   );
 };
@@ -591,10 +592,12 @@ const MediaPreview = ({
   files,
   theme,
   handleRemoveFile,
+  isFileLoading,
 }: {
   files: FileUploadOutput[];
   theme: any;
   handleRemoveFile: (index: number) => any;
+  isFileLoading: boolean;
 }) => {
   return files?.map((file, index) => {
     return (
@@ -614,15 +617,24 @@ const MediaPreview = ({
           onClick={() => handleRemoveFile(index)}
         />
         {file?.file?.type.startsWith('image') ? (
-          <img
-            src={file?.uri as string}
-            alt={file?.name}
-            width={'100%'}
-            height={'100%'}
+          <div
             style={{
+              backgroundImage: `url(${file?.uri})`,
+              height: '100%',
+              width: '100%',
               borderRadius: 5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundSize: 'cover',
             }}
-          />
+          >
+
+              <div style={{marginTop: -20}}>
+              {isFileLoading && <LoadingSpinner size={'small'} />}
+              </div>
+
+          </div>
         ) : (
           <div
             style={{
