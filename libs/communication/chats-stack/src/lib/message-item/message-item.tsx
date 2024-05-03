@@ -27,7 +27,7 @@ interface MessageItemProps {
 }
 
 export const MessageItem: React.FC<MessageItemProps> = (props) => {
-  const { envelope, scrollToItem } = props;
+  const { envelope, scrollToItem, allowActions } = props;
   const pubnub = usePubNub();
 
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -56,15 +56,21 @@ export const MessageItem: React.FC<MessageItemProps> = (props) => {
         className={getElementClass('pn-msg', isOwn)}
         key={timetoken}
         data-key={_id}
-        onClick={() => scrollToItem(rFor)}
+        onClick={() => scrollToItem && scrollToItem(rFor)}
       >
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
             {...props}
             pubnub={pubnub}
+            allowActions={!isIssueThread && allowActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
+            messageActionsProps={{
+              setIsEdit,
+              setAddThreadMembersDrawerOpen,
+              setOpenForwardModal,
+            }}
           />
         </div>
       </div>

@@ -223,58 +223,60 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
           </div>
         </div>
       </div>
-      {selectedIds?.length > 0 && (
-        <CustomFooter
-          left={
-            <div
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              {`${selectedIds.length} ${
-                selectedType === 'customers'
-                  ? selectedIds?.length > 1
-                    ? 'Customers'
-                    : 'Customer'
-                  : selectedIds?.length > 1
-                  ? 'Team Members'
-                  : 'Team Member'
-              } Selected`}
-            </div>
-          }
-          width={'94.7%'}
-          right={
-            <Button
-              variant={'gradient'}
-              text={'+ Add'}
-              onPress={onAddMembers}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: '#fff',
-                  fontSize: 15,
-                },
-              ]}
-              style={{
-                paddingVertical: 10,
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-              icon={
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={'white'}
-                  size={16}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
-              }
-            />
-          }
-        />
-      )}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', flex: 1 }}>
+        {selectedIds?.length > 0 && (
+          <CustomFooter
+            left={
+              <div
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >
+                {`${selectedIds.length} ${
+                  selectedType === 'customers'
+                    ? selectedIds?.length > 1
+                      ? 'Customers'
+                      : 'Customer'
+                    : selectedIds?.length > 1
+                    ? 'Team Members'
+                    : 'Team Member'
+                } Selected`}
+              </div>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'+ Add'}
+                onPress={onAddMembers}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: '#fff',
+                    fontSize: 15,
+                  },
+                ]}
+                style={{
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  paddingHorizontal: 15,
+                }}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+              />
+            }
+            width="75%"
+          />
+        )}
+      </div>
       <WarningModal
         open={removeMemberModal.open}
         heading={'Warning'}
