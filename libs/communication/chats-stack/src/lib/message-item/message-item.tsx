@@ -65,6 +65,11 @@ export const MessageItem: React.FC<MessageItemProps> = (props) => {
             pubnub={pubnub}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
+            messageActionsProps={{
+              setIsEdit,
+              setAddThreadMembersDrawerOpen,
+              setOpenForwardModal,
+            }}
           />
         </div>
       </div>
