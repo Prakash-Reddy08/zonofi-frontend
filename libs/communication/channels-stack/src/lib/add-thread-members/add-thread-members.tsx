@@ -162,6 +162,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
           left: window.innerWidth * 0.25,
           background: theme.primary,
           zIndex: -1,
+          overflow: 'scroll',
         }}
       >
         <AddThreadMembersHeader onClose={onClose} />

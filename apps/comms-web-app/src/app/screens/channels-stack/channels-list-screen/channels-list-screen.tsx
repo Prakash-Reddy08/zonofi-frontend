@@ -1,12 +1,4 @@
-import {
-  ChannelDetailsTabs,
-  ListingPageBaseLayout,
-  ThemeContext,
-  globalStyles,
-  MultiToastType,
-  MultiToast,
-  colors,
-} from '@zonofi/shared';
+import { MultiToastType, MultiToast, colors } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
 import { Conversation } from '../../conversation/conversation';
@@ -42,19 +34,15 @@ const getStyles = (): Record<string, React.CSSProperties> => ({
 });
 
 export const ChannelsListScreen: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
   const styles = getStyles();
   const [openModal, setOpenModal] = useState(false);
-  const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
-    useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
 
   const [isNewChannel, setIsNewChannel] = useState(false);
   const [tabSelection, setTabSelection] = useState('');
 
-  const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
+  const openChannelDetails = () => {
     setDetailsDrawerState(true);
-    setDetailsDrawerSelectedTab(selectedTab);
   };
 
   const actionToastData = useAppSelector(getActionToastData);
@@ -87,8 +75,6 @@ export const ChannelsListScreen: React.FC = () => {
       />
       <ChannelDetailsDrawer
         open={detailsDrawerState && !openModal}
-        selectedTab={detailsDrawerSelectedTab}
-        setSelectedTab={setDetailsDrawerSelectedTab}
         onClose={() => setDetailsDrawerState(false)}
         onOpenAddChannelMembers={(val: string) => {
           setTabSelection(val);

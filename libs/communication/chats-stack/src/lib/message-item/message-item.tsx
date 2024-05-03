@@ -26,15 +26,8 @@ interface MessageItemProps {
   ) => void;
 }
 
-export const MessageItem: React.FC<MessageItemProps> = ({
-  envelope,
-  isSubMessage = false,
-  scrollToBottom,
-  allowActions = false,
-  scrollToItem,
-  addReaction,
-  removeReaction,
-}) => {
+export const MessageItem: React.FC<MessageItemProps> = (props) => {
+  const { envelope, scrollToItem } = props;
   const pubnub = usePubNub();
 
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -57,9 +50,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
 
-  const allowMessageActions =
-    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
-
   return (
     <>
       <div
@@ -71,20 +61,10 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
+            {...props}
             pubnub={pubnub}
-            envelope={envelope}
-            isSubMessage={isSubMessage}
-            scrollToBottom={scrollToBottom}
-            allowActions={allowMessageActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
-            messageActionsProps={{
-              setIsEdit,
-              setAddThreadMembersDrawerOpen,
-              setOpenForwardModal,
-            }}
-            addReaction={addReaction}
-            removeReaction={removeReaction}
           />
         </div>
       </div>
