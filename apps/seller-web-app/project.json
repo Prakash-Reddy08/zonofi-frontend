@@ -52,7 +52,9 @@
       "executor": "@nrwl/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "hmr": false,
+        "hmr": true,
+        "watch": true,
+        "liveReload": false,
         "port": 4200
       },
       "configurations": {

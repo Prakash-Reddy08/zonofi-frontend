@@ -394,7 +394,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
         ...globalStyles.flexColumn,
         borderRadius: 4,
         border: '1px solid #DFE0E0',
-        overflow: 'scroll',
+        ...(variant === 'channel' && { overflow: 'scroll' }),
       }}
     >
       <div

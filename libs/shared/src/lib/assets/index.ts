@@ -95,8 +95,10 @@ import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
+import PromotionPurple from './svgs/promotionPurple.svg';
+import AddButton from './addButton.svg';
 
-import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png'
+import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
 import geometricFont from './svgs/thumbnails/thumbnail15376685863421974106.png';
@@ -147,6 +149,8 @@ export const SHARED_SVGS = {
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
+  PromotionPurple,
+  AddButton,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -231,5 +235,5 @@ export const SHARED_SVGS = {
   monospaced,
   Popular,
   CloseIconOutline,
-  PhotoIcon
+  PhotoIcon,
 };

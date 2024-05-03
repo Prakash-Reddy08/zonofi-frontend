@@ -3,25 +3,34 @@ import { ColumnConfig, ZoeyOrderListColumnKey } from '@zonofi/shared';
 export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
   {
     orderNo: {
-      name: 'Order No.',
+      name: 'Order No. & Date',
     },
-    orderDate: {
-      name: 'Order Date',
+    // orderDate: {
+    //   name: 'Order Date',
+    // },
+    status: {
+      name: 'Status',
+    },
+    coNumber: {
+      name: 'CO Number',
     },
     skuCount: {
       name: 'SKU Count',
     },
     customerName: {
-      name: 'Customer Name',
+      name: 'Order By',
       field: 'avatarNameStatus',
     },
     netOrderValue: {
-      name: 'Net Order Value',
+      name: 'Order Amount',
     },
-    invoiceNo: {
-      name: 'Invoice No.',
+    action: {
+      name: '',
     },
-    invoiceValue: {
-      name: 'Invoice Value',
-    },
+    // invoiceNo: {
+    //   name: 'Invoice No.',
+    // },
+    // invoiceValue: {
+    //   name: 'Invoice Value',
+    // },
   };

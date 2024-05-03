@@ -7,6 +7,7 @@ import {
   closeChatActionDrawer,
   dispatch,
   getThreadTabNavigationValue,
+  updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -77,7 +78,7 @@ const ThreadsTabNavigator: React.FC = () => {
       onChange={(e, newVal: ChannelTypeEnum) => {
         dispatch(updateThreadTabNavigationValue(newVal));
         dispatch(closeChatActionDrawer());
-        // setTabValue(newVal);
+        dispatch(updateCurrentChannel(''));
       }}
       sx={{
         '& .MuiTabs-flexContainer': {

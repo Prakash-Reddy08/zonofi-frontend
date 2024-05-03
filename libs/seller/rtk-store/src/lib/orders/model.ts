@@ -12,6 +12,8 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+export type DiscountType = 'percent' | 'direct';
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -1650,6 +1652,8 @@ export interface UpdatedLine {
   quantity: string;
   orderLineId?: number;
   unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface UpdateOrderResponse {

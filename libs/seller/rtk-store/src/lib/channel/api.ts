@@ -291,9 +291,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(updateChannelMemberRoleLoader(false));
-        });
+        queryFulfilled
+          .then(() => {
+            dispatch(updateChannelMemberRoleLoader(false));
+          })
+          .catch((e) => console.error(e));
       },
     }),
     leaveChannel: builder.mutation<void, LeaveChannelRequest>({

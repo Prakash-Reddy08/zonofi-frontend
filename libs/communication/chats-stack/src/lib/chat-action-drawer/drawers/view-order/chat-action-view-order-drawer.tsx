@@ -155,6 +155,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
             : {
                 quantity: updatedLine?.newQty?.toString(),
                 productVariantId: updatedLine?.productVariantId,
+                discount: updatedLine?.discount,
+                discountType: updatedLine?.discountType,
               },
         ],
         orderId: updatedLine?.orderId?.toString(),
