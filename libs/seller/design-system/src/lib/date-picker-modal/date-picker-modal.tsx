@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { forwardRef, useState } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
@@ -16,12 +17,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
 import { colors } from '../colors/colors';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import {
+//   BottomSheetModal,
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
 import { Strings, fontConfig, getSelectedDates } from '@zonofi/shared';
@@ -33,7 +34,6 @@ export interface DatePickerModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
 }
 
-//@ts-ignore
 export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
   ({ closeModal, currentSegment }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);

@@ -1,15 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  LabelList,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
-import { WrapperChartComponent } from './WrapperComponent';
 import { Animated } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
@@ -18,8 +7,8 @@ interface Props {
   scrollPosition: Animated.Value;
 }
 export interface SelectDateRange {
-  startDate: Date,
-  endDate: Date
+  startDate: Date;
+  endDate: Date;
 }
 
 export const DistributorReturnsChart: React.FC<Props> = ({
@@ -30,7 +19,8 @@ export const DistributorReturnsChart: React.FC<Props> = ({
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
-  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState<SelectDateRange>();
 
   useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(

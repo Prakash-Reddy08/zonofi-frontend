@@ -1,7 +1,7 @@
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+// import BottomSheet, {
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors, fontConfig, GradientView, Strings } from '@zonofi/shared';
 import React from 'react';
