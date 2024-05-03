@@ -42,4 +42,8 @@ export interface OrderDataLine {
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];
+  discountType?: DiscountType;
+  discount?: number;
 }
+
+export type DiscountType = 'percent' | 'direct';

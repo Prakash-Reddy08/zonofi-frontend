@@ -140,6 +140,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
+              isEdit={isEdit}
               text={item?.title || item?.uploadedProductName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -150,6 +151,22 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
               promotionName={item?.promotionNames?.[0]}
+              updateDiscount={({ discountType, discount }) => {
+                setEditLineId(
+                  item?.productVariantId || item?.poFileLineId || ''
+                );
+                if (!_.isNaN(discount)) {
+                  const updatedLine = data?.find((line, i) => {
+                    return i === index;
+                  });
+                  onSave({
+                    ...updatedLine,
+                    discountType,
+                    discount,
+                    isEdited: true,
+                  });
+                }
+              }}
             />
           ),
           quantity: isEdit ? (
