@@ -29,6 +29,7 @@ const NotificationSettingView: React.FC<
   const onUpdateNotification = (notification: NotificationPreferences) => {
     updateNotifications({
       workspaceId,
+      sellerWorkspaceId: workspaceId,
       NotificationPreferences: [notification],
     });
   };
