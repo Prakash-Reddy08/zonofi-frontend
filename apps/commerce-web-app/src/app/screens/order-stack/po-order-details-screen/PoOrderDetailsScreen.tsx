@@ -45,6 +45,7 @@ import {
   UpdatedLine,
   PoDetailsSummaryData,
   useUpdateOrderMutation,
+  useNotifyToBuyerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -121,6 +122,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
+
+  const orderId = useMemo(() => {
+    return response?.data?.lines?.find((x) => x.orderId)?.orderId;
+  }, [response]);
 
   const getFilteredObj = (line: POLines): EditLineData => ({
     sequence: line?.sequence,
@@ -189,6 +195,27 @@ export const PoOrderDetailsScreen: React.FC = () => {
     response?.data?.orderState,
     isCFAPermittedToCreateOrder,
   ]);
+
+  const showNotifyBtn = useMemo(() => {
+    if (
+      !['distributor', 'sales'].includes(loggedInUserType) &&
+      [OrderStatusEnum.ADDING_ITEMS].includes(response?.data?.orderState)
+    ) {
+      return isCFAPermittedToCreateOrder;
+    }
+    return false;
+  }, [
+    loggedInUserType,
+    response?.data?.orderState,
+    isCFAPermittedToCreateOrder,
+  ]);
+
+  const enableNotifyButton = useMemo(() => {
+    return (
+      response?.data?.notifyToBuyer ||
+      editOrderResponse?.data?.order?.notifyToBuyer
+    );
+  }, [response, editOrderResponse]);
 
   const columnKey =
     loggedInUserType === 'cfa'
@@ -266,10 +293,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
       workspaceId: workspaceId,
       body: [
         {
-          orderId: response?.data?.lines?.find((x) => x.orderId)?.orderId,
+          orderId: orderId,
           status: OrderStatusEnum.APPROVED,
         },
       ],
+    });
+  };
+
+  const onNotifyBuyer = () => {
+    console.log('lol');
+    notifyToBuyer({
+      sellerWorkspaceId: workspaceId,
+      poFileId: poFileId,
     });
   };
 
@@ -522,10 +557,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           totalQty: response?.data?.invoiceSummary?.totalQty?.toString(),
         },
         uploadedDate: response?.data?.uploadedDate,
-        orderNo:
-          response?.data?.refOrderNumber !== null
-            ? response?.data?.refOrderNumber
-            : '-',
         orderStatus: response?.data?.orderState,
       });
     }
@@ -616,9 +647,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       customerId: response?.data?.customerId,
       lines: [lines],
       poFileId: response?.data?.pofileId,
-      orderId: response?.data?.lines
-        ?.find((x) => x.orderId)
-        ?.orderId?.toString(),
+      orderId: orderId?.toString(),
     };
     if (updatedLineData?.orderId !== '') {
       body = {
@@ -660,7 +689,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           unitPrice: selectedProduct?.unitPrice * 100,
         },
       ],
-      orderId: filteredData?.find((line) => line?.orderId)?.orderId,
+      orderId: orderId,
     };
     editOrder({
       workspaceId: workspaceId,
@@ -680,7 +709,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     let body: any = {
       customerId: response?.data?.customerId,
       lines: lines,
-      orderId: filteredData?.find((line) => line?.orderId)?.orderId,
+      orderId: orderId,
     };
     editOrder({
       workspaceId: workspaceId,
@@ -806,10 +835,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           totalQty: '0',
         },
         uploadedDate: response?.data?.uploadedDate,
-        orderNo:
-          response?.data?.refOrderNumber !== null
-            ? response?.data?.refOrderNumber
-            : '-',
         orderStatus: response?.data?.orderState,
       });
     } else if (editOrderResponse?.isError) {
@@ -834,6 +859,29 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
     }
   }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (notifyToBuyerResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Notification sent to Buyer`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (notifyToBuyerResponse.isError) {
+      dispatch(
+        showToast({
+          message: (notifyToBuyerResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [notifyToBuyerResponse]);
 
   useEffect(() => {
     if (submitResponse.isSuccess) {
@@ -995,7 +1043,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
     >
       <OrderDetailsHeader
-        value={response?.data?.poNumber ?? '-'}
+        value={response?.data?.refOrderNumber ?? '-'}
         isDownloading={isDownLoading}
         goBack={goBack}
         invoices={response?.data?.invoiceSummary?.invoices?.map(
@@ -1010,6 +1058,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isCfaView={loggedInUserType === 'cfa'}
         showOrderLogs={false}
         showAcknowledgeBtn={isEditable}
+        showNotifyBtn={showNotifyBtn}
+        enableNotifyButton={enableNotifyButton}
         isDataEmpty={response?.data?.lines?.length === 0}
         coPopUpRef={undefined}
         tagRequired={true}
@@ -1027,6 +1077,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 })
             : undefined
         }
+        onNotifyBuyer={onNotifyBuyer}
       />
       <PoOrderDetailsSummary
         summary={summaryData}

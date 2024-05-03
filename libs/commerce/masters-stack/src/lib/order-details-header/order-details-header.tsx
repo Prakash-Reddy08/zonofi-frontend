@@ -69,6 +69,8 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   showAcknowledgeBtn?: boolean;
+  showNotifyBtn?: boolean;
+  enableNotifyButton?: boolean;
   onConfirmOrder?: (coNo: string) => any;
   unconfirmedLines?: boolean;
   isConfirming?: boolean;
@@ -76,6 +78,7 @@ export interface OrderDetailsHeaderProps {
   poFileDetails?: poFileDetails;
   summaryResponse?: Customer;
   isDivisionCredit?: boolean;
+  onNotifyBuyer?: () => any;
 }
 
 interface HoverableButtonProps {
@@ -110,6 +113,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   showAcknowledgeBtn = false,
+  showNotifyBtn,
   onConfirmOrder = () => {},
   unconfirmedLines,
   isConfirming,
@@ -117,6 +121,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   poFileDetails,
   summaryResponse,
   isDivisionCredit,
+  onNotifyBuyer,
+  enableNotifyButton,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -602,6 +608,41 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                   style={{ marginLeft: 8 }}
                 />
               </TouchableOpacity>
+            )}
+            {isCfaView && showNotifyBtn && isZonoDigital && (
+              <button
+                style={{
+                  backgroundColor: enableNotifyButton ? '#4481B4' : 'grey',
+                  borderRadius: 4,
+                  color: '#FFFFFF',
+                  cursor: enableNotifyButton ? 'pointer' : 'not-allowed',
+                  padding: '8px 12px',
+                  marginRight: 8,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  border: 'none',
+                }}
+                onClick={onNotifyBuyer}
+                disabled={isDataEmpty || !enableNotifyButton}
+              >
+                <span
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
+                  }}
+                >
+                  Notify Buyer
+                </span>
+                <Image
+                  source={{ uri: SVGS.SendIcon }}
+                  style={{
+                    height: 15,
+                    width: 15,
+                  }}
+                />
+              </button>
             )}
 
             {showReOrderIcon &&

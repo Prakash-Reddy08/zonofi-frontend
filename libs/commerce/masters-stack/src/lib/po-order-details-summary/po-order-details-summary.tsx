@@ -80,18 +80,6 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
       color: '#4481B4',
       underline: true,
     },
-    {
-      id: 'orderNo',
-      header: 'Order No',
-      value: summary?.orderNo,
-      color: '#4481B4',
-      underline: true,
-    },
-    {
-      id: 'orderStatus',
-      header: 'Order Status',
-      value: summary?.orderStatus,
-    },
   ];
 
   const summaryLine2: SummaryItem[] = [
@@ -196,24 +184,6 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                     downloadFile={onDownload}
                   />
                 </View>
-              )
-            }
-            padding={true}
-            headingFont={theme.fontConfig.bold}
-          />
-        ) : item?.id === 'orderStatus' ? (
-          <DetailsItem
-            heading={item.header}
-            list={
-              item.value ? (
-                <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                  <OrderStatusTags
-                    orderStatus={renderStatus(item?.value)}
-                    inList={false}
-                  />
-                </View>
-              ) : (
-                <Text>-</Text>
               )
             }
             padding={true}
