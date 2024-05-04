@@ -225,7 +225,7 @@ export const CompanyHome: React.FC = () => {
                 columnConfig={schemeColumnConfig}
               />
             </View>
-            <DistributorReturnsChart scrollPosition={scrollPosition} />
+            {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
           </View>
         </View>
       </Animated.ScrollView>

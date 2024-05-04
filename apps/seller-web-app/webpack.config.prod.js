@@ -156,11 +156,11 @@ module.exports = composePlugins(
                     runtime: 'automatic',
                     importSource: 'react',
                     useBuiltIns: 'usage',
-                    loose: true,
                     decorators: {
                       decoratorsBeforeExport: true,
                       legacy: false,
                     },
+                    loose: false,
                   },
                 ],
                 [
@@ -213,6 +213,8 @@ module.exports = composePlugins(
         ],
       }
     );
+
+    config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
   }

@@ -24,28 +24,6 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - seller');
 
-    const babelPlugins = [
-      [
-        'module-resolver',
-        {
-          alias: {
-            '^react-native$': 'react-native-web',
-            'react-native-linear-gradient': 'react-native-web-linear-gradient',
-            'react-native-localization': 'react-localization',
-            'react-native-maps': 'react-native-web-maps',
-            'victory-native': 'victory',
-          },
-        },
-      ],
-      ['react-native-web'],
-      ['@babel/plugin-proposal-private-methods', { loose: true }],
-      ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
-      ['@babel/plugin-proposal-class-properties', { loose: true }],
-      ['@babel/plugin-transform-react-jsx', { loose: true }],
-      ['@babel/plugin-proposal-export-default-from', { loose: true }],
-      ['@babel/plugin-transform-private-methods', { loose: false }],
-    ];
-
     config.resolve.alias = {
       'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
@@ -192,7 +170,31 @@ module.exports = composePlugins(
                 '@babel/preset-react',
                 '@babel/preset-flow',
               ],
-              plugins: babelPlugins,
+              plugins: [
+                [
+                  'module-resolver',
+                  {
+                    alias: {
+                      '^react-native$': 'react-native-web',
+                      'react-native-linear-gradient':
+                        'react-native-web-linear-gradient',
+                      'react-native-localization': 'react-localization',
+                      'react-native-maps': 'react-native-web-maps',
+                      'victory-native': 'victory',
+                    },
+                  },
+                ],
+                ['react-native-web'],
+                ['@babel/plugin-proposal-private-methods', { loose: true }],
+                [
+                  '@babel/plugin-proposal-private-property-in-object',
+                  { loose: true },
+                ],
+                ['@babel/plugin-proposal-class-properties', { loose: true }],
+                ['@babel/plugin-transform-react-jsx', { loose: true }],
+                ['@babel/plugin-proposal-export-default-from', { loose: true }],
+                ['@babel/plugin-transform-private-methods', { loose: false }],
+              ],
             },
           },
         ],
