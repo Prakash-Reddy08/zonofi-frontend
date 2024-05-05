@@ -126,6 +126,12 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 
+import DefaultSize from './pngs/default-size.png'
+
+export const SHARED_PNGS = {
+  DefaultSize: DefaultSize
+}
+
 export const SHARED_SVGS = {
   CustomColumns,
   ConfigIconSVG,

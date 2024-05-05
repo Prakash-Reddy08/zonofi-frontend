@@ -84,6 +84,8 @@ export const Resize: React.FC<ResizeProps> = ({
   };
 
   const renderResizeElement = (data: ResizeElement) => {
+    const styles_ = { maxHeight: 16, marginTop: 16 };
+
     return (
       <Hoverable>
         {({ hovered }) => (
@@ -101,7 +103,14 @@ export const Resize: React.FC<ResizeProps> = ({
             }}
           >
             <div style={styles.flexRow}>
-              <img src={data?.icon} alt="" style={{ marginRight: 4 }} />
+              <img
+                src={data?.icon}
+                alt=""
+                style={{
+                  marginRight: 4,
+                  ...(data?.type === 'Default' ? styles_ : {}),
+                }}
+              />
               <p
                 style={{
                   ...fontStyles,

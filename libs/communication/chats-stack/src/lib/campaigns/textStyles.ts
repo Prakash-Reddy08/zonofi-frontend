@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
 
 export const TextStyle = [
   {
@@ -161,6 +161,15 @@ export const reSizeList = [
     percentage: 250,
     icon: SHARED_SVGS.BusinessCard,
   },
+  {
+    id: '15',
+    type: 'Default',
+    width: 570,
+    height: 570,
+    percentage: 100,
+    icon: SHARED_PNGS.DefaultSize,
+  },
+  
 ];
 
 export default TextStyle;

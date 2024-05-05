@@ -1,13 +1,7 @@
 import React, { useRef, useEffect, useContext, useState } from 'react';
 import SingleImage from './singleImage';
 import { CampaignHeader } from './campaignHeader';
-import {
-  Layer,
-  Stage,
-  Text,
-  Rect,
-  Image,
-} from 'react-konva';
+import { Layer, Stage, Text, Rect, Image } from 'react-konva';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
@@ -19,11 +13,7 @@ import {
   elementEnum,
 } from './campaigns';
 import Icon from 'react-native-easy-icon';
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import {
   useUploadWorkspaceDocumentsMutation,
@@ -146,11 +136,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
-  const removeItem = () => {
+  const removeItem = (selectedObject) => {
+    console.log('updateArrayhh', selectedObject)
     if (selectedObject) {
+  
       const updateArray = arrayObjectsLayer.filter(
         (each) => each.id !== selectedObject.id
       );
+
+      console.log('updateArray', updateArray)
 
       setArrayObjectsLayer(updateArray);
       setHistory((prevHistory) => prevHistory.concat([updateArray]));
@@ -337,6 +331,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setindexHistory((prevIndex) => prevIndex + 1);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        removeItem(selectedObject);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+  }, [selectedObject]);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -458,7 +461,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                       },
                     }}
                     onClick={() => {
-                      removeItem();
+                      removeItem(selectedObject);
                     }}
                   >
                     <CustomSvg
