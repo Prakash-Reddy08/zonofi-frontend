@@ -145,7 +145,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   };
 
   const createIssueThread = () => {
-    if (channelType === ChannelTypeEnum.PRINCIPAL)
+    if (loggedInUser === 'distributor')
       createIssue({
         sellerWorkspaceId: selectedPrincipalId || workspaceId,
         message: text || type,

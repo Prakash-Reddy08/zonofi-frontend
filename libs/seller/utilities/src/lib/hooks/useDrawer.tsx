@@ -11,6 +11,7 @@ import {
   LoadingSpinner,
   SHARED_SVGS,
   emailValidate,
+  fontConfig,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -94,12 +95,101 @@ export const useDrawer = ({
   const { theme } = currentTheme;
   const [errorInput, setErrorInput] = useState('');
   const [errorType, setErrorType] = useState<ErrorTypes>();
+  const [sideDropdown, setSideDropdown] = useState({ show: false, id: '' });
+  const [sideDropdownShow, setSideDropdownShow] = useState(false);
+
+  const getTextWidth = (text) => {
+    // Create a temporary off-screen div
+    const div = document.createElement('div');
+    div.style.position = 'absolute';
+    div.style.visibility = 'hidden';
+    div.style.whiteSpace = 'nowrap';
+    div.textContent = text;
+    document.body.appendChild(div);
+
+    // Get the width
+    const width = div.offsetWidth;
+
+    // Remove the temporary div
+    document.body.removeChild(div);
+
+    return width;
+  };
 
   const tabs = Object.keys(drawerConfig)?.map((key, index) => {
     const tabKey = key as DrawerKey;
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
     const tabSections = tabDetails?.sections;
+
+    const renderSubTypeDropdown = (subInputType, value) => {
+      const textWidth = getTextWidth(value);
+
+      switch (subInputType) {
+        case 'division':
+          return (
+            <div
+              style={{
+                boxShadow:
+                  '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+                borderWidth: 1,
+                borderStyle: 'solid',
+                borderColor: '#d5d5d4',
+                borderRadius: 4,
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'absolute',
+                zIndex: 97263726,
+                left: textWidth + 12,
+                marginTop: -25,
+                backgroundColor: colors.white.color,
+              }}
+            >
+              {dropdownOptions[subInputType].map((item, index) => {
+                return (
+                  <div
+                    style={{
+                      paddingLeft: 15,
+                      paddingRight: 15,
+                      justifyContent: 'space-between',
+                      display: 'flex',
+                      height: 34,
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.target as HTMLDivElement).style.backgroundColor =
+                        '#f0f0f0';
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.target as HTMLDivElement).style.backgroundColor =
+                        'transparent';
+                    }}
+                    onClick={() => {
+                      onChangeDropdown &&
+                        onChangeDropdown(item?.value, subInputType);
+                      setSideDropdown({ show: false, id: '' });
+                      setSideDropdownShow(false);
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: 14,
+                        ...fontConfig.default.segoeRegular,
+                        color: theme.text.primary,
+                      }}
+                    >
+                      {item?.label}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        default:
+          return null;
+      }
+    };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       let prefix = null;
@@ -114,6 +204,8 @@ export const useDrawer = ({
           <span style={{ fontSize: '13px' }}>{prefix}</span>
         </InputAdornment>
       ) : null;
+
+
 
       switch (drawerInput?.inputType) {
         case 'textInput':
@@ -404,11 +496,146 @@ export const useDrawer = ({
                 }}
                 slotProps={{
                   textField: {
-                    required: true,
+                    required: false,
                   },
                 }}
               />
             </LocalizationProvider>
+          );
+        case 'dropdownSubInput':
+          return (
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
+            >
+              <InputLabel id="select-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+
+              <p
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 14,
+                  position: 'absolute',
+                  marginLeft: 15,
+                }}
+              >
+                {formDetails[drawerInput?.name]?.label}
+              </p>
+
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]?.value}
+                open={sideDropdownShow}
+                onOpen={() => {
+                  setSideDropdownShow(true);
+                  onOpenDropdown &&
+                    onOpenDropdown[drawerInput?.name] &&
+                    onOpenDropdown[drawerInput?.name]();
+                }}
+                onClose={() => {
+                  setSideDropdownShow(false);
+                }}
+                onChange={(e) => {
+                  // onChangeDropdown && onChangeDropdown(e, drawerInput?.name);
+                }}
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                    },
+                  },
+                }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+                style={{
+                  borderRadius: '10px',
+                }}
+              >
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                )}
+                {dropdownOptions &&
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <div>
+                      <MenuItem
+                        key={option?.value}
+                        value={option?.value}
+                        onClick={(e) => {
+                          setSideDropdown({ show: true, id: option?.value });
+                          onOpenDropdown &&
+                            onOpenDropdown[drawerInput?.subInputType] &&
+                            onOpenDropdown[drawerInput?.subInputType](
+                              option?.value
+                            );
+                        }}
+                      >
+                        {customOptionsComponent &&
+                        customOptionsComponent[drawerInput?.name] ? (
+                          customOptionsComponent[drawerInput?.name](option)
+                        ) : (
+                          <ListItemText
+                            disableTypography
+                            primary={option?.label}
+                            sx={{ fontSize: 13, margin: 0 }}
+                          />
+                        )}
+                      </MenuItem>
+                      {sideDropdown?.show &&
+                        sideDropdown?.id === option?.value &&
+                        renderSubTypeDropdown(
+                          drawerInput?.subInputType,
+                          option?.label
+                        )}
+                    </div>
+                  ))}
+              </Select>
+
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
+            </FormControl>
           );
         default:
           return null;

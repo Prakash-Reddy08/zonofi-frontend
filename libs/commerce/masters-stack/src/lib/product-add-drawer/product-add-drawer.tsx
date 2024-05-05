@@ -402,7 +402,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-  const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
+  const onChangeDropdown = (
+    e: SelectChangeEvent<string> | any,
+    name: string
+  ) => {
     //@ts-ignore
     const selectedDropdownOptions = dropdownOptions[name];
     let selectedOption = {
@@ -412,7 +415,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
     selectedDropdownOptions?.forEach(
       (option: { value: string; label: string }) => {
-        if (option?.value === e.target.value) {
+        if (option?.value === (e?.target?.value || e)) {
           selectedOption = option;
         }
       }
@@ -433,28 +436,27 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     if (name === 'division') {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
         (division) => {
-          return division?.code === selectedOption?.value;
+          return division?.code === e;
         }
       )[0];
-
       if (selectedDivision && selectedDivision?.headDivision) {
         //@ts-ignore
-        setHeadDivisionOptions((prevState) => {
-          return [
-            ...prevState,
-            {
-              label: selectedDivision?.headDivision?.name,
-              value: selectedDivision?.headDivision?.code,
-            },
-          ];
-        });
+        // setHeadDivisionOptions((prevState) => {
+        //   return [
+        //     ...prevState,
+        //     {
+        //       label: selectedDivision?.headDivision?.name,
+        //       value: selectedDivision?.headDivision?.code,
+        //     },
+        //   ];
+        // });
         setProductDetails((prevState) => {
           return {
             ...prevState,
             headDivision: {
-              label:
-                selectedDivision?.headDivision?.name ??
-                prevState?.headDivision?.label,
+              label: selectedDivision?.headDivision?.name
+                ? `${selectedDivision?.headDivision?.name} (${selectedDivision?.name})`
+                : prevState?.headDivision?.label,
               value:
                 selectedDivision?.headDivision?.code ??
                 prevState?.headDivision?.value,
@@ -477,11 +479,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     listHeadDivisionAPI(selectedPrincipal.sellerId);
   };
 
-  const onOpenDivisionDropdown = () => {
-    if (productDetails?.headDivision?.value) {
+  const onOpenDivisionDropdown = (headDivision?: string) => {
+    if (headDivision) {
       listDivisionAPI({
         workspaceId: selectedPrincipal.sellerId,
-        headDivisionCode: productDetails?.headDivision?.value ?? '',
+        headDivisionCode: headDivision,
       });
     } else {
       listDivisionAPI({
@@ -553,6 +555,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       division: onOpenDivisionDropdown,
     },
     onChangeDropdown: onChangeDropdown,
+    
     onChangeDate: onChangeDate,
     customSectionComponent: {
       cfaLink: (
@@ -610,7 +613,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         },
         headDivision: {
           value: details?.division?.[0]?.headDivision?.code ?? '',
-          label: details?.division?.[0]?.headDivision?.name ?? '',
+          label:
+            `${details?.division?.[0]?.headDivision?.name} (${details?.division?.[0]?.name})` ??
+            '',
         },
         collection: '',
         pts: details?.price

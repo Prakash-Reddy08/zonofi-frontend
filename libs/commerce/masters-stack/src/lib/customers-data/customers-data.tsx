@@ -611,8 +611,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const shareInviteUrllink = React.useMemo(() => {
     const protocol =
       window.location.hostname === 'localhost' ? 'http' : 'https';
-    return `${protocol}://${window.location.host}/onboarding?token=${
-      shareInviteResponse?.data?.inviteDetails?.token ?? ''
+    return `${protocol}://${window.location.host}/onboarding?inviteId=${
+      shareInviteResponse?.data?.inviteId ?? ''
     }`;
   }, [shareInviteResponse]);
 

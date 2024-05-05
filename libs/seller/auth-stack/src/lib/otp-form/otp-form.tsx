@@ -90,7 +90,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
   const userId = useAppSelector(getUser).id;
@@ -188,8 +188,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
             getUserPermissions();
+          } else {
+            fetchWorkspaces();
           }
-          fetchWorkspaces();
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -273,8 +274,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
-      if (!_.isEmpty(workspaces.data)) {
+    if (workspacesResponse.isSuccess && workspacesResponse.data) {
+      if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
       } else {
         getTeamInvites()
@@ -293,7 +294,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           });
       }
     }
-  }, [workspaces]);
+  }, [workspacesResponse]);
 
   useEffect(() => {
     if (
@@ -324,7 +325,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         !isOTPInputEmpty &&
         !locked &&
         !verifyUserResponse?.isLoading &&
-        !workspaces?.isFetching &&
+        !workspacesResponse?.isFetching &&
         !getUserPermissionsResponse?.isFetching
       ) {
         onSubmit();
@@ -338,7 +339,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     isOTPInputEmpty,
     locked,
     verifyUserResponse,
-    workspaces,
+    workspacesResponse,
     getUserPermissionsResponse,
   ]);
 
@@ -379,13 +380,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [otpFromStore, emailOtpFromStore]);
 
+  useEffect(() => {
+    if (getUserPermissionsResponse?.isSuccess) {
+      fetchWorkspaces();
+    }
+  }, [getUserPermissionsResponse]);
+
   const isBtnDisabled = useMemo(() => {
     return (
       isOTPInputEmpty ||
       locked ||
       verifyUserResponse?.isLoading ||
-      workspaces?.isLoading ||
-      workspaces?.isFetching ||
+      workspacesResponse?.isLoading ||
+      workspacesResponse?.isFetching ||
       getUserPermissionsResponse?.isLoading ||
       getUserPermissionsResponse?.isFetching
     );
@@ -393,7 +400,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     isOTPInputEmpty,
     locked,
     verifyUserResponse,
-    workspaces,
+    workspacesResponse,
     getUserPermissionsResponse,
   ]);
 

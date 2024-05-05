@@ -68,7 +68,9 @@ export interface OrderDetailsHeaderProps {
   disableSaveChanges?: boolean;
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
-  fromPoDetails?: boolean;
+  showAcknowledgeBtn?: boolean;
+  showNotifyBtn?: boolean;
+  enableNotifyButton?: boolean;
   onConfirmOrder?: (coNo: string) => any;
   unconfirmedLines?: boolean;
   isConfirming?: boolean;
@@ -76,6 +78,7 @@ export interface OrderDetailsHeaderProps {
   poFileDetails?: poFileDetails;
   summaryResponse?: Customer;
   isDivisionCredit?: boolean;
+  onNotifyBuyer?: () => any;
 }
 
 interface HoverableButtonProps {
@@ -109,7 +112,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   disableSaveChanges,
   multiMappingAvailable,
   showOrderLogs = true,
-  fromPoDetails = false,
+  showAcknowledgeBtn = false,
+  showNotifyBtn,
   onConfirmOrder = () => {},
   unconfirmedLines,
   isConfirming,
@@ -117,6 +121,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   poFileDetails,
   summaryResponse,
   isDivisionCredit,
+  onNotifyBuyer,
+  enableNotifyButton,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -379,7 +385,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         </span>{' '}
         {getFormattedAmount(Math.abs(summaryResponse?.outStandingBalance ?? 0))}
       </p>
-        <p style={{ marginTop: 15 }}>
+      <p style={{ marginTop: 15 }}>
         <span style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
           OverDue Amount:
         </span>{' '}
@@ -559,52 +565,85 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />
             )}
-            {isCfaView &&
-              (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
-              !fromPoDetails && (
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: colors.middleGreen.color,
-                    borderRadius: 4,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                  }}
-                  onPress={() => {
-                    if (multiMappingAvailable) {
+            {isCfaView && showAcknowledgeBtn && (
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: colors.middleGreen.color,
+                  borderRadius: 4,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  marginRight: 8,
+                }}
+                onPress={() => {
+                  if (multiMappingAvailable) {
+                    setShowModal(true);
+                    setActiveModalType('acknowledge');
+                  } else {
+                    if (isDivisionCredit) {
                       setShowModal(true);
-                      setActiveModalType('acknowledge');
+                      setActiveModalType('acknowledgeOrder');
                     } else {
-                      if (isDivisionCredit) {
-                        setShowModal(true);
-                        setActiveModalType('acknowledgeOrder');
-                      } else {
-                        onSubmit && onSubmit();
-                      }
+                      onSubmit && onSubmit();
                     }
+                  }
+                }}
+                disabled={isDataEmpty}
+              >
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
                   }}
-                  disabled={isDataEmpty}
                 >
-                  <Text
-                    style={{
-                      ...theme.fontConfig.bold,
-                      fontSize: 16,
-                      color: colors.white.color,
-                    }}
-                  >
-                    Acknowledge Order
-                  </Text>
-                  <Icon
-                    type="material"
-                    name="check-circle"
-                    color={colors.white.color}
-                    size={16}
-                    style={{ marginLeft: 8 }}
-                  />
-                </TouchableOpacity>
-              )}
+                  {isZonoDigital ? 'Accept Order' : 'Acknowledge Order'}
+                </Text>
+                <Icon
+                  type="material"
+                  name="check-circle"
+                  color={colors.white.color}
+                  size={16}
+                  style={{ marginLeft: 8 }}
+                />
+              </TouchableOpacity>
+            )}
+            {isCfaView && showNotifyBtn && isZonoDigital && (
+              <button
+                style={{
+                  backgroundColor: enableNotifyButton ? '#4481B4' : 'grey',
+                  borderRadius: 4,
+                  color: '#FFFFFF',
+                  cursor: enableNotifyButton ? 'pointer' : 'not-allowed',
+                  padding: '8px 12px',
+                  marginRight: 8,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  border: 'none',
+                }}
+                onClick={onNotifyBuyer}
+                disabled={isDataEmpty || !enableNotifyButton}
+              >
+                <span
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
+                  }}
+                >
+                  Notify Buyer
+                </span>
+                <Image
+                  source={{ uri: SVGS.SendIcon }}
+                  style={{
+                    height: 15,
+                    width: 15,
+                  }}
+                />
+              </button>
+            )}
 
             {showReOrderIcon &&
               !isEdit &&

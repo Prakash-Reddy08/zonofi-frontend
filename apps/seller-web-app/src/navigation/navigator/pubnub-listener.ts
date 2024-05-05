@@ -1,5 +1,6 @@
 import {
   AddInfoChannelInfo,
+  ChannelDetails,
   MessageEnvelope,
   MessagePayload,
   UserData,
@@ -229,15 +230,21 @@ export const usePubnubListener = (pubnub: Pubnub) => {
       const { channel, message } = event;
       const { data, type } = message;
       if (type === 'channel') {
-        const { latestMessage, latestMessageTimeToken } =
+        const { latestMessage, latestMessageTimeToken, isActive } =
           data?.['custom'] || {};
+        const channelObj: Partial<ChannelDetails> = {
+          id: channel,
+          latestMessage,
+          latestMessageTimeToken,
+        };
+
+        if (!_.isUndefined(isActive)) {
+          channelObj.isActive = isActive;
+        }
+
         dispatch(
           upsertChannel({
-            [channel]: {
-              id: channel,
-              latestMessage,
-              latestMessageTimeToken,
-            },
+            [channel]: channelObj,
           })
         );
       }

@@ -978,6 +978,7 @@ export const OrderDetailsScreen: React.FC = () => {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
+    poFileLineId?: string,
     newLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => {
