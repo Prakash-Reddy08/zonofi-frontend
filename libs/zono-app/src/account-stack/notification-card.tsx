@@ -6,7 +6,7 @@ import { Switch } from 'react-native-paper';
 import { CheckBoxWithLabel } from './checkbox-with-label';
 import { AppId, NotificationPreference, PartyType } from '../types';
 import React from 'react';
-import { isEmpty } from 'lodash';
+import { isNull, isUndefined } from 'lodash';
 
 const trueNotification = {
   isEmail: true,
@@ -32,6 +32,10 @@ interface NotificationCard {
   onUpdateNotification: (notification: NotificationPreferences) => void;
 }
 
+const isDefined = (value) => {
+  return !(isUndefined(value) || isNull(value));
+};
+
 export const NotificationCard: React.FC<NotificationCard> = ({
   label,
   infoMessage,
@@ -39,23 +43,45 @@ export const NotificationCard: React.FC<NotificationCard> = ({
   allNotifications,
   onUpdateNotification,
 }) => {
-  const [isSwitchOn, setIsSwitchOn] = React.useState(true);
-  const [notification, setNotification] =
-    React.useState<NotificationPreferences>();
+
+  const currentNotification = React.useMemo(() => {
+    return allNotifications?.find(
+      (notification) =>
+        notification.appId === appId &&
+        notification.partyType === PartyType.BUYER
+    );
+  }, [allNotifications]);
+
+  const isAnyNotificationChecked = React.useMemo(() => {
+    if (
+      currentNotification?.[NotificationPreference.IS_EMAIL] ||
+      currentNotification?.[NotificationPreference.IS_NATIVE] ||
+      currentNotification?.[NotificationPreference.IS_SMS] ||
+      currentNotification?.[NotificationPreference.IS_WEB]
+    )
+      return true;
+    return false;
+  }, [currentNotification]);
+
+  const [isSwitchOn, setIsSwitchOn] = React.useState(isAnyNotificationChecked);
 
   const onHandleNotification = (key: string) => {
-    setNotification((prev) => ({
-      ...prev,
-      [key]: !prev?.[key],
-    }));
+    if (isDefined(currentNotification?.[key])) {
+      const value = currentNotification[key];
+      const tempNotification = {
+        ...currentNotification,
+        [key]: !value,
+      };
+      onUpdateNotification(tempNotification);
+    }
   };
 
   const allSelectionHandler = React.useCallback(
     (value: boolean) => {
       if (value) {
-        setNotification({ ...trueNotification, appId });
+        onUpdateNotification({ ...trueNotification, appId });
       } else {
-        setNotification({
+        onUpdateNotification({
           ...falseNotification,
           appId,
         });
@@ -69,47 +95,30 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       [
         {
           label: Strings.EMAIL,
-          isSelected: notification?.isEmail,
+          isSelected: currentNotification?.isEmail,
           onPress: () => onHandleNotification(NotificationPreference.IS_EMAIL),
         },
         {
           label: Strings.WEB,
-          isSelected: notification?.isWeb,
+          isSelected: currentNotification?.isWeb,
           onPress: () => onHandleNotification(NotificationPreference.IS_WEB),
         },
       ],
       [
         {
           label: Strings.APP,
-          isSelected: notification?.isNative,
+          isSelected: currentNotification?.isNative,
           onPress: () => onHandleNotification(NotificationPreference.IS_NATIVE),
         },
         {
           label: Strings.SMS,
-          isSelected: notification?.isSms,
+          isSelected: currentNotification?.isSms,
           onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
         },
       ],
     ],
-    [notification]
+    [currentNotification]
   );
-
-  React.useEffect(() => {
-    const foundNotification = allNotifications?.find(
-      (notification) =>
-        notification.appId === appId &&
-        notification.partyType === PartyType.BUYER
-    );
-    if (foundNotification) {
-      setNotification(foundNotification);
-    }
-  }, [allNotifications, appId]);
-
-  React.useEffect(() => {
-    if (!isEmpty(notification)) {
-      onUpdateNotification(notification);
-    }
-  }, [notification]);
 
   return (
     <View
@@ -157,7 +166,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
           <View key={index} style={[globalStyles.flexRow]}>
             {notification.map((item, index) => (
               <CheckBoxWithLabel
-                disabled={!isSwitchOn}
+                disabled={false}
                 key={`${index}${infoMessage}`}
                 label={item.label}
                 isSelected={item.isSelected}

@@ -18,6 +18,9 @@ export const notificationsApi = Api.injectEndpoints({
           params: {
             sellerWorkspaceId: arg.workspaceId,
           },
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
       providesTags: ['Notifications'],
