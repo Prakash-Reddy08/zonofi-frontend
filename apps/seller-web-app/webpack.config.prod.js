@@ -65,16 +65,16 @@ module.exports = composePlugins(
       })
     );
 
-    // config.plugins.push(
-    //   new WebpackObfuscator({
-    //     disableConsoleOutput: true,
-    //     stringArray: true,
-    //     stringArrayIndexShift: true,
-    //     stringArrayRotate: true,
-    //     stringArrayShuffle: true,
-    //     unicodeEscapeSequence: true,
-    //   })
-    // );
+    config.plugins.push(
+      new WebpackObfuscator({
+        disableConsoleOutput: true,
+        stringArray: true,
+        stringArrayIndexShift: true,
+        stringArrayRotate: true,
+        stringArrayShuffle: true,
+        unicodeEscapeSequence: true,
+      })
+    );
 
     // config.plugins.push(
     //   new BundleAnalyzerPlugin({
