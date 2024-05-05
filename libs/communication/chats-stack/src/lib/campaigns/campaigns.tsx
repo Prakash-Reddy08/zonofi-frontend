@@ -610,6 +610,7 @@ export const Campaigns: React.FC = () => {
                   setArrayObjectsLayer={setArrayObjectsLayer}
                   setHistory={setHistory}
                   setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
                 />
               )}
               {Tab === 'SHAPES' && (
@@ -618,6 +619,7 @@ export const Campaigns: React.FC = () => {
                   setArrayObjectsLayer={setArrayObjectsLayer}
                   setHistory={setHistory}
                   setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
                 />
               )}
               {Tab === 'TEXT' && (
@@ -625,7 +627,6 @@ export const Campaigns: React.FC = () => {
                   setArrayObjectsLayer={setArrayObjectsLayer}
                   setSelectedObject={setSelectedObject}
                   selectedSize={selectedSize}
-
                 />
               )}
             </>
