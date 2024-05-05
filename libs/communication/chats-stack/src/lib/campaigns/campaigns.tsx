@@ -116,8 +116,8 @@ export const Campaigns: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<SelectedSize>({
     width: 570,
     height: 570,
-    percentage: 96,
-  })
+    percentage: 100,
+  });
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
@@ -180,6 +180,16 @@ export const Campaigns: React.FC = () => {
   useEffect(() => {
     loadCanvasData();
   }, []);
+
+  useEffect(() => {
+    if (!_.isEmpty(selectedCanvasLayout)) {
+      setSelectedSize({
+        height: { ...(selectedCanvasLayout as any) }?.attrs?.height,
+        width: { ...(selectedCanvasLayout as any) }?.attrs?.width,
+        percentage: { ...(selectedCanvasLayout as any) }?.percentage,
+      });
+    }
+  }, [selectedCanvasLayout]);
 
   const fetchData = async (url) => {
     const response = await axios.get(url);
@@ -641,7 +651,6 @@ export const Campaigns: React.FC = () => {
               selectedStyles={selectedStyles}
               setTab={setTab}
               backgroundCanvasImage={backgroundCanvasImage}
-              canvasAreaLayout={canvasAreaLayout}
               handleStyleChange={handleStyleChange}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               selectedCanvasLayout={selectedCanvasLayout}
@@ -651,6 +660,7 @@ export const Campaigns: React.FC = () => {
               setSelectedElementType={setSelectedElementType}
               selectedElementType={selectedElementType}
               selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
             />
           )}
         </View>
@@ -664,6 +674,7 @@ export const Campaigns: React.FC = () => {
         setShowCanvas={setShowCanvas}
         setBackgroundCanvasImage={setBackgroundCanvasImage}
         setEntityId={setEntityId}
+        setSelectedSize={setSelectedSize}
       />
     </div>
   );

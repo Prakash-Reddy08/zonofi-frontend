@@ -67,10 +67,10 @@ export const TextStyle = [
 export const reSizeList = [
   {
     id: '1',
-    type: 'Instagram Post',
+    type: 'Instagram Post/Ad',
     width: 1080,
     height: 1080,
-    percentage: 67,
+    percentage: 52,
     icon: SHARED_SVGS.Instagram,
   },
   {
@@ -78,23 +78,7 @@ export const reSizeList = [
     type: 'Instagram Story',
     width: 1080,
     height: 1920,
-    percentage: 31,
-    icon: SHARED_SVGS.Instagram,
-  },
-  {
-    id: '3',
-    type: 'Instagram Ad',
-    width: 1080,
-    height: 1080,
-    percentage: 56,
-    icon: SHARED_SVGS.Instagram,
-  },
-  {
-    id: '4',
-    type: 'Instagram Post',
-    width: 1080,
-    height: 1080,
-    percentage: 56,
+    percentage: 30,
     icon: SHARED_SVGS.Instagram,
   },
   {
@@ -102,7 +86,7 @@ export const reSizeList = [
     type: 'Facebook Post',
     width: 940,
     height: 788,
-    percentage: 76,
+    percentage: 72,
     icon: SHARED_SVGS.Facebook,
   },
   {
@@ -142,7 +126,7 @@ export const reSizeList = [
     type: 'Whatsapp Ad',
     width: 192,
     height: 192,
-    percentage: 353,
+    percentage: 250,
     icon: SHARED_SVGS.WhatsApp,
   },
   {
@@ -150,7 +134,7 @@ export const reSizeList = [
     type: 'Full HD',
     width: 1920,
     height: 1080,
-    percentage: 46,
+    percentage: 53,
     icon: SHARED_SVGS.Camera,
   },
   {
@@ -158,7 +142,7 @@ export const reSizeList = [
     type: 'invitaion',
     width: 551,
     height: 551,
-    percentage: 151,
+    percentage: 104,
     icon: SHARED_SVGS.Document,
   },
   {
@@ -166,7 +150,7 @@ export const reSizeList = [
     type: 'A4',
     width: 794.35,
     height: 1122.52,
-    percentage: 71,
+    percentage: 51,
     icon: SHARED_SVGS.Document,
   },
   {
@@ -174,7 +158,7 @@ export const reSizeList = [
     type: 'Business Card',
     width: 336,
     height: 192,
-    percentage: 353,
+    percentage: 250,
     icon: SHARED_SVGS.BusinessCard,
   },
 ];

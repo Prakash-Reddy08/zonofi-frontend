@@ -37,7 +37,6 @@ export const Resize: React.FC<ResizeProps> = ({
   const [width, setWidth] = useState<number>();
   const [height, setHeight] = useState<number>();
   const [selectedId, setSelectedId] = useState<string>();
-  const [canvasSize, setCanvasSize] = useState<SelectedSize>(selectedSize);
   const theme = useContext(ThemeContext).theme;
 
   const fontStyles = {
@@ -48,7 +47,7 @@ export const Resize: React.FC<ResizeProps> = ({
   React.useEffect(() => {
     setWidth(selectedSize?.width);
     setHeight(selectedSize?.height);
-  }, []);
+  }, [selectedSize]);
 
   React.useEffect(() => {
     const selectedObj = reSizeList?.find((x) => x?.id === selectedId);
@@ -136,7 +135,9 @@ export const Resize: React.FC<ResizeProps> = ({
         <Button
           variant={'gradient'}
           text={'Resize'}
-          onPress={() => {}}
+          onPress={() => {
+            setSelectedSize({ ...selectedSize, height, width });
+          }}
           disabled={false}
           style={styles.buttonContainer2}
           gradientColors={Object.values(theme.gradientButton)}
