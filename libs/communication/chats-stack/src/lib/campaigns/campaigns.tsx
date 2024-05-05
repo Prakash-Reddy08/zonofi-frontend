@@ -623,12 +623,9 @@ export const Campaigns: React.FC = () => {
               {Tab === 'TEXT' && (
                 <Elements
                   setArrayObjectsLayer={setArrayObjectsLayer}
-                  arrayObjectsLayer={arrayObjectsLayer}
                   setSelectedObject={setSelectedObject}
-                  setHistory={setHistory}
-                  setindexHistory={setindexHistory}
-                  selectedObject={selectedObject}
-                  handleStyleChange={handleStyleChange}
+                  selectedSize={selectedSize}
+
                 />
               )}
             </>

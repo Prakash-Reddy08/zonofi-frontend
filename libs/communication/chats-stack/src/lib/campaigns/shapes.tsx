@@ -30,8 +30,11 @@ export const Shapes: React.FC<ShapesProps> = ({
             ...styles.text,
             ...{
               color: theme.text.primary,
+              lineHeight: 0,
               ...theme.fontConfig.semiBold,
               marginLeft: 10,
+              fontSize: 18,
+             
             },
           }}
         >
@@ -39,7 +42,7 @@ export const Shapes: React.FC<ShapesProps> = ({
         </p>
 
         <ScrollView
-          style={{ height: '19.1%' }}
+          style={{ height: '19.1%', marginTop: -4 }}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={true}
         >

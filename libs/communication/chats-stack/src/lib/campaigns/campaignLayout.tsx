@@ -495,7 +495,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         onMouseUp={() => setIsCanvasClicked(false)}
         onMouseEnter={() => {
           setIsCanvasHovered(true);
-          setSelectedElementType(elementEnum.BACKGROUND);
         }}
         onMouseLeave={() => setIsCanvasHovered(false)}
         style={{
@@ -504,6 +503,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             borderColor: isCanvasSelected ? '#cc66c9' : '#d5d5d4',
           },
         }}
+        // onClick={()=> {
+        //   setSelectedElementType(elementEnum.BACKGROUND);
+        // }}
         onMouseDown={(e) => {
           setIsCanvasClicked(true);
           setSelectedElementType(elementEnum.BACKGROUND);
