@@ -1,15 +1,7 @@
 import React, { useRef, useEffect, useContext, useState } from 'react';
 import SingleImage from './singleImage';
 import { CampaignHeader } from './campaignHeader';
-import {
-  Layer,
-  Stage,
-  Text,
-  Rect,
-  Group,
-  Transformer,
-  Image,
-} from 'react-konva';
+import { Layer, Stage, Text, Rect, Image } from 'react-konva';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
@@ -21,13 +13,7 @@ import {
   elementEnum,
 } from './campaigns';
 import Icon from 'react-native-easy-icon';
-import {
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import {
   useUploadWorkspaceDocumentsMutation,
@@ -44,6 +30,7 @@ import {
   CustomSvg,
   CustomFooter,
 } from '@zonofi/shared';
+import { SelectedSize } from './resize';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -59,7 +46,6 @@ interface CampaignLayoutProps {
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
   setSelectedSidebar: React.Dispatch<React.SetStateAction<string>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
-  canvasAreaLayout: (textInput: any) => JSX.Element;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
   backgroundCanvasImage: CanvasBackground;
@@ -72,6 +58,8 @@ interface CampaignLayoutProps {
   loadCanvasData: () => void;
   setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
   selectedElementType: elementEnum;
+  selectedSize: SelectedSize;
+  setSelectedSize: React.Dispatch<React.SetStateAction<SelectedSize>>;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -85,7 +73,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   setindexHistory,
   setSelectedSidebar,
   setTab,
-  canvasAreaLayout,
   selectedStyles,
   handleStyleChange,
   backgroundCanvasImage,
@@ -96,32 +83,34 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   loadCanvasData,
   setSelectedElementType,
   selectedElementType,
+  selectedSize,
+  setSelectedSize,
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const trRef = React.useRef() as any;
-  const windowWidth = useWindowDimensions().width;
   const [rectElement, setRectElement] = useState<StylesObj>();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isCanvasHovered, setIsCanvasHovered] = useState(false);
   const [isCanvasClicked, setIsCanvasClicked] = useState(false);
-  const [percentage, setPercentage] = useState(96);
 
   const [popup, setPopup] = useState({
     id: '',
     active: false,
   });
 
-  const width = Math.round(
-    (percentage / 100) * (selectedCanvasLayout?.attrs?.width ?? 570)
+  const stageWidth = Math.round(
+    (selectedSize?.percentage / 100) * selectedSize?.width
   );
-  const height = Math.round(
-    (percentage / 100) * (selectedCanvasLayout?.attrs?.height ?? 570)
+  const stageHeight = Math.round(
+    (selectedSize?.percentage / 100) * selectedSize?.height
   );
 
-  const scale = percentage / 100;
+  const scaleX = stageWidth / selectedSize?.width;
+  const scaleY = stageHeight / selectedSize?.height;
+
+  const scale = selectedSize?.percentage / 100;
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -147,11 +136,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
-  const removeItem = () => {
+  const removeItem = (selectedObject) => {
+    console.log('updateArrayhh', selectedObject)
     if (selectedObject) {
+  
       const updateArray = arrayObjectsLayer.filter(
         (each) => each.id !== selectedObject.id
       );
+
+      console.log('updateArray', updateArray)
 
       setArrayObjectsLayer(updateArray);
       setHistory((prevHistory) => prevHistory.concat([updateArray]));
@@ -178,7 +171,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     const data = stage.toJSON();
     const stageData = JSON.parse(data);
     stageData.preview = dataURL;
+    stageData.percentage = selectedSize?.percentage;
     stageData.entityId = entityId;
+    stageData.attrs.width = selectedSize?.width;
+    stageData.attrs.height = selectedSize?.height;
     const modifiedJson = JSON.stringify(stageData);
 
     const response = await upload({
@@ -208,7 +204,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
   const handlePercentageChange = (event) => {
     const newPercentage = parseInt(event.target.value);
-    setPercentage(newPercentage);
+    setSelectedSize({ ...selectedSize, percentage: newPercentage });
   };
 
   const onDownload = async () => {
@@ -319,8 +315,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
-      // setVirtualHeight(selectedCanvasLayout?.attrs?.height);
-      // setVirtualWidth(selectedCanvasLayout?.attrs?.width);
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -336,6 +330,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
     setindexHistory((prevIndex) => prevIndex + 1);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        removeItem(selectedObject);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+  }, [selectedObject]);
 
   return (
     <View style={styles.container}>
@@ -412,8 +415,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
       {arrayObjectsLayer &&
         arrayObjectsLayer.map((item, index) => {
-          // const scaledX = item.x * scale;
-          const scaledY = item.y * scale;
+          const scaledX = item.x * scaleX;
+          const scaledY = item.y * scaleY;
           return (
             item?.id === selectedObject?.id && (
               <div
@@ -421,7 +424,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   ...styles.canvasToolTipContainer,
                   ...{
                     top: scaledY + 80,
-                    left: item?.x + 78 + item?.width / 2,
+                    left: item?.x + 152 + item?.width / 2,
                   },
                 }}
               >
@@ -458,7 +461,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                       },
                     }}
                     onClick={() => {
-                      removeItem();
+                      removeItem(selectedObject);
                     }}
                   >
                     <CustomSvg
@@ -487,12 +490,11 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
       <Stage
         ref={stageRef}
-        width={width}
-        height={height}
+        width={stageWidth}
+        height={stageHeight}
         onMouseUp={() => setIsCanvasClicked(false)}
         onMouseEnter={() => {
           setIsCanvasHovered(true);
-          setSelectedElementType(elementEnum.BACKGROUND);
         }}
         onMouseLeave={() => setIsCanvasHovered(false)}
         style={{
@@ -501,6 +503,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
             borderColor: isCanvasSelected ? '#cc66c9' : '#d5d5d4',
           },
         }}
+        // onClick={()=> {
+        //   setSelectedElementType(elementEnum.BACKGROUND);
+        // }}
         onMouseDown={(e) => {
           setIsCanvasClicked(true);
           setSelectedElementType(elementEnum.BACKGROUND);
@@ -510,13 +515,13 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           }
         }}
       >
-        <Layer scaleX={scale} scaleY={scale}>
+        <Layer scaleX={scaleX} scaleY={scaleY}>
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-              width={width}
+              width={selectedSize?.width}
               zIndex={-1}
-              height={height}
+              height={selectedSize?.height}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
               background
@@ -527,8 +532,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           ) : (
             <Rect
               {...rectElement}
-              width={window.innerWidth}
-              height={window.innerHeight}
+              width={selectedSize?.width}
+              height={selectedSize?.height}
               zIndex={-1}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
@@ -559,7 +564,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                   onSelect={() => {
                     setSelectedObject(item);
                     item.type === 'ShapeImage'
-                      ? setSelectedElementType(elementEnum.SHAPE) 
+                      ? setSelectedElementType(elementEnum.SHAPE)
                       : setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
@@ -655,14 +660,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
               <input
                 type="range"
                 min="0"
-                max="200"
-                value={percentage}
+                max="250"
+                value={selectedSize?.percentage}
                 onChange={(e) => {
                   handlePercentageChange(e);
                 }}
                 className="range-input"
               />
-              <span>{percentage}%</span>
+              <span>{selectedSize?.percentage}%</span>
             </label>
           </div>
         </div>

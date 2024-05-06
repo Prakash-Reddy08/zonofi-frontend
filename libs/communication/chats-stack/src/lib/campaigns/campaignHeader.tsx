@@ -64,6 +64,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const [colorsActive, setColorsActive] = useState(false);
   const [backgroundsActive, setBackgroundsActive] = useState(false);
   const [fontFamilyActive, setFontFamilyActive] = useState(false);
+  const [backgroundImageActive, setBackgroundImageActive] =  useState(false);
+  const [resizeActive, setResizeActive] = useState(false);
 
   const { theme } = currentTheme;
 
@@ -282,7 +284,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             ? styles.activeStyleButton
             : {
                 backgroundColor:
-                  popup.id === 'Backgrounds' && popup.active
+                  popup.id === 'Background Colour' && popup.active
                     ? '#f3f2f5'
                     : 'transparent',
               }),
@@ -291,6 +293,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         onClick={() => {
           setTab('');
           setBackgroundsActive(!backgroundsActive);
+          setBackgroundImageActive(false)
+          setResizeActive(false)
           setSelectedSidebar('backgrounds');
           setColorsActive(false);
           setFontFamilyActive(false);
@@ -320,7 +324,84 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           />
         )}
       </div>,
-      'Backgrounds'
+      'Background Colour'
+    );
+
+  const renderPhotoEditTool = () =>
+    getToolTip(
+      <div
+        style={{
+          ...styles.styleButton,
+          ...(backgroundImageActive
+            ? styles.activeStyleButton
+            : {
+                backgroundColor:
+                  popup.id === 'Background Image' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              }),
+          ...{ height: 25, width: 25 },
+        }}
+        onClick={() => {
+          setTab('');
+          setBackgroundImageActive(!backgroundImageActive)
+          setBackgroundsActive(false);
+          setResizeActive(false)
+          setSelectedSidebar('backgroundImage');
+          setColorsActive(false);
+          setFontFamilyActive(false);
+        }}
+      >
+        {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
+          <img
+            style={styles.imageStyles}
+            src={backgroundCanvasImage?.backgroundImage}
+            alt=""
+          />
+        ) : (
+          <Image
+            source={{ uri: SHARED_SVGS.PhotoIcon }}
+            style={{height: 29, width: 29}}
+          />
+        )}
+      </div>,
+      'Background Image'
+    );
+
+  const renderResizeTool = () =>
+    getToolTip(
+      <div
+        style={{
+          ...styles.styleButton,
+          ...(resizeActive
+            ? styles.activeStyleButton
+            : {
+                backgroundColor:
+                  popup.id === 'Resize' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              }),
+          ...{ height: 25, width: 24 },
+        }}
+        onClick={() => {
+          setTab('');
+          setBackgroundsActive(false);
+          setSelectedSidebar('resize');
+          setColorsActive(false);
+          setFontFamilyActive(false);
+          setResizeActive(!resizeActive)
+
+        }}
+      >
+        <Icon
+          name="size-fullscreen"
+          type="simple-line-icon"
+          size={18}
+          color="#10171a"
+          style={{height: 26, width: 18 , display: 'flex', alignItems: 'center'}}
+        />
+      </div>,
+      'Resize'
     );
 
   const tools = {
@@ -618,7 +699,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         )}
       </>
     ),
-    [elementEnum.BACKGROUND]: <>{renderBackgroundColorTool()}</>,
+    [elementEnum.BACKGROUND]: (
+      <>
+        {renderBackgroundColorTool()}
+        {renderPhotoEditTool()}
+        {renderResizeTool()}
+      </>
+    ),
 
     [elementEnum.SHAPE]: <>{renderBackgroundColorTool()}</>,
     [elementEnum.NONE]: null,
@@ -659,6 +746,10 @@ const styles = StyleSheet.create({
     height: 5,
     width: 22,
     borderRadius: 5,
+  },
+  flexCenter: {
+    display: 'flex',
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
