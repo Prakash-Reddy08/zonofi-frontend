@@ -19,6 +19,11 @@ import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef } from 'react';
 
+
+export interface OrderSummaryDetails {
+  netOrderValue: number;
+  schemeSavings: number;
+}
 interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
@@ -33,6 +38,7 @@ interface ApproveFooterProps {
     toggleBtn: boolean
   ) => any;
   showNotify: boolean;
+  orderSummaryDetails: OrderSummaryDetails;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -44,6 +50,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   highlightBtn,
   keyboardHandler,
   showNotify,
+  orderSummaryDetails,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -145,8 +152,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   return (
     <OrderLevelDiscount>
       <footer>
-        <div>
-          <span
+        <div style={{ paddingTop: 8 }}>
+          {/* <span
             style={{
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
@@ -155,8 +162,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             className="comms-font-size-heading-large"
           >
             {skuCount}
-          </span>
-          <span
+          </span> */}
+          {/* <span
             style={{
               ...theme.fontConfig.regular,
               color: theme.text.primary,
@@ -165,8 +172,65 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           >
             {'  '}
             {`Product${skuCount > 1 ? 's' : ''}`}
+          </span> */}
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span style={{}}>
+              <span
+                style={{
+                  ...theme.fontConfig.bold,
+                  color: theme.text.primary,
+
+                  fontSize: 14,
+                }}
+              >
+                {`₹${
+                  orderSummaryDetails?.netOrderValue?.toLocaleString() || 0
+                }`}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+
+                  fontSize: 10,
+                  marginLeft: 4,
+                }}
+              >
+                Net Order Value
+              </span>
+            </span>
+            <span>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: '#2ABB7F',
+
+                  fontSize: 10,
+                  fontStyle: 'italic',
+                }}
+              >
+                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+                 Scheme Savings •`}
+              </span>
+              <button
+                style={{
+                  color: '#0067FF',
+                  ...theme.fontConfig.semiBold,
+
+                  fontSize: 10,
+                }}
+              >
+                + add discount
+              </button>
+            </span>
           </span>
-          <button>+ add discount</button>
         </div>
         <div className="button-container">
           {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
