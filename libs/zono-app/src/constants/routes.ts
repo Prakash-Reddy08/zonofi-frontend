@@ -12,6 +12,7 @@ export const ZONOAPPROUTES = {
   ORDER_STACK: 'OrderStack',
   RETURNS_STACK: 'ReturnsStack',
   ACCOUNT_STACK: 'AccountStack',
+  THREADS_STACK: 'ThreadsStack',
   ONBOARDING_SCREEN: 'OnboardingScreen',
   LOGIN_SCREEN: 'LoginScreen',
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
@@ -59,4 +60,5 @@ export const ZONOAPPROUTES = {
   SELLER_SCREEN: 'SellerScreen',
   OFFERS_SCREEN: 'OffersScreen',
   REORDER_SUCCESS_SCREEN: 'ReorderSuccessScreen',
+  CONVERSATION_SCREEN: 'ConversationScreen',
 } as const;

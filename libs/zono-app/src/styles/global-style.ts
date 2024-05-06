@@ -775,6 +775,10 @@ export const globalStyles = StyleSheet.create({
   borderRd32: {
     borderRadius: 32,
   },
+  borderRdTop16: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
@@ -1053,6 +1057,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold24: {
     fontSize: 24,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold34: {
+    fontSize: 34,
     ...fonts.ttHovesDemiBold,
   },
 

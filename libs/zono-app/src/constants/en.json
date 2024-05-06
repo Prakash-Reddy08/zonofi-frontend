@@ -632,5 +632,8 @@
   "LR_DETAILS": "LR DETAILS",
   "X_PRODUCTS_INVOICED": "X PRODUCTS INVOICED",
   "INVOICED_ITEMS": "Invoiced Items:",
-  "INVOICED_AMOUNT": "Invoiced Amount:"
+  "INVOICED_AMOUNT": "Invoiced Amount:",
+  "ISSUES": "Issues",
+  "GROUPS": "Groups",
+  "EMPTY_CHANNEL_MESSAGE": "This is very beginning conversation with your buyer. Only two of you are in the Conversation."
 }
