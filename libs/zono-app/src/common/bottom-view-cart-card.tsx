@@ -5,8 +5,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 interface CartProps {
-  totalManualSkuCounts?: number;
-  totalManualOrderValue?: number;
+  totalSkuCounts?: number;
+  totalOrderValue?: number;
   gradientColors?: any;
   onPress?: () => void;
   disabled: boolean;
@@ -14,8 +14,8 @@ interface CartProps {
 }
 
 export const ViewCart: React.FC<CartProps> = ({
-  totalManualSkuCounts = 0,
-  totalManualOrderValue = 0,
+  totalSkuCounts = 0,
+  totalOrderValue = 0,
   gradientColors = {},
   onPress,
   disabled = false,
@@ -31,7 +31,7 @@ export const ViewCart: React.FC<CartProps> = ({
           position: 'absolute',
           bottom: 0,
           width: ACTUAL_WIDTH,
-          height: ACTUAL_HEIGHT * 0.15,
+          height: ACTUAL_HEIGHT * 0.07,
         },
         globalStyles.alignSelfCenter,
         globalStyles.p12,
@@ -69,7 +69,7 @@ export const ViewCart: React.FC<CartProps> = ({
                 fonts.ttHovesMedium,
               ]}
             >
-              {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
+              {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
             </Text>
             <Text
               style={[

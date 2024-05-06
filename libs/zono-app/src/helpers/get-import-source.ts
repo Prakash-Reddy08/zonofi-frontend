@@ -34,6 +34,11 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
       textColor = colors['lightTheme'].boysenBerry;
       backgroundColor = colors['lightTheme'].boysenberryOpacity20;
       break;
+    case ImportSourceEnum.SALES:
+      text = Strings.SALESMAN;
+      textColor = colors['lightTheme'].boysenBerry;
+      backgroundColor = colors['lightTheme'].boysenberryOpacity20;
+      break;
     default:
       text = Strings.MANUAL;
       textColor = colors['lightTheme'].crayolaBlue;
