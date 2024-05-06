@@ -12,6 +12,8 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+export type DiscountType = 'percent' | 'direct';
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -56,6 +58,12 @@ export interface CreateOrderResponse {
   poFileLineId?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+
+  divisionId: any;
+  headDivisionId: any;
+  importSource: string;
+  splitBy: string;
+  showPrice: boolean;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -1235,7 +1243,7 @@ export interface POLines {
   orderId?: number;
   proratedLinePriceWithTax?: string;
   proratedUnitPriceWithTax?: string;
-  sequence?: string | null;
+  sequence?: number;
   linePrice?: string;
   linePriceWithTax?: string;
   discountedLinePrice?: string;
@@ -1335,6 +1343,24 @@ export interface PoOrderDetailsResponse {
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+}
+
+export interface PoDetailsSummaryData {
+  totalWithTax: string;
+  tax: string;
+  skuCount: string;
+  importSource: string;
+  orderedBy: string;
+  userType: string;
+  discount: string;
+  invoiceSummary: {
+    totalAmount: string;
+    discount: string;
+    taxAmount: string;
+    totalQty: string;
+  };
+  uploadedDate: string;
+  orderStatus: string;
 }
 
 export interface PODivision {
@@ -1626,6 +1652,8 @@ export interface UpdatedLine {
   quantity: string;
   orderLineId?: number;
   unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface UpdateOrderResponse {

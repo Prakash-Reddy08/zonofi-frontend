@@ -14,7 +14,7 @@ import {
   EntityEnum,
   getSelectedPrincipalAccount,
   useAppSelector,
-  getCurrentChannelId,
+  store,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
 import { Z_SVGS } from '../assets';
@@ -47,7 +47,7 @@ export const triggerToast = ({
   notificationType,
   channelId,
 }: triggerToastProps) => {
-  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const currentChannelId = store.getState().commsData.currentChannelId;
 
   console.log('currentChannelId: ', currentChannelId);
   console.log('channelId: ', channelId);

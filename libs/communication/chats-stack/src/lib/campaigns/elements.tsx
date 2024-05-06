@@ -7,38 +7,33 @@ import { Hoverable } from 'react-native-web-hover';
 import {
   View,
   TextInput,
-  Button,
   StyleSheet,
   Text,
   TouchableOpacity,
-  ScrollView,
-  Image,
 } from 'react-native';
 
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, SHARED_SVGS, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  SHARED_SVGS,
+  colors,
+  Button,
+  fontConfig,
+} from '@zonofi/shared';
+import { SelectedSize } from './resize';
 
 interface ElementsProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
-  arrayObjectsLayer: StylesObj[];
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
-  selectedObject: StylesObj;
-  setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
-  setindexHistory: React.Dispatch<React.SetStateAction<number>>;
-  handleStyleChange: (selectedObject: StylesObj) => void;
+  selectedSize: SelectedSize;
 }
 
 export const Elements: React.FC<ElementsProps> = ({
   setArrayObjectsLayer,
-  arrayObjectsLayer,
   setSelectedObject,
-  selectedObject,
-  setHistory,
-  setindexHistory,
-  handleStyleChange,
+  selectedSize,
 }) => {
   const [text, setText] = useState('');
-
 
   const changeEl = (value) => {
     setText(value);
@@ -49,6 +44,29 @@ export const Elements: React.FC<ElementsProps> = ({
   const updateText = (eachButton) => {
     setArrayObjectsLayer((prevArray) => [...prevArray, eachButton]);
     setSelectedObject(eachButton);
+  };
+
+  const canvasWidth = selectedSize?.width;
+  const canvasHeight = selectedSize?.height;
+
+  const calculateFontSize = (size: number) => {
+    return Math.min(canvasWidth, canvasHeight) * size;
+  };
+
+  const calculateWidth = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.38;
+  };
+
+  const calculateHeight = (size) => {
+    return Math.min(canvasWidth, canvasHeight) * size;
+  };
+
+  const calculateX = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.1;
+  };
+
+  const calculateY = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.1;
   };
 
   const addButton = () => {
@@ -62,12 +80,12 @@ export const Elements: React.FC<ElementsProps> = ({
       textYTextArea: 0,
       textXTextArea: 0,
       textValue: text,
-      fontSize: 18,
+      fontSize: calculateFontSize(0.043),
       fontFamily: 'Arial',
-      width: 300,
-      y: 100,
-      x: 100,
-      height: 100,
+      width: calculateWidth(),
+      y: calculateX(),
+      x: calculateY(),
+      height: calculateHeight(0.24),
       fontStyle: 'normal',
       align: 'left',
       id: uniqueId,
@@ -79,30 +97,8 @@ export const Elements: React.FC<ElementsProps> = ({
     setText('');
   };
 
-
   return (
     <View style={styles.container}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={[
-            styles.textArea,
-            { borderColor: theme.enableEdit ? theme.text.primary : '#bfc4c8' },
-          ]}
-          placeholder="Type something"
-          placeholderTextColor="grey"
-          numberOfLines={5}
-          multiline={true}
-          value={text}
-          onChangeText={changeEl}
-        />
-        <TouchableOpacity style={styles.addButton} onPress={addButton}>
-          <Text
-            style={[styles.addButtonText, { ...theme.fontConfig.semiBold }]}
-          >
-            Add
-          </Text>
-        </TouchableOpacity>
-      </View>
       <Text
         style={[
           styles.title,
@@ -118,8 +114,24 @@ export const Elements: React.FC<ElementsProps> = ({
           <TouchableOpacity
             key={index}
             onPress={() => {
-              updateText({ ...eachButton, id: uuidv4() });
+              updateText({
+                ...eachButton,
+                x: calculateX(),
+                y: calculateY(),
+                height: calculateHeight(0.05),
+                width: calculateWidth(),
+                fontSize: calculateFontSize(
+                  eachButton.textValue === 'Create Body Text'
+                    ? 0.043
+                    : eachButton.textValue === 'Create Sub Text'
+                    ? 0.04
+                    : 0.05
+                ),
+                id: uuidv4(),
+              });
             }}
+            //Add Body
+            //Add Sub Text
             style={[styles.button]}
           >
             <Text
@@ -135,23 +147,52 @@ export const Elements: React.FC<ElementsProps> = ({
           </TouchableOpacity>
         ))}
       </View>
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={[
+            styles.textArea,
+            { borderColor: theme.enableEdit ? theme.text.primary : '#bfc4c8' },
+          ]}
+          placeholder="Type something"
+          placeholderTextColor="grey"
+          numberOfLines={5}
+          multiline={true}
+          value={text}
+          onChangeText={changeEl}
+        />
+
+        <div>
+          <Button
+            variant={'gradient'}
+            text={'Add'}
+            onPress={addButton}
+            disabled={false}
+            style={styles.buttonContainer2}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          />
+        </div>
+      </View>
     </View>
   );
 };
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginHorizontal: 10,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    margin: 10,
-    marginHorizontal: 20,
-    marginBottom: 8,
+    flexDirection: 'column',
+    marginHorizontal: 10,
+    marginVertical: 8,
+    marginBottom: 12,
   },
   textArea: {
     flex: 1,
-    height: 80,
+    maxHeight: 75,
     borderColor: '#666',
     borderWidth: 1,
     paddingHorizontal: 8,
@@ -163,19 +204,21 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    marginHorizontal: 20,
-    marginBottom: 8,
+    marginVertical: 8
   },
   buttonContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginHorizontal: 20,
+    marginHorizontal: 10,
   },
   button: {
+    width: '100%',
+    height: 39,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
     borderRadius: 5,
-    margin: 5,
+    marginVertical: 5,
     backgroundColor: '#f0f0f0',
   },
   textInput: {
@@ -228,5 +271,20 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: '#067bec',
     fontSize: 16,
+  },
+  buttonContainer2: {
+    borderRadius: 4,
+    height: 32,
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 8
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 14,
+    textAlign: 'center',
   },
 });

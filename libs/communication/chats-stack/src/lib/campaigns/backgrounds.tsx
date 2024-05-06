@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
-import { StylesObj, CanvasBackground } from './campaigns';
+import { StylesObj, CanvasBackground, elementEnum } from './campaigns';
 import { v4 as uuidv4 } from 'uuid';
 import { defaultColorCodes } from './defaultColors';
 import { backgrounds } from './stickerdata';
+import { Buffer } from 'buffer';
 
 import {
   View,
@@ -46,7 +47,8 @@ interface BackgroundsProps {
   setBackgroundCanvasImage: React.Dispatch<
     React.SetStateAction<CanvasBackground>
   >;
-  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>
+  setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedElementType: elementEnum;
 }
 
 interface Gradient {
@@ -63,7 +65,8 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   setindexHistory,
   handleStyleChange,
   setBackgroundCanvasImage,
-  setShowCanvas
+  setShowCanvas,
+  selectedElementType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -72,10 +75,13 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [colourPopup, setColourPopup] = useState(false);
   const [color, setColor] = useState('#4072D2');
   const [colorId, setColorId] = useState('');
-  const [backgroundsData, setBackgroundData] = useState<any[]>([])
+  const [backgroundsData, setBackgroundData] = useState<any[]>([]);
   const [loadedGradientColors, setLoadedGradientColor] = useState<Gradient[]>(
     []
   );
+  const [defaultGradientColors, setDefaultGradientColors] = useState<
+    Gradient[]
+  >([]);
 
   const gradientDirections = [
     'to bottom',
@@ -93,6 +99,47 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
   const [backgroundPalettes, setBackgroundPalettes] = useState<
     BackgroundPalette[]
   >([]);
+  const [photoBackgroundPalettes, setphotoBackgroundPalettes] = useState<
+    BackgroundPalette[]
+  >([]);
+
+  const defaultColors: BackgroundPalette[] = defaultColorCodes?.map(
+    (x, index) => ({
+      backgroundId: `${index}`,
+      backgroundCode: x,
+    })
+  );
+
+  const getloadedGradientsPalettes = (list: string[][]) => {
+    return list?.map((data: string[]) => ({
+      direction: 'to right',
+      colors: data,
+    }));
+  };
+
+  React.useEffect(() => {
+    const loadedGradients = [
+      ['#a6a6a6', '#ffffff'],
+      ['#fff7ad', '#ffa9f9'],
+      ['#cdffd8', '#94b9ff'],
+    ];
+    const defaultGradients = [
+      ['#000000', '#737373'],
+      ['#000000', '#c89116'],
+      ['#000000', '#3533cd'],
+      ['#ff3131', '#ff914d'],
+      ['#ff5757', '#8c52ff'],
+      ['#5170ff', '#ff66c4'],
+      ['#004aad', '#cb6ce6'],
+      ['#8c52ff', '#5ce1e6'],
+      ['#5de0e6', '#004aad'],
+      ['#ffde59', '#ff914d'],
+      ['#ff66c4', '#ffde59'],
+      ['#8c52ff', '#ff914d'],
+    ];
+    setLoadedGradientColor(getloadedGradientsPalettes(loadedGradients));
+    setDefaultGradientColors(getloadedGradientsPalettes(defaultGradients));
+  }, []);
 
   const getStartEnd = (direction: string) => {
     switch (direction) {
@@ -165,15 +212,34 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
       setindexHistory((prevIndex) => prevIndex + 1);
     }
   };
-
-  useEffect(() => {
-    const defaultBackgrounds = ['#FFFFFF', '#fe904d', '#7ed957', '#ca6de4'];
-
-    const backgroundPalettes = defaultBackgrounds?.map((x) => ({
+  const getBackgroundColorPalettes = (
+    list: string[]
+  ): {
+    backgroundId: string;
+    backgroundCode: string;
+  }[] => {
+    return list?.map((x) => ({
       backgroundId: uuidv4(),
       backgroundCode: x,
     }));
-    setBackgroundPalettes(backgroundPalettes);
+  };
+  useEffect(() => {
+    const defaultBackgrounds = [
+      '#cf703b',
+      '#ebdacc',
+      '#70c1cf',
+      '#d1c39c',
+      '#516f96',
+      '#FFFFFF',
+    ];
+    const photoBackgrounds = ['#3b3b47', '#5c5b67', '#918b91', '#dbc9c0'];
+
+    // const backgroundPalettes = defaultBackgrounds?.map((x) => ({
+    //   backgroundId: uuidv4(),
+    //   backgroundCode: x,
+    // }));
+    setBackgroundPalettes(getBackgroundColorPalettes(defaultBackgrounds));
+    setphotoBackgroundPalettes(getBackgroundColorPalettes(photoBackgrounds));
   }, []);
 
   const [popup, setPopup] = useState({
@@ -181,20 +247,18 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     active: false,
   });
 
-
   const getBackgroundsData = async () => {
     const backgroundData_ = backgrounds?.map(async (x) => {
       const backgroundUrl = await convertImageUrlToBase64(x);
-      return backgroundUrl
+      return backgroundUrl;
     });
     const result: any[] = await Promise.all(backgroundData_);
     setBackgroundData(result);
-  }
-
+  };
 
   useEffect(() => {
-    getBackgroundsData()
-  },[])
+    getBackgroundsData();
+  }, []);
 
   const inputRef = useRef(null) as any;
 
@@ -242,7 +306,10 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 Directions
               </p>
               <div
-                style={{ ...styles.directionContainer, ...{ marginTop: -19 } }}
+                style={{
+                  ...styles.directionContainer,
+                  ...{ marginTop: -19, position: 'relative', zIndex: 23234234 },
+                }}
               >
                 {gradientDirections?.map((x) => (
                   <p
@@ -404,23 +471,71 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   },
                 }}
                 onClick={() => {
-                  setBackgroundCanvasImage({
-                    backgroundImage: '',
-                    backgroundColor: data?.backgroundCode,
-                    backgroundGradients: {
-                      fillLinearGradientStartPoint: {
-                        x: 0,
-                        y: 0
+                  if (selectedElementType === elementEnum?.SHAPE) {
+                    const index = arrayObjectsLayer?.findIndex(
+                      (item) => item?.id === selectedObject?.id
+                    );
+                    if (arrayObjectsLayer[index]) {
+                      const updateObject = { ...arrayObjectsLayer[index] };
+                      const svgString = updateObject?.src.replace(
+                        /^data:image\/svg\+xml;base64,/,
+                        ''
+                      );
+                      const decodedSVG = Buffer.from(
+                        svgString,
+                        'base64'
+                      ).toString('utf-8');
+                      const removedLightGrey = decodedSVG.replace(
+                        'lightgray',
+                        data?.backgroundCode
+                      );
+                      const modifiedSVG = removedLightGrey.replace(
+                        /fill="#[a-fA-F0-9]{6}"/g,
+                        `fill="${data?.backgroundCode}"`
+                      );
+                      const base64ModifiedSVG =
+                        Buffer.from(modifiedSVG).toString('base64');
+
+                      const updatedData = {
+                        ...updateObject,
+                        src: `data:image/svg+xml;base64,${base64ModifiedSVG}`,
+                      };
+
+                      const newArrayObjectLayer = arrayObjectsLayer?.map(
+                        (x) => {
+                          if (x?.id === selectedObject?.id) {
+                            return updatedData;
+                          } else {
+                            return x;
+                          }
+                        }
+                      );
+                      setSelectedObject(updatedData);
+                      setArrayObjectsLayer(newArrayObjectLayer);
+                      setHistory((prevHistory) =>
+                        prevHistory.concat([newArrayObjectLayer])
+                      );
+                      setindexHistory((prevIndex) => prevIndex + 1);
+                    }
+                  } else {
+                    setBackgroundCanvasImage({
+                      backgroundImage: '',
+                      backgroundColor: data?.backgroundCode,
+                      backgroundGradients: {
+                        fillLinearGradientStartPoint: {
+                          x: 0,
+                          y: 0,
+                        },
+                        fillLinearGradientEndPoint: {
+                          x: 0,
+                          y: 0,
+                        },
+                        fillLinearGradientColorStops: [],
+                        fillPriority: '',
                       },
-                      fillLinearGradientEndPoint: {
-                        x: 0,
-                        y: 0
-                      },
-                      fillLinearGradientColorStops: [],
-                      fillPriority: ''
-                    },
-                  });
-                  handleBackgroundChange(data?.backgroundCode);
+                    });
+                    handleBackgroundChange(data?.backgroundCode);
+                  }
                   !isDefault && setColourPopup(!colourPopup);
                 }}
               >
@@ -482,17 +597,75 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 },
               }}
               onClick={() => {
-                setBackgroundCanvasImage({
-                  backgroundImage: '',
-                  backgroundColor: '',
-                  backgroundGradients: {
-                    fillLinearGradientStartPoint: linearGradient.start,
-                    fillLinearGradientEndPoint: linearGradient.end,
-                    fillLinearGradientColorStops: linearGradient.colors,
-                    fillPriority: 'linear-gradient',
-                  },
-                });
-                handleBackgroundChange(gradientBackground);
+                if (selectedElementType === elementEnum?.SHAPE) {
+                  const index = arrayObjectsLayer?.findIndex(
+                    (item) => item?.id === selectedObject?.id
+                  );
+                  if (arrayObjectsLayer[index]) {
+                    const updateObject = { ...arrayObjectsLayer[index] };
+                    const svgString = updateObject?.src.replace(
+                      /^data:image\/svg\+xml;base64,/,
+                      ''
+                    );
+                    const decodedSVG = Buffer.from(
+                      svgString,
+                      'base64'
+                    ).toString('utf-8');
+                    const removedLightGrey = decodedSVG.replace(
+                      'lightgray',
+                      '#1f1f1f'
+                    );
+
+                    let modifiedSVG = removedLightGrey;
+
+                    // console.log('modifiedSVG', modifiedSVG)
+                    linearGradient.colors.forEach((color, index) => {
+                      const regex = new RegExp(
+                        `stop-color="#[a-fA-F0-9]{6}"`,
+                        'g'
+                      );
+                      modifiedSVG = modifiedSVG.replace(
+                        regex,
+                        `stop-color="${color}"`
+                      );
+                    });
+
+                    const base64ModifiedSVG =
+                      Buffer.from(modifiedSVG).toString('base64');
+
+                    const updatedData = {
+                      ...updateObject,
+                      src: `data:image/svg+xml;base64,${base64ModifiedSVG}`,
+                    };
+
+                    const newArrayObjectLayer = arrayObjectsLayer?.map((x) => {
+                      if (x?.id === selectedObject?.id) {
+                        return updatedData;
+                      } else {
+                        return x;
+                      }
+                    });
+                    setSelectedObject(updatedData);
+                    setArrayObjectsLayer(newArrayObjectLayer);
+                    setHistory((prevHistory) =>
+                      prevHistory.concat([newArrayObjectLayer])
+                    );
+                    setindexHistory((prevIndex) => prevIndex + 1);
+                  }
+                } else {
+                  setBackgroundCanvasImage({
+                    backgroundImage: '',
+                    backgroundColor: '',
+                    backgroundGradientString: gradientBackground,
+                    backgroundGradients: {
+                      fillLinearGradientStartPoint: linearGradient.start,
+                      fillLinearGradientEndPoint: linearGradient.end,
+                      fillLinearGradientColorStops: linearGradient.colors,
+                      fillPriority: 'linear-gradient',
+                    },
+                  });
+                  handleBackgroundChange(gradientBackground);
+                }
               }}
             >
               <div
@@ -515,55 +688,9 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
     });
   };
 
-  const getBackgrounds = () => {
-    return (
-      <div style={styles.backgroundContainer}>
-        {backgroundsData?.map((src) => (
-          <img
-            src={src}
-            alt={src}
-            style={styles.backgroundStyles}
-            onClick={() =>
-              setBackgroundCanvasImage({
-                backgroundImage: src,
-                backgroundColor: '',
-              })
-            }
-          />
-        ))}
-      </div>
-    );
-  };
-
   return (
     <View style={styles.container}>
       <View style={styles.colorsContainer}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => {
-            setHistory([]);
-            setShowCanvas(false);
-          }}>
-          <Icon
-            type="antdesign"
-            name="left"
-            color="#000000"
-            size={16}
-            style={{ marginRight: 10 }}
-          />
-        </TouchableOpacity>
-  
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            fontSize: 16,
-            marginBottom: 3,
-          }}
-        >
-          Back to Templates
-        </Text>
-      </View>
-      <View style={[styles.separator, {marginVertical: 0}]} />
         <Hoverable>
           {({ hovered }) => (
             <View
@@ -634,52 +761,6 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                 </Text>
               </View>
               <View style={styles.documentColorsContainer}>
-                {/* <View style={styles.colorContainer}> */}
-                {/* {getCustomPopup(
-                    getToolTip(
-                      <div
-                        style={{
-                          ...styles.colorPicker,
-                          ...{
-                            borderWidth: isAddColorActive ? 2 : 0,
-                            borderStyle: isAddColorActive && 'solid',
-                            width: isAddColorActive ? 41.5 : 44.5,
-                            height: isAddColorActive ? 41.5 : 44.5,
-                            borderColor: colourPopup
-                              ? '#b88bfe'
-                              : isAddColorActive
-                              ? '#969ba0'
-                              : theme.enableEdit
-                              ? 'transparent'
-                              : '#bfc4c8',
-                            padding:
-                              popup.id === 'Add a new colour' && popup.active
-                                ? 0
-                                : 0,
-                          },
-                        }}
-                        onClick={() => setColourPopup(!colourPopup)}
-                      >
-                        <div
-                          style={{
-                            ...styles.colorPickerContainer,
-                            ...{
-                              width: isAddColorActive ? 36.5 : 44.5,
-                              height: isAddColorActive ? 36.5 : 44.5,
-                              borderRadius: isAddColorActive ? 0 : 5,
-                              transition: 'width 0.1s ease, height 0.1s ease',
-                            },
-                          }}
-                        >
-                          <div style={styles.addButtonStyles}>+</div>
-                        </div>
-                      </div>,
-                      'Add a new colour'
-                    ),
-                    'custom'
-                  )} */}
-                {/* </View> */}
-
                 {getColors(backgroundPalettes, false)}
               </View>
               <View style={styles.separator} />
@@ -690,7 +771,7 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                   fontFamily: theme.fontConfig.semiBold.fontFamily,
                 }}
               >
-                Gradient colors
+                Create Gradient
               </Text>
               <View style={[styles.documentColorsContainer]}>
                 <View style={styles.colorContainer}>
@@ -743,7 +824,24 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
               </View>
 
               <View style={styles.separator} />
-              <View style={[styles.flexRow, { marginBottom: 10 }]}>
+              <View style={[styles.flexRow, { marginBottom: 5 }]}>
+                <Image
+                  source={{ uri: SHARED_SVGS.PhotoIcon }}
+                  style={styles.imageStyles}
+                />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  Photo colours
+                </Text>
+              </View>
+              <View style={styles.documentColorsContainer}>
+                {getColors(photoBackgroundPalettes, true)}
+              </View>
+              <View style={[styles.flexRow]}>
                 <Image
                   source={{ uri: SHARED_SVGS.DefaultColour }}
                   style={styles.imageStyles}
@@ -754,11 +852,36 @@ export const Backgrounds: React.FC<BackgroundsProps> = ({
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                   }}
                 >
-                  Backgrounds
+                  Default Colours
                 </Text>
               </View>
+              <Text
+                style={{
+                  color: colors.gray.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 12,
+                  marginTop: 8,
+                  marginBottom: -1,
+                }}
+              >
+                Solid Colours
+              </Text>
               <View style={styles.documentColorsContainer}>
-                {getBackgrounds()}
+                {getColors(defaultColors, true)}
+              </View>
+              <Text
+                style={{
+                  color: colors.gray.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 12,
+                  marginTop: 8,
+                  marginBottom: -1,
+                }}
+              >
+                Gradient colors
+              </Text>
+              <View style={[styles.documentColorsContainer]}>
+                {getGradientColors(defaultGradientColors)}
               </View>
             </>
           )}

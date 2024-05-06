@@ -314,43 +314,54 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         {({ hovered }) => (
           <Popup
             trigger={
-              <LinearGradient
-                colors={
-                  hovered
-                    ? [
-                        colors.zonoDigitalBlue.color,
-                        colors.zonoDigitalBlue.color,
-                      ]
-                    : [colors.lightSlateGrey.color, colors.lightSlateGrey.color]
-                }
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 1 }}
+              <div
                 style={{
                   width: '100%',
                   height: '100%',
                   borderRadius: 4,
                   justifyContent: 'center',
-                  // @ts-ignore
                   cursor: 'pointer',
                 }}
               >
-                <Text
-                  style={[
-                    {
-                      fontSize: 16,
-                      textAlign: 'center',
-                    },
-                    {
-                      ...theme.fontConfig.bold,
-                      color: hovered
-                        ? colors.zonoWhite.color
-                        : colors.slateGray.color,
-                    },
-                  ]}
+                <LinearGradient
+                  colors={
+                    hovered
+                      ? [
+                          colors.zonoDigitalBlue.color,
+                          colors.zonoDigitalBlue.color,
+                        ]
+                      : [
+                          colors.lightSlateGrey.color,
+                          colors.lightSlateGrey.color,
+                        ]
+                  }
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 4,
+                    justifyContent: 'center',
+                  }}
                 >
-                  Place Order
-                </Text>
-              </LinearGradient>
+                  <Text
+                    style={[
+                      {
+                        fontSize: 16,
+                        textAlign: 'center',
+                      },
+                      {
+                        ...theme.fontConfig.bold,
+                        color: hovered
+                          ? colors.zonoWhite.color
+                          : colors.slateGray.color,
+                      },
+                    ]}
+                  >
+                    Place Order
+                  </Text>
+                </LinearGradient>
+              </div>
             }
             on="click"
           >

@@ -9,30 +9,31 @@ import {
   logOut,
   updateIsInvite,
   useAppSelector,
-  useLazyGetInviteByTokenQuery,
+  useLazyGetInviteByIdQuery
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const token = searchParams.getAll('token')[0];
+  const inviteId = searchParams.getAll('inviteId')[0];
   const navigate = useNavigate();
 
-  const [fetch, response] = useLazyGetInviteByTokenQuery();
+  const [fetch, response] = useLazyGetInviteByIdQuery();
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    if (!_.isUndefined(token)) {
+    if (!_.isUndefined(inviteId)) {
       if (isAuthenticated) {
         dispatch(logOut());
       }
-      fetch(token);
-      dispatch(updateIsInvite(!_.isEmpty(token)));
+      fetch({inviteId: inviteId});
+      dispatch(updateIsInvite(!_.isEmpty(inviteId)));
     } else {
       navigate('/login');
     }
-  }, [token, isAuthenticated]);
+  }, [inviteId, isAuthenticated]);
 
   useEffect(() => {
     if (!response.isUninitialized && !response.isLoading) {

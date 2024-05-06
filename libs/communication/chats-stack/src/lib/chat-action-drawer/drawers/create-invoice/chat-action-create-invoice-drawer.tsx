@@ -24,6 +24,8 @@ import {
   useCreateInvoiceMutation,
   useGetOrderDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
+  useLazyGetInvoiceParsedDataQuery,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { Avatar } from '../../../avatar';
@@ -32,7 +34,8 @@ import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import './chat-action-create-invoice-drawer.scss';
-import { isUndefined } from 'lodash';
+import _, { isUndefined } from 'lodash';
+import moment from 'moment';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -74,6 +77,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const [errorInput, setErrorInput] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
+  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [invoiceDetails, setInvoiceDetails] = useState<{
     orderNumbers: OrderNumbers[];
     invoiceNumber: string;
@@ -92,6 +96,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     note: '',
   });
 
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
+    useLazyGetInvoiceParsedDataQuery();
+
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
     useGetOrderDetailsMutation();
@@ -102,6 +110,64 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+
+  useEffect(() => {
+    if (!_.isEmpty(uploadedFiles)) {
+      const formData = new FormData();
+      const activity = {
+        type: 'invoice',
+        conversation: { id: '6057496b-152a-4396-9eeb-56e1b3f28abc' },
+        channelId: '59bfbbf8-0205-41fd-bf1e-b37503488350',
+        inviteId: '6057496b-152a-4396-9eeb-56e1b3f28abc',
+        workspaceId: '09650635-c7d6-4a3c-af9b-4187449fb16e',
+        text: 'Upload Invoice',
+      };
+      formData.append('activity', JSON.stringify(activity));
+      formData.append('file', uploadedFileDetails);
+
+      fetchInvoiceParsedData({
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        body: formData,
+      });
+    }
+  }, [uploadedFiles]);
+
+  useEffect(() => {
+    if (
+      invoiceParsedDataResponse?.isSuccess &&
+      invoiceParsedDataResponse?.data
+    ) {
+      setInvoiceDetails({
+        ...invoiceDetails,
+        invoiceNumber: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.invoiceNumber
+        )
+          ? invoiceParsedDataResponse?.data?.invoiceNumber
+          : '',
+        invoiceAmount: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.invoiceAmount
+        )
+          ? invoiceParsedDataResponse?.data?.invoiceAmount
+          : '',
+        invoiceDate: !_.isUndefined(
+          invoiceParsedDataResponse?.data?.invoiceDate
+        )
+          ? moment(
+              new Date(invoiceParsedDataResponse?.data?.invoiceDate)
+            ).format('MM/DD/YYYY')
+          : '-',
+        dueDate: !_.isUndefined(invoiceParsedDataResponse?.data?.dueDate)
+          ? moment(new Date(invoiceParsedDataResponse?.data?.dueDate)).format(
+              'MM/DD/YYYY'
+            )
+          : '-',
+        note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
+          ? invoiceParsedDataResponse?.data?.note
+          : '',
+      });
+    }
+  }, [invoiceParsedDataResponse]);
 
   const onUpload = async () => {
     setErrorInput('');
@@ -114,6 +180,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       if (success && result?.output) {
         const files = result?.output;
         console.log('files: ', files);
+        setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
         files?.forEach((file) => {
           const fileSize = getFileSize(file.size);
@@ -501,6 +568,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 handleRemoveFile={handleRemoveFile}
                 currentOrder={fetchOrderDetailsResponse?.data}
                 uploadError={uploadError}
+                isFileLoading={invoiceParsedDataResponse?.isLoading||  invoiceParsedDataResponse?.isFetching}
               />
             ) : (
               <ChatActionCreateInvoiceEdit

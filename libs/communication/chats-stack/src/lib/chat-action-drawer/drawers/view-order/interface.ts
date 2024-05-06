@@ -18,7 +18,7 @@ export interface OrderData {
 }
 
 export interface OrderDataLine {
-  sequence: string;
+  sequence: string | number;
   orderId?: number;
   orderLineId?: number;
   poFileLineId?: string;
@@ -42,4 +42,8 @@ export interface OrderDataLine {
   discountedPrice: number;
   discountedTotal: number;
   promotionIds: string[];
+  discountType?: DiscountType;
+  discount?: number;
 }
+
+export type DiscountType = 'percent' | 'direct';

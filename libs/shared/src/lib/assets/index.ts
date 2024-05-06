@@ -35,6 +35,7 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import ConfigIconSVG from './svgs/configIcon.svg';
+import PhotoIcon from './svgs/photo.svg';
 import {
   brandLogo,
   brandLogoWhite,
@@ -94,8 +95,18 @@ import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
+import PromotionPurple from './svgs/promotionPurple.svg';
+import AddButton from './addButton.svg';
+import Resize from './svgs/resize.svg';
+import WhatsApp from './svgs/whatsapp-grey.svg';
+import Instagram from './svgs/instagram.svg';
+import Youtube from './svgs/youtube.svg';
+import Facebook from './svgs/facebook.svg';
+import Camera from './svgs/camera.svg';
+import BusinessCard from './svgs/businessCard.svg';
+import Document from './svgs/document.svg';
 
-import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png'
+import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
 import geometricFont from './svgs/thumbnails/thumbnail15376685863421974106.png';
@@ -116,6 +127,12 @@ import sansSerifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
+
+import DefaultSize from './pngs/default-size.png'
+
+export const SHARED_PNGS = {
+  DefaultSize: DefaultSize
+}
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -146,6 +163,8 @@ export const SHARED_SVGS = {
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
+  PromotionPurple,
+  AddButton,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -230,4 +249,13 @@ export const SHARED_SVGS = {
   monospaced,
   Popular,
   CloseIconOutline,
+  PhotoIcon,
+  Resize,
+  WhatsApp,
+  Instagram,
+  Youtube,
+  Facebook,
+  Camera,
+  BusinessCard,
+  Document,
 };
