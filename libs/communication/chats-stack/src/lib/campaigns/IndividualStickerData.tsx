@@ -66,10 +66,10 @@ export const IndividualStickerData = ({
         <Transformer
           ref={trRef}
           flipEnabled={false}
-          anchorStroke= {'#909194'}
+          anchorStroke={'#909194'}
           anchorStrokeWidth={1}
-          anchorCornerRadius={10} 
-          anchorFill= {'#fff'}
+          anchorCornerRadius={10}
+          anchorFill={'#fff'}
           anchorSize={12}
           borderStroke={'#cc66c9'}
           borderStrokeWidth={1.9}
@@ -81,7 +81,6 @@ export const IndividualStickerData = ({
             return newBox;
           }}
         />
-        
       )}
     </>
   );

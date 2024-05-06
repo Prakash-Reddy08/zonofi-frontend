@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from 'uuid';
 import './konva.scss';
 import _ from 'lodash';
 import { randomObj } from './diwali';
+import { SelectedSize } from './resize';
 
 interface TemplatesProps {
   canvasDataList: any[];
@@ -18,6 +19,7 @@ interface TemplatesProps {
     React.SetStateAction<CanvasBackground>
   >;
   setEntityId: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedSize: React.Dispatch<React.SetStateAction<SelectedSize>>
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -26,6 +28,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setShowCanvas,
   setBackgroundCanvasImage,
   setEntityId,
+  setSelectedSize,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -290,8 +293,13 @@ export const Templates: React.FC<TemplatesProps> = ({
                   onClick={() => {
                     setEntityId(uuidv4());
                     setSelectedCanvasLayout({});
-                    setShowCanvas(true);
+                    setSelectedSize({
+                      width: 570,
+                      height: 570,
+                      percentage: 100,
+                    })
                     setBackgroundCanvasImage({});
+                    setShowCanvas(true);
                   }}
                 >
                   {getText(
