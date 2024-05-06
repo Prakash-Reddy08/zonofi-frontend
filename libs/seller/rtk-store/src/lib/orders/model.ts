@@ -581,7 +581,6 @@ export interface LineData {
   promotionNames?: Array<string>;
   selected?: boolean;
   name?: string;
-  minOrderQty?: string;
 }
 
 export interface invoiceLineSummary {
