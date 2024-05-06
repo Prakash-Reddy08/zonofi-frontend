@@ -966,7 +966,9 @@ export type TableKey =
   | 'cfaPayments'
   | 'customerPayments'
   | 'zoeyOrderList'
-  | 'zoeyPOList';
+  | 'zoeyPOList'
+  | 'paymentRequest'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'

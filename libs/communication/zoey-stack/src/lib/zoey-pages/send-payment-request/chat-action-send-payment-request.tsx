@@ -1,24 +1,22 @@
 import {
   BotMessage,
-  ChannelMedia,
-  closeChatActionDrawer,
   dispatch,
-  getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   updateZoeyScreen,
+  SignedUrlResponse,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import './send-payment-request.scss';
 import { MessageType, Theme, ThemeContext, colors } from '@zonofi/shared';
-import { Avatar } from '@zonofi/communication-chats-stack';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { RequestPayment } from './request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
-import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
+import { ZoeyPageContainer } from '../../zoey-components';
+
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: {
     amount: number;
@@ -38,7 +36,7 @@ interface ChatActionSendPaymentRequestProps {
 //   ) => void;
 }
 
-type ImageSelection = ChannelMedia & { id: string };
+type ImageSelection = SignedUrlResponse & { id: string };
 
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
@@ -47,14 +45,10 @@ export const ChatActionSendPaymentRequest: React.FC<
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
-  const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { id, channelName, emojiId } = currentChannel || {};
-  const { open } = actionDrawer;
-  const [drawerOpen, setDrawerOpen] = useState(true)
 
-  const [openCard, setOpenCard] = useState(0);
+
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
     invoices: { id: string; docNumber: string; invoiceDate: string }[];
@@ -63,10 +57,6 @@ export const ChatActionSendPaymentRequest: React.FC<
   const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
   
-
-  React.useEffect(() => {
-    setDrawerOpen(true)
-  },[])
 
   const onContinue = ( 
     invoices: {
@@ -85,22 +75,14 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const onBack = () => {
     setMode({ ...mode, view: 'select' });
-    setOpenCard(1);
-  };
-
-  const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-    setDrawerOpen(false)
-    setOpenCard(0);
-    setMode({ view: 'select', invoices: [], amount: 0 });
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
     const data: SendPaymentRequestMessage = {
       type: MessageType.PAYMENT,
-      conversation: { id: currentChannel?.customerId },
+      conversation: { id: currentChannel?.customerId ?? '' },
       channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId,
+      inviteId: currentChannel?.customerId ?? '',
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: { amount: amount, note: note },
