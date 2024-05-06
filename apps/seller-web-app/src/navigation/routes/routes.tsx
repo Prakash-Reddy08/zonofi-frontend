@@ -7,15 +7,21 @@ import {
   dispatch,
   getIsSessionStarted,
   getLogInTracked,
+  getUserData,
   getWorkspace,
   updateIsSessionStarted,
   updateLogInTracked,
   useAppSelector,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
+import PubNub from 'pubnub';
+import { PubNubProvider } from 'pubnub-react';
+import { getConfigValue } from '@zonofi/shared';
 
 function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
+  const userId = useAppSelector(getUserData)?.id;
+
   const navigatorRef = React.useRef();
   const Navigator = React.lazy(() => import('../navigator/app-navigator'));
 
@@ -63,10 +69,19 @@ function Routes() {
     }
   }, []);
 
+  const pubnub = new PubNub({
+    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+    secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
+    userId: userId || PubNub.generateUUID(),
+  });
+
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <Navigator />
-    </Suspense>
+    <PubNubProvider client={pubnub}>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Navigator />
+      </Suspense>
+    </PubNubProvider>
   );
 }
 
