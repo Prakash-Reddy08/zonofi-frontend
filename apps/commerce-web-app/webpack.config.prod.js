@@ -60,15 +60,15 @@ module.exports = composePlugins(
       })
     );
 
-    config.plugins.push(
-      new WebpackObfuscator({
-        stringArray: true,
-        stringArrayIndexShift: true,
-        stringArrayRotate: true,
-        stringArrayShuffle: true,
-        unicodeEscapeSequence: true,
-      })
-    );
+    // config.plugins.push(
+    //   new WebpackObfuscator({
+    //     stringArray: true,
+    //     stringArrayIndexShift: true,
+    //     stringArrayRotate: true,
+    //     stringArrayShuffle: true,
+    //     unicodeEscapeSequence: true,
+    //   })
+    // );
 
     config.optimization.minimize = true;
 
