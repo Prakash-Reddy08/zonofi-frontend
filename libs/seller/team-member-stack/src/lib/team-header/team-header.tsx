@@ -1,18 +1,13 @@
-import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   Header,
-  widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
   fontConfig,
 } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { TouchableOpacity, View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface TeamHeaderProps {

@@ -1,11 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
-  ChannelDetailsTabs,
   ChatActionType,
   MultiToast,
   MultiToastType,
   ThemeContext,
-  colors,
 } from '@zonofi/shared';
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
@@ -22,34 +20,13 @@ import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
 
-const getStyles = (): Record<string, React.CSSProperties> => ({
-  root: {
-    display: 'flex',
-    flex: 1,
-    border: '1px solid #DFE0E0',
-    borderRadius: 4,
-    margin: 8,
-    background: colors.white.color,
-    overflow: 'hidden',
-  },
-  content: {
-    flex: 1,
-    borderLeft: '1px solid #DFE0E0',
-    display: 'flex',
-  },
-});
-
 export const ThreadsListScreen: React.FC = () => {
-  const styles = getStyles();
   const { theme } = React.useContext(ThemeContext);
-  const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
-    useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
-  const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
+  const openChannelDetails = () => {
     setDetailsDrawerState(true);
-    setDetailsDrawerSelectedTab(selectedTab);
   };
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
@@ -94,8 +71,6 @@ export const ThreadsListScreen: React.FC = () => {
       <ChannelDetailsDrawer
         isThread={true}
         open={detailsDrawerState}
-        selectedTab={detailsDrawerSelectedTab}
-        setSelectedTab={setDetailsDrawerSelectedTab}
         onClose={() => setDetailsDrawerState(false)}
         onOpenAddChannelMembers={(val: string) => {
           // setTabSelection(val);

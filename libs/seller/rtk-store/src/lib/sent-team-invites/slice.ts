@@ -4,10 +4,10 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { sentTeamsInvitesApi } from './api';
-import { sentTeamInvite } from './model';
+import { TeamMember } from './model';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
-  selectId: (invite: sentTeamInvite) => invite.id,
+  selectId: (invite: TeamMember) => invite.id,
 });
 
 interface State {
@@ -25,7 +25,7 @@ export const sentTeamInvitesSlice = createSlice({
     addSentTeamInvite: sentTeamInvitesAdapter.upsertMany,
     updateSentTeamInvite: sentTeamInvitesAdapter.upsertOne,
     removeSentTeamInvite: sentTeamInvitesAdapter.removeOne,
-    getSentTeamInvitesSuccess(state, action: PayloadAction<sentTeamInvite[]>) {
+    getSentTeamInvitesSuccess(state, action: PayloadAction<TeamMember[]>) {
       sentTeamInvitesAdapter.setAll(state, action.payload);
       console.log('state in get team invite success', action.payload);
       return state;

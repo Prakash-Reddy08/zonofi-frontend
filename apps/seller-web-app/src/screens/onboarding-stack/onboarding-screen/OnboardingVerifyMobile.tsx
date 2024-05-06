@@ -26,7 +26,6 @@ import {
   useTrackEventMutation,
   useVerifyOTPMutation,
   TrackEventType,
-  useLazyGetUserPermissionsSignUpQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -62,7 +61,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
   const [trackEventAPI] = useTrackEventMutation();
 
-  const [getUserPermissions] = useLazyGetUserPermissionsSignUpQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -195,23 +194,26 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
         <View style={[styles.resendOtp]}>
           <Text style={styles.expireText}>
             {`${Strings.RESEND_OTP_IN} `}
-            <CountDown
-              key={key}
-              until={locked ? 0 : RESEND_COUNTER_SECONDS}
+            {
               // @ts-ignore
-              digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
-              onFinish={() => {
-                if (!locked) {
-                  setResendCodeEnabled(true);
-                }
-                setValue('');
-              }}
-              separatorStyle={styles.seperatorStyle}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+              <CountDown
+                key={key}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                // @ts-ignore
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  if (!locked) {
+                    setResendCodeEnabled(true);
+                  }
+                  setValue('');
+                }}
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            }{' '}
           </Text>
           <TouchableOpacity
             onPress={() => {

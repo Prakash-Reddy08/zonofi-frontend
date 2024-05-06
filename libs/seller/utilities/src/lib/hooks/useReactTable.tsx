@@ -547,6 +547,7 @@ export const useReactTableCell = (
             fromPoDetails={value?.fromPoDetails}
             alignment={value?.alignment ?? alignment}
             fromAddProduct={value?.fromAddProduct}
+            addingProductToOrder={value?.addingProductToOrder}
           />
         );
       case 'addAction':

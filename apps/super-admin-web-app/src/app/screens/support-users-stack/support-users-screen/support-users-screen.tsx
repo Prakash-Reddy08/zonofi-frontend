@@ -4,7 +4,7 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useLazyFilterTeamMembersListQuery,
+  useLazyGetChannelMembersSentInviteQuery,
   useLazyGetUserSupportListQuery,
   useLazyGetWorkspaceRolesListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -29,7 +29,7 @@ export const SupportUserScreen: React.FC = () => {
     data: [],
     isLoading: false,
   });
-  const [fetchTeamMembers] = useLazyFilterTeamMembersListQuery();
+  const [fetchTeamMembers] = useLazyGetChannelMembersSentInviteQuery();
   const [fetchsupportList, userSupportListResponse] =
     useLazyGetUserSupportListQuery();
 
@@ -47,7 +47,7 @@ export const SupportUserScreen: React.FC = () => {
   // };
 
   useEffect(() => {
-    fetchsupportList('');
+    fetchsupportList();
   }, []);
 
   useEffect(() => {

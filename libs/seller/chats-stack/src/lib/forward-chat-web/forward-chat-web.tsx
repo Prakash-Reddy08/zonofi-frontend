@@ -22,7 +22,7 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { ChannelTitle, CustomerChannels } from '@zonofi/seller-channels-stack';
 import { ForwardChatChannelItem } from '../forward-chat-channel-item/ForwardChatChannelItem';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/shared';
 import { isWeb, SELLER_NATIVE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export interface ForwardChatPropsWeb {
@@ -288,14 +288,16 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
       <View
         style={{
           flex: 1,
-         backgroundColor:  theme.communication.foreground ,
+          backgroundColor: theme.communication.foreground,
           borderRadius: 10,
         }}
       >
         <View
           style={{ alignSelf: 'center', marginTop: 25, flexDirection: 'row' }}
         >
-          <Text style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}>
+          <Text
+            style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}
+          >
             Forward to...
           </Text>
           <TouchableOpacity

@@ -1,3 +1,4 @@
+import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -19,7 +20,6 @@ import {
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
-import { MultiToastType, actionToastContent } from '../helpers';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -289,9 +289,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(updateChannelMemberRoleLoader(false));
-        });
+        queryFulfilled
+          .then(() => {
+            dispatch(updateChannelMemberRoleLoader(false));
+          })
+          .catch((e) => console.error(e));
       },
     }),
     leaveChannel: builder.mutation<void, LeaveChannelRequest>({

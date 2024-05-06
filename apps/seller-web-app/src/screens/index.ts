@@ -1,4 +1,3 @@
-export * from './AddChannel';
 export * from './AddTeamInvite';
 export * from './AppsWebView';
 export * from './CreateChannel';

@@ -1,5 +1,5 @@
-import { Product, ProductVariants } from "../products";
-import { Principal } from "../workspace";
+import { Product, ProductVariants } from '../products';
+import { Principal } from '../workspace';
 
 export interface PrincipalLedgerRequestParams {
   partyWorkspaceId: string;
@@ -267,4 +267,3 @@ export interface PromotionMetaDataLine {
   stateCode: string;
   customerCode: string;
 }
-

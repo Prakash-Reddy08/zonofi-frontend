@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+// import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
   Channel,
   getAllChannels,
@@ -16,10 +16,7 @@ import { View, TouchableOpacity, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { ForwardChatChannelItem } from '../../lib';
-import {
-  CustomerChannels,
-  ChannelTitle,
-} from '@zonofi/seller-channels-stack';
+import { CustomerChannels, ChannelTitle } from '@zonofi/seller-channels-stack';
 
 /* eslint-disable-next-line */
 export interface ForwardChannelsListProps {
@@ -127,7 +124,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                           selectedChannels={forwardSelectedChannels}
                           channel={channel}
                           onChannelPress={onChannelPress}
-                        // selectedChannelId={selectedChannelId}
+                          // selectedChannelId={selectedChannelId}
                         />
                       </View>
                     )
@@ -152,7 +149,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                                 selectedChannels={forwardSelectedChannels}
                                 channel={channel}
                                 onChannelPress={onChannelPress}
-                              // selectedChannelId={selectedChannelId}
+                                // selectedChannelId={selectedChannelId}
                               />
                             )}
                           </View>

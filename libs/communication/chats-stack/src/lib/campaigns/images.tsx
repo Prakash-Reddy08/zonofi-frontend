@@ -10,19 +10,20 @@ import {
 } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { StylesObj } from './campaigns';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
 import axios from 'axios';
 
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, imagePicker } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import { stickersData } from './stickerdata';
+import { SelectedSize } from './resize';
 
 interface ImagesProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  selectedSize: SelectedSize;
 }
 
 interface Sticker {
@@ -31,7 +32,7 @@ interface Sticker {
   alt: string;
 }
 
-export const convertImageUrlToBase64 = async (imageUrl) => {
+export const convertImageUrlToBase64 = async (imageUrl: string) => {
   try {
     const response = await fetch(imageUrl);
     const blob = await response.blob();
@@ -57,6 +58,7 @@ export const Images: React.FC<ImagesProps> = ({
   setSelectedObject,
   setHistory,
   setindexHistory,
+  selectedSize,
 }) => {
   const [stickers, setStickers] = useState<Sticker[]>();
   const [isSearchActive, setSearchActive] = useState(false);
@@ -69,15 +71,32 @@ export const Images: React.FC<ImagesProps> = ({
 
   const inputRef = useRef(null) as any;
 
+  const canvasWidth = selectedSize?.width;
+  const canvasHeight = selectedSize?.height;
+
+  const calculateImageWidth = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.3;
+  };
+
+  const calculateImageHeight = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.3;
+  };
+  const calculateX = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.14;
+  };
+
+  const calculateY = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.14;
+  };
   const handleImageLoad = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
 
     const newImage = {
-      x: 10,
-      y: 10,
+      x: calculateX(),
+      y: calculateY(),
       image: media[0].path,
-      width: 200,
-      height: 200,
+      width: calculateImageWidth(),
+      height: calculateImageHeight(),
       type: 'uploadImage',
       id: `image_${media[0].path}`,
     };
@@ -85,8 +104,6 @@ export const Images: React.FC<ImagesProps> = ({
     setArrayObjectsLayer((prevArray) => [...prevArray, newImage]);
     setSelectedObject(newImage);
   };
-
-
 
   const setStickersData = async () => {
     const stickersData_ = stickersData?.map(async (x) => {
@@ -186,7 +203,7 @@ export const Images: React.FC<ImagesProps> = ({
         )}
       </Hoverable>
       <ScrollView
-        style={{ height: 340 }}
+        style={{ height: '67.5%' }}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={true}
       >
@@ -197,39 +214,24 @@ export const Images: React.FC<ImagesProps> = ({
               style={styles.button}
               onPress={() => {
                 const idres = uuidv4();
-                setArrayObjectsLayer((prevArray) => [
-                  ...prevArray,
-                  {
-                    id: idres,
-                    src: sticker.url,
-                    width: sticker.width,
-                    height: 150,
-                    x: 400,
-                    y: 150,
-                    type: 'StickerImage',
-                  },
-                ]);
-                setSelectedObject({
+                const stickerProps = {
                   id: idres,
                   src: sticker.url,
-                  width: sticker.width,
-                  height: 150,
-                  x: 40,
-                  y: 40,
+                  width: calculateImageWidth(),
+                  height: calculateImageHeight(),
+                  x: calculateX(),
+                  y: calculateY(),
                   type: 'StickerImage',
-                });
+                }
+                setArrayObjectsLayer((prevArray) => [
+                  ...prevArray,
+                  stickerProps,
+                ]);
+                setSelectedObject(stickerProps);
                 setHistory((prevHistory) => [
                   ...prevHistory,
                   [
-                    {
-                      id: idres,
-                      src: sticker.url,
-                      width: sticker.width,
-                      height: 150,
-                      x: 40,
-                      y: 40,
-                      type: 'StickerImage',
-                    },
+                    stickerProps
                   ],
                 ]);
                 setindexHistory((prevIndex) => prevIndex + 1);

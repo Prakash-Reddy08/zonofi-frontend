@@ -12,6 +12,8 @@ export enum ModifiedQtyInput {
   NOT_APPLIED = 'NotApplied',
 }
 
+export type DiscountType = 'percent' | 'direct';
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -56,6 +58,12 @@ export interface CreateOrderResponse {
   poFileLineId?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+
+  divisionId: any;
+  headDivisionId: any;
+  importSource: string;
+  splitBy: string;
+  showPrice: boolean;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -243,6 +251,7 @@ export interface ProductVariant {
   product: ProductDetails;
   price: number;
   priceWithTax: number;
+  packSize: number;
 }
 
 export interface ProductDetails {
@@ -1200,19 +1209,19 @@ export interface POLines {
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
-  discounts?: never[];
+  discounts?: any[];
   taxLines?: {
     taxRate?: string;
     taxAmount?: string;
     taxCategory?: string;
     taxCode?: string;
   }[];
-  promotionIds?: never[];
+  promotionIds?: string[];
   invoiceLineSummary?: {
     totalQty?: number;
     totalAmount?: string;
     invoicedItem?: number;
-    invoiceLines?: never[];
+    invoiceLines?: any[];
   };
   uploadedQty?: number;
   roundedAmount?: string;
@@ -1234,7 +1243,7 @@ export interface POLines {
   orderId?: number;
   proratedLinePriceWithTax?: string;
   proratedUnitPriceWithTax?: string;
-  sequence?: string | null;
+  sequence?: number;
   linePrice?: string;
   linePriceWithTax?: string;
   discountedLinePrice?: string;
@@ -1334,6 +1343,24 @@ export interface PoOrderDetailsResponse {
   refOrderNumber?: string;
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
+}
+
+export interface PoDetailsSummaryData {
+  totalWithTax: string;
+  tax: string;
+  skuCount: string;
+  importSource: string;
+  orderedBy: string;
+  userType: string;
+  discount: string;
+  invoiceSummary: {
+    totalAmount: string;
+    discount: string;
+    taxAmount: string;
+    totalQty: string;
+  };
+  uploadedDate: string;
+  orderStatus: string;
 }
 
 export interface PODivision {
@@ -1625,6 +1652,8 @@ export interface UpdatedLine {
   quantity: string;
   orderLineId?: number;
   unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface UpdateOrderResponse {
@@ -1947,4 +1976,54 @@ export interface UpdatePOStatusRequest {
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
   poFileId: string;
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds?: string[];
+    headDivisionIds?: string[];
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
+    importSource?: string;
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  };
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }

@@ -3,7 +3,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';

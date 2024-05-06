@@ -1,11 +1,11 @@
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import { Strings, fontConfig } from '@zonofi/shared';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
+import { Button, colors } from '@zonofi/seller-design-system';
 import {
   CodeField,
   Cursor,
@@ -13,19 +13,6 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import Icon from 'react-native-easy-icon';
-import CountDown from 'react-native-countdown-component';
-import {
-  getOtp,
-  showToast,
-  useSendOTPMutation,
-  useVerifyOTPMutation,
-  useLazyGetWorkspaceQuery,
-  authenticate,
-  useLazyGetTeamInviteQuery,
-  useLazyGetPrincipalInviteQuery,
-} from '@zonofi/seller-rtk-store';
-import { useDispatch } from 'react-redux';
-import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface AadharOtpFormProps {

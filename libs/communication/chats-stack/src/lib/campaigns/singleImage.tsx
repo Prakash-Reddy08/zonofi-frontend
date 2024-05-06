@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Transformer } from 'react-konva';
+import Konva from 'konva';
 import useImage from 'use-image';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -19,6 +20,14 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
       trRef.current.getLayer().batchDraw();
     }
   }, [isSelected]);
+
+  const circle = new Konva.Circle({
+    x: 150,
+    y: 150,
+    radius: 70,
+    fill: 'red',
+    draggable: true,
+  });
 
   return (
     <>
@@ -64,6 +73,14 @@ const SingleImage = ({ imageProps, isSelected, onSelect, onChange, }) => {
         <Transformer
           ref={trRef}
           flipEnabled={false}
+          anchorStroke= {'#909194'}
+          anchorStrokeWidth={1}
+          anchorCornerRadius={10} 
+          anchorFill= {'#fff'}
+          anchorSize={12}
+          borderStroke={'#cc66c9'}
+          borderStrokeWidth={1.9}
+          rotateEnabled={false}
           boundBoxFunc={(oldBox, newBox) => {
             if (Math.abs(newBox.width) < 5 || Math.abs(newBox.height) < 5) {
               return oldBox;

@@ -19,13 +19,13 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
 
   const listInputItem = filterInputs.listInputItem as ListInputItem;
   const searchInputItem = filterInputs.searchInputItem
-    .listInputItem as ListInputItem;
+    ?.listInputItem as ListInputItem;
 
   const dataToRender =
-    filterInputs.searchInputItem.searchTerm !== '' &&
-    searchInputItem[listInputKey]?.length > 0
-      ? searchInputItem[listInputKey]
-      : listInputItem[listInputKey];
+    filterInputs.searchInputItem?.searchTerm !== '' &&
+    searchInputItem?.[listInputKey]?.length > 0
+      ? searchInputItem?.[listInputKey]
+      : listInputItem?.[listInputKey];
 
   const renderItem = React.useCallback(
     ({ item, index }) => {

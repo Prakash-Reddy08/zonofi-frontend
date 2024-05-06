@@ -6,7 +6,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface PaymentSummaryCardDetailsProps {

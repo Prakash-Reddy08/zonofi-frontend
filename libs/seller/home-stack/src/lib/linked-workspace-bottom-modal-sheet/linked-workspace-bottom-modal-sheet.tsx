@@ -1,5 +1,5 @@
-import { BottomSheetFlatList, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import { BottomSheetFlatList, BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   getLinkedWorkspaces,

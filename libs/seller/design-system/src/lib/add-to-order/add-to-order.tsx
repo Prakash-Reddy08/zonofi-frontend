@@ -1,5 +1,10 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
-import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ProductQuantityInfo,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';
@@ -28,6 +33,7 @@ interface AddToOrderProps {
     productVariantId: number,
     updatedLineData: EditLineData,
     poFileLineId?: string,
+    addMultipleLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => void;
   showDelete?: boolean;
@@ -36,6 +42,7 @@ interface AddToOrderProps {
   editable?: boolean;
   showInfo?: boolean;
   fromAddProduct?: boolean;
+  addingProductToOrder?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -48,6 +55,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   editable = false,
   showInfo = false,
   fromAddProduct = false,
+  addingProductToOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -115,6 +123,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         productInOrder?.productVariantId,
         newLineData,
         productInOrder?.poFileLineId,
+        [],
         fromAddProduct
       );
   };
@@ -143,6 +152,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       } else {
@@ -152,6 +162,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       }
@@ -179,6 +190,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         productInOrder?.productVariantId,
         productInOrder,
         productInOrder?.poFileLineId,
+        [],
         fromAddProduct
       );
   };
@@ -214,6 +226,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       }
@@ -358,7 +371,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         )
       ) : fromPoDetails ? null : (
         <Pressable
-          onPress={onAdd}
+          onPress={addingProductToOrder ? null : onAdd}
           disabled={false}
           style={[{ padding: 10, alignItems: 'flex-end' }]}
         >
@@ -368,6 +381,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               {
                 fontSize: 14,
                 color: theme?.table.underline,
+                opacity: addingProductToOrder ? 0.5 : 1,
               },
             ]}
           >

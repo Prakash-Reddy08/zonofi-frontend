@@ -26,15 +26,8 @@ interface MessageItemProps {
   ) => void;
 }
 
-export const MessageItem: React.FC<MessageItemProps> = ({
-  envelope,
-  isSubMessage = false,
-  scrollToBottom,
-  allowActions = false,
-  scrollToItem,
-  addReaction,
-  removeReaction,
-}) => {
+export const MessageItem: React.FC<MessageItemProps> = (props) => {
+  const { envelope, scrollToItem, allowActions } = props;
   const pubnub = usePubNub();
 
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -62,25 +55,20 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
 
-  const allowMessageActions =
-    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
-
   return (
     <>
       <div
         className={getElementClass('pn-msg', isOwn)}
         key={timetoken}
         data-key={_id}
-        onClick={() => scrollToItem(rFor)}
+        onClick={() => scrollToItem && scrollToItem(rFor)}
       >
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
+            {...props}
             pubnub={pubnub}
-            envelope={envelope}
-            isSubMessage={isSubMessage}
-            scrollToBottom={scrollToBottom}
-            allowActions={allowMessageActions}
+            allowActions={!isIssueThread && allowActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
             messageActionsProps={{
@@ -88,8 +76,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               setAddThreadMembersDrawerOpen,
               setOpenForwardModal,
             }}
-            addReaction={addReaction}
-            removeReaction={removeReaction}
           />
         </div>
       </div>
@@ -104,7 +90,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         onClose={() => {
           setAddThreadMembersDrawerOpen(false);
         }}
-        tabSelection="customers"
         displayMessage={<MessageItem envelope={envelope} />}
       />
     </>

@@ -5,7 +5,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import { BankDetailsItem } from '../bank-details-item/bank-details-item';
 import { useGetAccountDetailsMutation } from '@zonofi/seller-rtk-store';

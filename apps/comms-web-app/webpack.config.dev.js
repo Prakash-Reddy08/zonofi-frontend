@@ -2,7 +2,7 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
-
+// const sass = require('sass');
 // const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const moduleFederationConfig = require('./module-federation.config');
@@ -33,14 +33,7 @@ module.exports = composePlugins(
       })
     );
 
-    // config.plugins.push(
-    //   new MiniCssExtractPlugin({
-    //     // Options similar to the same options in webpackOptions.output
-    //     // both options are optional
-    //     filename: '[name].css',
-    //     chunkFilename: '[name].css',
-    //   })
-    // );
+    // config.plugins.push(new MiniCssExtractPlugin({}));
 
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
@@ -49,6 +42,7 @@ module.exports = composePlugins(
     (config.experiments = { outputModule: true }),
       (config.externalsType = 'import'),
       (config.output.environment = { module: true, dynamicImport: true });
+
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
@@ -59,21 +53,46 @@ module.exports = composePlugins(
         },
       },
       // {
-      //   test: /\.scss$/,
+      //   test: /\.css$/,
       //   use: [
       //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //       options: { esModule: true },
+      //     },
+      //     {
       //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //   ],
+      // },
+      // {
+      //   test: /\.(scss|sass)$/,
+      //   use: [
+      //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //     },
+      //     {
+      //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //     {
+      //       loader: 'sass-loader',
       //       options: {
-      //         modules: true,
       //         sourceMap: true,
-      //         importLoader: 2,
       //       },
       //     },
-      //     'sass-loader',
       //   ],
       // },
       {
-        test: /\.(js|jsx|ts||tsx)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -86,7 +105,6 @@ module.exports = composePlugins(
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-reanimated\//.test(content) &&
             !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
@@ -169,6 +187,25 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+
+    // const mods = [];
+    // config.module.rules.forEach((rule) => {
+    //   if (rule.test == '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     console.log('rule: ', rule);
+    //     console.log('rule.oneOf: ', rule.oneOf);
+    //     rule.oneOf.forEach((option) => {
+    //       if (option.test == '/\\.module\\.css$/') {
+    //         console.log('option.use: ', option.use);
+    //       }
+    //     });
+    //   }
+
+    //   if (rule.test != '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     mods.push(rule);
+    //   }
+    // });
+    // console.log('mods: ', mods);
+    // config.module.rules = mods;
 
     return config;
   }

@@ -31,7 +31,8 @@ export interface OrdersListProps {
   handleNavigate: (
     id: number,
     customerId?: string,
-    importSource?: string
+    importSource?: string,
+    poFileId?: string
   ) => void;
 }
 
@@ -91,7 +92,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             handleNavigate(
               item.id,
               item?.customerId,
-              item?.poFile?.importSource
+              item?.poFile?.importSource,
+              item?.poFile?.id
             ),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',

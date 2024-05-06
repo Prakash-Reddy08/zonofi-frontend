@@ -23,6 +23,8 @@ import {
   InvoiceReportsGraphDataResponse,
   InvoiceDetailsRequest,
   CreateInvoiceRequest,
+  InvoiceParsedDataRequest,
+  InvoiceParsedDataResponse
 } from './model';
 import {
   addAccountDetails,
@@ -256,6 +258,20 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getInvoiceParsedData: builder.query<
+    InvoiceParsedDataResponse,
+    InvoiceParsedDataRequest
+  >({
+    query(params) {
+      const { body, ...otherParams} = params
+      return {
+        url: `hub/bot/api/v1/messages`,
+        method: 'POST',
+        params: otherParams,
+        body: body
+      };
+    },
+  }), 
   }),
 });
 
@@ -279,4 +295,5 @@ export const {
   useLazyGetInvoiceDailyReportsGraphDataQuery,
   useGetInvoiceDailyReportsGraphDataQuery,
   useGetAllInvoiceMutation,
+  useLazyGetInvoiceParsedDataQuery,
 } = invoiceApi;

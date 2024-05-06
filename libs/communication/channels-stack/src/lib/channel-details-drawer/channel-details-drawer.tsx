@@ -26,14 +26,11 @@ import {
   getChannelActions,
   getChannelPath,
 } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
   onClose: () => void;
-  selectedTab: ChannelDetailsTabs;
-  setSelectedTab: (val: ChannelDetailsTabs) => void;
   onOpenAddChannelMembers: (val: string) => void;
   isThread?: boolean;
 }
@@ -44,7 +41,7 @@ interface WarningModalState {
 }
 
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
-  const { onClose, open, selectedTab, setSelectedTab } = props;
+  const { onClose, open } = props;
   const { theme } = React.useContext(ThemeContext);
   const [warningModal, setWarningModal] = React.useState<WarningModalState>({
     open: false,
@@ -58,21 +55,26 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
 
-  const loggedInUserType = useGetLoggedInUserType();
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const [selectedTab, setSelectedTab] = React.useState<ChannelDetailsTabs>(
+    ChannelDetailsTabs.ABOUT
+  );
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
-    const threadTypes = [
-      ChannelTypeEnum.THREAD,
-      ChannelTypeEnum.ISSUETHREAD,
-      ChannelTypeEnum.CUSTOMERTHREAD,
-    ] as string[];
 
     if (!threadTypes.includes(currentChannel?.type)) {
       actions.push('leave');
       if (currentChannel?.role === 'ADMIN') {
         actions.push('delete');
       }
+    } else {
+      setSelectedTab(ChannelDetailsTabs.MEDIA);
     }
     return actions;
   }, [currentChannel]);
@@ -142,33 +144,35 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           )}
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
-          {Object.entries(contentMap).map(([key, { title }]) => (
-            <Hoverable>
-              {({ hovered }) => {
-                return (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      ...theme.fontConfig.semiBold,
-                      fontSize: 14,
-                      color: selectedTab === key ? 'black' : '#808285',
-                      backgroundColor:
-                        selectedTab === key || hovered
-                          ? '#E0F2FF'
-                          : 'transparent',
-                      borderRadius: 4,
-                      cursor: 'pointer',
-                      padding: 12,
-                    }}
-                    onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
-                  >
-                    {title}
-                  </div>
-                );
-              }}
-            </Hoverable>
-          ))}
+          {Object.entries(contentMap)
+            .slice(threadTypes.includes(currentChannel?.type) ? 1 : 0)
+            .map(([key, { title }]) => (
+              <Hoverable>
+                {({ hovered }) => {
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        ...theme.fontConfig.semiBold,
+                        fontSize: 14,
+                        color: selectedTab === key ? 'black' : '#808285',
+                        backgroundColor:
+                          selectedTab === key || hovered
+                            ? '#E0F2FF'
+                            : 'transparent',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        padding: 12,
+                      }}
+                      onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+                    >
+                      {title}
+                    </div>
+                  );
+                }}
+              </Hoverable>
+            ))}
         </div>
         {Object.entries(channelActions).length > 0 && (
           <div

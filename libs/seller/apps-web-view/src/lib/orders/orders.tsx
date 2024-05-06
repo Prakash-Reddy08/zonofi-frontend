@@ -11,7 +11,7 @@ import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 interface OrdersProps {

@@ -10,11 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/shared';
-import {
-  ShimmerTextRefObject,
-  Strings,
-  usePagination,
-} from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings, usePagination } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, SectionList } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';

@@ -61,6 +61,7 @@ export interface ShareInviteResponse {
   status: string;
   createdDate: string;
   updatedDate: string;
+  inviteId: string;
   inviteDetails: InviteDetails;
 }
 

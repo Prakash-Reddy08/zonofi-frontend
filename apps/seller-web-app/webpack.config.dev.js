@@ -2,6 +2,8 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
+// const sass = require('sass');
+// const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -22,28 +24,6 @@ module.exports = composePlugins(
 
     console.log('using dev webpack - seller');
 
-    const babelPlugins = [
-      [
-        'module-resolver',
-        {
-          alias: {
-            '^react-native$': 'react-native-web',
-            'react-native-linear-gradient': 'react-native-web-linear-gradient',
-            'react-native-localization': 'react-localization',
-            'react-native-maps': 'react-native-web-maps',
-            'victory-native': 'victory',
-          },
-        },
-      ],
-      ['react-native-web'],
-      ['@babel/plugin-proposal-private-methods', { loose: true }],
-      ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
-      ['@babel/plugin-proposal-class-properties', { loose: true }],
-      ['@babel/plugin-transform-react-jsx', { loose: true }],
-      ['@babel/plugin-proposal-export-default-from', { loose: true }],
-      ['@babel/plugin-transform-private-methods', { loose: false }],
-    ];
-
     config.resolve.alias = {
       'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
@@ -57,6 +37,8 @@ module.exports = composePlugins(
         __DEV__: process.env.NODE_ENV !== 'production',
       })
     );
+
+    // config.plugins.push(new MiniCssExtractPlugin({}));
 
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
@@ -82,8 +64,43 @@ module.exports = composePlugins(
         },
       },
       // {
-      //   test: /\.scss$/,
-      //   loader: require.resolve('sass-loader'),
+      //   test: /\.css$/,
+      //   use: [
+      //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //       options: { esModule: true },
+      //     },
+      //     {
+      //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //   ],
+      // },
+      // {
+      //   test: /\.(scss|sass)$/,
+      //   use: [
+      //     {
+      //       loader: MiniCssExtractPlugin.loader,
+      //     },
+      //     {
+      //       loader: 'css-loader',
+      //       options: { url: false },
+      //     },
+      //     {
+      //       loader: 'postcss-loader',
+      //       options: {},
+      //     },
+      //     {
+      //       loader: 'sass-loader',
+      //       options: {
+      //         sourceMap: true,
+      //       },
+      //     },
+      //   ],
       // },
       {
         test: /\.(js|jsx|ts|tsx)$/,
@@ -153,7 +170,31 @@ module.exports = composePlugins(
                 '@babel/preset-react',
                 '@babel/preset-flow',
               ],
-              plugins: babelPlugins,
+              plugins: [
+                [
+                  'module-resolver',
+                  {
+                    alias: {
+                      '^react-native$': 'react-native-web',
+                      'react-native-linear-gradient':
+                        'react-native-web-linear-gradient',
+                      'react-native-localization': 'react-localization',
+                      'react-native-maps': 'react-native-web-maps',
+                      'victory-native': 'victory',
+                    },
+                  },
+                ],
+                ['react-native-web'],
+                ['@babel/plugin-proposal-private-methods', { loose: true }],
+                [
+                  '@babel/plugin-proposal-private-property-in-object',
+                  { loose: true },
+                ],
+                ['@babel/plugin-proposal-class-properties', { loose: true }],
+                ['@babel/plugin-transform-react-jsx', { loose: true }],
+                ['@babel/plugin-proposal-export-default-from', { loose: true }],
+                ['@babel/plugin-transform-private-methods', { loose: false }],
+              ],
             },
           },
         ],
@@ -161,6 +202,25 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
+
+    // const mods = [];
+    // config.module.rules.forEach((rule) => {
+    //   if (rule.test == '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     console.log('rule: ', rule);
+    //     console.log('rule.oneOf: ', rule.oneOf);
+    //     rule.oneOf.forEach((option) => {
+    //       if (option.test == '/\\.scss$|\\.sass$/') {
+    //         console.log('option.use: ', option.use);
+    //       }
+    //     });
+    //   }
+
+    //   if (rule.test != '/\\.css$|\\.scss$|\\.sass$|\\.less$|\\.styl$/') {
+    //     mods.push(rule);
+    //   }
+    // });
+    // console.log('mods: ', mods);
+    // config.module.rules = mods;
 
     return config;
   }

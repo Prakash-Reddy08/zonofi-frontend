@@ -20,7 +20,6 @@ import {
   getWorkspace,
   getPrincipalWorkspaceDetails,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
@@ -100,7 +99,7 @@ export const GaugeChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
-        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+        !_.isUndefined(companyCodeMap?.[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {
       fetchOrderFulfilmentData({

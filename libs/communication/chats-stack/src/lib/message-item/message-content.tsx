@@ -47,7 +47,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   envelope,
   isSubMessage = false,
   scrollToBottom,
-  allowActions,
+  allowActions = false,
   isEdit,
   onCloseEdit,
   messageActionsProps,

@@ -1,9 +1,9 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import {
+//   BottomSheetModal,
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 // import { BlurView } from '@react-native-community/blur';
 import { Button } from '@zonofi/seller-design-system';
 import { colors, fontConfig, Strings } from '@zonofi/shared';

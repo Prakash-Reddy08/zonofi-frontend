@@ -4,8 +4,8 @@ import {
   getWorkspaceId,
   useLazyGetKycDetailsQuery,
   useSubmitKycMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   fontConfig,

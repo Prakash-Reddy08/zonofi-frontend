@@ -15,7 +15,7 @@ import {
   getFormattedDate,
   useAppSelector,
 } from '@zonofi/seller-utilities';
-import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/shared';
 import { colors } from '@zonofi/seller-design-system';
 /* eslint-disable-next-line */
 export interface MonthlyLedgerSummaryProps {}

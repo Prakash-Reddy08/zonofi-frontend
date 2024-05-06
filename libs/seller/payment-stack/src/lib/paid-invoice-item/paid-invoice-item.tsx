@@ -1,5 +1,5 @@
 import { colors, ShimmerText } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings } from '@zonofi/shared';
 import React from 'react';
 
 import { View, StyleSheet } from 'react-native';

@@ -3,6 +3,7 @@ import {
   colors,
   FloatingLabelInput,
   fontConfig,
+  getFormattedDate,
   heightPercentageToDPBoundsViewPort as hvp,
   KYCStatus,
   panNumberValidate,
@@ -28,8 +29,8 @@ import {
   showToast,
   updatePanImage,
   useUpdatePanDetailsMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
 

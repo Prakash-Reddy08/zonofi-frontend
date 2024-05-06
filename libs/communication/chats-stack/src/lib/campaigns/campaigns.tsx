@@ -6,8 +6,14 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import Colours from './colours';
 import ContentEditable from 'react-contenteditable';
 import { Backgrounds } from './backgrounds';
+import { TextTab } from './textTab';
 import _ from 'lodash';
 import { Templates } from './templates';
+import { BackgroundImage } from './backgroundImage';
+import Images from './images';
+import { Elements } from './elements';
+import { Shapes } from './shapes';
+import { Resize, SelectedSize } from './resize';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -15,6 +21,13 @@ import {
   useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
+export enum elementEnum {
+  IMAGE = 'IMAGE',
+  SHAPE = 'SHAPE',
+  TEXT = 'TEXT',
+  BACKGROUND = 'BACKGROUND',
+  NONE = 'NONE',
+}
 
 export interface StylesObj {
   textEditVisible?: boolean;
@@ -44,14 +57,15 @@ export interface StylesObj {
   zIndex?: number;
   fillLinearGradientColorStops?: any[];
   fillLinearGradientStartPointX?: number;
+  fillLinearGradientStartPointY?: number;
   fillPriority?: string;
   sticker?: boolean;
 }
 
 export const sidebarNav = [
   { id: 'IMAGES', text: 'Images' },
-  { id: 'TEXT', text: 'Font Styles' },
-  { id: 'Elements', text: 'Elements' },
+  { id: 'TEXT', text: 'Text' },
+  { id: 'SHAPES', text: 'Shapes' },
 ];
 
 export interface StylesObject {
@@ -76,11 +90,13 @@ interface linearGradientColorProps {
   fillLinearGradientColorStops: (string | number)[];
   fillPriority: string;
   fillLinearGradientStartPointX?: number;
+  fillLinearGradientStartPointY?: number;
 }
 
 export interface CanvasBackground {
   backgroundImage?: string;
   backgroundColor?: string;
+  backgroundGradientString?: string;
   backgroundGradients?: linearGradientColorProps;
   styles?: StyleProp<ViewStyle>;
 }
@@ -97,6 +113,11 @@ export const Campaigns: React.FC = () => {
   const [entityId, setEntityId] = useState('');
   const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
+  const [selectedSize, setSelectedSize] = useState<SelectedSize>({
+    width: 570,
+    height: 570,
+    percentage: 100,
+  });
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
@@ -104,6 +125,9 @@ export const Campaigns: React.FC = () => {
   const editableRef = useRef(null);
   const [updatedHtml, setUpdatedHtml] = useState([]);
   const [showCanvas, setShowCanvas] = useState(false);
+  const [selectedElementType, setSelectedElementType] = useState<elementEnum>(
+    elementEnum.NONE
+  );
   const [backgroundCanvasImage, setBackgroundCanvasImage] =
     useState<CanvasBackground>({
       backgroundImage: '',
@@ -137,7 +161,7 @@ export const Campaigns: React.FC = () => {
   };
 
   const restoreSelection = () => {
-    const textNode = document.createTextNode('arvindraj');
+    const textNode = document.createTextNode('');
     const range = document.createRange();
     range.selectNodeContents(textNode);
     const selection = window.getSelection();
@@ -156,6 +180,16 @@ export const Campaigns: React.FC = () => {
   useEffect(() => {
     loadCanvasData();
   }, []);
+
+  useEffect(() => {
+    if (!_.isEmpty(selectedCanvasLayout)) {
+      setSelectedSize({
+        height: { ...(selectedCanvasLayout as any) }?.attrs?.height,
+        width: { ...(selectedCanvasLayout as any) }?.attrs?.width,
+        percentage: { ...(selectedCanvasLayout as any) }?.percentage,
+      });
+    }
+  }, [selectedCanvasLayout]);
 
   const fetchData = async (url) => {
     const response = await axios.get(url);
@@ -406,7 +440,6 @@ export const Campaigns: React.FC = () => {
   };
 
   const handleStyleChange = (selectedObject: StylesObj) => {
-    console.log('selectedObject', selectedObject);
     const styles = {
       ...(selectedObject?.fill && { color: selectedObject.fill }),
       ...(selectedObject?.fontSize && {
@@ -502,8 +535,28 @@ export const Campaigns: React.FC = () => {
   return showCanvas ? (
     <div style={newStyles['container']}>
       <View style={styles.container}>
-        <View style={{ maxWidth: 260, width: 260 }}>
-          {selectedSidebar === 'colors' ? (
+        <View
+          style={{
+            maxWidth: 270,
+            width: 270,
+            zIndex: 4535334,
+            backgroundColor: colors.white.color,
+          }}
+        >
+          <SideBar
+            setArrayObjectsLayer={setArrayObjectsLayer}
+            setSelectedObject={setSelectedObject}
+            setHistory={setHistory}
+            setindexHistory={setindexHistory}
+            selectedObject={selectedObject}
+            arrayObjectsLayer={arrayObjectsLayer}
+            setTab={setTab}
+            selectedStyles={selectedStyles}
+            Tab={Tab}
+            setShowCanvas={setShowCanvas}
+            handleStyleChange={handleStyleChange}
+          />
+          {selectedSidebar === 'colors' && _.isEmpty(Tab) ? (
             <Colours
               setArrayObjectsLayer={setArrayObjectsLayer}
               setSelectedObject={setSelectedObject}
@@ -514,7 +567,8 @@ export const Campaigns: React.FC = () => {
               handleStyleChange={handleStyleChange}
               setShowCanvas={setShowCanvas}
             />
-          ) : selectedSidebar === 'backgrounds' ? (
+          ) : //
+          selectedSidebar === 'backgrounds' && _.isEmpty(Tab) ? (
             <Backgrounds
               setArrayObjectsLayer={setArrayObjectsLayer}
               setSelectedObject={setSelectedObject}
@@ -525,21 +579,59 @@ export const Campaigns: React.FC = () => {
               handleStyleChange={handleStyleChange}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               setShowCanvas={setShowCanvas}
+              selectedElementType={selectedElementType}
             />
-          ) : (
-            <SideBar
+          ) : selectedSidebar === 'backgroundImage' && _.isEmpty(Tab) ? (
+            <BackgroundImage
+              setHistory={setHistory}
+              setBackgroundCanvasImage={setBackgroundCanvasImage}
+              setShowCanvas={setShowCanvas}
+            />
+          ) : selectedSidebar === 'resize' && _.isEmpty(Tab) ? (
+            <Resize
+              selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
               setArrayObjectsLayer={setArrayObjectsLayer}
+              arrayObjectsLayer={arrayObjectsLayer}
+            />
+          ) : selectedSidebar === 'fontFamily' && _.isEmpty(Tab) ? (
+            <TextTab
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              arrayObjectsLayer={arrayObjectsLayer}
               setSelectedObject={setSelectedObject}
               setHistory={setHistory}
               setindexHistory={setindexHistory}
               selectedObject={selectedObject}
-              arrayObjectsLayer={arrayObjectsLayer}
-              setTab={setTab}
-              selectedStyles={selectedStyles}
-              Tab={Tab}
-              setShowCanvas={setShowCanvas}
               handleStyleChange={handleStyleChange}
             />
+          ) : (
+            <>
+              {Tab === 'IMAGES' && (
+                <Images
+                  setSelectedObject={setSelectedObject}
+                  setArrayObjectsLayer={setArrayObjectsLayer}
+                  setHistory={setHistory}
+                  setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
+                />
+              )}
+              {Tab === 'SHAPES' && (
+                <Shapes
+                  setSelectedObject={setSelectedObject}
+                  setArrayObjectsLayer={setArrayObjectsLayer}
+                  setHistory={setHistory}
+                  setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
+                />
+              )}
+              {Tab === 'TEXT' && (
+                <Elements
+                  setArrayObjectsLayer={setArrayObjectsLayer}
+                  setSelectedObject={setSelectedObject}
+                  selectedSize={selectedSize}
+                />
+              )}
+            </>
           )}
         </View>
 
@@ -562,13 +654,16 @@ export const Campaigns: React.FC = () => {
               selectedStyles={selectedStyles}
               setTab={setTab}
               backgroundCanvasImage={backgroundCanvasImage}
-              canvasAreaLayout={canvasAreaLayout}
               handleStyleChange={handleStyleChange}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               selectedCanvasLayout={selectedCanvasLayout}
               entityId={entityId}
               setShowCanvas={setShowCanvas}
               loadCanvasData={loadCanvasData}
+              setSelectedElementType={setSelectedElementType}
+              selectedElementType={selectedElementType}
+              selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
             />
           )}
         </View>
@@ -582,6 +677,7 @@ export const Campaigns: React.FC = () => {
         setShowCanvas={setShowCanvas}
         setBackgroundCanvasImage={setBackgroundCanvasImage}
         setEntityId={setEntityId}
+        setSelectedSize={setSelectedSize}
       />
     </div>
   );
@@ -592,6 +688,7 @@ const styles = StyleSheet.create({
     width: 1,
     height: '100%',
     backgroundColor: '#ccc',
+    zIndex: 4535334,
   },
   container: {
     flexDirection: 'row',

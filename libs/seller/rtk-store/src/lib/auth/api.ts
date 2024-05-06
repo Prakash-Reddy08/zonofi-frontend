@@ -159,14 +159,6 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUserPermissionsSignUp: build.query<UserPermissionsResponse[], void>({
-      query: () => {
-        return {
-          url: 'workspaces/roles/details',
-          method: 'GET',
-        };
-      },
-    }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
@@ -322,7 +314,6 @@ export const {
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useLazyGetUserPermissionsQuery,
-  useLazyGetUserPermissionsSignUpQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,

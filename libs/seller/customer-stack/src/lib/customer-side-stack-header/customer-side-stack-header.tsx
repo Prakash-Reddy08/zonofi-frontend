@@ -23,8 +23,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import CustomerFilterBottomModal from '../customer-filter-bottom-modal/customer-filter-bottom-modal';
 
 /* eslint-disable-next-line */
 export interface CustomerSideStackHeaderProps {}

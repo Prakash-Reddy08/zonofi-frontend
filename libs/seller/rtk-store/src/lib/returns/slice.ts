@@ -52,7 +52,7 @@ export const {
   updateSelectedHeadDivision,
   updateSelectedCategory,
   updateCreateReturnFromHome,
-  updateLatestReturn
+  updateLatestReturn,
 } = returnsSlice.actions;
 
 export const getReturnsSliceState = (rootState: RootState): ReturnsState =>

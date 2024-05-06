@@ -49,7 +49,7 @@ import {
   getDocumentAsync,
 } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
   const currentTheme = useContext(ThemeContext);

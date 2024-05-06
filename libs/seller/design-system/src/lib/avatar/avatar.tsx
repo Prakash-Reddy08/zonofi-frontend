@@ -1,11 +1,10 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 import { Avatar } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { AvatarSizeVariants, hash } from '@zonofi/shared';
+import { AvatarSizeVariants, fontConfig, hash } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface AvatarIconProps {
   title: string;
