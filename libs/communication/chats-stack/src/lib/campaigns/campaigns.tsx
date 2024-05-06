@@ -591,6 +591,8 @@ export const Campaigns: React.FC = () => {
             <Resize
               selectedSize={selectedSize}
               setSelectedSize={setSelectedSize}
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              arrayObjectsLayer={arrayObjectsLayer}
             />
           ) : selectedSidebar === 'fontFamily' && _.isEmpty(Tab) ? (
             <TextTab

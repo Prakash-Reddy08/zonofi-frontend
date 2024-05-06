@@ -9,6 +9,7 @@ import {
 } from '@zonofi/shared';
 import { reSizeList } from './textStyles';
 import { Hoverable } from 'react-native-web-hover';
+import { StylesObj } from './campaigns';
 
 export interface SelectedSize {
   height: number;
@@ -19,6 +20,8 @@ export interface SelectedSize {
 interface ResizeProps {
   selectedSize: SelectedSize;
   setSelectedSize: React.Dispatch<React.SetStateAction<SelectedSize>>;
+  setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
+  arrayObjectsLayer: StylesObj[];
 }
 
 interface ResizeElement {
@@ -33,6 +36,8 @@ interface ResizeElement {
 export const Resize: React.FC<ResizeProps> = ({
   selectedSize,
   setSelectedSize,
+  setArrayObjectsLayer,
+  arrayObjectsLayer,
 }) => {
   const [width, setWidth] = useState<number>();
   const [height, setHeight] = useState<number>();
@@ -52,6 +57,30 @@ export const Resize: React.FC<ResizeProps> = ({
   React.useEffect(() => {
     const selectedObj = reSizeList?.find((x) => x?.id === selectedId);
     if (selectedObj?.height) {
+      const oldCanvasWidth = selectedSize.width;
+      const oldCanvasHeight = selectedSize.height;
+      const newCanvasWidth = selectedObj?.width;
+      const newCanvasHeight = selectedObj.height;
+      const scaleFactorWidth = newCanvasWidth / oldCanvasWidth;
+      const scaleFactorHeight = newCanvasHeight / oldCanvasHeight;
+      const newArrayObjectsLayer = arrayObjectsLayer?.map((element) => {
+        const updatedWidth = element.width * scaleFactorWidth;
+        const updatedHeight = element.height * scaleFactorHeight;
+        const updatedX = element.x * scaleFactorWidth;
+        const updatedY = element.y * scaleFactorHeight;
+        const updatedFontSize =
+          element.fontSize * scaleFactorWidth;
+        return {
+          ...element,
+          width: updatedWidth,
+          height: updatedHeight,
+          x: updatedX,
+          y: updatedY,
+          fontSize: updatedFontSize,
+        };
+      });
+      setArrayObjectsLayer(newArrayObjectsLayer);
+
       setSelectedSize({
         height: selectedObj?.height,
         width: selectedObj?.width,
