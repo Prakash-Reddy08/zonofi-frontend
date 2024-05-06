@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -13,7 +13,7 @@ import {
   TeamMember,
   getWorkspaceId,
   useAppSelector,
-  useLazyFilterTeamMembersListQuery,
+  useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberButton,
@@ -59,7 +59,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const addActionTableConfig = useReactTableCell(teamMemberColumnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
-    useLazyFilterTeamMembersListQuery();
+    useLazyGetChannelMembersSentInviteQuery();
 
   const getTeamMembers = () => {
     fetchTeamMembers({

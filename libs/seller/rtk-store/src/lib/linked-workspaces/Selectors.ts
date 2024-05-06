@@ -1,7 +1,7 @@
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
-import { RootState, store } from '@zonofi/seller-rtk-store';
 import { EntityId } from '@reduxjs/toolkit';
 import { LinkedWorkspacePayload } from './model';
+import { RootState, store } from '../root';
 
 export const linkedWorkspacesSelectors = linkedWorkspacesAdapter.getSelectors(
   (state: RootState) => state.linkedWorkspaceData

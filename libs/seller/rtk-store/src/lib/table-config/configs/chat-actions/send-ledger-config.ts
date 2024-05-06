@@ -1,4 +1,4 @@
-import { ChatActionSendLedgerColumnKey, ColumnConfig } from '@zonofi/shared';
+import { ChatActionSendLedgerColumnKey, ColumnConfig } from '../../model';
 
 export const chatActionSendLedgerConfig: Record<
   ChatActionSendLedgerColumnKey,

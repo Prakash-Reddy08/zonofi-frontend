@@ -698,35 +698,38 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         drawerName="Customer"
       />
       <WarningModal
-        show={errorModal.show}
-        onClickClose={() =>
+        open={errorModal.show}
+        onClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        title={
+        heading={
           customerDetails?.id
             ? 'Customer Update Failed!'
             : 'Customer Creation Failed!'
         }
-        description={errorModal.message}
-        btnLeftText={'Discard'}
-        btnLeftOnClick={() => {
-          setErrorModal({
-            show: false,
-            message: '',
-          });
-          onCloseAddCustomerDrawer(false);
-          setFormEdited(false);
+        content={errorModal.message}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setErrorModal({
+              show: false,
+              message: '',
+            });
+            onCloseAddCustomerDrawer(false);
+            setFormEdited(false);
+          },
         }}
-        btnRightText={'Continue Editing'}
-        btnRightOnClick={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () =>
+            setErrorModal({
+              show: false,
+              message: '',
+            }),
+        }}
       />
     </div>
   );

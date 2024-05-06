@@ -163,7 +163,9 @@ export const LedgerDownloadAction: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   icon: {
     paddingVertical: 4,
     borderRadius: 6,

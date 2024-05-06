@@ -28,7 +28,6 @@ const FirmDetails = (props: any) => {
     AlertMessage('Invite Accepted!!!', 'Invite has been already accepted.');
   }
 
-
   return (
     <View
       style={{
@@ -37,7 +36,10 @@ const FirmDetails = (props: any) => {
         alignItems: 'center',
       }}
     >
-      <View style={{ paddingTop: '4rem' }}>
+      <View
+        // @ts-ignore
+        style={{ paddingTop: '4rem' }}
+      >
         <View style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={styles.imageView}>
             <Text style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}>
@@ -62,7 +64,7 @@ const FirmDetails = (props: any) => {
           style={{
             justifyContent: 'center',
             alignItems: 'center',
-            padding: '25px',
+            padding: 25,
           }}
         >
           <Text
@@ -115,16 +117,16 @@ const FirmDetails = (props: any) => {
           <View
             style={{
               backgroundColor: '#1d1e26',
-              paddingVertical: '15px',
-              paddingLeft: '15px',
+              paddingVertical: 15,
+              paddingLeft: 15,
             }}
           >
             <Text style={[fonts.regular, { color: 'white' }]}>
               Details of the invited company
             </Text>
           </View>
-          <View style={{ margin: '20px' }}>
-            <View style={{ marginBottom: '20px' }}>
+          <View style={{ margin: 20 }}>
+            <View style={{ marginBottom: 20 }}>
               <Text
                 style={[
                   fonts.regular,

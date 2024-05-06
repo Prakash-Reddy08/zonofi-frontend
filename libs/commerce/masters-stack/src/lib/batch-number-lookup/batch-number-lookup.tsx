@@ -501,7 +501,9 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     borderWidth: 1,
     paddingHorizontal: 5,

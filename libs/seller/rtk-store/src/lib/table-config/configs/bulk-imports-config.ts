@@ -1,4 +1,4 @@
-import { BulkImportsColumnKey, ColumnConfig } from '@zonofi/shared';
+import { BulkImportsColumnKey, ColumnConfig } from '../model';
 
 export const bulkImportsConfig: Record<BulkImportsColumnKey, ColumnConfig> = {
   sNO: {

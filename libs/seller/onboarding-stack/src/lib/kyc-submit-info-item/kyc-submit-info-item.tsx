@@ -1,5 +1,5 @@
-import { fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
-import { colors, KYCStepStatus } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { fontConfig, colors, KYCStepStatus } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 

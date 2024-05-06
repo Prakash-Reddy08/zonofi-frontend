@@ -1,4 +1,4 @@
-import { MultiToastType, actionToastContent } from '@zonofi/shared';
+import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -15,8 +15,6 @@ import {
   AcceptChannelInviteRequest,
   GetChannelNameRequest,
   RemoveChannelMemberRequest,
-  ChannelMedia,
-  AllMediaRequest,
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
 } from './model';
@@ -336,11 +334,6 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getAllMedia: builder.query<ChannelMedia[], AllMediaRequest>({
-      query(arg) {
-        return { url: `/signUrl/list`, method: 'GET', params: arg };
-      },
-    }),
     publishMessage: builder.mutation<
       void,
       {
@@ -413,7 +406,6 @@ export const {
   useMoveFolderMutation,
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
-  useLazyGetAllMediaQuery,
   usePublishMessageMutation,
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,

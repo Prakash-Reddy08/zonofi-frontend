@@ -33,6 +33,7 @@ import {
 } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import EStyleSheet from 'react-native-extended-stylesheet';
 interface fileData {
   uri: string;
   type: string;
@@ -334,7 +335,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   warningModalContentSectionOne: {
     width: '80%',
     marginHorizontal: 'auto',

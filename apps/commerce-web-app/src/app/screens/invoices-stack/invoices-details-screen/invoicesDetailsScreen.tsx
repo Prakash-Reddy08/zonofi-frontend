@@ -91,7 +91,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, marginHorizontal: 10, height: '100%'}}
+      style={{ flex: 1, marginHorizontal: 10, height: '100%' }}
     >
       <InvoiceDetailsHeader
         title={response?.data?.docNumber}
@@ -144,13 +144,14 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         </View>
         {/* <AppliedSmartFilterView /> */}
         {response?.isLoading ? (
-          <View style={{ height: '72vh' }}>
-            <TableSkeleton
-              columnCount={5}
-            />
+          <View
+            // @ts-ignore
+            style={{ height: '72vh' }}
+          >
+            <TableSkeleton columnCount={5} />
           </View>
         ) : (
-          <View style={{ zIndex: 0, flex: 1}}>
+          <View style={{ zIndex: 0, flex: 1 }}>
             <InvoiceDetailsList
               columnConfig={columnConfig}
               invoiceLineData={invoiceLines}

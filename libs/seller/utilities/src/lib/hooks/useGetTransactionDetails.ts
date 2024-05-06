@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '../hooks/useReduxHook';
 import { areNil } from '../assits';
-import { PaymentMode } from '../types/enum';
+import { PaymentMode } from '../types';
 interface TransactionConfig {
   paymentMode: PaymentMode;
   cardNetwork?: string;

@@ -303,6 +303,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
               {moqError && (
                 <View
+                  // @ts-ignore
                   style={{
                     backgroundColor: theme.status.danger,
                     borderRadius: 4,

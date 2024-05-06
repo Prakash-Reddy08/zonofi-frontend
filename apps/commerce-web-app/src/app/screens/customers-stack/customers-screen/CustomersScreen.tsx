@@ -688,7 +688,10 @@ const Customers: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
         {response?.isFetching ? (
-          <View style={{ height: '83vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '83vh' }}
+          >
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}

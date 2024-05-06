@@ -1,4 +1,4 @@
-import { ColumnConfig, PrincipalPaymentsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, PrincipalPaymentsColumnKey } from '../../model';
 
 export const principalPaymentsConfig: Record<
   PrincipalPaymentsColumnKey,
@@ -9,7 +9,7 @@ export const principalPaymentsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
-  paymentDate: { 
+  paymentDate: {
     name: 'Payment Date',
   },
   customerName: {

@@ -27,7 +27,7 @@ export const SupportUsers: React.FC = () => {
   >([]);
 
   const getSupportList = () => {
-    fetchsupportList('');
+    fetchsupportList();
   };
 
   const filterSupportListData = () => {
@@ -37,7 +37,7 @@ export const SupportUsers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    fetchsupportList('');
+    fetchsupportList();
   }, []);
 
   React.useEffect(() => {

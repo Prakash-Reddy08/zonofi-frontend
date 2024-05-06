@@ -42,6 +42,7 @@ export const OnboardingAddMobile: React.FC<any> = () => {
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{
               ...styles.brandLogo,
               width: isPharmConnect ? '15vw' : '8vw',
@@ -161,6 +162,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
 });

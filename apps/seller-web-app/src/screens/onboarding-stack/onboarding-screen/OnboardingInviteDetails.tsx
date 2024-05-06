@@ -57,7 +57,13 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
 
   const renderItem = (heading: string, info: string, width: string) => {
     return (
-      <View style={[styles.detailsItem, { width: width }]}>
+      <View
+        style={[
+          styles.detailsItem,
+          // @ts-ignore
+          { width: width },
+        ]}
+      >
         <Text
           style={[
             styles.detailsHeading,
@@ -235,17 +241,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 55,
     paddingVertical: 45,
     borderRadius: 10,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   logos: {
     flexDirection: 'row',
     justifyContent: 'center',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   logo1: {
+    // @ts-ignore
     marginRight: '2rem',
   },
   logo2: {
+    // @ts-ignore
     marginLeft: '2rem',
   },
   divider: {
@@ -270,17 +280,20 @@ const styles = StyleSheet.create({
   detailsRow1: {
     flexDirection: 'row',
     width: '100%',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   detailsRow2: {
     flexDirection: 'row',
     width: '100%',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   detailsRow3: {
     flexDirection: 'row',
     width: '100%',
     minHeight: 40,
+    // @ts-ignore
     marginBottom: '1rem',
   },
   detailsItem: {
@@ -314,6 +327,7 @@ const styles = StyleSheet.create({
   },
   loginBtn: {
     marginRight: 5,
+    // @ts-ignore
     border: '1px solid #5281B0',
     borderRadius: 10,
     flex: 1,

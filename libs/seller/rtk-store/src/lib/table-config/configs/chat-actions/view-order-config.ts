@@ -1,4 +1,4 @@
-import { ChatActionViewOrderColumnKey, ColumnConfig } from '@zonofi/shared';
+import { ChatActionViewOrderColumnKey, ColumnConfig } from '../../model';
 
 export const chatActionViewOrderConfig: Record<
   ChatActionViewOrderColumnKey,

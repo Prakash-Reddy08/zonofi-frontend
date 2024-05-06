@@ -1,0 +1,1082 @@
+export type ColumnKey =
+  | CFATrackPOColumnKey
+  | CustomerTrackPOColumnKey
+  | CustomerOrdersColumnKey
+  | PrincipalOrdersColumnKey
+  | PrincipalSchemesColumnKey
+  | CustomerSchemesColumnKey
+  | CFASchemesColumnKey
+  | CustomersColumnKey
+  | OrderDetailsUploadColumnKey
+  | CfaOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsDefaultColumnKey
+  | CustomerOrderDetailsDefaultColumnKey
+  | CfaCustomersColumnKey
+  | CustomerReturnDetailsColumnKey
+  | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
+  | PrincipalProductColumnKey
+  | CustomerProductColumnKey
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey
+  | CFATrackPODetailsColumnKey
+  | CustomerTrackPODetailsColumnKey
+  | ChatActionCreateInvoiceColumnKey
+  | ChatActionSendPricesColumnKey
+  | ChatActionSendPricesEditColumnKey
+  | ZoeyPendingInvoiceColumnKey;
+
+export type ZoeyPendingInvoiceColumnKey =
+  | 'invoice'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmt'
+  | 'customerName'
+  | 'action';
+
+export type ZoeyOrderListColumnKey =
+  | 'orderNo'
+  // | 'orderDate'
+  | 'skuCount'
+  | 'customerName'
+  | 'netOrderValue'
+  | 'status'
+  | 'coNumber'
+  | 'action';
+// | 'invoiceNo'
+// | 'invoiceValue';
+
+export type ZoeyPOListColumnKey =
+  | 'poNo'
+  | 'orderDate'
+  | 'skuCount'
+  | 'orderedValue';
+
+export type ChatActionCreateInvoiceColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'pts'
+  | 'orderedQty'
+  | 'invoicedQty'
+  | 'invoicedAmt';
+
+export type ChatActionSendPricesColumnKey =
+  | 'skuCodeSelection'
+  | 'title'
+  | 'moq'
+  | 'margin'
+  | 'mrp'
+  | 'price';
+
+export type ChatActionSendSchemesColumnKey =
+  | 'code'
+  | 'codeSelection'
+  | 'skuCode'
+  | 'status'
+  | 'title'
+  | 'moq'
+  | 'price';
+
+export type ChatActionSendLedgerColumnKey =
+  | 'documentNo'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'debit'
+  | 'balance'
+  | 'referenceNo';
+
+export type ChatActionSendPricesEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'margin'
+  | 'mrp'
+  | 'currentPrice'
+  | 'newPrice'
+  | 'action';
+
+export type ChatActionViewOrderColumnKey =
+  | 'sNo'
+  | 'title'
+  | 'price'
+  | 'quantity'
+  | 'total'
+  | 'action';
+
+export type ChatActionViewOrderEditColumnKey =
+  | 'skuCode'
+  | 'title'
+  | 'moq'
+  | 'price'
+  | 'quantity'
+  | 'total'
+  | 'action';
+
+export type ChatActionSendInvoicesColumnKey =
+  | 'invoiceNumber'
+  | 'coNumber'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountPaid'
+  | 'paymentId'
+  | 'action';
+
+export type ChatActionViewInvoiceColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'batchAndExpiryDate'
+  | 'pts'
+  | 'orderedQuantity'
+  | 'invoicedQuantity'
+  | 'taxAmount'
+  | 'invoicedAmount';
+
+export type CustomerReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'returnCoNo'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'type'
+  | 'quantity'
+  | 'creditNoteNumber'
+  | 'creditNoteDate'
+  | 'creditNoteAmount'
+  | 'cfaRemarks';
+
+export type CfaReturnDetailsEditColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'actions';
+
+export type CfaReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'returnCoNo'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'creditNoteAmount'
+  | 'creditNoteDate'
+  | 'creditNoteNumber'
+  | 'status'
+  | 'cfaRemarks';
+
+export type CustomerReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'returnCoNo'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'headDivisionName'
+  | 'download'
+  | 'debitNote';
+
+export type ReturnsDraftColumnKey =
+  | 'returnOrderNo'
+  | 'returnCoNo'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'headDivisionName'
+  | 'download'
+  | 'createdDate'
+  | 'debitNote';
+
+export type CfaReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'returnCoNo'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'customerName'
+  | 'headDivisionName'
+  | 'download'
+  | 'debitNote';
+
+export type CustomerTrackPOColumnKey =
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'discount'
+  | 'invoicedQty'
+  | 'invoicedAmount'
+  | 'download'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderedBy';
+export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
+
+export type CustomerTeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'status'
+  | 'actions';
+
+export type CFATeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'divisionsCFALocation'
+  | 'status'
+  | 'actions';
+
+export type PrincipalTeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'divisionsCFALocation'
+  | 'status'
+  | 'customer'
+  | 'actions';
+
+export type SupportUserColumnKey =
+  | 'user'
+  | 'mobile'
+  | 'email'
+  | 'access'
+  | 'manage'
+  | 'action';
+
+export type PrincipalUserColumnKey =
+  | 'user'
+  | 'mobile'
+  | 'email'
+  | 'gst'
+  | 'action';
+
+export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
+
+export type PrincipalOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'totalOrderValue'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue'
+  | 'headerDivision'
+  | 'customerName';
+
+export type CustomerOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'totalOrderValue'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue'
+  | 'headerDivision';
+
+export type CfaOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'customerName'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'divisions'
+  | 'bouncedAmt'
+  | 'bouncedQty'
+  | 'headerDivision'
+  | 'cfa';
+
+export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CFASchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CustomerSchemesColumnKey =
+  | 'customerSchemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart';
+
+export type DivisionColumnKey =
+  | 'name'
+  | 'divisionCode'
+  | 'headerDivisionName'
+  | 'headerDivisionCode'
+  | 'noOfCustomers'
+  | 'action';
+
+export type WorkspaceColumnKey =
+  | 'moduleName'
+  | 'activeSettings'
+  | 'lastUpdated'
+  | 'action';
+
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
+
+export type CustomersColumnKey =
+  | 'customerSelection'
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'groups'
+  | 'teamMember'
+  | 'action'
+  | 'gstNumber';
+
+export type CfaCustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'cfaAction'
+  | 'gstNumber'
+  | 'inCart';
+
+export type BulkImportsColumnKey =
+  | 'sNO'
+  | 'fileName'
+  | 'timeOfUpload'
+  | 'taskType'
+  | 'noOfRecords'
+  | 'processed'
+  | 'uploaded'
+  | 'failed'
+  | 'taskStatus';
+
+export type BulkProductColumnKey =
+  | 'productName'
+  | 'description'
+  | 'skuCode'
+  | 'upcCode'
+  | 'hsnCode'
+  | 'headDivisionCode'
+  | 'divisionCode'
+  | 'manufacturingDate'
+  | 'expiryDate'
+  | 'expiryBeforeAfter'
+  | 'expiryPeriod'
+  | 'buyerPrice'
+  | 'sellerPrice'
+  | 'mrp'
+  | 'taxCategory'
+  | 'minOrderQuantity'
+  | 'maxOrderQuantity'
+  | 'baseUnitOfMeasurement'
+  | 'quantity'
+  | 'packSize'
+  | 'quantityMultiplier'
+  | 'currentStock'
+  | 'cfaInventory'
+  | 'sales'
+  | 'inventoryDays'
+  | 'sortOrder'
+  | 'shelfLife'
+  | 'conditions'
+  | 'warrantyInformation'
+  | 'grossWeight'
+  | 'netWeight'
+  | 'volume'
+  | 'cfa'
+  | 'action';
+
+export type BulkCustomersColumnKey =
+  | 'firmName'
+  | 'customerName'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'email'
+  | 'cfa'
+  | 'division'
+  | 'gstNumber'
+  | 'cstNumber'
+  | 'licenseNumber'
+  | 'licenseExpiryDate'
+  | 'grossCreditLimit'
+  | 'creditLimitPeriod'
+  | 'addressLine1'
+  | 'addressLine2'
+  | 'city'
+  | 'pinCode'
+  | 'state'
+  | 'shippingAddressIsSameAsPhysicalAddress'
+  | 'shippingAddressLine1'
+  | 'shippingAddressLine2'
+  | 'shippingPinCode'
+  | 'shippingCity'
+  | 'shippingState'
+  | 'actions';
+
+export type BulkCfaCoulmnkey =
+  | 'cfaName'
+  | 'cfaCode'
+  | 'mobileNumber'
+  | 'email'
+  | 'pinCode'
+  | 'state'
+  | 'city'
+  | 'actions';
+
+export type BulkDivisionColumnkey =
+  | 'divisionName'
+  | 'divisionCode'
+  | 'headDivisionName'
+  | 'actions';
+
+export type BulkHeadDivisionColumnKey =
+  | 'headDivisionName'
+  | 'headDivisionCode'
+  | 'actions';
+
+export type CfaSelectCustomerColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'gstNumber'
+  | 'placeOrder';
+
+export type OrderDetailsUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'uploadedQty'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  // | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  // | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  // | 'erpOrderNumber'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type CfaOrderDetailsUploadColumnKey =
+  | OrderDetailsUploadColumnKey
+  | 'actions'
+  | 'multiMapping';
+
+export type CfaOrderDetailsUploadColumnKey_ =
+  | OrderDetailsUploadColumnKey
+  | 'multiMapping';
+
+export type CustomerOrderDetailsDefaultColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type CfaOrderDetailsDefaultColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
+export type CfaOrderDetailsDefaultColumnKey_ =
+  CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
+
+export type UploadOrderDetailsColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  // | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  // | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  // | 'erpOrderNumber'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type CustomerPaymentsColumnKey =
+  | 'paymentDate'
+  | 'paymentId'
+  | 'typeOfPayment'
+  | 'amount'
+  | 'status';
+
+export type CfaPaymentsColumnKey = CustomerPaymentsColumnKey | 'customerName';
+
+export type PrincipalPaymentsColumnKey = CfaPaymentsColumnKey;
+
+export type CustomerTrackPODetailsColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'coNo'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue';
+export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty'
+  | 'actions';
+export type CFATrackPODetailsDefaultKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty';
+
+export type TrackPOEditColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'orderedQty';
+
+export type CartColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'dtProductTitle'
+  | 'division'
+  | 'pts'
+  | 'tax'
+  | 'savings'
+  | 'total'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'moq'
+  | 'action';
+
+export type CustomerProductColumnKey =
+  | 'skuCodeSelection'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'currentStock'
+  | 'margin'
+  | 'cfaInventory'
+  | 'packSize'
+  | 'addToCart';
+
+export type ProductsMappingColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'productTitle'
+  | 'dtProductTitle'
+  | 'pts'
+  // | 'currentStock'
+  | 'uploadedQty'
+  | 'orderedQty'
+  | 'packSize'
+  | 'status';
+
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
+
+export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
+
+export type CfaProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize';
+
+export type CfaAddProductToOrderConfig =
+  | 'skuCodeSelection'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
+
+export type PrincipalProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'action';
+
+export type RecommendedProductsColumnKey =
+  | 'skuCodeAndProductTitle'
+  | 'savings'
+  | 'stock'
+  | 'sales'
+  | 'ptr'
+  | 'pts'
+  | 'margin'
+  | 'tax'
+  | 'total'
+  | 'packSize'
+  | 'recommendedQty';
+export type BatchNumberLookupColumnKey =
+  | 'batchNumber'
+  | 'productTitle'
+  | 'pts'
+  | 'expiryDate'
+  | 'category'
+  | 'returnQty'
+  | 'status';
+export type CustomerManualReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity'
+  | 'delete';
+
+export type CustomerDraftReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity';
+
+export type LedgerColumnKey =
+  | 'documentNumber'
+  | 'date'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'debited'
+  | 'balance'
+  | 'referenceNumber'
+  | 'clearingDate'
+  | 'action';
+
+export type LedgerOutstandingKey =
+  | 'documentNumber'
+  | 'date'
+  | 'division'
+  | 'documentType'
+  | 'credited'
+  | 'referenceNumber'
+  | 'clearingDate'
+  | 'balance';
+
+export type CustomerInvoiceColumnKey =
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountPaid'
+  | 'paymentId'
+  | 'action'
+  | 'orderNumber'
+  | 'coNumber';
+
+export type PrincipalInvoiceColumnKey =
+  | CustomerInvoiceColumnKey
+  | 'customerName';
+
+export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
+
+export type InvoiceDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'batchAndExpiryDate'
+  | 'pts'
+  | 'orderedQuantity'
+  | 'invoicedQuantity'
+  | 'schemeSavings'
+  | 'taxAmount'
+  | 'invoicedAmount'
+  | 'orderId'
+  | 'poNo'
+  | 'coNo'
+  | 'mrp'
+  | 'freeQuantity'
+  | 'bouncedQuantity'
+  | 'ptr';
+
+export type TableKey =
+  | 'cfaTrackPO'
+  | 'customerTrackPO'
+  | 'principalOrders'
+  | 'customerOrders'
+  | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
+  | 'customers'
+  | 'orderDetailsUpload'
+  | 'cfaOrderDetailsUpload'
+  | 'cfaOrderDetailsDefault'
+  | 'principalOrderDetailsDefault'
+  | 'customerOrderDetailsDefault'
+  | 'cfaCustomers'
+  | 'cfaSelectCustomer'
+  | 'cfaOrders'
+  | 'cfaTrackPODetailsEdit'
+  | 'customerTrackPODetails'
+  | 'cart'
+  | 'customerProducts'
+  | 'cfaProducts'
+  | 'principalProducts'
+  | 'recommendedProducts'
+  | 'batchNumberLookupConfig'
+  | 'bankAccounts'
+  | 'upiIds'
+  | 'customerReturns'
+  | 'cfaReturns'
+  | 'principalReturns'
+  | 'principalReturnDetails'
+  | 'cfaReturnDetails'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerDraftReturn'
+  | 'customerManualReturn'
+  | 'principalTeamInvites'
+  | 'customerTeamInvites'
+  | 'cfaTeamInvites'
+  | 'ledger'
+  | 'returnsDraft'
+  | 'divisions'
+  | 'supportCustomers'
+  | 'productsMapping'
+  | 'invoiceDetails'
+  | 'principalProductsCfa'
+  | 'principalSchemesCfa'
+  | 'supportUser'
+  | 'assignedCustomers'
+  | 'supportUserManageAccess'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'bulkCustomerUpload'
+  | 'cfaAddProductToOrder'
+  | 'headDivisions'
+  | 'trackPoEdit'
+  | 'listCfaConfig'
+  | 'bulkCfaUpload'
+  | 'bulkUploadImportsConfig'
+  | 'bulkDivisionUpload'
+  | 'bulkHeadDivisionUpload'
+  | 'paymentTransaction'
+  | 'bulkProductUpload'
+  | 'orderDetailsUploadCon'
+  | 'orderDetailsDefault'
+  | 'cfaTrackPODetailsDefault'
+  | 'principalUser'
+  | 'chatActionCreateInvoice'
+  | 'chatActionSendPrices'
+  | 'chatActionSendPricesEdit'
+  | 'chatActionViewOrder'
+  | 'chatActionViewOrderEdit'
+  | 'chatActionSendInvoices'
+  | 'chatActionSendLedger'
+  | 'chatActionSendSchemes'
+  | 'principalInvoice'
+  | 'cfaInvoice'
+  | 'customerInvoice'
+  | 'ledgerOutstanding'
+  | 'workspace'
+  | 'chatActionViewInvoice'
+  | 'zoeyPendingInvoice'
+  | 'principalPayments'
+  | 'cfaPayments'
+  | 'customerPayments'
+  | 'zoeyOrderList'
+  | 'zoeyPOList';
+
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
+
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
+
+export type SupportCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'select'
+  | 'role';
+
+export type SupportUserManageAccessColumnKey =
+  | 'access'
+  | 'role'
+  | 'cfaLocation'
+  | 'expiryDate'
+  | 'action';
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  // | 'role'
+  // | 'state'
+  | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'action';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'mobile'
+  | 'status'
+  | 'role'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'city'
+  | 'state'
+  | 'role'
+  // | 'mobile'
+  // | 'status'
+  | 'action';
+
+export type CFAListColumnKey =
+  | 'cfaName'
+  | 'status'
+  | 'mobile'
+  | 'cfaCode'
+  | 'city'
+  | 'state'
+  | 'pincode'
+  | 'divisions'
+  | 'customers'
+  | 'options';
+
+export type PaymentTransactionKey =
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceNumber'
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending';
+
+export interface ColumnConfig {
+  name: string;
+  field?: string;
+  sortField?: string;
+  isAdditional?: boolean;
+  isActionable?: boolean;
+  alignment?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
+  isHyperlink?: boolean;
+  isVisible?: boolean;
+  isCheckboxField?: boolean;
+  checkboxIcon?: string;
+  isComponent?: boolean;
+  handleCheckboxClick?: () => void;
+  color?: string;
+  headerColor?: string;
+  headerFontSize?: number;
+  headerExtra?: {
+    type: string;
+    title?: string;
+    details?: string;
+    handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+  };
+  flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
+  permissions?: Array<string>;
+  status?: string[];
+  paddingLeft?: number;
+}

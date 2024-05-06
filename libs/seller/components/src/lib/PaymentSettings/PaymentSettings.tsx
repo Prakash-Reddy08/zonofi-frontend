@@ -453,6 +453,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 5,
     marginTop: isWeb() ? 25 : 10,
+    // @ts-ignore
     width: '75vw',
     marginBottom: '2%',
   },

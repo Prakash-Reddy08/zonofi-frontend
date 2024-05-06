@@ -1,9 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';

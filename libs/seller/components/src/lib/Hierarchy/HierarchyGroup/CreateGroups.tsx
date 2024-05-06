@@ -8,13 +8,8 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useCreateGroupHierarchyMutation,
-} from '@zonofi/seller-rtk-store';
+import { getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 // removed seller store
 
@@ -37,7 +32,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const CreateGroups = (props) => {
-  const [post, response] = useCreateGroupHierarchyMutation();
+  // const [post, response] = useCreateGroupHierarchyMutation();
 
   const theme2 = useTheme() as any;
   const navigate = useNavigate();
@@ -122,14 +117,14 @@ const CreateGroups = (props) => {
     // linkTo(`/admin/hierarchy/group?groupId=${response?.data[0].id}`);
     // props.navigation.goBack();
 
-    const response = await post({
-      workspaceId: workspaceId,
-      createGroupHierarchy: obj,
-    }).unwrap();
+    // const response = await post({
+    //   workspaceId: workspaceId,
+    //   createGroupHierarchy: obj,
+    // }).unwrap();
 
-    if (!_.isEmpty(response)) {
-      navigate(ALL_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id));
-    }
+    // if (!_.isEmpty(response)) {
+    //   navigate(ALL_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id));
+    // }
   };
 
   const finalGroupsData = Array.from(data.values()).filter((item) => {

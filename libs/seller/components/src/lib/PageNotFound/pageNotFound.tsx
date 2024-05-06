@@ -49,7 +49,7 @@ export const PageNotFound = () => {
             textStyle={styles.buttonText}
             style={styles.buttonStyles}
             icon={
-                <Icon
+              <Icon
                 type={'font-awesome'}
                 name={'arrow-circle-right'}
                 color={'white'}
@@ -74,11 +74,13 @@ const styles = StyleSheet.create({
     width: '140%',
     height: '68%',
     minHeight: 530,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.01) 0px 0px 10px 10px',
   },
   svg: {
     maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '14vw',
   },
   container: { flexDirection: 'column', alignItems: 'center' },
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.white.color,
   },
-  buttonStyles:{
+  buttonStyles: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -96,6 +98,5 @@ const styles = StyleSheet.create({
     width: 160,
     marginTop: 20,
     borderRadius: 9,
-
-  }
+  },
 });

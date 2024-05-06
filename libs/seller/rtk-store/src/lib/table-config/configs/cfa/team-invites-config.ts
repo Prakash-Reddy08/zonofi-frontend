@@ -1,4 +1,4 @@
-import { ColumnConfig, CFATeamInvitesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATeamInvitesColumnKey } from '../../model';
 
 export const cfaTeamInvitesConfig: Record<
   CFATeamInvitesColumnKey,

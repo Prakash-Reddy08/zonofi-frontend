@@ -600,6 +600,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
           setIsEdit(false);
         }}
         modalContent={headDivisionCard()}
+        // @ts-ignore
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',
@@ -613,7 +614,9 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingHorizontal: 10, flex: 1, paddingBottom: 10 },
   cardContainer: {
     paddingVertical: 10,

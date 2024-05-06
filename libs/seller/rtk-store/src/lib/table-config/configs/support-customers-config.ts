@@ -1,4 +1,4 @@
-import { SupportCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
+import { SupportCustomersColumnKey, ColumnConfig } from '../model';
 
 export const supportCustomers: Record<SupportCustomersColumnKey, ColumnConfig> =
   {

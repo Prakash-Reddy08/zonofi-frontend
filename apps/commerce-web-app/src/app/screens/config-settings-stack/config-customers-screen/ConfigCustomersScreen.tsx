@@ -216,7 +216,10 @@ export const ConfigCustomersScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
-        <View style={{ height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
@@ -263,7 +266,9 @@ export const ConfigCustomersScreen: React.FC = () => {
 
 export default ConfigCustomersScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,

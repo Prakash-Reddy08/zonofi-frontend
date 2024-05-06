@@ -897,7 +897,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   text: {
     // ...fontConfig.default.regular,
     fontSize: 13,

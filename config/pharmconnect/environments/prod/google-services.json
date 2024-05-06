@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "790301600619",
+    "project_id": "pharmconnect2-prod",
+    "storage_bucket": "pharmconnect2-prod.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:790301600619:android:299559f79ad39ad71c7a2e",
+        "android_client_info": {
+          "package_name": "com.pharmarack.pharmconnect2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBWGO18pUj5tlRgGxrHP3af9lX4JY0ED0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

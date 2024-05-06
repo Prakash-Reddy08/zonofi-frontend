@@ -173,7 +173,9 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     display: 'flex',
     justifyContent: 'center',

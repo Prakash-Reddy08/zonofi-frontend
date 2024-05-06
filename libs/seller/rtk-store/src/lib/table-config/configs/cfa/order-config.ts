@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaOrdersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaOrdersColumnKey } from '../../model';
 
 export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   orderNo: {

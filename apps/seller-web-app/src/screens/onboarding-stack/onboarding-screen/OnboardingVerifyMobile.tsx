@@ -194,22 +194,26 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
         <View style={[styles.resendOtp]}>
           <Text style={styles.expireText}>
             {`${Strings.RESEND_OTP_IN} `}
-            <CountDown
-              key={key}
-              until={locked ? 0 : RESEND_COUNTER_SECONDS}
-              digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
-              onFinish={() => {
-                if (!locked) {
-                  setResendCodeEnabled(true);
-                }
-                setValue('');
-              }}
-              separatorStyle={styles.seperatorStyle}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+            {
+              // @ts-ignore
+              <CountDown
+                key={key}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                // @ts-ignore
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  if (!locked) {
+                    setResendCodeEnabled(true);
+                  }
+                  setValue('');
+                }}
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            }{' '}
           </Text>
           <TouchableOpacity
             onPress={() => {
@@ -271,6 +275,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
+    // @ts-ignore
     paddingHorizontal: '6rem',
     paddingVertical: 40,
     borderRadius: 10,
@@ -298,6 +303,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   input: {
+    // @ts-ignore
     marginBottom: '3rem',
   },
   codeFieldRoot: {

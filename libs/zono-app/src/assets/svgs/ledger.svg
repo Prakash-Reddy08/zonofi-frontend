@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="74" height="64" viewBox="0 0 74 64">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#f68d8c"/>
+      <stop offset="1" stop-color="#db5b6d"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_364642" data-name="Group 364642" transform="translate(-204 -595)">
+    <rect id="Rectangle_115609" data-name="Rectangle 115609" width="74" height="64" rx="8" transform="translate(204 595)" fill="#ffe5de"/>
+    <g id="icons8-ledger" transform="translate(217 603)">
+      <path id="Path_345321" data-name="Path 345321" d="M24,34a3,3,0,1,0,3,3A3,3,0,0,0,24,34Z" fill="#96030c"/>
+      <path id="Path_345322" data-name="Path 345322" d="M2,10H46V38H2Z" fill="#96030c"/>
+      <path id="Path_345323" data-name="Path 345323" d="M4,8H17c4,0,6,0,6,2V38c0-2-4-2-6-2H4ZM44,36H32c-2,0-7,0-7,2V10c0-2,3-2,7-2H44Z" fill="url(#linear-gradient)"/>
+      <path id="Path_345324" data-name="Path 345324" d="M23,10h2V38H23ZM17,26h3v2H17ZM9,20h2v2H9Zm0-8h2v2H9Zm0,4h2v2H9Zm4-4h7v2H13Zm0,4h5v2H13Zm0,4h5v2H13ZM9,30h2v2H9Zm6,0h5v2H15Z" fill="#ffe1d9"/>
+      <path id="Union_114" data-name="Union 114" d="M2934.732,23495.67l-6.733-5.607v-2.045h2.87a2.945,2.945,0,0,0,2.781-1.914H2928v-1.914h5.354a3.14,3.14,0,0,0-2.484-1.275H2928V23481H2938.2v1.91h-3.43a4.209,4.209,0,0,1,.679,1.275h2.751v1.914h-2.6a4.793,4.793,0,0,1-4.736,3.826h-.038l6.887,5.74Z" transform="translate(-2898.204 -23466.338)" fill="#ffe1d9"/>
+    </g>
+  </g>
+</svg>

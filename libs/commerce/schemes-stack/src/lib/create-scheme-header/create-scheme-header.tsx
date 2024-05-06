@@ -54,7 +54,9 @@ export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     backgroundColor: colors.darkGunmetal.color,
     flexDirection: 'row',

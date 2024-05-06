@@ -505,7 +505,10 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           }}
         >
           {productsResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '100vh' }}
+            >
               <View
                 style={{
                   borderWidth: 1,
@@ -592,7 +595,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

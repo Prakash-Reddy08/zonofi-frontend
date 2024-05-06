@@ -7,14 +7,13 @@ import {
 } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {getPaymentStatus} from '../payments-list/payments-list'
+import { getPaymentStatus } from '../payments-list/payments-list';
 import { useSearchParams } from 'react-router-dom';
-
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsHeaderProps {
   title?: string;
-  goBack: () => void; 
+  goBack: () => void;
   status?: string;
   totalRecords?: string;
 }
@@ -50,7 +49,9 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
           {title}
         </Text>
         {status && (
-          <View style={{ marginLeft: 10,  marginTop: 6}}>{getPaymentStatus(status, theme)}</View>
+          <View style={{ marginLeft: 10, marginTop: 6 }}>
+            {getPaymentStatus(status, theme)}
+          </View>
         )}
         {totalRecords && (
           <div
@@ -60,7 +61,7 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
               borderRadius: 4,
               width: 'fit-content',
               marginLeft: 10,
-              marginTop: 4
+              marginTop: 4,
             }}
           >
             <div
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     flexDirection: 'row',
+    // @ts-ignore
     maxWidth: '110vw',
     justifyContent: 'space-between',
   },
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 7,
     borderRadius: 6,
     borderWidth: 1,
+    // @ts-ignore
     cursor: 'pointer',
   },
   reorderButton: {

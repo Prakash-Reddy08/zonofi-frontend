@@ -3,14 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { convertCsvToJson } from './csvToJson';
 import { FileUploadOutput } from '../types';
 
-export const filePickerWeb = () => {
-  return {
-    getJSONDocumentAsync,
-    getDocumentAsync,
-    getCSVDocumentAsync,
-  };
-};
-
 export const getJSONDocumentAsync = async ({
   type = '*/*',
   multiple = false,
@@ -67,7 +59,6 @@ export const getJSONDocumentAsync = async ({
   });
 };
 
-
 export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   const input = document.createElement('input');
   input.style.display = 'none';
@@ -86,8 +77,6 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
       reader.readAsArrayBuffer(file);
     });
   };
-
-
 
   document.body.appendChild(input);
   return new Promise<{

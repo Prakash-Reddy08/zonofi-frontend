@@ -3,10 +3,10 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
-import { isOwnMessage } from '@zonofi/communication-components';
+import { isOwnMessage, setMessageSeen } from '@zonofi/communication-components';
 import { MessageType } from '@zonofi/shared';
 import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -36,6 +36,11 @@ export const MessageItem: React.FC<MessageItemProps> = (props) => {
   const [isEdit, setIsEdit] = useState(false);
 
   const { message, timetoken, actions } = envelope || {};
+
+  useEffect(() => {
+    setMessageSeen(pubnub, envelope, currentChannel.id);
+  }, []);
+
   const { type, sId, _id, rFor } = message || {};
 
   const currentChannel = useAppSelector(getCurrentChannel);

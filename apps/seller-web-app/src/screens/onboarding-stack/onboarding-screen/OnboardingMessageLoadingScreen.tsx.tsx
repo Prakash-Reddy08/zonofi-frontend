@@ -17,6 +17,7 @@ export const OnboardingMessageLoadingScreen: React.FC<{
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
+    // @ts-ignore
     paddingHorizontal: '6rem',
     paddingVertical: 40,
     borderRadius: 10,

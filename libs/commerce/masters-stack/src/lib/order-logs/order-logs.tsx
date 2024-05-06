@@ -252,12 +252,18 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         overlayOpacity={0.2}
       >
         {auditLogsResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             {renderHeader()}
             <LoadingSpinner size={'large'} />
           </View>
         ) : !_.isEmpty(auditLogsResponse?.data) ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             {renderHeader()}
             <ScrollView
               showsVerticalScrollIndicator={true}
@@ -333,6 +339,7 @@ const Styles = StyleSheet.create({
     marginRight: 12,
   },
   emptyView: {
+    // @ts-ignore
     height: '90vh',
     justifyContent: 'center',
     alignItems: 'center',

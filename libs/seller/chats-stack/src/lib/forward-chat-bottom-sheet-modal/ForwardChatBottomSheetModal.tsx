@@ -1,15 +1,11 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
-import { FormValue } from '@zonofi/zono-money-helpers';
-import BottomSheet, {
-  BottomSheetModal,
-  BottomSheetScrollView,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { Dimensions, StyleSheet, View } from 'react-native';
+// import {
+//   BottomSheetModal,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
 import { ForwardChat } from '../../lib';

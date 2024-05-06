@@ -75,9 +75,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
 
-  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[
+    channel || ''
+  ];
   const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel]?.count || 0;
+    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
   const userData = useAppSelector(getUserData);
   const [createIssue, response] = useCreateIssueThreadMutation();
   const selectedPrincipalId = useAppSelector(
@@ -294,14 +296,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           )}
         </div>
         <WarningModal
-          show={openWarningModal}
-          title={'Warning'}
-          description={'Do you want to delete this message?'}
-          btnLeftText="Cancel"
-          btnLeftOnClick={() => setOpenWarningModal(false)}
-          btnRightText="Yes"
-          btnRightOnClick={onDeleteMessage}
-          onClickClose={() => setOpenWarningModal(false)}
+          open={openWarningModal}
+          heading={'Warning'}
+          content={'Do you want to delete this message?'}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setOpenWarningModal(false),
+          }}
+          primaryButton={{ text: 'Yes', onPress: onDeleteMessage }}
+          onClose={() => setOpenWarningModal(false)}
         />
       </>
     )

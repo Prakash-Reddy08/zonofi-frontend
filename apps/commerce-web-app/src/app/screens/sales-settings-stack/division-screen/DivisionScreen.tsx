@@ -477,7 +477,10 @@ export const DivisionScreen: React.FC = () => {
         >
           {listDivisionAPIResponse?.isLoading ||
           listHeadDivisionAPIResponse?.isLoading ? (
-            <View style={{ height: '83vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '83vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

@@ -70,10 +70,10 @@ export const PaymentsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const  defaultDateRange =  {
+  const defaultDateRange = {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
-  }
+  };
 
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
@@ -99,7 +99,7 @@ export const PaymentsScreen: React.FC = () => {
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
-   );
+  );
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -152,7 +152,7 @@ export const PaymentsScreen: React.FC = () => {
   }, [enterPaymentsResponse]);
 
   const getPaymentsData = async (action: string) => {
-    const status =  getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
@@ -243,18 +243,21 @@ export const PaymentsScreen: React.FC = () => {
   const summaryData = [
     {
       id: PaymentPaymentSummaryStatus.Total_Succesfull_Payments,
-      amount:
-        String(paymentsSummaryDataResponse?.data?.successfulPaymentAmount ?? 0)
+      amount: String(
+        paymentsSummaryDataResponse?.data?.successfulPaymentAmount ?? 0
+      ),
     },
     {
       id: PaymentPaymentSummaryStatus.Total_Pending_Payments,
-      amount:
-        String(paymentsSummaryDataResponse?.data?.pendingPaymentAmount ?? 0) 
+      amount: String(
+        paymentsSummaryDataResponse?.data?.pendingPaymentAmount ?? 0
+      ),
     },
     {
       id: PaymentPaymentSummaryStatus.Total_Failed_Payment,
-      amount:
-        String(paymentsSummaryDataResponse?.data?.failedPaymentAmount ?? 0)
+      amount: String(
+        paymentsSummaryDataResponse?.data?.failedPaymentAmount ?? 0
+      ),
     },
   ];
 
@@ -374,7 +377,10 @@ export const PaymentsScreen: React.FC = () => {
           }}
         >
           {enterPaymentsResponse?.isLoading || paymentsResponse?.isLoading ? (
-            <View style={{ height: '72vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

@@ -141,6 +141,7 @@ const TeamDetails = (props: TeamListProps) => {
         <Text
           style={[
             fontConfig.default.segoeRegular,
+            // @ts-ignore
             {
               width: '356px',
               height: '19px',
@@ -260,10 +261,7 @@ const TeamDetails = (props: TeamListProps) => {
                 // {paddingRight: 10 },
               ]}
               disabled={false}
-              dropDownContainerStyles={[
-                styles.dropDownContainerStyles,
-
-              ]}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={dropDownShown}
               setShowDropdown={setDropDownShown}
               selectedValue={userType}
@@ -334,9 +332,8 @@ const TeamDetails = (props: TeamListProps) => {
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary},
+                { color: theme.text.primary },
               ]}
-              
               title="Enter Another Mobile Number"
               isMobileNumber
               countryCode={
@@ -478,13 +475,11 @@ const styles = EStyleSheet.create({
     borderRadius: '6rem',
     marginTop: 18,
     width: 320,
-    left: 15,  
-     borderColor: '#34353e',
+    left: 15,
+    borderColor: '#34353e',
     paddingTop: '10rem',
     marginBottom: 25,
     marginRight: 15,
-
-
   },
 
   inputContainerStyleN: {

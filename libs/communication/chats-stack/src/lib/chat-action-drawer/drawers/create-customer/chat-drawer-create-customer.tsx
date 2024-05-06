@@ -503,15 +503,14 @@ export const ChatDrawerForCreateCustomer: React.FC<
         },
       };
     }
-            const { actions, timetoken, channel, message } =
-              selectedMessageData;
+    const { actions, timetoken, channel, message } = selectedMessageData;
 
-            console.log(inviteId, 'IIIIIIIIIIIINVITEID');
-            updateCustomerAPI({
-              workspaceId: workspaceId,
-              inviteId: message.inviteId,
-              body: newCustomer,
-            });
+    console.log(inviteId, 'IIIIIIIIIIIINVITEID');
+    updateCustomerAPI({
+      workspaceId: workspaceId,
+      inviteId: message.inviteId,
+      body: newCustomer,
+    });
   };
   const onSave = () => {
     const validation = inputValidator();
@@ -597,35 +596,38 @@ export const ChatDrawerForCreateCustomer: React.FC<
         </div>
       </Drawer>
       <WarningModal
-        show={errorModal.show}
-        onClickClose={() =>
+        open={errorModal.show}
+        onClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        title={
+        heading={
           customerDetails?.id
             ? 'Customer Update Failed!'
             : 'Customer Creation Failed!'
         }
-        description={errorModal.message}
-        btnLeftText={'Discard'}
-        btnLeftOnClick={() => {
-          setErrorModal({
-            show: false,
-            message: '',
-          });
-          onCloseDrawer();
-          setFormEdited(false);
+        content={errorModal.message}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setErrorModal({
+              show: false,
+              message: '',
+            });
+            onCloseDrawer();
+            setFormEdited(false);
+          },
         }}
-        btnRightText={'Continue Editing'}
-        btnRightOnClick={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () =>
+            setErrorModal({
+              show: false,
+              message: '',
+            }),
+        }}
       />
     </div>
   );

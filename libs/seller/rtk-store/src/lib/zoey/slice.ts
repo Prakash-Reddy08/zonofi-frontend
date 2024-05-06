@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { OrderStatusEnum } from '@zonofi/shared';
+import { OrderStatusEnum } from '../helpers';
 import { ZoeyScreens } from './model';
 
 export const ZOEY_FEATURE_KEY = 'zoey';

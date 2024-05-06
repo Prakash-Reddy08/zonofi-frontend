@@ -1,15 +1,7 @@
-import {
-  LinearGradientCard,
-  ThemeContext,
-} from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  Text,
-  ScrollView,
-  View,
-  ActivityIndicator,
-} from 'react-native';
+import { Text, ScrollView, View, ActivityIndicator } from 'react-native';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -87,7 +79,10 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           ]}
         >
           {appSubscriptionResponse?.isLoading ? (
-            <View style={{ flex: 1, height: '100vh' }}>
+            <View
+              // @ts-ignore
+              style={{ flex: 1, height: '100vh' }}
+            >
               <ActivityIndicator
                 color={'#9295A5'}
                 animating

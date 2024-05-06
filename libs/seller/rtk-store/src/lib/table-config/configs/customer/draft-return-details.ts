@@ -1,4 +1,4 @@
-import { ColumnConfig, CustomerDraftReturnColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerDraftReturnColumnKey } from '../../model';
 
 export const customerDraftReturnConfig: Record<
   CustomerDraftReturnColumnKey,
@@ -11,9 +11,10 @@ export const customerDraftReturnConfig: Record<
     name: 'P. PTS',
     headerExtra: {
       type: 'info',
-      details: 'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
-      title: 'Potential PTS'
-    }
+      details:
+        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS',
+    },
   },
   invoiceNumber: { name: 'Invoice Number' },
   category: { name: 'Category' },

@@ -11,7 +11,7 @@ import {
   getWorkspace,
   useAppSelector,
   useGetCustomerInvoicesMutation,
-  useLazyFilterCustomerListQuery,
+  useLazyGetCustomerListQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
   useLazyGetUserV2Query,
@@ -30,7 +30,7 @@ const SalesReport = () => {
 
   const [fetchCfas] = useLazyGetAllLocationsQuery();
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
-  const [fetchCustomers] = useLazyFilterCustomerListQuery();
+  const [fetchCustomers] = useLazyGetCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
   const [fetchLedgerDetails] = useGetCustomerInvoicesMutation();
   const companyCodeMap = useAppSelector(getCompanyCodeMap);
