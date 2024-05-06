@@ -459,6 +459,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           highlightBtn={highlightBtn}
           keyboardHandler={handleKeyPress}
           showNotify={showNotify}
+          onSave={onSave}
+          lineData={data}
         />
       )}
     </>

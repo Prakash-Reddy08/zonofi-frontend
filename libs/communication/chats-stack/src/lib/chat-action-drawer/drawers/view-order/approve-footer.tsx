@@ -1,10 +1,12 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  DiscountType,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useEditOrderMutation,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -18,7 +20,7 @@ import {
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import React, { useEffect, useRef } from 'react';
-
+import { OrderData, OrderDataLine } from './interface';
 
 export interface OrderSummaryDetails {
   netOrderValue: number;
@@ -39,6 +41,8 @@ interface ApproveFooterProps {
   ) => any;
   showNotify: boolean;
   orderSummaryDetails: OrderSummaryDetails;
+  lineData: OrderData;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -51,6 +55,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   keyboardHandler,
   showNotify,
   orderSummaryDetails,
+  onSave,
+  lineData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -59,6 +65,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const approveBtnRef = useRef(null);
   const notifyBtnRef = useRef(null);
@@ -150,7 +157,35 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   }, [highlightBtn]);
 
   return (
-    <OrderLevelDiscount>
+    <OrderLevelDiscount
+      handleApplyDiscount={(payload) => {
+        editOrder({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          body: {
+            customerId: customerId,
+            lines: [
+              {
+                productVariantId: lineData.lines[0]?.productVariantId,
+                quantity: lineData.lines[0]?.quantity?.toString(),
+              },
+            ],
+            discount: payload.discount,
+            discountType: payload.discountType,
+            orderId: orderId.toString(),
+          },
+        });
+        // onSave(
+        //   //@ts-ignore
+        //   {
+        //     ... ,
+
+        //     discountType: payload.discountType,
+        //     discount: payload.discount,
+        //     isEdited: true,
+        //   }
+        // );
+      }}
+    >
       <footer>
         <div style={{ paddingTop: 8 }}>
           {/* <span
