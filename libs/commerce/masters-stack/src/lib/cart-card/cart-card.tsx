@@ -115,7 +115,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   tag: {
     borderRadius: 2,
     borderColor: colors.chineseWhite.primary,

@@ -1,5 +1,4 @@
-import { OrderImportSourceEnum } from "@zonofi/shared";
-
+import { OrderImportSourceEnum } from '../helpers';
 export interface Event {
   id: string;
   date: string;
@@ -12,13 +11,13 @@ export interface Event {
   isRead?: boolean;
   importSource?: OrderImportSourceEnum;
   addInfo:
-  | PaymentAddInfo
-  | OrderAddInfo
-  | CustomerAddInfo
-  | InvoiceAddInfo
-  | LedgerAddInfo
-  | SettlementAddInfo
-  | ClaimAddInfo;
+    | PaymentAddInfo
+    | OrderAddInfo
+    | CustomerAddInfo
+    | InvoiceAddInfo
+    | LedgerAddInfo
+    | SettlementAddInfo
+    | ClaimAddInfo;
 }
 export interface Seller {
   workspaceId: string;

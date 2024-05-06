@@ -31,3 +31,4 @@ export * from './get-config-based-header-text';
 export * from './debounce';
 export * from './qty-multiplier-options';
 export * from './payments';
+export * from './image-picker';

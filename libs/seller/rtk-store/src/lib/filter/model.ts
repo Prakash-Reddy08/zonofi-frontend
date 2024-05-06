@@ -1,5 +1,3 @@
-import { WorkspaceRoleEntry } from '../auth';
-
 export interface FilterCustomers {
   companyName: string;
   id: string;
@@ -35,11 +33,6 @@ export interface ProductsDivisions {
   createdDate: string;
   updatedDate: string;
 }
-export enum UserType {
-  CFA = 'CFA',
-  SALES = 'Sales',
-  MEMBER = 'Member',
-}
 
 export interface MemberRole {
   id: string;
@@ -52,107 +45,10 @@ export interface MemberRole {
   code: string;
 }
 
-export interface TeamMemberRole {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  title: string;
-  slug: string;
-  isActive: boolean;
-  description: string;
-  parentRoleId: any;
-}
-
-export interface Cfas {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  isDefault: boolean;
-  supCode: any;
-  isActive: boolean;
-  startDate: any;
-  endDate: any;
-  workspaceId: string;
-  teamMemberId: string;
-  supplierName: string;
-  fulfillmentLocationId: string;
-}
-
-export interface Division_ {
-  name: string;
-  headDivisionId: string;
-  id: string;
-  createdDate: any;
-  updatedDate: any;
-  code: string;
-  stateId: null | any;
-  isDefault: boolean;
-  isActive: boolean;
-}
-enum InviteStatus {
-  ACCEPT = 'A',
-  PENDING = 'P',
-  NOT_INVITED = 'N',
-}
-
 export interface customerFilterRequest {
   workspaceId: string;
   dispatchFilter?: boolean;
   eitherOr?: boolean;
-}
-
-export interface TeamMember {
-  endDate?: string;
-  startDate?: string;
-  workspaceRole?: any;
-  workspaceRoles?: WorkspaceRoleEntry[];
-  workspace?: any;
-  firstName: string;
-  lastName: string;
-  userType: UserType;
-  mobile: string;
-  name: string;
-  userId: string;
-  userRole: string;
-  id: string;
-  inviteStatus: InviteStatus;
-  cityName?: any;
-  profilePic?: any;
-  address?: any;
-  email?: any;
-  inviteType: string;
-  customerGroups?: CustomerGroup[];
-  createdDate: Date;
-  updatedDate: Date;
-  employeeCode: string;
-  isActive: boolean;
-  senderWorkspace?: {
-    id: string;
-    spaceName: string;
-    userName: string;
-    profilePic: null | string;
-    companyName: string;
-  };
-  teamMemberRole: TeamMemberRole[];
-  role: 'MEMBER' | 'ADMIN' | null;
-  cfas: Cfas[];
-  divisions: Division_[];
-  assignedCustomers?: string;
-  teamCustomers?: AssignedCustomer[];
-}
-
-export interface AssignedCustomer {
-  customerCode: string;
-  id: string;
-  name: string;
-  phone: string;
-  state: string;
-  teamMemberId: string;
-}
-
-interface CustomerGroup {
-  customerGroupId: string;
-  customerGroupName: string;
 }
 
 export interface FilterState {
@@ -276,61 +172,4 @@ export interface TranslationsResponseData {
   description: string;
   id: number;
   parentId: number;
-}
-
-export interface TeamMembersRequest {
-  workspaceId: string;
-  includePendingInvites: boolean;
-  includeInactive: boolean;
-  includeTeamCustomersMapping?: boolean;
-}
-
-export interface OrderFilterRequest {
-  workspaceId: string;
-  customerId: string;
-  pageNo?: number;
-  pageSize?: number;
-  sortBy?: string;
-  sortDirection?: string;
-  includeSummary?: boolean;
-  includeInvoice?: boolean;
-  includeCustomer?: boolean;
-  includeStatus?: boolean;
-  includeCFA?: boolean;
-  includeTeamCustomersMapping?: boolean;
-  includeDivision?: boolean;
-  searchKeyword?: string;
-  startDate: string;
-  endDate: string;
-  filterModel?: {
-    divisionIds?: string[];
-    headDivisionIds?: string[];
-    cfaIds?: string[];
-    status?: string[];
-    customerIds?: string[];
-    importSource?: string;
-  };
-  skip?: number;
-}
-
-export interface OrderFilterResponse {
-  status: {
-    status: string;
-  }[];
-  divisions: {
-    divisionId: string;
-    divisionName: string;
-  }[];
-  fulfillments: {
-    cfaIds: string;
-    cfaName: string;
-  }[];
-  headDivisions: {
-    headDivisionId: string;
-    headDivisionName: string;
-  };
-  customers: {
-    customerId: string;
-    customerName: string;
-  }[];
 }

@@ -11,6 +11,8 @@ import {
 import {
   SupportWebApp,
   SuperAdminWebApp,
+  CommerceWebApp,
+  CommsWebApp,
   AppsSubscriptionLayout,
   CreateHierarchyLayout,
   HierarchyListLayout,
@@ -20,24 +22,18 @@ import {
   UploadedBulkFileView,
 } from '../../screens';
 import {
-  TrackEventType,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
-  getIsSessionStarted,
   getLinkedWorkspaces,
-  getLogInTracked,
   getSelectedPrincipalAccount,
   getUserData,
   getUserPermissions,
   getWorkspaceId,
   updateInviteChannelData,
-  updateIsSessionStarted,
-  updateLogInTracked,
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
-  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -73,7 +69,6 @@ const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
   const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
-  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     if (userId) {
@@ -120,12 +115,9 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  const globalKeydownHandler = useGlobalKeyboardEvents();
+  const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
   const userId = useAppSelector(getUserData)?.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  const [trackEventAPI, trackEventAPIResponse] = useTrackEventMutation();
-  const isSessionStarted = useAppSelector(getIsSessionStarted);
-  const loginTracked = useAppSelector(getLogInTracked);
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
@@ -134,31 +126,6 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
 
   usePubnubListener(pubnub);
 
-  const CommerceWebApp = lazy(() =>
-    import('../../screens').then(({ CommerceWebApp }) => ({
-      default: CommerceWebApp,
-    }))
-  );
-  const CommunicationWebAppScreen = lazy(() =>
-    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
-      default: CommunicationWebAppScreen,
-    }))
-  );
-  const ClaimsAppWebView = lazy(() =>
-    import('../../screens').then(({ ClaimsAppWebView }) => ({
-      default: ClaimsAppWebView,
-    }))
-  );
-  const OrdersAppWebView = lazy(() =>
-    import('../../screens').then(({ OrdersAppWebView }) => ({
-      default: OrdersAppWebView,
-    }))
-  );
-  const ChequeBookPartyListLayout = lazy(() =>
-    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
-      default: ChequeBookPartyListLayout,
-    }))
-  );
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
       default: PageNotFoundLayout,
@@ -344,7 +311,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={false} component={<CommsWebApp />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
@@ -475,7 +442,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
             </>
           )}
 
-          {zonoMoneyRoutes.map((route) => (
+          {/* {zonoMoneyRoutes.map((route) => (
             <Route
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
@@ -486,48 +453,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                 />
               }
             />
-          ))}
-
-          {/* ZONO APP CASES */}
-          <Route
-            path={ALL_ROUTES.CLAIMS_LIST.path}
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.CLAIMS_LIST.permissions,
-                  ClaimsAppWebView
-                )}
-              />
-            }
-          />
-
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.CHEQUE_BOOK.permissions,
-                  ChequeBookPartyListLayout
-                )}
-              />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.ORDER_LIST.path}
-            element={
-              <BaseLayout
-                header={true}
-                component={permissions(
-                  ALL_ROUTES.ORDER_LIST.permissions,
-                  OrdersAppWebView
-                )}
-              />
-            }
-          />
+          ))} */}
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
@@ -598,9 +524,8 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
   if (
     location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread') || 
+    location.pathname.split('/').includes('thread') ||
     location.pathname.split('/').includes('campaigns')
-
   ) {
     matching = true;
   }

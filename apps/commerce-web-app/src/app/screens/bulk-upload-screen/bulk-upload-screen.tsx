@@ -67,6 +67,7 @@ export const BulkUploadScreen: React.FC<any> = () => {
       <View style={{ marginHorizontal: 10 }}>
         {convertedData?.length === 0 ? (
           <View
+            // @ts-ignore
             style={{
               height: '100%',
               marginTop: 10,

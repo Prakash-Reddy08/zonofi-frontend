@@ -1,4 +1,4 @@
-import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 
@@ -9,7 +9,6 @@ export interface DrawerTabProps {
   text: string;
   width?: number;
   marginLeft?: number;
-
 }
 
 export const DrawerTab: React.FC<DrawerTabProps> = ({
@@ -17,7 +16,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
   icon,
   text,
   width,
-  marginLeft
+  marginLeft,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,9 +36,9 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth : width ? width + 38 : 'none',
-        maxWidth : width ? width + 38 : 'none',
-        marginLeft
+        minWidth: width ? width + 38 : 'auto',
+        maxWidth: width ? width + 38 : 'auto',
+        marginLeft,
       }}
     >
       {icon}
@@ -49,7 +48,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
           fontSize: 14,
           color: focused ? theme.status.success : theme.text.primary,
           marginLeft: 5,
-          minWidth : width ?? 'none',
+          minWidth: width ?? 'auto',
         }}
       >
         {text}

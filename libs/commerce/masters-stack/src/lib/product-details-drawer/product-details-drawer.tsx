@@ -363,7 +363,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         overlayOpacity={0.2}
       >
         {submitResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
@@ -496,7 +499,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   text: {
     fontSize: 13,
     color: colors.manatee.color,

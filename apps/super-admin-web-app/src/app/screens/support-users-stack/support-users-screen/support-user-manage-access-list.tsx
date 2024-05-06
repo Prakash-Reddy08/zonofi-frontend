@@ -10,6 +10,7 @@ import {
   ModalType,
   SelectDropDown,
   ThemeContext,
+  WarningModal,
   colors,
 } from '@zonofi/shared';
 import { SHARED_SVGS as SVGS } from '@zonofi/shared';
@@ -32,7 +33,6 @@ import {
 import moment from 'moment';
 import { useLocation } from 'react-router-dom';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-import { WarningModal } from '@zonofi/super-admin-components';
 
 const initialRoleList = [
   { id: 'cfa', mainText: 'CFA' },
@@ -553,18 +553,23 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       />
       <WarningModal
         open={showWarningModal}
-        gradient={true}
         onClose={() => setShowWarningModal(false)}
-        deleteHandler={() => {
-          deleteCustomer({
-            id: selectedSupportUser?.workspaceRoles.find(
-              (item) => item.workspace.id === selectedWorkspace?.id
-            )?.id,
-          });
-          setShowWarningModal(false);
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setShowWarningModal(false),
         }}
-        buttonText="Remove Access"
-        warningMessage={
+        primaryButton={{
+          text: 'Remove Access',
+          onPress: () => {
+            deleteCustomer({
+              id: selectedSupportUser?.workspaceRoles.find(
+                (item) => item.workspace.id === selectedWorkspace?.id
+              )?.id,
+            });
+            setShowWarningModal(false);
+          },
+        }}
+        content={
           <div>
             Do you want to remove{' '}
             <b>{`${selectedWorkspace?.spaceName ?? ''}`}</b> access for

@@ -381,31 +381,34 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         drawerName="CFA"
       />
       <WarningModal
-        show={errorModal.show}
-        onClickClose={() =>
+        open={errorModal.show}
+        onClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        title={cfaDetails?.id ? 'CFA Update Failed!' : 'CFA Creation Failed!'}
-        description={errorModal.message}
-        btnLeftText={'Discard'}
-        btnLeftOnClick={() => {
-          setErrorModal({
-            show: false,
-            message: '',
-          });
-          onCloseAddCfaDrawer(false);
-          setFormEdited(false);
+        heading={cfaDetails?.id ? 'CFA Update Failed!' : 'CFA Creation Failed!'}
+        content={errorModal.message}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setErrorModal({
+              show: false,
+              message: '',
+            });
+            onCloseAddCfaDrawer(false);
+            setFormEdited(false);
+          },
         }}
-        btnRightText={'Continue Editing'}
-        btnRightOnClick={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () =>
+            setErrorModal({
+              show: false,
+              message: '',
+            }),
+        }}
       />
     </>
   );

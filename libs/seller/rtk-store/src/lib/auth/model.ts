@@ -1,4 +1,4 @@
-import { AppName, DevicePlatform } from '@zonofi/shared';
+import { AppName, DevicePlatform } from '../helpers';
 import { Permission } from '../sent-team-invites';
 
 export interface User {
@@ -36,7 +36,7 @@ export interface User {
   workspaceRoles?: string[];
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
-  inviteDetails?: any;
+  inviteDetails?: InviteDetails;
   inviteId?: string;
   temptoken?: string;
   isOtpValid?: boolean;
@@ -49,6 +49,32 @@ export interface User {
     supportUserRefereshToken: string;
     workspaceId: string;
   };
+}
+
+interface InviteDetails {
+  id: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType?: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  inviteDetails: InviteDetaills;
+}
+
+interface InviteDetaills {
+  id: string;
+  distributorCode: string;
+  stateId: string;
+  state: { stateCode: string };
+  email?: string;
 }
 export interface ICfaDivision {
   id: string;
@@ -197,12 +223,13 @@ export interface OTPResponseEmail {
   timeLeft: number;
   resendAttemptsLeft: number;
   uom: string;
-  email: any;
-  userId: any;
+  email?: string;
+  userId?: string;
   sendOtp: boolean;
   otp: number;
   status: string;
   communicationUp: boolean;
+  tempToken?: string;
 }
 
 export interface UserTokens {

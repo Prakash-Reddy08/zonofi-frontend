@@ -43,6 +43,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       return (
         <View style={styles.solidBarStyle}>
           <View
+            //@ts-ignore
             style={{
               width: progress,
               height: 4,
@@ -67,6 +68,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
             }
             start={!_.isUndefined(start) ? start : { x: 0, y: 0 }}
             end={!_.isUndefined(end) ? end : { x: 1, y: 1 }}
+            //@ts-ignore
             style={{ width: progress, height: 7, borderRadius: 14 }}
           />
         </View>

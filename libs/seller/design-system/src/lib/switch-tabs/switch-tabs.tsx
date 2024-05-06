@@ -17,7 +17,6 @@ import { ListItemsDropDown } from '../custom-header/custom-header';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -45,7 +44,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
   const [filteredListData, setFilteredListData] = useState(
     listItemsData?.listItems ?? []
   );
-  const [select, setSelect] = useState(0)
+  const [select, setSelect] = useState(0);
 
   React.useEffect(() => {
     const filteredData = !_.isEmpty(searchText)
@@ -76,14 +75,12 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                     marginRight: 10,
                     justifyContent: 'space-between',
                     borderTopLeftRadius: select === 42 ? 4 : 0,
-                    borderBottomLeftRadius: select === 42 ?  4 : 0,
+                    borderBottomLeftRadius: select === 42 ? 4 : 0,
                     borderTopRightRadius: select === 42 ? 4 : 0,
                     borderBottomRightRadius: select === 42 ? 4 : 0,
                     borderWidth: 1,
                     borderColor:
-                    select === 42 
-                        ? theme.selectedTab.color
-                        : '#DFE0E0',
+                      select === 42 ? theme.selectedTab.color : '#DFE0E0',
                     alignItems: 'center',
                     paddingHorizontal: 8,
                     flexDirection: 'row',
@@ -92,18 +89,14 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                 >
                   <View
                     style={{
-                      borderColor:
-                      select 
-                          ? theme.selectedTab.color
-                          : '#DFE0E040',
+                      borderColor: select
+                        ? theme.selectedTab.color
+                        : '#DFE0E040',
                     }}
                   >
                     <Text
                       style={{
-                        color:
-                        select 
-                            ? theme.selectedTab.color
-                            : '#808285',
+                        color: select ? theme.selectedTab.color : '#808285',
                         ...theme.fontConfig.bold,
                       }}
                     >

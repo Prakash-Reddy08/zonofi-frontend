@@ -1,5 +1,4 @@
-import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   colors,
   Header,
@@ -7,7 +6,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   fontConfig,
 } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { TouchableOpacity, View, StyleSheet, Text } from 'react-native';

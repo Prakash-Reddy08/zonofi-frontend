@@ -1,6 +1,5 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { getPrincipalInvite } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { getPrincipalInvite, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

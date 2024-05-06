@@ -1,9 +1,4 @@
-import {
-  ALL_ROUTES,
-  ColumnConfig,
-  CustomerSchemesColumnKey,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
+import { ColumnConfig, CustomerSchemesColumnKey } from '../../model';
 
 export const customerSchemeConfig: Record<
   CustomerSchemesColumnKey,
@@ -41,6 +36,6 @@ export const customerSchemeConfig: Record<
   addToCart: {
     name: '',
     field: 'addToCart',
-    permissions: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+    permissions: ['order_write'],
   },
 };

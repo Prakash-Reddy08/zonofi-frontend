@@ -92,7 +92,10 @@ const DivisionComponent = (props: {
                 opacity: 0.3,
               }}
             />
-            <View style={{ overflow: 'scroll', maxHeight: '370px' }}>
+            <View
+              // @ts-ignore
+              style={{ overflow: 'scroll', maxHeight: '370px' }}
+            >
               {divisions.map(
                 (i: {
                   name: string | null | undefined;
@@ -197,7 +200,9 @@ const DivisionComponent = (props: {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   text: {
     fontSize: 13,
     color: colors.labelColor.grey,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import {
   dispatch,
   getUserData,
@@ -7,9 +8,9 @@ import {
   store,
   updateMessagesOld,
 } from '@zonofi/seller-rtk-store';
-import { UploadToS3 } from '@zonofi/shared';
+import { getDocumentAsync, UploadToS3 } from '@zonofi/shared';
 import { InteractionManager } from 'react-native';
-import { DocumentPickerWeb, ResizeImages } from '../assits';
+import { ResizeImages } from '../assits';
 
 export const uploadMedia = async (
   mediaItem: Media,
@@ -146,7 +147,7 @@ export const getDownloadUrlAndHeaders = async (
 
 export const pickImagesWeb = async () => {
   console.log('in pick image', 1);
-  const result = await DocumentPickerWeb.getDocumentAsync({
+  const result = await getDocumentAsync({
     type: 'image/pdf',
     multiple: true,
   });

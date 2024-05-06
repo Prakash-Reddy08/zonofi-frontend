@@ -1563,7 +1563,10 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: 0, flex: 1 }}>
           {response?.isLoading ? (
-            <View style={{ height: '72vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
               <TableSkeleton columnCount={5} />
             </View>
           ) : !_.isEmpty(filteredData) ? (

@@ -8,7 +8,7 @@ interface AccordionProps {
   list: {
     title: any;
     type: string;
-    icon?: React.ReactChild;
+    icon?: React.ReactNode;
     contents: React.ReactNode;
     onPress?: () => {};
   }[];

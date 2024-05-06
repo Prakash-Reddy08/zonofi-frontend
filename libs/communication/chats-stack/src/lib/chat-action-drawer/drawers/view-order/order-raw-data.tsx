@@ -2,7 +2,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetAllMediaQuery,
+  useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -30,7 +30,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetch, response] = useLazyGetAllMediaQuery();
+  const [fetch, response] = useLazyGetSignedUrlListQuery();
 
   useEffect(() => {
     if (poFileId)

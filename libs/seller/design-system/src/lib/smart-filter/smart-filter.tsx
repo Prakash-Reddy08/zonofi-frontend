@@ -14,8 +14,6 @@ import Popup from 'reactjs-popup';
 import _ from 'lodash';
 import {
   getWorkspaceId,
-  useLazyFilterHierarchyListQuery,
-  useLazyFilterCustomerListQuery,
   useAppSelector,
   dispatch,
   addBooleanInputItem,
@@ -29,12 +27,11 @@ import {
   addOperationInputItem,
   updateOperationInputItem,
   addListInputItems,
-  useLazyFilterTeamMembersListQuery,
   getPrincipalWorkspaceDetails,
   clearAppliedFilter,
-  useLazyFilterAllStatesQuery,
-  useLazyFilterCollectionListQuery,
   getAppliedFilters,
+  useLazyGetAllStatesQuery,
+  useLazyCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -87,11 +84,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [customersList] = useLazyFilterCustomerListQuery();
-  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
-  const [teamMemberList] = useLazyFilterTeamMembersListQuery();
-  const [statesList] = useLazyFilterAllStatesQuery();
-  const [collectionList] = useLazyFilterCollectionListQuery();
+  const [statesList] = useLazyGetAllStatesQuery();
+  const [collectionList] = useLazyCollectionListQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [listKey, setListKey] = useState(1);
@@ -130,20 +124,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
-          case ListInputItemOptions.groups:
-            workspaceId && hierarchyRoutesList(workspaceId);
-            break;
-          case ListInputItemOptions.routes:
-            workspaceId && hierarchyRoutesList(workspaceId);
-            break;
-          case ListInputItemOptions.teamMembers:
-            workspaceId &&
-              teamMemberList({
-                workspaceId,
-                includeInactive: true,
-                includePendingInvites: true,
-              });
-            break;
           case ListInputItemOptions.ledgerTransactionType:
             dispatch(
               addListInputItems({
@@ -255,14 +235,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 inputItems: importSource,
               })
             );
-            break;
-          case ListInputItemOptions.distributors:
-            workspaceId &&
-              customersList({
-                workspaceId,
-                eitherOr: false,
-                dispatchFilter: true,
-              });
             break;
           case ListInputItemOptions.status:
             dispatch(
@@ -559,14 +531,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             break;
           case ListInputItemOptions.paymentStatus:
-            
-          // PAID = 'P',
-          // FAILED = 'F',
-          // CREATED = 'C',
-          // CONFIRMED = 'CNF',
-          // Cancelled = 'N',
-          // Settled = 'SS',
-          // Settlment_Initiated = 'SSI'
+            // PAID = 'P',
+            // FAILED = 'F',
+            // CREATED = 'C',
+            // CONFIRMED = 'CNF',
+            // Cancelled = 'N',
+            // Settled = 'SS',
+            // Settlment_Initiated = 'SSI'
 
             dispatch(
               addListInputItems({

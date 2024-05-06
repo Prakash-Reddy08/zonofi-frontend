@@ -7,7 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject } from '@zonofi/shared';
 import {
   getFormattedAmount,
   getFormattedDate,

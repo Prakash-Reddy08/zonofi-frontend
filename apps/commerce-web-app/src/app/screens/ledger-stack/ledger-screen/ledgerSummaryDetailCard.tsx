@@ -110,6 +110,7 @@ export const SummaryDetailCard: React.FC<Props> = ({
           }}
         >
           <View
+            // @ts-ignore
             style={{
               width: creditLimitUsedPercentage,
               borderRadius: 4,
@@ -143,7 +144,9 @@ export const SummaryDetailCard: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     justifyContent: 'center',
     minWidth: 190,

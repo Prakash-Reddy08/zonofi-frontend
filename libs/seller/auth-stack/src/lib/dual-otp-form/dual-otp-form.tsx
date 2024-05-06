@@ -453,6 +453,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{
               ...styles.brandLogo,
               width: isPharmConnect ? '15vw' : '8vw',
@@ -573,6 +574,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     borderRadius: 22,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   container: {
@@ -583,6 +585,7 @@ const styles = StyleSheet.create({
   svg: {
     maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '14vw',
   },
   textCenter: {
@@ -637,6 +640,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
 });

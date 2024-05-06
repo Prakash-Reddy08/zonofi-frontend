@@ -325,7 +325,10 @@ export const ViewReturnDetailsScreen: React.FC<
                 </Text>
               </View>
               {isLoading ? (
-                <View style={{ height: '100vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '100vh' }}
+                >
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(filteredData) ? (
@@ -360,7 +363,9 @@ export const ViewReturnDetailsScreen: React.FC<
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   banner: {
     alignItems: 'center',
     justifyContent: 'center',

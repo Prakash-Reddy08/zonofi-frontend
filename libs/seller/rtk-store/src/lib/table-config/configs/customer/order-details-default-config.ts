@@ -1,7 +1,7 @@
 import {
   ColumnConfig,
   CustomerOrderDetailsDefaultColumnKey,
-} from '@zonofi/shared';
+} from '../../model';
 
 export const customerOrderDetailsDefaultConfig: Record<
   CustomerOrderDetailsDefaultColumnKey,
@@ -14,7 +14,7 @@ export const customerOrderDetailsDefaultConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },

@@ -1,4 +1,4 @@
-import { BatchNumberLookupColumnKey, ColumnConfig } from '@zonofi/shared';
+import { BatchNumberLookupColumnKey, ColumnConfig } from '../model';
 
 export const batchNumberLookupConfig: Record<
   BatchNumberLookupColumnKey,
@@ -6,7 +6,7 @@ export const batchNumberLookupConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'component'
+    field: 'component',
   },
   productTitle: {
     name: 'Product Title & SKU Code',

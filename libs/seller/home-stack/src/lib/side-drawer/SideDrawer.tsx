@@ -17,7 +17,7 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { Avatar, GradientView, Strings } from '@zonofi/shared';
 import _ from 'lodash';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface SideDrawerProps {}

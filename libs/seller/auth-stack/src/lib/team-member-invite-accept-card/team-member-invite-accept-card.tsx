@@ -151,6 +151,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    // @ts-ignore
     width: '33vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },

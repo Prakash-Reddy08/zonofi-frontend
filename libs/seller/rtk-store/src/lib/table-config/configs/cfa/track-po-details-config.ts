@@ -1,4 +1,4 @@
-import { ColumnConfig, CFATrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATrackPODetailsColumnKey } from '../../model';
 
 export const cfaTrackPODetailsEditConfig: Record<
   CFATrackPODetailsColumnKey,

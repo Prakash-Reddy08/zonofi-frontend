@@ -28,14 +28,6 @@ const getContent = (jsonObj, CDN) => {
           port: 443,
         },
       },
-      'serve-static': {
-        ...jsonObj.targets['serve-static'],
-        options: {
-          ...jsonObj.targets['serve-static'].options,
-          host: getHostUrl(CDN),
-          port: 443,
-        },
-      },
     },
   };
 };

@@ -1,4 +1,4 @@
-import { ColumnConfig, ProductsMappingColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ProductsMappingColumnKey } from '../model';
 
 export const productMappingConfig: Record<
   ProductsMappingColumnKey,

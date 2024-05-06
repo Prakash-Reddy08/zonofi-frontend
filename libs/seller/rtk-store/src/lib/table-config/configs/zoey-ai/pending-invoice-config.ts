@@ -1,4 +1,4 @@
-import { ColumnConfig, ZoeyPendingInvoiceColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ZoeyPendingInvoiceColumnKey } from '../../model';
 
 export const zoeyPendingInvoiceConfig: Record<
   ZoeyPendingInvoiceColumnKey,

@@ -438,24 +438,27 @@ export default ({
           flexDirection: 'column',
         }}
       >
-        <CountDown
-          key={random}
-          until={counter}
-          size={15}
-          onFinish={() => setDisabled(() => false)}
-          // style={{backgroundColor:"red"}}
-          separatorStyle={{ color: 'white', marginTop: -4 }}
-          digitStyle={{
-            //@ts-ignore
-            backgroundImage: 'linear-gradient(to bottom, #21222b, #21222b)',
-            height: null,
-            width: null,
-          }}
-          digitTxtStyle={{ color: 'white' }}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
+        {
+          // @ts-ignore
+          <CountDown
+            key={random}
+            until={counter}
+            size={15}
+            onFinish={() => setDisabled(() => false)}
+            // style={{backgroundColor:"red"}}
+            separatorStyle={{ color: 'white', marginTop: -4 }}
+            digitStyle={{
+              //@ts-ignore
+              backgroundImage: 'linear-gradient(to bottom, #21222b, #21222b)',
+              height: null,
+              width: null,
+            }}
+            digitTxtStyle={{ color: 'white' }}
+            timeToShow={['M', 'S']}
+            showSeparator
+            timeLabels={{ m: '', s: '' }}
+          />
+        }{' '}
         <Text
           numberOfLines={3}
           style={{

@@ -1,4 +1,4 @@
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { ValidationRule } from './function-types';
 import { ValidationResult, InputErrorType } from '../types';
 

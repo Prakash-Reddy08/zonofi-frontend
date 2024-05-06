@@ -23,7 +23,9 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { backgroundColor: colors.darkGunmetal.color },
   divider: {
     backgroundColor: colors.manatee.opacity20,

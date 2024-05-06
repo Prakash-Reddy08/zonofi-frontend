@@ -1,5 +1,5 @@
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import {
   ClaimAddInfo,
   CustomerAddInfo,
@@ -24,7 +24,7 @@ import {
   shift,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

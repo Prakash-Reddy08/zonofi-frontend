@@ -199,6 +199,7 @@ export const CreateSchemesScreen: React.FC = () => {
           }
         />
         <ScrollView
+          // @ts-ignore
           style={{ height: '84vh' }}
           contentContainerStyle={{ justifyContent: 'space-between' }}
         >
@@ -244,6 +245,8 @@ export const CreateSchemesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingHorizontal: '3%', paddingTop: '1%' },
 });

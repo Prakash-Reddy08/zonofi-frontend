@@ -713,7 +713,10 @@ export const CfaOrderScreen: React.FC = () => {
           // ) :
           <View style={{ zIndex: -1, flex: 1 }}>
             {response?.isLoading ? (
-              <View style={{ height: '83vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '83vh' }}
+              >
                 <TableSkeleton
                   // columnCount={Object?.keys(columnConfig)?.length}
                   columnCount={5}

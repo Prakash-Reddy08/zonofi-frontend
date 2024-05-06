@@ -248,6 +248,7 @@ export const DistributorHome: React.FC = () => {
       colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
+      // @ts-ignore
       style={{
         flex: 1,
         maxHeight: '100vh',
@@ -406,6 +407,7 @@ export const DistributorHome: React.FC = () => {
 const styles = StyleSheet.create({
   videoContainer: {
     display: 'flex',
+    // @ts-ignore
     minHeight: '25vh',
     width: '100%',
     marginBottom: 10,

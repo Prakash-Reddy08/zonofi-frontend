@@ -38,15 +38,15 @@ export const OtpScreen: React.FC = () => {
     navigateWithAnimation('/get-started');
   };
 
-  useEffect(() => {
-    if (sessionStorage.getItem('pageVisited')) {
-      console.log('navigating due to reload');
-      // Redirect to the login screen
-      navigateToLogin();
-    } else {
-      sessionStorage.setItem('pageVisited', 'true');
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (sessionStorage.getItem('pageVisited')) {
+  //     console.log('navigating due to reload');
+  //     // Redirect to the login screen
+  //     navigateToLogin();
+  //   } else {
+  //     sessionStorage.setItem('pageVisited', 'true');
+  //   }
+  // }, []);
 
   return (
     <PatternedBackdrop showFooter={true}>

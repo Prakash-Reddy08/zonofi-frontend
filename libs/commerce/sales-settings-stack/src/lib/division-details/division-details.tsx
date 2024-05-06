@@ -77,7 +77,11 @@ export const DivisionDetails: React.FC<DivisionDetailsProps> = ({
       >
         {editable && !_.isEmpty(divisionId) ? 'Division Details' : ''}
       </Text>
-      <ScrollView scrollEnabled style={{ height: '60vh' }}>
+      <ScrollView
+        scrollEnabled
+        // @ts-ignore
+        style={{ height: '60vh' }}
+      >
         {!editable ? (
           <View style={{ paddingVertical: '1%' }}>
             {data.map((item) =>

@@ -338,7 +338,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   React.useEffect(() => {
     if (userCreatedResponse?.data?.responseStatus === 'SUCCESS') {
       setIsCreated(true);
-      fetchsupportList('');
+      fetchsupportList();
     } else if (userCreatedResponse?.error) {
       setPopupActive(true);
       setToastMessage({

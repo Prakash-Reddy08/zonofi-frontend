@@ -414,7 +414,10 @@ export const InvoicesScreen: React.FC = () => {
           }}
         >
           {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
-            <View style={{ height: '72vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

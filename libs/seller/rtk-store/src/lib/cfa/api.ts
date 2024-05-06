@@ -1,4 +1,4 @@
-import { ListInputItemOptions, getQueryParams } from '@zonofi/shared';
+import { getQueryParams } from '../helpers';
 import { Api } from '../api';
 import {
   CfaCustomer,
@@ -14,7 +14,7 @@ import {
   Country,
   RemoveRequest,
 } from './model';
-import { addListInputItems } from '../filter';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 import _ from 'lodash';
 
 export const cfaApi = Api.injectEndpoints({

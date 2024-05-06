@@ -1,6 +1,9 @@
-import { ColumnConfig, InvoiceDetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, InvoiceDetailsColumnKey } from '../model';
 
-export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig> = {
+export const invoiceDetailsConfig: Record<
+  InvoiceDetailsColumnKey,
+  ColumnConfig
+> = {
   skuCode: {
     name: 'SKU Code',
     isHyperlink: true,
@@ -8,11 +11,11 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   batchAndExpiryDate: {
     name: 'Batch / Expiry Date',
-    isComponent: true
+    isComponent: true,
   },
   pts: {
     name: 'PTS',
@@ -64,7 +67,6 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
     name: 'CO No.',
     isAdditional: true,
     isVisible: false,
-    
   },
   mrp: {
     name: 'MRP',
@@ -88,5 +90,4 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
     isAdditional: true,
     isVisible: false,
   },
-
 };

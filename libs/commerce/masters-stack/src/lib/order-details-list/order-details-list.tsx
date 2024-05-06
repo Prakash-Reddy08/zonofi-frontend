@@ -622,7 +622,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     checkboxData
   );
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '90vh' }}
+    >
       <AllInclusiveTable
         wrapperClassName="fixActionColumn"
         columns={columns}

@@ -168,66 +168,68 @@ export const CompanyHome: React.FC = () => {
     : linkedWorkspace?.spaceName;
 
   return (
-      <LinearGradient
-        colors={Object.values(theme.linearGradient)}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-        maxHeight: '100vh',  
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      // @ts-ignore
+      style={{
+        flex: 1,
+        maxHeight: '100vh',
         paddingHorizontal: 15,
         paddingVertical: 8,
-        }}
+      }}
+    >
+      <TopHeader scrollPosition={scrollPosition} />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        contentInsetAdjustmentBehavior="automatic"
       >
-        <TopHeader scrollPosition={scrollPosition} />
-        <Animated.ScrollView
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-            { useNativeDriver: false }
-          )}
-          contentInsetAdjustmentBehavior="automatic"
-        >
-          <ConsolidatedDataStrip />
-          <View>
-            <Text
+        <ConsolidatedDataStrip />
+        <View>
+          <Text
+            style={[
+              theme.fontConfig.bold,
+              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
+            ]}
+          >
+            Metrics
+          </Text>
+          <View style={styles.gap20}>
+            <View
               style={[
-                theme.fontConfig.bold,
-                { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
+                // @ts-ignore
+                {
+                  display: 'flex',
+                  flexDirection: 'row',
+                  maxWidth: '110vw',
+                  justifyContent: 'flex-start',
+                  flexWrap: 'wrap',
+                },
+                styles.gap20,
               ]}
             >
-              Metrics
-            </Text>
-            <View style={styles.gap20}>
-              <View
-                style={[
-                  {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    maxWidth: '110vw',
-                    justifyContent: 'flex-start',
-                    flexWrap: 'wrap',
-                  },
-                  styles.gap20,
-                ]}
-              >
-                <SalesReportChart minWidth={420} />
-                <OTIFChart companyName={companyName} minWidth={420} />
-                <TopSellingItems
-                  headerText="Top 5 Moving Products"
-                  data={mockDataProducts}
-                  columnConfig={productcolumnConfig}
-                />
-                <TopSellingItems
-                  headerText="Top 5 Schemes"
-                  data={mockDataSchemes}
-                  columnConfig={schemeColumnConfig}
-                />
-              </View>
-              <DistributorReturnsChart scrollPosition={scrollPosition} />
+              <SalesReportChart minWidth={420} />
+              <OTIFChart companyName={companyName} minWidth={420} />
+              <TopSellingItems
+                headerText="Top 5 Moving Products"
+                data={mockDataProducts}
+                columnConfig={productcolumnConfig}
+              />
+              <TopSellingItems
+                headerText="Top 5 Schemes"
+                data={mockDataSchemes}
+                columnConfig={schemeColumnConfig}
+              />
             </View>
+            {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
           </View>
-        </Animated.ScrollView>
-      </LinearGradient>
+        </View>
+      </Animated.ScrollView>
+    </LinearGradient>
   );
 };
 

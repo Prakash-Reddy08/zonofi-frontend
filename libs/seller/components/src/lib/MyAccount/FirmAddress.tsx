@@ -55,7 +55,7 @@ export interface FirmAddressProps {
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
   screenWidth: number;
-  isGstinDisabled?: boolean
+  isGstinDisabled?: boolean;
 }
 
 export const FirmAddress: React.FC<FirmAddressProps> = ({
@@ -225,6 +225,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
         </View>
 
         <View
+          // @ts-ignore
           style={{
             flexDirection: 'row',
             width: '400rem',

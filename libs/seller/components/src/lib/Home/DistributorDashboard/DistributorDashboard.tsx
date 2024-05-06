@@ -199,10 +199,10 @@ const styles = StyleSheet.create({
   },
   header: {
     display: 'flex',
-    paddingTop: '15px',
+    paddingTop: 15,
     // marginBottom: '0.25vh',
-    paddingBottom: '5px',
-    paddingHorizontal: '10px',
+    paddingBottom: 5,
+    paddingHorizontal: 10,
   },
   textView: {
     display: 'flex',
@@ -213,16 +213,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingVertical: '20px',
+    paddingVertical: 20,
   },
   orderSteps: {
     display: 'flex',
-    paddingBottom: '15px',
+    paddingBottom: 15,
     flexDirection: 'row',
   },
   linkHeaderText: {
     fontWeight: 'bold',
-    paddingTop: '20px',
+    paddingTop: 20,
   },
   StepIndicatorView: {
     width: '100%',
@@ -231,14 +231,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: 10,
   },
-  PlaceOrderText: { fontSize: 12, paddingLeft: '10px', paddingTop: '10px' },
+  PlaceOrderText: { fontSize: 12, paddingLeft: 10, paddingTop: 10 },
   placeOrderHeader: {
     textAlignVertical: 'center',
     fontSize: 14,
-    paddingLeft: '10px',
+    paddingLeft: 10,
   },
   divider: {
     width: '100%',
+    // @ts-ignore
     height: '1.5px',
   },
 });

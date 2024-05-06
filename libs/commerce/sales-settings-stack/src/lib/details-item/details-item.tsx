@@ -39,7 +39,9 @@ export const DetailsItem: React.FC<LocationDetailItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingVertical: '2%' },
   regularTextGrey: {
     // ...fontConfig.default.regular,

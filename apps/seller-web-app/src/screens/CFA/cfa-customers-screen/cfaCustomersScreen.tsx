@@ -343,7 +343,10 @@ const CFACustomers: React.FC = () => {
       <View style={{ height: '92%', zIndex: -1 }}>
         <AppliedSmartFilterView />
         {response?.isFetching ? (
-          <View style={{ flex: 1, height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ flex: 1, height: '100vh' }}
+          >
             <ActivityIndicator
               color={'#9295A5'}
               animating

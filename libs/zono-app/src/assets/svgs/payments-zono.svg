@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+    <defs>
+    <radialGradient id="radialGradient" cx="50%" cy="50%" r="60%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:#AFFCFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0.9" />
+    </radialGradient>
+  </defs>
+  
+  <rect width="100%" height="100%" fill="url(#radialGradient)" />
+  
+  <g id="Group_356338" data-name="Group 356338" transform="translate(-178 -1298)">
+    <rect id="Rectangle_10" data-name="Rectangle 10" width="32" height="32" transform="translate(178 1298)" fill="#0067ff" opacity="0"/>
+    <g id="Group_357582" data-name="Group 357582">
+      <path id="icons8-rupee" d="M16,4A12,12,0,1,0,28,16,12.014,12.014,0,0,0,16,4Zm0,1.8A10.2,10.2,0,1,1,5.8,16,10.186,10.186,0,0,1,16,5.8Z" transform="translate(178 1298)" fill="#2b2b2b" stroke="rgba(0,0,0,0)" stroke-width="1"/>
+      <path id="icons8-rupee-2" data-name="icons8-rupee" d="M12.1,10a.9.9,0,1,0,0,1.8h3A2.081,2.081,0,0,1,16.994,13H12.1a.9.9,0,1,0,0,1.8h4.894A2.081,2.081,0,0,1,15.1,16h-3a.9.9,0,0,0-.636,1.536l5.4,5.4a.9.9,0,1,0,1.273-1.273L14.273,17.8H15.1a3.915,3.915,0,0,0,3.79-3H19.9a.9.9,0,1,0,0-1.8H18.89a3.88,3.88,0,0,0-.513-1.2H19.9a.9.9,0,1,0,0-1.8H12.1Z" transform="translate(178 1298)" fill="#2b2b2b"/>
+    </g>
+  </g>
+</svg>

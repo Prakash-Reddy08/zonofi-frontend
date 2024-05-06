@@ -14,6 +14,7 @@ import { fontConfig } from '../fonts/fonts';
 import { Calendar, DateRangePicker, Range } from 'react-date-range';
 import { Button } from '../button/button';
 import { ThemeContext } from '../contexts/ThemeContext';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export enum DateTimePickerVariants {
   SINGLE = 'single',
@@ -197,7 +198,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 10,

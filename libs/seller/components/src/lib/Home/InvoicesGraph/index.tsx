@@ -185,6 +185,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
         <ActivityIndicator
           color="#9295A5"
           size={'large'}
+          // @ts-ignore
           style={{
             height: '9.25vh',
             flex: 1,

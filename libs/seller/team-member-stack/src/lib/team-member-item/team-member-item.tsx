@@ -1,4 +1,4 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CustomerGroup } from '@zonofi/seller-rtk-store';
 import {
   Avatar,

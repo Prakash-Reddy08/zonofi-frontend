@@ -1,4 +1,4 @@
-import { ColumnConfig, HeadDivisionColumnKey } from '@zonofi/shared';
+import { ColumnConfig, HeadDivisionColumnKey } from '../model';
 
 export const headDivisionConfig: Record<HeadDivisionColumnKey, ColumnConfig> = {
   name: {

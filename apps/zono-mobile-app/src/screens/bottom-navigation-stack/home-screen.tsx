@@ -1,0 +1,448 @@
+import React from 'react';
+import { BottomNavigationStackNavProps } from '../../navigation';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  Image,
+  Pressable,
+  Linking,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import {
+  AsyncStorageKeys,
+  EmitterKeys,
+  FeedsModal,
+  OrdersAndDashboardInfo,
+  PlaceOrderBanner,
+  PoweredBy,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  getDataFromAsyncStorage,
+  globalStyles,
+  ACTUAL_HEIGHT,
+  QuickLinksGroup,
+  AppName,
+  TopHeader,
+  fonts,
+  LedgerInfoScroll,
+  ACTUAL_WIDTH,
+  EmptyCard,
+  CheckInModal,
+  InviteUserType,
+  CheckinModalType,
+  MissedCheckinButton,
+} from '@zonofi/zono-app';
+import {
+  EntityType,
+  getBottomTabBarHeight,
+  getCampaigns,
+  getSelectedAssignedCustomer,
+  getSelectedPrincipalAccount,
+  getUserData,
+  getVisitedCustomers,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useCopilot } from 'react-native-copilot';
+import { emitter } from '../../app/App';
+import UltimateConfig from 'react-native-ultimate-config';
+import { camelCase, startCase } from 'lodash';
+
+const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
+
+export const HomeScreen: React.FC<
+  BottomNavigationStackNavProps<'HomeScreen'>
+> = ({ navigation }) => {
+  const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const userData = getUserData(store?.getState());
+  const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
+
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  const handlePressCheckinModal = React.useCallback(() => {
+    checkinBottomSheetModalRef.current?.present();
+  }, []);
+
+  const isPharmConnect = UltimateConfig.APP == AppName.PHARMCONNECT;
+  const selectedAssignedCustomer = useAppSelector(getSelectedAssignedCustomer);
+  const visitedCustomersList = useAppSelector(getVisitedCustomers);
+  const foundCurrentCustomerInVisitedList = React.useMemo(
+    () =>
+      visitedCustomersList.find(
+        (visitedCustomer) =>
+          visitedCustomer?.customerId === selectedAssignedCustomer?.id
+      ),
+    [visitedCustomersList, selectedAssignedCustomer]
+  );
+
+  const { goToNth } = useCopilot();
+  const allCampaigns = getCampaigns(store.getState());
+
+  const filteredCampaigns = React.useMemo(
+    () =>
+      allCampaigns.filter(
+        (campaign) =>
+          campaign.principalWorkspaceId ===
+          selectedPrincipalAccount.principalWorkspaceId
+      ),
+    [allCampaigns, selectedPrincipalAccount]
+  );
+
+  React.useEffect(() => {
+    getData();
+  }, []);
+
+  React.useEffect(() => {
+    getData();
+    const listener = () => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+      });
+    };
+
+    emitter.on(EmitterKeys.ONLASTPAGECHANGE, listener);
+
+    return () => {
+      emitter.off(EmitterKeys.ONLASTPAGECHANGE, listener);
+    };
+  }, []);
+
+  const navigateToProducts = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+    });
+  };
+  const navigateToSchemes = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+      params: {
+        id: 1,
+      },
+    });
+  };
+
+  const navigateToOrders = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+    });
+  };
+  const navigateToReturns = () => {
+    navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
+  };
+  const navigateToInvoice = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
+      screen: ZONOAPPROUTES.INVOICE_SCREEN,
+    });
+  };
+  const navigateToCart = () => {
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
+
+  const navigateToOrderDetails = (id: number) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+  const navigateToReturnDetails = (id: number) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
+      screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+
+  const getData = async () => {
+    try {
+      const value = await getDataFromAsyncStorage(
+        AsyncStorageKeys.GUDIDEDTOURCOMPLETE
+      );
+      const value1 = await getDataFromAsyncStorage(
+        AsyncStorageKeys.GUIDEDTOURSKIPPED
+      );
+      if (value !== null || value1 === 'true') {
+        setGuidedTourComplete(true);
+      } else {
+        setGuidedTourComplete(isPharmConnect ? false : true);
+      }
+    } catch (e) {}
+  };
+  const SubHeader = (
+    <View style={[globalStyles.flexRow]}>
+      <Text
+        style={[
+          fonts.ttHovesRegular,
+          {
+            fontSize: 12,
+            lineHeight: 14,
+            letterSpacing: -0.12,
+            color: '#B3B9C4',
+          },
+        ]}
+      >
+        ID:{' '}
+      </Text>
+      <Text
+        style={[
+          fonts.ttHovesRegular,
+          {
+            fontSize: 12,
+            lineHeight: 14,
+            letterSpacing: -0.12,
+            color: '#758195',
+          },
+        ]}
+      >
+        {selectedPrincipalAccount.customerCode}
+      </Text>
+    </View>
+  );
+  const [selectedTab, setSelecteTab] = React.useState(0);
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        // globalStyles.mT24,
+        // globalStyles.mB24,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <TopHeader
+        headerText={selectedPrincipalAccount?.spaceName}
+        subHeaderText={isSalesRoleEnabled ? '' : SubHeader}
+        onGoBack={() => {
+          navigation?.canGoBack && navigation?.goBack();
+        }}
+        onCartClick={navigateToCart}
+        onWhatsAppClick={
+          isSalesRoleEnabled
+            ? false
+            : () =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
+                )
+        }
+      />
+      <ScrollView>
+        <LinearGradient
+          colors={Object.values(
+            colors['lightTheme'].homeScreen.backgroundGradient
+          )}
+          onLayout={() => {
+            if (!guidedTourComplete) {
+              goToNth(2);
+            }
+          }}
+          locations={[0, 0.4]}
+        >
+          {isSalesRoleEnabled && !foundCurrentCustomerInVisitedList && (
+            <MissedCheckinButton onPress={handlePressCheckinModal} />
+          )}
+          <PlaceOrderBanner navigateToProducts={navigateToProducts} />
+
+          <View style={[globalStyles.mT16]}>
+            <LedgerInfoScroll />
+          </View>
+          {filteredCampaigns?.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[globalStyles.mT16, globalStyles.pH16]}
+              contentContainerStyle={[
+                globalStyles.pR20,
+                globalStyles.alignItemsCenter,
+                globalStyles.gap12,
+              ]}
+            >
+              {filteredCampaigns?.map((campaign, index) => (
+                <Pressable
+                  onPress={() => {
+                    navigateToSchemes();
+                  }}
+                >
+                  <Image
+                    key={index}
+                    source={{ uri: campaign.imgUrl }}
+                    style={[
+                      {
+                        borderRadius: 4,
+                        width: IMAGE_DIMENTION,
+                        aspectRatio: 3 / 1.6,
+                      },
+                    ]}
+                    resizeMode="stretch"
+                  />
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
+          <QuickLinksGroup navigation={navigation} />
+          <View
+            style={[
+              globalStyles.flexRow,
+              globalStyles.mH12,
+              globalStyles.mT12,
+              globalStyles.mB4,
+              globalStyles.borderRd8,
+              {
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <Pressable
+              style={[
+                globalStyles.flex1,
+                globalStyles.borderRd8,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
+                globalStyles.pV10,
+                {
+                  backgroundColor:
+                    selectedTab === 0
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].white,
+                },
+              ]}
+              onPress={() => setSelecteTab(0)}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.lineHeight20,
+                  {
+                    color:
+                      selectedTab === 0
+                        ? colors['lightTheme'].white
+                        : '#758195',
+                  },
+                ]}
+              >
+                {' '}
+                {Strings.VIEW_PLACED_ORDERS}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[
+                globalStyles.flex1,
+                globalStyles.borderRd8,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
+                globalStyles.pV10,
+                {
+                  backgroundColor:
+                    selectedTab === 1
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].white,
+                },
+              ]}
+              onPress={() => setSelecteTab(1)}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.lineHeight20,
+
+                  {
+                    color:
+                      selectedTab === 1
+                        ? colors['lightTheme'].white
+                        : '#758195',
+                  },
+                ]}
+              >
+                {' '}
+                {Strings.DASHBOARDS}{' '}
+              </Text>
+            </Pressable>
+          </View>
+          {selectedTab === 0 ? (
+            <OrdersAndDashboardInfo
+              navigateToOrders={navigateToOrders}
+              navigateToOrderDetails={navigateToOrderDetails}
+              navigateToReturns={navigateToReturns}
+              navigateToReturnDetails={navigateToReturnDetails}
+              navigateToInvoices={navigateToInvoice}
+            />
+          ) : (
+            <EmptyCard
+              containerStyles={[
+                globalStyles.mH12,
+                globalStyles.mT12,
+                globalStyles.p80,
+                globalStyles.mB20,
+              ]}
+              textStyles={[fonts.ttHovesRegular]}
+            />
+          )}
+          {UltimateConfig.APP === AppName.PHARMCONNECT && (
+            <View
+              style={[
+                globalStyles.flexColAlFlexStartJcCenter,
+                globalStyles.mB10,
+                globalStyles.mH10,
+                globalStyles.gap12,
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.calibriBoldItalic50,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? Strings.EMPOWER_DIST
+                  : Strings.DIGITIZE_DIST}
+              </Text>
+              <PoweredBy
+                textStyle={[
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? globalStyles.poppinRegular12
+                    : globalStyles.poppinRegular10,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              />
+            </View>
+          )}
+          <FeedsModal
+            ref={bottomSheetModalRef}
+            entityTypes={[EntityType.Order, EntityType.Claim]}
+          />
+          <CheckInModal
+            type={CheckinModalType.HOME_SCREEN}
+            ref={checkinBottomSheetModalRef}
+          />
+        </LinearGradient>
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  scrollHeader: {
+    lineHeight: 24,
+    marginLeft: 10,
+    marginBottom: 8,
+  },
+});

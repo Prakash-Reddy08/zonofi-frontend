@@ -125,7 +125,9 @@ export const OrderDetailSort: React.FC<OrderDetailSortProps> = ({
   return <>{renderPicker()}</>;
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   addOrderButtonLabel: {
     fontSize: 16,
     ...fontConfig.default.semiBold,

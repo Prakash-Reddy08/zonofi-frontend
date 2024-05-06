@@ -1,8 +1,8 @@
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import BottomSheet, {
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
+// import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Button } from '@zonofi/seller-design-system';
 import { getFirmAddress, getFirmName } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';

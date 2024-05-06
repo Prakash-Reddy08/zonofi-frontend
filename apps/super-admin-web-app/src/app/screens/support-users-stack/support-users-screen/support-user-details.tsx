@@ -13,13 +13,8 @@ import {
   useUpdateTeamMemberInviteMutation,
   useUpdateTeamMobileMutation,
 } from '@zonofi/seller-rtk-store';
-import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  imageTitle
-} from '@zonofi/shared';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ThemeContext, colors, fontConfig, imageTitle } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import {
   Alert,
@@ -29,12 +24,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { FloatingTextInput } from '@zonofi/seller-components';
+import { FloatingTextInput } from '@zonofi/super-admin-components';
 
 interface SupportUserDetails {
   teamMember: TeamMember;
@@ -121,7 +114,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   const userTypesOpt = ['Member'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    // const media = await pickImagesWeb();
   };
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
@@ -201,7 +194,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   React.useEffect(() => {
     if (userEditedResponse?.data?.responseStatus === 'SUCCESS') {
       setIsEdit(false);
-      fetchsupportList('');
+      fetchsupportList();
     } else if (userEditedResponse?.error) {
       // setPopupActive(true);
       setToastMessage({
