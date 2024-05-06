@@ -50,6 +50,14 @@ export const MetricsCard: React.FC<Props> = () => {
     setOpenDateRange(true);
   }, [setOpenDateRange]);
 
+  const addZeroIfNeeded = (number) => {
+    if (number >= 1 && number <= 9) {
+      return '0' + number;
+    } else {
+      return number;
+    }
+  };
+
   useFocusEffect(
     React.useCallback(() => {
       fetchAmountCollected({
@@ -82,7 +90,7 @@ export const MetricsCard: React.FC<Props> = () => {
     },
     {
       label: Strings.ORDERS_PLACED,
-      value: ordersPlacedRes.data?.[0]?.ordersPlaced ?? 0,
+      value: addZeroIfNeeded(ordersPlacedRes.data?.[0]?.ordersPlaced) ?? 0,
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
     },

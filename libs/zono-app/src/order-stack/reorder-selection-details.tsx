@@ -146,8 +146,8 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         </View>
       </ScrollView>
       <ViewCart
-        totalManualSkuCounts={productsCount}
-        totalManualOrderValue={totalValue()}
+        totalSkuCounts={productsCount}
+        totalOrderValue={totalValue()}
         onPress={() => onReorder()}
         disabled={productsCount === 0}
         buttonText={Strings.ADD_TO_CART}

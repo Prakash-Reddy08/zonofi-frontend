@@ -44,6 +44,7 @@ export const OrderDetailsScreen: React.FC<
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
   const customerId = route?.params?.customerId;
+  const subHeaderText = route?.params?.subHeaderText;
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   // ref
@@ -85,7 +86,6 @@ export const OrderDetailsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const principalWorkspaceId = selectedPrincipal?.principalWorkspaceId;
 
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
 
@@ -121,7 +121,7 @@ export const OrderDetailsScreen: React.FC<
     };
 
     fetch({
-      workspaceId: principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       orderId,
       dispatchFilters: Object.values(filter)?.length === 0,
       body,
@@ -223,7 +223,9 @@ export const OrderDetailsScreen: React.FC<
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
         <TopHeader
           headerText={Strings.ORDER_DETAILS}
-          subHeaderText={selectedPrincipalAccount?.spaceName}
+          subHeaderText={
+            subHeaderText ? subHeaderText : selectedPrincipalAccount?.spaceName
+          }
           showSearch
           showReorder={true}
           showMenuOptions

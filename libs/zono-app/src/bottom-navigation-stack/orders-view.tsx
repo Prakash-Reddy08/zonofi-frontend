@@ -38,6 +38,7 @@ interface OrdersViewProps {
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   headerTransparentOnScroll?: RNAnimated.Value;
+  parentScreenType?: string;
 }
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
@@ -47,6 +48,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   setDatesChanged,
   paddingTop = 0,
   headerTransparentOnScroll,
+  parentScreenType,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -232,6 +234,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         isLatest={false}
         onDownloadPress={() => onOrderDownload(item)}
         containerStyles={[globalStyles.pV12, globalStyles.mV4]}
+        isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
       />
     );
     // return UltimateConfig.APP === AppName.SALES_REP ? (
