@@ -23,7 +23,7 @@ export enum ListInputItemOptions {
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
   importSources = 'Import Sources',
-  returnStatus = 'Order Status',
+  returnStatus = 'Order Status ',
   returnType = 'Order Type',
   ledgerTransactionType = 'Transaction Type',
   invoiceStatus = 'Invoice Status',
