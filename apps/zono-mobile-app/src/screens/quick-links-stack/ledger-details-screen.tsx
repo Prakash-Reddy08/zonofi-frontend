@@ -4,7 +4,6 @@ import {
   IconButtonGroup,
   ListInputItemOptions,
   LedgerInformationDetailsCard,
-  OrderedProductsListItem,
   Strings,
   Toast,
   colors,

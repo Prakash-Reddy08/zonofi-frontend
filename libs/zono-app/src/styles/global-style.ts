@@ -17,6 +17,9 @@ export const globalStyles = StyleSheet.create({
   flex60Percent: {
     flex: 0.6,
   },
+  flex70Percent: {
+    flex: 0.7,
+  },
   flex80Percent: {
     flex: 0.8,
   },
@@ -350,6 +353,7 @@ export const globalStyles = StyleSheet.create({
   mV30: {
     marginVertical: 30,
   },
+  mTMinus30: { marginTop: -30 },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
@@ -357,6 +361,7 @@ export const globalStyles = StyleSheet.create({
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
   mT60: { marginTop: 60 },
+  mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },
   mT2: { marginTop: 2 },
   mT8: {
@@ -422,6 +427,9 @@ export const globalStyles = StyleSheet.create({
   },
   p12: {
     padding: 12,
+  },
+  p14: {
+    padding: 14,
   },
   p20: {
     padding: 20,
@@ -609,6 +617,9 @@ export const globalStyles = StyleSheet.create({
   pT120: {
     paddingTop: 120,
   },
+  pT150: {
+    paddingTop: 150,
+  },
   pB0: {
     paddingBottom: 0,
   },
@@ -648,6 +659,9 @@ export const globalStyles = StyleSheet.create({
   pB100: {
     paddingBottom: 100,
   },
+  pB200: {
+    paddingBottom: 200,
+  },
   pB120: {
     paddingBottom: 120,
   },
@@ -668,6 +682,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT24: {
     paddingTop: 24,
+  },
+  pV18: {
+    paddingVertical: 18,
   },
   pV20: {
     paddingVertical: 20,
@@ -710,6 +727,9 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderWidth1: {
+    borderWidth: 1,
+  },
   borderRd2: {
     borderRadius: 2,
   },
@@ -754,6 +774,10 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd32: {
     borderRadius: 32,
+  },
+  borderRdTop16: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
@@ -1033,6 +1057,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold24: {
     fontSize: 24,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold34: {
+    fontSize: 34,
     ...fonts.ttHovesDemiBold,
   },
 

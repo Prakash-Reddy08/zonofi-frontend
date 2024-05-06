@@ -11,6 +11,7 @@ import {
   InvoiceView,
   InvoiceScreenModalGroup,
   TopHeader,
+  DateRangeButton,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
@@ -129,50 +130,13 @@ export const InvoiceScreen: React.FC<
         showFilter={true}
       />
       <AppliedFilters openFilters={showFilter} />
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.mH12,
-          globalStyles.mT16,
-          globalStyles.mB8,
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].textSecondary },
-          ]}
-        >
-          {Strings.DATE_RANGE_X.replace(
-            'X',
-            `\n${
-              moment(dateRange.startDate).format('DD MMM').split(' ')[0] +
-              ' ' +
-              moment(dateRange.startDate)
-                .format('DD MMM')
-                .split(' ')[1]
-                ?.slice(0, 4)
-            }-${
-              moment(dateRange.endDate).format('DD MMM').split(' ')[0] +
-              ' ' +
-              moment(dateRange.endDate)
-                .format('DD MMM')
-                .split(' ')[1]
-                ?.slice(0, 4)
-            }`
-          )}
-        </Text>
-        <TouchableOpacity onPress={() => setOpenDateRange(true)}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold14,
-              { color: colors['lightTheme'].textFour },
-            ]}
-          >
-            {Strings.CHANGE_DATE}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <DateRangeButton
+        dateRange={dateRange}
+        onPress={() => {
+          setOpenDateRange(true);
+        }}
+        containerStyle={[globalStyles.alignSelfFlexStart, globalStyles.mH12]}
+      />
       <View style={[globalStyles.mV6]}>
         <InvoiceSummary dateRange={dateRange} />
       </View>

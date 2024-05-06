@@ -114,7 +114,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 <Text
                   style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
                 >
-                  {invoiceItem?.docNumber}
+                  {invoiceItem?.docNumber
+                    ? invoiceItem?.docNumber
+                    : Strings.NOT_AVAILABLE}
                 </Text>
                 <Text
                   style={[
@@ -123,7 +125,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                     { color: colors['lightTheme'].textSecondary },
                   ]}
                 >
-                  {moment(invoiceItem?.createdDate).format('MMMM DD, YYYY')}
+                  {invoiceItem?.createdDate
+                    ? moment(invoiceItem?.createdDate).format('MMMM DD, YYYY')
+                    : '-'}
                 </Text>
               </View>
             </View>
@@ -142,7 +146,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 },
               ]}
             >
-              {getInvoiceStatus(invoiceItem?.status)}
+              {invoiceItem?.status
+                ? getInvoiceStatus(invoiceItem?.status)
+                : '-'}
             </Text>
           </View>
         </>
@@ -175,7 +181,11 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                   : globalStyles.poppinMedium16
               }
               header={Strings.DUE_DATE}
-              sub={moment(invoiceItem?.dueDate)?.format('MMM DD, YYYY') ?? '-'}
+              sub={
+                invoiceItem?.dueDate
+                  ? moment(invoiceItem?.dueDate)?.format('MMM DD, YYYY')
+                  : '-'
+              }
               alignContents="flex-start"
             />
             <HeaderWithSub
@@ -225,17 +235,19 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               marginHorizontal: 16,
             }}
           />
-          <View
-            style={[
-              globalStyles.bottomBorderR16,
-              globalStyles.pH16,
-              globalStyles.pV4,
-              globalStyles.flexColumnAlFlexEnd,
-              { backgroundColor: 'white' },
-            ]}
-          >
-            <DownloadButton onPressDownload={onDownloadPress} />
-          </View>
+          {invoiceItem?.docNumber && (
+            <View
+              style={[
+                globalStyles.bottomBorderR16,
+                globalStyles.pH16,
+                globalStyles.pV4,
+                globalStyles.flexColumnAlFlexEnd,
+                { backgroundColor: 'white' },
+              ]}
+            >
+              <DownloadButton onPressDownload={onDownloadPress} />
+            </View>
+          )}
         </>
       }
     />

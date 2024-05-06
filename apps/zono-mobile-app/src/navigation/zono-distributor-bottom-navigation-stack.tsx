@@ -23,7 +23,7 @@ import {
   ZonoDistributorPrincipalSelectionScreen,
 } from '../screens';
 import { ZonoDistributorBottomNavigationStackParamList } from './stack-param-list';
-import { SideDrawerStack } from './side-drawer-stack';
+import { ThreadsScreen } from '../screens/threads-stack.tsx';
 
 const Tab =
   createBottomTabNavigator<ZonoDistributorBottomNavigationStackParamList>();
@@ -35,7 +35,6 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
     () => bottomTabBarHeight,
     [bottomTabBarHeight]
   );
-  const userData = useAppSelector(getUserData);
   const workspace = useAppSelector(getWorkspace);
 
   return (
@@ -114,7 +113,7 @@ export const ZonoDistributorBottomNavigationStack: React.FC<TabProps> = () => {
       )}
       <Tab.Screen
         name={ZONOAPPROUTES.THREAD_SCREEN}
-        component={ScreenProgressView}
+        component={ThreadsScreen}
         initialParams={{
           bottomInsets: bottomInsets,
         }}

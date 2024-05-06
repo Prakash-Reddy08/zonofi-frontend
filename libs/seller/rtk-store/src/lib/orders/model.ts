@@ -519,6 +519,7 @@ export interface OrderData {
   };
   invoiceSummary: InvoiceRootSummary;
   erpOrderNumber?: number;
+  userType?: string;
 }
 
 export interface LineData {
@@ -579,6 +580,8 @@ export interface LineData {
   moqError?: boolean;
   updatedQty?: number;
   promotionNames?: Array<string>;
+  selected?: boolean;
+  name?: string;
 }
 
 export interface invoiceLineSummary {

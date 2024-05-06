@@ -119,7 +119,9 @@ import ZonoGrey from './zonoGrey.svg';
 import CartGrey from './cartGrey.svg';
 import { AppName } from '../../types';
 import Customers from './customers.svg';
+import CustomersBlack from './customers_black.svg';
 import Daybook from './daybook.svg';
+import DaybookBlack from './daybook_black.svg';
 import ShopLocation from './shop-location.svg';
 import SuccessCheckIn from './success-checkin.svg';
 import PlusIcon from './plus_icon.svg';
@@ -176,8 +178,11 @@ import ManualOrder from './manualOrder.svg';
 import CheckIn from './CheckIn.svg';
 import CalendarIcon from './calendarIcon.svg';
 import InvoiceCleared from './invoiceCleared.svg';
+import InvoicePending from './invoice_pending.svg';
 import LockIcon from './lock_icon.svg';
 import RightArrowDot from './right_arrow_dot.svg';
+import NeonGreenCheck from './neonGreenCheck.svg';
+import BlackCheckmark from './blackCheckmark.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -293,7 +298,9 @@ export const SVGS = {
   ZonoGrey: ZonoGrey,
   CartGrey: CartGrey,
   Customers: Customers,
+  CustomersBlack: CustomersBlack,
   Daybook: Daybook,
+  DaybookBlack: DaybookBlack,
   ShopLocation: ShopLocation,
   SuccessCheckIn: SuccessCheckIn,
   Threads: Threads,
@@ -351,4 +358,7 @@ export const SVGS = {
   InvoiceCleared: InvoiceCleared,
   LockIcon: LockIcon,
   RightArrowDot: RightArrowDot,
+  NeonGreenCheck: NeonGreenCheck,
+  BlackCheckmark: BlackCheckmark,
+  InvoicePending: InvoicePending,
 };

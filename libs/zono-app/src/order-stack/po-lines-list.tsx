@@ -60,6 +60,9 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({
             orderSavings={
               Number(item?.linePrice) - Number(item?.discountedLinePrice)
             }
+            linePrice={item?.linePrice}
+            lineTax={item?.lineTax}
+            discountedLinePrice={item?.discountedLinePrice}
           />
         )}
         name={val.name}

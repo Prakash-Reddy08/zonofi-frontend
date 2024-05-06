@@ -1,17 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import UltimateConfig from 'react-native-ultimate-config';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
 import React from 'react';
-import { AddToCartVariant, AppName } from '../types';
+import { AddToCartVariant } from '../types';
 import _ from 'lodash';
+import Divider from '../common/divider';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -111,7 +110,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               ]}
             >
               {getFormattedAmount((item?.PTR - item?.price) / 100)}
-              <Text style={styles.percentText}>{`(${item?.margin})`}</Text>
+              <Text style={styles.percentText}>
+                {item?.margin ? `(${item?.margin})` : ``}
+              </Text>
             </Text>
           </View>
           <Icon
@@ -130,31 +131,34 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].secondaryBlack },
               ]}
             >
-              {item.packSize}
+              {item.minOrderQty}
             </Text>
           </View>
         </View>
       }
       thirdSection={
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
-        >
-          <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-            <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-              {Strings.PTS}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold18,
-                globalStyles.mL4,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {getFormattedAmount((item.price ?? 0) / 100)}
-            </Text>
+        <>
+          <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+          >
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
+                {Strings.PTS}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold18,
+                  globalStyles.mL4,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              >
+                {getFormattedAmount((item.price ?? 0) / 100)}
+              </Text>
+            </View>
+            <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
           </View>
-          <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
-        </View>
+        </>
       }
     />
   );

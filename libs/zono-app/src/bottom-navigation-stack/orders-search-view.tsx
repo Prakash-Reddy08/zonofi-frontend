@@ -12,13 +12,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { LatestOrderCard } from './latest-order-card';
 import moment from 'moment';
+import { ZONOAPPROUTES } from '../constants';
 
 interface OrdersSearchViewProps {
   navigateToOrderDetails: (id: number) => void;
+  parentScreenType?: string;
 }
 
 export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
   navigateToOrderDetails,
+  parentScreenType
 }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
 
@@ -77,7 +80,7 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
-          showDownloadButton={false}
+          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
         />
       )}
     />

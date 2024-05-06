@@ -2,7 +2,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
 import { OrderDetailsScreen, TrackPODetailsScreen } from '../screens';
-import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  Header,
+  ReorderSuccessView,
+  Strings,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator<OrderStackParamList>();
@@ -44,6 +49,13 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
               }}
             />
           ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.REORDER_SUCCESS_SCREEN}
+        component={ReorderSuccessView}
+        options={{
+          headerShown: false,
         }}
       />
     </Stack.Navigator>

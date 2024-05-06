@@ -217,6 +217,7 @@ export const AnimatedTextInput = forwardRef(
               globalStyles.poppinRegular16,
               globalStyles.flex1,
               {
+                opacity: !editable ? 0.5 : 1,
                 color: colors['lightTheme'].textPrimary,
               },
             ]}

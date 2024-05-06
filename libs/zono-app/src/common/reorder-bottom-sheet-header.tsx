@@ -2,6 +2,12 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { AnimatedSearchBar } from './animated-search-bar';
+import {
+  dispatch,
+  getReOrderProductsList,
+  updateReOrderProductList,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface ReorderHeaderProps {
   handleCloseModalPress: () => void;
@@ -10,9 +16,24 @@ interface ReorderHeaderProps {
 export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
   handleCloseModalPress,
 }) => {
+  const products = useAppSelector(getReOrderProductsList);
+
+  const totalProductsCount = products?.length;
+
+  const selectedProducts = () => {
+    dispatch(
+      updateReOrderProductList(products?.map((i) => ({ ...i, selected: true })))
+    );
+  };
+
   return (
     <View
-      style={[globalStyles.flexColumn, globalStyles.p20, globalStyles.pT10]}
+      style={[
+        globalStyles.flexColumn,
+        globalStyles.p20,
+        globalStyles.pT10,
+        globalStyles.pB0,
+      ]}
     >
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <TouchableOpacity onPress={handleCloseModalPress}>
@@ -38,9 +59,9 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
           {Strings.REORDER}
         </Text>
         <TouchableOpacity
-        // onPress={() => {
-        //   dispatch(clearAppliedFilter(initialSortField));
-        // }}
+          onPress={() => {
+            selectedProducts();
+          }}
         >
           <Text
             style={[
@@ -54,8 +75,12 @@ export const ReorderHeader: React.FC<ReorderHeaderProps> = ({
       </View>
       <AnimatedSearchBar
         onPress={() => null}
+        showSearchIcon={true}
         hideCancel={true}
-        placeholder={Strings.SEARCH_BY_PO_SKU_PRODUCT}
+        placeholder={Strings.SEARCH_FROM_SKU.replace(
+          'X',
+          totalProductsCount?.toString()
+        )}
       />
     </View>
   );

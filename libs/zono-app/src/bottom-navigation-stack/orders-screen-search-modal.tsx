@@ -19,12 +19,17 @@ interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: number) => void;
   navigateToPoDetails: (id: string) => void;
   placeholderText: string;
+  parentScreenType?: string;
 }
 
 export const OrdersScreenSearchModal = forwardRef(
   (props: OrdersScreenSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const { navigateToOrderDetails, navigateToPoDetails, placeholderText } =
-      props;
+    const {
+      navigateToOrderDetails,
+      navigateToPoDetails,
+      placeholderText,
+      parentScreenType,
+    } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -69,6 +74,7 @@ export const OrdersScreenSearchModal = forwardRef(
               closeModal();
               navigateToOrderDetails(id);
             }}
+            parentScreenType={parentScreenType}
           />
         ) : (
           <TrackPOSearchView

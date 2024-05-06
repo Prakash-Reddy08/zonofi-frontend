@@ -486,6 +486,7 @@ export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.principalWorkspaceDetails
 );
+
 export const getOrderRequest = createSelector(
   getOrdersSliceState,
   (state) => state?.request
