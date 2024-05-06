@@ -30,7 +30,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       OrderDetailsRequest
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true?sellerWorkspaceId=${args.workspaceId}`,
+        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -40,7 +40,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `commerce-v2/pofiles/details/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
