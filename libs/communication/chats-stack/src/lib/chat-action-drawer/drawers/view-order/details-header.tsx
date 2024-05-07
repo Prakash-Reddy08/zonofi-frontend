@@ -34,7 +34,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       case 'WaitingForCNF':
         return 'WAITING FOR CNF';
       default:
-        return status;
+        return status?.toUpperCase();
     }
   };
 
@@ -43,7 +43,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       <div className="header-content">
         <div className="title" style={theme.fontConfig.regular}>
           Order Details of{' '}
-          {data?.customerName && (
+          {currentChannel?.channelName && (
             <span className="customer">
               <Avatar
                 id={data?.customerId}
@@ -73,7 +73,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           <div className="sub-title-item">
             <COMMS_SVGS.DateSkyBg />
             <span className="comms-font-size-regular">
-              {moment(data?.createdDate).format('D MMM YYYY, hh:mm')}
+              {moment(data?.createdDate).format('MMM D, hh:mm')}
             </span>
           </div>
           <div className="sub-title-item">
@@ -87,6 +87,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               </span>
             )}
           </div>
+          {console.log(data?.status, getStatus(data.status), 'STATUS...')}
           {data?.status && (
             <OrderStatusTags
               orderStatus={getStatus(data.status)}
