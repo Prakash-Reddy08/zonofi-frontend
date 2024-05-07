@@ -87,7 +87,6 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               </span>
             )}
           </div>
-          {console.log(data?.status, getStatus(data.status), 'STATUS...')}
           {data?.status && (
             <OrderStatusTags
               orderStatus={getStatus(data.status)}
