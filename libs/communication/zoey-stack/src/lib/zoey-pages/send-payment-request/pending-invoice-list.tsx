@@ -56,7 +56,37 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
 
-  const columnConfig = useAppSelector(getConfigByTableKey('paymentRequest'));
+  const columnConfig: Record<string, ColumnConfig> = {
+    invoiceWithDate: {
+      name: 'Invoice & Date',
+      field: 'checkboxText',
+      isCheckboxField: true,
+    },
+    orderNumber: {
+      name: 'Order Number',
+    },
+    status: {
+      name: 'Status',
+    },
+    customerName: {
+      name: 'Customer',
+      field: 'avatarNameStatus',
+    },
+    dueDate: {
+      name: 'Due Date',
+      sortField: 'dueDate',
+    },
+    invoiceAmount: {
+      name: 'Invoice Amount',
+      alignment: 'flex-end',
+      sortField: 'invoiceAmount',
+    },
+    action: {
+      name: '',
+      alignment: 'center',
+    },
+  };
+  ;
 
   useEffect(() => {
     const payload: InvoiceRequest = {
@@ -201,6 +231,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         ),
       };
     });
+
+    console.log('data47', response?.data?.invoices, columnConfig)
 
   return response.isLoading ? (
     <div

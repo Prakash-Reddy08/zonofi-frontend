@@ -27,27 +27,25 @@ interface SendPaymentRequestMessage extends BotMessage {
 }
 
 interface ChatActionSendPaymentRequestProps {
-//   onPublishMessage: (
-//     type: MessageType,
-//     data: any,
-//     text?: string,
-//     isBot?: boolean,
-//     onSuccess?: () => void
-//   ) => void;
+  onPublishMessage: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
 }
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
-> = () => {
-    // onPublishMessage
+> = ({ onPublishMessage }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
-
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
@@ -56,9 +54,8 @@ export const ChatActionSendPaymentRequest: React.FC<
   }>({ view: 'select', invoices: [], amount: 0 });
   const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
-  
 
-  const onContinue = ( 
+  const onContinue = (
     invoices: {
       id: string;
       docNumber: string;
@@ -77,6 +74,10 @@ export const ChatActionSendPaymentRequest: React.FC<
     setMode({ ...mode, view: 'select' });
   };
 
+  const onCloseActionDrawer = () => {
+    setMode({ view: 'select', invoices: [], amount: 0 });
+  };
+
   const publishMessage = (amount: number, url: string, note?: string) => {
     const data: SendPaymentRequestMessage = {
       type: MessageType.PAYMENT,
@@ -91,29 +92,26 @@ export const ChatActionSendPaymentRequest: React.FC<
     if (mode.view === 'review' && mode.invoices.length !== 0) {
       data.sendPaymentRequest.invoice = mode.invoices;
     }
-    // onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
 
   return (
-    
     <ZoeyPageContainer>
       <main className="send-payment chat-drawer-main">
-      <div className="zoey-pending-invoices">
-        <div className="zoey-pending-invoices-header">
-          <div
-            className="zoey-pending-invoices-header-action"
-            onClick={() => dispatch(updateZoeyScreen('chat'))}
-          >
-            <COMMS_SVGS.RightArrow className="arrow" />
-            <span
-              style={{...theme.fontConfig.semiBold, ...{fontSize: 16}}}
-
+        <div className="zoey-pending-invoices">
+          <div className="zoey-pending-invoices-header">
+            <div
+              className="zoey-pending-invoices-header-action"
+              onClick={() => dispatch(updateZoeyScreen('chat'))}
             >
-              Back
-            </span>
+              <COMMS_SVGS.RightArrow className="arrow" />
+              <span
+                style={{ ...theme.fontConfig.semiBold, ...{ fontSize: 16 } }}
+              >
+                Back
+              </span>
+            </div>
           </div>
-        </div>
-       
         </div>
         {mode.view === 'select' ? (
           <div className="accordion-list">
@@ -186,8 +184,7 @@ export const ChatActionSendPaymentRequest: React.FC<
           </div>
         )}
       </main>
-      </ZoeyPageContainer>
-    
+    </ZoeyPageContainer>
   );
 };
 

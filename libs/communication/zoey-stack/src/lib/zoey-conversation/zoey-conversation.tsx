@@ -1,13 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ZoeyEmptyChat, ZoeyMessageBubble } from '../zoey-components';
+import { usePubNub } from 'pubnub-react';
+import uuid from 'react-native-uuid';
 import './zoey-conversation.scss';
 import {
+  MessagePayload,
+  TrackEventType,
   dispatch,
   getIsScrollToBottom,
   getZoeyActiveScreen,
   updateScrollToBottom,
   updateZoeyScreen,
   useAppSelector,
+  useTrackEventMutation,
+  getCurrentChannel,
+  getUserData,
+  getChatActionDrawer,
+  getWorkspaceId,
+  getSelectedPrincipalAccount
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
@@ -16,10 +26,27 @@ import {
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import { useMessageListCore, } from '@zonofi/communication-components';
+import { MessageType } from '@zonofi/shared';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import moment from 'moment';
 export const ZoeyConversation: React.FC = () => {
+  const pubnub = usePubNub();
+  const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
   const conversationRef = useRef<HTMLDivElement>(null);
   const zoeyCurrentScreen = useAppSelector(getZoeyActiveScreen);
   const newMessageSent = useAppSelector(getIsScrollToBottom);
+  const [trackEventAPI] = useTrackEventMutation();
+  const userDetails = useAppSelector(getUserData);
+  const userId = userDetails?.id;
+  const channel_ = useAppSelector(getCurrentChannel);
+  const channelId = channel_?.id;
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+  const {timetoken } = actionDrawer;
 
   const [loadMore, setLoadMore] = useState(false);
 
@@ -47,6 +74,74 @@ export const ZoeyConversation: React.FC = () => {
     });
   };
 
+  const onPublishMessage = async (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => {
+    try {
+      const messageId = uuid.v4() as string;
+
+      const message: MessagePayload = {
+        cId: channelId,
+        sId: userId,
+        type,
+        _id: messageId,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: channel_?.channelType,
+        _v: 2,
+        data,
+        text,
+      };
+      if (!isBot)
+        await publishMessage(channelId, message, userId).then(() => {
+          const messageTypeEventTypeConfig = {
+            [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+            [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+            [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          };
+          const trackEventType = messageTypeEventTypeConfig[type];
+          if (trackEventType) {
+            trackEventAPI({ eventType: trackEventType });
+          }
+          if (timetoken) {
+            pubnub.addMessageAction({
+              channel: channelId,
+              messageTimetoken: timetoken,
+              action: { type: type, value: messageId },
+            });
+          }
+       
+        });
+      else {
+        const messageTypeEventTypeConfig = {
+          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
+          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
+          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
+          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+        };
+        const trackEventType = messageTypeEventTypeConfig[type];
+        if (trackEventType) {
+          trackEventAPI({ eventType: trackEventType });
+        }
+        await publishBotMessage(sellerWorkspaceId, data, onSuccess);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+
   const renderConversation = () => {
     switch (zoeyCurrentScreen) {
       case 'welcome':
@@ -64,7 +159,7 @@ export const ZoeyConversation: React.FC = () => {
         });
       case 'pendingInvoices':
         // return <PendingInvoices />;
-        return <ChatActionSendPaymentRequest  />;
+        return <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage}  />;
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':
