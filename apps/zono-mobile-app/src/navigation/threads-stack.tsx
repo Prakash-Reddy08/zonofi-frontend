@@ -24,12 +24,6 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={ZONOAPPROUTES.THREAD_SCREEN}
-        component={ThreadsScreen}
-        initialParams={{ bottomInsets: bottomInsets }}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.CONVERSATION_SCREEN}
         component={ConversationScreen}
         options={{ headerShown: false }}

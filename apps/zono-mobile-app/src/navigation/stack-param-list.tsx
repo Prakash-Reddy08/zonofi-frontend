@@ -193,7 +193,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
   };
-  ThreadsStack: undefined;
+  ThreadsScreen: undefined;
 };
 
 /**
