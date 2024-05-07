@@ -645,3 +645,16 @@ export interface ItemList {
   productTitle?: string;
   freeQuantity?: number;
 }
+
+export interface InvoiceParsedDataRequest {
+  sellerWorkspaceId?: string;
+  body: any;
+}
+
+export interface InvoiceParsedDataResponse {
+  invoiceNumber?: string;
+  invoiceDate?: string;
+  invoiceAmount?: string;
+  dueDate?: string;
+  note?: string;
+}

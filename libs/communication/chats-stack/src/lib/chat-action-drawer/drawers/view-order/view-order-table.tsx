@@ -140,6 +140,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
+              isEdit={isEdit}
               text={item?.title || item?.uploadedProductName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -149,7 +150,29 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
+              discountDetails={{
+                oldPrice: item?.newPrice,
+                discount: item?.discount,
+                newPrice: item?.newPrice,
+                quantity: item?.quantity,
+              }}
               promotionName={item?.promotionNames?.[0]}
+              updateDiscount={({ discountType, discount }) => {
+                setEditLineId(
+                  item?.productVariantId || item?.poFileLineId || ''
+                );
+                if (!_.isNaN(discount)) {
+                  const updatedLine = data?.find((line, i) => {
+                    return i === index;
+                  });
+                  onSave({
+                    ...updatedLine,
+                    discountType,
+                    discount,
+                    isEdited: true,
+                  });
+                }
+              }}
             />
           ),
           quantity: isEdit ? (
@@ -293,6 +316,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 closeOnDocumentClick
                 nested
                 arrow={false}
+                overlayStyle={{ zIndex: 99999999 }}
+                contentStyle={{ zIndex: 99999999 }}
               >
                 <div
                   style={{

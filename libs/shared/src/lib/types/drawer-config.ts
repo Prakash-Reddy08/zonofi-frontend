@@ -1,8 +1,10 @@
 export type DrawerInputTypes =
   | 'textInput'
   | 'dropdownInput'
+  | 'dropdownSubInput'
   | 'checkboxDropdownInput'
-  | 'datePicker';
+  | 'datePicker'
+  ;
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;
@@ -13,6 +15,7 @@ export interface DrawerInput {
   prefixType?: 'mobile' | 'currency';
   inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
   customBlock?: boolean;
+  subInputType?: string;
 }
 
 export interface DrawerBlock {

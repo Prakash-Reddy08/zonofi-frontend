@@ -1,10 +1,12 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  DiscountType,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useEditOrderMutation,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -15,9 +17,15 @@ import {
   ThemeContext,
   actionToastContent,
 } from '@zonofi/shared';
+import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { OrderData, OrderDataLine } from './interface';
 
+export interface OrderSummaryDetails {
+  netOrderValue: number;
+  schemeSavings: number;
+}
 interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
@@ -32,6 +40,9 @@ interface ApproveFooterProps {
     toggleBtn: boolean
   ) => any;
   showNotify: boolean;
+  orderSummaryDetails: OrderSummaryDetails;
+  lineData: OrderData;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -43,6 +54,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   highlightBtn,
   keyboardHandler,
   showNotify,
+  orderSummaryDetails,
+  onSave,
+  lineData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -51,6 +65,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [openDiscountPopup, setOpenDiscountPopup] = useState(false);
 
   const approveBtnRef = useRef(null);
   const notifyBtnRef = useRef(null);
@@ -142,83 +158,166 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   }, [highlightBtn]);
 
   return (
-    <footer>
-      <div>
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: theme.text.primary,
-            ...grandientText,
-          }}
-          className="comms-font-size-heading-large"
-        >
-          {skuCount}
-        </span>
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: theme.text.primary,
-          }}
-          className="comms-font-size-regular"
-        >
-          {'  '}
-          {`Product${skuCount > 1 ? 's' : ''}`}
-        </span>
-      </div>
-      <div className="button-container">
-        {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
+    <OrderLevelDiscount
+      openDiscountPopup={openDiscountPopup}
+      handleApplyDiscount={(payload) => {
+        console.log(lineData, 'LINE DATA');
+        editOrder({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          body: {
+            customerId: customerId,
+            lines: [
+              {
+                productVariantId: lineData.lines[0]?.productVariantId,
+                quantity: lineData.lines[0]?.quantity?.toString(),
+              },
+            ],
+            discount: payload.discount,
+            discountType: payload.discountType,
+            orderId: lineData.lines[0]?.orderId.toString(),
+          },
+        });
+        setOpenDiscountPopup(false);
+      }}
+    >
+      <footer>
+        <div style={{ paddingTop: 8 }}>
+          {/* <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: theme.text.primary,
+              ...grandientText,
+            }}
+            className="comms-font-size-heading-large"
+          >
+            {skuCount}
+          </span> */}
+          {/* <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+            }}
+            className="comms-font-size-regular"
+          >
+            {'  '}
+            {`Product${skuCount > 1 ? 's' : ''}`}
+          </span> */}
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span style={{}}>
+              <span
+                style={{
+                  ...theme.fontConfig.bold,
+                  color: theme.text.primary,
+
+                  fontSize: 14,
+                }}
+              >
+                {`₹${
+                  orderSummaryDetails?.netOrderValue?.toLocaleString() || 0
+                }`}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+
+                  fontSize: 10,
+                  marginLeft: 4,
+                }}
+              >
+                Net Order Value
+              </span>
+            </span>
+            <span>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: '#2ABB7F',
+
+                  fontSize: 10,
+                  fontStyle: 'italic',
+                }}
+              >
+                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+                 Scheme Savings •`}
+              </span>
+
+              <button
+                style={{
+                  color: '#0067FF',
+                  ...theme.fontConfig.semiBold,
+
+                  fontSize: 10,
+                }}
+                onClick={() => setOpenDiscountPopup(true)}
+              >
+                + add discount
+              </button>
+            </span>
+          </span>
+        </div>
+        <div className="button-container">
+          {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
         <COMMS_SVGS.CloseCross />
         Reject
       </button> */}
-        <button
-          style={{
-            backgroundColor: 'white',
-            color: '#4481B4',
-            borderRadius: 16,
-            border: '1px solid #4481B4',
-            borderWidth: highlightBtn === 'approve' ? 2 : 1,
-            padding: highlightBtn === 'approve' ? 7 : 8,
-            boxShadow:
-              highlightBtn === 'approve'
-                ? '#4481b4c2 0px 0px 10px 1px'
-                : 'none',
-          }}
-          onClick={handleApprove}
-          ref={approveBtnRef}
-          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-          className="comms-font-size-regular"
-        >
-          <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
-          Accept
-        </button>
-        {showNotify ? (
           <button
             style={{
-              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+              backgroundColor: 'white',
+              color: '#4481B4',
               borderRadius: 16,
-              color: '#FFFFFF',
-              cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
-              border: notifyToBuyerFlag
-                ? '1px solid #4481B4'
-                : '1px solid grey',
-              borderWidth: highlightBtn === 'notify' ? 2 : 1,
-              padding: highlightBtn === 'notify' ? 7 : 8,
+              border: '1px solid #4481B4',
+              borderWidth: highlightBtn === 'approve' ? 2 : 1,
+              padding: highlightBtn === 'approve' ? 7 : 8,
               boxShadow:
-                highlightBtn === 'notify'
+                highlightBtn === 'approve'
                   ? '#4481b4c2 0px 0px 10px 1px'
                   : 'none',
             }}
-            onClick={handleNotifyToBuyer}
-            ref={notifyBtnRef}
+            onClick={handleApprove}
+            ref={approveBtnRef}
             onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
             className="comms-font-size-regular"
           >
-            <COMMS_SVGS.SendIcon />
-            Notify Buyer
+            <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
+            Accept
           </button>
-        ) : null}
-      </div>
-    </footer>
+          {showNotify ? (
+            <button
+              style={{
+                backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+                borderRadius: 16,
+                color: '#FFFFFF',
+                cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
+                border: notifyToBuyerFlag
+                  ? '1px solid #4481B4'
+                  : '1px solid grey',
+                borderWidth: highlightBtn === 'notify' ? 2 : 1,
+                padding: highlightBtn === 'notify' ? 7 : 8,
+                boxShadow:
+                  highlightBtn === 'notify'
+                    ? '#4481b4c2 0px 0px 10px 1px'
+                    : 'none',
+              }}
+              onClick={handleNotifyToBuyer}
+              ref={notifyBtnRef}
+              onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+              className="comms-font-size-regular"
+            >
+              <COMMS_SVGS.SendIcon />
+              Notify Buyer
+            </button>
+          ) : null}
+        </div>
+      </footer>
+    </OrderLevelDiscount>
   );
 };
 const grandientText: React.CSSProperties = {

@@ -37,7 +37,8 @@ import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-in
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
-}> = ({ isWindowComponent }) => {
+  hideCloseIcon?: boolean;
+}> = ({ isWindowComponent, hideCloseIcon }) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -155,6 +156,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
             : {
                 quantity: updatedLine?.newQty?.toString(),
                 productVariantId: updatedLine?.productVariantId,
+                discount: updatedLine?.discount,
+                discountType: updatedLine?.discountType,
               },
         ],
         orderId: updatedLine?.orderId?.toString(),
@@ -228,38 +231,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     }
   };
 
-  const getUpdatedNonUpdatedAndNewObjects = (
-    oldArray: OrderDataLine[],
-    updatedArray: OrderDataLine[]
-  ) => {
-    const updatedObjects = updatedArray?.filter((updatedObj) => {
-      return oldArray?.some(
-        (oldObj) => oldObj?.poFileLineId === updatedObj?.poFileLineId
-      );
-    });
-
-    const newObjects = updatedArray?.filter((updatedObj) => {
-      return !oldArray?.some(
-        (oldObj) => oldObj?.poFileLineId === updatedObj?.poFileLineId
-      );
-    });
-
-    let nonUpdatedObjects = oldArray?.filter((oldObj) => {
-      return !updatedArray?.some(
-        (updatedObj) => updatedObj?.poFileLineId === oldObj?.poFileLineId
-      );
-    });
-
-    // Delete line case
-    if (updatedArray?.length === 0) {
-      nonUpdatedObjects = nonUpdatedObjects?.filter((oldObj) => {
-        return oldObj?.productVariantId !== editLineId;
-      });
-    }
-
-    return [...updatedObjects, ...nonUpdatedObjects, ...newObjects];
-  };
-
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
@@ -309,30 +280,66 @@ export const ChatActionViewOrderDrawer: React.FC<{
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      if (!isEmpty(editOrderResponse?.data?.errors)) {
-        getErrorMessages(editOrderResponse?.data?.errors);
-      } else {
-        let result: OrderDataLine[] = [...filteredData];
-        if (editOrderResponse?.data?.deletedPoLines?.length > 0) {
-          result = result?.filter(
-            (x) =>
-              !editOrderResponse?.data?.deletedPoLines?.includes(x.poFileLineId)
-          );
+      const formattedEditResponse = extractDataFromOrder(
+        editOrderResponse?.data?.order
+      );
+
+      const updatedLine = formattedEditResponse?.lines?.[0];
+
+      if (updatedLine && formattedEditResponse?.lines?.length === 1) {
+        if (
+          filteredData?.find(
+            (line) =>
+              line?.poFileLineId === editLineId ||
+              line?.productVariantId === editLineId
+          )
+        ) {
+          // Update case
+          setData({
+            ...formattedEditResponse,
+            lines: [
+              ...filteredData?.map((line) => {
+                if (
+                  line?.poFileLineId === editLineId ||
+                  line?.productVariantId === editLineId
+                ) {
+                  return {
+                    ...updatedLine,
+                  };
+                }
+                return line;
+              }),
+            ],
+          });
+        } else {
+          // Add new case
+          setData({
+            ...formattedEditResponse,
+            lines: [
+              ...filteredData,
+              {
+                ...updatedLine,
+              },
+            ],
+          });
         }
-        const newResponse = extractDataFromOrder(
-          editOrderResponse?.data?.order
-        );
-        result = getUpdatedNonUpdatedAndNewObjects(
-          result,
-          newResponse?.lines || []
-        );
+      } else {
+        // Delete case
         setData({
-          ...newResponse,
-          lines: [...result],
+          ...formattedEditResponse,
+          lines: [
+            ...filteredData?.filter(
+              (line) =>
+                line?.poFileLineId !== editLineId ||
+                line?.productVariantId !== Number(editLineId)
+            ),
+          ],
         });
-        setEditLineId(-1);
-        setShowWarningModal(false);
       }
+      setEditLineId(-1);
+      setShowWarningModal(false);
+    } else if (!isEmpty(editOrderResponse?.data?.errors)) {
+      getErrorMessages(editOrderResponse?.data?.errors);
     }
   }, [editOrderResponse]);
 
@@ -383,16 +390,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     isCustomerPermittedToCreateOrder,
     isCFAPermittedToCreateOrder,
   ]);
-
-  const shouldApproveBeRendered = useMemo(() => {
-    if (
-      !['distributor', 'sales'].includes(loggedInUser) &&
-      ['Submitted', 'AddingItems'].includes(data?.status)
-    ) {
-      return isCFAPermittedToCreateOrder && editLineId === -1;
-    }
-    return false;
-  }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
   const isLoading = useMemo(() => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
@@ -449,6 +446,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
           data={data}
           onClose={onCloseActionDrawer}
           onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
+          hideCloseIcon={hideCloseIcon}
         />
         <SummarySection data={data} />
         {isLoading ? (
