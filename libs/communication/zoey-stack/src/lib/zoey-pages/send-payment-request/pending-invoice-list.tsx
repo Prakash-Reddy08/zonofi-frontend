@@ -40,6 +40,10 @@ interface PendingInvoiceListProps {
   invoiceIds?: string[];
   isReview?: boolean;
   searchKey?: string;
+  setSelectedCustomers: React.Dispatch<React.SetStateAction<string[]>>;
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedIds: string[];
+  paymentRequestSuccess: boolean;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
@@ -47,6 +51,10 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   invoiceIds,
   isReview = false,
   searchKey = '',
+  setSelectedCustomers,
+  setSelectedIds,
+  selectedIds,
+  paymentRequestSuccess,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -86,8 +94,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       alignment: 'center',
     },
   };
-  ;
-
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -108,7 +114,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
       if (selectedInvoices.length === 0) {
-        setSelectedInvoices(response.data?.invoices);
+        // setSelectedInvoices(response.data?.invoices);
       } else {
         setSelectedInvoices([]);
       }
@@ -130,14 +136,25 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     if (selected.includes(item.id)) {
       const temp = selectedInvoices.filter((x) => x.id !== item.id);
       setSelectedInvoices(temp);
+      setSelectedCustomers((prevState) => {
+        const filterdCustomers = prevState?.filter((x) => x !== item?.inviteId);
+        return filterdCustomers;
+      });
     } else {
-      setSelectedInvoices([...selectedInvoices, item]);
+      setSelectedInvoices([item]);
+      setSelectedCustomers((prevState) => {
+        return [...prevState, item?.inviteId];
+      });
     }
   };
 
   const getRowCellDataMap = (data: Invoice[]) =>
     data.map((item) => {
       const isSelected = selectedInvoices.map((x) => x.id).includes(item.id);
+      const isButtonDisable =
+        selectedInvoices?.length > 0 && selectedInvoices[0].id === item?.id
+          ? false
+          : true;
       return {
         invoiceWithDate: {
           title: (
@@ -198,41 +215,69 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         },
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
-        action: (
-          <div className="button-container">
-            <button
-              key={'accept'}
-              style={{
-                ...theme.fontConfig.semiBold,
-              }}
-              onClick={() => {
-                onContinue &&
-                  onContinue([
-                    {
-                      id: item?.id,
-                      docNumber: item?.docNumber,
-                      invoiceAmount: item?.invoiceAmount,
-                      invoiceDate: item?.invoiceDate,
-                    },
-                  ]);
-              }}
-              className="comms-font-size-regular"
-              disabled={false}
+        action:
+          paymentRequestSuccess && selectedIds?.includes(item?.id) ? (
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <p
+
+                style={{
+                  ...theme.fontConfig.semiBold,
+                }}
+                className='request-sent-text'
+              >
+                Request Sent
+              </p>
+              <Icon
+                type="material-community"
+                name={'check-decagram'}
+                color={'#2ABB7F'}
+                size={25}
+              />
+            </div>
+          ) : (
+            <div
+              className={
+                isButtonDisable
+                  ? 'disable-button-container'
+                  : 'button-container'
+              }
             >
-              Send Request
-            </button>
-            <Icon
-              type="fontisto"
-              name={'angle-right'}
-              color={'#4500FF'}
-              size={20}
-            />
-          </div>
-        ),
+              <button
+                key={'accept'}
+                style={{
+                  ...theme.fontConfig.semiBold,
+                }}
+                onClick={() => {
+                  setSelectedIds((prevState) => {
+                    return [...prevState, item?.id]
+                  });
+                  onContinue &&
+                    onContinue([
+                      {
+                        id: item?.id,
+                        docNumber: item?.docNumber,
+                        invoiceAmount: item?.invoiceAmount,
+                        invoiceDate: item?.invoiceDate,
+                      },
+                    ]);
+                }}
+                className="comms-font-size-regular"
+                disabled={isButtonDisable}
+              >
+                Send Request
+              </button>
+              <Icon
+                type="fontisto"
+                name={'angle-right'}
+                color={isButtonDisable ? '#999' : '#4500FF'}
+                size={20}
+              />
+            </div>
+          ),
       };
     });
 
-    console.log('data47', response?.data?.invoices, columnConfig)
+  console.log('data47', response?.data?.invoices, columnConfig);
 
   return response.isLoading ? (
     <div
