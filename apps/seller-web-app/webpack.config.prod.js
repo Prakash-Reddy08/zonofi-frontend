@@ -27,7 +27,7 @@ module.exports = composePlugins(
     console.log('using prod webpack - seller');
 
     config.resolve.alias = {
-      'react-native': 'react-native-web',
+      'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
@@ -189,6 +189,7 @@ module.exports = composePlugins(
                     },
                   },
                 ],
+                ['react-native-web'],
                 ['@babel/plugin-proposal-private-methods', { loose: true }],
                 [
                   '@babel/plugin-proposal-private-property-in-object',
@@ -197,6 +198,7 @@ module.exports = composePlugins(
                 ['@babel/plugin-proposal-class-properties', { loose: true }],
                 ['@babel/plugin-transform-react-jsx', { loose: true }],
                 ['@babel/plugin-proposal-export-default-from', { loose: true }],
+                ['@babel/plugin-transform-private-methods', { loose: false }],
                 ['transform-remove-console'],
                 [
                   'babel-plugin-import',
