@@ -37,7 +37,8 @@ import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-in
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
-}> = ({ isWindowComponent }) => {
+  hideCloseIcon?: boolean;
+}> = ({ isWindowComponent, hideCloseIcon }) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -390,7 +391,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     isCFAPermittedToCreateOrder,
   ]);
 
-
   const isLoading = useMemo(() => {
     return fetchOrderResponse?.isLoading || fetchPoFileResponse?.isLoading;
   }, [fetchOrderResponse, fetchPoFileResponse]);
@@ -446,6 +446,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
           data={data}
           onClose={onCloseActionDrawer}
           onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
+          hideCloseIcon={hideCloseIcon}
         />
         <SummarySection data={data} />
         {isLoading ? (
