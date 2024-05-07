@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Pubnub from 'pubnub';
-import { ChannelTypeEnum } from '../types';
+import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 
 interface ChannelMetaData {
   type: string;

@@ -100,7 +100,7 @@ export const homeApi = Api.injectEndpoints({
     getAllProducts: builder.mutation<AllProductsRes, AllProductsReq>({
       query(arg: AllProductsReq) {
         return {
-          url: `commerce-v2/allProducts/search/${arg.workspaceId}`,
+          url: `hub/commerce-v2/allProducts/search/${arg.workspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
@@ -116,7 +116,7 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg: CumulativeSchemesReq) {
         return {
-          url: `commerce-v2/scheme/cumulative/${arg.workspaceId}`,
+          url: `hub/commerce-v2/scheme/cumulative/${arg.workspaceId}`,
           method: 'POST',
           body: arg.body,
         };

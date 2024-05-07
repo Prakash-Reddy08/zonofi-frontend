@@ -133,7 +133,7 @@ export const TopHeader: React.FC<Props> = ({
             {`${scrollValue === 0 ? `Hello, ` : ''}${
               companyName?.includes('.')
                 ? companyName
-                : _.startCase(_.camelCase(companyName))
+                : _.startCase(companyName)
             }`}
           </Animated.Text>
           {scrollValue === 0 && (

@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
   Strings,
@@ -9,16 +10,10 @@ import {
 import { Text, TextInput, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-const mockThreadData = {
-  companyName: 'Apple Pharmaceuticals',
-  companyCode: '48578URU8374',
-  membersCount: 12,
-};
-
-interface Props {}
-
-export const ConversationScreen: React.FC<Props> = () => {
-  const subHeaderText = `${mockThreadData.companyCode} • ${mockThreadData.membersCount} Members`;
+export const ConversationScreen: React.FC = () => {
+  const channel = useAppSelector(getCurrentChannel);
+  const { channelName, customers = [], teamMembers = [] } = channel;
+  const subHeaderText = `${customers.length + teamMembers.length} Members`;
   const navigation = useNavigation();
   const onGoBack = () => {
     navigation.canGoBack && navigation.goBack();
@@ -26,7 +21,7 @@ export const ConversationScreen: React.FC<Props> = () => {
   return (
     <View style={globalStyles.flex1}>
       <TopHeader
-        headerText={mockThreadData.companyName}
+        headerText={channelName}
         subHeaderText={subHeaderText}
         onGoBack={onGoBack}
       />
@@ -49,7 +44,7 @@ export const ConversationScreen: React.FC<Props> = () => {
             globalStyles.mB16,
           ]}
         >
-          <Avatar size={60} title={mockThreadData.companyName} />
+          <Avatar size={60} title={channelName} />
           <Text
             style={[
               globalStyles.ttHovesDemiBold20,
@@ -58,7 +53,7 @@ export const ConversationScreen: React.FC<Props> = () => {
               },
             ]}
           >
-            {mockThreadData.companyName}
+            {channelName}
           </Text>
           <Text
             style={[

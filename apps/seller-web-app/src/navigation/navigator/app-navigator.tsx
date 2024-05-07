@@ -39,7 +39,6 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
-  useGetUnreadMessageCount,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
@@ -60,6 +59,7 @@ import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from './pubnub-listener';
+import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -84,7 +84,8 @@ const Navigator: React.FC = () => {
   return <AppNavigator />;
 };
 
-const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
+const AppNavigator: React.FC = () => {
+  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -241,7 +242,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         console.error(e);
       }
     }
-  }, [pubnub, unreadMessages, userId]);
+  }, [pubnub, userId]);
 
   if (
     !isAuthenticated &&

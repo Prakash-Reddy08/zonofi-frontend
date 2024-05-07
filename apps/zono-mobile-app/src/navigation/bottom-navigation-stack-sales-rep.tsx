@@ -17,9 +17,9 @@ import {
   CustomersScreen,
   DayBookScreen,
   MoreOptionsScreen,
-  SalesRepHomeScreen
+  SalesRepHomeScreen,
+  ThreadsScreen,
 } from '../screens';
-import { ThreadsScreen } from '../screens/threads-stack.tsx';
 import { BottomNavigationSalesRepStackParamList } from './stack-param-list';
 
 const Tab = createBottomTabNavigator<BottomNavigationSalesRepStackParamList>();

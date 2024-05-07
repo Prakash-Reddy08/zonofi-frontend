@@ -13,7 +13,7 @@ import { usePubNub } from 'pubnub-react';
 import {
   useGetAllChannelsMetaData,
   useGetUnreadMessageCount,
-} from '@zonofi/shared';
+} from '@zonofi/pubnub-common';
 import './app.scss';
 import { ZoeyDrawer } from './screens';
 

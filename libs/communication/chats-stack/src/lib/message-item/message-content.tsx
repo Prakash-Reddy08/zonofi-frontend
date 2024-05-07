@@ -13,7 +13,7 @@ import {
   isOwnMessage,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
-import { displayDateTime } from '@zonofi/comms-helpers';
+import { displayDateTime } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
 import { MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';

@@ -1,6 +1,6 @@
 import Pubnub from 'pubnub';
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { ChannelMetadata, ChannelTypeEnum } from '../types';
+import { ChannelMetadata, ChannelTypeEnum } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 export const useGetAllChannelsMetaData = (
