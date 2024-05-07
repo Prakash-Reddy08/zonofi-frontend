@@ -1,33 +1,26 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigationSalesRepStackParamList } from './stack-param-list';
-import {
-  AccountScreen,
-  CartScreen,
-  DayBookScreen,
-  HomeScreen,
-  MoreOptionsScreen,
-  OrdersScreen,
-  ProductsScreen,
-  ReturnsScreen,
-  CustomersScreen,
-  SalesRepHomeScreen,
-} from '../screens';
-import {
-  SVGS,
-  ScreenProgressView,
-  Strings,
-  TabBar,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import { StyleSheet } from 'react-native';
 import {
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import {
+  SVGS,
+  Strings,
+  TabBar,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles
+} from '@zonofi/zono-app';
 import React from 'react';
-import { ThreadsStack } from './threads-stack';
+import { StyleSheet } from 'react-native';
+import {
+  CustomersScreen,
+  DayBookScreen,
+  MoreOptionsScreen,
+  SalesRepHomeScreen
+} from '../screens';
+import { ThreadsScreen } from '../screens/threads-stack.tsx';
+import { BottomNavigationSalesRepStackParamList } from './stack-param-list';
 
 const Tab = createBottomTabNavigator<BottomNavigationSalesRepStackParamList>();
 type TabProps = {};
@@ -93,8 +86,8 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
-        name={ZONOAPPROUTES.THREADS_STACK}
-        component={ThreadsStack}
+        name={ZONOAPPROUTES.THREAD_SCREEN}
+        component={ThreadsScreen}
         options={{
           headerShown: false,
           tabBarLabel: Strings.THREADS,
