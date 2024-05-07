@@ -13,6 +13,7 @@ import { BackgroundImage } from './backgroundImage';
 import Images from './images';
 import { Elements } from './elements';
 import { Shapes } from './shapes';
+import { Resize, SelectedSize } from './resize';
 import {
   SignedUrlResponse,
   getWorkspaceId,
@@ -112,6 +113,11 @@ export const Campaigns: React.FC = () => {
   const [entityId, setEntityId] = useState('');
   const [selectedSidebar, setSelectedSidebar] = useState('');
   const [Tab, setTab] = useState(sidebarNav[1].id);
+  const [selectedSize, setSelectedSize] = useState<SelectedSize>({
+    width: 570,
+    height: 570,
+    percentage: 100,
+  });
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [html, setHtml] = useState('');
@@ -155,7 +161,7 @@ export const Campaigns: React.FC = () => {
   };
 
   const restoreSelection = () => {
-    const textNode = document.createTextNode('arvindraj');
+    const textNode = document.createTextNode('');
     const range = document.createRange();
     range.selectNodeContents(textNode);
     const selection = window.getSelection();
@@ -174,6 +180,16 @@ export const Campaigns: React.FC = () => {
   useEffect(() => {
     loadCanvasData();
   }, []);
+
+  useEffect(() => {
+    if (!_.isEmpty(selectedCanvasLayout)) {
+      setSelectedSize({
+        height: { ...(selectedCanvasLayout as any) }?.attrs?.height,
+        width: { ...(selectedCanvasLayout as any) }?.attrs?.width,
+        percentage: { ...(selectedCanvasLayout as any) }?.percentage,
+      });
+    }
+  }, [selectedCanvasLayout]);
 
   const fetchData = async (url) => {
     const response = await axios.get(url);
@@ -571,6 +587,13 @@ export const Campaigns: React.FC = () => {
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               setShowCanvas={setShowCanvas}
             />
+          ) : selectedSidebar === 'resize' && _.isEmpty(Tab) ? (
+            <Resize
+              selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
+              setArrayObjectsLayer={setArrayObjectsLayer}
+              arrayObjectsLayer={arrayObjectsLayer}
+            />
           ) : selectedSidebar === 'fontFamily' && _.isEmpty(Tab) ? (
             <TextTab
               setArrayObjectsLayer={setArrayObjectsLayer}
@@ -589,6 +612,7 @@ export const Campaigns: React.FC = () => {
                   setArrayObjectsLayer={setArrayObjectsLayer}
                   setHistory={setHistory}
                   setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
                 />
               )}
               {Tab === 'SHAPES' && (
@@ -597,17 +621,14 @@ export const Campaigns: React.FC = () => {
                   setArrayObjectsLayer={setArrayObjectsLayer}
                   setHistory={setHistory}
                   setindexHistory={setindexHistory}
+                  selectedSize={selectedSize}
                 />
               )}
               {Tab === 'TEXT' && (
                 <Elements
                   setArrayObjectsLayer={setArrayObjectsLayer}
-                  arrayObjectsLayer={arrayObjectsLayer}
                   setSelectedObject={setSelectedObject}
-                  setHistory={setHistory}
-                  setindexHistory={setindexHistory}
-                  selectedObject={selectedObject}
-                  handleStyleChange={handleStyleChange}
+                  selectedSize={selectedSize}
                 />
               )}
             </>
@@ -633,7 +654,6 @@ export const Campaigns: React.FC = () => {
               selectedStyles={selectedStyles}
               setTab={setTab}
               backgroundCanvasImage={backgroundCanvasImage}
-              canvasAreaLayout={canvasAreaLayout}
               handleStyleChange={handleStyleChange}
               setBackgroundCanvasImage={setBackgroundCanvasImage}
               selectedCanvasLayout={selectedCanvasLayout}
@@ -642,6 +662,8 @@ export const Campaigns: React.FC = () => {
               loadCanvasData={loadCanvasData}
               setSelectedElementType={setSelectedElementType}
               selectedElementType={selectedElementType}
+              selectedSize={selectedSize}
+              setSelectedSize={setSelectedSize}
             />
           )}
         </View>
@@ -655,6 +677,7 @@ export const Campaigns: React.FC = () => {
         setShowCanvas={setShowCanvas}
         setBackgroundCanvasImage={setBackgroundCanvasImage}
         setEntityId={setEntityId}
+        setSelectedSize={setSelectedSize}
       />
     </div>
   );

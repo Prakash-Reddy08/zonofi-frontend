@@ -316,6 +316,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 closeOnDocumentClick
                 nested
                 arrow={false}
+                overlayStyle={{ zIndex: 99999999 }}
+                contentStyle={{ zIndex: 99999999 }}
               >
                 <div
                   style={{
@@ -410,8 +412,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   );
 
   useEffect(() => {
-    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
-    setData(sorted);
+    if (data.length > 0) {
+      const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+      setData(sorted);
+    }
   }, [data, sortBy, sortDirection]);
 
   return (

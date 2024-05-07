@@ -24,9 +24,10 @@ export function App() {
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     uuid: PubNub.generateUUID(),
   });
+
   React.useEffect(() => {
     const cashfreeUrl = getConfigValue('CASHFREE_SDK_URL');
-    addExternalLib(cashfreeUrl);
+    if (cashfreeUrl) addExternalLib(cashfreeUrl);
   }, []);
 
   return (

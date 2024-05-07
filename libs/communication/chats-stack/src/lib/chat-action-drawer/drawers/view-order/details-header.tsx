@@ -12,12 +12,14 @@ interface DetailsHeaderProps {
   data: OrderData;
   onClose: () => void;
   onOpenKeyboardInfo: () => void;
+  hideCloseIcon: boolean | undefined;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   data,
   onClose,
   onOpenKeyboardInfo,
+  hideCloseIcon,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
@@ -102,12 +104,14 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             onClick={onOpenKeyboardInfo}
           />
         ) : null}
-        <COMMS_SVGS.CloseCross
-          height={22}
-          color={colors.gray.primary}
-          onClick={onClose}
-          style={{ cursor: 'pointer' }}
-        />
+        {!hideCloseIcon && (
+          <COMMS_SVGS.CloseCross
+            height={22}
+            color={colors.gray.primary}
+            onClick={onClose}
+            style={{ cursor: 'pointer' }}
+          />
+        )}
       </div>
     </section>
   );

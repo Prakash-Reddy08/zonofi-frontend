@@ -1641,8 +1641,10 @@ export interface UpdateOrderRequest {
   body: {
     orderId?: string;
     customerId: string;
-    lines: UpdatedLine[];
+    lines?: UpdatedLine[];
     poFileId?: string;
+    discount?: number;
+    discountType?: DiscountType;
   };
 }
 

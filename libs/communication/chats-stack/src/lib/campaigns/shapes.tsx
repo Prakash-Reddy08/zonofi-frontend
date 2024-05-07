@@ -5,12 +5,14 @@ import { StylesObj } from './campaigns';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { shapesData } from './shapesData';
 import {View} from 'react-native'
+import { SelectedSize } from './resize';
 
 interface ShapesProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
   setSelectedObject: React.Dispatch<React.SetStateAction<StylesObj>>;
   setHistory: React.Dispatch<React.SetStateAction<StylesObj[][]>>;
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
+  selectedSize: SelectedSize
 }
 
 export const Shapes: React.FC<ShapesProps> = ({
@@ -18,9 +20,29 @@ export const Shapes: React.FC<ShapesProps> = ({
   setSelectedObject,
   setHistory,
   setindexHistory,
+  selectedSize
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+
+  const canvasWidth = selectedSize?.width;
+  const canvasHeight = selectedSize?.height;
+
+  const calculateImageWidth = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.3;
+  };
+
+  const calculateImageHeight = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.3;
+  };
+  const calculateX = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.14;
+  };
+
+  const calculateY = () => {
+    return Math.min(canvasWidth, canvasHeight) * 0.14;
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -30,8 +52,11 @@ export const Shapes: React.FC<ShapesProps> = ({
             ...styles.text,
             ...{
               color: theme.text.primary,
+              lineHeight: 0,
               ...theme.fontConfig.semiBold,
               marginLeft: 10,
+              fontSize: 18,
+             
             },
           }}
         >
@@ -39,7 +64,7 @@ export const Shapes: React.FC<ShapesProps> = ({
         </p>
 
         <ScrollView
-          style={{ height: '19.1%' }}
+          style={{ height: '21%', marginTop: -4 }}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={true}
         >
@@ -52,10 +77,10 @@ export const Shapes: React.FC<ShapesProps> = ({
                   const props = {
                     id: idres,
                     src: shape,
-                    width: 150,
-                    height: 150,
-                    x: 40,
-                    y: 40,
+                    width: calculateImageWidth(),
+                    height: calculateImageHeight(),
+                    x: calculateX(),
+                    y: calculateY(),
                     type: 'ShapeImage',
                   };
 
