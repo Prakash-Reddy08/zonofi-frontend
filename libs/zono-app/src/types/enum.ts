@@ -273,6 +273,7 @@ export enum LoggedInUserType {
   PRINCIPAL = 'principal',
   DISTRIBUTOR = 'distributor',
   CFA = 'cfa',
+  SALES = 'sales',
 }
 
 export enum AppName {
@@ -322,4 +323,41 @@ export enum AccountDetailsFieldErrors {
 export enum AccountDetailsStatus {
   UPDATE_SUCCESS = 'User details updated successfully',
   UPDATE_FAILED = 'User details update failed',
+}
+
+export enum ChatActionType {
+  SEND_PRICES = 'Send Prices',
+  SEND_SCHEMES = 'Send Schemes',
+  SEND_ORDERS = 'Send Orders',
+  SEND_INVOICES = 'Send Invoices',
+  SEND_LEDGER = 'Send Ledger',
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
+  REVIEW_PAYMENT_INVOICE = 'Review Invoices',
+  CREATE_INVOICE = 'Upload Invoice',
+  VIEW_ORDER = 'View Order',
+  DOWNLOAD_INVOICE = 'Download Invoice',
+  VIEW_INVOICE = 'View Invoice',
+  PAYMENT_RECEIVED = 'Payment Received',
+  PAYMENT_REJECTED = 'Payment Rejected',
+  PRODUCT_DETAILS = 'Product Details',
+  ACCEPT_CUSTOMER = 'Accept and create Customer',
+  SEND_TEMPLATE = 'Send Template',
+}
+
+export enum MessageType {
+  TEXT = 'text',
+  MEDIA = 'media',
+  FORWARD = 'forward',
+  ISSUE = 'issue',
+  ORDER = 'order',
+  PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
+  PAYMENT = 'payment',
+  INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
+  CUSTOMER_NOT_FOUND = 'customerNotFound',
+  WHATSAPP_TEMPLATE = 'waCustomTemplate',
+  ZOEY_ORDER_REPORT = 'orderReport',
+  ZOEY_INVOICE_REPORT = 'invoiceReport',
 }
