@@ -119,6 +119,10 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.THREADS_STACK}
+        component={ThreadsStack}
+      />
     </RootStack.Group>
   );
 };
