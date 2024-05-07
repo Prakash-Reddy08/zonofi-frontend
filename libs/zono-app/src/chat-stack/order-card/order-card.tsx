@@ -1,0 +1,233 @@
+import React, { useMemo } from 'react';
+import { View, Text, Image, StyleSheet } from 'react-native';
+import { Button } from 'react-native-paper'; // Assuming you're using Paper for buttons
+import {
+  ChatActionType,
+  InvoiceMessage,
+  MessageAction,
+  MessageType,
+  OrderMessage,
+  OrderStatusEnum,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import OrderCardData from './order-card-data';
+import { useGetLoggedInUserType } from '../../helpers';
+import { SVGS } from '../../assets';
+import { colors, globalStyles } from '../../styles';
+import { getOrderCardVariant } from '@zonofi/pubnub-common';
+
+interface OrderCardProps {
+  data: OrderMessage | InvoiceMessage;
+  onActionButton?: (type: ChatActionType) => void;
+  type?: MessageType;
+  isOwn: boolean;
+  buttonIsLoading: {
+    [key: string]: boolean;
+  };
+  text?: string;
+  actions?: MessageAction;
+  isReply?: boolean;
+}
+
+export const OrderCard: React.FC<OrderCardProps> = ({
+  data,
+  onActionButton,
+  type,
+  isOwn,
+  buttonIsLoading,
+  actions = {},
+  isReply = false,
+}) => {
+  const variant = useMemo(() => {
+    if (!_.isUndefined(type)) return type;
+    if (
+      (data as OrderMessage)?.isModified &&
+      data?.status === OrderStatusEnum.ADDING_ITEMS
+    )
+      return 'modified';
+    return getOrderCardVariant(data?.status || '');
+  }, [data, type]);
+  const loggedInUserType = useGetLoggedInUserType();
+  const workspace = useAppSelector(getWorkspace);
+
+  const sellerName = useMemo(() => {
+    return workspace.spaceName;
+  }, [workspace]);
+
+  const cardData = OrderCardData(
+    data,
+    onActionButton,
+    loggedInUserType,
+    buttonIsLoading
+  )[variant];
+
+  return cardData ? (
+    isReply ? (
+      <View style={styles.replyContainer}>
+        <View style={styles.replyView}>
+          <SVGS.MsgImage />
+          <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
+            {`🏠 ${sellerName}`}
+          </Text>
+        </View>
+        <View style={styles.dashedLine} />
+        <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
+          {cardData?.title}...
+        </Text>
+      </View>
+    ) : (
+      <View style={styles.msg}>
+        <View style={[styles.card, isOwn && styles.cardIsOwn]}>
+          {cardData?.image && (
+            <Image source={{ uri: cardData.image }} style={styles.image} />
+          )}
+          <View style={styles.content}>
+            <Text style={[styles.headerText, globalStyles.ttHovesDemiBold12]}>
+              {`🏠 ${sellerName}`}
+            </Text>
+            <View style={styles.dashedLine} />
+            {cardData?.title && (
+              <Text style={[globalStyles.ttHovesDemiBold12]}>
+                {cardData?.title}
+              </Text>
+            )}
+            {cardData?.subHeading}
+            {cardData?.subTitle && (
+              <Text style={[globalStyles.ttHovesDemiBold12]}>
+                {cardData?.subTitle}
+              </Text>
+            )}
+            {cardData?.infoSection1 && (
+              <View style={[globalStyles.gap2]}>
+                {cardData?.infoSection1?.map(({ key, value }, index) => (
+                  <View key={index} style={[globalStyles.flexRow]}>
+                    <Text style={[globalStyles.ttHovesRegular12]}>{key}</Text>
+                    <Text style={[globalStyles.ttHovesDemiBold12]}>
+                      {value}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {cardData?.footerText && (
+              <Text style={[globalStyles.ttHovesRegular12]}>
+                {cardData?.footerText}
+              </Text>
+            )}
+          </View>
+          {cardData?.buttons?.length !== 0 && (
+            <View style={styles.buttonContainer}>
+              {cardData?.buttons?.map(
+                (
+                  {
+                    id,
+                    text,
+                    onClick,
+                    color = colors['lightTheme'].aliceBlue,
+                    isLoading,
+                  },
+                  index
+                ) => (
+                  <Button
+                    key={index}
+                    style={[styles.button, { color }]}
+                    onPress={onClick}
+                    disabled={isLoading || Object.keys(actions).includes(id)}
+                    loading={isLoading}
+                    mode="text"
+                  >
+                    {isLoading ? 'Please Wait...' : text}
+                  </Button>
+                )
+              )}
+            </View>
+          )}
+        </View>
+        {variant === 'requirement' && (
+          <View
+            style={[
+              styles.card,
+              isOwn && styles.cardIsOwn,
+              styles.noteContainer,
+            ]}
+          >
+            <Text style={styles.noteText}>
+              {
+                '💥📄Note: Copy and send this message to get instant estimate.\n Order would be created after your confirmation.💥'
+              }
+            </Text>
+          </View>
+        )}
+      </View>
+    )
+  ) : null;
+};
+
+const styles = StyleSheet.create({
+  msg: {
+    maxWidth: 300,
+    minWidth: 250,
+  },
+  replyContainer: {
+    // Add styles for reply container
+  },
+  replyView: {
+    // Add styles for reply view
+  },
+  replyText: {
+    // Add styles for reply view
+  },
+  dashedLine: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#6b6c6d',
+    marginVertical: 2,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 12,
+    backgroundColor: 'white',
+    color: '#1d1d22',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 3,
+  },
+  cardIsOwn: {
+    backgroundColor: '#edf3fd',
+  },
+  image: {
+    width: '100%',
+    aspectRatio: 300 / 144,
+  },
+  content: {
+    padding: 12,
+  },
+  headerText: {
+    // Add styles for header text
+  },
+  buttonContainer: {
+    flexDirection: 'column',
+  },
+  button: {
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderColor: '#dfe0e0',
+    lineHeight: 1,
+  },
+  noteContainer: {
+    marginTop: 4,
+    padding: 16,
+  },
+  noteText: {
+    fontStyle: 'italic',
+    fontSize: 14,
+    letterSpacing: -0.14,
+  },
+});

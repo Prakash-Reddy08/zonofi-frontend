@@ -1,26 +1,26 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigationSalesRepStackParamList } from './stack-param-list';
 import {
-  DayBookScreen,
-  MoreOptionsScreen,
-  CustomersScreen,
-  SalesRepHomeScreen,
-  ThreadsScreen,
-} from '../screens';
+  getBottomTabBarHeight,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   SVGS,
   Strings,
   TabBar,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
+  globalStyles
 } from '@zonofi/zono-app';
+import React from 'react';
 import { StyleSheet } from 'react-native';
 import {
-  getBottomTabBarHeight,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import React from 'react';
+  CustomersScreen,
+  DayBookScreen,
+  MoreOptionsScreen,
+  SalesRepHomeScreen,
+  ThreadsScreen,
+} from '../screens';
+import { BottomNavigationSalesRepStackParamList } from './stack-param-list';
 
 const Tab = createBottomTabNavigator<BottomNavigationSalesRepStackParamList>();
 type TabProps = {};

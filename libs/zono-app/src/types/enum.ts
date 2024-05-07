@@ -273,6 +273,7 @@ export enum LoggedInUserType {
   PRINCIPAL = 'principal',
   DISTRIBUTOR = 'distributor',
   CFA = 'cfa',
+  SALES = 'sales',
 }
 
 export enum AppName {

@@ -183,6 +183,7 @@ import LockIcon from './lock_icon.svg';
 import RightArrowDot from './right_arrow_dot.svg';
 import NeonGreenCheck from './neonGreenCheck.svg';
 import BlackCheckmark from './blackCheckmark.svg';
+import { ReactComponent as MsgImage } from './msgImage.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -361,4 +362,5 @@ export const SVGS = {
   NeonGreenCheck: NeonGreenCheck,
   BlackCheckmark: BlackCheckmark,
   InvoicePending: InvoicePending,
+  MsgImage: MsgImage,
 };
