@@ -1,5 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
-import { ThreadListItem } from '@zonofi/seller-rtk-store';
+import {
+  ThreadListItem,
+  dispatch,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  store,
+  updateCurrentChannel,
+  updateUnreadMessageCount,
+  useLazyGetChannelDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   Avatar,
@@ -17,8 +26,20 @@ interface ThreadItemProps {
 }
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const workspaceId = getWorkspaceId(store.getState());
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+
   const navigation = useNavigation();
   const onPress = () => {
+    const threadId = data.id;
+    dispatch(updateCurrentChannel(threadId));
+    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
+    getChannelDetails({
+      channelId: threadId,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
     });

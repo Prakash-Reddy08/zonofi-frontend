@@ -194,7 +194,7 @@ const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
           >
             {item.headerText}
           </Text>
-          {index === 0 && (
+          {/* {index === 0 && (
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
@@ -208,7 +208,7 @@ const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
             >
               {DUMMY_MESSAGE_COUNT}
             </Text>
-          )}
+          )} */}
         </View>
       ))}
     </View>
