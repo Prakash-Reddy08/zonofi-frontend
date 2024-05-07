@@ -51,16 +51,19 @@ export const NotificationSettings: React.FC = () => {
     }
   };
 
-  const notifications_ = APP_IDS.map((appId) => ({
-    notificationType: getNotificationType(appId),
-    appId: appId,
-    isSelected: true,
-    emailSelected: true,
-    webSelected: true,
-    smsSelected: true,
-    appSelected: true,
-    isDisabled: false,
-  }));
+  const notifications_ = APP_IDS.map(
+    (appId) =>
+      ({
+        notificationType: getNotificationType(appId),
+        appId: appId,
+        isSelected: true,
+        emailSelected: true,
+        webSelected: true,
+        smsSelected: true,
+        appSelected: true,
+        isDisabled: false,
+      } as Notification_)
+  );
 
   const [buyerNotifications, setBuyerNotifications] =
     useState<Notification_[]>(notifications_);

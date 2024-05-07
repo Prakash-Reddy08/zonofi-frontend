@@ -4,12 +4,6 @@ export enum NotificationTypeEnum {
   CUSTOMERTHREAD = 'CUSTOMERTHREAD',
 }
 
-export enum ThreadTypesEnum {
-  Thread = 'TH',
-  IssueThread = 'THT',
-  SingleThread = 'THS',
-  GroupThread = 'THG',
-}
 export enum FCButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
@@ -46,19 +40,6 @@ export enum TxnStatus {
   CANCELLED = 'CANCELLED',
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
-}
-export enum PaymentMode {
-  credit_card = 'credit_card',
-  net_banking = 'net_banking',
-  upi = 'upi',
-  wallet = 'wallet',
-  none = 'none',
-}
-
-export enum ErrorVariants {
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
 }
 
 export enum PaymentRequestStatusEnum {
@@ -502,17 +483,6 @@ export enum ReturnsTooltipTagsEnum {
   ACCEPTED = 'ACCEPTED',
 }
 
-export enum FilterType {
-  TODAY = 'Today',
-  YESTERDAY = 'Yesterday',
-  THIS_WEEK = 'This Week',
-  THIS_MONTH = 'This Month',
-  THIS_QUARTER = 'This Quarter',
-  THIS_FINANCIAL_YEAR = 'This Year',
-  SELECT_DATE_RANGE = 'Date Range',
-  SELECT_DATE = 'Select Date',
-}
-
 export enum CategoryEnum {
   NotExpired = 'NE',
   Expired = 'E',
@@ -667,19 +637,6 @@ export enum PaymentModeCode {
   CreditNote = 'CN',
 }
 
-export enum PaymentMode {
-  OfflineCash = 'Cash',
-  OfflineCheque = 'Cheque',
-  Online = 'Online',
-  offlineDD = 'Demand Draft',
-  OfflineBankTransfer = 'Bank Transfer',
-  Upi = 'UPI',
-  Wallet = 'Wallet',
-  NetBanking = 'Net Banking',
-  creditCard = 'Credit Card',
-  CreditNote = 'Credit Note',
-}
-
 export enum PaymentStatusCode {
   PAID = 'P',
   SENT = 'SNT',
@@ -710,9 +667,4 @@ export enum PaymentSummaryParamCode {
   OverDue = 'O',
   UnPaid = 'U',
   Paid = 'P',
-}
-
-export enum SortDirection {
-  ASCENDING = 'ASC',
-  DESCENDING = 'DESC',
 }

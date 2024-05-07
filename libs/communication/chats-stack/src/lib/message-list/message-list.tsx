@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import backgroundImage from './chat-bg-image.svg';
 import './message-list.scss';
 import { MessageItem } from '../message-item';
-import { displayDateTime } from '@zonofi/comms-helpers';
+import { displayDateTime } from '@zonofi/pubnub-common';
 import {
   MessageEnvelope,
   dispatch,
@@ -17,7 +17,7 @@ import {
   updateScrollToBottom,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ChatSkeleton, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { WelcomeMessage } from './welcome-message';
 import { useLocation } from 'react-router-dom';
 

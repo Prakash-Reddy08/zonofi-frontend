@@ -1,33 +1,41 @@
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  ThreadsStackNavProps,
-  ZonoDistributorBottomNavigationStackNavProps,
-} from '../../navigation';
+import { ZonoDistributorBottomNavigationStackNavProps } from '../../navigation';
 import {
   FeedsModal,
   InviteUserType,
   Strings,
+  ThreadsList,
   TopHeader,
   colors,
   getFormattedName,
   globalStyles,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ChannelTypeEnum,
   EntityType,
+  dispatch,
+  getAllThreads,
+  getSelectedPrincipalAccount,
+  getUnreadMesssageCount,
   getUserData,
   getWorkspace,
   store,
+  upsertChannel,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import PagerView from 'react-native-pager-view';
-import { CustomersScreen } from './customers-screen';
+import { usePubNub } from 'pubnub-react';
+import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 
 const DUMMY_MESSAGE_COUNT = 12;
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
+  const pubnub = usePubNub();
+
   const [selectedTab, setSelectedTab] = React.useState(0);
   const pagerViewRef = React.useRef<PagerView>();
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -36,6 +44,10 @@ export const ThreadsScreen: React.FC<
   }, []);
   const userData = getUserData(store.getState());
   const workspace = getWorkspace(store.getState());
+  const sellerWorkspaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
+
   const isSalesRoleEnabled = userData.inviteUserType === InviteUserType.SALES;
   const firmNameWithLabel = React.useMemo(() => {
     const firmName = getFormattedName(workspace?.spaceName || '');
@@ -46,6 +58,48 @@ export const ThreadsScreen: React.FC<
     pagerViewRef.current?.setPage(tabIndex);
     setSelectedTab(tabIndex);
   };
+
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    sellerWorkspaceId || workspace.id
+  );
+
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+
+  useEffect(() => {
+    dispatch(upsertChannel(channelMetadata));
+  }, [channelMetadata]);
+
+  const allThreads = Object.values(useAppSelector(getAllThreads));
+
+  const threadData = useMemo(
+    () =>
+      allThreads
+        // ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
+        .map((thread) => ({
+          ...thread,
+          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+          hasLatestOrder: thread.hasLatestOrder,
+          hasLatestPayment: thread.hasLatestPayment,
+          hasPriceListEnquiry: thread.hasPriceListEnquiry,
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+    [allThreads, unReadMessagesCount]
+  );
+
+  const customerThreads = useMemo(
+    () => threadData.filter((th) => th.type === ChannelTypeEnum.CUSTOMERTHREAD),
+    [threadData]
+  );
+
+  const issueThreads = useMemo(
+    () => threadData.filter((th) => th.type === ChannelTypeEnum.ISSUETHREAD),
+    [threadData]
+  );
 
   return (
     <View
@@ -77,19 +131,15 @@ export const ThreadsScreen: React.FC<
         onPageSelected={(e) => {
           setSelectedTab(e.nativeEvent.position);
         }}
+        useNext={false}
       >
-        <CustomersScreen key="1" />
-        <View
-          key="2"
-          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
-        >
-          <Text>Issue Threads Comming Soon</Text>
-        </View>
+        <ThreadsList key={'1'} threads={customerThreads} />
+        <ThreadsList key={'2'} threads={issueThreads} />
         <View
           key="3"
           style={[globalStyles.flex1, globalStyles.flexColAlCenterJcCenter]}
         >
-          <Text>Group threads Comming Soon</Text>
+          <Text>Group threads Coming Soon</Text>
         </View>
       </PagerView>
       <FeedsModal

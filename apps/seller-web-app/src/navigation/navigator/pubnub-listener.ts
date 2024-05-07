@@ -118,7 +118,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
           if (!usersMeta?.[message.publisher] && message.message.user)
             requestMissingUser(message.message.user);
 
-          setMessages(message);
+          setMessages(message as MessageEnvelope);
 
           if (message.channel !== channel) {
             dispatch(
@@ -139,7 +139,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
             })
           );
 
-          setMessageDelivered(pubnub, message);
+          setMessageDelivered(pubnub, message as MessageEnvelope);
         }
       } catch (e) {
         console.error(e);

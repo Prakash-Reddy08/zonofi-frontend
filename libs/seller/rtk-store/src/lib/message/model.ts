@@ -8,16 +8,13 @@ import {
 } from '../helpers';
 
 export interface MessageEnvelope {
-  channel?: string;
+  channel: string;
   message: MessagePayload;
   timetoken: string | number;
   messageType?: string | number;
   publisher?: string;
   uuid?: string;
-  meta?: {
-    [key: string]: unknown;
-  };
-  actions?: MessageAction;
+  actions: MessageAction;
 }
 
 export interface MessageAction {

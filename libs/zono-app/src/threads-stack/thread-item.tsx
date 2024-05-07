@@ -1,0 +1,98 @@
+import { useNavigation } from '@react-navigation/native';
+import { ThreadListItem } from '@zonofi/seller-rtk-store';
+import {
+  ACTUAL_WIDTH,
+  Avatar,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+  titleTruncate,
+} from '@zonofi/zono-app';
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { displayDateTime } from '@zonofi/pubnub-common';
+
+interface ThreadItemProps {
+  data: ThreadListItem;
+}
+
+const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+  const navigation = useNavigation();
+  const onPress = () => {
+    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+    });
+  };
+  return (
+    <Pressable
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.width100,
+        globalStyles.pR16,
+      ]}
+      onPress={onPress}
+    >
+      <View
+        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.gap4]}
+      >
+        <Avatar title={data?.channelName || data?.description} />
+        <View>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].primaryTextBlack },
+            ]}
+          >
+            {titleTruncate(data?.channelName || data?.description, 20)}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.lineHeight24,
+
+              {
+                color: colors['lightTheme'].darkGrey,
+                overflow: 'hidden',
+                maxWidth: ACTUAL_WIDTH * 0.68,
+              },
+            ]}
+          >
+            {data?.latestMessage || ''}
+          </Text>
+        </View>
+        <View></View>
+      </View>
+      <View>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular12,
+            globalStyles.lineHeight24,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {displayDateTime(data?.latestMessageTimeToken || '0', 'short')}
+        </Text>
+        {data?.unreadCount > 0 && (
+          <Text
+            style={[
+              globalStyles.alignSelfFlexEnd,
+              globalStyles.ttHovesDemiBold12,
+              globalStyles.pV2,
+              globalStyles.pH4,
+              globalStyles.borderRd100,
+              {
+                color: colors['lightTheme'].white,
+                backgroundColor: colors['lightTheme'].cherryRed,
+              },
+            ]}
+          >
+            {data.unreadCount}
+          </Text>
+        )}
+      </View>
+    </Pressable>
+  );
+};
+
+export const ThreadItem = React.memo(ThreadItemView);

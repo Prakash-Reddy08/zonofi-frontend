@@ -23,7 +23,7 @@ export type RootStackParamList = {
   SalesRepPrincipalDetailsScreen: { address: string };
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
-  ThreadsStack: undefined,
+  ThreadsStack: undefined;
 };
 
 /**
@@ -193,7 +193,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
   };
-  ThreadsStack: undefined;
+  ThreadsScreen: undefined;
 };
 
 /**

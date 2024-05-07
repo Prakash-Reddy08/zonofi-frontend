@@ -131,9 +131,9 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
       if (isFilePayload(envelope.message)) {
         const message = envelope?.message as unknown as MessagePayload;
         if (message?.media?.length) {
-          const { media } = message || {};
+          const { media = [] } = message || {};
           try {
-            const filePromises = media?.map(async (file) => {
+            const filePromises = media.map(async (file) => {
               const presignedUrl = await getPresignedUrl(
                 message?._id,
                 envelope?.channel,
@@ -147,7 +147,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
             message.media = allFiles;
           } catch (error) {
             console.error(error);
-            return null;
+            return envelope;
           }
         }
         envelope.message = message;
@@ -158,7 +158,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
   );
 
   const updateMessage = useCallback(
-    async (m: MessageEnvelope) => {
+    async (m: MessageEnvelope): Promise<MessageEnvelope> => {
       if (m?.actions?.['deleted']) return m;
       const { message } = m;
       if (!_.isString(message.text)) message.text = '';
@@ -166,7 +166,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
       message.type = _.camelCase(message.type) as MessageType;
       const { type } = message;
       if (type === MessageType.TEXT) return m;
-      if (type === MessageType.MEDIA || message.media?.length > 0)
+      if (type === MessageType.MEDIA || (message.media || [])?.length > 0)
         return fetchFileUrl(m);
       if (type === MessageType.FORWARD)
         return {
@@ -197,7 +197,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channel] || []).map((m) => {
-          if (!users?.[m.uuid] && m.message.user)
+          if (!users?.[m.uuid || ''] && m.message.user)
             requestMissingUser(m.message.user);
           if (
             _.isUndefined(
@@ -208,7 +208,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
           )
             setMessageDelivered(pubnub, m);
           return updateMessage(m);
-        }) as MessageEnvelope[]
+        }) as unknown as MessageEnvelope[]
       );
       const allMessages = [
         ...messages,
@@ -284,7 +284,7 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
 
   useEffect(() => {
     if (!messages?.length || scrolledBottom) return;
-    if (messages.length - prevMessages?.length !== 1) return;
+    if (messages.length - (prevMessages || [])?.length !== 1) return;
     if (
       Number(messages.slice(-1)[0]?.timetoken) >
       Number(prevMessages?.slice(-1)[0]?.timetoken)

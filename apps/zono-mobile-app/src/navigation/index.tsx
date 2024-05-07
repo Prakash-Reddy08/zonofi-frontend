@@ -24,13 +24,13 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
-import Config from 'react-native-ultimate-config';
-import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { HomeScreen as SalesRepPrincipalDetailsScreen } from '../screens';
-import { ZonoDistributorBottomNavigationStack } from './zono-distributor-bottom-navigation-stack';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
+import PubNub from 'pubnub';
+import { PubNubProvider } from 'pubnub-react';
+import React from 'react';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -119,20 +119,35 @@ export const SalesAppNavigator = () => {
         name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
         component={SalesRepPrincipalDetailsScreen}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.THREADS_STACK}
+        component={ThreadsStack}
+      />
     </RootStack.Group>
   );
 };
 
 export const AppNavigator = () => {
   const user = getUserData(store.getState());
-
   const isSalesRoleEnabled = user?.inviteUserType === InviteUserType.SALES;
-
   return isSalesRoleEnabled ? SalesAppNavigator() : MainAppNavigator();
 };
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const userId = useAppSelector(getUserData)?.id;
+
+  const pubnub = new PubNub({
+    publishKey: UltimateConfig.NX_PUBNUB_PUBLISH_KEY,
+    subscribeKey: UltimateConfig.NX_PUBNUB_SUBSCRIBE_KEY,
+    secretKey: UltimateConfig.NX_PUBNUB_SECRET_KEY,
+    userId: userId || PubNub.generateUUID(),
+  });
+
+  React.useEffect(() => {
+    if (userId) pubnub.setUUID(userId);
+  }, [userId]);
+
   // const { onMessagingInitialNotification } = useNotificationServices();
 
   return (
@@ -141,19 +156,21 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       // onReady={onMessagingInitialNotification}
     >
-      <BottomSheetModalProvider>
-        <RootStack.Navigator>
-          <RootStack.Group
-            screenOptions={{ presentation: 'modal', headerShown: false }}
-          >
-            <RootStack.Screen
-              name={ZONOAPPROUTES.SPLASH_SCREEN}
-              component={SplashScreen}
-            />
-          </RootStack.Group>
-          {isAuthenticated ? AppNavigator() : AuthNavigator()}
-        </RootStack.Navigator>
-      </BottomSheetModalProvider>
+      <PubNubProvider client={pubnub}>
+        <BottomSheetModalProvider>
+          <RootStack.Navigator>
+            <RootStack.Group
+              screenOptions={{ presentation: 'modal', headerShown: false }}
+            >
+              <RootStack.Screen
+                name={ZONOAPPROUTES.SPLASH_SCREEN}
+                component={SplashScreen}
+              />
+            </RootStack.Group>
+            {isAuthenticated ? AppNavigator() : AuthNavigator()}
+          </RootStack.Navigator>
+        </BottomSheetModalProvider>
+      </PubNubProvider>
     </NavigationContainer>
   );
 };
