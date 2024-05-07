@@ -45,7 +45,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/comms-web-app/webpack.config.dev.js"
         }
       }
     },

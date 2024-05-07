@@ -34,7 +34,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
         },
         "development": {
           "extractLicenses": false,
@@ -66,9 +66,7 @@
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"
-        ]
+        "lintFilePatterns": ["apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {

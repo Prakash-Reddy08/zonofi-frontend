@@ -37,7 +37,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/seller-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/seller-web-app/webpack.config.dev.js"
         },
         "development": {
           "extractLicenses": false,

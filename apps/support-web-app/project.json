@@ -37,7 +37,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/support-web-app/webpack.config.dev.js"
         },
         "development": {
           "extractLicenses": false,
@@ -71,9 +71,7 @@
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "apps/support-web-app/**/*.{ts,tsx,js,jsx}"
-        ]
+        "lintFilePatterns": ["apps/support-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
