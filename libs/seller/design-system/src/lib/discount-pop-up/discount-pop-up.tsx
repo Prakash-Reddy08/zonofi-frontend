@@ -106,7 +106,14 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             fontSize: 14,
           }}
           type="number"
-          onChange={(e) => setDiscountInputVaue(Number(e.target.value))}
+          value={discountInputValue}
+          max={100}
+          min={0}
+          onChange={(e) => {
+            if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
+              setDiscountInputVaue(Number(e.target.value));
+            }
+          }}
         />
       </div>
     </div>
@@ -155,7 +162,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>Discount</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
+        <div>Discount</div> <div>{discountInputValue} %</div>{' '}
       </div>
       <Divider
         sx={{
@@ -180,7 +187,11 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         }}
       >
         {' '}
-        <div>New Price</div> <div>{props.discountDetails?.newPrice}</div>{' '}
+        <div>New Price</div>{' '}
+        <div>
+          {props.discountDetails?.oldPrice -
+            discountInputValue * 0.01 * props.discountDetails?.oldPrice}
+        </div>{' '}
       </div>
       <div
         style={{
@@ -220,7 +231,9 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         {' '}
         <div>Inline Total</div>{' '}
         <div>
-          {props.discountDetails?.newPrice * props.discountDetails?.quantity}
+          {(props.discountDetails?.oldPrice -
+            discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
+            props.discountDetails?.quantity}
         </div>{' '}
       </div>
     </div>

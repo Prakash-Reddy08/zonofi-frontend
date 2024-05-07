@@ -1,85 +1,129 @@
 import { Button, Divider, IconButton, InputBase } from '@mui/material';
+import { DiscountType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
 import * as React from 'react';
 import { Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 
+interface OrderDataLine {
+  sequence: string | number;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  newPrice: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
+
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
+  discountType?: DiscountType;
+  discount?: number;
+}
+
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
+}
 export interface IOrderLevelDiscountProps {
   test?: any;
   ref?: React.Ref<PopupActions>;
   children: JSX.Element;
+  handleApplyDiscount: (data: HandleDiscountPayload) => void;
+  openDiscountPopup: boolean;
 }
 
 export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
   const { theme } = React.useContext(ThemeContext);
-  const header = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
-        justifyContent: 'space-between',
-        marginBottom: 18,
-      }}
-    >
-      <div style={{ fontSize: 16, color: 'white' }}>
-        <span style={{ ...theme.fontConfig.semiBold }}>
-          Order Level Discount:
-        </span>{' '}
-        <span style={{ ...theme.fontConfig.regular }}>
-          Please enter and apply the discount percentage below
-        </span>
+  const [discountInputValue, setDiscountInputVaue] = React.useState(0);
+
+    const header = () => (
+      <div
+        style={{
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'space-between',
+          marginBottom: 18,
+        }}
+      >
+        <div style={{ fontSize: 16, color: 'white' }}>
+          <span style={{ ...theme.fontConfig.semiBold }}>
+            Order Level Discount:
+          </span>{' '}
+          <span style={{ ...theme.fontConfig.regular }}>
+            Please enter and apply the discount percentage below
+          </span>
+        </div>
       </div>
-    </div>
-  );
-  const discountInput = () => (
-    <div
-      style={{
-        display: 'flex',
-        color: '#F7F8F9',
-        flexDirection: 'column',
-        marginBottom: 15,
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'row' }}>
-        <span
-          style={{
-            height: 28,
-            width: 36,
-            display: 'flex',
-            alignItems: 'center',
-            background: 'white',
-            borderTopLeftRadius: 4,
-            borderBottomLeftRadius: 4,
-            color: '#091E42',
-            justifyContent: 'center',
-            ...theme.fontConfig.bold,
-            fontSize: 14,
-          }}
-        >
-          %
-        </span>
-        <input
-          style={{
-            height: 20,
-            borderLeft: '1px solid #DCDFE4',
-            borderRight: 0,
-            borderTop: 0,
-            borderBottom: 0,
-            borderTopRightRadius: 4,
-            borderBottomRightRadius: 4,
-            color: '#091E42',
-            paddingTop: 4,
-            paddingBottom: 4,
-            ...theme.fontConfig.bold,
-            fontSize: 14,
-            width: 250,
-          }}
-        />
-        {applyBtn()}
+    );
+    const discountInput = () => (
+      <div
+        style={{
+          display: 'flex',
+          color: '#F7F8F9',
+          flexDirection: 'column',
+          marginBottom: 15,
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          <span
+            style={{
+              height: 28,
+              width: 36,
+              display: 'flex',
+              alignItems: 'center',
+              background: 'white',
+              borderTopLeftRadius: 4,
+              borderBottomLeftRadius: 4,
+              color: '#091E42',
+              justifyContent: 'center',
+              ...theme.fontConfig.bold,
+              fontSize: 14,
+            }}
+          >
+            %
+          </span>
+          <input
+            style={{
+              height: 20,
+              borderLeft: '1px solid #DCDFE4',
+              borderRight: 0,
+              borderTop: 0,
+              borderBottom: 0,
+              borderTopRightRadius: 4,
+              borderBottomRightRadius: 4,
+              color: '#091E42',
+              paddingTop: 4,
+              paddingBottom: 4,
+              ...theme.fontConfig.bold,
+              fontSize: 14,
+              width: 250,
+            }}
+            onChange={(e) => {
+              if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
+                setDiscountInputVaue(Number(e.target.value));
+              }
+            }}
+          />
+          {applyBtn()}
+        </div>
       </div>
-    </div>
-  );
+    );
   const renderBody = () => (
     <div
       style={{
@@ -209,13 +253,32 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           textTransform: 'none',
           marginLeft: 6,
         }}
+        onClick={() => {
+          if (!_.isNaN(discountInputValue)) {
+            //  const updatedLine = data?.find((line, i) => {
+            //    return i === index;
+            //  });
+
+            props.handleApplyDiscount({
+              discountType: 'percent',
+              discount: discountInputValue,
+            });
+          }
+        }}
       >
         Apply
       </Button>
     </div>
   );
   return (
-    <Popup position={'top center'} arrow={false} trigger={props.children}>
+    <Popup
+      position={'top center'}
+      arrow={false}
+      closeOnEscape
+      closeOnDocumentClick
+      open={props.openDiscountPopup}
+      trigger={props.children}
+    >
       <div
         style={{
           background: '#091E42',

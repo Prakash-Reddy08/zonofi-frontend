@@ -1,10 +1,12 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  DiscountType,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useEditOrderMutation,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -17,8 +19,13 @@ import {
 } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { OrderData, OrderDataLine } from './interface';
 
+export interface OrderSummaryDetails {
+  netOrderValue: number;
+  schemeSavings: number;
+}
 interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
@@ -33,6 +40,9 @@ interface ApproveFooterProps {
     toggleBtn: boolean
   ) => any;
   showNotify: boolean;
+  orderSummaryDetails: OrderSummaryDetails;
+  lineData: OrderData;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -44,6 +54,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   highlightBtn,
   keyboardHandler,
   showNotify,
+  orderSummaryDetails,
+  onSave,
+  lineData,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -52,6 +65,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [openDiscountPopup, setOpenDiscountPopup] = useState(false);
 
   const approveBtnRef = useRef(null);
   const notifyBtnRef = useRef(null);
@@ -143,10 +158,31 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   }, [highlightBtn]);
 
   return (
-    <OrderLevelDiscount>
+    <OrderLevelDiscount
+      openDiscountPopup={openDiscountPopup}
+      handleApplyDiscount={(payload) => {
+        console.log(lineData, 'LINE DATA');
+        editOrder({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          body: {
+            customerId: customerId,
+            lines: [
+              {
+                productVariantId: lineData.lines[0]?.productVariantId,
+                quantity: lineData.lines[0]?.quantity?.toString(),
+              },
+            ],
+            discount: payload.discount,
+            discountType: payload.discountType,
+            orderId: lineData.lines[0]?.orderId.toString(),
+          },
+        });
+        setOpenDiscountPopup(false);
+      }}
+    >
       <footer>
-        <div>
-          <span
+        <div style={{ paddingTop: 8 }}>
+          {/* <span
             style={{
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
@@ -155,8 +191,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             className="comms-font-size-heading-large"
           >
             {skuCount}
-          </span>
-          <span
+          </span> */}
+          {/* <span
             style={{
               ...theme.fontConfig.regular,
               color: theme.text.primary,
@@ -165,8 +201,67 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           >
             {'  '}
             {`Product${skuCount > 1 ? 's' : ''}`}
+          </span> */}
+          <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <span style={{}}>
+              <span
+                style={{
+                  ...theme.fontConfig.bold,
+                  color: theme.text.primary,
+
+                  fontSize: 14,
+                }}
+              >
+                {`₹${
+                  orderSummaryDetails?.netOrderValue?.toLocaleString() || 0
+                }`}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+
+                  fontSize: 10,
+                  marginLeft: 4,
+                }}
+              >
+                Net Order Value
+              </span>
+            </span>
+            <span>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: '#2ABB7F',
+
+                  fontSize: 10,
+                  fontStyle: 'italic',
+                }}
+              >
+                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+                 Scheme Savings •`}
+              </span>
+
+              <button
+                style={{
+                  color: '#0067FF',
+                  ...theme.fontConfig.semiBold,
+
+                  fontSize: 10,
+                }}
+                onClick={() => setOpenDiscountPopup(true)}
+              >
+                + add discount
+              </button>
+            </span>
           </span>
-          <button>+ add discount</button>
         </div>
         <div className="button-container">
           {/* <button style={{ border: '1px solid #EA0500', color: '#EA0500' }}>
