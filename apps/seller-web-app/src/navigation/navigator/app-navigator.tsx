@@ -39,10 +39,8 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
-  getZonoMoneyRoute,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   useGetUnreadMessageCount,
-  getConfigValue,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
@@ -59,27 +57,17 @@ import { FavIcon } from '../../favIcon';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
-import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
-import { PubNubProvider } from 'pubnub-react';
-import PubNub from 'pubnub';
+import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from './pubnub-listener';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
-  const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+  const pubnub = usePubNub();
 
   useEffect(() => {
-    if (userId) {
-      const newPubnub = new PubNub({
-        publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
-        subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
-        secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-        userId: userId,
-      });
-      setPubnub(newPubnub);
-    }
+    if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
   useEffect(() => {
@@ -93,20 +81,11 @@ const Navigator: React.FC = () => {
 
   if (!isAuthenticated) return <AuthNavigator />;
 
-  if (!pubnub) return <AppNavigator />;
-
-  return (
-    <PubNubProvider client={pubnub}>
-      <AppNavigator pubnub={pubnub} />
-    </PubNubProvider>
-  );
+  return <AppNavigator />;
 };
 
-interface AppNavigatorProps {
-  pubnub?: PubNub;
-}
-
-const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
+const AppNavigator: React.FC = () => {
+  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -263,7 +242,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         console.error(e);
       }
     }
-  }, [pubnub, unreadMessages, userId]);
+  }, [pubnub, userId]);
 
   if (
     !isAuthenticated &&
