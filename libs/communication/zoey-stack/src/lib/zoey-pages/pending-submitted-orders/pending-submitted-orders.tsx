@@ -172,7 +172,7 @@ export const PendingSubmittedOrders: React.FC = () => {
   }, [response]);
 
   const renderOrderDetails = () => (
-    <ChatActionViewOrderDrawer isWindowComponent={true} />
+    <ChatActionViewOrderDrawer hideCloseIcon={true} isWindowComponent={true} />
   );
 
   return (

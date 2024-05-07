@@ -316,6 +316,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 closeOnDocumentClick
                 nested
                 arrow={false}
+                overlayStyle={{ zIndex: 99999999 }}
+                contentStyle={{ zIndex: 99999999 }}
               >
                 <div
                   style={{
