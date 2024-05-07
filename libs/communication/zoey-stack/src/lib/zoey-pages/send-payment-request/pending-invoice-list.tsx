@@ -17,7 +17,6 @@ import {
   ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
-  TableSkeleton,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -27,6 +26,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import './send-payment-request.scss';
 import React, { useEffect, useState } from 'react';
+import { paymentRequestSuccess } from './chat-action-send-payment-request';
 
 interface PendingInvoiceListProps {
   onContinue?: (
@@ -40,6 +40,13 @@ interface PendingInvoiceListProps {
   invoiceIds?: string[];
   isReview?: boolean;
   searchKey?: string;
+  setSelectedCustomers: React.Dispatch<React.SetStateAction<string[]>>;
+  setSelectedId: React.Dispatch<React.SetStateAction<string>>;
+  selectedId: string;
+  paymentRequestSuccess: paymentRequestSuccess[];
+  setPaymentRequestSuccess: React.Dispatch<
+    React.SetStateAction<paymentRequestSuccess[]>
+  >;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
@@ -47,6 +54,11 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   invoiceIds,
   isReview = false,
   searchKey = '',
+  setSelectedCustomers,
+  setSelectedId,
+  selectedId,
+  paymentRequestSuccess,
+  setPaymentRequestSuccess,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -86,8 +98,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       alignment: 'center',
     },
   };
-  ;
-
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -108,7 +118,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
       if (selectedInvoices.length === 0) {
-        setSelectedInvoices(response.data?.invoices);
+        // setSelectedInvoices(response.data?.invoices);
       } else {
         setSelectedInvoices([]);
       }
@@ -130,14 +140,28 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     if (selected.includes(item.id)) {
       const temp = selectedInvoices.filter((x) => x.id !== item.id);
       setSelectedInvoices(temp);
+      setSelectedCustomers((prevState) => {
+        const filterdCustomers = prevState?.filter((x) => x !== item?.inviteId);
+        return filterdCustomers;
+      });
     } else {
-      setSelectedInvoices([...selectedInvoices, item]);
+      setSelectedInvoices([item]);
+      setSelectedCustomers((prevState) => {
+        return [...prevState, item?.inviteId];
+      });
     }
   };
 
   const getRowCellDataMap = (data: Invoice[]) =>
     data.map((item) => {
       const isSelected = selectedInvoices.map((x) => x.id).includes(item.id);
+      const isButtonDisable =
+        selectedInvoices?.length > 0 && selectedInvoices[0].id === item?.id
+          ? false
+          : true;
+      const isPayentRequestSuccess =
+        paymentRequestSuccess &&
+        paymentRequestSuccess?.some((x) => x?.id === item?.id && x?.success);
       return {
         invoiceWithDate: {
           title: (
@@ -167,14 +191,16 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           ),
           image: !isReview ? (
             <span
-              onClick={() => onCheckBoxPress(item)}
+              onClick={() => !isPayentRequestSuccess && onCheckBoxPress(item)}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
-                cursor: 'pointer',
+                cursor: isPayentRequestSuccess ? 'auto' : 'pointer',
               }}
             >
-              {isSelected ? (
+              {isPayentRequestSuccess ? (
+                <COMMS_SVGS.CheckboxChecked style={{ color: '#999' }} />
+              ) : isSelected ? (
                 <COMMS_SVGS.CheckboxChecked
                   style={{ color: theme.secondary }}
                 />
@@ -198,14 +224,41 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         },
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
-        action: (
-          <div className="button-container">
+        action: isPayentRequestSuccess ? (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <p
+              style={{
+                ...theme.fontConfig.semiBold,
+              }}
+              className="request-sent-text"
+            >
+              Request Sent
+            </p>
+            <Icon
+              type="material-community"
+              name={'check-decagram'}
+              color={'#2ABB7F'}
+              size={25}
+            />
+          </div>
+        ) : (
+          <div
+            className={
+              isButtonDisable ? 'disable-button-container' : 'button-container'
+            }
+          >
             <button
               key={'accept'}
               style={{
                 ...theme.fontConfig.semiBold,
               }}
               onClick={() => {
+                setSelectedId(item?.id);
+
+                setPaymentRequestSuccess([
+                  ...paymentRequestSuccess,
+                  { id: item?.id, success: false },
+                ]);
                 onContinue &&
                   onContinue([
                     {
@@ -217,22 +270,20 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                   ]);
               }}
               className="comms-font-size-regular"
-              disabled={false}
+              disabled={isButtonDisable}
             >
               Send Request
             </button>
             <Icon
               type="fontisto"
               name={'angle-right'}
-              color={'#4500FF'}
+              color={isButtonDisable ? '#999' : '#4500FF'}
               size={20}
             />
           </div>
         ),
       };
     });
-
-    console.log('data47', response?.data?.invoices, columnConfig)
 
   return response.isLoading ? (
     <div

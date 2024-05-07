@@ -38,6 +38,11 @@ interface ChatActionSendPaymentRequestProps {
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
+export interface paymentRequestSuccess {
+  id: string;
+  success: boolean;
+}
+
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
 > = ({ onPublishMessage }) => {
@@ -46,6 +51,8 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCustomers, setSelectedCustomers] = useState<string[]>([])
+  const [paymentRequestSuccess, setPaymentRequestSuccess] = useState<paymentRequestSuccess[]>([])
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
@@ -54,6 +61,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   }>({ view: 'select', invoices: [], amount: 0 });
   const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
+  const [selectedId, setSelectedId] = useState<string>('')
 
   const onContinue = (
     invoices: {
@@ -76,14 +84,26 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const onCloseActionDrawer = () => {
     setMode({ view: 'select', invoices: [], amount: 0 });
+
+    setPaymentRequestSuccess((prevState) => {
+      const filteredState = prevState?.map((x) => {
+        if (x?.id === selectedId) {
+          return {...x, success: true}
+        } else {
+          return x
+        }
+      })
+      return filteredState
+    })
+
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
     const data: SendPaymentRequestMessage = {
       type: MessageType.PAYMENT,
-      conversation: { id: currentChannel?.customerId ?? '' },
+      conversation: { id: selectedCustomers[0] ?? '' },
       channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId ?? '',
+      inviteId: selectedCustomers[0] ?? '',
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: { amount: amount, note: note },
@@ -153,6 +173,11 @@ export const ChatActionSendPaymentRequest: React.FC<
                 <PendingInvoiceList
                   onContinue={onContinue}
                   searchKey={searchKey}
+                  setSelectedCustomers={setSelectedCustomers}
+                  setSelectedId={setSelectedId}
+                  selectedId={selectedId}
+                  paymentRequestSuccess={paymentRequestSuccess}
+                  setPaymentRequestSuccess={setPaymentRequestSuccess}
                 />
               </div>
             </div>

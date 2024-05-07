@@ -264,6 +264,13 @@ main.send-payment {
     }
   }
 
+  .request-sent-text {
+    color: #2ABB7F!important;
+    margin-right: 13px;
+    margin-left: 13px;
+    font-size: 14px!important;
+  }
+
   .button-container {
     display: flex;
     flex-direction: row;
@@ -291,4 +298,27 @@ main.send-payment {
       }
     }
   }
+
+  .disable-button-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    button {
+      background: none;
+      color: #999;
+    }
+    @media screen and (max-width: 1440px) {
+      button {
+        padding: 12px;
+      }
+    }
+
+    @media screen and (min-width: 1441px) {
+      button {
+        padding: 16px;
+      }
+    }
+  }
+
 }
+
