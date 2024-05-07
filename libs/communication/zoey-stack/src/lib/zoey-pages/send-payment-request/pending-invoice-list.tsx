@@ -195,7 +195,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
-                cursor: isPayentRequestSuccess ? 'pointer' : 'auto',
+                cursor: isPayentRequestSuccess ? 'auto' : 'pointer',
               }}
             >
               {isPayentRequestSuccess ? (
