@@ -17,7 +17,6 @@ import {
   ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
-  TableSkeleton,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -27,6 +26,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import './send-payment-request.scss';
 import React, { useEffect, useState } from 'react';
+import { paymentRequestSuccess } from './chat-action-send-payment-request';
 
 interface PendingInvoiceListProps {
   onContinue?: (
@@ -41,9 +41,12 @@ interface PendingInvoiceListProps {
   isReview?: boolean;
   searchKey?: string;
   setSelectedCustomers: React.Dispatch<React.SetStateAction<string[]>>;
-  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
-  selectedIds: string[];
-  paymentRequestSuccess: boolean;
+  setSelectedId: React.Dispatch<React.SetStateAction<string>>;
+  selectedId: string;
+  paymentRequestSuccess: paymentRequestSuccess[];
+  setPaymentRequestSuccess: React.Dispatch<
+    React.SetStateAction<paymentRequestSuccess[]>
+  >;
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
@@ -52,9 +55,10 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   isReview = false,
   searchKey = '',
   setSelectedCustomers,
-  setSelectedIds,
-  selectedIds,
+  setSelectedId,
+  selectedId,
   paymentRequestSuccess,
+  setPaymentRequestSuccess,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -155,6 +159,9 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         selectedInvoices?.length > 0 && selectedInvoices[0].id === item?.id
           ? false
           : true;
+      const isPayentRequestSuccess =
+        paymentRequestSuccess &&
+        paymentRequestSuccess?.some((x) => x?.id === item?.id && x?.success);
       return {
         invoiceWithDate: {
           title: (
@@ -184,14 +191,16 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           ),
           image: !isReview ? (
             <span
-              onClick={() => onCheckBoxPress(item)}
+              onClick={() => !isPayentRequestSuccess && onCheckBoxPress(item)}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
-                cursor: 'pointer',
+                cursor: isPayentRequestSuccess ? 'pointer' : 'auto',
               }}
             >
-              {isSelected ? (
+              {isPayentRequestSuccess ? (
+                <COMMS_SVGS.CheckboxChecked style={{ color: '#999' }} />
+              ) : isSelected ? (
                 <COMMS_SVGS.CheckboxChecked
                   style={{ color: theme.secondary }}
                 />
@@ -215,69 +224,66 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         },
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
-        action:
-          paymentRequestSuccess && selectedIds?.includes(item?.id) ? (
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <p
-
-                style={{
-                  ...theme.fontConfig.semiBold,
-                }}
-                className='request-sent-text'
-              >
-                Request Sent
-              </p>
-              <Icon
-                type="material-community"
-                name={'check-decagram'}
-                color={'#2ABB7F'}
-                size={25}
-              />
-            </div>
-          ) : (
-            <div
-              className={
-                isButtonDisable
-                  ? 'disable-button-container'
-                  : 'button-container'
-              }
+        action: isPayentRequestSuccess ? (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <p
+              style={{
+                ...theme.fontConfig.semiBold,
+              }}
+              className="request-sent-text"
             >
-              <button
-                key={'accept'}
-                style={{
-                  ...theme.fontConfig.semiBold,
-                }}
-                onClick={() => {
-                  setSelectedIds((prevState) => {
-                    return [...prevState, item?.id]
-                  });
-                  onContinue &&
-                    onContinue([
-                      {
-                        id: item?.id,
-                        docNumber: item?.docNumber,
-                        invoiceAmount: item?.invoiceAmount,
-                        invoiceDate: item?.invoiceDate,
-                      },
-                    ]);
-                }}
-                className="comms-font-size-regular"
-                disabled={isButtonDisable}
-              >
-                Send Request
-              </button>
-              <Icon
-                type="fontisto"
-                name={'angle-right'}
-                color={isButtonDisable ? '#999' : '#4500FF'}
-                size={20}
-              />
-            </div>
-          ),
+              Request Sent
+            </p>
+            <Icon
+              type="material-community"
+              name={'check-decagram'}
+              color={'#2ABB7F'}
+              size={25}
+            />
+          </div>
+        ) : (
+          <div
+            className={
+              isButtonDisable ? 'disable-button-container' : 'button-container'
+            }
+          >
+            <button
+              key={'accept'}
+              style={{
+                ...theme.fontConfig.semiBold,
+              }}
+              onClick={() => {
+                setSelectedId(item?.id);
+
+                setPaymentRequestSuccess([
+                  ...paymentRequestSuccess,
+                  { id: item?.id, success: false },
+                ]);
+                onContinue &&
+                  onContinue([
+                    {
+                      id: item?.id,
+                      docNumber: item?.docNumber,
+                      invoiceAmount: item?.invoiceAmount,
+                      invoiceDate: item?.invoiceDate,
+                    },
+                  ]);
+              }}
+              className="comms-font-size-regular"
+              disabled={isButtonDisable}
+            >
+              Send Request
+            </button>
+            <Icon
+              type="fontisto"
+              name={'angle-right'}
+              color={isButtonDisable ? '#999' : '#4500FF'}
+              size={20}
+            />
+          </div>
+        ),
       };
     });
-
-  console.log('data47', response?.data?.invoices, columnConfig);
 
   return response.isLoading ? (
     <div

@@ -38,6 +38,11 @@ interface ChatActionSendPaymentRequestProps {
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
+export interface paymentRequestSuccess {
+  id: string;
+  success: boolean;
+}
+
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
 > = ({ onPublishMessage }) => {
@@ -47,7 +52,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedCustomers, setSelectedCustomers] = useState<string[]>([])
-  const [paymentRequestSuccess, setPaymentRequestSuccess] = useState<boolean>(false)
+  const [paymentRequestSuccess, setPaymentRequestSuccess] = useState<paymentRequestSuccess[]>([])
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
@@ -56,7 +61,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   }>({ view: 'select', invoices: [], amount: 0 });
   const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [selectedId, setSelectedId] = useState<string>('')
 
   const onContinue = (
     invoices: {
@@ -79,7 +84,17 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const onCloseActionDrawer = () => {
     setMode({ view: 'select', invoices: [], amount: 0 });
-    setPaymentRequestSuccess(true)
+
+    setPaymentRequestSuccess((prevState) => {
+      const filteredState = prevState?.map((x) => {
+        if (x?.id === selectedId) {
+          return {...x, success: true}
+        } else {
+          return x
+        }
+      })
+      return filteredState
+    })
 
   };
 
@@ -159,9 +174,10 @@ export const ChatActionSendPaymentRequest: React.FC<
                   onContinue={onContinue}
                   searchKey={searchKey}
                   setSelectedCustomers={setSelectedCustomers}
-                  setSelectedIds={setSelectedIds}
-                  selectedIds={selectedIds}
+                  setSelectedId={setSelectedId}
+                  selectedId={selectedId}
                   paymentRequestSuccess={paymentRequestSuccess}
+                  setPaymentRequestSuccess={setPaymentRequestSuccess}
                 />
               </div>
             </div>
