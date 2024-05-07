@@ -410,8 +410,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   );
 
   useEffect(() => {
-    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
-    setData(sorted);
+    if (data.length > 0) {
+      const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+      setData(sorted);
+    }
   }, [data, sortBy, sortDirection]);
 
   return (
