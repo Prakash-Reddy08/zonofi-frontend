@@ -84,7 +84,8 @@ const Navigator: React.FC = () => {
   return <AppNavigator />;
 };
 
-const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
+const AppNavigator: React.FC = () => {
+  const pubnub = usePubNub();
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const navigate = useNavigate();
@@ -241,7 +242,7 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
         console.error(e);
       }
     }
-  }, [pubnub, unreadMessages, userId]);
+  }, [pubnub, userId]);
 
   if (
     !isAuthenticated &&
