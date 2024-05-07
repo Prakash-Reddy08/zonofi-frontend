@@ -90,6 +90,7 @@ import {
   cfaPaymentsConfig,
   zoeyOrderListConfig,
   zoeyPOListConfig,
+  paymentRequestConfig
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 
@@ -190,6 +191,7 @@ export const initialTableConfigState: TableConfig = {
     cfaPayments: cfaPaymentsConfig,
     zoeyOrderList: zoeyOrderListConfig,
     zoeyPOList: zoeyPOListConfig,
+    paymentRequest: paymentRequestConfig,
   },
 };
 
