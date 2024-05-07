@@ -287,7 +287,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <span>{getFormattedAmount(item?.price || 0)}</span>
             ),
           total: (
-            <span className="comms-font-size-regular">
+            <span
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.bold }}
+            >
               {discount
                 ? getFormattedAmount(item?.discountedTotal)
                 : getFormattedAmount(item?.total) || 0}

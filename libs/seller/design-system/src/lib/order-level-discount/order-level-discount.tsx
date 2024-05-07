@@ -45,6 +45,7 @@ export interface IOrderLevelDiscountProps {
   ref?: React.Ref<PopupActions>;
   children: JSX.Element;
   handleApplyDiscount: (data: HandleDiscountPayload) => void;
+  openDiscountPopup: boolean;
 }
 
 export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
@@ -270,7 +271,14 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
     </div>
   );
   return (
-    <Popup position={'top center'} arrow={false} trigger={props.children}>
+    <Popup
+      position={'top center'}
+      arrow={false}
+      closeOnEscape
+      closeOnDocumentClick
+      open={props.openDiscountPopup}
+      trigger={props.children}
+    >
       <div
         style={{
           background: '#091E42',

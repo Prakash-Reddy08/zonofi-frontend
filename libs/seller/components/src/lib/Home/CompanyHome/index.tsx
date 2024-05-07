@@ -212,20 +212,20 @@ export const CompanyHome: React.FC = () => {
                 styles.gap20,
               ]}
             >
-              <SalesReportChart minWidth={420} />
-              <OTIFChart companyName={companyName} minWidth={420} />
-              <TopSellingItems
-                headerText="Top 5 Moving Products"
-                data={mockDataProducts}
-                columnConfig={productcolumnConfig}
-              />
-              <TopSellingItems
-                headerText="Top 5 Schemes"
-                data={mockDataSchemes}
-                columnConfig={schemeColumnConfig}
-              />
+              {/* <SalesReportChart minWidth={420} /> */}
+              {/* <OTIFChart companyName={companyName} minWidth={420} />
+                <TopSellingItems
+                  headerText="Top 5 Moving Products"
+                  data={mockDataProducts}
+                  columnConfig={productcolumnConfig}
+                />
+                <TopSellingItems
+                  headerText="Top 5 Schemes"
+                  data={mockDataSchemes}
+                  columnConfig={schemeColumnConfig}
+                /> */}
             </View>
-            {/* <DistributorReturnsChart scrollPosition={scrollPosition} /> */}
+            <DistributorReturnsChart scrollPosition={scrollPosition} />
           </View>
         </View>
       </Animated.ScrollView>

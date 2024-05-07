@@ -19,7 +19,7 @@ import {
 } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
 
 export interface OrderSummaryDetails {
@@ -66,6 +66,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [openDiscountPopup, setOpenDiscountPopup] = useState(false);
 
   const approveBtnRef = useRef(null);
   const notifyBtnRef = useRef(null);
@@ -158,7 +159,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
 
   return (
     <OrderLevelDiscount
+      openDiscountPopup={openDiscountPopup}
       handleApplyDiscount={(payload) => {
+        console.log(lineData, 'LINE DATA');
         editOrder({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
           body: {
@@ -171,19 +174,10 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             ],
             discount: payload.discount,
             discountType: payload.discountType,
-            orderId: orderId.toString(),
+            orderId: lineData.lines[0]?.orderId.toString(),
           },
         });
-        // onSave(
-        //   //@ts-ignore
-        //   {
-        //     ... ,
-
-        //     discountType: payload.discountType,
-        //     discount: payload.discount,
-        //     isEdited: true,
-        //   }
-        // );
+        setOpenDiscountPopup(false);
       }}
     >
       <footer>
@@ -254,6 +248,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
                  Scheme Savings •`}
               </span>
+
               <button
                 style={{
                   color: '#0067FF',
@@ -261,6 +256,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
 
                   fontSize: 10,
                 }}
+                onClick={() => setOpenDiscountPopup(true)}
               >
                 + add discount
               </button>
