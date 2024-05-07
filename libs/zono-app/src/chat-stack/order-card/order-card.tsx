@@ -1,21 +1,22 @@
 import React, { useMemo } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper'; // Assuming you're using Paper for buttons
 import {
+  ChatActionType,
   InvoiceMessage,
   MessageAction,
+  MessageType,
   OrderMessage,
-  getSelectedPrincipalAccount,
+  OrderStatusEnum,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import OrderCardData from './order-card-data';
-import { ChatActionType, MessageType, OrderStatus, OrderStatusEnum } from '../../types';
 import { useGetLoggedInUserType } from '../../helpers';
-import { getOrderCardVariant } from '../chat-helper';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
+import { getOrderCardVariant } from '@zonofi/pubnub-common';
 
 interface OrderCardProps {
   data: OrderMessage | InvoiceMessage;
@@ -43,15 +44,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     if (!_.isUndefined(type)) return type;
     if (
       (data as OrderMessage)?.isModified &&
-      data?.status === OrderStatus.ADDING_ITEMS
+      data?.status === OrderStatusEnum.ADDING_ITEMS
     )
       return 'modified';
     return getOrderCardVariant(data?.status || '');
   }, [data, type]);
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = useAppSelector(getWorkspace);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  // Other necessary hooks
 
   const sellerName = useMemo(() => {
     return workspace.spaceName;
@@ -232,4 +231,3 @@ const styles = StyleSheet.create({
     letterSpacing: -0.14,
   },
 });
-
