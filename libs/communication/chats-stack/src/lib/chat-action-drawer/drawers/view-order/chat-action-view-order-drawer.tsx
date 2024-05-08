@@ -232,6 +232,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
+    console.log(orderId, open, actionDrawer, 'CHECKING ORDER ID');
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open]);

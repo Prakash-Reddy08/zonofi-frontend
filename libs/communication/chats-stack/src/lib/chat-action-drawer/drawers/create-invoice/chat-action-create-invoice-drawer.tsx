@@ -71,7 +71,9 @@ const checkIfValidFile = (file: File) => {
   return valid;
 };
 
-export const ChatActionCreateInvoiceDrawer: React.FC = () => {
+export const ChatActionCreateInvoiceDrawer: React.FC<{
+  isWindowComponent?: boolean;
+}> = ({ isWindowComponent }) => {
   const theme = useContext(ThemeContext).theme;
   const [view, setView] = useState<'default' | 'editLines'>('default');
   const [errorInput, setErrorInput] = useState('');
@@ -370,6 +372,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   }, [createInvoiceResponse]);
 
   useEffect(() => {
+    console.log('ACTION DRAWER', actionDrawer);
     if (actionDrawer?.entityId && actionDrawer?.customerId) {
       fetchOrderDetails({
         orderId: Number(actionDrawer?.entityId),
@@ -449,163 +452,183 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     }
   }, [createInvoiceResponse]);
 
-  return (
-    <Drawer
-      open={actionDrawer?.open}
-      onClose={(e, reason) => {
-        if (reason !== 'backdropClick') {
-          onClosePriceDrawer();
-        }
-      }}
-      anchor="right"
-      PaperProps={{
-        sx: {
-          width: view === 'default' ? '30%' : '65%',
-          overflowX: 'hidden',
-          zIndex: 999999,
-        },
-      }}
-      ModalProps={{
-        onBackdropClick: () => {},
-      }}
-      id="chat-drawer-root"
-    >
-      <div className="chat-drawer-main">
-        <div className="header">
-          <div className="title">
-            {fetchOrderDetailsResponse?.isLoading ? (
-              <Skeleton
-                animation="wave"
-                variant="text"
-                sx={{ fontSize: '1rem' }}
-                width={100}
-              />
-            ) : (
-              <>
-                <span className="heading" style={theme.fontConfig.regular}>
-                  {actionDrawer?.type + ` for order`}
-                </span>
-                <div className="sub-heading">
-                  <span
-                    className="comms-font-size-medium sub-heading-order-number"
-                    style={theme.fontConfig.semiBold}
-                  >
-                    {fetchOrderDetailsResponse?.data?.refOrderNumber}
-                  </span>
-                  <span
-                    className="sub-heading-of"
-                    style={theme.fontConfig.regular}
-                  >
-                    &nbsp;of&nbsp;&nbsp;
-                  </span>
-                  <Avatar
-                    size="x_mini"
-                    title={currentChannel?.channelName}
-                    id={currentChannel?.id}
-                    emoji={currentChannel?.emojiId}
-                  />
-                  <span
-                    className="comms-font-size-medium sub-heading-truncate"
-                    style={theme.fontConfig.semiBold}
-                  >
-                    {currentChannel?.channelName}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onClosePriceDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
-        <div className="divider" />
-        {fetchOrderDetailsResponse?.isLoading ? (
-          <div style={{ padding: 24 }}>
-            <ChatActionCardSkeleton />
-          </div>
-        ) : fetchOrderDetailsResponse?.isError ? (
-          <div style={{ padding: 24 }}>
-            <span style={{ ...theme.fontConfig.regular }}>
-              Something went wrong!
-            </span>
-          </div>
-        ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
-          <div style={{ padding: 24, flex: 1 }}>
-            <span style={{ ...theme.fontConfig.regular }}>
-              Invoice already created
-            </span>
-          </div>
-        ) : (
-          <div
-            className="contents"
-            style={{
-              backgroundColor: colors.white.color,
-              margin: 0,
-              paddingLeft: 24,
-              paddingRight: 24,
-            }}
-          >
-            {createInvoiceResponse?.isError && (
-              <span
-                className="action-bar-error comms-font-size-regular"
-                style={{
-                  ...theme.fontConfig.regular,
-                  color: colors.persianRed.color,
-                }}
-              >
-                Failed to create invoice
+  const mainComponent = (
+    <div className="chat-drawer-main">
+      <div className="header">
+        <div className="title">
+          {fetchOrderDetailsResponse?.isLoading ? (
+            <Skeleton
+              animation="wave"
+              variant="text"
+              sx={{ fontSize: '1rem' }}
+              width={100}
+            />
+          ) : (
+            <>
+              <span className="heading" style={theme.fontConfig.regular}>
+                {actionDrawer?.type + ` for order`}
               </span>
-            )}
-            {view === 'default' ? (
-              <ChatActionCreateInvoiceForm
-                errorInput={errorInput}
-                invoiceDetails={invoiceDetails}
-                onChange={onChange}
-                onUpload={onUpload}
-                uploadedFiles={uploadedFiles}
-                handleRemoveFile={handleRemoveFile}
-                currentOrder={fetchOrderDetailsResponse?.data}
-                uploadError={uploadError}
-                isFileLoading={invoiceParsedDataResponse?.isLoading||  invoiceParsedDataResponse?.isFetching}
-              />
-            ) : (
-              <ChatActionCreateInvoiceEdit
-                lines={listOptions}
-                updateView={() => setView('default')}
-                onChangeInvoiceQty={onChangeInvoiceQty}
-              />
-            )}
+              <div className="sub-heading">
+                <span
+                  className="comms-font-size-medium sub-heading-order-number"
+                  style={theme.fontConfig.semiBold}
+                >
+                  {fetchOrderDetailsResponse?.data?.refOrderNumber}
+                </span>
+                <span
+                  className="sub-heading-of"
+                  style={theme.fontConfig.regular}
+                >
+                  &nbsp;of&nbsp;&nbsp;
+                </span>
+                <Avatar
+                  size="x_mini"
+                  title={currentChannel?.channelName}
+                  id={currentChannel?.id}
+                  emoji={currentChannel?.emojiId}
+                />
+                <span
+                  className="comms-font-size-medium sub-heading-truncate"
+                  style={theme.fontConfig.semiBold}
+                >
+                  {currentChannel?.channelName}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+        <COMMS_SVGS.CloseCross
+          color={colors.gray.primary}
+          onClick={onClosePriceDrawer}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
+      <div className="divider" />
+      {fetchOrderDetailsResponse?.isLoading ? (
+        <div style={{ padding: 24 }}>
+          <ChatActionCardSkeleton />
+        </div>
+      ) : fetchOrderDetailsResponse?.isError ? (
+        <div style={{ padding: 24 }}>
+          <span style={{ ...theme.fontConfig.regular }}>
+            Something went wrong!
+          </span>
+        </div>
+      ) : fetchOrderDetailsResponse?.data?.status === 'Billed' ? (
+        <div style={{ padding: 24, flex: 1 }}>
+          <span style={{ ...theme.fontConfig.regular }}>
+            Invoice already created
+          </span>
+        </div>
+      ) : (
+        <div
+          className="contents"
+          style={{
+            backgroundColor: colors.white.color,
+            margin: 0,
+            paddingLeft: 24,
+            paddingRight: 24,
+          }}
+        >
+          {createInvoiceResponse?.isError && (
+            <span
+              className="action-bar-error comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.persianRed.color,
+              }}
+            >
+              Failed to create invoice
+            </span>
+          )}
+          {view === 'default' ? (
+            <ChatActionCreateInvoiceForm
+              errorInput={errorInput}
+              invoiceDetails={invoiceDetails}
+              onChange={onChange}
+              onUpload={onUpload}
+              uploadedFiles={uploadedFiles}
+              handleRemoveFile={handleRemoveFile}
+              currentOrder={fetchOrderDetailsResponse?.data}
+              uploadError={uploadError}
+              isFileLoading={
+                invoiceParsedDataResponse?.isLoading ||
+                invoiceParsedDataResponse?.isFetching
+              }
+            />
+          ) : (
+            <ChatActionCreateInvoiceEdit
+              lines={listOptions}
+              updateView={() => setView('default')}
+              onChangeInvoiceQty={onChangeInvoiceQty}
+            />
+          )}
+        </div>
+      )}
+      {!fetchOrderDetailsResponse?.isLoading &&
+        !fetchOrderDetailsResponse?.isError &&
+        fetchOrderDetailsResponse?.data?.status !== 'Billed' && (
+          <div className="action-footer">
+            <div className="action-bar">
+              {view === 'default' &&
+                invoiceDetails?.orderNumbers?.length === 1 && (
+                  <span
+                    style={theme.fontConfig.semiBold}
+                    onClick={() => setView('editLines')}
+                    className="action-button-custom comms-font-size-regular"
+                  >
+                    Edit Lines & Create
+                  </span>
+                )}
+              <button
+                style={theme.fontConfig.semiBold}
+                onClick={onCreateInvoiceBtnClick}
+                className="comms-font-size-regular"
+                disabled={isLoading}
+              >
+                {isLoading ? 'Please wait...' : 'Upload Invoice'}
+              </button>
+            </div>
           </div>
         )}
-        {!fetchOrderDetailsResponse?.isLoading &&
-          !fetchOrderDetailsResponse?.isError &&
-          fetchOrderDetailsResponse?.data?.status !== 'Billed' && (
-            <div className="action-footer">
-              <div className="action-bar">
-                {view === 'default' &&
-                  invoiceDetails?.orderNumbers?.length === 1 && (
-                    <span
-                      style={theme.fontConfig.semiBold}
-                      onClick={() => setView('editLines')}
-                      className="action-button-custom comms-font-size-regular"
-                    >
-                      Edit Lines & Create
-                    </span>
-                  )}
-                <button
-                  style={theme.fontConfig.semiBold}
-                  onClick={onCreateInvoiceBtnClick}
-                  className="comms-font-size-regular"
-                  disabled={isLoading}
-                >
-                  {isLoading ? 'Please wait...' : 'Upload Invoice'}
-                </button>
-              </div>
-            </div>
-          )}
-      </div>
-    </Drawer>
+    </div>
   );
+
+  const windowComponent = (mainComponent) => {
+    return mainComponent;
+  };
+
+  const drawerComponent = (mainComponent) => {
+    return (
+      <Drawer
+        open={actionDrawer?.open}
+        onClose={(e, reason) => {
+          if (reason !== 'backdropClick') {
+            onClosePriceDrawer();
+          }
+        }}
+        anchor="right"
+        PaperProps={{
+          sx: {
+            width: view === 'default' ? '30%' : '65%',
+            overflowX: 'hidden',
+            zIndex: 999999,
+          },
+        }}
+        ModalProps={{
+          sx: { zIndex: 999999999 },
+          onBackdropClick: () => {},
+        }}
+        id="chat-drawer-root"
+      >
+        {' '}
+        {mainComponent}
+      </Drawer>
+    );
+  };
+
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };

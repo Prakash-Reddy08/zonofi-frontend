@@ -12,6 +12,8 @@ import {
   getConfigByTableKey,
   OrderData,
   updateChatActionDrawer,
+  getChatActionDrawer,
+  closeZoeyDrawer,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -29,7 +31,10 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
-import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import {
+  ChatActionCreateInvoiceDrawer,
+  ChatActionViewOrderDrawer,
+} from '@zonofi/communication-chats-stack';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -51,6 +56,13 @@ export const PendingSubmittedOrders: React.FC = () => {
 
   const [selectedEntityId, setSelectedEntityId] = useState<string | number>(0);
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
+
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { open, entityId: orderId, customerId } = actionDrawer;
+
+  // React.useEffect(() => {
+  //   setOpenOrderDetails(true);
+  // }, [open]);
 
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {
@@ -97,32 +109,62 @@ export const PendingSubmittedOrders: React.FC = () => {
         action: (
           <span
             style={{
-              ...theme.fontConfig.semiBoldRegFW,
-              fontSize: 14,
-              color: '#0067FF',
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              setOpenOrderDetails(true);
-              if (
-                order?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
-              ) {
-                setSelectedEntityId(order?.poFile?.id);
-              } else {
-                setSelectedEntityId(order?.id);
-              }
-
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.VIEW_ORDER,
-                  entityId: selectedEntityId.toString(),
-                  customerId: order?.customerId,
-                })
-              );
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            View
+            <span
+              style={{
+                ...theme.fontConfig.semiBoldRegFW,
+                fontSize: 14,
+                color: '#0067FF',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                if (
+                  order?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
+                ) {
+                  setSelectedEntityId(order?.poFile?.id);
+                } else {
+                  setSelectedEntityId(order?.id);
+                }
+
+                dispatch(
+                  updateChatActionDrawer({
+                    open: true,
+                    type: ChatActionType.VIEW_ORDER,
+                    entityId: order?.poFile?.id || order?.id.toString(),
+                    customerId: order?.customerId,
+                  })
+                );
+                setOpenOrderDetails(true);
+              }}
+            >
+              View
+            </span>
+            <span
+              style={{
+                ...theme.fontConfig.semiBoldRegFW,
+                fontSize: 14,
+                color: '#0067FF',
+                cursor: 'pointer',
+              }}
+              onClick={(e) => {
+                dispatch(closeZoeyDrawer());
+                dispatch(
+                  updateChatActionDrawer({
+                    open: true,
+                    type: ChatActionType.CREATE_INVOICE,
+                    isRedirectFromZoAI: true,
+                    customerId: order?.customerId,
+                    entityId: order?.id.toString() || order?.poFile?.id,
+                  })
+                );
+              }}
+            >
+              Upload Invoice
+            </span>
+            {/* <ChatActionCreateInvoiceDrawer /> */}
           </span>
         ),
       };
@@ -260,4 +302,4 @@ export const PendingSubmittedOrders: React.FC = () => {
       </div>
     </ZoeyPageContainer>
   );
-};
+};;;;;;;;;
