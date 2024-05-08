@@ -4,7 +4,13 @@ export interface CategoriesResponse  {
 
 export interface CategoriesRequest {
     workspaceId: string;
+    sellerWorkspaceId: string;
     categoryCode?: string;
+    toplevelOnly?: boolean,
+    includeProductCount?: boolean,
+    pageSize: number,
+    pageNo: number,
+    sortOrder?: string,
 }
 
 export interface CreateCategoriesResponse {

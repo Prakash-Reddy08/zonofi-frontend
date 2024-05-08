@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
+import { CategoryScreen } from '../../sales-settings-stack';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -58,6 +59,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -75,6 +77,7 @@ export const ProductsScreen: React.FC = () => {
     useGetProductsListMutation();
   const [disableEnableProduct, disableEnableProductResponse] =
     usePostProductDetailsMutation();
+    
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -114,11 +117,7 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
-  const tabs =
-    userType !== 'distributor' || isZonoDigital
-      ? ['All']
-      : ['All', 'Recommended'];
-      // const tabs = ['Products', 'Categories', 'Tags']
+  const tabs = ['Products', 'Categories', 'Tags']
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
@@ -727,7 +726,7 @@ export const ProductsScreen: React.FC = () => {
       >
         <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
           <CustomHeader
-            left={['heading', userType === 'distributor' ? 'tabs' : null]}
+            left={['heading', 'tabs']}
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
@@ -833,10 +832,12 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : isProdEnv ? (
-            <ComingSoon featureName="Recommended order" />
           ) : (
-            <RecommendedProducts />
+            selectedTab === 1 ? (
+              <CategoryScreen />
+            ) : (
+              null
+            )
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
@@ -896,7 +897,6 @@ export const ProductsScreen: React.FC = () => {
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   listItem: {

@@ -1,5 +1,5 @@
 import { ListInputItemOptions, getQueryParams } from '@zonofi/shared';
-import { Api } from '../api/root-api';
+import { Api } from '../api';
 import {
     CategoriesResponse,
     CategoriesRequest,
@@ -15,11 +15,12 @@ export const categoryApi = Api.injectEndpoints({
     CategoriesRequest
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
+        const { workspaceId, sellerWorkspaceId, ...params } = arg;
         return {
           url: `commerce-v2/categories/${workspaceId}`,
           method: 'GET',
-          params
+          params: {sellerWorkspaceId},
+          body: params
         };
       },
     }),

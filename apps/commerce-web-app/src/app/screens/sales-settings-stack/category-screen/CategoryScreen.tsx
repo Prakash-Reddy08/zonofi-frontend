@@ -27,7 +27,8 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  useLazyGetCategoriesQuery
+  useLazyGetCategoriesQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -55,7 +56,7 @@ export const CategoryScreen: React.FC = () => {
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
 
 
-  const [getCategories, categoriesResponse] = useLazyGetCategoriesQuery()
+  // const [getCategories, categoriesResponse] = useLazyGetCategoriesQuery()
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -66,7 +67,9 @@ export const CategoryScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
 
-  const workspaceId = selectedPrincipal?.sellerId;
+  const workspaceId = useAppSelector(getWorkspaceId)
+
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
@@ -125,9 +128,15 @@ export const CategoryScreen: React.FC = () => {
 
   const getData = (filter?: { stateId: any }) => {
 
-    getCategories({workspaceId})
-
-
+    // getCategories({
+    //   workspaceId,
+    //   sellerWorkspaceId,
+    //   pageSize: pageDetails,
+    //   pageNo: pageNo,
+    //   toplevelOnly: true,
+    //   includeProductCount: true,
+    //   sortOrder: sortBy,
+    // })
       // pageSize: pageDetails,
       // pageNo: pageNo,
       // sortDirection: sortDirection,
@@ -158,10 +167,10 @@ export const CategoryScreen: React.FC = () => {
         if (eventType === 'searchTerm') {
           await search(params);
         } else {
-          const res = await searchEnter(params);
-          if (res?.data?.divisions) {
-            setIsSearchShow(true);
-          }
+          // const res = await searchEnter(params);
+          // if (res?.data?.divisions) {
+          //   setIsSearchShow(true);
+          // }
         }
       }
     } catch (error) {
@@ -217,7 +226,7 @@ export const CategoryScreen: React.FC = () => {
       getData();
     }
   }, [
-    workspaceId,
+    sellerWorkspaceId,
     pageDetails,
     pageNo,
     sortBy,
@@ -434,9 +443,8 @@ export const CategoryScreen: React.FC = () => {
         >
           {listDivisionAPIResponse?.isLoading ||
           listHeadDivisionAPIResponse?.isLoading ? (
-            <View style={{ height: '83vh' }}>
+            <View style={{ height: '83%' }}>
               <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
               />
             </View>
