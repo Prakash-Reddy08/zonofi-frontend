@@ -222,12 +222,12 @@ export interface GetWhatsappTemplateResponse {
 
 export interface LogZoAIActionsRequest {
   body: LogZoAIActionsRequestBody;
-  sellerWorkspaceId: string;
+  userId: string;
 }
 
 interface LogZoAIActionsRequestBody {
   action: 'start' | 'end' | 'accept';
   entityName: 'order' | 'invoice';
-  entityIds: number[] | string[];
+  entityIds?: number[] | string[];
 }
 
