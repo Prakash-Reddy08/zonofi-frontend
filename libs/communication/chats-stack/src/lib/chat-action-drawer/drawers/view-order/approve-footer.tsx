@@ -43,6 +43,7 @@ interface ApproveFooterProps {
   orderSummaryDetails: OrderSummaryDetails;
   lineData: OrderData;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  isZoAIScreen?: boolean;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
