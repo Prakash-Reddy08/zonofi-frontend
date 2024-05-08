@@ -11,6 +11,7 @@ import { MessageItem } from '../message-item';
 import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -19,7 +20,6 @@ interface Props {
 
 export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const initialText = messageEnvelope.message?.text || '';
-  const isOwn = index / 2 === 0 ? true : false;
 
   const { message, channel, timetoken } = messageEnvelope;
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
@@ -27,13 +27,14 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const latestTimeToken = timetoken ? String(timetoken) : '0';
   const fName = message?.user?.fName || '';
   const data = message.data;
-  const source = message.source;
+  const messageType = message.type;
+  const isOwn = isOwnMessage(message.sId, currentChannel);
   const isReply = false;
   const onOrderActionButton = () => {};
 
   const getMessageContents = () => {
-    if (source === 'order') return MessageTemplates[MessageType.ORDER];
-    if (source === 'text') return MessageTemplates[MessageType.TEXT];
+    if (messageType === 'order') return MessageTemplates[MessageType.ORDER];
+    if (messageType === 'text') return MessageTemplates[MessageType.TEXT];
 
     return <Text>In Progres</Text>;
   };
@@ -135,29 +136,29 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     //     buttonIsLoading={buttonIsLoading}
     //   />
     // ),
-    [MessageType.MEDIA]: (
-      <MediaMessage
-        text={initialText}
-        media={media}
-        scrollToBottom={scrollToBottom}
-        className={className}
-        allowActions={allowActions}
-        isEdit={isEdit}
-        onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
-        onConfirm={onEditMessage}
-        onCancel={onCancelEdit}
-      />
-    ),
-    nonEditableMedia: (
-      <MediaMessage
-        text={initialText}
-        media={media}
-        scrollToBottom={scrollToBottom}
-        className={className}
-        isEdit={false}
-        allowActions={allowActions}
-      />
-    ),
+    // [MessageType.MEDIA]: (
+    //   <MediaMessage
+    //     text={initialText}
+    //     media={media}
+    //     scrollToBottom={scrollToBottom}
+    //     className={className}
+    //     allowActions={allowActions}
+    //     isEdit={isEdit}
+    //     onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
+    //     onConfirm={onEditMessage}
+    //     onCancel={onCancelEdit}
+    //   />
+    // ),
+    // nonEditableMedia: (
+    //   <MediaMessage
+    //     text={initialText}
+    //     media={media}
+    //     scrollToBottom={scrollToBottom}
+    //     className={className}
+    //     isEdit={false}
+    //     allowActions={allowActions}
+    //   />
+    // ),
 
     // [MessageType.INVOICE_LIST]: (
     //   <InvoiceListMessage
@@ -176,5 +177,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     // ),
   };
 
-  return <MessageItem index={index} children={getMessageContents()} />;
+  return (
+    <MessageItem children={getMessageContents()} isOwn={isOwn} title={fName} />
+  );
 };

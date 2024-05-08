@@ -1,10 +1,15 @@
 import { FlashList } from '@shopify/flash-list/src';
-import { groupMessagesByDay, useMessageListCore } from '@zonofi/pubnub-common';
+import {
+  displayDateTime,
+  groupMessagesByDay,
+  useMessageListCore,
+} from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import { DisplayMessage } from './display-message';
 
 export const MessageList: React.FC = () => {
   const {
@@ -87,23 +92,44 @@ export const MessageList: React.FC = () => {
     })
     .filter((item) => item !== null) as number[];
 
+  const renderItem = ({ item, index }) => {
+    if (typeof item === 'string') {
+      // Rendering header
+      return (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.justifyContentCenter,
+            globalStyles.mV8,
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              globalStyles.pH16,
+              globalStyles.pV4,
+              globalStyles.borderRd16,
+              {
+                backgroundColor: colors['lightTheme'].background,
+                color: colors['lightTheme'].darkGrey,
+              },
+            ]}
+          >
+            {displayDateTime(item || '0', 'short')}
+          </Text>
+        </View>
+      );
+    } else {
+      // Render item
+      return <DisplayMessage messageEnvelope={item} index={index} />;
+    }
+  };
+
   return (
     <FlashList
       data={groupedMessages}
-      renderItem={({ item }) => {
-        if (typeof item === 'string') {
-          // Rendering header
-          return <Text>{item}</Text>;
-        } else {
-          // Render item
-          return (
-            <Text>
-              {item.timetoken} - {item.message.type} - {item.message.text}
-            </Text>
-          );
-        }
-      }}
-      stickyHeaderIndices={stickyHeaderIndices}
+      renderItem={renderItem}
+      // stickyHeaderIndices={stickyHeaderIndices}
       getItemType={(item) => {
         // To achieve better performance, specify the type based on the item
         return typeof item === 'string' ? 'sectionHeader' : 'row';

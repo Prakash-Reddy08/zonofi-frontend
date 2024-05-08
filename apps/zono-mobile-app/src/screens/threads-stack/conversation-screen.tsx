@@ -25,19 +25,18 @@ export const ConversationScreen: React.FC = () => {
         onGoBack={onGoBack}
       />
 
-      {/* <View
+      <View
         style={[
           globalStyles.flex1,
-          globalStyles.flexColAlCenterJcFlexEnd,
           {
             backgroundColor: colors['lightTheme'].white,
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
           },
         ]}
-      > */}
-      <MessageList />
-      {/* </View> */}
+      >
+        <MessageList />
+      </View>
     </View>
   );
 };

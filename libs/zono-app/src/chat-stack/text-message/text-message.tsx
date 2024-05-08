@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { displayDateTime } from '@zonofi/pubnub-common';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface Props {
   isOwn: boolean;
@@ -24,7 +25,11 @@ export const TextMessage: React.FC<Props> = ({
     <View
       style={[
         globalStyles.gap4,
-        isOwn ? globalStyles.mBoxRight : globalStyles.mBoxLeft,
+        globalStyles.chatBox,
+        isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
+        {
+          maxWidth: ACTUAL_WIDTH * 0.8,
+        },
       ]}
     >
       {!isOwn && fname && (
@@ -48,6 +53,7 @@ export const TextMessage: React.FC<Props> = ({
       <Text
         style={[
           globalStyles.ttHovesRegular14,
+          globalStyles.mT12,
           { color: colors['lightTheme'].chat[part].time },
         ]}
       >
@@ -56,4 +62,3 @@ export const TextMessage: React.FC<Props> = ({
     </View>
   );
 };
-
