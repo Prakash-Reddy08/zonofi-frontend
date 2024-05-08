@@ -141,15 +141,6 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
   return null;
 }
 
-export const isOwnMessage = (uuid: string, channel?: ChannelDetails) => {
-  const userId = getUserData(store.getState()).id;
-  const memberIds: string[] = [];
-  if (channel && channel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-    (channel.teamMembers || []).forEach((x) => memberIds.push(x?.userId || ''));
-  }
-  return userId === uuid || memberIds.includes(uuid);
-};
-
 export const updateMessageForThread = (
   envelope: MessageEnvelope
 ): MessagePayload => {

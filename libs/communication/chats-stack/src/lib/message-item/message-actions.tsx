@@ -26,11 +26,11 @@ import {
 } from '@zonofi/shared';
 import {
   COMMS_SVGS,
-  isOwnMessage,
   updateMessageForThread,
 } from '@zonofi/communication-components';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
