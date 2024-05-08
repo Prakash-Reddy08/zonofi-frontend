@@ -716,6 +716,14 @@ export type CartColumnKey =
   | 'moq'
   | 'action';
 
+export type CategoryColumnKey = 
+ | 'categories'
+ | 'code'
+ | 'parentCategory'
+ | 'products'
+ | 'customers'
+ | 'actions'  
+
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
   | 'productTitle'
@@ -968,6 +976,7 @@ export type TableKey =
   | 'zoeyOrderList'
   | 'zoeyPOList'
   | 'paymentRequest'
+  | 'category'
   ;
 
 export type BankAccountColumnKey =

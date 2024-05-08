@@ -27,7 +27,7 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  useLazyGetCategoriesQuery,
+  useGetCategoriesMutation,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
@@ -56,7 +56,7 @@ export const CategoryScreen: React.FC = () => {
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
 
 
-  // const [getCategories, categoriesResponse] = useLazyGetCategoriesQuery()
+  const [getCategories, categoriesResponse] = useGetCategoriesMutation()
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -126,17 +126,19 @@ export const CategoryScreen: React.FC = () => {
     }
   }, [isZonoDigital, selectedTab]);
 
+  console.log('categoriesResponse', categoriesResponse)
+
   const getData = (filter?: { stateId: any }) => {
 
-    // getCategories({
-    //   workspaceId,
-    //   sellerWorkspaceId,
-    //   pageSize: pageDetails,
-    //   pageNo: pageNo,
-    //   toplevelOnly: true,
-    //   includeProductCount: true,
-    //   sortOrder: sortBy,
-    // })
+    getCategories({
+      workspaceId,
+      sellerWorkspaceId,
+      pageSize: pageDetails,
+      pageNo: pageNo,
+      toplevelOnly: true,
+      includeProductCount: true,
+      sortOrder: sortBy,
+    })
       // pageSize: pageDetails,
       // pageNo: pageNo,
       // sortDirection: sortDirection,
@@ -202,37 +204,14 @@ export const CategoryScreen: React.FC = () => {
   }, [searchTerm, Object.keys(appliedFilters)?.length]);
 
   useEffect(() => {
-    const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
-
-    if (selectedFilters) {
-      let temp: any[] = [];
-      let selectedStates: any = [];
-      let filterResult: any = {};
-      const findState = selectedFilters.find((x) => x[0] === 'States');
-      selectedStates = !_.isUndefined(findState) ? findState[1] : [];
-      selectedFilters
-        .filter((x) => x[0] != 'States')
-        ?.map((x) => (temp = [...temp, ...x[1]]));
-
-      filterResult = {
-        stateId: selectedStates
-          .filter((x) => x.selected)
-          .map((x) => x.id ?? ['']),
-      };
-      getData(filterResult);
-    } else {
       getData();
-    }
   }, [
     sellerWorkspaceId,
     pageDetails,
     pageNo,
-    sortBy,
-    sortDirection,
-    appliedFilters,
-    selectedTab,
+    // sortBy,
+    // sortDirection,
+    Object.keys(appliedFilters)?.length && appliedFilters
   ]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -464,8 +443,8 @@ export const CategoryScreen: React.FC = () => {
             />
           ) : (
             <EmptyView
-              image={SVGS.NoCFA}
-              header={'No Divisions Available.'}
+              image={SVGS.NoProducts}
+              header={'No Categories Available.'}
               subHeader={''}
               minHeight="83vh"
             />

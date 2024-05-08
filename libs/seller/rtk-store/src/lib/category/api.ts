@@ -10,17 +10,19 @@ import { addListInputItems } from '../filter';
 
 export const categoryApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getCategories: builder.query<
+    getCategories: builder.mutation<
     CategoriesResponse,
     CategoriesRequest
     >({
       query(arg) {
-        const { workspaceId, sellerWorkspaceId, ...params } = arg;
+        const { workspaceId, ...remainParams } = arg;
+        const {sellerWorkspaceId, ...body} = remainParams
+
         return {
-          url: `commerce-v2/categories/${workspaceId}`,
-          method: 'GET',
+          url: `hub/commerce-v2/categories/${workspaceId}`,
+          method: 'POST',
           params: {sellerWorkspaceId},
-          body: params
+          body: body
         };
       },
     }),
@@ -42,6 +44,6 @@ export const categoryApi = Api.injectEndpoints({
 });
 
 export const {
-  useLazyGetCategoriesQuery,
+  useGetCategoriesMutation,
   useCreateCategoriesMutation
 } = categoryApi;
