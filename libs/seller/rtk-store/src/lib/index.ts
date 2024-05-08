@@ -1,4 +1,3 @@
-export * from './helpers';
 export * from './api';
 export * from './root';
 export * from './toast';
@@ -45,3 +44,4 @@ export * from './zoey';
 export * from './sales';
 export * from './visits';
 export * from './bulk-import';
+export * from './helpers';

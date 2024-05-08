@@ -17,6 +17,7 @@ import { AccountStack } from './account-stack';
 import {
   getIsAuthenticated,
   getUserData,
+  getWorkspace,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -30,7 +31,8 @@ import { SideDrawerStack } from './side-drawer-stack';
 import { ThreadsStack } from './threads-stack';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import React from 'react';
+import React, { useEffect } from 'react';
+import moment from 'moment-timezone';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -136,6 +138,14 @@ export const AppNavigator = () => {
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserData)?.id;
+
+  const workspace = useAppSelector(getWorkspace);
+
+  useEffect(() => {
+    if (workspace?.timeZone) {
+      moment.tz.setDefault(workspace.timeZone);
+    }
+  }, [workspace?.id]);
 
   const pubnub = new PubNub({
     publishKey: UltimateConfig.NX_PUBNUB_PUBLISH_KEY,

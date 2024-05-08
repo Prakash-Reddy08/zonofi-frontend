@@ -1,5 +1,16 @@
-import { AppName, DevicePlatform } from '../helpers';
 import { Permission } from '../sent-team-invites';
+
+export enum AppName {
+  SELLER = 'SELLER',
+  FIELD_COLLECT = 'FIELD_COLLECT',
+  ZONO_MONEY = 'ZONO_MONEY',
+}
+
+export enum DevicePlatform {
+  ANDROID = 'ANDROID',
+  IOS = 'IOS',
+  WEB = 'WEB',
+}
 
 export interface User {
   teamInviteId?: string;

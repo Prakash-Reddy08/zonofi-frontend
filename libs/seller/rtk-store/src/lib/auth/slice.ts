@@ -114,13 +114,6 @@ export const userSlice = createSlice({
       state.refreshToken = action.payload;
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
-      console.log('auth success is happening on login on behalf', action);
-      console.log(action);
-      // dispatch(
-      //   userApi.endpoints.trackEvent.initiate({
-      //     eventType: TrackEventType.LOG_IN,
-      //   })
-      // );
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -427,4 +420,3 @@ export const getPushNotificationToken = createSelector(
   getUserAuthState,
   (state) => state.pushNotificationToken
 );
-

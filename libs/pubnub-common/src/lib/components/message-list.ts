@@ -1,11 +1,10 @@
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import { UserEntity, ProperFetchMessagesResponse } from '../types';
-import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
-import { MessageType, ChannelTypeEnum } from '@zonofi/shared';
 import {
   MessageEnvelope,
   MessagePayload,
+  MessageType,
   UserData,
   addUserMetaData,
   dispatch,
@@ -19,8 +18,9 @@ import {
   updateMessagesByChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getPresignedUrl } from '@zonofi/comms-helpers';
 import _ from 'lodash';
+import { getPresignedUrl, setMessageDelivered } from '../functions';
+import { usePrevious } from '../hooks';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -31,23 +31,6 @@ export interface MessageRendererProps {
 }
 
 export interface CommonMessageListProps {
-  children?: ReactNode;
-  /** Set this option to a non-zero value to enable fetching messages from the History API. This feature uses the infinite scrolling pattern and takes a maximum value of 25. */
-  fetchMessages?: number;
-  /** Option to enable rendering reactions that were added to messages. Make sure to also set up reactionsPicker when this option is enabled. */
-  enableReactions?: boolean;
-  /** Option to provide custom welcome messages to replace the default ones. Set to "false" to disable it. */
-  welcomeMessages?: false | MessageEnvelope | MessageEnvelope[];
-  /** Option to provide an extra actions renderer to add custom action buttons to each message. */
-  extraActionsRenderer?: (message: MessageEnvelope) => JSX.Element;
-  /** Option to provide a custom message item renderer if themes and CSS variables aren't enough. */
-  messageRenderer?: (props: MessageRendererProps) => JSX.Element;
-  /** Option to provide a custom message bubble renderer if themes and CSS variables aren't enough. */
-  bubbleRenderer?: (props: MessageRendererProps) => JSX.Element;
-  /** Option to provide a custom file renderer to change how images and other files are shown. */
-  /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
-  filter?: (message: MessageEnvelope) => boolean;
-
   isZoey?: boolean;
 }
 
@@ -101,12 +84,6 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
     Record<string, boolean>
   >({});
 
-  const threadTypes = [
-    ChannelTypeEnum.THREAD,
-    ChannelTypeEnum.ISSUETHREAD,
-    ChannelTypeEnum.CUSTOMERTHREAD,
-  ] as string[];
-
   /*
   /* Helper functions
   */
@@ -128,30 +105,28 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
   */
   const fetchFileUrl = useCallback(
     async (envelope: MessageEnvelope) => {
-      if (isFilePayload(envelope.message)) {
-        const message = envelope?.message as unknown as MessagePayload;
-        if (message?.media?.length) {
-          const { media = [] } = message || {};
-          try {
-            const filePromises = media.map(async (file) => {
-              const presignedUrl = await getPresignedUrl(
-                message?._id,
-                envelope?.channel,
-                pubnub.getUUID(),
-                file,
-                'get'
-              );
-              return { ...file, cUrl: presignedUrl };
-            });
-            const allFiles = await Promise.all(filePromises);
-            message.media = allFiles;
-          } catch (error) {
-            console.error(error);
-            return envelope;
-          }
+      const message = envelope?.message as unknown as MessagePayload;
+      if (message?.media?.length) {
+        const { media = [] } = message || {};
+        try {
+          const filePromises = media.map(async (file) => {
+            const presignedUrl = await getPresignedUrl(
+              message?._id,
+              envelope?.channel,
+              pubnub.getUUID(),
+              file,
+              'get'
+            );
+            return { ...file, cUrl: presignedUrl };
+          });
+          const allFiles = await Promise.all(filePromises);
+          message.media = allFiles;
+        } catch (error) {
+          console.error(error);
+          return envelope;
         }
-        envelope.message = message;
       }
+      envelope.message = message;
       return envelope;
     },
     [pubnub]
@@ -269,18 +244,13 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
     if (!pubnub || !channel) return;
     if (channel === prevChannel) return;
     if (!initMessagesLoaded[channel]) {
-      fetchHistory().then(() => {
-        setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
-      });
+      fetchHistory()
+        .then(() => {
+          setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
+        })
+        .catch((e) => console.error(e));
     }
-  }, [
-    channel,
-    fetchHistory,
-    initMessagesLoaded,
-    messages.length,
-    prevChannel,
-    pubnub,
-  ]);
+  }, [channel, initMessagesLoaded, messages.length, prevChannel]);
 
   useEffect(() => {
     if (!messages?.length || scrolledBottom) return;
@@ -315,6 +285,6 @@ export const useMessageListCore = ({ isZoey }: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
-    isThread: threadTypes.includes(currentChannel?.type),
+    isThread: (currentChannel?.type || '').includes('TH'),
   };
 };

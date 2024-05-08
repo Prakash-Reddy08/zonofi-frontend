@@ -148,6 +148,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
           return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (
             <MoreOptionsTabBarItem
+              key={index}
               onPress={() =>
                 isZonoDigital
                   ? setMoreOptionsPopup(!moreOptionsPopup)
@@ -160,6 +161,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             />
           ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
             <CopilotStep
+              key={index}
               name={TourGuideConfig.five.name}
               order={TourGuideConfig.five.order}
               text={TourGuideConfig.five.text}
@@ -174,6 +176,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             </CopilotStep>
           ) : ZONOAPPROUTES.ORDERS_SCREEN === route.name ? (
             <CopilotStep
+              key={index}
               name={TourGuideConfig.six.name}
               order={TourGuideConfig.six.order}
               text={TourGuideConfig.six.text}
@@ -189,6 +192,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
             </CopilotStep>
           ) : (
             <TabBarItem
+              key={index}
               isFocused={isFocused && bottomSheetIndex === -1}
               label={label}
               options={options}

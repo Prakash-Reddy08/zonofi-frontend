@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { usePubNub } from 'pubnub-react';
-import { UserEntity } from '../types';
+import { UserEntity } from '@zonofi/pubnub-common';
 
 export interface CommonMemberListProps {
   children?: ReactNode;

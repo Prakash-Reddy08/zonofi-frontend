@@ -1,0 +1,114 @@
+import { FlashList } from '@shopify/flash-list/src';
+import { groupMessagesByDay, useMessageListCore } from '@zonofi/pubnub-common';
+import { isEmpty } from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import { globalStyles } from '../styles';
+import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+
+export const MessageList: React.FC = () => {
+  const {
+    channel,
+    fetchHistory,
+    fetchingMessages,
+    messages,
+    prevChannel,
+    prevMessages,
+    pubnub,
+    scrolledBottom,
+    setScrolledBottom,
+    setUnreadMessages,
+    unreadMessages,
+    initMessagesLoaded,
+    isThread,
+    addReaction,
+    removeReaction,
+  } = useMessageListCore({ isZoey: false });
+
+  const [loadMore, setLoadMore] = useState(false);
+
+  async function fetchMoreHistory() {
+    await fetchHistory();
+    setLoadMore(false);
+  }
+
+  useEffect(() => {
+    if (!loadMore || !initMessagesLoaded[channel]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channel, loadMore]);
+
+  const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
+    groupMessagesByDay(messages)
+  ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+    acc.push(k);
+    acc.push(...v);
+    return acc;
+  }, []);
+
+  const updateMetaData = async () => {
+    if (!isEmpty(channel) && !isEmpty(channel))
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: pubnub.getUUID(),
+          filter: `channel.id == "${channel}"`,
+          include: { customFields: true },
+        });
+
+        const currentMetadata = response.data[0];
+        currentMetadata.custom = currentMetadata?.custom || {};
+        currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
+
+        pubnub.objects.setMemberships({
+          uuid: pubnub.getUUID(),
+          channels: [
+            {
+              id: channel,
+              custom: currentMetadata.custom,
+            },
+          ],
+        });
+      } catch (error) {
+        console.error(error);
+      }
+  };
+
+  useEffect(() => {
+    if (prevChannel !== channel || prevMessages?.length !== messages.length)
+      updateMetaData();
+  }, [messages?.length, prevMessages?.length]);
+
+  const stickyHeaderIndices = groupedMessages
+    .map((item, index) => {
+      if (typeof item === 'string') {
+        return index;
+      } else {
+        return null;
+      }
+    })
+    .filter((item) => item !== null) as number[];
+
+  return (
+    <FlashList
+      data={groupedMessages}
+      renderItem={({ item }) => {
+        if (typeof item === 'string') {
+          // Rendering header
+          return <Text>{item}</Text>;
+        } else {
+          // Render item
+          return (
+            <Text>
+              {item.timetoken} - {item.message.type} - {item.message.text}
+            </Text>
+          );
+        }
+      }}
+      stickyHeaderIndices={stickyHeaderIndices}
+      getItemType={(item) => {
+        // To achieve better performance, specify the type based on the item
+        return typeof item === 'string' ? 'sectionHeader' : 'row';
+      }}
+      estimatedItemSize={100}
+    />
+  );
+};

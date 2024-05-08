@@ -1,10 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
-import { loggedInUserType } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '../../helpers';
 import { globalStyles } from '../../styles';
-import { InvoiceMessage, OrderMessage } from '@zonofi/seller-rtk-store';
+import {
+  InvoiceMessage,
+  LoggedInUserType,
+  OrderMessage,
+} from '@zonofi/seller-rtk-store';
 
 const pngUrl = {
   orderCreated:
@@ -40,7 +43,7 @@ interface OrderCardDataProps {
 const OrderCardData = (
   data: any, // Adjust type according to your data
   onActionButton: (type: any) => void, // Adjust type according to your action type
-  loggedInUserType: loggedInUserType, // Adjust type according to your user type
+  loggedInUserType: LoggedInUserType, // Adjust type according to your user type
   buttonIsLoading: { [key: string]: boolean }
 ): Record<string, OrderCardDataProps> => {
   const order = data as OrderMessage;
