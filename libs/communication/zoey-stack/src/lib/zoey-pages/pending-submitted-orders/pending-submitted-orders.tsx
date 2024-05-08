@@ -181,7 +181,11 @@ export const PendingSubmittedOrders: React.FC = () => {
           sortBy: 'orderDate',
           sortDirection: 'DESC',
           filterModel: {
-            status: [status],
+            status: [
+              status,
+              OrderStatusEnum.ADDING_ITEMS,
+              OrderStatusEnum.DRAFT,
+            ],
           },
           includeCFA: true,
           includeCustomer: true,
@@ -214,7 +218,11 @@ export const PendingSubmittedOrders: React.FC = () => {
   }, [response]);
 
   const renderOrderDetails = () => (
-    <ChatActionViewOrderDrawer hideCloseIcon={true} isWindowComponent={true} />
+    <ChatActionViewOrderDrawer
+      hideCloseIcon={true}
+      isZoAIScreen={true}
+      isWindowComponent={true}
+    />
   );
 
   return (
@@ -262,6 +270,7 @@ export const PendingSubmittedOrders: React.FC = () => {
               <AllInclusiveTable
                 columns={columns}
                 data={getRowCellDataMap(orderList || [])}
+                overrideCellWidth={true}
                 // onScrollList={(event: any) => {
                 //   const { scrollTop, clientHeight, scrollHeight } =
                 //     event.currentTarget;

@@ -82,6 +82,7 @@ interface AllInclusiveTableProps {
   tableContainerStyles?: any;
   onScrollList?: any;
   overrideCellWidth?: boolean;
+  isLastColumnFixed?: boolean;
 }
 
 export const AllInclusiveTable = ({
@@ -101,6 +102,7 @@ export const AllInclusiveTable = ({
   tableContainerStyles,
   onScrollList,
   overrideCellWidth,
+  isLastColumnFixed,
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -258,6 +260,13 @@ export const AllInclusiveTable = ({
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
               isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
+            const fixedLastRowStyles = index ===
+              tableInstance.getRowModel().rows.length - 1 &&
+              isLastColumnFixed && {
+                position: 'sticky',
+                zIndex: 9999,
+                top: 35,
+              };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -268,7 +277,11 @@ export const AllInclusiveTable = ({
               <>
                 <tr
                   key={row.id}
-                  style={{ ...getRowStyle(evenRow, row), ...fixedRowStyles }}
+                  style={{
+                    ...getRowStyle(evenRow, row),
+                    ...fixedRowStyles,
+                    ...fixedLastRowStyles,
+                  }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }

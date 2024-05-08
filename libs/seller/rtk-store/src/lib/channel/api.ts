@@ -17,6 +17,7 @@ import {
   RemoveChannelMemberRequest,
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
+  LogZoAIActionsRequest,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
@@ -384,6 +385,15 @@ export const communicationApi = Api.injectEndpoints({
           url: 'hub/communication-v2/api/communicate/forward',
           method: 'POST',
           body: arg,
+        };
+      },
+    }),
+    logZoAIActions: builder.mutation<void, LogZoAIActionsRequest>({
+      query(arg) {
+        return {
+          url: `/bot/api/v1/zoai-actions/${arg.sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg.body,
         };
       },
     }),
