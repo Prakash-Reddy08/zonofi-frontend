@@ -1,5 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
+import uuid from 'react-native-uuid';
+
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
   dispatch,
@@ -19,6 +21,8 @@ import {
   getUser,
   getUserData,
   getCurrentChannel,
+  getZoeyChannel,
+  MessagePayload,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
@@ -42,6 +46,8 @@ import {
   ChatActionCreateInvoiceDrawer,
   ChatActionViewOrderDrawer,
 } from '@zonofi/communication-chats-stack';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import { usePubNub } from 'pubnub-react';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (
@@ -79,9 +85,13 @@ export const PendingSubmittedOrders: React.FC<
   const [logZoAIAction, logZoAIActionResponse] = useLogZoAIActionsMutation();
   const userDetails = useAppSelector(getUserData);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const zoeyChannel = useAppSelector(getZoeyChannel);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
+  const pubnub = usePubNub();
+
+  const { publishMessage } = usePublishMessage(pubnub);
 
   React.useEffect(() => {
     // const payload: LogZoAIActionsRequest = {
@@ -105,14 +115,28 @@ export const PendingSubmittedOrders: React.FC<
     //   logZoAIAction(payload2);
     // };
     return () => {
-      const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
-      const data: any = {
-        type: MessageType.TEXT,
-        channelId: currentChannel?.id,
+      const messageId = uuid.v4() as string;
 
+      const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
+      const message: MessagePayload = {
+        cId: zoeyChannel,
+        sId: userDetails?.id,
+        type: MessageType.TEXT,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          //@ts-ignore
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        _id: messageId,
+        chnType: '',
+        _v: 2,
         text: textMessage,
       };
-      onPublishMessage(MessageType.TEXT, null, textMessage, false);
+      publishMessage(zoeyChannel, message, userDetails?.id);
     };
   }, []);
 
@@ -399,4 +423,4 @@ export const PendingSubmittedOrders: React.FC<
       </div>
     </ZoeyPageContainer>
   );
-};;;;;;;;;
+};
