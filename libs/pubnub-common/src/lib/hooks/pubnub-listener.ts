@@ -1,8 +1,11 @@
 import {
   AddInfoChannelInfo,
   ChannelDetails,
+  ChannelTypeEnum,
   MessageEnvelope,
   MessagePayload,
+  MessageType,
+  PnGcmMessageType,
   UserData,
   addUserMetaData,
   dispatch,
@@ -21,7 +24,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ChannelTypeEnum, MessageType, PnGcmMessageType } from '@zonofi/shared';
 import Pubnub, {
   BaseObjectsEvent,
   MessageActionEvent,
@@ -31,7 +33,7 @@ import Pubnub, {
 } from 'pubnub';
 import { useCallback, useEffect, useMemo } from 'react';
 import _, { cloneDeep, set as setDeep } from 'lodash';
-import { getPresignedUrl, setMessageDelivered } from '@zonofi/pubnub-common';
+import { getPresignedUrl, setMessageDelivered } from '../functions';
 
 export const usePubnubListener = (pubnub: Pubnub) => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -95,7 +97,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
           }
         } else {
           if (msg?.media?.length) {
-            const { media } = msg || {};
+            const { media = [] } = msg || {};
             const filePromises = media?.map(async (file) => {
               const presignedUrl = await getPresignedUrl(
                 msg?._id,
@@ -143,7 +145,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
         console.error(e);
       }
     },
-    [channel, pubnub, sellerWorkspaceId, unReadMessagesCount, usersMeta]
+    [channel, sellerWorkspaceId, unReadMessagesCount, usersMeta]
   );
 
   const handleAction = useCallback(
@@ -180,7 +182,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
             })
           );
         }
-        setMessages(message);
+        setMessages(message as MessageEnvelope);
       } catch (e) {
         console.error(e);
       }
@@ -229,7 +231,7 @@ export const usePubnubListener = (pubnub: Pubnub) => {
       const { data, type } = message;
       if (type === 'channel') {
         const { latestMessage, latestMessageTimeToken, isActive } =
-          data?.['custom'] || {};
+          (data as any)?.['custom'] || {};
         const channelObj: Partial<ChannelDetails> = {
           id: channel,
           latestMessage,

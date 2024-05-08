@@ -269,13 +269,6 @@ export enum NotificationPreference {
   IS_SMS = 'isSms',
 }
 
-export enum LoggedInUserType {
-  PRINCIPAL = 'principal',
-  DISTRIBUTOR = 'distributor',
-  CFA = 'cfa',
-  SALES = 'sales',
-}
-
 export enum AppName {
   PHARMCONNECT = 'pharmconnect',
   ZONO_DIGITAL = 'zono-digital',
