@@ -41,11 +41,11 @@ import {
   useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import {

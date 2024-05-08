@@ -19,6 +19,7 @@ import {
   updateSelectedPrincipal,
   updateCartTab,
   openCartModal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -32,10 +33,7 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface PaymentFeedItemProps {
   item: Event;

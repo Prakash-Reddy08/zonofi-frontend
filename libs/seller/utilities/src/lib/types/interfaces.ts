@@ -176,14 +176,6 @@ export interface NavigationParams {
   channelId?: string;
 }
 
-export type loggedInUserType =
-  | 'principal'
-  | 'distributor'
-  | 'cfa'
-  | 'support'
-  | 'super-admin'
-  | 'sales';
-
 export interface MessageAdditionalInfo {
   channelId: string;
   senderId: string;

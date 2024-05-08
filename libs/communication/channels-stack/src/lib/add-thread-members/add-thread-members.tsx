@@ -26,9 +26,9 @@ import Icon from 'react-native-easy-icon';
 import { updateMessageForThread } from '@zonofi/communication-components';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import { useNavigate } from 'react-router-dom';
 import { AddThreadMembersHeader } from '../add-thread-members-header/add-thread-members-header';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 export interface AddThreadMembersProps {
   open: boolean;

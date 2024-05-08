@@ -1,9 +1,14 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors, getFormattedAmount, OrderStatusTags } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+  OrderStatusTags,
+} from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
@@ -13,11 +18,10 @@ import {
   useAppSelector,
   useLazyDownloadOrderDetailsQuery,
   updateDefaultSelectOrderItems,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import { ActivityIndicator } from 'react-native';
-import { v4 as uuid } from 'uuid';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface OrderSearchCardProps {
   id: string;

@@ -28,7 +28,7 @@ interface OrderCardDataProps {
   title?: string;
   subTitle?: string;
   subHeading?: JSX.Element;
-  image?: any; // Change type according to your image source
+  image?: string; // Change type according to your image source
   infoSection1?: { key: string; value: string }[];
   footerText?: string;
   buttons?: {

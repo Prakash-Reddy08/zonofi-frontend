@@ -3,6 +3,7 @@ import {
   getSelectedCfa,
   getSelectedHeadDivision,
   getSelectedCategory,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -10,7 +11,6 @@ import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import CfaDropDown from '../cfa-drop-down/cfa-drop-down';
 import HeadDivisionDropDown from '../head-division-drop-down/head-division-drop-down';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import CategoryDropDown from '../category-drop-down/category-drop-down';
 
 /* eslint-disable-next-line */

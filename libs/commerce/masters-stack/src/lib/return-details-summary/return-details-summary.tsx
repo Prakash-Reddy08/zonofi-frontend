@@ -11,10 +11,9 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
@@ -26,7 +25,10 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';
-import { FetchReturnOrderDetailsResponse } from '@zonofi/seller-rtk-store';
+import {
+  FetchReturnOrderDetailsResponse,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 interface LRDetails {
   lrNumber?: string;
@@ -84,7 +86,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   category,
   lrError,
   setLRError,
-  downloadFile
+  downloadFile,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -493,8 +495,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'category',
       header: 'Category',
-      value: category
-    }
+      value: category,
+    },
   ];
 
   const renderInput = (

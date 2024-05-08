@@ -12,6 +12,7 @@ import {
   logOut,
   store,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -21,10 +22,10 @@ import {
 } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { getFormattedName, useGetLoggedInUserType } from '../helpers';
+import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
 import React from 'react';
-import { InviteUserType, LoggedInUserType } from '../types';
+import { InviteUserType } from '../types';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -49,10 +50,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const profilePicTag = React.useMemo(() => {
     let tag = user?.workspaceRoles?.[0];
 
-    if (
-      user?.workspaceRoles?.length > 1 &&
-      loggedInUserType === LoggedInUserType.CFA
-    ) {
+    if (user?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
       if (user.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
       } else {

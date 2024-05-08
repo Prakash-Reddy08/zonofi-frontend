@@ -1,5 +1,4 @@
 import {
-  PoSummary,
   getPrincipalWorkspaceDetails,
   useCheckoutOrdersMutation,
   useAppSelector,
@@ -9,12 +8,12 @@ import {
   closeExtendedCartModal,
   closeCartModal,
   getNavigateFunctions,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   Environment,
   OrderImportSourceEnum,
-  OrderStatusEnum,
   Strings,
   ThemeContext,
   colors,
@@ -25,7 +24,6 @@ import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { Text } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {

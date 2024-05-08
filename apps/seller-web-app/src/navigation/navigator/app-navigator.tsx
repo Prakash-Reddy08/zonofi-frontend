@@ -34,6 +34,8 @@ import {
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  useGetLoggedInUserType,
+  LoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -45,8 +47,6 @@ import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
-  useGetLoggedInUserType,
-  loggedInUserType,
   useGlobalKeyboardEvents,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -58,8 +58,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { usePubnubListener } from './pubnub-listener';
-import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
+import {
+  useGetUnreadMessageCount,
+  usePubnubListener,
+} from '@zonofi/pubnub-common';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -521,7 +523,7 @@ function determineShouldSettingsHeaderBeRendered(location: Location) {
 }
 
 function determineShouldSupportAppBeRendered(
-  loggedInUserType: loggedInUserType,
+  loggedInUserType: LoggedInUserType,
   location: Location
 ) {
   if (
@@ -535,7 +537,7 @@ function determineShouldSupportAppBeRendered(
 }
 
 function determineShouldSuperAdminAppBeRendered(
-  loggedInUserType: loggedInUserType,
+  loggedInUserType: LoggedInUserType,
   location: Location
 ) {
   if (

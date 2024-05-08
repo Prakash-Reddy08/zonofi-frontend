@@ -20,7 +20,10 @@ import {
 import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
-import { useGetUnreadMessageCount } from '@zonofi/pubnub-common';
+import {
+  useGetUnreadMessageCount,
+  usePubnubListener,
+} from '@zonofi/pubnub-common';
 
 export const SideDrawerStack: React.FC<{}> = () => {
   const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
@@ -67,6 +70,8 @@ export const SideDrawerStack: React.FC<{}> = () => {
   React.useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
+
+  usePubnubListener(pubnub);
 
   return (
     <Drawer.Navigator

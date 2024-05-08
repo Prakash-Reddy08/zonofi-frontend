@@ -22,6 +22,7 @@ import {
   getSelectedHeadDivision,
   showToast,
   getSelectedCategory,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -39,12 +40,9 @@ import {
   ListInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
 interface EditReturnScreenProps {

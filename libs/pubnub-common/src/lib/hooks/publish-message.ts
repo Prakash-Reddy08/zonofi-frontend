@@ -13,8 +13,8 @@ import {
   getSelectedPrincipalAccount,
   updateScrollToBottom,
   usePublishToBotMutation,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { ChannelTypeEnum } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 
 const updateLatestMessageInChannelMetaData = async (
@@ -81,13 +81,7 @@ export const usePublishMessage = (pubnub: Pubnub) => {
     localFiles?: Media[]
   ) => {
     const channelType = allChannels?.[channel]?.type;
-    const isThread = (
-      [
-        ChannelTypeEnum.CUSTOMERTHREAD,
-        ChannelTypeEnum.ISSUETHREAD,
-        ChannelTypeEnum.THREAD,
-      ] as string[]
-    ).includes(channelType);
+    const isThread = channelType.includes('TH');
 
     try {
       if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {

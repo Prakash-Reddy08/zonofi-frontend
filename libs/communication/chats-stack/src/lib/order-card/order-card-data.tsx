@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react';
 import {
   InvoiceMessage,
+  LoggedInUserType,
   OrderMessage,
   getSelectedPrincipalAccount,
   getWorkspace,
@@ -9,7 +10,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
 import { orderCardImg } from './png';
-import { loggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface OrderCardDataProps {
@@ -32,7 +32,7 @@ export const OrderCardData = (
   theme: Theme,
   data: OrderMessage | InvoiceMessage,
   onActionButton: (type: ChatActionType) => void,
-  loggedInUserType: loggedInUserType,
+  loggedInUserType: LoggedInUserType,
   buttonIsLoading: {
     [key: string]: boolean;
   }

@@ -10,7 +10,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
-  OrderStatusTags
+  OrderStatusTags,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -33,16 +33,14 @@ import {
   updateSelectedCustomerDetails,
   getNavigateFunctions,
   CreateReturnRequest,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
 import { useNavigate } from 'react-router-dom';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
@@ -104,10 +102,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-  const loggeInUserType = useGetLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
 
   const navigate = useNavigate();
-  const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const isUserPermittedToUpdateReturns = useGetIsUserPermitted(['claim_write']);
 
@@ -126,8 +123,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
   const disableDownload =
-    (loggeInUserType === 'principal' && status === 'SUBMITTED') ||
-    (loggeInUserType === 'distributor' && status === 'DRAFT') ||
+    (loggedInUserType === 'principal' && status === 'SUBMITTED') ||
+    (loggedInUserType === 'distributor' && status === 'DRAFT') ||
     !skuCount;
 
   const returnId = useMemo(
@@ -565,7 +562,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       </>
     );
 
-    switch (loggeInUserType) {
+    switch (loggedInUserType) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
@@ -863,7 +860,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 58,
-    maxWidth: '110vw'
+    maxWidth: '110vw',
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   button: {

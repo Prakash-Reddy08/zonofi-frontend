@@ -19,6 +19,7 @@ import {
   useCartSummaryMutation,
   getCartSummary,
   useLazyListCartQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -31,7 +32,7 @@ import {
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -46,7 +47,6 @@ import {
   ProductSearchCard,
   ProductsList,
 } from '@zonofi/commerce-masters-stack';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
   const navigate = useNavigate();

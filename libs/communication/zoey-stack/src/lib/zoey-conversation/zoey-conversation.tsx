@@ -21,14 +21,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
-  PendingInvoices,
   PendingSubmittedOrders,
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import { MessageType } from '@zonofi/shared';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import moment from 'moment';
-import { useMessageListCore } from '@zonofi/pubnub-common';
+import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
 
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();

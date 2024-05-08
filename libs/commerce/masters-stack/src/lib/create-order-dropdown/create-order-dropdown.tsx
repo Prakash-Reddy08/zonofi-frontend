@@ -5,11 +5,9 @@ import {
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CustomPopUp,
   CustomSvg,
   ThemeContext,
@@ -19,7 +17,7 @@ import {
   Environment,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
@@ -60,47 +58,45 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   return (
     <CustomPopUp
       icon={
-        <>
-          {isPharmConnect ? (
-            <>
-              Create Order&nbsp;&nbsp;
-              <CustomSvg
-                svg={SVGS.DropDown}
-                colors={{
-                  fill: isCfa ? colors.white.color : colors.steelBlue.color,
-                }}
-              />
-            </>
-          ) : (
-            <View
+        isPharmConnect ? (
+          <>
+            Create Order&nbsp;&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: isCfa ? colors.white.color : colors.steelBlue.color,
+              }}
+            />
+          </>
+        ) : (
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
               style={{
-                backgroundColor: '#E8F4FA',
-                borderWidth: 2,
-                borderColor: '#2C9AD9',
-                borderRadius: 4,
-                borderStyle: 'solid',
-                padding: 8,
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
             >
-              <Text
-                style={{
-                  color: '#2C9AD9',
-                  fontSize: 15,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  fontWeight: theme.fontConfig.semiBold.fontWeight,
+              Create Order&nbsp;&nbsp;
+              <CustomSvg
+                svg={SVGS.SmallDropdown}
+                colors={{
+                  fill: '#2C9AD9',
                 }}
-              >
-                Create Order&nbsp;&nbsp;
-                <CustomSvg
-                  svg={SVGS.SmallDropdown}
-                  colors={{
-                    fill: '#2C9AD9',
-                  }}
-                />
-              </Text>
-            </View>
-          )}
-        </>
+              />
+            </Text>
+          </View>
+        )
       }
       iconStyles={{
         padding: 10,

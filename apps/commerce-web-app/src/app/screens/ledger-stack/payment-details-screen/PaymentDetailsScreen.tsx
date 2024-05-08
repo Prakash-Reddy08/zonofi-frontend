@@ -12,7 +12,7 @@ import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
-  getWorkspaceId,
+  useGetLoggedInUserType,
   PaymentInvoiceMap,
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
@@ -24,7 +24,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 import LinearGradient from 'react-native-linear-gradient';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 
 export const PaymentDetailsScreen: React.FC = () => {
@@ -112,8 +111,14 @@ export const PaymentDetailsScreen: React.FC = () => {
           goBack={() => {
             navigate(goBackPath, { state: location.state });
           }}
-          status={location?.state?.paymentId ? response?.data?.status ?? '' : undefined}
-          totalRecords={String(response?.data?.paymentInvoiceMap?.length) ?? '0'}
+          status={
+            location?.state?.paymentId
+              ? response?.data?.status ?? ''
+              : undefined
+          }
+          totalRecords={
+            String(response?.data?.paymentInvoiceMap?.length) ?? '0'
+          }
         />
         <PaymentDetailsSummary paymentDetails={response?.data} />
       </View>

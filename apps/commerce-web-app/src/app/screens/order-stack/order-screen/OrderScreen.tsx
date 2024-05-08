@@ -24,6 +24,7 @@ import {
   ListOrderRequest,
   useOrdersFiltersMutation,
   OrderFilterRequest,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -45,7 +46,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
-  useGetLoggedInUserType,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';

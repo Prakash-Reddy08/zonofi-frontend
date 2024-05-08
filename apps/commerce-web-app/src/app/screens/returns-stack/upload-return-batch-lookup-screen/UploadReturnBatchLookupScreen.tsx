@@ -28,10 +28,9 @@ import { UploadReturnScreen } from '../upload-return-screen/UploadReturnScreen';
 import { BatchNumberLookupScreen } from '../batch-number-lookup-screen/BatchNumberLookupScreen';
 import { useNavigate } from 'react-router-dom';
 import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Toast } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const UploadReturnBatchLookupScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

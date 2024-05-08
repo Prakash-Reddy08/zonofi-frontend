@@ -5,8 +5,8 @@ import { downloadReturnOrder } from './download-return-order';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const ReturnOrderDownLoadComponent = ({
   returnOrderId,
@@ -25,10 +25,16 @@ export const ReturnOrderDownLoadComponent = ({
 
   const userType = useGetLoggedInUserType();
 
-  const disableDownload = (userType === 'principal' && status === 'SUBMITTED') || (userType === 'distributor' && status === 'DRAFT') || !batchCount
+  const disableDownload =
+    (userType === 'principal' && status === 'SUBMITTED') ||
+    (userType === 'distributor' && status === 'DRAFT') ||
+    !batchCount;
 
   return (
-    <TouchableOpacity style={{opacity: disableDownload ? 0.3 : 1 }} disabled={disableDownload}>
+    <TouchableOpacity
+      style={{ opacity: disableDownload ? 0.3 : 1 }}
+      disabled={disableDownload}
+    >
       <DownloadButton
         summaryText={'Return Summary'}
         invoices={[]}

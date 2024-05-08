@@ -37,14 +37,12 @@ import {
   useDeletePoFileMutation,
   getToken,
   MappingEventResponse,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _, { isArray } from 'lodash';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 /* eslint-disable-next-line */

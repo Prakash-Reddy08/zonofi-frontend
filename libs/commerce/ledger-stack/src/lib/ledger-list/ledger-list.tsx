@@ -1,9 +1,9 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import {
+  PartyAccountBook,
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,

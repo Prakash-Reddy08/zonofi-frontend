@@ -1,6 +1,9 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  dispatch,
+  updateChatActionDrawer,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
   FileUploadOutput,

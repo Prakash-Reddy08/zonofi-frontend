@@ -28,7 +28,6 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
@@ -42,7 +41,6 @@ import {
   SchemeListMessage,
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
-import _ from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -83,19 +81,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
   const {
-    text: msgText,
-    media: msgMedia,
+    text: msgText = '',
+    media: msgMedia = [],
     fileUrl,
     data,
     source,
     template,
     rFor,
-    _id,
   } = message || {};
   const whatsappTemplateData = useAppSelector(getWhatsappTemplateData);
   const messages = useAppSelector(getCurrentChannelMessages(channel));
 
-  const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
+  const deletedMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
   const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
     .actionTimetoken as string;
@@ -103,10 +100,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     Object.entries(messageUpdated).pop() || []
   ).shift() as string;
   const initialText = editedText || msgText || '';
-  const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+  const [mediaIds, setMediaIds] = useState<string[]>(deletedMediaIds);
 
   const media = useMemo(
-    () => msgMedia?.filter((media) => !mediaIds.includes(media._id)),
+    () => msgMedia?.filter((media) => !mediaIds.includes(media?._id || '')),
     [mediaIds, msgMedia]
   );
 
@@ -141,10 +138,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           action: { type: 'updated', value: text },
         });
       }
-      if (mediaIds.length !== initialMediaIds.length) {
+      if (mediaIds.length !== deletedMediaIds.length) {
         await Promise.all(
           mediaIds
-            .filter((id) => !initialMediaIds.includes(id))
+            .filter((id) => !deletedMediaIds.includes(id))
             .map(deleteMedia)
         );
       }
@@ -155,7 +152,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onCancelEdit = () => {
-    setMediaIds(initialMediaIds);
+    setMediaIds(deletedMediaIds);
     onCloseEdit && onCloseEdit();
   };
 
@@ -214,7 +211,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       [],
       '',
       id,
-      currentChannel?.customerId
+      currentChannel?.customerId || ''
     );
   };
 

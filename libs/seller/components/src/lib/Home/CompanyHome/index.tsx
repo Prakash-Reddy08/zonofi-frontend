@@ -15,8 +15,8 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',
@@ -212,7 +212,7 @@ export const CompanyHome: React.FC = () => {
                 styles.gap20,
               ]}
             >
-              {/* <SalesReportChart minWidth={420} /> */}
+              <SalesReportChart minWidth={420} />
               <OTIFChart companyName={companyName} minWidth={420} />
               <TopSellingItems
                 headerText="Top 5 Moving Products"

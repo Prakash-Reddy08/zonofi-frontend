@@ -16,9 +16,9 @@ import {
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -66,7 +66,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             style={{ ...theme.fontConfig.medium }}
           >
             <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            Zoey Ai
+            ZöAI
           </Button>
         </div>
       ) : null}

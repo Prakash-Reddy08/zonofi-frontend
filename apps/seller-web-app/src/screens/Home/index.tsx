@@ -1,9 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-  usePushNotificationService,
-} from '@zonofi/seller-utilities';
+import { usePushNotificationService } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getIsAuthenticated,
@@ -14,6 +10,7 @@ import {
   updatePushNotificationToken,
   useAppSelector,
   useUpdateFCMTokenMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
 import { Environment, getConfigValue } from '@zonofi/shared';

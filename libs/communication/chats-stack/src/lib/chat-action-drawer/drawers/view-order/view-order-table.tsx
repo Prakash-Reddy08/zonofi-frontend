@@ -1,8 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
@@ -18,6 +15,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;

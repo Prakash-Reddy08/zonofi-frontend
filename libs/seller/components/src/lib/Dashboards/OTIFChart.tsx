@@ -29,10 +29,10 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCalculatedAmount, getCalculatedValue } from '@zonofi/shared';
 
 interface Data {
@@ -87,7 +87,7 @@ const SimpleBarChart: React.FC<SimpleBarChartProps> = ({
     <ResponsiveContainer width={'100%'} height={300} debounce={50}>
       <BarChart data={data} layout="vertical">
         <CartesianGrid horizontal={false} />
-        <XAxis
+        {/* <XAxis
           xAxisId={0}
           axisLine={false}
           tickLine={false}
@@ -103,9 +103,9 @@ const SimpleBarChart: React.FC<SimpleBarChartProps> = ({
           tickLine={false}
           dataKey={yKey}
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
-        />
+        /> */}
         <Tooltip />
-        <Bar layout="horizontal" dataKey={xKey} barSize={34} color="#4481B4">
+        {/* <Bar layout="horizontal" dataKey={xKey} barSize={34} color="#4481B4">
           {data.map((d, index) => {
             return (
               <Cell
@@ -115,7 +115,7 @@ const SimpleBarChart: React.FC<SimpleBarChartProps> = ({
               />
             );
           })}
-        </Bar>
+        </Bar> */}
       </BarChart>
     </ResponsiveContainer>
   );

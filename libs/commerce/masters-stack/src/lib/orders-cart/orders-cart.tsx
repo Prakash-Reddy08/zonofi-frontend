@@ -25,6 +25,7 @@ import {
   getLinkedWorkspaces,
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -36,8 +37,6 @@ import {
   getFormattedAmount,
   hash,
   titleTruncate,
-  TogglePopUp,
-  Strings,
 } from '@zonofi/shared';
 import _, { isArray, isEmpty } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
@@ -46,7 +45,6 @@ import ProductDetailsDrawer from '../product-details-drawer/product-details-draw
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

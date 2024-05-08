@@ -22,6 +22,7 @@ import {
   POLineData,
   getSearchActive,
   EditLineData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -31,7 +32,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';

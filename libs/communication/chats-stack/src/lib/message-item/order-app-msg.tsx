@@ -18,12 +18,11 @@ import {
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
-  OrderMessage,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
 interface OrderAppMsg {

@@ -27,6 +27,7 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   DivisionAddDrawer,
@@ -39,7 +40,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';

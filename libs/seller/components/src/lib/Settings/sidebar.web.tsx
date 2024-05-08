@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useNavigate } from 'react-router-dom';
@@ -13,11 +12,11 @@ import {
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   getWorkspace,
   useAppSelector,
   getKycStatus,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 export default (props) => {

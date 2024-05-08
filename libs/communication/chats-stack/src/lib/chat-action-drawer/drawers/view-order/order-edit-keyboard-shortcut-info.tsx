@@ -1,8 +1,8 @@
 import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { Modal, ThemeContext } from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { COMMS_PNGS } from '@zonofi/communication-components';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface KeyboardShortcutInfoProps {
   showKeyboardShortcuts: boolean;

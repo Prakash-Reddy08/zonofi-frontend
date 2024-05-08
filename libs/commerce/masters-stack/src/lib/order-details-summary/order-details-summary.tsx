@@ -1,4 +1,7 @@
-import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import {
+  CreateOrderResponse,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
   ThemeContext,
@@ -11,7 +14,6 @@ import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
 import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -78,14 +80,16 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-    ...(showCreditLimit ? [
-      {
-          id: 'creditLimit',
-          header: 'Credit Limit',
-          value:  creditLimit ?? '0',
-          bold: true,
-      }
-  ] : []),
+    ...(showCreditLimit
+      ? [
+          {
+            id: 'creditLimit',
+            header: 'Credit Limit',
+            value: creditLimit ?? '0',
+            bold: true,
+          },
+        ]
+      : []),
     {
       id: 'distributor',
       header: 'Distributor',

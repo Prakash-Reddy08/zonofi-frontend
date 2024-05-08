@@ -3,10 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { PNGS } from '../../Assets';
 import { colors } from '@zonofi/shared';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -18,6 +15,7 @@ import {
   getPrincipalWorkspaceDetails,
   dispatch,
   updateCreateReturnFromHome,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 export const ClaimEmptyState = () => {

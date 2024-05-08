@@ -14,7 +14,7 @@ export const groupMessagesByDay = (messages: MessageEnvelope[]) => {
       const date = new Date(
         Number(message.timetoken) / 10000
       ).toLocaleDateString('en-US', timeZone ? { timeZone } : {});
-      const curr = moment(date, 'D/M/YYYY').format('YYYY-MM-DD');
+      const curr = moment(date, 'M/D/YYYY').format('YYYY-MM-DD');
       const dateKey = new Date(curr).getTime() + '0000';
       if (!acc[dateKey]) {
         acc[dateKey] = [];

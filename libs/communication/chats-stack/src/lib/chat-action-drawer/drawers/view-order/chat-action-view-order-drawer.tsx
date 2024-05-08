@@ -13,6 +13,7 @@ import {
   useEditOrderMutation,
   OrderLine,
   showToast,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ErrorVariants,
@@ -24,10 +25,7 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
@@ -232,6 +230,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
+    console.log(orderId, open, actionDrawer, 'CHECKING ORDER ID');
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open]);
@@ -402,6 +401,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   useEffect(() => {
     if (data?.lines?.length !== 0) {
       setFilteredData(data?.lines || []);
+      console.log('IM setting Filtered DATA', data?.lines);
     }
   }, [data]);
 
@@ -438,6 +438,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const windowComponent = (mainComponent) => {
     return mainComponent;
   };
+
+  console.log(filteredData, 'THIS IS FILTERD DATA 1');
 
   const mainComponent = (
     <>

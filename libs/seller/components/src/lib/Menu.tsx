@@ -13,14 +13,12 @@ import {
   useAppSelector,
   useLogoutMutation,
   useLazyGetHierarchyListQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetIsUserPermitted,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import ProtectedTouchableOpacity from '../../../design-system/src/lib/ProtectedTouchableOpacity/protected-touchable-opacity';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 export interface MenuProps {
   disabled?: boolean;
 }
@@ -320,7 +318,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '100%',
     marginHorizontal: 0,
-    paddingHorizontal: 15
+    paddingHorizontal: 15,
   },
   divider: {
     width: '90%',

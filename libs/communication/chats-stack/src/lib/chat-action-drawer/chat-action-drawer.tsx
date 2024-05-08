@@ -1,7 +1,6 @@
 import React from 'react';
 import { ChatActionType, MessageType } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import {
   MessagePayload,
   TrackEventType,
@@ -24,13 +23,13 @@ import {
   ChatActionSchemesDrawer,
   ChatActionSendPaymentLink,
   ChatActionViewInvoiceDrawer,
-  ChatActionViewOrderDrawer,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
   ChatDrawerForSendTemplate,
 } from './drawers';
 import './chat-action-drawer.scss';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

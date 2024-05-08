@@ -28,6 +28,7 @@ import {
   getWorkspaceId,
   getSelectedCategory,
   getSelectedPrincipalAccount,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -40,10 +41,7 @@ import {
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 interface ViewReturnDetailsScreenProps {
   isEdit: boolean;

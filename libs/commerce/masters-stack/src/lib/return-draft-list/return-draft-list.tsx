@@ -3,6 +3,7 @@ import {
   BatchSearchResponse,
   CreateReturnData,
   ErrorVariants,
+  LoggedInUserType,
   dispatch,
   getSelectedCategory,
   showToast,
@@ -13,7 +14,6 @@ import {
   canAddChild,
   getReturnRowStyle,
   getReturnType,
-  loggedInUserType,
   typeList,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -45,7 +45,7 @@ export interface ReturnDraftListProps {
   headDivisionId: string;
   customerId: string;
   isEdit?: boolean;
-  loggedInUserType?: loggedInUserType;
+  loggedInUserType?: LoggedInUserType;
   category?: string;
   status?: string;
 }

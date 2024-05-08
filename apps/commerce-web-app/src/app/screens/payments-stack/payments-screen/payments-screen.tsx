@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, Platform } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
@@ -20,15 +20,11 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
 } from '@zonofi/shared';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
   getSearchKey,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   updateColumnToggleState,
@@ -37,6 +33,7 @@ import {
   getWorkspaceId,
   PaymentList,
   useLazyGetPaymentDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {

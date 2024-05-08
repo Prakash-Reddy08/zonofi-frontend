@@ -8,7 +8,6 @@ import {
   colors,
   TableSkeleton,
 } from '@zonofi/shared';
-
 import {
   useAppSelector,
   getWorkspaceId,
@@ -18,11 +17,9 @@ import {
   getWorkspace,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,

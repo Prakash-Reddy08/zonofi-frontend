@@ -42,6 +42,7 @@ import {
   updateSelectedHeadDivision,
   getConfigByTableKey,
   updateSelectedCategory,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -53,7 +54,6 @@ import _ from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 
