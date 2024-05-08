@@ -29,8 +29,7 @@ import {
   COMMS_SVGS,
   updateMessageForThread,
 } from '@zonofi/communication-components';
-import { usePublishMessage } from '@zonofi/comms-helpers';
-import { isOwnMessage } from '@zonofi/pubnub-common';
+import { isOwnMessage, usePublishMessage } from '@zonofi/pubnub-common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -69,7 +68,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const loggedInUser = useGetLoggedInUserType();
 
   const { message, actions, channel, timetoken, uuid } = envelope;
-  const publishFunction = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage(pubnub);
 
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -161,7 +160,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
           const updatedMessage = updateMessageForThread(envelope);
-          publishFunction.publishMessage(threadId, updatedMessage, uuid);
+          publishMessage(threadId, updatedMessage, uuid);
           pubnub.addMessageAction({
             channel: channel,
             messageTimetoken: timetoken as string,

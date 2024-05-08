@@ -16,10 +16,10 @@ import {
   OrderStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
-import { getOrderCardVariant } from '@zonofi/comms-helpers';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { getOrderCardVariant } from '@zonofi/pubnub-common';
 
 interface OrderCardProps {
   data: OrderMessage | InvoiceMessage;

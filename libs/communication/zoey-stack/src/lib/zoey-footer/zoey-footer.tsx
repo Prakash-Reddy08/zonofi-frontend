@@ -18,7 +18,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/comms-helpers';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 import { usePubNub } from 'pubnub-react';
 
 export const ZoeyFooter: React.FC = () => {
