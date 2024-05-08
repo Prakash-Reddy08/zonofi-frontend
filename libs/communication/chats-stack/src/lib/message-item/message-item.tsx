@@ -6,11 +6,12 @@ import {
 import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
-import { isOwnMessage, setMessageSeen } from '@zonofi/communication-components';
+import { setMessageSeen } from '@zonofi/communication-components';
 import { MessageType } from '@zonofi/shared';
 import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from './message-content';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 
 interface MessageItemProps {
   envelope: MessageEnvelope;

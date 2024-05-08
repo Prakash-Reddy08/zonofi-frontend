@@ -8,6 +8,7 @@ import {
   LoggedInUserType,
   OrderMessage,
 } from '@zonofi/seller-rtk-store';
+
 const pngUrl = {
   orderCreated:
     'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
