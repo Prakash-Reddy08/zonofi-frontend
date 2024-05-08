@@ -66,7 +66,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             style={{ ...theme.fontConfig.medium }}
           >
             <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-            Zoey Ai
+            ZöAI
           </Button>
         </div>
       ) : null}

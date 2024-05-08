@@ -131,7 +131,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
               style={theme.fontConfig.regular}
               className="username comms-font-size-small"
             >
-              {fName === 'bot' ? 'Zoey AI' : fName || '-'}
+              {fName === 'bot' ? 'ZöAI' : fName || '-'}
             </div>
           </div>
         )}
