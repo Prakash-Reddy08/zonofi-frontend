@@ -484,6 +484,7 @@ export enum OrderStatusEnum {
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
 }
 
 export enum ReturnStatusEnum {

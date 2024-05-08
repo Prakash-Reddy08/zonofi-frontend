@@ -4,7 +4,7 @@ import { FAB, Portal } from 'react-native-paper';
 import { IconSource } from 'react-native-paper/lib/typescript/components/Icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
+import { fontConfig } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface FabGroupProps {

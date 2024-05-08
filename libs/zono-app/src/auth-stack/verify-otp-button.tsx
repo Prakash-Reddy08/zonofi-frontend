@@ -1,0 +1,195 @@
+import React from 'react';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import {
+  authenticate,
+  dispatch,
+  getCustomerInvite,
+  getEmailOtp,
+  getOtp,
+  store,
+  useAppSelector,
+  useLazyGetAllAssignedCustomersQuery,
+  useLazyGetWorkspaceQuery,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
+import { AuthErrorState, AuthState, InviteUserType } from '../types';
+import _ from 'lodash';
+import { GradientButton } from '../common';
+import { colors } from '../styles';
+
+interface VerifyOtpButtonProps {
+  mfaStatus: boolean;
+  error: AuthErrorState;
+  setError: (val: AuthErrorState) => void;
+  navigation: any;
+  authState: AuthState;
+  setAuthState: (val: AuthState) => void;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite: boolean;
+}
+
+export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
+  mfaStatus,
+  error,
+  setError,
+  navigation,
+  authState,
+  setAuthState,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite,
+}) => {
+  const { channel, inputValue, firstVerified, otp } = authState;
+
+  const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
+  const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
+
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const customerInvite = useAppSelector(getCustomerInvite);
+  const customerInviteIsMobile = customerInvite?.isMobile ?? true;
+
+  const clearOtp = () => {
+    setAuthState({ ...authState, otp: '' });
+  };
+
+  const onSubmit = () => {
+    const payload = {
+      mfaStatus: mfaStatus,
+      otp: otp,
+      authChannel: channel,
+    };
+    if (channel === 'mobile') {
+      verifyOtp({
+        ...payload,
+        mobile: inputValue,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
+    } else {
+      verifyOtp({
+        ...payload,
+        email: inputValue,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
+      const attemptsLeft = verifyUserResponse.data.attemptsLeft;
+      const message = verifyUserResponse.data.message;
+      const timeLeft = verifyUserResponse.data.timeLeft;
+      const alertMessage = verifyUserResponse.data.alertMessage;
+      const uom = verifyUserResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError({
+          ...error,
+          disabled: false,
+          errorMessage: `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`,
+        });
+        if (attemptsLeft === 0 && timeLeft) {
+          clearOtp();
+          setError({
+            disabled: true,
+            errorMessage: message,
+            resendCode: false,
+            locked: { timeLeft, uom },
+          });
+        }
+      } else if (alertMessage) {
+        setError({
+          ...error,
+          errorMessage: alertMessage,
+        });
+        clearOtp();
+      } else {
+        if (channel === 'email' && !customerInviteIsMobile) {
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN, {
+            email: inputValue,
+          });
+        } else if (firstVerified || !mfaStatus) {
+          fetchWorkspaces();
+        } else if (authState.channelNotAvailable !== 'none') {
+          navigation.navigate(ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN, {
+            channel: authState.channelNotAvailable,
+            existingContact:
+              authState.channel === 'email'
+                ? verifyUserResponse?.data?.email
+                : verifyUserResponse?.data?.mobile,
+          });
+        } else {
+          if (authState.channel === 'email') {
+            setAuthState({
+              firstVerified: true,
+              channel: 'mobile',
+              inputValue: verifyUserResponse?.data?.mobile,
+              otp: getOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
+            });
+          } else {
+            setAuthState({
+              firstVerified: true,
+              channel: 'email',
+              inputValue: verifyUserResponse?.data?.email,
+              otp: getEmailOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
+            });
+          }
+        }
+      }
+    } else if (verifyUserResponse.isError && verifyUserResponse.error) {
+      setError({
+        ...error,
+        disabled: false,
+        // @ts-ignore
+        errorMessage: verifyUserResponse.error?.data?.message,
+      });
+    }
+  }, [verifyUserResponse]);
+
+  React.useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        const workspace = workspaces.data[0];
+        const isCfa =
+          verifyUserResponse.data.inviteUserType === InviteUserType.CFA;
+        const isPrincipal =
+          _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
+
+        const isSalesGuy =
+          verifyUserResponse.data.inviteUserType === InviteUserType.SALES;
+
+        if (isSalesGuy) {
+          // to store data related to sale's assigned cutomers in redux for home screen charts
+          fetchAllAssignedCustomer({
+            inviteId: verifyUserResponse.data.inviteId,
+            workspaceId: verifyUserResponse.data.workspaceId,
+          });
+        }
+
+        if ((isCfa || isPrincipal) && !isSalesGuy) {
+          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
+            errorState: {
+              errorMessage: 'Permission Restricted!',
+            },
+          });
+        } else {
+          if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
+            onVerifyOtpSuccessCustomNavigation();
+          } else {
+            dispatch(authenticate());
+          }
+        }
+      }
+    }
+  }, [workspaces]);
+  return (
+    <GradientButton
+      onPress={onSubmit}
+      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
+      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
+      disabled={error?.disabled}
+      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+    />
+  );
+};

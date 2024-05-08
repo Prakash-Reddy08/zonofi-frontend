@@ -1,4 +1,4 @@
-import { CustomerDrawerKey, DrawerConfigValues } from '@zonofi/shared';
+import { DrawerConfigValues } from '../model';
 
 export const ChatCustomerDrawer: Record<any, DrawerConfigValues> = {
   details: {

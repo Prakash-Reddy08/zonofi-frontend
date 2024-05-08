@@ -1,6 +1,6 @@
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Header } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { colors } from '@zonofi/seller-design-system';
+import { Header, fontConfig } from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';

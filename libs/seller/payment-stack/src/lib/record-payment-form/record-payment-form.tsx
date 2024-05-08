@@ -1,6 +1,6 @@
 import { FormKeys } from '@zonofi/seller-utilities';
 import { widthPercentageToDPBoundsViewPort } from '@zonofi/shared';
-import { FormValue, Inputs } from '@zonofi/zono-money-helpers';
+import { FormValue, Inputs } from '@zonofi/shared';
 import _, { cloneDeep } from 'lodash';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';

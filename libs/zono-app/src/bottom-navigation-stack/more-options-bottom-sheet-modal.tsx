@@ -1,0 +1,131 @@
+import BottomSheet, {
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints
+} from '@gorhom/bottom-sheet';
+import {
+  getBottomTabBarHeight,
+  useAppSelector
+} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../assets';
+import { BlurBackground } from '../common';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { colors, globalStyles } from '../styles';
+
+interface MoreOptionBottomSheetModalProps {
+  onChange: (index: number) => void;
+  activeIndex: number;
+  navigation: any;
+  backdrop?: boolean;
+  onBackDropClick?: () => void;
+}
+
+export const MoreOptionBottomSheetModal = forwardRef(
+  (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
+    const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+    const bottomInsets = React.useMemo(
+      () => bottomTabBarHeight,
+      [bottomTabBarHeight]
+    );
+    const { onChange, activeIndex, navigation, backdrop, onBackDropClick } =
+      props;
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+    const Blur = React.useCallback(() => {
+      return backdrop && <BlurBackground onPress={onBackDropClick} />;
+    }, [backdrop]);
+
+    const MoreOptionsConfig = {
+      INVOICES: {
+        icon: SVGS.Invoices,
+        label: Strings.INVOICES,
+        onPress: () =>
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_SCREEN,
+          }),
+      },
+      MYACCOUNT: {
+        icon: SVGS.MyAccount,
+        label: Strings.MY_ACC,
+        onPress: () => {
+          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+            screen: ZONOAPPROUTES.ACCOUNT_SCREEN,
+          });
+        },
+      },
+      HELP: {
+        icon: SVGS.Help,
+        label: Strings.HELP,
+        onPress: () => {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.HELP_SCREEN,
+          });
+        },
+      },
+    };
+
+    return (
+      <BottomSheet
+        ref={ref}
+        index={-1}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        style={[globalStyles.shadowEffect]}
+        bottomInset={bottomInsets}
+        onChange={onChange}
+        backdropComponent={Blur}
+        onClose={onBackDropClick}
+        enablePanDownToClose
+      >
+        <BottomSheetView onLayout={handleContentLayout}>
+          <View style={[globalStyles.pB40, globalStyles.pT16]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                globalStyles.alignSelfCenter,
+                globalStyles.pB20,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.MORE_OPTIONS}
+            </Text>
+            <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
+              {Object.values(MoreOptionsConfig).map((val) => (
+                <TouchableOpacity
+                  style={[
+                    globalStyles.alignItemsCenter,
+                    globalStyles.justifyContentCenter,
+                  ]}
+                  onPress={async () => {
+                    // @ts-ignore
+                    await ref?.current?.close();
+                    onBackDropClick();
+                    val.onPress();
+                  }}
+                >
+                  {<val.icon height={40} width={40} />}
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium12,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {val.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </BottomSheetView>
+      </BottomSheet>
+    );
+  }
+);

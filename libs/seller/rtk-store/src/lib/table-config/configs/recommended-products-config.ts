@@ -1,4 +1,4 @@
-import { ColumnConfig, RecommendedProductsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, RecommendedProductsColumnKey } from '../model';
 
 export const recommendedProductsConfig: Record<
   RecommendedProductsColumnKey,
@@ -16,7 +16,11 @@ export const recommendedProductsConfig: Record<
   pts: { name: 'PTS', sortField: 'unitPrice', alignment: 'flex-end' },
   margin: { name: 'Margin', sortField: 'marginValue', alignment: 'flex-end' },
   tax: { name: 'Tax', alignment: 'flex-end' },
-  total: { name: 'Total', sortField: 'linePriceWithTax', alignment: 'flex-end' },
+  total: {
+    name: 'Total',
+    sortField: 'linePriceWithTax',
+    alignment: 'flex-end',
+  },
   packSize: { name: 'Pck Size', alignment: 'flex-end' },
   recommendedQty: { name: 'R.Qty', alignment: 'flex-end' },
 };

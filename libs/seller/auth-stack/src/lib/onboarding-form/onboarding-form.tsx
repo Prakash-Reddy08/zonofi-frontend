@@ -206,6 +206,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
           <View style={styles.center}>
             <img
               src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+              // @ts-ignore
               style={{
                 ...styles.brandLogo,
                 width: isPharmConnect ? '15vw' : '8vw',
@@ -450,6 +451,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
 });

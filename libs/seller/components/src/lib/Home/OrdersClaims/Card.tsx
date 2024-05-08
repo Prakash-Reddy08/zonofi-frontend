@@ -72,7 +72,6 @@ export const Card: React.FC<CardProps> = ({
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
 
-
   const renderHeader = (type) => {
     let headerLeft = '';
     let headerRight = '';
@@ -83,7 +82,8 @@ export const Card: React.FC<CardProps> = ({
         headerRight = 'Order Number';
       }
     } else if (type === CardVariants.CLAIMS) {
-      headerLeft = connectedPOD.pod === 'pharmConnect' ? 'Latest Return' : 'Latest Claim';
+      headerLeft =
+        connectedPOD.pod === 'pharmConnect' ? 'Latest Return' : 'Latest Claim';
       if (!isEmpty) {
         headerRight = 'Claims Number';
       }
@@ -461,6 +461,7 @@ export const Card: React.FC<CardProps> = ({
             <ActivityIndicator
               color="#9295A5"
               size={'large'}
+              // @ts-ignore
               style={{
                 height: '9.25vh',
                 flex: 1,

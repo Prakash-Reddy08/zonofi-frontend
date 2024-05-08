@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaReturnsAllColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaReturnsAllColumnKey } from '../../model';
 
 export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },

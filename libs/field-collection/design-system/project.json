@@ -1,11 +1,12 @@
 {
+  "name": "field-collection-design-system",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/design-system/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": [
@@ -14,13 +15,12 @@
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": [
         "{workspaceRoot}/coverage/libs/field-collection/design-system"
       ],
       "options": {
-        "jestConfig": "libs/field-collection/design-system/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/field-collection/design-system/jest.config.ts"
       }
     }
   }

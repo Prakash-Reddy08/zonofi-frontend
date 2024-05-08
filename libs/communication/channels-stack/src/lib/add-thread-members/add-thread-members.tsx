@@ -17,11 +17,11 @@ import {
   PlainButton,
   ThemeContext,
   globalStyles,
+  WarningModal,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { AddMembers } from '../add-members/add-members';
-import WarningModal from '../warning-modal/warning-modal';
 import Icon from 'react-native-easy-icon';
 import { updateMessageForThread } from '@zonofi/communication-components';
 import _ from 'lodash';

@@ -20,7 +20,6 @@ import {
   getWorkspace,
   getPrincipalWorkspaceDetails,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
@@ -100,7 +99,7 @@ export const GaugeChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
-        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+        !_.isUndefined(companyCodeMap?.[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {
       fetchOrderFulfilmentData({
@@ -191,7 +190,6 @@ export const GaugeChart = (props) => {
         style={{
           flexDirection: 'row',
           justifyContent: 'center',
-          // @ts-ignore
           gap: 20,
           alignItems: 'center',
           height: '100%',
@@ -212,14 +210,14 @@ export const GaugeChart = (props) => {
             {' '}
             Fulfilment Rate
           </Text>
-          <PieChart
+          {/* <PieChart
             data={orderFulfilmentRate}
             value={
               orderFulfilmentRate?.length > 0
                 ? orderFulfilmentRate[0]?.value
                 : 0
             }
-          />
+          /> */}
         </View>
         <View>
           <Text
@@ -233,12 +231,12 @@ export const GaugeChart = (props) => {
             {' '}
             Bounced Rate
           </Text>
-          <PieChart
+          {/* <PieChart
             data={orderBouncedRate}
             value={
               orderBouncedRate?.length > 0 ? orderBouncedRate[0]?.value : 0
             }
-          />
+          /> */}
         </View>
       </View>
     );

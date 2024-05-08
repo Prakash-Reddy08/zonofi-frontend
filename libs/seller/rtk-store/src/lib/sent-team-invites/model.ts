@@ -1,5 +1,5 @@
+import { WorkspaceRoleEntry } from '../auth';
 import { SenderWorkspace } from '../events';
-import { TeamMemberRole } from '../filter';
 export interface SentTeamInvitesModel {
   id: string;
   phone: string;
@@ -38,13 +38,21 @@ interface address {
   suburb: string;
 }
 
-export interface sentTeamInvite {
+export interface TeamMember {
+  endDate?: string;
+  startDate?: string;
+  workspaceRole?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
+  workspace?: any;
+  firstName: string;
+  lastName: string;
+  userType: UserType;
   mobile: string;
   name: string;
   userId: string;
   userRole: string;
   id: string;
-  inviteStatus: string;
+  inviteStatus: InviteStatus;
   cityName?: any;
   profilePic?: any;
   address?: any;
@@ -53,7 +61,74 @@ export interface sentTeamInvite {
   customerGroups?: CustomerGroup[];
   createdDate: Date;
   updatedDate: Date;
+  employeeCode: string;
+  isActive: boolean;
   senderWorkspace?: SenderWorkspace;
+  teamMemberRole: TeamMemberRole[];
+  role: 'MEMBER' | 'ADMIN' | null;
+  cfas: Cfas[];
+  divisions: Division_[];
+  assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
+}
+
+export enum UserType {
+  CFA = 'CFA',
+  SALES = 'Sales',
+  MEMBER = 'Member',
+}
+
+enum InviteStatus {
+  ACCEPT = 'A',
+  PENDING = 'P',
+  NOT_INVITED = 'N',
+}
+
+export interface TeamMemberRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  parentRoleId: any;
+}
+
+export interface Cfas {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isDefault: boolean;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  teamMemberId: string;
+  supplierName: string;
+  fulfillmentLocationId: string;
+}
+
+export interface Division_ {
+  name: string;
+  headDivisionId: string;
+  id: string;
+  createdDate: any;
+  updatedDate: any;
+  code: string;
+  stateId: null | any;
+  isDefault: boolean;
+  isActive: boolean;
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }
 
 export interface CustomerGroup {
@@ -106,7 +181,7 @@ interface Invite {
   updatedDate: string;
 }
 
-interface TeamMember {
+interface TeamMemberInvite {
   workspaceRoles?: any;
   id: string;
   inviteId: string;
@@ -153,7 +228,7 @@ export interface UpdateTeamInvitesRequest {
 }
 
 export interface UpdateTeamInviteResponse {
-  teamMember: TeamMember;
+  teamMember: TeamMemberInvite;
   status: string;
   statusCode: number;
   message: string;
@@ -276,4 +351,11 @@ interface Customer {
   firstName?: string;
   mobile?: string;
   email?: string;
+}
+
+export interface TeamMembersRequest {
+  workspaceId: string;
+  includePendingInvites?: boolean;
+  includeInactive?: boolean;
+  includeTeamCustomersMapping?: boolean;
 }

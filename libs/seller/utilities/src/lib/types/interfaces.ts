@@ -1,5 +1,5 @@
 import { PnGcmMessageType } from '@zonofi/shared';
-import { Message } from '@zonofi/seller-rtk-store';
+// import { Message } from '@zonofi/seller-rtk-store';
 
 export interface UnpaidInvoiceItem {
   id: string;
@@ -137,18 +137,18 @@ export interface Params {
   channelId: string;
 }
 
-export interface ChannelMessagesUpdateOrAddProps {
-  messages: Message[];
-  updateCount: boolean;
-  channelID: string;
-  channelMsgType?: string;
-  userId?: string;
-}
-export interface ChannelMessagesDeleteProps {
-  channelID: string;
-  messagesMap: Message[];
-  deleteForEveryone: boolean;
-}
+// export interface ChannelMessagesUpdateOrAddProps {
+//   messages: Message[];
+//   updateCount: boolean;
+//   channelID: string;
+//   channelMsgType?: string;
+//   userId?: string;
+// }
+// export interface ChannelMessagesDeleteProps {
+//   channelID: string;
+//   messagesMap: Message[];
+//   deleteForEveryone: boolean;
+// }
 
 export interface PushNotificationData {
   title: string;
@@ -183,3 +183,16 @@ export type loggedInUserType =
   | 'support'
   | 'super-admin'
   | 'sales';
+
+export interface MessageAdditionalInfo {
+  channelId: string;
+  senderId: string;
+}
+
+export interface PaymentAdditionalInfo {
+  mode: string;
+  amount: string;
+  collectedBy: string;
+  id: string;
+  type: string;
+}

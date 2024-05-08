@@ -202,10 +202,10 @@ export const userSlice = createSlice({
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
-    updateUserRoles(state, action: any) {
+    updateUserRoles(state, action: PayloadAction<string[]>) {
       state.userRoles = action.payload;
     },
-    updateOtp(state, action: any) {
+    updateOtp(state, action: PayloadAction<string>) {
       state.otp = action.payload;
     },
     updatePushNotificationToken(state, action: PayloadAction<string>) {

@@ -1,5 +1,11 @@
 import React, { useContext } from 'react';
-import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  View,
+  DimensionValue,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -8,10 +14,10 @@ interface CheckListItemProps {
   listItem: {
     id: string;
     value: string;
-    icon?: React.ReactChild;
+    icon?: React.ReactNode;
     subHeader?: string;
     fontSize?: number;
-    width?: string;
+    width?: DimensionValue;
   };
   onPress: (id: string) => void;
   selectedIds: string[];
@@ -35,7 +41,13 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       style={styles.container}
     >
       <View
-        style={[{ width: listItem?.width, flexDirection: 'row', alignItems: 'center' }]}
+        style={[
+          {
+            width: listItem?.width,
+            flexDirection: 'row',
+            alignItems: 'center',
+          },
+        ]}
       >
         {listItem.icon}
         <Text
@@ -67,7 +79,6 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       </View>
       {showCheckIcon ? (
         selectedIds.includes(listItem.id) ? (
-          
           <Icon
             type="material"
             name="check-circle"

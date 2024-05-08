@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     marginTop: 2,
     borderRadius: 4,
+    // @ts-ignore
     width: 'fit-content',
   },
   tagText: {

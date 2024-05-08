@@ -24,7 +24,7 @@ import { titleTruncate } from './helpers';
 export interface Option {
   mainText: string;
   subText?: string;
-  icon?: React.ReactChild;
+  icon?: React.ReactNode;
   id: string;
 }
 

@@ -1,11 +1,11 @@
+import { OrderLine } from '../orders';
 import {
   ChatActionType,
   MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
   PnGcmMessageType,
-} from '@zonofi/shared';
-import { OrderLine } from '../orders';
+} from '../helpers';
 
 export interface MessageEnvelope {
   channel?: string;

@@ -20,13 +20,14 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {  useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
   Button,
   fontConfig,
   colors,
+  imagePicker,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SelectDropDown } from '../MyAccount/selectDropDown';
@@ -106,7 +107,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
   };
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',

@@ -1,4 +1,4 @@
-import { ColumnConfig, TrackPOEditColumnKey } from '@zonofi/shared';
+import { ColumnConfig, TrackPOEditColumnKey } from '../model';
 
 export const trackPoEditConfig: Record<TrackPOEditColumnKey, ColumnConfig> = {
   sequence: {

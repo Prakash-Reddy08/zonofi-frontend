@@ -1,0 +1,314 @@
+import {
+  Image,
+  Linking,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React from 'react';
+import { colors, fonts, globalStyles } from '../styles';
+import { Divider } from 'react-native-paper';
+import { getCalculatedAmount, getFormattedName } from '../helpers';
+import { Avatar } from '../common';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import {
+  Principal,
+  dispatch,
+  updatePrincipalDetailsModalOpen,
+  useGetCustomerInvoicesMutation,
+  useOrderSchemeSummaryMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+
+const IMAGE_DIMENTION = 60;
+interface Props {
+  isFirstItem: boolean;
+  isLastItem: boolean;
+  item: Principal;
+  onSelectPrincipal: (principal: Principal) => void;
+  toggleBottomSheetModal?: () => void;
+  setSelectedPrincipal?: (principal: Principal | any) => void;
+  updateSelectedTeamMember: (teamMember: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  }) => void;
+}
+
+const defaultDateRange = {
+  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  endDate: new Date(moment().format('YYYY-MM-DD')),
+};
+
+export const PrincipalSelectionCard: React.FC<Props> = ({
+  isFirstItem,
+  isLastItem,
+  item,
+  onSelectPrincipal,
+  toggleBottomSheetModal,
+  setSelectedPrincipal,
+  updateSelectedTeamMember,
+}) => {
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+    useGetCustomerInvoicesMutation();
+  const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
+    useOrderSchemeSummaryMutation();
+
+  const ledgerClosingBalance = React.useMemo(
+    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+    [ledgerDetailsResponse]
+  );
+
+  const ledgerInfo = React.useMemo(
+    () => [
+      {
+        text: Strings.ORDER_PLACED,
+        value: orderSchemeSummaryResponse.data?.totalOrders ?? 0,
+        valueColor: '#172B4D',
+      },
+      {
+        text:
+          ledgerClosingBalance < 0 ? Strings.TO_RECEIVE : Strings.OUTSTANDING,
+        value: getCalculatedAmount(String(Math.abs(ledgerClosingBalance))),
+        valueColor: ledgerClosingBalance < 0 ? '#2ABB7F' : '#DE350B',
+      },
+      {
+        text: Strings.CREDIT_LIMIT,
+        value: getCalculatedAmount(
+          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
+        ),
+        valueColor: '#2ABB7F',
+      },
+    ],
+    [ledgerClosingBalance, orderSchemeSummaryResponse, ledgerDetailsResponse]
+  );
+
+  React.useEffect(() => {
+    fetchLedgerDetails({
+      sellerWorkspaceId: item?.principalWorkspaceId,
+      inviteId: item?.inviteId,
+      startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
+      includeCredit: true,
+    });
+
+    fetchOrderSchemeSummary({
+      workspaceId: item?.principalWorkspaceId,
+      customerId: item?.inviteId,
+      body: {
+        sellerWorkspaceId: item?.principalWorkspaceId,
+        customerWorkspaceId: item?.clientWorkspaceId,
+      },
+    });
+  }, []);
+  return (
+    <View
+      style={[
+        globalStyles.p16,
+        globalStyles.borderRd16,
+        globalStyles.mH16,
+        globalStyles.mB8,
+        globalStyles.mT8,
+        {
+          borderColor: '#F1F2F4',
+          borderWidth: 1,
+          backgroundColor: colors['lightTheme'].white,
+        },
+      ]}
+    >
+      <View
+        style={[
+          globalStyles.pH6,
+          globalStyles.pV2,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+        ]}
+      >
+        <View style={[globalStyles.gap4]}>
+          <Text style={[globalStyles.ttHovesDemiBold16, { color: '#091E42' }]}>
+            {' '}
+            {getFormattedName(item?.spaceName)}
+          </Text>
+          {item?.customerCode && (
+            <View style={[globalStyles.flexRowAlBaselineJcStart]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.pT2,
+                  { color: '#B3B9C4' },
+                ]}
+              >
+                {' '}
+                {Strings.ID}{' '}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.lineHeight14,
+                  globalStyles.pT2,
+                  {
+                    color: '#758195',
+                    letterSpacing: -0.12,
+                  },
+                ]}
+              >
+                {item.customerCode}
+              </Text>
+            </View>
+          )}
+        </View>
+        {item?.profilePic && (
+          <Image
+            source={{ uri: item.profilePic }}
+            style={{
+              width: IMAGE_DIMENTION,
+              height: IMAGE_DIMENTION,
+              resizeMode: 'contain',
+            }}
+          />
+        )}
+      </View>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.mH4,
+          { backgroundColor: '#F1F2F4' },
+        ]}
+      />
+      <View
+        style={[
+          globalStyles.pV16,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH6,
+        ]}
+      >
+        {ledgerInfo.map((item, index) => (
+          <View key={index} style={globalStyles.gap2}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold18,
+                globalStyles.lineHeight22,
+                { color: item.valueColor },
+              ]}
+            >
+              {item.value}
+            </Text>
+            <Text
+              style={[
+                fonts.ttHovesMedium,
+                globalStyles.ttHovesMedium14,
+                globalStyles.lineHeight14,
+                {
+                  color: '#758195',
+                  letterSpacing: -0.14,
+                },
+              ]}
+            >
+              {item.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Divider
+        style={[
+          globalStyles.divider,
+          globalStyles.mH4,
+          { backgroundColor: '#F1F2F4' },
+        ]}
+      />
+      <View
+        style={[
+          globalStyles.pT16,
+          item?.teamMember
+            ? globalStyles.flexRowAlCenterJcSpaceBetn
+            : globalStyles.flexRowAlCenterJcFlexEnd,
+          globalStyles.pH6,
+        ]}
+      >
+        {item?.teamMember && (
+          <View
+            style={[globalStyles.flexRow, globalStyles.gap12, { flex: 0.7 }]}
+          >
+            <Avatar
+              title={item?.teamMember?.name}
+              profileUrl={item?.teamMember?.profilePic}
+              styles={[{ marginHorizontal: 0 }]}
+            />
+            <View style={[globalStyles.gap2]}>
+              <Text
+                style={[
+                  fonts.ttHovesMedium,
+                  { fontSize: 16, color: '#2C3E5D', lineHeight: 18 },
+                ]}
+              >
+                {getFormattedName(item?.teamMember?.name || '')}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  updateSelectedTeamMember(item.teamMember);
+                  dispatch(updatePrincipalDetailsModalOpen(true));
+                  setSelectedPrincipal?.(item);
+                  toggleBottomSheetModal?.();
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.ttHovesMedium,
+                    {
+                      fontSize: 14,
+                      color: colors['lightTheme'].skyBlue,
+                      lineHeight: 14,
+                      letterSpacing: -0.12,
+                    },
+                  ]}
+                >
+                  View Details
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+        <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+          {item?.teamMember?.mobile && (
+            <TouchableOpacity
+              onPress={() =>
+                Linking.openURL(
+                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
+                    1
+                  )}&text=Hi`
+                )
+              }
+            >
+              <SVGS.WhatsAppIcon />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[
+              globalStyles.pH16,
+              globalStyles.pV8,
+              globalStyles.borderRd16,
+              { backgroundColor: colors['lightTheme'].black },
+              globalStyles.flexColAlCenterJcCenter,
+            ]}
+            onPress={() => onSelectPrincipal(item)}
+          >
+            <Text
+              style={[
+                fonts.ttHovesDemiBold,
+                {
+                  fontSize: 14,
+                  //   lineHeight: 20,
+                  color: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              {Strings.ORDER}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};

@@ -443,6 +443,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     <View
       ref={ref}
       onLayout={handleLayout}
+      // @ts-ignore
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,

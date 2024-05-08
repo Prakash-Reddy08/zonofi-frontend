@@ -1,4 +1,4 @@
-import { ColumnConfig, ZoeyOrderListColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ZoeyOrderListColumnKey } from '../../model';
 
 export const zoeyOrderListConfig: Record<ZoeyOrderListColumnKey, ColumnConfig> =
   {

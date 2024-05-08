@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
+
 import MuiModal from '@mui/material/Modal';
 import { colors } from '../colors/colors';
 import { ModalType } from '../types';
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   closeButtonContainer: {
     position: 'absolute',
     cursor: 'pointer',
-    right: '15px',
-    top: '15px',
+    right: 15,
+    top: 15,
   },
 });

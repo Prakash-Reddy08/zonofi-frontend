@@ -11,7 +11,7 @@ import {
   ShimmerRefObject,
   ShimmerTextRefObject,
   Strings,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import {
   getCurrentFinancialYearDates,
   getFormattedAmount,

@@ -49,6 +49,7 @@ export const GstValidationForm: React.FC<GstValidationFormProps> = ({
         <View style={styles.center}>
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{
               ...styles.brandLogo,
               width: isPharmConnect ? '13vw' : '6vw',
@@ -152,6 +153,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '13vw',
   },
 });

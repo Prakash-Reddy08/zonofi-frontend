@@ -1,3 +1,6 @@
+import { Product, ProductVariants } from '../products';
+import { Principal } from '../workspace';
+
 export interface PrincipalLedgerRequestParams {
   partyWorkspaceId: string;
   fromDate: string;
@@ -147,4 +150,120 @@ export interface CumulativeReturnsRequest {
 export interface CumulativeReturnResponse {
   totalReturns: string;
   totalReturnAmount: string;
+}
+export interface CumulativeCampaignsReq {
+  workspaceId: string;
+}
+// key will be sellerWorkspaceId
+export type CumulativeCampaignsRes = Record<string, CumulativeCampaign[]>;
+
+export interface CumulativeCampaign {
+  spaceName: string;
+  imageUrl: string;
+  saleType: string;
+  description: string;
+}
+
+export interface CumulativeCampaignDetails extends Principal {
+  imgUrl: string;
+}
+
+export interface AllProductsRes {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product[];
+  status: string;
+  statusCode: number;
+  input: Input;
+}
+
+interface Input {
+  skip: number;
+  sort: Sort;
+  take: string;
+  term: string;
+}
+
+export interface Sort {
+  productId: string;
+}
+
+export interface AllProductsReq {
+  workspaceId: string;
+  params?: {
+    pageNo?: number;
+    pageSize?: number;
+  };
+  body: AllProductBody;
+}
+
+interface AllProductBody {
+  searchKey?: string;
+  skuCode?: string;
+  sortDirection: string;
+  sortBy?: string;
+  inventoryFilter?: string;
+  stockFilter?: string;
+  divisionIds?: string[];
+  cfaIds?: string[];
+  statusFilter?: string;
+  collectionIds?: string[];
+  excludeSummary: boolean;
+}
+export interface CumulativePrincipal {
+  spaceName: string;
+  customerInviteId: string;
+  sellerworkspaceId: string;
+  products: CumulativeProduct[];
+}
+
+export interface CumulativeProduct {
+  productVariantId: number;
+  imageUrl: string;
+  productName: string;
+  qnty: string;
+  price: number;
+  ptr: number;
+  margin: number;
+  MOQ: number;
+  principalName?: string;
+}
+
+export interface CumulativeSchemesReq {
+  workspaceId: string;
+  body: {};
+}
+
+export type CumulativeSchemesRes = CumulativeScheme[];
+
+export interface CumulativeScheme {
+  type: string;
+  allConditions: any;
+  allActions: any;
+  promotionType: string;
+  startsAt: string;
+  endsAt: string;
+  couponCode: any;
+  promotionCode: string;
+  enabled: boolean;
+  id: number;
+  name: string;
+  promotionMetaData: PromotionMetaData;
+  divisionCFAPromotion: any[];
+  workspaceId: string;
+}
+
+export interface PromotionMetaData {
+  id: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  discountASC: string;
+  productVariant: ProductVariants;
+  promotionMetaDataLine: PromotionMetaDataLine[];
+}
+
+export interface PromotionMetaDataLine {
+  stateCode: string;
+  customerCode: string;
 }

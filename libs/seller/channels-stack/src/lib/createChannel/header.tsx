@@ -6,7 +6,7 @@ import Icon from 'react-native-easy-icon';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export default (props) => {
   const navigation = useNavigation();

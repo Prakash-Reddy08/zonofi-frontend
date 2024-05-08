@@ -1,6 +1,5 @@
 import React from 'react';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
-import WarningModal from '../warning-modal/warning-modal';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import { MoveChannelModal } from '../move-channel-modal/move-channel-modal';
 import { MoveFolderModal } from '../move-folder-modal/move-folder-modal';
@@ -18,6 +17,7 @@ import {
   SelectedChannelType,
   SelectedFolderType,
 } from './channels-side-panel-list';
+import { WarningModal } from '@zonofi/shared';
 
 interface ChannelListModalsProps {
   moveFolderModalOpen: boolean;

@@ -13,12 +13,14 @@ export const EmptyCustomerView: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
-      style={[
-        styles.container,
-      ]}
+      style={[styles.container]}
     >
       <View style={styles.column}>
-        <Image source={{ uri: PNGS.People }} style={styles.image} />
+        <Image
+          source={{ uri: PNGS.People }}
+          // @ts-ignore
+          style={styles.image}
+        />
         <Text style={[styles.text, { color: theme.text.primary }]}>
           No customers added.
         </Text>
@@ -32,6 +34,7 @@ export const EmptyCustomerView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
+    // @ts-ignore
     minHeight: '92vh',
     flexDirection: 'column',
     alignItems: 'center',
@@ -61,4 +64,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-export default EmptyCustomerView
+export default EmptyCustomerView;

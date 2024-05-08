@@ -54,6 +54,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
       open={open}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
+      // @ts-ignore
       customModalStyle={{
         width: width ? width : '30%',
         height: height && height,
@@ -61,7 +62,10 @@ export const WarningModal: React.FC<WarningModalProps> = ({
         borderRadius: 22,
       }}
       modalContent={
-        <View style={{ padding: 20, marginTop: contentMarginTop }}>
+        <View
+          // @ts-ignore
+          style={{ padding: 20, marginTop: contentMarginTop }}
+        >
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
               source={{ uri: SHARED_SVGS.WarningIcon }}

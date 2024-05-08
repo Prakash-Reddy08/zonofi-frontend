@@ -1,4 +1,4 @@
-import { ChatActionType, ThemeContext } from '@zonofi/shared';
+import { ChatActionType, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
@@ -21,7 +21,6 @@ import {
 } from './payment-card-data';
 import _ from 'lodash';
 import { Button } from '@mui/material';
-import { WarningModal } from '@zonofi/comms-channels-stack';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';

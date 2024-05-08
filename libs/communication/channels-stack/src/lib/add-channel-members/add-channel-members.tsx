@@ -17,6 +17,7 @@ import {
   CustomFooter,
   ThemeContext,
   globalStyles,
+  WarningModal,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
@@ -24,7 +25,6 @@ import { SkipModal } from '../skip-modal/skip-modal';
 import { AddChannelMembersHeader } from '../add-channel-members-header/add-channel-members-header';
 import { AddMembers } from '../add-members/add-members';
 import Icon from 'react-native-easy-icon';
-import WarningModal from '../warning-modal/warning-modal';
 
 export interface AddChannelMembersProps {
   open: boolean;

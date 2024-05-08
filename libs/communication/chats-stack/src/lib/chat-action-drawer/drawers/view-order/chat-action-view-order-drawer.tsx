@@ -490,13 +490,18 @@ export const ChatActionViewOrderDrawer: React.FC<{
         )}
       </main>
       <WarningModal
-        show={showWarningModal}
-        onClickClose={() => setShowWarningModal(false)}
-        description={'Are you sure, you want to delete this product?'}
-        btnLeftText={editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove'}
-        btnLeftOnClick={onConfirmDelete}
-        btnRightText={'Cancel'}
-        btnRightOnClick={() => setShowWarningModal(false)}
+        open={showWarningModal}
+        onClose={() => setShowWarningModal(false)}
+        content={'Are you sure, you want to delete this product?'}
+        cancelButton={{
+          text: editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove',
+          onPress: onConfirmDelete,
+        }}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => setShowWarningModal(false),
+        }}
+        heading={''}
       />
       <OrderEditKeyboardShortcutInfo
         onClickClose={() => setShowKeyboardShortcuts(false)}

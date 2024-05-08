@@ -190,6 +190,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               />
             )}
             <View
+              // @ts-ignore
               style={{
                 width: '8vw',
                 flexDirection: 'row',
@@ -365,7 +366,9 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     paddingHorizontal: 4,

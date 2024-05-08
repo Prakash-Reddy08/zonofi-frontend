@@ -15,7 +15,7 @@ import {
 export interface ActivityCardProps {
   cardColors: (string | number)[];
   text: string;
-  image: React.ReactChild;
+  image: React.ReactNode;
 }
 
 export const ActivityCard: React.FC<ActivityCardProps> = ({

@@ -15,6 +15,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ProductsList } from '@zonofi/commerce-products-stack';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface SelectedProductsListProps {
@@ -80,7 +81,7 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
   };
 
   return (
-    <View style={{ maxHeight: '32vh' }}>
+    <View style={styles.main}>
       {selection === SchemeActionButtons.RULEINFO ? (
         <View />
       ) : (
@@ -107,12 +108,15 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: { paddingVertical: '1%' },
   text: {
     ...fontConfig.default.bold,
     fontSize: 16,
     color: colors.white.color,
+  },
+  main: {
+    maxHeight: '32vh',
   },
 });
 

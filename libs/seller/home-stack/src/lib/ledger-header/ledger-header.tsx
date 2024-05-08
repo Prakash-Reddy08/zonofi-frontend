@@ -18,7 +18,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, Strings } from '@zonofi/shared';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import {
   getLedgerDateRange,

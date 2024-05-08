@@ -2,7 +2,7 @@ import { Api } from '../api/root-api';
 import {
   ReinviteRequest,
   RevokeRequest,
-  sentTeamInvite,
+  TeamMember,
   TeamInvitesRequest,
   UpdateRoleRequest,
   UpdateTeamInvitesRequest,
@@ -17,13 +17,14 @@ import {
   UpdateTeamMobileNumberRequest,
   GetCustomersResponse,
   GetCustomersRequest,
+  TeamMembersRequest,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getChannelMembersSentInvite: builder.query<
-      sentTeamInvite[],
-      { workspaceId: string }
+      TeamMember[],
+      TeamMembersRequest
     >({
       query: (args) => ({
         url: `teams/list/${
@@ -32,10 +33,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
-    sendTeamMemberInvite: builder.mutation<
-      sentTeamInvite[],
-      TeamInvitesRequest
-    >({
+    sendTeamMemberInvite: builder.mutation<TeamMember[], TeamInvitesRequest>({
       query(params) {
         return {
           url: `send/teaminvites`,

@@ -1,6 +1,6 @@
 import {
   BotMessage,
-  ChannelMedia,
+  SignedUrlResponse,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -38,7 +38,7 @@ interface ChatActionSendPaymentLinkProps {
   ) => void;
 }
 
-type ImageSelection = ChannelMedia & { id: string };
+type ImageSelection = SignedUrlResponse & { id: string };
 
 export const ChatActionSendPaymentLink: React.FC<
   ChatActionSendPaymentLinkProps

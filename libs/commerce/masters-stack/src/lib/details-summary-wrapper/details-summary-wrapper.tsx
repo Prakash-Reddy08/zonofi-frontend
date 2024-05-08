@@ -72,6 +72,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
 
   return (
     <View
+      // @ts-ignore
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
@@ -83,7 +84,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
       }}
     >
       <View
-        style={{ flex: 1,  overflow: 'scroll' }}
+        style={{ flex: 1, overflow: 'scroll' }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
         {displayRow(data.upper)}

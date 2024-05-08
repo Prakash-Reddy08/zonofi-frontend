@@ -26,7 +26,7 @@ export interface ButtonProps {
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
-  Icon?: React.ReactChild;
+  Icon?: React.ReactNode;
 }
 
 export const Button: React.FC<ButtonProps> = ({

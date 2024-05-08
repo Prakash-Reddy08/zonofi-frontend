@@ -38,7 +38,7 @@ enum OperationType {
 }
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps { }
+export interface OrderCartModalProps {}
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
@@ -58,7 +58,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: cartSummary?.totalSKUCount
+      amount: cartSummary?.totalSKUCount,
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
@@ -280,7 +280,10 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 setPaymentSummaryModalVisible(true);
               }}
             >
-              <View style={{ height: '9vh' }} />
+              <View
+                // @ts-ignore
+                style={{ height: '9vh' }}
+              />
               <Image source={{ uri: PNGS.ArrowUp }} style={styles.arrowUp} />
             </TouchableOpacity>
           )}
@@ -290,7 +293,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   modal: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

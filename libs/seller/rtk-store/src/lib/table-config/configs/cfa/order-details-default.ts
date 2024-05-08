@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaOrderDetailsDefaultColumnKey_ } from '@zonofi/shared';
+import { ColumnConfig, CfaOrderDetailsDefaultColumnKey_ } from '../../model';
 
 export const cfaOrderDetailsDefault: Record<
   CfaOrderDetailsDefaultColumnKey_,
@@ -11,7 +11,7 @@ export const cfaOrderDetailsDefault: Record<
   },
   productTitle: {
     name: 'Product Title',
-    isComponent: true
+    isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },

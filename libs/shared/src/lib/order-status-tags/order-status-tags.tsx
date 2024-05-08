@@ -73,6 +73,7 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.CONFIRMED:
     case OrderStatusEnum.APPROVED_BY_CFA:
     case OrderStatusEnum.ORDER_SUBMITTED:
+    case 'SUBMITTEDBYCUSTOMER':
     case 'TICKET RESOLVED':
       return theme.orderStatusTags.submitted;
     case OrderStatusEnum.ORDER_CREATED:

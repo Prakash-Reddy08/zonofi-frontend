@@ -9,8 +9,6 @@ import {
   SignedUrlRequest,
   SignedUrlResponse,
 } from './model';
-import { updateChannels } from '../channels';
-import _ from 'lodash';
 import { addWorkspace } from './slice';
 import { updateLinkedWorkspaces } from '../linked-workspaces';
 import { updateUserProfile } from '../auth/slice';
@@ -36,16 +34,8 @@ export const workspaceApi = Api.injectEndpoints({
           dispatch(addWorkspace(workspaces));
 
           data.map(async (workspace) => {
-            //defaultChannels
-            if (workspace?.channels) {
-              await dispatch(updateChannels(workspace.channels));
-            }
-            //principalChannels
             if (workspace?.principal) {
-              workspace?.principal.map((principal) => {
-                if (principal?.channels) {
-                  dispatch(updateChannels(principal.channels));
-                }
+              workspace?.principal.forEach((principal) => {
                 dispatch(
                   updateLinkedWorkspaces({ ...principal, id: principal.id })
                 );
@@ -106,7 +96,7 @@ export const workspaceApi = Api.injectEndpoints({
       },
     }),
     getSignedUrlList: builder.query<SignedUrlResponse[], SignedUrlRequest>({
-      query(arg) {;
+      query(arg) {
         return {
           url: `signUrl/list`,
           method: 'GET',

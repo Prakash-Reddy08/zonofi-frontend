@@ -800,6 +800,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     />
   );
 };
+
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',

@@ -15,16 +15,12 @@ import {
   PaymentAddInfo,
   SettlementAddInfo,
   Event,
-  getChannelById,
-  getSelectedPrincipal,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   titleTruncate,
   currencyFormat,
   ALL_ROUTES,
-  COMMUNICATION_WEB_APP_ROUTES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
@@ -121,10 +117,12 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
           { backgroundColor: theme.feed.itemBackground },
         ]}
         onPress={() => {
-          const channelObj = getChannelById(addInfo?.channelId);
+          const channelObj = addInfo?.channelId;
           if (channelObj) {
             navigate(
-              `${ALL_ROUTES.ORDER_LIST.method(selectedPrincipal)}?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
+              `${ALL_ROUTES.ORDER_LIST.method(selectedPrincipal)}?id=${
+                addInfo?.channelId
+              }&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
             );
           } else {
             AlertMessage('Error', 'You are not authorized to view the order');
@@ -387,9 +385,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         ]}
         onPress={() => {
           navigate(
-            `${ALL_ROUTES.CLAIM_DETAILS_SCREEN?.path}?appId=CLMAPP01&mode=new&claimId=${addInfo?.claimId}&inviteId=${
-              addInfo?.inviteId
-            }&workspaceId=${addInfo?.principalWorkspaceId}`
+            `${ALL_ROUTES.CLAIM_DETAILS_SCREEN?.path}?appId=CLMAPP01&mode=new&claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}`
           );
         }}
       >

@@ -1,13 +1,13 @@
 import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { DimensionValue, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CustomFooterProps {
   left: JSX.Element;
   right: JSX.Element;
-  top?: string;
-  width?: string;
+  top?: DimensionValue;
+  width?: DimensionValue;
 }
 
 export const CustomFooter: React.FC<CustomFooterProps> = ({

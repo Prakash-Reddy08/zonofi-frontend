@@ -70,7 +70,9 @@ export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   header: {
     height: '10%',
     justifyContent: 'space-between',

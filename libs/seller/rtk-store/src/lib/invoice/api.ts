@@ -1,8 +1,3 @@
-import {
-  ListInputItemOptions,
-  getConfigValue,
-  getQueryParams,
-} from '@zonofi/shared';
 import { Api } from '../api/root-api';
 import {
   workspaceDetails,
@@ -35,7 +30,8 @@ import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
-import { addListInputItems } from '../filter';
+import { ListInputItemOptions, addListInputItems } from '../filter';
+import { getConfigValue, getQueryParams } from '../helpers';
 
 let INVITE_ID: string;
 
@@ -133,6 +129,16 @@ export const invoiceApi = Api.injectEndpoints({
             })
           );
         });
+      },
+    }),
+    getInvoices: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
+        return {
+          url: `invoiceservice/invoices/${workspaceId}?${queryParams}`,
+          method: 'GET',
+        };
       },
     }),
     getCommunicationTemplate: builder.query<
@@ -275,6 +281,7 @@ export const {
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
   useCreateInvoiceMutation,

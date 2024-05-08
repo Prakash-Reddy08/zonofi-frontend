@@ -37,7 +37,9 @@ export const OrderSummaryItem: React.FC<OrderSummaryItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   mainContainer: {
     flex: 1,
     flexDirection: 'column',

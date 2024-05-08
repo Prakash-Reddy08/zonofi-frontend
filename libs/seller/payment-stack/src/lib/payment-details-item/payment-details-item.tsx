@@ -9,7 +9,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface PaymentDetailsItemProps {
   heading: string;

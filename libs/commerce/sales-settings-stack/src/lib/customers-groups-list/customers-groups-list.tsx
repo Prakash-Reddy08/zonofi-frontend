@@ -222,7 +222,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
                 fontSize: 14,
                 marginRight: 2,
                 minWidth: 110,
-                color: theme.enableEdit? theme.text.primary : theme.secondary,
+                color: theme.enableEdit ? theme.text.primary : theme.secondary,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
@@ -232,7 +232,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={theme.enableEdit? theme.text.primary : theme.secondary}
+              color={theme.enableEdit ? theme.text.primary : theme.secondary}
               style={{ marginLeft: 4 }}
             />
           </div>
@@ -242,7 +242,10 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '90vh' }}
+    >
       <ReactTable
         columns={columns}
         data={data}

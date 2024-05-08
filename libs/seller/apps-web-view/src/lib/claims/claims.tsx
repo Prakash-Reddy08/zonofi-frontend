@@ -8,7 +8,7 @@ import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
 
 /* eslint-disable-next-line */

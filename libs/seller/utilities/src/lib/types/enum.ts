@@ -149,3 +149,13 @@ export enum ThreadTypesEnum {
   SingleThread = 'THS',
   GroupThread = 'THG',
 }
+
+export enum EventType {
+  Customer = 'customer',
+  Invoice = 'invoice',
+  Order = 'order',
+  Payment = 'payment',
+  Claim = 'claim',
+  Ledger = 'ledger',
+  Settlement = 'settlement',
+}

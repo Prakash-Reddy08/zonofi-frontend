@@ -4,7 +4,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import _ from 'lodash';
-import { Colors } from '../Invoices/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
@@ -27,7 +26,10 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { CartButton } from '@zonofi/seller-design-system';
+import {
+  CartButton,
+  ProtectedTouchableOpacity,
+} from '@zonofi/seller-design-system';
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { customerHeaderNavigationMap } from './customer-header-navigation-map';
@@ -37,7 +39,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
-import ProtectedTouchableOpacity from '../../../../design-system/src/lib/ProtectedTouchableOpacity/protected-touchable-opacity';
+import { Colors } from '../Home/colors';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;

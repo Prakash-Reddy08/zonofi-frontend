@@ -6,8 +6,8 @@ import {
   getPrincipalInvite,
   useAcceptPrincipalInviteMutation,
   useCreateWorkspaceMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   Strings,
   widthPercentageToDPBoundsViewPort as wvp,

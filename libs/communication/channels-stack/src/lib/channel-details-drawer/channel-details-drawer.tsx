@@ -6,6 +6,7 @@ import {
   ThemeContext,
   titleTruncate,
   ChannelTypeEnum,
+  WarningModal,
 } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
@@ -18,7 +19,6 @@ import {
   useAppSelector,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import WarningModal from '../warning-modal/warning-modal';
 import { ChannelMediaView } from '../channel-media-view/channel-media-view';
 import { Emoji } from 'emoji-picker-react';
 import {

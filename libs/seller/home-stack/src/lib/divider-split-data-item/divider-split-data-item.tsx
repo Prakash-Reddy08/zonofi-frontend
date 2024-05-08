@@ -7,7 +7,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { ShimmerText } from '@zonofi/shared';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject } from '@zonofi/shared';
 
 interface DividerSplitDataItemProps {
   primaryHeader: string;

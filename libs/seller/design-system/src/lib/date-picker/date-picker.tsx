@@ -5,7 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   FilterType,
   getDateFilters,
@@ -26,7 +26,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   currentSegment,
   variant = 'large',
 }) => {
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const bottomSheetModalRef = React.useRef<any>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);

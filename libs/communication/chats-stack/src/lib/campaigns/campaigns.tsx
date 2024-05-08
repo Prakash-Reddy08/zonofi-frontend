@@ -636,7 +636,10 @@ export const Campaigns: React.FC = () => {
         </View>
 
         <View style={styles.hrline} />
-        <View style={{ flex: 1, width: '100vw' }}>
+        <View
+          // @ts-ignore
+          style={{ flex: 1, width: '100vw' }}
+        >
           {!_.isElement(entityId) && (
             <CampaignLayout
               setSelectedObject={setSelectedObject}

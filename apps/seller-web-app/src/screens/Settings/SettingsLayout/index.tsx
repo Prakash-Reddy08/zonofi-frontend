@@ -9,6 +9,7 @@ export const SettingsLayout = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      // @ts-ignore
       style={{
         flex: 1,
         maxHeight: '90vh',

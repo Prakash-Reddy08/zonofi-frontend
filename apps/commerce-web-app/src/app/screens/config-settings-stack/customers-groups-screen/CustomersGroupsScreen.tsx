@@ -168,7 +168,10 @@ export const CustomersGroupsScreen: React.FC = () => {
       style={{ flex: 1 }}
     >
       {isLoading ? (
-        <View style={{ height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
@@ -194,7 +197,9 @@ export const CustomersGroupsScreen: React.FC = () => {
 
 export default CustomersGroupsScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,

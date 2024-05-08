@@ -162,7 +162,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck,
                 }}
-                style={{ height: 16, width: 16, top: '1px' }}
+                style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
             <div
@@ -191,7 +191,8 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = ({
                     ? SHARED_SVGS.CheckBoxGreenSVG
                     : Z_SVGS.DefaultCheck,
                 }}
-                style={{ height: 16, width: 16, top: '1px' }}
+                // @ts-ignore
+                style={{ height: 16, width: 16, top: 1 }}
               />
             </div>
             <div

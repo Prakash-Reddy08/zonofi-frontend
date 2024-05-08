@@ -90,20 +90,20 @@ export const SalesReportChart = ({ minWidth }) => {
             }}
           >
             <CartesianGrid vertical={false} />
-            <XAxis
+            {/* <XAxis
               style={{ ...theme.fontConfig.regular, fontSize: 12 }}
               dataKey="name"
               axisLine={false}
               tickLine={false}
-            />
-            <YAxis
+            /> */}
+            {/* <YAxis
               style={{ ...theme.fontConfig.regular, fontSize: 12 }}
               dataKey="lv"
               axisLine={false}
               tickLine={false}
-            />
+            /> */}
             <Tooltip />
-            <Area
+            {/* <Area
               dot={{ stroke: theme.secondary, strokeWidth: 2 }}
               type={cardinal}
               dataKey="orders"
@@ -112,7 +112,7 @@ export const SalesReportChart = ({ minWidth }) => {
               fillOpacity={0.2}
               isAnimationActive={true}
               animationDuration={2000}
-            />
+            /> */}
           </AreaChart>
         </ResponsiveContainer>
       }

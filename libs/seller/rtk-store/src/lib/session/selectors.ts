@@ -1,12 +1,11 @@
 import { createEntityAdapter } from '@reduxjs/toolkit';
-import { RootState, store } from '@zonofi/seller-rtk-store';
+import { RootState, store } from '../root';
 
 export const sessionAdapter = createEntityAdapter<any>({
   selectId: (session) => session.id,
 });
 
 export const sessionSelectors = sessionAdapter.getSelectors(
-  //@ts-ignore
   (state: RootState) => state.session
 );
 

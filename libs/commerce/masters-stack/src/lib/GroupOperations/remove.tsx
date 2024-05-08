@@ -10,11 +10,11 @@ import {
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { useLazyGetCustomerListQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, AlertMessage  } from '@zonofi/shared';
+import { ThemeContext, AlertMessage } from '@zonofi/shared';
 
 export default function CollapsibleHeader(props: any) {
-  const newTheme = useContext(ThemeContext)
-  const { theme } = newTheme
+  const newTheme = useContext(ThemeContext);
+  const { theme } = newTheme;
 
   const {
     arr,
@@ -27,10 +27,7 @@ export default function CollapsibleHeader(props: any) {
     customerPage,
     customerPageNo,
   } = props;
-  const [fetchCustomerList] = useLazyGetCustomerListQuery()
-
-
-
+  const [fetchCustomerList] = useLazyGetCustomerListQuery();
 
   return (
     <ScrollView
@@ -61,8 +58,8 @@ export default function CollapsibleHeader(props: any) {
   );
 }
 
-const Item = (props: any)  => {
-  const {  
+const Item = (props: any) => {
+  const {
     arr,
     name,
     teamMemberId,
@@ -76,8 +73,8 @@ const Item = (props: any)  => {
     removeCustomersGroupAssignment,
     customerPage,
     getCustomerList,
-    customerPageNo
-  } = props
+    customerPageNo,
+  } = props;
   const getBody = (arr) => {
     let breadcrum = [];
     let childItem = [];
@@ -101,20 +98,20 @@ const Item = (props: any)  => {
     arr && recersive(arr);
     return Items;
   };
-  const newTheme = useContext(ThemeContext)
-  const { theme } = newTheme
+  const newTheme = useContext(ThemeContext);
+  const { theme } = newTheme;
   const handleRemove = async (groupId, groupName) => {
     let obj = customerPage
       ? {
-        workspaceId: workspaceId,
-        customerId: teamMemberId,
-        customerGroupId: groupId,
-      }
+          workspaceId: workspaceId,
+          customerId: teamMemberId,
+          customerGroupId: groupId,
+        }
       : {
-        teamMemberId: teamMemberId,
-        teamGroupId: groupId,
-        workspaceId: workspaceId,
-      };
+          teamMemberId: teamMemberId,
+          teamGroupId: groupId,
+          workspaceId: workspaceId,
+        };
 
     let result = customerPage
       ? await removeCustomersGroupAssignment(obj)
@@ -123,10 +120,10 @@ const Item = (props: any)  => {
     if (result.status === 200) {
       customerPage
         ? getCustomerList({
-          workspaceId: workspaceId,
-          pageNo: customerPageNo,
-          pageSize: 10,
-        })
+            workspaceId: workspaceId,
+            pageNo: customerPageNo,
+            pageSize: 10,
+          })
         : getTeamInvite({ workspaceId: workspaceId });
       AlertMessage(
         'SUCCESS',
@@ -155,7 +152,7 @@ const Item = (props: any)  => {
           justifyContent: 'space-between',
           borderBottomRightRadius: 4,
           borderBottomLeftRadius: 4,
-          marginTop: validation && '3%',
+          ...(validation && { marginTop: '3%' }),
         }}
       >
         <Text key={'x'} style={[styles.subItem, { color: theme.text.primary }]}>
@@ -175,10 +172,15 @@ const Item = (props: any)  => {
         >
           <Text
             style={{
-              color: theme?.teamList?.icon
+              color: theme?.teamList?.icon,
             }}
           >
-            <Icon type="antdesign" name="delete" size={12} color={theme?.teamList?.icon} />
+            <Icon
+              type="antdesign"
+              name="delete"
+              size={12}
+              color={theme?.teamList?.icon}
+            />
           </Text>
           <Text
             style={{
@@ -211,7 +213,12 @@ const Item = (props: any)  => {
         {'  '}
 
         {i > -1 && i < limit && (
-          <Icon type="antdesign" name="arrowright" size={12} color={theme.text.primary} />
+          <Icon
+            type="antdesign"
+            name="arrowright"
+            size={12}
+            color={theme.text.primary}
+          />
         )}
       </Text>
     );
@@ -231,7 +238,7 @@ const Item = (props: any)  => {
             alignItems: 'center',
             justifyContent: 'space-between',
             flexDirection: 'row',
-            backgroundColor:theme?.teamList?.backGround?.primary
+            backgroundColor: theme?.teamList?.backGround?.primary,
           },
         ]}
       >
@@ -281,12 +288,14 @@ const Item = (props: any)  => {
     <View
       style={{
         marginBottom: toggle ? '6%' : '1%',
-        backgroundColor: toggle ? theme.enableEdit 
-        ? theme.drawer.background
-        : theme.primary :  theme.enableEdit 
-        ? theme.drawer.background
-        : theme.primary,
-        paddingBottom: '10px',
+        backgroundColor: toggle
+          ? theme.enableEdit
+            ? theme.drawer.background
+            : theme.primary
+          : theme.enableEdit
+          ? theme.drawer.background
+          : theme.primary,
+        paddingBottom: 10,
       }}
     >
       <>
@@ -346,9 +355,11 @@ const Item = (props: any)  => {
       })}
     </View>
   );
-}
+};
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     paddingTop: 5,
   },

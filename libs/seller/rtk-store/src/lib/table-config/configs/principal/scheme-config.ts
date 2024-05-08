@@ -1,4 +1,4 @@
-import { ColumnConfig, PrincipalSchemesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, PrincipalSchemesColumnKey } from '../../model';
 
 export const principalSchemeConfig: Record<
   PrincipalSchemesColumnKey,

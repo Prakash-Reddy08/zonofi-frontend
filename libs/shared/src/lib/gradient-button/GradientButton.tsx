@@ -26,6 +26,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
           justifyContent: 'center',
           alignItems: 'center',
         },
+        // @ts-ignore
         { height: height ? height : 36, width: width ? width : 135 },
       ]}
     >

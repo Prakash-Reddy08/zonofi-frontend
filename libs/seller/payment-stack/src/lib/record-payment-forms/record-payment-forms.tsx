@@ -1,4 +1,4 @@
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import React from 'react';
 import {
   NativeScrollEvent,

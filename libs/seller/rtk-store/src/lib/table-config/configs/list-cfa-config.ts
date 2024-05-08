@@ -1,4 +1,4 @@
-import { ColumnConfig, CFAListColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFAListColumnKey } from '../model';
 
 export const listCfaConfig: Record<CFAListColumnKey, ColumnConfig> = {
   cfaName: {

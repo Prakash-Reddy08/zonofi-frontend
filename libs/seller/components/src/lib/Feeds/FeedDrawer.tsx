@@ -208,14 +208,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Fira Sans',
     fontWeight: '400',
-    paddingTop: '5px',
+    paddingTop: 5,
   },
   noFeedHeader: {
     fontSize: 18,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
-    paddingTop: '16px',
-    paddingLeft: '16px',
+    paddingTop: 16,
+    paddingLeft: 16,
   },
   feedAndTextView: {
     flex: 1,
