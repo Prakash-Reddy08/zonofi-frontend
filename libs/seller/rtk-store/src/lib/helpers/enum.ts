@@ -193,18 +193,6 @@ export enum TeamInviteStatus {
   NOTINVITED = 'N',
 }
 
-export enum DevicePlatform {
-  ANDROID = 'ANDROID',
-  IOS = 'IOS',
-  WEB = 'WEB',
-}
-
-export enum AppName {
-  SELLER = 'SELLER',
-  FIELD_COLLECT = 'FIELD_COLLECT',
-  ZONO_MONEY = 'ZONO_MONEY',
-}
-
 export enum CheckOutType {
   ONLINE = 'ONLINE',
   OFFLINE = 'OFFLINE',
@@ -668,3 +656,11 @@ export enum PaymentSummaryParamCode {
   UnPaid = 'U',
   Paid = 'P',
 }
+
+export type LoggedInUserType =
+  | 'principal'
+  | 'distributor'
+  | 'cfa'
+  | 'support'
+  | 'super-admin'
+  | 'sales';

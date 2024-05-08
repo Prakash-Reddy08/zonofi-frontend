@@ -30,9 +30,8 @@ import Pubnub, {
   StatusEvent,
 } from 'pubnub';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getPresignedUrl } from '@zonofi/comms-helpers';
 import _, { cloneDeep, set as setDeep } from 'lodash';
-import { setMessageDelivered } from '@zonofi/communication-components';
+import { getPresignedUrl, setMessageDelivered } from '@zonofi/pubnub-common';
 
 export const usePubnubListener = (pubnub: Pubnub) => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -138,7 +137,6 @@ export const usePubnubListener = (pubnub: Pubnub) => {
               },
             })
           );
-
           setMessageDelivered(pubnub, message as MessageEnvelope);
         }
       } catch (e) {

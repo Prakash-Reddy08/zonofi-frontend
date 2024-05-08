@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
-import { GetUUIDMetadataParameters } from "pubnub";
-import { usePubNub } from "pubnub-react";
-import { cloneDeep } from "lodash";
-import { UserEntity } from "../types";
+import { useState, useEffect } from 'react';
+import { GetUUIDMetadataParameters } from 'pubnub';
+import { usePubNub } from 'pubnub-react';
+import { cloneDeep } from 'lodash';
+import { UserEntity } from '@zonofi/pubnub-common';
 
-export const useUser = (options: GetUUIDMetadataParameters = {}): [UserEntity, Error, boolean] => {
+export const useUser = (
+  options: GetUUIDMetadataParameters = {}
+): [UserEntity, Error, boolean] => {
   const jsonOptions = JSON.stringify(options);
 
   const pubnub = usePubNub();
@@ -47,7 +49,7 @@ export const useUser = (options: GetUUIDMetadataParameters = {}): [UserEntity, E
     const listener = {
       objects: (event) => {
         const message = event.message;
-        if (message.type !== "uuid") return;
+        if (message.type !== 'uuid') return;
 
         setUser((user) => {
           const userCopy = cloneDeep(user);

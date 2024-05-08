@@ -1,17 +1,19 @@
-import { useState, useEffect } from "react";
-import { GetAllMetadataParameters } from "pubnub";
-import { usePubNub } from "pubnub-react";
-import { merge, cloneDeep } from "lodash";
-import { UserEntity } from "../types";
+import { useState, useEffect } from 'react';
+import { GetAllMetadataParameters } from 'pubnub';
+import { usePubNub } from 'pubnub-react';
+import { merge, cloneDeep } from 'lodash';
+import { UserEntity } from '@zonofi/pubnub-common';
 
 type HookReturnValue = [UserEntity[], () => void, number, Error, boolean];
 
-export const useUsers = (options: GetAllMetadataParameters = {}): HookReturnValue => {
+export const useUsers = (
+  options: GetAllMetadataParameters = {}
+): HookReturnValue => {
   const pubnub = usePubNub();
 
   const [users, setUsers] = useState<UserEntity[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [page, setPage] = useState("");
+  const [page, setPage] = useState('');
   const [error, setError] = useState<Error>();
   const [doFetch, setDoFetch] = useState(true);
 
@@ -31,7 +33,9 @@ export const useUsers = (options: GetAllMetadataParameters = {}): HookReturnValu
     async function fetchPage() {
       try {
         if (totalCount && users.length >= totalCount) return;
-        const response = await pubnub.objects.getAllUUIDMetadata(paginatedOptions);
+        const response = await pubnub.objects.getAllUUIDMetadata(
+          paginatedOptions
+        );
         if (ignoreRequest) return;
         setDoFetch(false);
         setUsers((users) => [...users, ...response.data]);
@@ -52,18 +56,18 @@ export const useUsers = (options: GetAllMetadataParameters = {}): HookReturnValu
     const listener = {
       objects: (event) => {
         const message = event.message;
-        if (message.type !== "uuid") return;
+        if (message.type !== 'uuid') return;
 
         setUsers((users) => {
           const usersCopy = cloneDeep(users);
           const user = usersCopy.find((u) => u.id === message.data.id);
 
           // Set events are only handled for already fetched users in order to conform to filters and pagination
-          if (user && message.event === "set") {
+          if (user && message.event === 'set') {
             Object.assign(user, message.data);
           }
 
-          if (user && message.event === "delete") {
+          if (user && message.event === 'delete') {
             usersCopy.splice(usersCopy.indexOf(user), 1);
           }
 

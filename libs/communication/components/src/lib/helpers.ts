@@ -1,4 +1,3 @@
-import { useRef, useEffect } from 'react';
 import {
   MessagePayload,
   MessageEnvelope,
@@ -39,49 +38,9 @@ export const getPredefinedColor = (uuid: string): string => {
   return colors[sum % colors.length];
 };
 
-export const usePrevious = <T>(value: T): T | undefined => {
-  const ref = useRef<T>();
-  const isInitialRender = useRef(true);
-
-  useEffect(() => {
-    if (!isInitialRender.current) {
-      ref.current = value;
-    } else {
-      isInitialRender.current = false;
-    }
-  }, [value]);
-
-  return ref.current;
-};
-
 export function isFilePayload(message: MessagePayload): boolean {
   return (message as MessagePayload)?.media?.length !== 0;
 }
-
-export const setMessageDelivered = (
-  pubnub: Pubnub,
-  message: MessageEnvelope
-) => {
-  const pnuuid = pubnub.getUUID();
-  const msguuid = message.publisher || message.uuid;
-  const isDelivered = message.actions?.['status']?.['delivered']
-    ?.map(({ uuid }) => uuid)
-    ?.includes(pnuuid);
-  if (pnuuid !== msguuid && !isDelivered) {
-    pubnub.addMessageAction(
-      {
-        channel: message.channel,
-        messageTimetoken: message.timetoken as string,
-        action: { type: 'status', value: 'delivered' },
-      },
-      (status, response) => {
-        if (status.error) {
-          console.error(response);
-        }
-      }
-    );
-  }
-};
 
 export const setMessageSeen = async (
   pubnub: Pubnub,
