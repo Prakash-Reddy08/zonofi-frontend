@@ -33,6 +33,7 @@ export const initialMsgState: MsgState = {
     suggestions: [],
     entityId: undefined,
     customerId: '',
+    isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
 };

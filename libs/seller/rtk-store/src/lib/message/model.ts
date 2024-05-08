@@ -356,6 +356,7 @@ export interface ActionDrawer {
   timetoken?: string;
   entityId?: string;
   customerId?: string;
+  isRedirectFromZoAI?: boolean;
 }
 
 export interface BotMessage {

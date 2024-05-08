@@ -230,6 +230,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
+    console.log(orderId, open, actionDrawer, 'CHECKING ORDER ID');
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open]);
@@ -400,6 +401,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   useEffect(() => {
     if (data?.lines?.length !== 0) {
       setFilteredData(data?.lines || []);
+      console.log('IM setting Filtered DATA', data?.lines);
     }
   }, [data]);
 
@@ -436,6 +438,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const windowComponent = (mainComponent) => {
     return mainComponent;
   };
+
+  console.log(filteredData, 'THIS IS FILTERD DATA 1');
 
   const mainComponent = (
     <>
