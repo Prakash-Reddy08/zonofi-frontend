@@ -2,18 +2,10 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
 import { loggedInUserType } from '@zonofi/seller-utilities';
-
-// Import your image
-// import {
-//   orderCreated,
-//   orderSubmitted,
-//   orderConfirmed,
-//   invoiceCreated,
-//   requiremt,
-// } from './png';
 import { getFormattedAmount } from '../../helpers';
 import { globalStyles } from '../../styles';
 import { InvoiceMessage, OrderMessage } from '@zonofi/seller-rtk-store';
+
 const pngUrl = {
   orderCreated:
     'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',

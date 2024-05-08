@@ -1,2 +1,4 @@
-export * from './chat-helper';
-export * from './order-card'
+export * from './order-card';
+export * from './text-message';
+export * from './message-item';
+export * from './display-message';

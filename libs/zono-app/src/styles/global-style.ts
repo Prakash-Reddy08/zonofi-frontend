@@ -1249,4 +1249,18 @@ export const globalStyles = StyleSheet.create({
   lineHeight20: { lineHeight: 20 },
   lineHeight22: { lineHeight: 22 },
   lineHeight24: { lineHeight: 24 },
+  mBoxLeft: {
+    padding: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
+    backgroundColor: colors['lightTheme'].cloudedPearl,
+  },
+  mBoxRight: {
+    padding: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomLeftRadius: 16,
+    backgroundColor: colors['lightTheme'].cerulean,
+  },
 });
