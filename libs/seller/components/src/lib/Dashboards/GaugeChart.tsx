@@ -22,10 +22,10 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 interface OrderFulfilmentData {
   color: string;
   value: number;

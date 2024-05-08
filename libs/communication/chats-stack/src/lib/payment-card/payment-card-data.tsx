@@ -4,6 +4,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Theme, getFormattedAmount } from '@zonofi/shared';
 import React, { useMemo } from 'react';
@@ -11,7 +12,6 @@ import { paymentCardImg } from './png';
 import moment from 'moment';
 import { min } from 'lodash';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface PaymentCardDataProps {
   header?: string;

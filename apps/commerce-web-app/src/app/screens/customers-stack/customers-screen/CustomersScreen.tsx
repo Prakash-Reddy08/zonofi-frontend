@@ -12,7 +12,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -34,6 +33,7 @@ import {
   CustomerData,
   useLazySearchCustomerQuery,
   AssignedTeamMember as MemberList,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,

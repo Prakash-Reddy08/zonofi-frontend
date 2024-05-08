@@ -1,9 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { HeadDivision } from '@zonofi/seller-rtk-store';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { HeadDivision, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,

@@ -1,31 +1,24 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { SVGS } from '../../../../design-system/src/lib/assets';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
-  CustomPopUp,
-  titleTruncate,
   colors,
   ThemeContext,
-  CfaOrderDetailsDefaultColumnKey,
-  TogglePopUp,
-  Strings,
-  ProductQuantityInfo,
   getConfigValue,
   Environment,
   LoadingSpinner,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { EditLineData, LineData, OrderData } from '@zonofi/seller-rtk-store';
 import {
-  useGetIsUserPermitted,
+  EditLineData,
+  LineData,
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
@@ -34,6 +27,7 @@ import {
 import { TexWithTruncate } from '@zonofi/shared';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import Icon from 'react-native-easy-icon';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 

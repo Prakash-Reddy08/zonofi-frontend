@@ -10,10 +10,10 @@ import {
   Audit,
   getSelectedPrincipalAccount,
   getLinkedWorkspaces,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrdersLogsProps {
   open: boolean;

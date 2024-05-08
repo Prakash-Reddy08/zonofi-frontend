@@ -3,11 +3,9 @@ import {
   useAppSelector,
   useLazyGetCustomerPartyAccountQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetConnectedPOD,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, currencyFormat } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';

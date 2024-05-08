@@ -19,21 +19,19 @@ import { Text, View, StyleSheet, ScrollView, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
-  ConfigSettingsHeader,
   SalesSettingsHeader,
   AppHeader,
   KeyboardShortcutInfo,
 } from '@zonofi/seller-components';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { PrimarySideBar } from '../primary-sidebar/primary-sidebar';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import {
-  dispatch,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
 export interface BaseLayoutProps {
@@ -311,7 +309,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     <LinearGradient
       style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '98%' }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      nativeID='base-layout'
+      nativeID="base-layout"
     >
       <PrimarySideBar
         leftSidebarTourRefs={{
@@ -333,13 +331,13 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           {renderWrapperComponent()}
         </div>
       ) : ( */}
-        <View
-          style={{
-            flex: 1,
-          }}
-        >
-          {renderWrapperComponent()}
-        </View>
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        {renderWrapperComponent()}
+      </View>
       {/* )} */}
 
       {loggedInUserType === 'distributor' ? (

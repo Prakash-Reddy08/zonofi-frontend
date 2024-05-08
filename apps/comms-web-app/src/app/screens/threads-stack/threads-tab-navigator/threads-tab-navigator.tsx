@@ -10,9 +10,9 @@ import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import './threads-tab-navigator.scss';
 
 const ThreadsTabNavigator: React.FC = () => {

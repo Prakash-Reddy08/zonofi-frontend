@@ -18,11 +18,9 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetIsUserPermitted,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';

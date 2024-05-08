@@ -15,11 +15,14 @@ import {
   Environment,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
-import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
+import {
+  ProductDetailsInputData,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;

@@ -19,8 +19,8 @@ import {
   upsertChannel,
   upsertMessage,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ChannelTypeEnum, MessageType, PnGcmMessageType } from '@zonofi/shared';
 import Pubnub, {
   BaseObjectsEvent,

@@ -1,15 +1,15 @@
+import { LoggedInUserType } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useCallback } from 'react';
-import { loggedInUserType } from '../types';
 
 export const useNavigateByUserType = () => {
   const navigateByUserType = useCallback(
     (
-      loggedInUserType: loggedInUserType,
+      loggedInUserType: LoggedInUserType,
       params: any[],
       location: any,
       routeKey: string

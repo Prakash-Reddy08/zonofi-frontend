@@ -1,14 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
-// Import your image
-// import {
-//   orderCreated,
-//   orderSubmitted,
-//   orderConfirmed,
-//   invoiceCreated,
-//   requiremt,
-// } from './png';
 import { getFormattedAmount } from '../../helpers';
 import { globalStyles } from '../../styles';
 import {
@@ -35,7 +27,7 @@ interface OrderCardDataProps {
   title?: string;
   subTitle?: string;
   subHeading?: JSX.Element;
-  image?: any; // Change type according to your image source
+  image?: string; // Change type according to your image source
   infoSection1?: { key: string; value: string }[];
   footerText?: string;
   buttons?: {

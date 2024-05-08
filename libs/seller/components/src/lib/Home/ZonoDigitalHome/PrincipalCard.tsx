@@ -8,6 +8,7 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -31,7 +32,6 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   principal: Principal;

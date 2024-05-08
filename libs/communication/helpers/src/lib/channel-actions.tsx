@@ -6,9 +6,9 @@ import {
   useAppSelector,
   useDeleteChannelV2Mutation,
   useLeaveChannelMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import React from 'react';
 import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 

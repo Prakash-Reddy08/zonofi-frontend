@@ -1,17 +1,13 @@
-import {
-  getIsLoggedInOnBehalf,
-  getLinkedWorkspaces,
-  getUserData,
-  getWorkspace,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { loggedInUserType } from '../types';
+import { LoggedInUserType } from './enum';
+import { store } from '../root';
+import { getIsLoggedInOnBehalf, getUserData } from '../auth';
+import { getWorkspace } from '../workspace';
 
-export const useGetLoggedInUserType = (): loggedInUserType => {
-  const userData = useAppSelector(getUserData);
-  const workspaceData = useAppSelector(getWorkspace);
-  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+export const useGetLoggedInUserType = (): LoggedInUserType => {
+  const userData = getUserData(store.getState());
+  const workspaceData = getWorkspace(store.getState());
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
   // return 'super-admin';
   if (!workspaceData.id && userData.role === 'admin' && !isLoggedInOnBehalf) {
     return 'super-admin';

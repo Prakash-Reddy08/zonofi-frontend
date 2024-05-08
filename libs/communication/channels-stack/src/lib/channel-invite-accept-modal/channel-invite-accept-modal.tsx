@@ -13,9 +13,8 @@ import {
   useAcceptChannelInviteMutation,
   useAppSelector,
   useGetChannelNameMutation,
-  //   useChannelInviteAcceptMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IChannelInviteAcceptModalProps {
   modalOpen: boolean;

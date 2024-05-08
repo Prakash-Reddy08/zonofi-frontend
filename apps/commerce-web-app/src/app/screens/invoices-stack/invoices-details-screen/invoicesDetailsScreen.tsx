@@ -17,16 +17,14 @@ import {
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
   InvoiceLine,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   InvoiceDetailsList,
   InvoiceDetailsHeader,
   InvoiceDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
-
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-
 import { CustomHeader } from '@zonofi/seller-design-system';
 
 export interface InvoiceDetailsProps {}

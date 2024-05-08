@@ -10,10 +10,10 @@ import {
   OrderStatusEnum,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import OrderCardData from './order-card-data';
-import { useGetLoggedInUserType } from '../../helpers';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import { getOrderCardVariant } from '@zonofi/pubnub-common';

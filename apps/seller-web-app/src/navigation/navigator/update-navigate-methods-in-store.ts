@@ -4,8 +4,8 @@ import {
   useAppSelector,
   updateNavigateFunctions,
   getPrincipalWorkspaceDetails,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,

@@ -15,6 +15,7 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -30,7 +31,6 @@ import {
   updateMessageForThread,
 } from '@zonofi/communication-components';
 import { usePublishMessage } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;

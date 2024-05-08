@@ -6,7 +6,7 @@ import {
 } from 'firebase/messaging';
 import { getConfigValue } from '@zonofi/shared';
 import { triggerToast } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '../functions';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 enum NotificationTypeEnum {
   REMINDER = 'REMINDER',

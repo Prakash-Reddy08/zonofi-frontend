@@ -54,6 +54,7 @@ import {
   CreateOrderResponse,
   useGetCustomerDivisionCreditLimitMutation,
   useGetCustomerInvoicesMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -88,7 +89,6 @@ import { AddProductDrawer } from '@zonofi/commerce-order-stack';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {

@@ -34,6 +34,8 @@ import {
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  useGetLoggedInUserType,
+  LoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -45,8 +47,6 @@ import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
-  useGetLoggedInUserType,
-  loggedInUserType,
   useGlobalKeyboardEvents,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -521,7 +521,7 @@ function determineShouldSettingsHeaderBeRendered(location: Location) {
 }
 
 function determineShouldSupportAppBeRendered(
-  loggedInUserType: loggedInUserType,
+  loggedInUserType: LoggedInUserType,
   location: Location
 ) {
   if (
@@ -535,7 +535,7 @@ function determineShouldSupportAppBeRendered(
 }
 
 function determineShouldSuperAdminAppBeRendered(
-  loggedInUserType: loggedInUserType,
+  loggedInUserType: LoggedInUserType,
   location: Location
 ) {
   if (

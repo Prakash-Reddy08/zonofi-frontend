@@ -18,11 +18,9 @@ import {
   useLazyGetHeadDivisionsQuery,
   getPrincipalWorkspaceDetails,
   useBulkUploadMutation,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,

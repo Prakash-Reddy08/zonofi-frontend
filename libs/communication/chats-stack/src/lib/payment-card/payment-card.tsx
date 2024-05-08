@@ -13,6 +13,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ModalMode,
@@ -23,7 +24,6 @@ import _ from 'lodash';
 import { Button } from '@mui/material';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;

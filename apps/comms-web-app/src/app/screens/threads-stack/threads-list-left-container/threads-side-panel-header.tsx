@@ -16,9 +16,9 @@ import {
   openZoeyDrawer,
   useAppSelector,
   useTrackEventMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '@mui/material';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);

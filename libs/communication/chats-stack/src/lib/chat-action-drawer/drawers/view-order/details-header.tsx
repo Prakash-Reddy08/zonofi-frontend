@@ -1,12 +1,14 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { OrderStatusTags, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React from 'react';
 import { Avatar } from '../../../avatar';
 import { OrderData } from './interface';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
+import {
+  getCurrentChannel,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 interface DetailsHeaderProps {
   data: OrderData;

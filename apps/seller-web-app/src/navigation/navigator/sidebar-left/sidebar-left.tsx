@@ -7,7 +7,6 @@ import {
   closeChatActionDrawer,
   dispatch,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   getWorkspaces,
   removeEvents,
@@ -16,9 +15,9 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   colors,
   Environment,

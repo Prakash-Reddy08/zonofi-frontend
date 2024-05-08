@@ -36,16 +36,15 @@ import {
   updateSearchActive,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useUpdatePoFileMutation,
   showToast,
   getToken,
   MappingEventResponse,
-  PoOrderDetailsResponse,
   useEditOrderMutation,
   UpdatedLine,
   PoDetailsSummaryData,
   useUpdateOrderMutation,
   useNotifyToBuyerMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -65,10 +64,7 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,

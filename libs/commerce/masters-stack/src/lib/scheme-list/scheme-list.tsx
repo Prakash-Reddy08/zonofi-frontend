@@ -7,23 +7,18 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
-  CustomerSchemesColumnKey,
 } from '@zonofi/shared';
 import {
   Scheme,
   useAppSelector,
-  POLineData,
   getSearchActive,
-  dispatch,
-  updateSearchActive,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import moment from 'moment';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
