@@ -17,12 +17,14 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
 
+interface SendPaymentRequestItem {
+  amount: number;
+  note?: string;
+  invoice?: { id: string; docNumber: string }[];
+  inviteId?: string;
+}
 interface SendPaymentRequestMessage extends BotMessage {
-  sendPaymentRequest: {
-    amount: number;
-    note?: string;
-    invoice?: { id: string; docNumber: string }[];
-  };
+  sendPaymentRequest: Array<SendPaymentRequestItem>;
   fileUrl: string;
 }
 
@@ -51,17 +53,25 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedCustomers, setSelectedCustomers] = useState<string[]>([])
-  const [paymentRequestSuccess, setPaymentRequestSuccess] = useState<paymentRequestSuccess[]>([])
+  const [selectedCustomers, setSelectedCustomers] = useState<string[]>([]);
+  const [paymentRequestSuccess, setPaymentRequestSuccess] = useState<
+    paymentRequestSuccess[]
+  >([]);
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
-    invoices: { id: string; docNumber: string; invoiceDate: string }[];
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceDate: string;
+      invoiceAmount: number;
+      inviteId: string;
+    }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
   const [selected, setSelected] = useState<ImageSelection>();
   const [searchKey, setSearchKey] = useState<string>('');
-  const [selectedId, setSelectedId] = useState<string>('')
+  const [selectedId, setSelectedId] = useState<string>('');
 
   const onContinue = (
     invoices: {
@@ -69,6 +79,7 @@ export const ChatActionSendPaymentRequest: React.FC<
       docNumber: string;
       invoiceAmount: number;
       invoiceDate: string;
+      inviteId: string;
     }[]
   ) => {
     setMode({
@@ -88,17 +99,21 @@ export const ChatActionSendPaymentRequest: React.FC<
     setPaymentRequestSuccess((prevState) => {
       const filteredState = prevState?.map((x) => {
         if (x?.id === selectedId) {
-          return {...x, success: true}
+          return { ...x, success: true };
         } else {
-          return x
+          return x;
         }
-      })
-      return filteredState
-    })
-
+      });
+      return filteredState;
+    });
   };
 
   const publishMessage = (amount: number, url: string, note?: string) => {
+    const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
+      amount: item.invoiceAmount,
+      inviteId: item.inviteId,
+    }));
+
     const data: SendPaymentRequestMessage = {
       type: MessageType.PAYMENT,
       conversation: { id: selectedCustomers[0] ?? '' },
@@ -106,11 +121,11 @@ export const ChatActionSendPaymentRequest: React.FC<
       inviteId: selectedCustomers[0] ?? '',
       workspaceId: workspaceId,
       text: 'Payment Request',
-      sendPaymentRequest: { amount: amount, note: note },
+      sendPaymentRequest: sentPaymentRequestPayload,
       fileUrl: url,
     };
     if (mode.view === 'review' && mode.invoices.length !== 0) {
-      data.sendPaymentRequest.invoice = mode.invoices;
+      // data.sendPaymentRequest.invoice = mode.invoices;
     }
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
