@@ -35,6 +35,7 @@ interface PendingInvoiceListProps {
       docNumber: string;
       invoiceAmount: number;
       invoiceDate: string;
+      inviteId: string;
     }[]
   ) => void;
   invoiceIds?: string[];
@@ -145,7 +146,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         return filterdCustomers;
       });
     } else {
-      setSelectedInvoices([item]);
+      setSelectedInvoices([item, ...selectedInvoices]);
       setSelectedCustomers((prevState) => {
         return [...prevState, item?.inviteId];
       });
@@ -155,10 +156,11 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const getRowCellDataMap = (data: Invoice[]) =>
     data.map((item) => {
       const isSelected = selectedInvoices.map((x) => x.id).includes(item.id);
-      const isButtonDisable =
+      let isButtonDisable =
         selectedInvoices?.length > 0 && selectedInvoices[0].id === item?.id
           ? false
           : true;
+      if (selectedInvoices?.length > 1) isButtonDisable = true;
       const isPayentRequestSuccess =
         paymentRequestSuccess &&
         paymentRequestSuccess?.some((x) => x?.id === item?.id && x?.success);
@@ -266,6 +268,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                       docNumber: item?.docNumber,
                       invoiceAmount: item?.invoiceAmount,
                       invoiceDate: item?.invoiceDate,
+                      inviteId: item?.inviteId,
                     },
                   ]);
               }}
@@ -343,11 +346,18 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               onContinue &&
               onContinue(
                 selectedInvoices.map(
-                  ({ id, docNumber, invoiceAmount, invoiceDate }) => ({
+                  ({
                     id,
                     docNumber,
                     invoiceAmount,
                     invoiceDate,
+                    inviteId,
+                  }) => ({
+                    id,
+                    docNumber,
+                    invoiceAmount,
+                    invoiceDate,
+                    inviteId,
                   })
                 )
               )
