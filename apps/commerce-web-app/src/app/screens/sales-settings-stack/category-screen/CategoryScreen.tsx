@@ -27,6 +27,7 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
+  useLazyGetCategoriesQuery
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -52,6 +53,9 @@ export const CategoryScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
+
+
+  const [getCategories, categoriesResponse] = useLazyGetCategoriesQuery()
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -120,18 +124,15 @@ export const CategoryScreen: React.FC = () => {
   }, [isZonoDigital, selectedTab]);
 
   const getData = (filter?: { stateId: any }) => {
-    if (selectedTab === 0) {
-      listHeadDivisionAPI(selectedPrincipal.sellerId);
-    } else {
-      listDivisionAPI({
-        workspaceId: workspaceId,
-        pageSize: pageDetails,
-        pageNo: pageNo,
-        sortDirection: sortDirection,
-        sortBy: sortBy,
-        ...filter,
-      });
-    }
+
+    getCategories({workspaceId})
+
+
+      // pageSize: pageDetails,
+      // pageNo: pageNo,
+      // sortDirection: sortDirection,
+      // sortBy: sortBy,
+      // ...filter,
   };
 
   React.useEffect(() => {

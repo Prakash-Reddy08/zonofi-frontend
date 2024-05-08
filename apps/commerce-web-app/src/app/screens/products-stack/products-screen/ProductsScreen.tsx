@@ -118,6 +118,7 @@ export const ProductsScreen: React.FC = () => {
     userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
+      // const tabs = ['Products', 'Categories', 'Tags']
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
@@ -674,7 +675,6 @@ export const ProductsScreen: React.FC = () => {
         );
       }
     );
-    console.log('selectedProduct: ', selectedProduct);
     disableEnableProduct({
       workspaceId,
       body: {
@@ -711,6 +711,7 @@ export const ProductsScreen: React.FC = () => {
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
+
 
   return (
     <>
