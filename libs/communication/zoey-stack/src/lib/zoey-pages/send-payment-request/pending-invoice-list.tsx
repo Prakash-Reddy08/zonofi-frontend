@@ -102,7 +102,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      inviteId: channel?.customerId,
+      // inviteId: channel?.customerId,
       invoiceStatus: 'P',
       body: { invoiceIds: invoiceIds },
     };
