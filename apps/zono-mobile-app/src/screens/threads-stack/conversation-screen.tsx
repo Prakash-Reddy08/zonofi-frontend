@@ -5,7 +5,7 @@ import {
   store,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { MessageList, TopHeader, globalStyles } from '@zonofi/zono-app';
+import { MessageList, TopHeader, colors, globalStyles } from '@zonofi/zono-app';
 import { View } from 'react-native';
 
 export const ConversationScreen: React.FC = () => {

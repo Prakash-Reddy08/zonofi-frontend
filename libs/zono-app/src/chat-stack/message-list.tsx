@@ -129,7 +129,7 @@ export const MessageList: React.FC = () => {
     <FlashList
       data={groupedMessages}
       renderItem={renderItem}
-      // stickyHeaderIndices={stickyHeaderIndices}
+       stickyHeaderIndices={stickyHeaderIndices}
       getItemType={(item) => {
         // To achieve better performance, specify the type based on the item
         return typeof item === 'string' ? 'sectionHeader' : 'row';

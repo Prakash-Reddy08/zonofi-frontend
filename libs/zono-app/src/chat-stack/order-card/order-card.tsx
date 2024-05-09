@@ -17,6 +17,7 @@ import OrderCardData from './order-card-data';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import { getOrderCardVariant } from '@zonofi/pubnub-common';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface OrderCardProps {
   data: OrderMessage | InvoiceMessage;
@@ -168,7 +169,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: 300,
+    maxWidth: ACTUAL_WIDTH * 0.8,
     minWidth: 250,
   },
   replyContainer: {
