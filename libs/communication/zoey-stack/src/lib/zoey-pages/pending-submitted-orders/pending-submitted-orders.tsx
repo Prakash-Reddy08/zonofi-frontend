@@ -208,7 +208,7 @@ export const PendingSubmittedOrders: React.FC<
                 dispatch(
                   updateChatActionDrawer({
                     open: true,
-                    type: ChatActionType.NONE,
+                    type: ChatActionType.VIEW_ORDER,
                     entityId: order?.poFile?.id || order?.id.toString(),
                     customerId: order?.customerId,
                   })
