@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
 import { getFormattedAmount } from '../../helpers';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import {
   InvoiceMessage,
   LoggedInUserType,
   OrderMessage,
+  getWorkspace,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 const pngUrl = {
@@ -52,8 +54,9 @@ const OrderCardData = (
   const str = order.text;
   const parts = str?.split('/n');
   const orderLines = order?.orderLines;
+  const workspace = useAppSelector(getWorkspace);
 
-  const sellerName = ''; // Implement seller name logic based on your use case
+  const sellerName = workspace.spaceName; // Implement seller name logic based on your use case
 
   return {
     addingItems: {
@@ -61,10 +64,17 @@ const OrderCardData = (
       image: pngUrl.orderCreated,
       subHeading: (
         <View>
-          <Text style={styles.text}>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
             Your order is ready for submission. Please review and submit
           </Text>
-          <Text style={styles.text}>{`Your requirement is`}</Text>
+          <Text>{`Your requirement is`}</Text>
         </View>
       ),
       infoSection1: [
@@ -265,7 +275,10 @@ const getButtons = (
 
 const styles = StyleSheet.create({
   text: {
-    // Add your text styles here
+    color: colors['lightTheme'].black,
+    lineHeight: 19,
+    letterSpacing: -0.14,
+    ...globalStyles.ttHovesRegular14,
   },
   // Add more styles as needed
 });

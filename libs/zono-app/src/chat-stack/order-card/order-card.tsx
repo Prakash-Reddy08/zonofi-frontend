@@ -69,12 +69,28 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View style={styles.replyContainer}>
         <View style={styles.replyView}>
           <SVGS.MsgImage />
-          <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
+          <Text
+            style={[
+              styles.replyText,
+              globalStyles.ttHovesDemiBold12,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
             {`🏠 ${sellerName}`}
           </Text>
         </View>
         <View style={styles.dashedLine} />
-        <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
+        <Text
+          style={[
+            styles.replyText,
+            globalStyles.ttHovesDemiBold12,
+            {
+              color: colors['lightTheme'].black,
+            },
+          ]}
+        >
           {cardData?.title}...
         </Text>
       </View>
@@ -169,11 +185,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: ACTUAL_WIDTH * 0.8,
-    minWidth: 250,
+    maxWidth: ACTUAL_WIDTH * 0.7,
   },
   replyContainer: {
-    // Add styles for reply container
+    maxWidth: ACTUAL_WIDTH * 0.7,
   },
   replyView: {
     // Add styles for reply view
@@ -187,7 +202,6 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   card: {
-    borderWidth: 1,
     borderRadius: 12,
     backgroundColor: 'white',
     color: '#1d1d22',

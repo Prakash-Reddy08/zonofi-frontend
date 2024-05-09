@@ -35,6 +35,8 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const getMessageContents = () => {
     if (messageType === 'order') return MessageTemplates[MessageType.ORDER];
     if (messageType === 'text') return MessageTemplates[MessageType.TEXT];
+    if (messageType === MessageType.REQUIREMENT)
+      return MessageTemplates[MessageType.REQUIREMENT];
 
     return <Text>In Progres</Text>;
   };
