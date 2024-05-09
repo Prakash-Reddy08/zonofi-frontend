@@ -136,7 +136,7 @@ export const PendingSubmittedOrders: React.FC<
         _v: 2,
         text: textMessage,
       };
-      publishMessage(zoeyChannel, message, userDetails?.id);
+      // publishMessage(zoeyChannel, message, userDetails?.id);
     };
   }, []);
 
@@ -208,7 +208,7 @@ export const PendingSubmittedOrders: React.FC<
                 dispatch(
                   updateChatActionDrawer({
                     open: true,
-                    type: ChatActionType.VIEW_ORDER,
+                    type: ChatActionType.NONE,
                     entityId: order?.poFile?.id || order?.id.toString(),
                     customerId: order?.customerId,
                   })

@@ -391,7 +391,7 @@ export const communicationApi = Api.injectEndpoints({
     logZoAIActions: builder.mutation<any, LogZoAIActionsRequest>({
       query(arg) {
         return {
-          url: `/bot/api/v1/zoai-actions/${arg.userId}`,
+          url: `hub/bot/api/v1/zoai-actions/${arg.userId}`,
           method: 'POST',
           body: arg.body,
         };
