@@ -3,6 +3,7 @@ import { CategoryColumnKey, ColumnConfig } from '../model';
 export const categoryConfig: Record<CategoryColumnKey, ColumnConfig> = {
     categories: {
     name: 'Categories',
+    isComponent: true,
   },
 
   code: {
@@ -11,8 +12,8 @@ export const categoryConfig: Record<CategoryColumnKey, ColumnConfig> = {
   parentCategory: {
     name: 'Parent Category',
   },
-  products: { name: 'No of Products' },
-  customers: {name: 'No of Customers'},
+  products: { name: 'Products' },
+  customers: {name: 'Customers'},
   actions: {
     name: '',
     field: 'component',

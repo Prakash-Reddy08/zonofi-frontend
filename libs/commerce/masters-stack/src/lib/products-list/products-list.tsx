@@ -577,6 +577,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             )}
           </View>
         ),
+        category: product.categoryName,
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',

@@ -28,9 +28,11 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
+  useGetCategoriesMutation,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
 import { isArray, isObject } from 'lodash';
@@ -63,12 +65,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const workspaceId_ = useAppSelector(getWorkspaceId);
 
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
+  const [listCategoriesAPI, listCategoriesAPIResponse] = useGetCategoriesMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const detailsInitialState: ProductFormDetails = useMemo(() => {
@@ -103,6 +107,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       },
       packSize: '',
       boxQty: '',
+      category: '',
       currentStock: '',
       cfaInventory: '',
       sales: '',
@@ -479,6 +484,18 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     listHeadDivisionAPI(selectedPrincipal.sellerId);
   };
 
+  const onOpenCategoryDropdown = () => {
+    listCategoriesAPI({
+      workspaceId: workspaceId_,
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      pageSize: 100,
+      pageNo: 1,
+      toplevelOnly: true,
+      includeProductCount: true,
+      sortOrder: 'ASC',
+    });
+  };
+
   const onOpenDivisionDropdown = (headDivision?: string) => {
     if (headDivision) {
       listDivisionAPI({
@@ -553,6 +570,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
+      category: onOpenCategoryDropdown,
     },
     onChangeDropdown: onChangeDropdown,
     
@@ -572,6 +590,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
+      category: listCategoriesAPIResponse?.isLoading,
     },
     disabledInputs: {
       title: productDetails?.id ? true : false,
@@ -617,6 +636,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             `${details?.division?.[0]?.headDivision?.name} (${details?.division?.[0]?.name})` ??
             '',
         },
+        category: details?.categoryName,
         collection: '',
         pts: details?.price
           ? isBulkEdit

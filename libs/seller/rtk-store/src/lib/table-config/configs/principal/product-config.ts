@@ -15,6 +15,7 @@ export const principalProductConfig: Record<
     },
   },
   status: { name: 'Status' },
+  category: {name: 'Category'},
   productTitle: { name: 'Product Title', field: 'multiLine' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category' },

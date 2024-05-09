@@ -73,7 +73,17 @@ export const ProductsDrawerConfig: Record<
               },
             ],
           },
-   
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'category',
+                label: 'Category',
+                required: false,
+                placeholder: 'Select',
+              },
+            ],
+          },
         ],
       },
       {

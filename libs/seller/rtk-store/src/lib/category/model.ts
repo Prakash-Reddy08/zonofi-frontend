@@ -1,28 +1,80 @@
-export interface CategoriesResponse  {
- 
+import { ProductVariants } from '../products';
+interface Translations {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  id: number;
+}
+interface Children {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+}
+
+interface Parent {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+}
+
+export interface Categories {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+  featuredAsset: null;
+  translations: Translations[];
+  parent: Parent;
+  children: Children[];
+  productVariants: ProductVariants[];
+}
+
+export interface CategoriesResponse {
+  categories: Categories[];
+  categoriesCount: number;
+  pageNo: number;
+  sortOrder: string;
 }
 
 export interface CategoriesRequest {
-    workspaceId: string;
-    sellerWorkspaceId: string;
-    categoryCode?: string;
-    toplevelOnly?: boolean,
-    includeProductCount?: boolean,
-    pageSize: number,
-    pageNo: number,
-    sortOrder?: string,
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  categoryCode?: string;
+  toplevelOnly?: boolean;
+  includeProductCount?: boolean;
+  pageSize: number;
+  pageNo: number;
+  sortOrder?: string;
 }
 
-export interface CreateCategoriesResponse {
-
-}
+export interface CreateCategoriesResponse {}
 
 export interface CreateCategoriesRequest {
-    workspaceId: string;
-    languageCode: string;
-    name: string;
-    categoryCode: string;
-    description: string;
-    parentId: number;
-    customFields?: any;
+  workspaceId: string;
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  parentId: number;
+  customFields?: any;
 }

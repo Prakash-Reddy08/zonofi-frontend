@@ -1,4 +1,5 @@
 import {
+  Button,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -6,6 +7,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  fontConfig,
   getConfigValue,
   highlight,
 } from '@zonofi/shared';
@@ -14,31 +16,29 @@ import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
-  Division,
   getAppliedFilters,
   getConfigByDrawerKey,
   getConfigByTableKey,
-  getNavigateFunctions,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  HeadDivision,
   updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   useGetCategoriesMutation,
   getWorkspaceId,
+  useCreateCategoriesMutation,
 } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
+import { TextField } from '@mui/material';
 
 import {
-  DivisionAddDrawer,
-  DivisionList,
   DivisionSearchCard,
-  HeadDivisionList,
+  CategoryList,
 } from '@zonofi/commerce-masters-stack';
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   AppliedSmartFilterView,
@@ -50,13 +50,96 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 
+interface CategoryInputField {
+  id: number;
+  name: string;
+  label: string;
+  placeholder: string;
+  disabled: boolean;
+  errorType: string;
+  required: boolean;
+  onChange: (val: string) => void;
+  error: boolean;
+}
+
+interface CreateCategory {
+  categoryName: CategoryInputField;
+  code: CategoryInputField;
+}
+
 export const CategoryScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
-  const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
 
+  const [getCategories, categoriesResponse] = useGetCategoriesMutation();
 
-  const [getCategories, categoriesResponse] = useGetCategoriesMutation()
+  const [createCategory, createCategoryResponse] =
+    useCreateCategoriesMutation();
+  const [categoryName, setCategoryName] = useState({
+    value: '',
+    error: false,
+    errorType: '',
+  });
+  const [categoryCode, setCategoryCode] = useState({
+    value: '',
+    error: false,
+    errorType: '',
+  });
+
+  const categoryFileds: CreateCategory = {
+    categoryName: {
+      id: 1,
+      name: 'categoryName',
+      label: 'Category Name',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: true,
+      onChange: (val) => {
+        setCategoryName({
+          ...categoryName,
+          value: val,
+        });
+      },
+      error: false,
+    },
+    code: {
+      id: 2,
+      name: 'code',
+      label: 'Code',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: true,
+      onChange: (val) => {
+        setCategoryCode({
+          ...categoryCode,
+          value: val,
+        });
+      },
+      error: false,
+    },
+  };
+
+  const inputValues = {
+    categoryName: categoryName.value,
+    code: categoryCode.value,
+  };
+
+  const onChangeFunc = {
+    categoryName: (val) => {
+      setCategoryName({
+        ...categoryName,
+        value: val,
+      });
+    },
+    code: (val) => {
+      setCategoryCode({
+        ...categoryCode,
+        value: val,
+      });
+    },
+  };
 
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -66,8 +149,9 @@ export const CategoryScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
+  const [popup, setPopup] = useState(false);
 
-  const workspaceId = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
@@ -82,7 +166,7 @@ export const CategoryScreen: React.FC = () => {
   const { theme } = currentTheme;
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [selectedTab, setSelectedTab] = useState(1);
-  const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
+  const tabs = ['Parent Categories', 'Categories'];
   const [isOpenDrawer, setIsOpenDrawer] = useState<{
     open: boolean;
     type: 'edit' | 'details' | 'new';
@@ -94,42 +178,13 @@ export const CategoryScreen: React.FC = () => {
   const divisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('DivisionDrawer')
   );
-  const [selectedDivisionDetails, setSelectedDivisionDetails] =
-    useState<Division>();
-  const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
-    useState<HeadDivision>();
+  const [selectedCategoryDetails, setSelectedCategoryDetails] = useState();
+  const [selectedParentCategoryDetails, setSelectedParentCategoryDetails] =
+    useState();
 
-  const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
-  const headDivisionColumnConfig = useAppSelector(
-    getConfigByTableKey('headDivisions')
-  );
-
-  const columnConfig = useMemo(() => {
-    if (isZonoDigital) {
-      const updatedDivisionConfig = { ...divisionColumnConfig };
-      updatedDivisionConfig.headerDivisionName = {
-        ...updatedDivisionConfig.headerDivisionName,
-        name: 'Head Division Name',
-      };
-
-      updatedDivisionConfig.headerDivisionCode = {
-        ...updatedDivisionConfig.headerDivisionCode,
-        name: 'Head Division Code',
-      };
-
-      return selectedTab === 0
-        ? headDivisionColumnConfig
-        : updatedDivisionConfig;
-    } else {
-      const { action, ...rest } = divisionColumnConfig;
-      return rest;
-    }
-  }, [isZonoDigital, selectedTab]);
-
-  console.log('categoriesResponse', categoriesResponse)
+  const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
   const getData = (filter?: { stateId: any }) => {
-
     getCategories({
       workspaceId,
       sellerWorkspaceId,
@@ -138,12 +193,7 @@ export const CategoryScreen: React.FC = () => {
       toplevelOnly: true,
       includeProductCount: true,
       sortOrder: sortBy,
-    })
-      // pageSize: pageDetails,
-      // pageNo: pageNo,
-      // sortDirection: sortDirection,
-      // sortBy: sortBy,
-      // ...filter,
+    });
   };
 
   React.useEffect(() => {
@@ -204,14 +254,14 @@ export const CategoryScreen: React.FC = () => {
   }, [searchTerm, Object.keys(appliedFilters)?.length]);
 
   useEffect(() => {
-      getData();
+    getData();
   }, [
     sellerWorkspaceId,
     pageDetails,
     pageNo,
     // sortBy,
     // sortDirection,
-    Object.keys(appliedFilters)?.length && appliedFilters
+    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -225,102 +275,204 @@ export const CategoryScreen: React.FC = () => {
     );
   };
 
+  const createCategoryPopup = (
+    props: { name: string; label: string },
+    type: string,
+    parentId?: number
+  ) => (
+    <Hoverable>
+      {({ hovered }) => (
+        <CustomPopUp
+          open={popup}
+          onOpen={() => setPopup(true)}
+          onClose={() => setPopup(false)}
+          icon={
+            <View
+              style={[
+                styles.buttonStyle,
+                {
+                  backgroundColor:
+                    hovered || popup
+                      ? theme.enableEdit
+                        ? 'rgb(33, 34, 43)'
+                        : '#4481B41A'
+                      : 'transparent',
+                  borderColor:
+                    hovered || popup
+                      ? theme.enableEdit
+                        ? '#474747'
+                        : '#4481B480'
+                      : 'transparent',
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.input.label : '#4481B4',
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                }}
+              >
+                Add Category
+              </Text>
+            </View>
+          }
+          iconStyles={{
+            padding: 10,
+            marginHorizontal: 2,
+            marginVertical: 4,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: colors.steelBlue.color,
+            cursor: 'pointer',
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            borderRadius: 4,
+            backgroundColor: 'inherit',
+          }}
+          event="click"
+          arrow={false}
+          position={['bottom left', 'bottom right']}
+          content={
+            <View
+              style={{
+                shadowColor: '#000',
+                shadowOffset: {
+                  width: 0,
+                  height: 1,
+                },
+                shadowOpacity: 0.2,
+                shadowRadius: 3,
+                elevation: 2, // This is for Android
+                display: 'flex',
+                flexDirection: 'column',
+                backgroundColor: theme.dropDown.background,
+                borderWidth: 1,
+                borderColor: colors.chineseWhite.primary,
+                borderRadius: 6,
+                borderStyle: 'solid',
+                width: 392,
+                height: 241,
+                padding: 8,
+              }}
+            >
+              <Text
+                style={[
+                  {
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    marginBottom: 14,
+                  },
+                ]}
+              >
+                {type === 'category' ? 'Add Category' : 'Add Sub-Category'}
+              </Text>
+              <View style={{ flexDirection: 'column' }}>
+                {Object.keys(categoryFileds)?.map((key) => {
+                  const item = categoryFileds[key];
+                  return (
+                    <View style={{ marginBottom: 12 }}>
+                      <TextField
+                        variant="outlined"
+                        inputProps={{
+                          style: { fontSize: 13 },
+                          maxLength: 100,
+                        }}
+                        InputLabelProps={{ style: { fontSize: 13 } }}
+                        InputProps={{
+                          sx: { borderRadius: '10px' },
+                        }}
+                        label={item?.label}
+                        name={item?.name}
+                        id={item?.name}
+                        key={item?.id}
+                        placeholder={item?.placeholder}
+                        required={item?.required}
+                        onChange={(e) =>
+                          onChangeFunc[item?.name](e?.target?.value)
+                        }
+                        value={inputValues[item?.name]}
+                        onBlur={() => {
+                          // const isEmpty = _.isEmpty(
+                          //   createSubCategoryDetails[item?.name]
+                          // );
+                          // const isInvalid =
+                          //   createSubCategoryDetails[item?.name]?.length < 3;
+                          // const error = isEmpty || isInvalid;
+                          // const errorType = isEmpty
+                          //   ? 'required'
+                          //   : isInvalid
+                          //   ? 'invalid'
+                          //   : '';
+                          // setCategoryFileds({
+                          //   ...categoryFileds,
+                          //   [item?.name]: {
+                          //     ...categoryFileds[item?.name],
+                          //     error,
+                          //     errorType,
+                          //   },
+                          // });
+                        }}
+                        disabled={item?.disabled}
+                        style={{
+                          flex: 1,
+                          marginLeft: 5,
+                          marginRight: 5,
+                          borderRadius: 6,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        }}
+                        error={item.error}
+                        helperText={
+                          item?.errorType === 'required'
+                            ? 'Required field'
+                            : item?.errorType === 'invalid'
+                            ? 'Invalid'
+                            : null
+                        }
+                      />
+                    </View>
+                  );
+                })}
 
-  const CreateDropdown = (props: { name: string; label: string }) => {
-    return (
-      <Hoverable>
-        {({ hovered }) => (
-          <CustomPopUp
-            icon={
-              <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
-              >
-                <Text
-                  style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
-                  }}
-                >
-                  + {props.label}&nbsp;
-                  <CustomSvg
-                    svg={SVGS.SmallDropdown}
-                    colors={{
-                      fill: '#2C9AD9',
+                <View style={styles.button2}>
+                  <Button
+                    variant={'gradient'}
+                    text={'Add'}
+                    onPress={() => {
+                      createCategory({
+                        workspaceId,
+                        languageCode: 'en',
+                        name: categoryName.value,
+                        categoryCode: categoryCode.value,
+                        description: 'Chips made of potato in pamoline oil',
+                        parentId: parentId ?? 3,
+                      });
                     }}
+                    disabled={false}
+                    style={styles.buttonContainer}
+                    gradientColors={Object.values(theme.gradientButton)}
+                    textStyle={[
+                      styles.buttonText,
+                      { fontFamily: theme.fontConfig.regular.fontFamily },
+                    ]}
                   />
-                </Text>
+                </View>
               </View>
-            }
-            iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: colors.steelBlue.color,
-              cursor: 'pointer',
-              flexDirection: 'row',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
-            }}
-            event="click"
-            arrow={false}
-            position={['bottom left', 'bottom right']}
-            content={
-              <View
-                style={{
-                  backgroundColor: theme.dropDown.background,
-                  borderWidth: 1,
-                  borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
-                  borderStyle: 'solid',
-                }}
-              >
-                <Pressable
-                  onPress={() =>
-                    setIsOpenDrawer({
-                      open: true,
-                      type: 'new',
-                    })
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      marginLeft: 5,
-                    }}
-                  >
-                    {props.label}
-                  </Text>
-                </Pressable>
-                
-              </View>
-            }
-          />
-        )}
-      </Hoverable>
+            </View>
+          }
+        />
+      )}
+    </Hoverable>
+  );
+
+  const CreateCategoryDropdown = (props: { name: string; label: string }) => {
+    return createCategoryPopup(props, 'category');
+  };
+
+  const CreateSubCategoryDropdoen = () => {
+    return createCategoryPopup(
+      { name: 'subCategory', label: 'Add Sub-Category' },
+      'subCategory'
     );
   };
 
@@ -329,26 +481,9 @@ export const CategoryScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-
-    if (selectedTab === 0) {
-      const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
-        (division) => division?.id === selectedDivisionId
-      )[0];
-
-      setSelectedHeadDivisionDetails(selectedHeadDivision);
-    } else {
-      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
-        (division) => division?.id === selectedDivisionId
-      )[0];
-
-      setSelectedDivisionDetails(selectedDivision);
-    }
   };
 
-  const resetSelected = () => {
-    setSelectedDivisionDetails(undefined);
-    setSelectedHeadDivisionDetails(undefined);
-  };
+  const resetSelected = () => {};
 
   useEffect(() => {
     if (location?.state && location?.state?.selectedTab === 0) {
@@ -357,111 +492,94 @@ export const CategoryScreen: React.FC = () => {
   }, [location]);
 
   return (
-    <>
+    <LinearGradientCard
+      colors={Object.values(theme.table.linearGradient)}
+      cardStyle={{
+        borderRadius: 4,
+        overflow: 'hidden',
+        flex: 1,
+        height: '100%',
+        margin: 8,
+      }}
+    >
+      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+        <CustomHeader
+          left={['heading']}
+          right={
+            selectedTab === 0
+              ? ['other']
+              : ['search', 'other', 'break', 'pagination']
+          }
+          heading={{ text: 'Categories' }}
+          pagination={{
+            startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
+            endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              listDivisionAPIResponse?.data?.totalRecords / pageDetails
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={{}}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: searchResponse?.data?.divisions,
+            showSearchCard: showSearchCard,
+            placeholderText: 'Search by Category Name, Category Code ....',
+            isLoading: searchResponse?.isLoading,
+          }}
+          iconViewColor={theme.table.linearGradient.primary}
+          extraJSXElements={
+            isZonoDigital &&
+            loggedInUserType === 'principal' && [
+              <CreateCategoryDropdown
+                name="category"
+                label="Add New Category"
+              />,
+            ]
+          }
+        />
+        <AppliedSmartFilterView />
+      </View>
       <LinearGradientCard
-        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           borderRadius: 4,
-          overflow: 'hidden',
+          zIndex: -1,
           flex: 1,
-          height: '100%',
-          margin: 8,
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
-          <CustomHeader
-            left={isZonoDigital ? ['tabs'] : ['heading']}
-            right={
-              selectedTab === 0
-                ? ['other']
-                : ['search', 'other', 'break', 'pagination']
-            }
-            heading={{ text: 'Categories' }}
-            pagination={{
-              startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
-              endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
-              totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                listDivisionAPIResponse?.data?.totalRecords / pageDetails
-              ),
-              setPageSize: onSelectPage,
-              pageSize: pageDetails,
-            }}
-            filter={{}}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: searchResponse?.data?.divisions,
-              showSearchCard: showSearchCard,
-              placeholderText: 'Search by Category Name, Category Code ....',
-              isLoading: searchResponse?.isLoading,
-            }}
-            iconViewColor={theme.table.linearGradient.primary}
-            extraJSXElements={
-              isZonoDigital &&
-              loggedInUserType === 'principal' && [
-                <CreateDropdown name="category" label="Add New Category" />,
-              ]
-            }
+        {categoriesResponse?.isLoading ? (
+          <View style={{ height: '83%' }}>
+            <TableSkeleton columnCount={5} />
+          </View>
+        ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
+          <CategoryList
+            data={categoriesResponse?.data?.categories}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            sortBy={sortBy}
+            columnConfig={categoryColumnConfig}
           />
-          <AppliedSmartFilterView />
-        </View>
-        <LinearGradientCard
-          cardStyle={{
-            borderRadius: 4,
-            zIndex: -1,
-            flex: 1,
-          }}
-        >
-          {listDivisionAPIResponse?.isLoading ||
-          listHeadDivisionAPIResponse?.isLoading ? (
-            <View style={{ height: '83%' }}>
-              <TableSkeleton
-                columnCount={5}
-              />
-            </View>
-          ) : listDivisionAPIResponse?.data?.totalRecords > 0 ? (
-            <DivisionList
-              data={
-                isSearchShow
-                  ? searchEnterResponse?.data?.divisions ?? []
-                  : listDivisionAPIResponse?.data?.divisions ?? []
-              }
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              sortBy={sortBy}
-              columnConfig={columnConfig}
-              onClickEdit={onClickEdit}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No Categories Available.'}
-              subHeader={''}
-              minHeight="83vh"
-            />
-          )}
-        </LinearGradientCard>
+        ) : (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No Categories Available.'}
+            subHeader={''}
+            minHeight="83vh"
+          />
+        )}
       </LinearGradientCard>
-      <DivisionAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getDivisions={getData}
-        getHeadDivisions={getData}
-        selectedTab={selectedTab}
-        selectedDivisionDetails={selectedDivisionDetails}
-        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
-        resetSelected={resetSelected}
-      />
-    </>
+    </LinearGradientCard>
   );
 };
 
@@ -478,6 +596,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   buttonText: {
+    ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
@@ -501,5 +620,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 33,
+    width: 117,
+    borderWidth: 1,
+    borderRadius: 4,
+    borderStyle: 'solid',
+  },
+  button2: {
+    height: 42,
+    width: '100%',
+    backgroundColor: '#fff',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonContainer: {
+    borderRadius: 6,
+    height: 42,
+    width: 364,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 12,
   },
 });

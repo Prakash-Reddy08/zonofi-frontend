@@ -6,6 +6,7 @@ export const cfaProductConfig: Record<CfaProductColumnKey, ColumnConfig> = {
     isHyperlink: true,
   },
   status: { name: 'Status' },
+  category: {name: 'Category'},
   productTitle: { name: 'Product Title', field: 'multiLine' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category', alignment: 'center' },

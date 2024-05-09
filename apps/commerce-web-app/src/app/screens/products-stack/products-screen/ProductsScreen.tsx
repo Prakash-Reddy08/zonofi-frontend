@@ -177,6 +177,7 @@ export const ProductsScreen: React.FC = () => {
               includeFacets: true,
               includeDivisions: true,
               includeCfas: true,
+              includeCategoryCodesList: true,
               skuCode: skuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
@@ -196,6 +197,7 @@ export const ProductsScreen: React.FC = () => {
               searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
+              includeCategoryCodesList: true,
               includeCfas: true,
               skuCode: skuCode,
               sortDirection: sortDirection,
@@ -351,6 +353,7 @@ export const ProductsScreen: React.FC = () => {
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
+        includeCategoryCodesList: true,
         includeCFAs: true,
       },
     };
@@ -504,6 +507,7 @@ export const ProductsScreen: React.FC = () => {
                 searchKey: searchKey,
                 includeFacets: true,
                 includeDivisions: true,
+                includeCategoryCodesList: true,
                 includeCollections: true,
                 includeCfas: true,
               },
@@ -519,6 +523,7 @@ export const ProductsScreen: React.FC = () => {
               includeFacets: true,
               includeDivisions: true,
               includeCollections: true,
+              includeCategoryCodesList: true,
               includeCfas: true,
             },
           });
@@ -654,6 +659,7 @@ export const ProductsScreen: React.FC = () => {
       body: {
         includeFacets: true,
         includeDivisions: true,
+        includeCategoryCodesList: true,
         includeCfas: true,
         productVariantId: selectedProductId,
       },
