@@ -11,13 +11,12 @@ import {
   getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext, useMemo } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
-  getConfigByDrawerKey,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
@@ -25,14 +24,12 @@ import {
   updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useGetCategoriesMutation,
   getWorkspaceId,
   useCreateCategoriesMutation,
+  CreateCategoryDropDown,
 } from '@zonofi/seller-rtk-store';
-import { v4 as uuidv4 } from 'uuid';
 import { TextField } from '@mui/material';
-
 import {
   DivisionSearchCard,
   CategoryList,
@@ -50,22 +47,6 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 
-interface CategoryInputField {
-  id: number;
-  name: string;
-  label: string;
-  placeholder: string;
-  disabled: boolean;
-  errorType: string;
-  required: boolean;
-  onChange: (val: string) => void;
-  error: boolean;
-}
-
-interface CreateCategory {
-  categoryName: CategoryInputField;
-  code: CategoryInputField;
-}
 
 export const CategoryScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -85,8 +66,11 @@ export const CategoryScreen: React.FC = () => {
     error: false,
     errorType: '',
   });
+  const [description, setDescription] = useState({
+    value: '',
+  });
 
-  const categoryFileds: CreateCategory = {
+  const categoryFileds: CreateCategoryDropDown = {
     categoryName: {
       id: 1,
       name: 'categoryName',
@@ -101,7 +85,6 @@ export const CategoryScreen: React.FC = () => {
           value: val,
         });
       },
-      error: false,
     },
     code: {
       id: 2,
@@ -117,40 +100,37 @@ export const CategoryScreen: React.FC = () => {
           value: val,
         });
       },
-      error: false,
+    },
+    description: {
+      id: 3,
+      name: 'code',
+      label: 'Code',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: false,
+      onChange: (val) => {
+        setDescription({
+          value: val,
+        });
+      },
     },
   };
 
   const inputValues = {
     categoryName: categoryName.value,
     code: categoryCode.value,
+    description: description.value,
   };
 
-  const onChangeFunc = {
-    categoryName: (val) => {
-      setCategoryName({
-        ...categoryName,
-        value: val,
-      });
-    },
-    code: (val) => {
-      setCategoryCode({
-        ...categoryCode,
-        value: val,
-      });
-    },
-  };
 
-  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
-    useLazyGetHeadDivisionsQuery();
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const [popup, setPopup] = useState(false);
-
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
@@ -167,34 +147,37 @@ export const CategoryScreen: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [selectedTab, setSelectedTab] = useState(1);
   const tabs = ['Parent Categories', 'Categories'];
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
-    open: false,
-    type: 'new',
-  });
-
-  const divisionDrawerConfig = useAppSelector(
-    getConfigByDrawerKey('DivisionDrawer')
-  );
-  const [selectedCategoryDetails, setSelectedCategoryDetails] = useState();
-  const [selectedParentCategoryDetails, setSelectedParentCategoryDetails] =
-    useState();
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
-  const getData = (filter?: { stateId: any }) => {
+  const getData = () => {
     getCategories({
       workspaceId,
       sellerWorkspaceId,
       pageSize: pageDetails,
       pageNo: pageNo,
-      toplevelOnly: true,
+      toplevelOnly: false,
       includeProductCount: true,
       sortOrder: sortBy,
     });
   };
+
+  useEffect(() => {
+    if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
+      setCategoryName({
+        error: false,
+        value: '',
+        errorType: '',
+      });
+      setCategoryCode({
+        error: false,
+        value: '',
+        errorType: '',
+      });
+      setPopup(false);
+      getData()
+    }
+  }, [createCategoryResponse]);
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -259,8 +242,8 @@ export const CategoryScreen: React.FC = () => {
     sellerWorkspaceId,
     pageDetails,
     pageNo,
-    // sortBy,
-    // sortDirection,
+    sortBy,
+    sortDirection,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
@@ -276,14 +259,10 @@ export const CategoryScreen: React.FC = () => {
   };
 
   const createCategoryPopup = (
-    props: { name: string; label: string },
-    type: string,
-    parentId?: number
   ) => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
-          open={popup}
           onOpen={() => setPopup(true)}
           onClose={() => setPopup(false)}
           icon={
@@ -291,6 +270,7 @@ export const CategoryScreen: React.FC = () => {
               style={[
                 styles.buttonStyle,
                 {
+                  width:  135,
                   backgroundColor:
                     hovered || popup
                       ? theme.enableEdit
@@ -306,13 +286,28 @@ export const CategoryScreen: React.FC = () => {
                 },
               ]}
             >
+              <View
+                style={{
+                  backgroundColor: '#4481B4',
+                  borderRadius: 15,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  marginRight: 3,
+                  paddingBottom: 1.2,
+                  height: 20,
+                  width: 20,
+                }}
+              >
+                <span style={{ color: '#fff' }}>+</span>
+              </View>
               <Text
                 style={{
                   color: theme.enableEdit ? theme.input.label : '#4481B4',
                   fontFamily: theme.fontConfig.medium.fontFamily,
                 }}
               >
-                Add Category
+                 Add Category
               </Text>
             </View>
           }
@@ -351,7 +346,7 @@ export const CategoryScreen: React.FC = () => {
                 borderRadius: 6,
                 borderStyle: 'solid',
                 width: 392,
-                height: 241,
+                height: 281,
                 padding: 8,
               }}
             >
@@ -361,17 +356,17 @@ export const CategoryScreen: React.FC = () => {
                     fontSize: 16,
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    marginBottom: 14,
+                    marginBottom: 16,
                   },
                 ]}
               >
-                {type === 'category' ? 'Add Category' : 'Add Sub-Category'}
+                Add Category
               </Text>
               <View style={{ flexDirection: 'column' }}>
-                {Object.keys(categoryFileds)?.map((key) => {
+                {Object.keys(categoryFileds)?.map((key, index) => {
                   const item = categoryFileds[key];
                   return (
-                    <View style={{ marginBottom: 12 }}>
+                    <View style={{ marginBottom: 16 }}>
                       <TextField
                         variant="outlined"
                         inputProps={{
@@ -382,17 +377,20 @@ export const CategoryScreen: React.FC = () => {
                         InputProps={{
                           sx: { borderRadius: '10px' },
                         }}
-                        label={item?.label}
+                        label={
+                          item?.label
+                        }
                         name={item?.name}
                         id={item?.name}
                         key={item?.id}
                         placeholder={item?.placeholder}
                         required={item?.required}
                         onChange={(e) =>
-                          onChangeFunc[item?.name](e?.target?.value)
+                          item.onChange(e?.target?.value)
                         }
                         value={inputValues[item?.name]}
                         onBlur={() => {
+                          // setFocusedItem(null)
                           // const isEmpty = _.isEmpty(
                           //   createSubCategoryDetails[item?.name]
                           // );
@@ -441,11 +439,11 @@ export const CategoryScreen: React.FC = () => {
                     onPress={() => {
                       createCategory({
                         workspaceId,
+                        sellerWorkspaceId,
                         languageCode: 'en',
                         name: categoryName.value,
                         categoryCode: categoryCode.value,
-                        description: 'Chips made of potato in pamoline oil',
-                        parentId: parentId ?? 3,
+                        description: description.value,
                       });
                     }}
                     disabled={false}
@@ -465,26 +463,6 @@ export const CategoryScreen: React.FC = () => {
     </Hoverable>
   );
 
-  const CreateCategoryDropdown = (props: { name: string; label: string }) => {
-    return createCategoryPopup(props, 'category');
-  };
-
-  const CreateSubCategoryDropdoen = () => {
-    return createCategoryPopup(
-      { name: 'subCategory', label: 'Add Sub-Category' },
-      'subCategory'
-    );
-  };
-
-  const onClickEdit = (selectedDivisionId: string) => {
-    setIsOpenDrawer({
-      open: true,
-      type: 'edit',
-    });
-  };
-
-  const resetSelected = () => {};
-
   useEffect(() => {
     if (location?.state && location?.state?.selectedTab === 0) {
       setSelectedTab(0);
@@ -502,7 +480,7 @@ export const CategoryScreen: React.FC = () => {
         margin: 8,
       }}
     >
-      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+      <View style={{ paddingHorizontal: 20 }}>
         <CustomHeader
           left={['heading']}
           right={
@@ -541,10 +519,7 @@ export const CategoryScreen: React.FC = () => {
           extraJSXElements={
             isZonoDigital &&
             loggedInUserType === 'principal' && [
-              <CreateCategoryDropdown
-                name="category"
-                label="Add New Category"
-              />,
+              createCategoryPopup()
             ]
           }
         />
@@ -569,6 +544,7 @@ export const CategoryScreen: React.FC = () => {
             setSortDirection={setSortDirection}
             sortBy={sortBy}
             columnConfig={categoryColumnConfig}
+            loadData={getData}
           />
         ) : (
           <EmptyView
@@ -626,8 +602,8 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 33,
-    width: 117,
+    height: 38,
+    width: 135,
     borderWidth: 1,
     borderRadius: 4,
     borderStyle: 'solid',

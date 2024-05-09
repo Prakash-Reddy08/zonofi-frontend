@@ -67,14 +67,32 @@ export interface CategoriesRequest {
   sortOrder?: string;
 }
 
+interface CategoryInputField {
+  id: number;
+  name: string;
+  label: string;
+  placeholder: string;
+  disabled: boolean;
+  errorType: string;
+  required: boolean;
+  onChange: (val: string) => void;
+}
+
+export interface CreateCategoryDropDown {
+  categoryName: CategoryInputField;
+  code: CategoryInputField;
+  description: CategoryInputField;
+}
+
 export interface CreateCategoriesResponse {}
 
 export interface CreateCategoriesRequest {
   workspaceId: string;
+  sellerWorkspaceId: string;
   languageCode: string;
   name: string;
   categoryCode: string;
   description: string;
-  parentId: number;
+  parentId?: number;
   customFields?: any;
 }

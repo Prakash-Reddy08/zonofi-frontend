@@ -31,10 +31,12 @@ export const categoryApi = Api.injectEndpoints({
     CreateCategoriesRequest
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
+        const { workspaceId, ...remainParams } = arg;
+        const {sellerWorkspaceId, ...body} = remainParams
         return {
           url: `hub/commerce-v2/category/${workspaceId}`,
-          body: params,
+          body: body,
+          params: {sellerWorkspaceId},
           method: 'POST',
         };
       },
