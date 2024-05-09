@@ -17,7 +17,9 @@ import {
   authenticate,
   useTrackEventMutation,
   TrackEventType,
-  useLazyGetInviteByIdQuery
+  useLazyGetInviteByIdQuery,
+  updateCustomerInviteDetails,
+  getCustomerInvite,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
@@ -43,7 +45,7 @@ export const OnboardingScreen: React.FC = () => {
   const inviteId = searchParams.getAll('inviteId')[0];
   const navigate = useNavigate();
 
-  const [inviteDetails, setInviteDetails] = useState<CustomerInviteResponse>();
+  const inviteDetails = useAppSelector(getCustomerInvite);
   const [screen, setScreen] = useState<screens>('details');
   const [loadingMessage, setLoadingMessage] = useState('');
   const [loginMobileNumber, setLoginMobileNumber] = useState<string>();
@@ -55,7 +57,7 @@ export const OnboardingScreen: React.FC = () => {
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
   const [sendOtpEmailLogin, sendOtpEmailLoginResponse] = useSendOTPMutation();
   const [fetchInviteDetails, inviteDetailsResponse] =
-  useLazyGetInviteByIdQuery();
+    useLazyGetInviteByIdQuery();
   const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
     useLazyGetInviteGSTDetailsQuery();
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
@@ -182,7 +184,7 @@ export const OnboardingScreen: React.FC = () => {
       if (isAuthenticated) {
         dispatch(logOut());
       }
-      fetchInviteDetails({inviteId});
+      fetchInviteDetails({ inviteId });
       dispatch(updateIsInvite(!isEmpty(inviteId)));
     } else {
       navigate('/login');
@@ -191,7 +193,7 @@ export const OnboardingScreen: React.FC = () => {
 
   useEffect(() => {
     if (!inviteDetailsResponse?.isLoading && inviteDetailsResponse?.data) {
-      setInviteDetails(inviteDetailsResponse?.data);
+      dispatch(updateCustomerInviteDetails(inviteDetailsResponse?.data));
     } else if (inviteDetailsResponse?.isError) {
       dispatch(updateIsInvite(false));
       setScreen('error');
