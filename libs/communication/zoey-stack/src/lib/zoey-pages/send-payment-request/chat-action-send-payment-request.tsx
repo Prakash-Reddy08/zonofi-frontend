@@ -193,6 +193,7 @@ export const ChatActionSendPaymentRequest: React.FC<
                   selectedId={selectedId}
                   paymentRequestSuccess={paymentRequestSuccess}
                   setPaymentRequestSuccess={setPaymentRequestSuccess}
+                  // invoiceIds={}
                 />
               </div>
             </div>

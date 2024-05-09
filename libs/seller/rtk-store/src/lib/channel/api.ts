@@ -388,10 +388,10 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    logZoAIActions: builder.mutation<void, LogZoAIActionsRequest>({
+    logZoAIActions: builder.mutation<any, LogZoAIActionsRequest>({
       query(arg) {
         return {
-          url: `/bot/api/v1/zoai-actions/${arg.sellerWorkspaceId}`,
+          url: `/bot/api/v1/zoai-actions/${arg.userId}`,
           method: 'POST',
           body: arg.body,
         };
@@ -420,4 +420,5 @@ export const {
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
+  useLogZoAIActionsMutation,
 } = communicationApi;

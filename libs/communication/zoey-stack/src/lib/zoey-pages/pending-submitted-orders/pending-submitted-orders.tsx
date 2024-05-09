@@ -1,5 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
+import uuid from 'react-native-uuid';
+
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
   dispatch,
@@ -14,15 +16,24 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
   closeZoeyDrawer,
+  useLogZoAIActionsMutation,
+  LogZoAIActionsRequest,
+  getUser,
+  getUserData,
+  getCurrentChannel,
+  getZoeyChannel,
+  MessagePayload,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
   ChatActionType,
   LoadingSpinner,
+  MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
   OrderStatusTags,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   getFormattedAmount,
@@ -35,8 +46,22 @@ import {
   ChatActionCreateInvoiceDrawer,
   ChatActionViewOrderDrawer,
 } from '@zonofi/communication-chats-stack';
+import { usePublishMessage } from '@zonofi/comms-helpers';
+import { usePubNub } from 'pubnub-react';
 
-export const PendingSubmittedOrders: React.FC = () => {
+interface ChatActionSendPaymentRequestProps {
+  onPublishMessage: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+}
+
+export const PendingSubmittedOrders: React.FC<
+  ChatActionSendPaymentRequestProps
+> = ({ onPublishMessage }) => {
   const theme = useContext(ThemeContext).theme;
 
   const status = useAppSelector(getZoeyOrderStatus);
@@ -56,13 +81,64 @@ export const PendingSubmittedOrders: React.FC = () => {
 
   const [selectedEntityId, setSelectedEntityId] = useState<string | number>(0);
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
+  const [acceptedOrderIds, setAcceptedOrderIds] = useState<string[]>([]);
+  const [logZoAIAction, logZoAIActionResponse] = useLogZoAIActionsMutation();
+  const userDetails = useAppSelector(getUserData);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const zoeyChannel = useAppSelector(getZoeyChannel);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
+  const pubnub = usePubNub();
 
-  // React.useEffect(() => {
-  //   setOpenOrderDetails(true);
-  // }, [open]);
+  const { publishMessage } = usePublishMessage(pubnub);
+
+  React.useEffect(() => {
+    // const payload: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'start',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // logZoAIAction(payload);
+    // const payload2: LogZoAIActionsRequest = {
+    //   userId: userDetails?.id,
+    //   body: {
+    //     action: 'end',
+    //     entityName: 'order',
+    //     entityIds: [],
+    //   },
+    // };
+    // return () => {
+    //   logZoAIAction(payload2);
+    // };
+    return () => {
+      const messageId = uuid.v4() as string;
+
+      const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
+      const message: MessagePayload = {
+        cId: zoeyChannel,
+        sId: userDetails?.id,
+        type: MessageType.TEXT,
+        cAt: moment().valueOf(),
+        user: {
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          //@ts-ignore
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        _id: messageId,
+        chnType: '',
+        _v: 2,
+        text: textMessage,
+      };
+      publishMessage(zoeyChannel, message, userDetails?.id);
+    };
+  }, []);
 
   const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((order) => {
@@ -141,29 +217,53 @@ export const PendingSubmittedOrders: React.FC = () => {
               }}
             >
               View
+              {(acceptedOrderIds.includes(order?.id.toString()) ||
+                acceptedOrderIds.includes(order?.poFile.id)) && (
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 14,
+                    color: '#2ABB7F',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  Accepted{' '}
+                  <img
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 14,
+                      color: '#2ABB7F',
+                    }}
+                    src={SHARED_SVGS.CheckBoxGreenSVG}
+                  />
+                </div>
+              )}
             </span>
-            <span
-              style={{
-                ...theme.fontConfig.semiBoldRegFW,
-                fontSize: 14,
-                color: '#0067FF',
-                cursor: 'pointer',
-              }}
-              onClick={(e) => {
-                dispatch(closeZoeyDrawer());
-                dispatch(
-                  updateChatActionDrawer({
-                    open: true,
-                    type: ChatActionType.CREATE_INVOICE,
-                    isRedirectFromZoAI: true,
-                    customerId: order?.customerId,
-                    entityId: order?.id.toString() || order?.poFile?.id,
-                  })
-                );
-              }}
-            >
-              Upload Invoice
-            </span>
+            {status === OrderStatusEnum.APPROVED && (
+              <span
+                style={{
+                  ...theme.fontConfig.semiBoldRegFW,
+                  fontSize: 14,
+                  color: '#0067FF',
+                  cursor: 'pointer',
+                }}
+                onClick={(e) => {
+                  dispatch(closeZoeyDrawer());
+                  dispatch(
+                    updateChatActionDrawer({
+                      open: true,
+                      type: ChatActionType.CREATE_INVOICE,
+                      isRedirectFromZoAI: true,
+                      customerId: order?.customerId,
+                      entityId: order?.id.toString() || order?.poFile?.id,
+                    })
+                  );
+                }}
+              >
+                Upload Invoice
+              </span>
+            )}
             {/* <ChatActionCreateInvoiceDrawer /> */}
           </span>
         ),
@@ -173,6 +273,18 @@ export const PendingSubmittedOrders: React.FC = () => {
 
   useEffect(() => {
     if (status) {
+      const extraStatuses = [];
+      console.log('WTF IS MY STATUS', status);
+      if (
+        [
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ].includes(status)
+      ) {
+        extraStatuses.push(OrderStatusEnum.ADDING_ITEMS);
+        extraStatuses.push(OrderStatusEnum.DRAFT);
+      }
       fetch({
         params: { workspaceId },
         body: {
@@ -181,11 +293,7 @@ export const PendingSubmittedOrders: React.FC = () => {
           sortBy: 'orderDate',
           sortDirection: 'DESC',
           filterModel: {
-            status: [
-              status,
-              OrderStatusEnum.ADDING_ITEMS,
-              OrderStatusEnum.DRAFT,
-            ],
+            status: [status, ...extraStatuses],
           },
           includeCFA: true,
           includeCustomer: true,
@@ -220,6 +328,10 @@ export const PendingSubmittedOrders: React.FC = () => {
   const renderOrderDetails = () => (
     <ChatActionViewOrderDrawer
       hideCloseIcon={true}
+      onOrderAccept={(id) => {
+        setAcceptedOrderIds([...acceptedOrderIds, id]);
+        setOpenOrderDetails(false);
+      }}
       isZoAIScreen={true}
       isWindowComponent={true}
     />
@@ -311,4 +423,4 @@ export const PendingSubmittedOrders: React.FC = () => {
       </div>
     </ZoeyPageContainer>
   );
-};;;;;;;;;
+};

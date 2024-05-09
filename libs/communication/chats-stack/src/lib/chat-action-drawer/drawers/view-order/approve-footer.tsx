@@ -44,6 +44,7 @@ interface ApproveFooterProps {
   lineData: OrderData;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -58,6 +59,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   orderSummaryDetails,
   onSave,
   lineData,
+  onOrderAccept,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -125,6 +127,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      onOrderAccept && onOrderAccept(orderId?.toString());
+
       onClose();
     }
   }, [approveOrderResponse, approvePoResponse]);

@@ -52,6 +52,7 @@ interface OrderDetailsProps {
   selectedPoLineId: string;
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -79,6 +80,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   selectedPoLineId,
   setSelectedPoLineId,
   isZoAIScreen,
+  onOrderAccept,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -464,6 +466,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           onSave={onSave}
           lineData={data}
           isZoAIScreen={isZoAIScreen}
+          onOrderAccept={onOrderAccept}
         />
       )}
     </>
