@@ -51,6 +51,8 @@ interface OrderDetailsProps {
   notifyToBuyerFlag: boolean;
   selectedPoLineId: string;
   setSelectedPoLineId: (val: string) => void;
+  isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -77,6 +79,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   notifyToBuyerFlag,
   selectedPoLineId,
   setSelectedPoLineId,
+  isZoAIScreen,
+  onOrderAccept,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -461,6 +465,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           showNotify={showNotify}
           onSave={onSave}
           lineData={data}
+          isZoAIScreen={isZoAIScreen}
+          onOrderAccept={onOrderAccept}
         />
       )}
     </>

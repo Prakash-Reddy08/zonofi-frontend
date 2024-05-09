@@ -35,10 +35,15 @@ import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
 
+
+
+
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
   hideCloseIcon?: boolean;
-}> = ({ isWindowComponent, hideCloseIcon }) => {
+  isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
+}> = ({ isWindowComponent, hideCloseIcon, isZoAIScreen, onOrderAccept }) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -142,6 +147,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
     updatedLine: OrderDataLine,
     isPriceUpdated?: boolean
   ) => {
+    if (isZoAIScreen) {
+    }
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
@@ -490,6 +497,8 @@ export const ChatActionViewOrderDrawer: React.FC<{
             }
             selectedPoLineId={selectedPoLineId}
             setSelectedPoLineId={setSelectedPoLineId}
+            isZoAIScreen={isZoAIScreen}
+            onOrderAccept={onOrderAccept}
           />
         )}
       </main>
