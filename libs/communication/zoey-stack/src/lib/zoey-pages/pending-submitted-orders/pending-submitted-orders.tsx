@@ -136,7 +136,7 @@ export const PendingSubmittedOrders: React.FC<
         _v: 2,
         text: textMessage,
       };
-      publishMessage(zoeyChannel, message, userDetails?.id);
+      // publishMessage(zoeyChannel, message, userDetails?.id);
     };
   }, []);
 
