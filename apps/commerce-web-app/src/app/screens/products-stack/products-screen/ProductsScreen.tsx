@@ -13,6 +13,7 @@ import {
   CustomPopUp,
   ListInputItemOptions,
   StringInputItemOptions,
+  ColumnConfig,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -77,7 +78,6 @@ export const ProductsScreen: React.FC = () => {
     useGetProductsListMutation();
   const [disableEnableProduct, disableEnableProductResponse] =
     usePostProductDetailsMutation();
-    
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -86,6 +86,7 @@ export const ProductsScreen: React.FC = () => {
   const salesView = selectedPrincipal?.type === 'S';
   const userType = useGetLoggedInUserType();
   const cfaView = selectedPrincipal.isCfa || userType === 'sales';
+
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -109,6 +110,7 @@ export const ProductsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const [categoryEdit, setCategoryEdit] = useState(false);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -117,17 +119,24 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
-  const tabs = ['Products', 'Categories', 'Tags']
+  const tabs = ['Products', 'Categories', 'Tags'];
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
-    if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = productsConfig;
-      return rest;
+    if (userType === 'principal' && categoryEdit) {
+      const modifiedConfig: Record<any, ColumnConfig> = {
+        ...productsConfig,
+        skuCode: {
+          ...productsConfig.skuCode,
+          isCheckboxField: true,
+          field: 'checkboxNavigate',
+        },
+      };
+      return modifiedConfig;
     } else {
       return productsConfig;
     }
-  }, [isZonoDigital]);
+  }, [categoryEdit]);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -715,8 +724,9 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
+      : userType === 'principal'
+      ? ['search', 'filter', 'other', 'edit', 'break', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
-
 
   return (
     <>
@@ -765,6 +775,9 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.schemeType,
               ],
               sales: salesView || cfaView,
+            }}
+            toggleEdit={() => {
+              setCategoryEdit(!categoryEdit);
             }}
             search={{
               searchData:
@@ -838,13 +851,9 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : (
-            selectedTab === 1 ? (
-              <CategoryScreen />
-            ) : (
-              null
-            )
-          )}
+          ) : selectedTab === 1 ? (
+            <CategoryScreen />
+          ) : null}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
           <CustomFooter
@@ -902,7 +911,6 @@ export const ProductsScreen: React.FC = () => {
     </>
   );
 };
-
 
 const styles = EStyleSheet.create({
   listItem: {
