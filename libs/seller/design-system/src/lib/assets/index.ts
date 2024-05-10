@@ -166,6 +166,7 @@ import CheckCircleIcon from './svgs/CheckCircleIcon';
 import WhatsAppBgWhite from './pngs/whatsapp-bg-white.png';
 import WhatsAppBgWhite2x from './pngs/whatsapp-bg-white2x.png';
 import LeftBackGreyIcon from './pngs/icon-left-back-grey.png';
+import PencilLarge from './svgs/pencilLarge.svg';
 
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
@@ -194,6 +195,7 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  PencilLarge: PencilLarge,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
   StatusFailed: StatusFailed,
@@ -284,6 +286,7 @@ export const Z_SVGS = {
   Document: Document,
   DeleteIcon: DeleteIcon,
   PencilIcon: PencilIcon,
+
   WalletIcon: WalletIcon,
   CreditCardIcon: CreditCardIcon,
   DebitCardIcon: DebitCardIcon,

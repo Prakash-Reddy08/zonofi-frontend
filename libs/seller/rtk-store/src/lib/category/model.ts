@@ -1,0 +1,153 @@
+import { ProductVariants } from '../products';
+interface Translations {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  id: number;
+}
+interface Children {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+}
+
+interface Parent {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+}
+
+export interface Categories {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+  featuredAsset: null;
+  translations: Translations[];
+  parent: Parent;
+  children: Children[];
+  productVariants: ProductVariants[];
+}
+
+export interface CategoriesResponse {
+  categories: Categories[];
+  categoriesCount: number;
+  pageNo: number;
+  sortOrder: string;
+}
+
+export interface CategoriesRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  categoryCode?: string;
+  toplevelOnly?: boolean;
+  includeProductCount?: boolean;
+  pageSize?: number;
+  pageNo?: number;
+  sortOrder?: string;
+}
+
+interface CategoryInputField {
+  id: number;
+  name: string;
+  label: string;
+  placeholder: string;
+  disabled: boolean;
+  errorType: string;
+  required: boolean;
+  onChange: (val: string) => void;
+}
+
+export interface CreateCategoryDropDown {
+  categoryName: CategoryInputField;
+  code: CategoryInputField;
+  description: CategoryInputField;
+}
+
+export interface CreateCategoriesResponse {
+  categories: Categories[];
+}
+
+export interface CreateCategoriesRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  parentId?: number;
+  customFields?: any;
+}
+
+export interface MapProductCategoryRequest {
+  productVariantIds: number[];
+  categoryCode: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface MapProductCategoryResponse {
+  message: string;
+  categoryCode: string;
+  productVariantIds: number[];
+  productVariantsResult: ProductVariants[]
+}
+
+export interface UpdateCategoriesResponse {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+  featuredAsset: any;
+  assets: any[];
+}
+
+interface Channel {
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  defaultLanguageCode: string;
+  currencyCode: string;
+  pricesIncludeTax: boolean;
+  applyTax: boolean;
+  id: number;
+  customFields: {
+    workspaceName: string;
+  };
+}
+
+export interface UpdateCategoriesRequest {
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  categoryId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}

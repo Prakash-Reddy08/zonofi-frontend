@@ -27,6 +27,7 @@ export interface ButtonProps {
   outerStyle?: StyleProp<ViewStyle>;
   icon?: React.ReactNode;
   plainColor?: string;
+  isLeftIcon?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -41,6 +42,7 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
   plainColor = colors.charlestonGrey.color,
   isLoading,
+  isLeftIcon,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -60,8 +62,9 @@ export const Button: React.FC<ButtonProps> = ({
               <LoadingSpinner size={'small'} color={colors.white.color} />
             ) : icon ? (
               <View style={styles.alignmentStyle}>
+                {isLeftIcon && icon}
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
-                {icon}
+                {!isLeftIcon && icon}
               </View>
             ) : (
               <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>

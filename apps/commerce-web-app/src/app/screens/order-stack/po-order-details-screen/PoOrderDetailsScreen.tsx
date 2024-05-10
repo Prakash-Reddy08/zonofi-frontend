@@ -770,12 +770,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
         editOrderResponse?.data?.order?.lines?.length === 1
       ) {
         if (
-          filteredData?.find((line) => line?.poFileLineId === editingLineId)
+          filteredData?.find((line) => {
+            return editingLineId && line.poFileLineId
+              ? line?.poFileLineId === editingLineId &&
+                  line?.productVariantId === updatedLine.productVariant.id
+              : line?.productVariantId === updatedLine.productVariant.id;
+          })
         ) {
           // Update case
           setFilteredData([
-            ...filteredData?.map((line) => {
-              if (line?.poFileLineId === editingLineId) {
+            ...(filteredData?.map((line) => {
+              const orderlineUpdateCondition = editingLineId
+                ? line?.poFileLineId === editingLineId
+                : line.productVariantId === updatedLine.productVariant.id;
+              if (orderlineUpdateCondition) {
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice?.toString(),
@@ -788,7 +796,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 };
               }
               return line;
-            }),
+            }) || []),
           ]);
         } else {
           // Add new case

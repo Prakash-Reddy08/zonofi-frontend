@@ -9,6 +9,7 @@ export const customerProductConfig: Record<
     field: 'checkboxNavigate',
     isCheckboxField: true,
   },
+  category: {name: 'Category'},
   productTitle: { name: 'Product Title', field: 'multiLine' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
   ptr: { name: 'PTR', alignment: 'flex-end', isVisible: true },

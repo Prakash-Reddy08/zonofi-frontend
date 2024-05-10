@@ -28,12 +28,15 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
+  useGetCategoriesMutation,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
 import { isArray, isObject } from 'lodash';
+import _ from 'lodash';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -63,12 +66,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const workspaceId_ = useAppSelector(getWorkspaceId);
 
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
+  const [listCategoriesAPI, listCategoriesAPIResponse] =
+    useGetCategoriesMutation();
+  const [listCategoryByCodeAPI, listCategoryByCodeResponse] =
+    useGetCategoriesMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const detailsInitialState: ProductFormDetails = useMemo(() => {
@@ -103,6 +111,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       },
       packSize: '',
       boxQty: '',
+      category: '',
       currentStock: '',
       cfaInventory: '',
       sales: '',
@@ -155,6 +164,20 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       label: string;
     }[]
   >([]);
+  const [categoryOptions, setCategoryOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [subCategariesOptions, setSubCategariesOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -304,6 +327,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       name: productDetails?.title,
       productVariants: [productVariant],
       customFields: {},
+      categories: [{
+        category: productDetails?.category
+      }],
       productAttributes: [
         {
           baseUom: productDetails?.uom?.value ?? '0',
@@ -432,6 +458,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         };
       });
     }
+    if (name === 'category') {
+      const categoryName = categoryOptions?.find((x) => x?.label === e)?.label
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          category: categoryName ?? '',
+        }
+      })
+    }
+
+    
 
     if (name === 'division') {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
@@ -464,6 +501,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           };
         });
       }
+
+    
     }
 
     setFormEdited(true);
@@ -477,6 +516,28 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const onOpenHeadDivisionDropdown = () => {
     listHeadDivisionAPI(selectedPrincipal.sellerId);
+  };
+
+  const onOpenCategoryDropdown = () => {
+    listCategoriesAPI({
+      workspaceId: workspaceId_,
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      pageSize: 100,
+      pageNo: 1,
+      toplevelOnly: false,
+      includeProductCount: true,
+      sortOrder: 'ASC',
+    });
+  };
+
+  const onOpenSubCategoryDropdown = (categoryCode: string) => {
+    listCategoryByCodeAPI({
+      workspaceId: workspaceId_,
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      toplevelOnly: false,
+      includeProductCount: true,
+      categoryCode: categoryCode,
+    });
   };
 
   const onOpenDivisionDropdown = (headDivision?: string) => {
@@ -495,6 +556,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const dropdownOptions = {
     headDivision: headDivisionOptions,
     division: divisionOptions,
+    category: categoryOptions,
+    subCategory: subCategariesOptions,
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
@@ -553,9 +616,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
+      category: onOpenCategoryDropdown,
+      subCategory: onOpenSubCategoryDropdown,
     },
     onChangeDropdown: onChangeDropdown,
-    
+
     onChangeDate: onChangeDate,
     customSectionComponent: {
       cfaLink: (
@@ -572,6 +637,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
+      category: listCategoriesAPIResponse?.isLoading,
+      subCategory: listCategoryByCodeResponse?.isLoading,
     },
     disabledInputs: {
       title: productDetails?.id ? true : false,
@@ -617,6 +684,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             `${details?.division?.[0]?.headDivision?.name} (${details?.division?.[0]?.name})` ??
             '',
         },
+        category: details?.categoryName,
         collection: '',
         pts: details?.price
           ? isBulkEdit
@@ -755,6 +823,81 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       setDivisionOptions(divisionList);
     }
   }, [listDivisionAPIResponse]);
+
+  useEffect(() => {
+    if (
+      listCategoriesAPIResponse?.isSuccess &&
+      listCategoriesAPIResponse?.data?.categories &&
+      !_.isEmpty(listCategoriesAPIResponse?.data?.categories)
+    ) {
+      let categoriesObjData: any = {};
+      listCategoriesAPIResponse?.data?.categories.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+          },
+        };
+      });
+
+      const categoriesRoots = listCategoriesAPIResponse?.data?.categories.map(
+        (item) => ({
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+          parentData: categoriesObjData[item?.parent?.id] ?? null,
+        })
+      );
+      const parentCategories = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+
+      const parentCategoriesList = parentCategories?.map((category) => {
+        return { label: category.categoryName, value: category.categoryCode };
+      });
+      setCategoryOptions(parentCategoriesList);
+    }
+  }, [listCategoriesAPIResponse]);
+
+  useEffect(() => {
+    if (
+      listCategoryByCodeResponse?.data?.categories &&
+      !_.isEmpty(listCategoryByCodeResponse?.data?.categories) &&
+      listCategoryByCodeResponse?.isSuccess
+    ) {
+      const parentCategoriesList =
+        listCategoriesAPIResponse?.data?.categories ?? [];
+      let categoriesObjData: any = {};
+      parentCategoriesList.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+          },
+        };
+      });
+
+      const categoriesList = listCategoryByCodeResponse?.data?.categories ?? [];
+      const children = categoriesList[0]?.children?.map((item) => {
+        return {
+          id: item?.id,
+          categoryName: categoriesObjData[item?.id]?.categoryName,
+          categoryCode: categoriesObjData[item?.id]?.categoryCode,
+        };
+      });
+      const subCategoriesList = children?.map((subCategory) => {
+        return {
+          label: subCategory.categoryName,
+          value: subCategory.categoryCode,
+        };
+      });
+      setSubCategariesOptions(subCategoriesList);
+    }
+  }, [listCategoryByCodeResponse]);
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {

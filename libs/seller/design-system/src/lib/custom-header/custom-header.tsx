@@ -43,6 +43,7 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
+  | 'edit'
   | 'msg'
   | 'customComponent'
   | 'allDivisions';
@@ -120,6 +121,7 @@ export interface CustomHeaderProps {
   addMembersContent?: AddMembersContent;
   extraMessage?: string;
   listItemsDropDownData?: ListItemsDropDown;
+  toggleEdit?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -142,6 +144,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   addMembersContent,
   extraMessage,
   listItemsDropDownData,
+  toggleEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -278,6 +281,24 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'edit',
+      content: (
+        <TouchableOpacity
+          onPress={() => toggleEdit && toggleEdit()}
+          style={{ marginRight: 2 }}
+        >
+          <CustomSvg
+            svg={Z_SVGS.PencilLarge}
+            colors={{
+              fill: theme.secondary,
+            }}
+            height={25}
+            width={25}
+          />
+        </TouchableOpacity>
+      ),
     },
     {
       id: 'calendar',
