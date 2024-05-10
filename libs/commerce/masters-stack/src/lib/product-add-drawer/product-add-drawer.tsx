@@ -327,6 +327,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       name: productDetails?.title,
       productVariants: [productVariant],
       customFields: {},
+      categories: [{
+        category: productDetails?.category
+      }],
       productAttributes: [
         {
           baseUom: productDetails?.uom?.value ?? '0',
@@ -455,6 +458,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         };
       });
     }
+    if (name === 'category') {
+      const categoryName = categoryOptions?.find((x) => x?.label === e)?.label
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          category: categoryName ?? '',
+        }
+      })
+    }
+
+    
 
     if (name === 'division') {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
@@ -487,6 +501,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           };
         });
       }
+
+    
     }
 
     setFormEdited(true);
@@ -508,7 +524,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       sellerWorkspaceId: selectedPrincipal.sellerId,
       pageSize: 100,
       pageNo: 1,
-      toplevelOnly: true,
+      toplevelOnly: false,
       includeProductCount: true,
       sortOrder: 'ASC',
     });

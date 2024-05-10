@@ -285,8 +285,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'edit',
       content: (
-        <TouchableOpacity onPress={() => toggleEdit && toggleEdit()}>
-          <Z_SVGS.PencilIcon />
+        <TouchableOpacity
+          onPress={() => toggleEdit && toggleEdit()}
+          style={{ marginRight: 2 }}
+        >
+          <CustomSvg
+            svg={Z_SVGS.PencilLarge}
+            colors={{
+              fill: theme.secondary,
+            }}
+            height={25}
+            width={25}
+          />
         </TouchableOpacity>
       ),
     },

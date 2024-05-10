@@ -311,6 +311,25 @@ export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
 }
+const nk =  {
+  "category": "Trail Packs",
+  "subCategory": {
+      "category": "Sufalam - Panipuri Masala",
+      "subCategory": {
+          "category": "Sufalam - Pav Bhaji Masala"
+      }
+  }
+}
+
+interface Categories {
+  category: string;
+  subCategory?: {
+      category: string;
+      subCategory?: {
+          category: string;
+      };
+  };
+}
 export interface CreateProductRequest {
   parentSku: string;
   name: string;
@@ -320,6 +339,7 @@ export interface CreateProductRequest {
     divisionCode: string;
     isActive: boolean;
   }[];
+  categories?: Categories[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }

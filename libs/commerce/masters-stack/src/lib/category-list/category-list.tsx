@@ -72,6 +72,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     useCreateCategoriesMutation();
   const [updateCategory, updateCategoryResponse] =
     useUpdateCategoriesMutation();
+  const [selectedRowId, setSelectedRowId] = useState(0);
+  const [selectedPopupId, setSelectedPopupId] = useState(0);
 
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
   const [popup, setPopup] = useState(false);
@@ -153,8 +155,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     },
     description: {
       id: 3,
-      name: 'code',
-      label: 'Code',
+      name: 'description',
+      label: 'Description',
       placeholder: '',
       disabled: false,
       errorType: '',
@@ -193,6 +195,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       {({ hovered }) => (
         <CustomPopUp
           onOpen={() => {
+            setSelectedPopupId(item?.id);
             setPopup(true);
             isEdit &&
               setCategoryName({
@@ -206,6 +209,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               });
           }}
           onClose={() => {
+            setSelectedPopupId(0);
             setPopup(false);
             setCategoryName({
               error: false,
@@ -224,20 +228,19 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                 style={[
                   styles.subContainer,
                   {
-                    backgroundColor: hovered
-                      ? theme.enableEdit
-                        ? theme.input.label
-                        : '#4481B41A'
-                      : 'transparent',
+                    backgroundColor:
+                      hovered && selectedPopupId === item?.id
+                        ? theme.enableEdit
+                          ? theme.input.label
+                          : '#4481B41A'
+                        : 'transparent',
                   },
                 ]}
               >
                 <CustomSvg
                   svg={SVGS.CreateIcon}
                   colors={{
-                    fill: isPharmconnect
-                      ? colors.steelBlue.color
-                      : theme.secondary,
+                    fill: theme.secondary,
                   }}
                 />
                 <Text
@@ -245,9 +248,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                     {
                       fontSize: 16,
                       marginLeft: 5,
-                      color: isPharmconnect
-                        ? colors.steelBlue.color
-                        : theme.secondary,
+                      color: theme.secondary,
                       ...theme.fontConfig.regular,
                     },
                   ]}
@@ -262,13 +263,13 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   {
                     width: 165,
                     backgroundColor:
-                      hovered || popup
+                      (hovered || popup) && selectedPopupId === item?.id
                         ? theme.enableEdit
                           ? 'rgb(33, 34, 43)'
                           : '#4481B41A'
                         : 'transparent',
                     borderColor:
-                      hovered || popup
+                      (hovered || popup) && selectedPopupId === item?.id
                         ? theme.enableEdit
                           ? '#474747'
                           : '#4481B480'
@@ -303,9 +304,9 @@ export const CategoryList: React.FC<CategoryListProps> = ({
             )
           }
           iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
+            padding: isEdit ? 0 : 10,
+            marginHorizontal: isEdit ? 0 : 2,
+            marginVertical: isEdit ? 0 : 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: colors.steelBlue.color,
             cursor: 'pointer',
@@ -320,26 +321,12 @@ export const CategoryList: React.FC<CategoryListProps> = ({
           position={['bottom left', 'bottom right']}
           content={
             <View
-              style={{
-                shadowColor: '#000',
-                shadowOffset: {
-                  width: 0,
-                  height: 1,
+              style={[
+                {
+                  borderColor: colors.chineseWhite.primary,
                 },
-                shadowOpacity: 0.2,
-                shadowRadius: 3,
-                elevation: 2, // This is for Android
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: theme.dropDown.background,
-                borderWidth: 1,
-                borderColor: colors.chineseWhite.primary,
-                borderRadius: 6,
-                borderStyle: 'solid',
-                width: 392,
-                height: 281,
-                padding: 8,
-              }}
+                styles.modelContainer,
+              ]}
             >
               <Text
                 style={[
@@ -484,36 +471,50 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       };
     });
   };
+  // const fixedStyles = extendedIds?.includes(selectedRowId)
+  // ? { position: 'absolute', top: -40 }
+  // : {};
 
   const getRowCellDataMap = (data: CategoryObj[]) => {
     return data.map((item: CategoryObj, index) => {
       return {
         categories: (
-          <View style={{ flexDirection: 'column' }}>
+          <View
+            style={{
+              flexDirection: 'column',
+              maxHeight: 40,
+
+              // marginBottom:
+              //   item?.childrenData &&
+              //   item?.childrenData?.length > 0 &&
+              //   extendedIds?.includes(item?.id)
+              //     ? item?.childrenData?.length * 40
+              //     : 0,
+            }}
+          >
             <TouchableOpacity
               style={{ flexDirection: 'row', alignItems: 'center' }}
               onPress={() => {
                 if (item?.childrenData && item?.childrenData?.length > 0) {
-                  const isIncludes = extendedIds?.includes(item?.id);
-                  if (isIncludes) {
+                  if (extendedIds?.includes(item?.id)) {
+                    setSelectedRowId(0);
                     setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
+                  } else {
+                    setSelectedRowId(item?.id);
+                    setExtendedIds([...extendedIds, item?.id]);
                   }
-                  setExtendedIds([...extendedIds, item?.id]);
                 }
               }}
             >
               {item?.childrenData && item?.childrenData?.length > 0 && (
-                <CustomSvg
-                  svg={
-                    extendedIds?.includes(item.id)
-                      ? SVGS.DropDownBottom
-                      : SVGS.DropDownRight
+                <Icon
+                  type={'antdesign'}
+                  name={
+                    extendedIds?.includes(item.id) ? 'caretdown' : 'caretright'
                   }
-                  colors={{
-                    fill: '#B3B9C4',
-                  }}
-                  height={9}
-                  width={8}
+                  color={'#B3B9C4'}
+                  size={12}
+                  style={{ marginRight: 4 }}
                 />
               )}
               <Text
@@ -527,121 +528,128 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                 {item?.categoryName}
               </Text>
             </TouchableOpacity>
-            {extendedIds?.includes(item?.id) && (
-              <AllInclusiveTable
-                columns={columns}
-                data={getSubRowCellDataMap(data ?? [])}
-                includeHeader={false}
-              />
-            )}
+            {/* <View style={{width: '568%'}}>
+              {extendedIds?.includes(item?.id) && (
+                <AllInclusiveTable
+                  columns={columns}
+                  data={getSubRowCellDataMap(item?.childrenData ?? [])}
+                  includeHeader={false}
+                />
+              )}
+            </View> */}
           </View>
         ),
         CategoryCode: item?.categoryCode,
+
         products: item?.productCount,
         customers: '-',
         actions:
           loggedInUserType === 'principal' ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {createAndEditCategoryPopup(item, false)}
-              <Popup
-                trigger={
-                  <View
-                    style={[
-                      {
-                        borderRadius: 4,
-                        marginLeft: 10,
-                        borderWidth: 1,
-                        borderColor: 'transparent',
-                        width: 30,
-                        height: 30,
-                        flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      },
-                      selectedId === item?.id && {
-                        ...theme.filterButton.selected,
-                      },
-                    ]}
-                  >
-                    <Icon
-                      type={'entypo'}
-                      name={'dots-three-vertical'}
-                      size={16}
-                      color={
-                        selectedId === item?.id
-                          ? theme.filterButton.selected.borderColor
-                          : theme.filter.text
-                      }
-                    />
-                  </View>
-                }
-                open={open}
-                onOpen={() => {
-                  setSelectedId(item?.id);
-                  setOpen(true);
-                }}
-                onClose={() => {
-                  setSelectedId(0);
-                  setOpen(false);
-                }}
-                arrowStyle={{
-                  color: theme.enableEdit ? '#808285' : 'transparent',
-                }}
-                position={['bottom right', 'bottom left', 'top center']}
-              >
-                {selectedId === item?.id && (
-                  <View
-                    style={[
-                      styles.popupContainer,
-                      {
-                        borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-                        backgroundColor: theme.enableEdit
-                          ? '#21222b'
-                          : theme.primary,
-                      },
-                    ]}
-                  >
-                    {createAndEditCategoryPopup(item, true)}
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity
-                          style={[
-                            styles.subContainer,
-                            {
-                              backgroundColor: hovered
-                                ? theme.enableEdit
-                                  ? theme.input.label
-                                  : '#4481B41A'
-                                : 'transparent',
-                            },
-                          ]}
-                          onPress={() => {}}
-                        >
-                          <CustomSvg
-                            svg={SVGS.DeleteIcon}
-                            colors={{
-                              fill: '#DD360C',
-                            }}
-                          />
-                          <Text
-                            style={[
-                              {
-                                fontSize: 16,
-                                marginLeft: 5,
-                                color: '#DD360C',
-                                ...theme.fontConfig.regular,
-                              },
-                            ]}
-                          >
-                            Delete
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>
-                  </View>
-                )}
-              </Popup>
-            </View>
+            // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            //   {createAndEditCategoryPopup(item, false)}
+            //   <Popup
+            //     trigger={
+            //       <View
+            //         style={[
+            //           {
+            //             borderRadius: 4,
+            //             marginLeft: 10,
+            //             borderWidth: 1,
+            //             borderColor: 'transparent',
+            //             width: 30,
+            //             height: 30,
+            //             flexDirection: 'row',
+            //             justifyContent: 'center',
+            //             alignItems: 'center',
+            //           },
+            //           selectedId === item?.id && {
+            //             ...theme.filterButton.selected,
+            //           },
+            //         ]}
+            //       >
+            //         <Icon
+            //           type={'entypo'}
+            //           name={'dots-three-vertical'}
+            //           size={16}
+            //           color={
+            //             selectedId === item?.id
+            //               ? theme.filterButton.selected.borderColor
+            //               : theme.filter.text
+            //           }
+            //         />
+            //       </View>
+            //     }
+            //     open={open}
+            //     onOpen={() => {
+            //       setSelectedId(item?.id);
+            //       setOpen(true);
+            //     }}
+            //     onClose={() => {
+            //       setSelectedId(0);
+            //       setOpen(false);
+            //     }}
+            //     arrowStyle={{
+            //       color: theme.enableEdit ? '#808285' : 'transparent',
+            //     }}
+            //     position={['bottom right', 'bottom left', 'top center']}
+            //   >
+            //     {selectedId === item?.id && (
+            //       <View
+            //         style={[
+            //           styles.popupContainer,
+            //           {
+            //             borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+            //             backgroundColor: theme.enableEdit
+            //               ? '#21222b'
+            //               : theme.primary,
+            //           },
+            //         ]}
+            //       >
+            //         <View style={styles.subContainer}>
+            //           {createAndEditCategoryPopup(item, true)}
+            //         </View>
+
+            //         <Hoverable>
+            //           {({ hovered }) => (
+            //             <TouchableOpacity
+            //               style={[
+            //                 styles.subContainer,
+            //                 {
+            //                   backgroundColor: hovered
+            //                     ? theme.enableEdit
+            //                       ? theme.input.label
+            //                       : '#4481B41A'
+            //                     : 'transparent',
+            //                 },
+            //               ]}
+            //               onPress={() => {}}
+            //             >
+            //               <CustomSvg
+            //                 svg={SVGS.DeleteIcon}
+            //                 colors={{
+            //                   fill: '#DD360C',
+            //                 }}
+            //               />
+            //               <Text
+            //                 style={[
+            //                   {
+            //                     fontSize: 16,
+            //                     marginLeft: 5,
+            //                     color: '#DD360C',
+            //                     ...theme.fontConfig.regular,
+            //                   },
+            //                 ]}
+            //               >
+            //                 Delete
+            //               </Text>
+            //             </TouchableOpacity>
+            //           )}
+            //         </Hoverable>
+            //       </View>
+            //     )}
+            //   </Popup>
+            // </View>
+            null
           ) : null,
       };
     });
@@ -652,6 +660,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        // fixedStyles={fixedStyles}
       />
     </View>
   );
@@ -672,6 +681,25 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     marginRight: 20,
   },
+  modelContainer: {
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 2, // This is for Android
+    display: 'flex',
+    flexDirection: 'column',
+    borderWidth: 1,
+    borderRadius: 6,
+    borderStyle: 'solid',
+    width: 392,
+    height: 'auto',
+    padding: 8,
+  },
   popupContainer: {
     height: 88,
     width: 191,
@@ -690,7 +718,7 @@ const styles = StyleSheet.create({
   },
   subContainer: {
     flexDirection: 'row',
-    height: 35,
+    maxHeight: 35,
     width: '100%',
     alignItems: 'center',
     paddingLeft: 10,
@@ -723,7 +751,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 12,
+    marginHorizontal: 12,
   },
   buttonText: {
     ...fontConfig.default.semiBold,

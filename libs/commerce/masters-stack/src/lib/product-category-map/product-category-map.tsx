@@ -48,7 +48,7 @@ interface ProductCategoryMapProps {
   selectedIds: number[];
   setSelectedIds: React.Dispatch<React.SetStateAction<any[]>>;
   setSelectedRows: React.Dispatch<React.SetStateAction<any[]>>;
-  fetchProducts: () => void
+  fetchProducts: () => void;
 }
 
 type ExtendedCategory = {
@@ -59,7 +59,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   selectedIds,
   setSelectedIds,
   setSelectedRows,
-  fetchProducts
+  fetchProducts,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -93,7 +93,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     ) {
       setSelectedIds([]);
       setSelectedRows([]);
-      fetchProducts()
+      fetchProducts();
     }
   }, [mapProductCategoryResponse]);
 
@@ -179,6 +179,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             style={[
               styles['subContainer'],
               {
+                width: '100%',
+                
                 marginLeft,
                 backgroundColor: hovered
                   ? theme.enableEdit
@@ -189,36 +191,32 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             ]}
             onPress={() => {
               if (item?.childrenData && item?.childrenData?.length > 0) {
-                const isIncludes = extendedIds?.includes(item?.id);
-                if (isIncludes) {
+                if (extendedIds?.includes(item?.id)) {
                   setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
+                } else {
+                  setExtendedIds([...extendedIds, item?.id]);
+                  getCategoryByCode({
+                    workspaceId,
+                    sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+                    toplevelOnly: false,
+                    includeProductCount: true,
+                    categoryCode: item?.categoryCode,
+                  });
                 }
-                setExtendedIds([...extendedIds, item?.id]);
-                getCategoryByCode({
-                  workspaceId,
-                  sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-                  toplevelOnly: false,
-                  includeProductCount: true,
-                  categoryCode: item?.categoryCode,
-                });
               }
             }}
           >
             {item?.childrenData && item?.childrenData?.length > 0 && (
-              <CustomSvg
-                svg={
-                  extendedIds?.includes(item.id)
-                    ? SVGS.DropDownBottom
-                    : SVGS.DropDownRight
+              <Icon
+                type={'antdesign'}
+                name={
+                  extendedIds?.includes(item.id) ? 'caretdown' : 'caretright'
                 }
-                colors={{
-                  fill: '#B3B9C4',
-                }}
-                height={9}
-                width={8}
+                color={'#B3B9C4'}
+                size={12}
+                style={{ marginRight: 4 }}
               />
             )}
-
             <img
               src={
                 selectedCategoryCode === item?.categoryCode
@@ -229,16 +227,17 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 height: 15,
                 width: 15,
                 zIndex: 932432424,
+                marginLeft: item?.childrenData && item?.childrenData?.length > 0  ? 0 : 16
               }}
               alt=""
               onClick={() => setSelectedCategoryCode(item?.categoryCode)}
             />
             <Text
               style={{
-                marginLeft: 4,
                 fontSize: 14,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
+                marginLeft: 4,
               }}
             >
               {item?.categoryName}
@@ -267,13 +266,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               color: theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginBottom: 10,
+              padding: 10
             },
           ]}
         >
           Categories
         </Text>
         <ScrollView
-          style={{ height: 378 }}
+          style={{ height: 378, width: '100%' }}
           contentContainerStyle={{ flexDirection: 'column' }}
           showsVerticalScrollIndicator={true}
         >
@@ -481,7 +481,6 @@ const styles = EStyleSheet.create({
     width: 135,
     borderWidth: 1,
     borderRadius: 4,
-    borderStyle: 'solid',
   },
   modelContainer: {
     borderRadius: 4,
@@ -502,7 +501,7 @@ const styles = EStyleSheet.create({
   subContainer: {
     flexDirection: 'row',
     height: 35,
-    width: '100%',
+    width: 120,
     alignItems: 'center',
     paddingLeft: 10,
     marginLeft: 10,

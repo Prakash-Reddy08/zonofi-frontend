@@ -84,6 +84,7 @@ interface AllInclusiveTableProps {
   overrideCellWidth?: boolean;
   isLastColumnFixed?: boolean;
   includeHeader?: boolean;
+  fixedStyles?: any;
 }
 
 export const AllInclusiveTable = ({
@@ -104,7 +105,8 @@ export const AllInclusiveTable = ({
   onScrollList,
   overrideCellWidth,
   isLastColumnFixed,
-  includeHeader = true
+  includeHeader = true,
+  fixedStyles,
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -286,6 +288,7 @@ export const AllInclusiveTable = ({
                     ...getRowStyle(evenRow, row),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
+                    ...fixedStyles
                   }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref

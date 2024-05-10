@@ -820,6 +820,7 @@ export const ProductsScreen: React.FC = () => {
               <ProductsList
                 data={productsData ?? []}
                 onOpenDrawer={onOpenDrawer}
+                categoryEdit={categoryEdit}
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}
                 selectedRows={selectedRows}
@@ -854,7 +855,7 @@ export const ProductsScreen: React.FC = () => {
             <CategoryScreen />
           ) : null}
         </LinearGradientCard>
-        {selectedTab === 0 && userType === 'principal' ? (
+        {selectedTab === 0 && userType === 'principal' && selectedIds.length > 0 ? (
           <ProductCategoryMap
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}

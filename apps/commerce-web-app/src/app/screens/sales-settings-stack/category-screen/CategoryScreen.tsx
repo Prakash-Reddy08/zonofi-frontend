@@ -145,8 +145,8 @@ export const CategoryScreen: React.FC = () => {
     },
     description: {
       id: 3,
-      name: 'code',
-      label: 'Code',
+      name: 'description',
+      label: 'Description',
       placeholder: '',
       disabled: false,
       errorType: '',
@@ -223,6 +223,11 @@ export const CategoryScreen: React.FC = () => {
         value: '',
         errorType: '',
       });
+      setDescription({
+        error: false,
+        value: '',
+        errorType: '',
+      })
       setPopup(false);
       getData()
     }
@@ -380,7 +385,7 @@ export const CategoryScreen: React.FC = () => {
             <View
               style={[{
                 borderColor: colors.chineseWhite.primary,
-                backgroundColor: theme.dropDown.background,
+                backgroundColor: '#fff',
                
               }, styles.modelContainer]}
             >
@@ -654,7 +659,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 12,
+    marginVertical: 12,
   },
   modelContainer: {
     shadowColor: '#000',
@@ -671,7 +676,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderStyle: 'solid',
     width: 392,
-    height: 281,
+    height: 'auto',
     padding: 8,
   }
 });
