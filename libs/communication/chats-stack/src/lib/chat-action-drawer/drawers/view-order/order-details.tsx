@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ProductVariants,
+  UpdateOrderRequest,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -53,6 +54,7 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer?: (data: UpdateOrderRequest) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -81,6 +83,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   setSelectedPoLineId,
   isZoAIScreen,
   onOrderAccept,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -467,6 +470,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           lineData={data}
           isZoAIScreen={isZoAIScreen}
           onOrderAccept={onOrderAccept}
+          editOrderInParentDrawer={editOrderInParentDrawer}
         />
       )}
     </>
