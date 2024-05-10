@@ -1,3 +1,4 @@
+import { getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Invoice,
@@ -15,10 +16,8 @@ import {
   ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
-  TableSkeleton,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';

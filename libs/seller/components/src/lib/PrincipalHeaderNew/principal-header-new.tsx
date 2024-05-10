@@ -17,11 +17,10 @@ import {
   clearAppliedFilter,
   getPrincipalWorkspaceDetails,
   useCartSummaryMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
-  ALL_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
@@ -33,10 +32,7 @@ import {
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { customerHeaderNavigationMap } from './customer-header-navigation-map';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
 import { Colors } from '../Home/colors';

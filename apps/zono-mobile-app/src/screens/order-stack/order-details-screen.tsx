@@ -27,6 +27,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetOrderDetailsMutation,
+  updateReOrderProductList,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
@@ -43,6 +44,7 @@ export const OrderDetailsScreen: React.FC<
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
   const customerId = route?.params?.customerId;
+  const subHeaderText = route?.params?.subHeaderText;
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   // ref
@@ -84,7 +86,6 @@ export const OrderDetailsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const principalWorkspaceId = selectedPrincipal?.principalWorkspaceId;
 
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
 
@@ -120,7 +121,7 @@ export const OrderDetailsScreen: React.FC<
     };
 
     fetch({
-      workspaceId: principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       orderId,
       dispatchFilters: Object.values(filter)?.length === 0,
       body,
@@ -189,7 +190,6 @@ export const OrderDetailsScreen: React.FC<
         {response?.data?.lines?.map((item, index) => (
           <View style={[globalStyles.pH12]}>
             <OrderedProductsListItem
-              item={{ ...item, ...item?.productVariant }}
               navigateToProduct={() =>
                 item?.productVariant?.id &&
                 navigateToProductDetails(item?.productVariant?.id)
@@ -212,6 +212,10 @@ export const OrderDetailsScreen: React.FC<
               promotionPrice={Number(item.discountedLinePrice)}
               invoicedItems={item?.invoiceLineSummary?.totalQty}
               showDivider={index !== response?.data?.lines?.length - 1}
+              uploadedProductName={item?.uploadedProductName}
+              lineTax={item?.lineTax}
+              discountedLinePrice={item?.discountedLinePrice}
+              linePrice={item.linePrice}
             />
           </View>
         ))}
@@ -219,11 +223,16 @@ export const OrderDetailsScreen: React.FC<
       <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
         <TopHeader
           headerText={Strings.ORDER_DETAILS}
-          subHeaderText={selectedPrincipalAccount?.spaceName}
+          subHeaderText={
+            subHeaderText ? subHeaderText : selectedPrincipalAccount?.spaceName
+          }
           showSearch
-          showReorder={false}
+          showReorder={true}
           showMenuOptions
-          onReorderClick={handleReorderModalPress}
+          onReorderClick={() => {
+            dispatch(updateReOrderProductList(response?.data?.lines));
+            handleReorderModalPress();
+          }}
           onMenuOptionClick={() => setMoreOptionsOpen(!moreOptionsOpen)}
           onSearchClick={showSearchModal}
           onGoBack={() => {
@@ -275,6 +284,12 @@ export const OrderDetailsScreen: React.FC<
             promotionId={item.promotionIds}
             promotionPrice={Number(item.discountedLinePrice)}
             invoicedItems={item?.invoiceLineSummary?.totalQty}
+            // @ts-ignore
+            uploadedProductName={item?.uploadedProductName}
+            // @ts-ignore
+            lineTax={item?.lineTax || '0'}
+            discountedLinePrice={item?.discountedLinePrice}
+            linePrice={item?.linePrice}
           />
         )}
       />

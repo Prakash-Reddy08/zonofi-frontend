@@ -1,6 +1,7 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
+  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageAction,
@@ -13,22 +14,17 @@ import {
   dispatch,
   getAllChannelsAndThreads,
   getCurrentChannelMessages,
-  getSelectedPrincipalAccount,
   getWhatsappTemplateData,
-  getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppId,
   ChannelTypeEnum,
   ChatActionType,
   MessageType,
-  OrderImportSourceEnum,
   ThemeContext,
   colors,
-  titleTruncate,
 } from '@zonofi/shared';
 import { OrderAppMsg } from './order-app-msg';
 import { ProductAppMsg } from './product-app-msg';
@@ -42,7 +38,6 @@ import {
   SchemeListMessage,
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
-import _ from 'lodash';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -77,25 +72,20 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const { theme } = useContext(ThemeContext);
 
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
-    useDownloadOrderInvoiceMutation();
   const { type: channelType, appId } = currentChannel || {};
   const {
-    text: msgText,
-    media: msgMedia,
+    text: msgText = '',
+    media: msgMedia = [],
     fileUrl,
     data,
     source,
     template,
     rFor,
-    _id,
   } = message || {};
   const whatsappTemplateData = useAppSelector(getWhatsappTemplateData);
   const messages = useAppSelector(getCurrentChannelMessages(channel));
 
-  const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
+  const deletedMediaIds = Object.keys(actions?.['deletedMedia'] || {}) || [];
   const messageUpdated = actions?.['updated'] || {};
   const editTimeToken = Object.values(messageUpdated)?.[0]?.[0]
     .actionTimetoken as string;
@@ -103,10 +93,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     Object.entries(messageUpdated).pop() || []
   ).shift() as string;
   const initialText = editedText || msgText || '';
-  const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+  const [mediaIds, setMediaIds] = useState<string[]>(deletedMediaIds);
 
   const media = useMemo(
-    () => msgMedia?.filter((media) => !mediaIds.includes(media._id)),
+    () => msgMedia?.filter((media) => !mediaIds.includes(media?._id || '')),
     [mediaIds, msgMedia]
   );
 
@@ -141,10 +131,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           action: { type: 'updated', value: text },
         });
       }
-      if (mediaIds.length !== initialMediaIds.length) {
+      if (mediaIds.length !== deletedMediaIds.length) {
         await Promise.all(
           mediaIds
-            .filter((id) => !initialMediaIds.includes(id))
+            .filter((id) => !deletedMediaIds.includes(id))
             .map(deleteMedia)
         );
       }
@@ -155,7 +145,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onCancelEdit = () => {
-    setMediaIds(initialMediaIds);
+    setMediaIds(deletedMediaIds);
     onCloseEdit && onCloseEdit();
   };
 
@@ -178,51 +168,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
-  const onOrderActionButton = (type: ChatActionType) => {
-    if (type === ChatActionType.DOWNLOAD_INVOICE) {
-      downloadInvoiceAPI({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: {
-          invoiceIds: [data?.invoiceId],
-          downloadFormat: 'text/csv',
-          includePayment: true,
-          includeHeaders: true,
-          startDate: '',
-          endDate: '',
-          downloadType: 'AIOCD',
-        },
-      });
-      return;
-    }
-    const { poFileId, poNumber, inviteId, orderId, orderType, invoiceId } =
-      data || {};
-    if (type === ChatActionType.VIEW_INVOICE) {
-      openActionDrawer(type, [], '', invoiceId, inviteId);
-      return;
-    }
-    const reqId =
-      type === ChatActionType?.VIEW_ORDER &&
-      orderType !== OrderImportSourceEnum.MANUAL
-        ? poFileId || poNumber
-        : String(orderId);
-    openActionDrawer(type, [], '', reqId, inviteId);
-  };
-
   const onProductDetails = (id: string) => {
     openActionDrawer(
       ChatActionType.PRODUCT_DETAILS,
       [],
       '',
       id,
-      currentChannel?.customerId
+      currentChannel?.customerId || ''
     );
   };
-
-  const buttonIsLoading = useMemo(() => {
-    return {
-      downloadInvoice: downloadInvoiceAPIResponse?.isLoading,
-    };
-  }, [downloadInvoiceAPIResponse]);
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
     orderApp: (
@@ -245,7 +199,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
-        data={data as PriceListMessageItem[]}
+        data={
+          data?.isBatmanFlow
+            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as PriceListMessageItem[])
+        }
         text={msgText}
         isOwn={isOwn}
         onProductDetails={onProductDetails}
@@ -261,22 +219,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.REQUIREMENT]: (
       <OrderCard
-        data={{ ...data, text: msgText } as OrderMessage}
-        onActionButton={onOrderActionButton}
+        data={msgText}
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}
-        buttonIsLoading={buttonIsLoading}
         isReply={isReply}
       />
     ),
     [MessageType.ORDER]: (
-      <OrderCard
-        data={data as OrderMessage}
-        onActionButton={onOrderActionButton}
-        isOwn={isOwn}
-        buttonIsLoading={buttonIsLoading}
-        isReply={isReply}
-      />
+      <OrderCard data={data as OrderMessage} isOwn={isOwn} isReply={isReply} />
     ),
     [MessageType.PAYMENT]: (
       <PaymentCard
@@ -291,10 +241,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     [MessageType.INVOICE]: (
       <OrderCard
         data={data as InvoiceMessage}
-        onActionButton={onOrderActionButton}
         type={MessageType.INVOICE}
         isOwn={isOwn}
-        buttonIsLoading={buttonIsLoading}
       />
     ),
     [MessageType.MEDIA]: (
@@ -363,24 +311,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       />
     ),
   };
-
-  useEffect(() => {
-    if (
-      downloadInvoiceAPIResponse?.isSuccess &&
-      downloadInvoiceAPIResponse?.data
-    ) {
-      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
-        type: `text/csv`,
-      });
-      const filename = `${data?.invoiceNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadInvoiceAPIResponse]);
 
   const getMessageContents = () => {
     switch (channelType) {

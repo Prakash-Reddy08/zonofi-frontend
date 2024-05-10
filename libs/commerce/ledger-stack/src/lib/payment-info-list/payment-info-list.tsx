@@ -5,13 +5,12 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  currencyFormat,
   ThemeContext,
 } from '@zonofi/shared';
-import moment from 'moment';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import { getDocType } from '../ledger-list/ledger-list';
+import { currencyFormat } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoListProps {

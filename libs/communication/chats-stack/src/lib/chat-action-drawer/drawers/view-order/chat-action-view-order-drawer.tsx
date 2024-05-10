@@ -13,6 +13,7 @@ import {
   useEditOrderMutation,
   OrderLine,
   showToast,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ErrorVariants,
@@ -24,10 +25,7 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';

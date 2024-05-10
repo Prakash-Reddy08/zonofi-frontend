@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
-  getFormattedAmount,
   LinearGradientCard,
   ThemeContext,
   getSelectedFilterIds,
@@ -36,16 +35,15 @@ import {
   updateSearchActive,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useUpdatePoFileMutation,
   showToast,
   getToken,
   MappingEventResponse,
-  PoOrderDetailsResponse,
   useEditOrderMutation,
   UpdatedLine,
   PoDetailsSummaryData,
   useUpdateOrderMutation,
   useNotifyToBuyerMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -54,8 +52,7 @@ import {
   PODetailsSearchCard,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
-  ProductDetailsDrawer,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-orders-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isArray, isEmpty } from 'lodash';
 import {
@@ -65,10 +62,7 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,
@@ -79,7 +73,11 @@ import {
   Pressable,
 } from 'react-native';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { AddProductDrawer } from '@zonofi/commerce-order-stack';
+import {
+  AddProductDrawer,
+  ProductDetailsDrawer,
+} from '@zonofi/commerce-products-stack';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();

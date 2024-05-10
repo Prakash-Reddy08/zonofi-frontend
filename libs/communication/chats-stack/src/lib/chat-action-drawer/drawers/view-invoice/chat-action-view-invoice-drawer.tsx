@@ -11,6 +11,7 @@ import {
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -19,22 +20,19 @@ import {
   ThemeContext,
   colors,
   downloadFile,
-  getFormattedAmount,
   getFormattedDate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Avatar } from '../../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
 import './chat-action-view-invoice.scss';
 import { useNavigate } from 'react-router-dom';
 import { DrawerWrapper } from '../../drawer-wrapper';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;

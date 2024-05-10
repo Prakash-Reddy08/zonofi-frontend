@@ -42,7 +42,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     setCurrentTeamMember(teamMember);
   };
 
-  const onSelectPrincipal = (principal: Principal) => {
+  const onSelectPrincipal = React.useCallback((principal: Principal) => {
     if (principal.id !== selectedPrincipalAccount?.id) {
       dispatch(
         updateSelectedPrincipal({
@@ -60,7 +60,7 @@ export const ZonoDistributorPrincipalSelectionScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,
     });
-  };
+  },[selectedPrincipalAccount]);
 
   const [backdrop, setBackdrop] = React.useState(false);
   const [selectedPrincipal, setSelectedPrincipal] = React.useState();

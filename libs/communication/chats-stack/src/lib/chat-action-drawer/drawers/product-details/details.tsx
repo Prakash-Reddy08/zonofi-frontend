@@ -1,7 +1,8 @@
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import React from 'react';
 import { DisplayItem } from './display-item';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface DetailsProps {
   product: ProductVariants;

@@ -2,9 +2,8 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import _ from 'lodash';
 
 interface OrderLedgerDetailsProps {
   legderData: {

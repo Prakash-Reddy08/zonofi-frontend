@@ -162,6 +162,7 @@ export const CustomersScreen: React.FC<
             renderItem={({ item, index }) => (
               <CustomerCard
                 key={index}
+                index={index}
                 data={item}
                 onOpenCheckInModal={onCheckInModalPress}
               />
@@ -178,6 +179,7 @@ export const CustomersScreen: React.FC<
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
+                backGroundColor={colors['lightTheme'].white}
                 headerText={Strings.NO_CUSTOMERS_FOUND}
               />
             )}

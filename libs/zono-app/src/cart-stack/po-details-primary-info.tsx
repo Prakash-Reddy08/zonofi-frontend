@@ -6,9 +6,10 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Tag } from '../common';
 import { Strings } from '../constants';
-import { formatDateTimeWithYearCheck, getFormattedAmount } from '../helpers';
+import { formatDateTimeWithYearCheck } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { PoFileTemplateStatus } from '../types';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface PoDetailsPrimaryInfoProps {
   poNumber: string;

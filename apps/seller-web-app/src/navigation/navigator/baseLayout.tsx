@@ -14,6 +14,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -36,10 +37,7 @@ import {
   Tooltip,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 

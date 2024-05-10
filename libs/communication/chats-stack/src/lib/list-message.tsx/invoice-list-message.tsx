@@ -2,7 +2,7 @@ import React from 'react';
 import { DataKeys, ListMessageWrapper } from './list-message-wrapper';
 import { InvoiceListMessageItem } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { getFormattedAmount } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceListMessageProps {
   data: InvoiceListMessageItem[];

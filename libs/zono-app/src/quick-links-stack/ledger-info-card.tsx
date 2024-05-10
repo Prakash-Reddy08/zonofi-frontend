@@ -3,11 +3,12 @@ import { TouchableOpacity, View } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { getFormattedAmount, getDocType } from '../helpers';
+import { getDocType } from '../helpers';
 import { Text } from 'react-native';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { TransactionTypes } from '../types';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;

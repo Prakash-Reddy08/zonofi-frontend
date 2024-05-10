@@ -21,14 +21,13 @@ import {
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
-
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import Icon from 'react-native-easy-icon';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import { usePubNub } from 'pubnub-react';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (

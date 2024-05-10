@@ -17,7 +17,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { getCalculatedAmount } from '../helpers';
+import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -328,22 +328,28 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({ chartType }) => {
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <SalesChartHeader
-        headerText={
-          chartType === 'top'
-            ? Strings.TOP_10_CUSTOMERS_BY_ORDER
-            : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
-        }
-        datePicker={{
-          onOpenDatePicker,
-          openDateRange,
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate,
-          onConfirm,
-          onDismiss,
-        }}
-      />
-
+      <View>
+        <SalesChartHeader
+          headerText={
+            chartType === 'top'
+              ? Strings.TOP_10_CUSTOMERS_BY_ORDER
+              : Strings.BOTTOM_10_CUSTOMERS_BY_ORDER
+          }
+          datePicker={{
+            onOpenDatePicker,
+            openDateRange,
+            startDate: dateRange.startDate,
+            endDate: dateRange.endDate,
+            onConfirm,
+            onDismiss,
+          }}
+        />
+        <View style={[globalStyles.flexRow, globalStyles.pV6]}>
+          <Text>{`${moment(dateRange.startDate).format(
+            'MMM DD, YYYY'
+          )} - ${moment(dateRange.endDate).format('MMM DD, YYYY')}`}</Text>
+        </View>
+      </View>
       {chartType === 'top' &&
         (customerByOrderValueRes.isLoading ||
           customerByOrderValueRes.isError ||

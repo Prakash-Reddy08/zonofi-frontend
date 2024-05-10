@@ -19,7 +19,7 @@ import {
   UploadToS3,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { getPresignedUrl, usePublishMessage } from '@zonofi/comms-helpers';
+import { getPresignedUrl, usePublishMessage } from '@zonofi/pubnub-common';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */

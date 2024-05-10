@@ -1,4 +1,4 @@
-import { SortDirection } from '../helpers';
+import { SortDirection } from '../filter';
 
 export interface CustomerByOrderValue {
   customerId: string;

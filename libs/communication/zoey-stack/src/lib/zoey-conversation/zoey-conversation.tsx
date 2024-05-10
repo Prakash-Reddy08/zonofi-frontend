@@ -17,18 +17,17 @@ import {
   getUserData,
   getChatActionDrawer,
   getWorkspaceId,
-  getSelectedPrincipalAccount
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   PendingDraftOrders,
-  PendingInvoices,
   PendingSubmittedOrders,
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
-import { useMessageListCore, } from '@zonofi/communication-components';
 import { MessageType } from '@zonofi/shared';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import moment from 'moment';
+import { useMessageListCore, usePublishMessage } from '@zonofi/pubnub-common';
+
 export const ZoeyConversation: React.FC = () => {
   const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage(pubnub);
@@ -46,7 +45,7 @@ export const ZoeyConversation: React.FC = () => {
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-  const {timetoken } = actionDrawer;
+  const { timetoken } = actionDrawer;
 
   const [loadMore, setLoadMore] = useState(false);
 
@@ -55,7 +54,6 @@ export const ZoeyConversation: React.FC = () => {
     fetchHistory,
     messages,
     prevChannel,
-    prevMessages,
     scrolledBottom,
     setScrolledBottom,
     initMessagesLoaded,
@@ -121,7 +119,6 @@ export const ZoeyConversation: React.FC = () => {
               action: { type: type, value: messageId },
             });
           }
-       
         });
       else {
         const messageTypeEventTypeConfig = {
@@ -141,7 +138,6 @@ export const ZoeyConversation: React.FC = () => {
     }
   };
 
-
   const renderConversation = () => {
     switch (zoeyCurrentScreen) {
       case 'welcome':
@@ -159,7 +155,9 @@ export const ZoeyConversation: React.FC = () => {
         });
       case 'pendingInvoices':
         // return <PendingInvoices />;
-        return <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage}  />;
+        return (
+          <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
+        );
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders onPublishMessage={onPublishMessage} />;
       case 'pendingDraftOrders':

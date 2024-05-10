@@ -1,14 +1,12 @@
-import { DownloadButton } from '@zonofi/commerce-masters-stack';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import {
   getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
-import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -25,7 +23,7 @@ interface Props {
       startDate: Date;
       endDate: Date;
     }>
-  >,
+  >;
   ledgerDownLoadOptions: {
     sellerWorkspaceId: string;
     inviteId: string;
@@ -35,13 +33,13 @@ interface Props {
     filter: string;
     pageNo: number;
     pageSize: number;
-  }
+  };
 }
 
 export const LedgerActionHeader: React.FC<Props> = ({
   dateSelectionRange,
   setDateSelectionRange,
-  ledgerDownLoadOptions
+  ledgerDownLoadOptions,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
@@ -173,7 +171,7 @@ export const LedgerActionHeader: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
         <TouchableOpacity style={{ justifyContent: 'center' }}>
-          <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions}/>
+          <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions} />
         </TouchableOpacity>
       </View>
     </View>

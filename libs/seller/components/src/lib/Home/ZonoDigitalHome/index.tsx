@@ -13,12 +13,8 @@ import {
   useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  getFormattedAmount,
-  getCalculatedAmount,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { getFormattedAmount, getCalculatedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {

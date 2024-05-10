@@ -18,9 +18,10 @@ interface SearchBarProps {
   value?: string;
   onCancel?: () => void;
   hideCancel?: boolean;
+  showSearchIcon?: boolean;
 }
 
-const ICON_SIZE = 16;
+const ICON_SIZE = 18;
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   placeHolderStyle = [globalStyles.ttHovesMedium14],
@@ -31,6 +32,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onCancel,
   hideCancel = false,
+  showSearchIcon = false,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -62,11 +64,21 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.pH10]}>
+          {showSearchIcon && (
+            <Icon
+              type="octicon"
+              name="search"
+              color={colors['lightTheme'].textSecondaryGRey}
+              size={ICON_SIZE}
+              style={[globalStyles.mL2, globalStyles.mR4]}
+            />
+          )}
           <TextInput
             numberOfLines={1}
             ref={textInputRef}
             defaultValue={value}
             placeholder={placeholder}
+            placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
             style={[
               placeHolderStyle,
               globalStyles.flex1,

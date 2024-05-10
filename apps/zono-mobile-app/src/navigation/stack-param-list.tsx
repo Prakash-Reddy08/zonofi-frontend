@@ -23,6 +23,7 @@ export type RootStackParamList = {
   SalesRepPrincipalDetailsScreen: { address: string };
   ZonoDistributorBottomNavigationStack: undefined;
   SideDrawerStack: undefined;
+  ThreadsStack: undefined;
 };
 
 /**
@@ -192,9 +193,7 @@ export type BottomNavigationSalesRepStackParamList = {
   DayBookScreen: {
     bottomInsets: number;
   };
-  ThreadsScreen: {
-    bottomInsets: number;
-  };
+  ThreadsScreen: undefined;
 };
 
 /**
@@ -397,6 +396,7 @@ export type QuickLinksStackParamList = {
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: { isPending?: boolean };
+  InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
   FAQScreen: undefined;
 };
@@ -473,8 +473,13 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  * @docsCategory StackParamList
  */
 export type OrderStackParamList = {
-  OrderDetailsScreen: { id: number; customerId?: string };
+  OrderDetailsScreen: {
+    id: number;
+    customerId?: string;
+    subHeaderText?: string;
+  };
   TrackPODetailsScreen: { id: string };
+  ReorderSuccessScreen: { skuCount: string };
 };
 
 /**
@@ -601,3 +606,39 @@ export type SideDrawerStackNavProps<T extends keyof SideDrawerStackParamList> =
     navigation: NativeStackNavigationProp<SideDrawerStackParamList, T>;
     route: RouteProp<SideDrawerStackParamList, T>;
   };
+
+/**
+ * TypeScript type definition for ThreadsStackParamList.
+ *
+ * Represents the navigation parameter types for the Threads stack in a navigation system.
+ * It defines the available screens with navigation parameters.
+ *
+ * @property ConversationScreen - Represents the Threads screen with navigation parameters.
+ 
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = ThreadsStackParamList;
+ * ```
+ *
+ * @docsCategory StackParamList
+ */
+export type ThreadsStackParamList = {
+  ConversationScreen: undefined;
+};
+
+/**
+ * @description
+ * ThreadsStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof OrderStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in ThreadsStackParamList for the given screen.
+ */
+export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
+  navigation: NativeStackNavigationProp<ThreadsStackParamList, T>;
+  route: RouteProp<ThreadsStackParamList, T>;
+};

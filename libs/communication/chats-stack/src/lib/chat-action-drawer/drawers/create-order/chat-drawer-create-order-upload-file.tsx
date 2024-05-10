@@ -22,6 +22,7 @@ import {
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { createUUID } from '@zonofi/seller-utilities';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 interface ChatDrawerForCreateOrderProps<T> {
   onCloseDrawer: () => void;

@@ -1,9 +1,5 @@
-import React, { KeyboardEvent, useContext, useState } from 'react';
-import {
-  AllInclusiveTable,
-  ThemeContext,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import {
   LineData,
   getConfigByTableKey,
@@ -12,6 +8,7 @@ import {
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ChatActionCreateInvoiceInput } from './chat-action-create-invoice-input';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceLine extends LineData {
   editedQty?: number;

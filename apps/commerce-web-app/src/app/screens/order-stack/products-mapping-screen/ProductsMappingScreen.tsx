@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings, colors, TogglePopUp } from '@zonofi/shared';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ThemeContext, Strings, colors } from '@zonofi/shared';
+import { ActivityIndicator, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ProductMappingList } from '@zonofi/commerce-masters-stack';
+import { ProductMappingList } from '@zonofi/commerce-orders-stack';
 import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
@@ -126,7 +126,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
           <View style={styles.contentSectionTwo}>
             {mappingProducts ? (
               <>
-               <ActivityIndicator color={colors.grey.color} size={40}/>
+                <ActivityIndicator color={colors.grey.color} size={40} />
                 <Text
                   style={[
                     textStyle,
@@ -163,13 +163,13 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     flex: 1,
     textAlign: 'center',
-    minHeight: '88vh'
+    minHeight: '88vh',
   },
   contentMain: {
     width: '100%',
     height: '100%',
     alignSelf: 'center',
-    minHeight: '80vh'
+    minHeight: '80vh',
   },
   contentSectionOne: {
     minHeight: 90,

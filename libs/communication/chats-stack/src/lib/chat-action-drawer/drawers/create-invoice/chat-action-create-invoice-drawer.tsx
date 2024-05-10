@@ -213,7 +213,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC<{
     setListOptions(() => {
       return listOptions?.map((orderLine) => {
         if (orderLine?.id === orderId) {
-          let editedAmt = newQty * Number(orderLine?.unitPrice);
+          let editedAmt = newQty * Number(orderLine?.unitPriceWithTax);
           const discountedPrice = Number(orderLine?.discountedUnitPrice);
           if (Number(orderLine?.unitPrice) !== discountedPrice) {
             editedAmt = newQty * discountedPrice;

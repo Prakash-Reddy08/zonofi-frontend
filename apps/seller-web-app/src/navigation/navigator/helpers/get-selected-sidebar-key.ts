@@ -1,14 +1,10 @@
 import {
-  getKycStatus,
   getSelectedPrincipalAccount,
-  getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { SidebarRightItem } from '../sidebar-right/sidebar-right-map/sidebar-right-customer-map';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useGetSelectedSidebarKey = () => {
@@ -26,7 +22,9 @@ export const useGetSelectedSidebarKey = () => {
     return 'principals';
   }
   if (loggedInUser === 'principal' || loggedInUser === 'cfa') {
-    if (['orders', 'returns', 'ledgers', 'payments'].includes(splitLocation[2])) {
+    if (
+      ['orders', 'returns', 'ledgers', 'payments'].includes(splitLocation[2])
+    ) {
       return 'sales';
     }
   }

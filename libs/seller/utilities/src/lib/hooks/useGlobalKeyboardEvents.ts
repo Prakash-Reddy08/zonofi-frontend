@@ -3,9 +3,9 @@ import {
   getSelectedPrincipalAccount,
   updateSearchActive,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '../functions';
-import { NavigateFunction, useNavigate } from 'react-router-dom';
+import { NavigateFunction } from 'react-router-dom';
 import { ALL_ROUTES, CUSTOMER_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const useGlobalKeyboardEvents = (navigate: NavigateFunction) => {

@@ -22,8 +22,8 @@ import {
   getUserData,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 import './style.css';
 

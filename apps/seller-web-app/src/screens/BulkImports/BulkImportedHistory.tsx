@@ -35,11 +35,9 @@ import {
   useAppSelector,
   useLazyGetBulkImportsQuery,
   useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useJsonToCsv } from 'react-json-csv';
 import { Pressable } from 'react-native';

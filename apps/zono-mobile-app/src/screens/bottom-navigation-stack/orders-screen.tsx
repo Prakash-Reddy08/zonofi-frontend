@@ -204,18 +204,18 @@ export const OrdersScreen: React.FC<
             showFilter={true}
             showCalender={true}
           />
+          <AppliedFilters
+            openFilters={() => {
+              handlePresentModalPress();
+            }}
+            initialSortValue={InitialSortValues.initialOrderSort}
+          />
           <OrdersView
             navigate={navigateToOrderDetails}
             dateRange={dateRange}
             datesChanged={datesChanged}
             setDatesChanged={setDatesChanged}
             headerTransparentOnScroll={headerTransparentOnScroll}
-          />
-          <AppliedFilters
-            openFilters={() => {
-              handlePresentModalPress();
-            }}
-            initialSortValue={InitialSortValues.initialOrderSort}
           />
         </View>
       )}

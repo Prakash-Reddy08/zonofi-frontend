@@ -81,6 +81,7 @@ interface headerProp {
   showCart?: boolean;
   showFeeds?: boolean;
   showCalender?: boolean;
+  subHeaderText?: string;
 }
 
 interface TabBarRefObject {
@@ -158,7 +159,9 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const topHeaderProps: TopHeaderProps = {
     headerText: headerProps?.headerText ?? '',
-    subHeaderText: selectedPrincipalAccount?.spaceName ?? '',
+    subHeaderText: headerProps?.subHeaderText
+      ? headerProps?.subHeaderText
+      : selectedPrincipalAccount?.spaceName,
     onGoBack: headerProps?.showNavigator
       ? () => {
           navigation?.canGoBack && navigation?.goBack();

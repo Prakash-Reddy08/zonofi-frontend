@@ -7,19 +7,21 @@ import {
   ThemeContext,
   getConfigValue,
 } from '@zonofi/shared';
-import _ from 'lodash';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal } from 'react-native';
-import { TeamMember, UserType } from '@zonofi/seller-rtk-store';
+import {
+  TeamMember,
+  UserType,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
 import { CFA } from './CFA';
 import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ZonoDigitalCFA } from './ZonoDigitalCFA';
 
 export interface TeamMemberDetailsDrawerProps {
