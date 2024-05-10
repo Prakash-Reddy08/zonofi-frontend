@@ -437,6 +437,10 @@ export const uomOptions = [
     label: 'BTL',
     value: 'BTL',
   },
+  {
+    label: 'LTR',
+    value: 'LTR',
+  },
 ];
 
 export enum Environment {
