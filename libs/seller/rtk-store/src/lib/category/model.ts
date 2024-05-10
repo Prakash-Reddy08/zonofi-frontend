@@ -62,8 +62,8 @@ export interface CategoriesRequest {
   categoryCode?: string;
   toplevelOnly?: boolean;
   includeProductCount?: boolean;
-  pageSize: number;
-  pageNo: number;
+  pageSize?: number;
+  pageNo?: number;
   sortOrder?: string;
 }
 
@@ -84,7 +84,9 @@ export interface CreateCategoryDropDown {
   description: CategoryInputField;
 }
 
-export interface CreateCategoriesResponse {}
+export interface CreateCategoriesResponse {
+  categories: Categories[];
+}
 
 export interface CreateCategoriesRequest {
   workspaceId: string;
@@ -95,4 +97,18 @@ export interface CreateCategoriesRequest {
   description: string;
   parentId?: number;
   customFields?: any;
+}
+
+export interface MapProductCategoryRequest {
+  productVariantIds: number[];
+  categoryCode: string;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface MapProductCategoryResponse {
+  message: string;
+  categoryCode: string;
+  productVariantIds: number[];
+  productVariantsResult: ProductVariants[]
 }

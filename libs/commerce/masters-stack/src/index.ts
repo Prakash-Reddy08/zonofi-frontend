@@ -114,3 +114,4 @@ export * from './lib/payments-list/payments-list';
 export * from './lib/payment-summary-card-group/payment-summary-card-group'
 export * from './lib/payments-search-card/payments-search-card'
 export * from './lib/category-list/category-list';
+export * from './lib/product-category-map/product-category-map';

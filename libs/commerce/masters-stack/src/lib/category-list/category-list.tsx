@@ -31,6 +31,7 @@ import { Hoverable } from 'react-native-web-hover';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CategoryListProps {
@@ -73,6 +74,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   });
 
   const [description, setDescription] = useState({
+    error: false,
+    errorType: '',
     value: '',
   });
 
@@ -139,16 +142,23 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       required: false,
       onChange: (val) => {
         setDescription({
+          ...description,
           value: val,
         });
       },
     },
   };
 
-  const inputValues = {
-    categoryName: categoryName.value,
-    code: categoryCode.value,
-    description: description.value,
+  const inputItem = {
+    categoryName: categoryName,
+    code: categoryCode,
+    description: description,
+  };
+
+  const inputMethods = {
+    categoryName: setCategoryName,
+    code: setCategoryCode,
+    description: setDescription,
   };
 
   const columns = useReactTableCell(
@@ -289,28 +299,29 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                         required={item?.required}
                         onChange={(e) => item.onChange(e?.target?.value)}
                         //@ts-ignore
-                        value={inputValues[item?.name]}
+                        value={inputItem[item?.name]?.value}
                         onBlur={() => {
-                          // setFocusedItem(null)
-                          // const isEmpty = _.isEmpty(
-                          //   createSubCategoryDetails[item?.name]
-                          // );
-                          // const isInvalid =
-                          //   createSubCategoryDetails[item?.name]?.length < 3;
-                          // const error = isEmpty || isInvalid;
-                          // const errorType = isEmpty
-                          //   ? 'required'
-                          //   : isInvalid
-                          //   ? 'invalid'
-                          //   : '';
-                          // setCategoryFileds({
-                          //   ...categoryFileds,
-                          //   [item?.name]: {
-                          //     ...categoryFileds[item?.name],
-                          //     error,
-                          //     errorType,
-                          //   },
-                          // });
+                          const isEmpty = _.isEmpty(
+                            //@ts-ignore
+                            inputItem[item?.name]?.value
+                          );
+                          const isInvalid =
+                            //@ts-ignore
+                            inputItem[item?.name]?.value?.length < 3;
+                          const error = isEmpty || isInvalid;
+                          const errorType = isEmpty
+                            ? 'required'
+                            : isInvalid
+                            ? 'invalid'
+                            : '';
+                          item?.name !== 'description' &&
+                            //@ts-ignore
+                            inputMethods[item?.name]({
+                              //@ts-ignore
+                              value: inputItem[item?.name]?.value,
+                              error,
+                              errorType,
+                            });
                         }}
                         disabled={item?.disabled}
                         style={{
@@ -320,11 +331,14 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                           borderRadius: 6,
                           fontFamily: theme.fontConfig.regular.fontFamily,
                         }}
-                        error={item.error}
+                        //@ts-ignore
+                        error={inputItem[item?.name]?.error}
                         helperText={
-                          item?.errorType === 'required'
+                          //@ts-ignore
+                          inputItem[item?.name]?.errorType === 'required'
                             ? 'Required field'
-                            : item?.errorType === 'invalid'
+                            : //@ts-ignore
+                            inputItem[item?.name]?.errorType === 'invalid'
                             ? 'Invalid'
                             : null
                         }

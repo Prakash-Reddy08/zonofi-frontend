@@ -68,6 +68,8 @@ export const CategoryScreen: React.FC = () => {
   });
   const [description, setDescription] = useState({
     value: '',
+    error: false,
+    errorType: '',
   });
 
   const categoryFileds: CreateCategoryDropDown = {
@@ -111,17 +113,24 @@ export const CategoryScreen: React.FC = () => {
       required: false,
       onChange: (val) => {
         setDescription({
+          ...description,
           value: val,
         });
       },
     },
   };
 
-  const inputValues = {
-    categoryName: categoryName.value,
-    code: categoryCode.value,
-    description: description.value,
-  };
+  const inputItem = {
+    categoryName: categoryName,
+    code: categoryCode,
+    description: description,
+  }
+
+  const inputMethods = {
+    categoryName: setCategoryName,
+    code: setCategoryCode,
+    description: setDescription,
+  }
 
 
 
@@ -329,26 +338,11 @@ export const CategoryScreen: React.FC = () => {
           position={['bottom left', 'bottom right']}
           content={
             <View
-              style={{
-                shadowColor: '#000',
-                shadowOffset: {
-                  width: 0,
-                  height: 1,
-                },
-                shadowOpacity: 0.2,
-                shadowRadius: 3,
-                elevation: 2, // This is for Android
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: theme.dropDown.background,
-                borderWidth: 1,
+              style={[{
                 borderColor: colors.chineseWhite.primary,
-                borderRadius: 6,
-                borderStyle: 'solid',
-                width: 392,
-                height: 281,
-                padding: 8,
-              }}
+                backgroundColor: theme.dropDown.background,
+               
+              }, styles.modelContainer]}
             >
               <Text
                 style={[
@@ -388,28 +382,25 @@ export const CategoryScreen: React.FC = () => {
                         onChange={(e) =>
                           item.onChange(e?.target?.value)
                         }
-                        value={inputValues[item?.name]}
+                        value={inputItem[item?.name]?.value}
                         onBlur={() => {
-                          // setFocusedItem(null)
-                          // const isEmpty = _.isEmpty(
-                          //   createSubCategoryDetails[item?.name]
-                          // );
-                          // const isInvalid =
-                          //   createSubCategoryDetails[item?.name]?.length < 3;
-                          // const error = isEmpty || isInvalid;
-                          // const errorType = isEmpty
-                          //   ? 'required'
-                          //   : isInvalid
-                          //   ? 'invalid'
-                          //   : '';
-                          // setCategoryFileds({
-                          //   ...categoryFileds,
-                          //   [item?.name]: {
-                          //     ...categoryFileds[item?.name],
-                          //     error,
-                          //     errorType,
-                          //   },
-                          // });
+                          const isEmpty = _.isEmpty(
+                            inputItem[item?.name]?.value
+                          );
+                          const isInvalid =
+                          inputItem[item?.name]?.value?.length < 3;
+                          const error = isEmpty || isInvalid;
+                          const errorType = isEmpty
+                            ? 'required'
+                            : isInvalid
+                            ? 'invalid'
+                            : '';
+                            item?.name !== 'description' && 
+                            inputMethods[item?.name]({
+                              value: inputItem[item?.name]?.value,
+                              error,
+                              errorType
+                            })
                         }}
                         disabled={item?.disabled}
                         style={{
@@ -419,11 +410,11 @@ export const CategoryScreen: React.FC = () => {
                           borderRadius: 6,
                           fontFamily: theme.fontConfig.regular.fontFamily,
                         }}
-                        error={item.error}
+                        error={inputItem[item?.name]?.error}
                         helperText={
-                          item?.errorType === 'required'
+                          inputItem[item?.name]?.errorType === 'required'
                             ? 'Required field'
-                            : item?.errorType === 'invalid'
+                            : inputItem[item?.name]?.errorType === 'invalid'
                             ? 'Invalid'
                             : null
                         }
@@ -625,4 +616,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
   },
+  modelContainer: {
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 2, // This is for Android
+    display: 'flex',
+    flexDirection: 'column',
+    borderWidth: 1,
+    borderRadius: 6,
+    borderStyle: 'solid',
+    width: 392,
+    height: 281,
+    padding: 8,
+  }
 });

@@ -1,12 +1,12 @@
-import { ListInputItemOptions, getQueryParams } from '@zonofi/shared';
 import { Api } from '../api';
 import {
     CategoriesResponse,
     CategoriesRequest,
     CreateCategoriesResponse,
     CreateCategoriesRequest,
+    MapProductCategoryRequest,
+    MapProductCategoryResponse,
 } from './model';
-import { addListInputItems } from '../filter';
 
 export const categoryApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -41,11 +41,27 @@ export const categoryApi = Api.injectEndpoints({
         };
       },
     }),
+    mapProductCategory: builder.mutation<
+    MapProductCategoryResponse,
+    MapProductCategoryRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...remainParams } = arg;
+        const {sellerWorkspaceId, ...body} = remainParams
+        return {
+          url: `hub/commerce-v2/category/map-products/${workspaceId}`,
+          body: body,
+          params: {sellerWorkspaceId},
+          method: 'POST',
+        };
+      },
+    }),
 
   }),
 });
 
 export const {
   useGetCategoriesMutation,
-  useCreateCategoriesMutation
+  useCreateCategoriesMutation,
+  useMapProductCategoryMutation,
 } = categoryApi;
