@@ -46,7 +46,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   ProductsList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-products-stack';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
   const navigate = useNavigate();

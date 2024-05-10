@@ -3,10 +3,12 @@ import { View, Text } from 'react-native';
 import {
   CfaSelectionModal,
   CommonHeaderButtonDropdown,
-  ReturnsAllList,
   SummaryCardHeader,
+} from '@zonofi/commerce-common';
+import {
+  ReturnsAllList,
   ReturnorderSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
 import {
   LinearGradientCard,
   ThemeContext,

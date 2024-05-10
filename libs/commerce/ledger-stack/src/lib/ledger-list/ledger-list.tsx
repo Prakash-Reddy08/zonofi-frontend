@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   PartyAccountBook,
   useGetLoggedInUserType,
@@ -9,7 +10,6 @@ import {
   colors,
   ColumnConfig,
   ColumnKey,
-  getFormattedAmount,
   ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';

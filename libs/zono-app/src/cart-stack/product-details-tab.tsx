@@ -8,7 +8,7 @@ import { HeaderWithSub } from '../bottom-navigation-stack';
 import { SalesTag } from './sales-tag';
 import { Divider } from 'react-native-paper';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';

@@ -185,7 +185,7 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  text?: string;
+  requirement?: string;
   orderLines?: OrderLine[];
   isModified?: boolean;
 }

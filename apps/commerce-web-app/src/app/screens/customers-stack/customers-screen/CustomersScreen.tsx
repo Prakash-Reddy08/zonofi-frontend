@@ -4,9 +4,8 @@ import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
-  CfaSelectionModal,
   CustomerAddDrawer,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
@@ -51,11 +50,12 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
+import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
-import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
+import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
+import { CfaSelectionModal } from '@zonofi/commerce-common';
 
 interface SortBy {
   sortBy: string;

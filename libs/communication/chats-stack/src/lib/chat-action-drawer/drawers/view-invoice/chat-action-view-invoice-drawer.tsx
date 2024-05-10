@@ -20,7 +20,6 @@ import {
   ThemeContext,
   colors,
   downloadFile,
-  getFormattedAmount,
   getFormattedDate,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
@@ -33,6 +32,7 @@ import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
 import './chat-action-view-invoice.scss';
 import { useNavigate } from 'react-router-dom';
 import { DrawerWrapper } from '../../drawer-wrapper';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const ChatActionViewInvoiceDrawer: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;

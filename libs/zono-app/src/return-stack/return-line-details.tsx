@@ -1,7 +1,7 @@
 import React from 'react';
 import { DetailsItemList } from '../common';
 import { Strings } from '../constants';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AllReturnTypes, AppName, CategoryEnum } from '../types';

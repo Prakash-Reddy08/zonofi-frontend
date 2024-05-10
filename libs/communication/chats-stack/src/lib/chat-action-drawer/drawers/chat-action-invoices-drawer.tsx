@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionType,
   ChatActionViewVariant,
   LoadingSpinner,
   MessageType,
@@ -9,7 +8,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   Invoice,
@@ -32,6 +30,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { isEmpty, isNull } from 'lodash';
 import moment from 'moment';
 import { DrawerWrapper } from '../drawer-wrapper';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;

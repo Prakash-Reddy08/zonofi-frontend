@@ -4,7 +4,7 @@ import {
   CfaDetailsDrawer,
   CfaList,
   CfaSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-cfa-stack';
 import {
   AppliedSmartFilterView,
   CustomHeader,

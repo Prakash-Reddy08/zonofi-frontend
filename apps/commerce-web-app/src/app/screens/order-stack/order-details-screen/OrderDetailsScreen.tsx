@@ -5,7 +5,6 @@ import {
   OrderStatusEnum,
   ThemeContext,
   highlight,
-  getFormattedAmount,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
@@ -64,11 +63,10 @@ import {
   OrderDetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
-  ProductDetailsDrawer,
   OrdersDetailsSearchCard,
   OrderLogs,
   getFilteredList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-orders-stack';
 import {
   Image,
   Linking,
@@ -85,11 +83,15 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { AddProductDrawer } from '@zonofi/commerce-order-stack';
+import {
+  AddProductDrawer,
+  ProductDetailsDrawer,
+} from '@zonofi/commerce-products-stack';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

@@ -29,7 +29,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { DivisionSearchCard } from '@zonofi/commerce-masters-stack';
+import { DivisionSearchCard } from '@zonofi/commerce-divisions-stack';
 import {
   AppliedSmartFilterView,
   CustomHeader,

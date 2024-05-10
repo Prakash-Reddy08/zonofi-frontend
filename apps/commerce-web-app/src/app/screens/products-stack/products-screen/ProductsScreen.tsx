@@ -49,9 +49,9 @@ import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
-  RecommendedProducts,
   ProductAddDrawer,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-products-stack';
+import { RecommendedProducts } from '@zonofi/commerce-cart-stack';
 import Icon from 'react-native-easy-icon';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';

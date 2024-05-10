@@ -24,7 +24,6 @@ import {
 import {
   ThemeContext,
   titleTruncate,
-  currencyFormat,
   Theme,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -34,6 +33,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { currencyFormat } from '@zonofi/common';
 
 interface PaymentFeedItemProps {
   item: Event;

@@ -10,7 +10,6 @@ import {
   TagStyle,
   ThemeContext,
   colors,
-  getFormattedAmount,
   getOrderStatusTagStyle,
   getOrderStatusText,
   globalStyles,
@@ -24,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface OrderAppMsg {
   appId: AppId;

@@ -8,9 +8,10 @@ import {
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ChatActionType, Theme, getFormattedAmount } from '@zonofi/shared';
+import { ChatActionType, Theme } from '@zonofi/shared';
 import { orderCardImg } from './png';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface OrderCardDataProps {
   title?: string;
@@ -40,7 +41,7 @@ export const OrderCardData = (
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
 
-  const str = order.text;
+  const str = order.requirement;
   // Split the string into an array using "/n" as the delimiter
   const parts = str?.split('/n');
   const orderLines = order?.orderLines;

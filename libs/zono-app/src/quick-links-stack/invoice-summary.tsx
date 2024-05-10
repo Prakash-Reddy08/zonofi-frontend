@@ -13,7 +13,7 @@ import { ScrollView } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { getCalculatedAmount } from '../helpers';
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface InvoiceSummaryProps {
   dateRange: DateRange;

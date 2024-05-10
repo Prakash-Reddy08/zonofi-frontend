@@ -10,7 +10,6 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -22,6 +21,7 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -629,11 +629,9 @@ const MediaPreview = ({
               backgroundSize: 'cover',
             }}
           >
-
-              <div style={{marginTop: -20}}>
+            <div style={{ marginTop: -20 }}>
               {isFileLoading && <LoadingSpinner size={'small'} />}
-              </div>
-
+            </div>
           </div>
         ) : (
           <div

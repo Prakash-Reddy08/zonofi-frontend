@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { LedgerEntry } from './ledger-entry';
 import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface InvoiceLedgerDetailsProps {
   legderData: {

@@ -1,9 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {
-  CFA_COMMERCE_APP_ROUTES,
-  LinearGradientCard,
-  ThemeContext,
-} from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
@@ -14,7 +10,7 @@ import {
   BulkUploadHeader,
   BulkUploadProduct,
   BulkUploadView,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-bulk-upload-stack';
 
 export const BulkUploadScreen: React.FC<any> = () => {
   const currentTheme = useContext(ThemeContext);

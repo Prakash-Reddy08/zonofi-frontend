@@ -9,12 +9,12 @@ import moment from 'moment';
 import _ from 'lodash';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
   getOrderStatus,
   getOrderStyle,
   titleTruncate,
 } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import { Tag } from '../common';
 import { SVGS } from '../assets';
 import { getOrderSvg } from '../common/orderSvg';

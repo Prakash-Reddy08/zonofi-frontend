@@ -1,10 +1,9 @@
-import React, { ReactNode, useEffect } from 'react';
+import React from 'react';
 import {
   Navigate,
   Route,
   Routes,
   useLocation,
-  useNavigate,
   useRoutes,
 } from 'react-router-dom';
 import {

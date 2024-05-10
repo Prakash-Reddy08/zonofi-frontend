@@ -7,16 +7,13 @@ import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { DownloadButton } from '../common';
 import { Invoice } from '@zonofi/seller-rtk-store';
-import {
-  getFormattedAmount,
-  getInvoiceStatus,
-  getInvoiceStyle,
-} from '../helpers';
+import { getInvoiceStatus, getInvoiceStyle } from '../helpers';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
 import { SVGS } from '../assets';
 import moment from 'moment';
 import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface LatestInvoiceCardProps {
   invoiceItem?: Invoice;

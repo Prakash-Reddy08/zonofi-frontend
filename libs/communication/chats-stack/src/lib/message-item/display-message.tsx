@@ -258,7 +258,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.REQUIREMENT]: (
       <OrderCard
-        data={{ ...data, text: msgText } as OrderMessage}
+        data={{ ...data, requirement: msgText } as OrderMessage}
         onActionButton={onOrderActionButton}
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}

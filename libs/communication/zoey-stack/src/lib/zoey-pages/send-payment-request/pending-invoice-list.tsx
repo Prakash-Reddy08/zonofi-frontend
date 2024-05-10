@@ -6,9 +6,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
-  useDownloadOrderInvoiceMutation,
   useGetAllInvoiceMutation,
-  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -19,7 +17,6 @@ import {
   PaymentStatusTag,
   ThemeContext,
   colors,
-  getFormattedAmount,
   TexWithTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -27,6 +24,7 @@ import moment from 'moment';
 import './send-payment-request.scss';
 import React, { useEffect, useState } from 'react';
 import { paymentRequestSuccess } from './chat-action-send-payment-request';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface PendingInvoiceListProps {
   onContinue?: (

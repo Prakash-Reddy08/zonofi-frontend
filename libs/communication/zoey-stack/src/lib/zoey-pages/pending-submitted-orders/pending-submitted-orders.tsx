@@ -25,16 +25,12 @@ import {
   OrderStatusTags,
   TableSkeleton,
   ThemeContext,
-  getFormattedAmount,
-  getOrderStatusText,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
-import {
-  ChatActionCreateInvoiceDrawer,
-  ChatActionViewOrderDrawer,
-} from '@zonofi/communication-chats-stack';
+import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
@@ -302,4 +298,4 @@ export const PendingSubmittedOrders: React.FC = () => {
       </div>
     </ZoeyPageContainer>
   );
-};;;;;;;;;
+};

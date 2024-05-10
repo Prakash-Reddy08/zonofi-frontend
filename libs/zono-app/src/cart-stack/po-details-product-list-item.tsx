@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,

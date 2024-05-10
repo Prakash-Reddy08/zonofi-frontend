@@ -3,7 +3,7 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-schemes-stack';
 import {
   Button,
   colors,

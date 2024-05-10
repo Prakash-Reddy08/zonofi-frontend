@@ -1,28 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
-import { getFormattedAmount } from '../../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import { globalStyles } from '../../styles';
 import {
   InvoiceMessage,
   LoggedInUserType,
   OrderMessage,
 } from '@zonofi/seller-rtk-store';
-
-const pngUrl = {
-  orderCreated:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
-  orderSubmitted:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Submitted.png',
-  orderConfirmed:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Confirmed.png',
-  invoiceCreated:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Group+377488.png',
-  requiremt:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Requirement.png',
-  modified:
-    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
-};
+import { ImageUrl } from '@zonofi/pubnub-common';
 
 interface OrderCardDataProps {
   title?: string;
@@ -41,7 +27,7 @@ interface OrderCardDataProps {
 }
 
 const OrderCardData = (
-  data: any, // Adjust type according to your data
+  data: OrderMessage | InvoiceMessage, // Adjust type according to your data
   onActionButton: (type: any) => void, // Adjust type according to your action type
   loggedInUserType: LoggedInUserType, // Adjust type according to your user type
   buttonIsLoading: { [key: string]: boolean }
@@ -58,7 +44,7 @@ const OrderCardData = (
   return {
     addingItems: {
       title: '🛒 New Order Created 🎉',
-      image: pngUrl.orderCreated,
+      image: ImageUrl.orderCreated,
       subHeading: (
         <View>
           <Text style={styles.text}>
@@ -75,7 +61,7 @@ const OrderCardData = (
     },
     submitted: {
       title: '📋Order Estimate',
-      image: pngUrl.orderSubmitted,
+      image: ImageUrl.orderSubmitted,
       subHeading: (
         <Text style={styles.text}>
           Thanks for your confirmation! Your order estimate is
@@ -111,7 +97,7 @@ const OrderCardData = (
     },
     approved: {
       title: '✅ Final Order Estimate',
-      image: pngUrl.orderConfirmed,
+      image: ImageUrl.orderConfirmed,
       subHeading: (
         <Text style={[globalStyles.ttHovesRegular12]}>
           Your order is confirmed!
@@ -153,7 +139,7 @@ const OrderCardData = (
     },
     invoice: {
       title: '💵 Invoice Details',
-      image: pngUrl.invoiceCreated,
+      image: ImageUrl.invoiceCreated,
       subHeading: (
         <Text style={[globalStyles.ttHovesRegular12]}>
           A new invoice is created!
@@ -191,7 +177,7 @@ const OrderCardData = (
     },
     requirement: {
       title: '',
-      image: pngUrl.requiremt,
+      image: ImageUrl.requiremt,
       infoSection1: [],
       subHeading: (
         <View>

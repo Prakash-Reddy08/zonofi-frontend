@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
-  getFormattedAmount,
   LinearGradientCard,
   ThemeContext,
   getSelectedFilterIds,
@@ -53,8 +52,7 @@ import {
   PODetailsSearchCard,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
-  ProductDetailsDrawer,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-orders-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isArray, isEmpty } from 'lodash';
 import {
@@ -75,7 +73,11 @@ import {
   Pressable,
 } from 'react-native';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { AddProductDrawer } from '@zonofi/commerce-order-stack';
+import {
+  AddProductDrawer,
+  ProductDetailsDrawer,
+} from '@zonofi/commerce-products-stack';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
