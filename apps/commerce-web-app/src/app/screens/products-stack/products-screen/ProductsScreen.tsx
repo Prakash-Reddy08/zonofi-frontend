@@ -118,7 +118,7 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
-  const tabs = ['Products', 'Categories', 'Tags'];
+  const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
