@@ -43,7 +43,14 @@ export const ChatActionViewOrderDrawer: React.FC<{
   hideCloseIcon?: boolean;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
-}> = ({ isWindowComponent, hideCloseIcon, isZoAIScreen, onOrderAccept }) => {
+  onCloseOrderDetailsWindow?: () => void;
+}> = ({
+  isWindowComponent,
+  hideCloseIcon,
+  isZoAIScreen,
+  onOrderAccept,
+  onCloseOrderDetailsWindow,
+}) => {
   const theme = useContext(ThemeContext).theme;
   const loggedInUser = useGetLoggedInUserType();
 
@@ -202,12 +209,19 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   const onCloseActionDrawer = () => {
-    dispatch(closeChatActionDrawer());
-    setData(undefined);
-    setEditLineId(-1);
-    setSearchActive(false);
-    setSearchKey('');
-    setSelectedPoLineId('');
+    console.log(
+      'IIIIIIIIIIIIIIIIIIIII============================================================================>'
+    );
+      dispatch(closeChatActionDrawer());
+      setData(undefined);
+      setEditLineId(-1);
+      setSearchActive(false);
+      setSearchKey('');
+      setSelectedPoLineId('');
+      console.log(
+        'IIIIIIIIIIIIIIIIIIIII============================================================================>'
+      );
+      onCloseOrderDetailsWindow && onCloseOrderDetailsWindow();
   };
 
   const getOrder = async () => {

@@ -208,7 +208,7 @@ export const PendingSubmittedOrders: React.FC<
                 dispatch(
                   updateChatActionDrawer({
                     open: true,
-                    type: ChatActionType.VIEW_ORDER,
+                    type: null,
                     entityId: order?.poFile?.id || order?.id.toString(),
                     customerId: order?.customerId,
                   })
@@ -332,6 +332,7 @@ export const PendingSubmittedOrders: React.FC<
         setAcceptedOrderIds([...acceptedOrderIds, id]);
         setOpenOrderDetails(false);
       }}
+      onCloseOrderDetailsWindow={() => setOpenOrderDetails(false)}
       isZoAIScreen={true}
       isWindowComponent={true}
     />
@@ -341,24 +342,35 @@ export const PendingSubmittedOrders: React.FC<
     <ZoeyPageContainer>
       <div className="zoey-pending-submitted-order">
         <div className="zoey-pending-submitted-order-header">
-          <div
-            className="zoey-pending-submitted-order-header-action"
-            onClick={() => {
-              if (!openOrderDetails) {
-                dispatch(updateZoeyScreen('chat'));
-                dispatch(updateZoeyOrderStatus(undefined));
-              } else {
-                setOpenOrderDetails(false);
-              }
-            }}
-          >
+          <div className="zoey-pending-submitted-order-header-action">
             <COMMS_SVGS.RightArrow className="arrow" />
             <span
               style={theme.fontConfig.semiBold}
               className="comms-font-size-regular"
             >
-              Back /{' '}
-              <span style={{ textDecoration: 'underline' }}> ZöAI Chat</span>
+              <span
+                onClick={() => {
+                  if (!openOrderDetails) {
+                    dispatch(updateZoeyScreen('chat'));
+                    dispatch(updateZoeyOrderStatus(undefined));
+                  } else {
+                    setOpenOrderDetails(false);
+                  }
+                }}
+              >
+                Back /
+              </span>
+              <span
+                style={{ textDecoration: 'underline' }}
+                onClick={() => {
+                  dispatch(updateZoeyScreen('chat'));
+                  dispatch(updateZoeyOrderStatus(undefined));
+                  setOpenOrderDetails(false);
+                }}
+              >
+                {' '}
+                ZöAI Chat
+              </span>
             </span>
           </div>
         </div>
