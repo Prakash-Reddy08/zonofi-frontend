@@ -50,12 +50,23 @@ import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 
 
-export const CategoryScreen: React.FC = () => {
+export interface CategoryProps {
+  setSelectedTab: React.Dispatch<number>,
+  selectedTab: number
+
+}
+
+
+export const CategoryScreen: React.FC<CategoryProps> = ({
+  setSelectedTab,
+  selectedTab
+}) => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
+  const tabs = ['Products', 'Categories'];
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
@@ -194,8 +205,6 @@ export const CategoryScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const [selectedTab, setSelectedTab] = useState(1);
-  const tabs = ['Parent Categories', 'Categories'];
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -516,9 +525,9 @@ export const CategoryScreen: React.FC = () => {
         margin: 8,
       }}
     >
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={{ paddingHorizontal: 10 }}>
         <CustomHeader
-          left={['heading']}
+          left={['heading','tabs']}
           right={
             selectedTab === 0
               ? ['other']

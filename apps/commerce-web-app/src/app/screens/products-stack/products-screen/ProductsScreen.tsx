@@ -739,64 +739,69 @@ export const ProductsScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-          <CustomHeader
-            left={['heading', 'tabs']}
-            right={headerRight}
-            heading={{ text: 'Products' }}
-            pagination={{
-              startRecord: activeResponse?.startRecord ?? 0,
-              endRecord: activeResponse?.endRecord ?? 0,
-              totalRecords: activeResponse?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(activeResponse?.total / pageSize),
-              setPageSize: onSelectPage,
-              pageSize: pageSize,
-            }}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            filter={{
-              stringInputItemOptions: [
-                StringInputItemOptions.skuCode,
-                // StringInputItemOptions.composition,
-              ],
-              listInputItemOptions: [
-                ListInputItemOptions.activeStatus,
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.collections,
-                // ListInputItemOptions.cfaInventory,
-                // ListInputItemOptions.stockLevel,
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.schemeType,
-              ],
-              sales: salesView || cfaView,
-            }}
-            toggleEdit={() => {
-              setCategoryEdit(!categoryEdit);
-            }}
-            search={{
-              searchData:
-                selectedTab === 0 ? productSearchResponse?.data?.products : [],
-              handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
-              renderSearchCard: renderSearchCard,
-              showSearchCard: selectedTab === 0 ? showSearchCard : false,
-              isLoading: productSearchResponse?.isLoading,
-              placeholderText: 'Search by Product Name, SKU Code',
-              searchKeyboardHandler: true,
-            }}
-            iconViewColor={theme.table.linearGradient.primary}
-            extraJSXElements={
-              isZonoDigital && userType === 'principal'
-                ? [<CreateProductDropdown />]
-                : []
-            }
-          />
-          <AppliedSmartFilterView />
-        </View>
+        {selectedTab === 0 && (
+          <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+            <CustomHeader
+              left={['heading', 'tabs']}
+              right={headerRight}
+              heading={{ text: 'Products' }}
+              pagination={{
+                startRecord: activeResponse?.startRecord ?? 0,
+                endRecord: activeResponse?.endRecord ?? 0,
+                totalRecords: activeResponse?.total ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(activeResponse?.total / pageSize),
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
+              }}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }}
+              filter={{
+                stringInputItemOptions: [
+                  StringInputItemOptions.skuCode,
+                  // StringInputItemOptions.composition,
+                ],
+                listInputItemOptions: [
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.collections,
+                  // ListInputItemOptions.cfaInventory,
+                  // ListInputItemOptions.stockLevel,
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.schemeType,
+                ],
+                sales: salesView || cfaView,
+              }}
+              toggleEdit={() => {
+                setCategoryEdit(!categoryEdit);
+              }}
+              search={{
+                searchData:
+                  selectedTab === 0
+                    ? productSearchResponse?.data?.products
+                    : [],
+                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
+                renderSearchCard: renderSearchCard,
+                showSearchCard: selectedTab === 0 ? showSearchCard : false,
+                isLoading: productSearchResponse?.isLoading,
+                placeholderText: 'Search by Product Name, SKU Code',
+                searchKeyboardHandler: true,
+              }}
+              iconViewColor={theme.table.linearGradient.primary}
+              extraJSXElements={
+                isZonoDigital && userType === 'principal'
+                  ? [<CreateProductDropdown />]
+                  : []
+              }
+            />
+            <AppliedSmartFilterView />
+          </View>
+        )}
+
         <LinearGradientCard
           cardStyle={{
             borderRadius: 4,
@@ -852,10 +857,15 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : selectedTab === 1 ? (
-            <CategoryScreen />
+            <CategoryScreen
+              setSelectedTab={setSelectedTab}
+              selectedTab={selectedTab}
+            />
           ) : null}
         </LinearGradientCard>
-        {selectedTab === 0 && userType === 'principal' && selectedIds.length > 0 ? (
+        {selectedTab === 0 &&
+        userType === 'principal' &&
+        selectedIds.length > 0 ? (
           <ProductCategoryMap
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
