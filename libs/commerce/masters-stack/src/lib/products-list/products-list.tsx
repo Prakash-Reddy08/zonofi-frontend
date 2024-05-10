@@ -62,6 +62,7 @@ export interface ProductsListProps {
   onClickEdit?: (id: number) => any;
   onClickDisableEnable?: (selectedProductId: number) => any;
   addingProductToOrder?: boolean;
+  categoryEdit?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -81,6 +82,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onClickEdit,
   onClickDisableEnable,
   addingProductToOrder,
+  categoryEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -325,7 +327,50 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       return {
         id: product.id,
-        skuCode: product.sku,
+        skuCode: categoryEdit
+          ? {
+              title: product.sku,
+              image: (
+                <TouchableOpacity
+                  onPress={() => {
+                    if (selectedIds?.includes(product?.productVariantId)) {
+                      setSelectedIds(
+                        selectedIds.filter(
+                          (x) => x !== product?.productVariantId
+                        )
+                      );
+                    } else {
+                      setSelectedIds([
+                        ...selectedIds,
+                        product?.productVariantId,
+                      ]);
+                    }
+                  }}
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                  }}
+                >
+                  <Image
+                    source={{
+                      uri: selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
+                    }}
+                    style={{
+                      height: 15,
+                      width: 15,
+                    }}
+                  />
+                </TouchableOpacity>
+              ),
+              isHyperLink: true,
+              navigate: () => {
+                onOpenDrawer(Number(product?.id));
+              },
+              textOverflowLimit: 50,
+            }
+          : product.sku,
         skuCodeSelection: {
           title: product.sku,
           image: (
@@ -577,6 +622,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             )}
           </View>
         ),
+        category: product.categoryName,
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',

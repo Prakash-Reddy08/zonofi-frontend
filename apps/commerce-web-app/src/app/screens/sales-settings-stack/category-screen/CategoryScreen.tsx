@@ -1,0 +1,691 @@
+import {
+  Button,
+  CustomPopUp,
+  CustomSvg,
+  Environment,
+  LinearGradientCard,
+  TableSkeleton,
+  ThemeContext,
+  colors,
+  fontConfig,
+  getConfigValue,
+  highlight,
+} from '@zonofi/shared';
+import React, { useState, useEffect, useContext } from 'react';
+import _ from 'lodash';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  dispatch,
+  getAppliedFilters,
+  getConfigByTableKey,
+  getPaginationKey,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  updatePaginationKey,
+  useAppSelector,
+  useLazyGetDivisionsQuery,
+  useGetCategoriesMutation,
+  getWorkspaceId,
+  useCreateCategoriesMutation,
+  CreateCategoryDropDown,
+} from '@zonofi/seller-rtk-store';
+import { TextField } from '@mui/material';
+import {
+  DivisionSearchCard,
+  CategoryList,
+  CategoryObj,
+  CategoryItem
+} from '@zonofi/commerce-masters-stack';
+
+import { StyleSheet, Text, View } from 'react-native';
+
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
+import { useLocation } from 'react-router-dom';
+
+
+export interface CategoryProps {
+  setSelectedTab: React.Dispatch<number>,
+  selectedTab: number
+
+}
+
+
+export const CategoryScreen: React.FC<CategoryProps> = ({
+  setSelectedTab,
+  selectedTab
+}) => {
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
+  const [search, searchResponse] = useLazyGetDivisionsQuery();
+  const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
+
+  const [getCategories, categoriesResponse] = useGetCategoriesMutation();
+  const tabs = ['Products', 'Categories'];
+
+  const [createCategory, createCategoryResponse] =
+    useCreateCategoriesMutation();
+  const [categoryName, setCategoryName] = useState({
+    value: '',
+    error: false,
+    errorType: '',
+  });
+  const [categoryCode, setCategoryCode] = useState({
+    value: '',
+    error: false,
+    errorType: '',
+  });
+  const [description, setDescription] = useState({
+    value: '',
+    error: false,
+    errorType: '',
+  });
+
+
+  React.useEffect(() => {
+    if (
+      categoriesResponse?.data &&
+      categoriesResponse?.isSuccess &&
+      !_.isEmpty(categoriesResponse?.data?.categories)
+    ) {
+      let categoriesObjData: CategoryItem = {};
+      categoriesResponse?.data?.categories.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+            productCount: item?.productVariants?.length
+          },
+        };
+      });
+
+      const categoriesRoots = categoriesResponse?.data?.categories.map(
+        (item) => ({
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+          productCount: item?.productVariants?.length,
+          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          parentData: categoriesObjData[item?.parent?.id] ?? null,
+        })
+      );
+      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+      setCategoriesList(rootCategories);
+    }
+  }, [categoriesResponse]);
+
+  const categoryFileds: CreateCategoryDropDown = {
+    categoryName: {
+      id: 1,
+      name: 'categoryName',
+      label: 'Category Name',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: true,
+      onChange: (val) => {
+        setCategoryName({
+          ...categoryName,
+          value: val,
+        });
+      },
+    },
+    code: {
+      id: 2,
+      name: 'code',
+      label: 'Code',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: true,
+      onChange: (val) => {
+        setCategoryCode({
+          ...categoryCode,
+          value: val,
+        });
+      },
+    },
+    description: {
+      id: 3,
+      name: 'description',
+      label: 'Description',
+      placeholder: '',
+      disabled: false,
+      errorType: '',
+      required: false,
+      onChange: (val) => {
+        setDescription({
+          ...description,
+          value: val,
+        });
+      },
+    },
+  };
+
+  const inputItem = {
+    categoryName: categoryName,
+    code: categoryCode,
+    description: description,
+  }
+
+  const inputMethods = {
+    categoryName: setCategoryName,
+    code: setCategoryCode,
+    description: setDescription,
+  }
+
+
+
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation();
+  const [popup, setPopup] = useState(false);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+
+  const [pageNo, setPageNo] = useState(1);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageDetails, setPageSize] = useState(pagination);
+  const searchTerm = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
+  const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
+
+  const getData = () => {
+    getCategories({
+      workspaceId,
+      sellerWorkspaceId,
+      pageSize: pageDetails,
+      pageNo: pageNo,
+      toplevelOnly: false,
+      includeProductCount: true,
+      sortOrder: sortBy,
+    });
+  };
+
+  useEffect(() => {
+    if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
+      setCategoryName({
+        error: false,
+        value: '',
+        errorType: '',
+      });
+      setCategoryCode({
+        error: false,
+        value: '',
+        errorType: '',
+      });
+      setDescription({
+        error: false,
+        value: '',
+        errorType: '',
+      })
+      setPopup(false);
+      getData()
+    }
+  }, [createCategoryResponse]);
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
+
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const handleSearch = async (eventType: string) => {
+    const params = {
+      workspaceId: workspaceId,
+      searchKey: searchTerm,
+    };
+
+    try {
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await search(params);
+        } else {
+          // const res = await searchEnter(params);
+          // if (res?.data?.divisions) {
+          //   setIsSearchShow(true);
+          // }
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
+    }
+  }, [workspaceId, searchTerm]);
+
+  // useEffect(() => {
+  //   if (searchEnterResponse?.data?.divisions) {
+  //     setIsSearchShow(true);
+  //   }
+  // }, [searchEnterResponse]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
+  };
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchTerm, Object.keys(appliedFilters)?.length]);
+
+  useEffect(() => {
+    getData();
+  }, [
+    sellerWorkspaceId,
+    pageDetails,
+    pageNo,
+    sortBy,
+    sortDirection,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <DivisionSearchCard
+        name={highlight(item?.name ?? '-', searchKey)}
+        code={highlight(item?.code ?? '-', searchKey)}
+        customers={item?.numberOfCustomer ?? '-'}
+        state={item?.state?.name ?? '-'}
+      />
+    );
+  };
+
+  const createCategoryPopup = (
+  ) => (
+    <Hoverable>
+      {({ hovered }) => (
+        <CustomPopUp
+          onOpen={() => setPopup(true)}
+          onClose={() => setPopup(false)}
+          icon={
+            <View
+              style={[
+                styles.buttonStyle,
+                {
+                  width:  135,
+                  backgroundColor:
+                    hovered || popup
+                      ? theme.enableEdit
+                        ? 'rgb(33, 34, 43)'
+                        : '#4481B41A'
+                      : 'transparent',
+                  borderColor:
+                    hovered || popup
+                      ? theme.enableEdit
+                        ? '#474747'
+                        : '#4481B480'
+                      : 'transparent',
+                },
+              ]}
+            >
+              <View
+                style={{
+                  backgroundColor: '#4481B4',
+                  borderRadius: 15,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  marginRight: 3,
+                  paddingBottom: 1.2,
+                  height: 20,
+                  width: 20,
+                }}
+              >
+                <span style={{ color: '#fff' }}>+</span>
+              </View>
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.input.label : '#4481B4',
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                }}
+              >
+                 Add Category
+              </Text>
+            </View>
+          }
+          iconStyles={{
+            padding: 10,
+            marginHorizontal: 2,
+            marginVertical: 4,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: colors.steelBlue.color,
+            cursor: 'pointer',
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            borderRadius: 4,
+            backgroundColor: 'inherit',
+          }}
+          event="click"
+          arrow={false}
+          position={['bottom left', 'bottom right']}
+          content={
+            <View
+              style={[{
+                borderColor: colors.chineseWhite.primary,
+                backgroundColor: '#fff',
+               
+              }, styles.modelContainer]}
+            >
+              <Text
+                style={[
+                  {
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    marginBottom: 16,
+                  },
+                ]}
+              >
+                Add Category
+              </Text>
+              <View style={{ flexDirection: 'column' }}>
+                {Object.keys(categoryFileds)?.map((key, index) => {
+                  const item = categoryFileds[key];
+                  return (
+                    <View style={{ marginBottom: 16 }}>
+                      <TextField
+                        variant="outlined"
+                        inputProps={{
+                          style: { fontSize: 13 },
+                          maxLength: 100,
+                        }}
+                        InputLabelProps={{ style: { fontSize: 13 } }}
+                        InputProps={{
+                          sx: { borderRadius: '10px' },
+                        }}
+                        label={
+                          item?.label
+                        }
+                        name={item?.name}
+                        id={item?.name}
+                        key={item?.id}
+                        placeholder={item?.placeholder}
+                        required={item?.required}
+                        onChange={(e) =>
+                          item.onChange(e?.target?.value)
+                        }
+                        value={inputItem[item?.name]?.value}
+                        onBlur={() => {
+                          const isEmpty = _.isEmpty(
+                            inputItem[item?.name]?.value
+                          );
+                          const isInvalid =
+                          inputItem[item?.name]?.value?.length < 3;
+                          const error = isEmpty || isInvalid;
+                          const errorType = isEmpty
+                            ? 'required'
+                            : isInvalid
+                            ? 'invalid'
+                            : '';
+                            item?.name !== 'description' && 
+                            inputMethods[item?.name]({
+                              value: inputItem[item?.name]?.value,
+                              error,
+                              errorType
+                            })
+                        }}
+                        disabled={item?.disabled}
+                        style={{
+                          flex: 1,
+                          marginLeft: 5,
+                          marginRight: 5,
+                          borderRadius: 6,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        }}
+                        error={inputItem[item?.name]?.error}
+                        helperText={
+                          inputItem[item?.name]?.errorType === 'required'
+                            ? 'Required field'
+                            : inputItem[item?.name]?.errorType === 'invalid'
+                            ? 'Invalid'
+                            : null
+                        }
+                      />
+                    </View>
+                  );
+                })}
+
+                <View style={styles.button2}>
+                  <Button
+                    variant={'gradient'}
+                    text={'Add'}
+                    onPress={() => {
+                      createCategory({
+                        workspaceId,
+                        sellerWorkspaceId,
+                        languageCode: 'en',
+                        name: categoryName.value,
+                        categoryCode: categoryCode.value,
+                        description: description.value,
+                      });
+                    }}
+                    disabled={false}
+                    style={styles.buttonContainer}
+                    gradientColors={Object.values(theme.gradientButton)}
+                    textStyle={[
+                      styles.buttonText,
+                      { fontFamily: theme.fontConfig.regular.fontFamily },
+                    ]}
+                  />
+                </View>
+              </View>
+            </View>
+          }
+        />
+      )}
+    </Hoverable>
+  );
+
+  useEffect(() => {
+    if (location?.state && location?.state?.selectedTab === 0) {
+      setSelectedTab(0);
+    }
+  }, [location]);
+
+  return (
+    <LinearGradientCard
+      colors={Object.values(theme.table.linearGradient)}
+      cardStyle={{
+        borderRadius: 4,
+        overflow: 'hidden',
+        flex: 1,
+        height: '100%',
+        margin: 8,
+      }}
+    >
+      <View style={{ paddingHorizontal: 10 }}>
+        <CustomHeader
+          left={['heading','tabs']}
+          right={
+            selectedTab === 0
+              ? ['other']
+              : ['search', 'other', 'break', 'pagination']
+          }
+          heading={{ text: 'Categories' }}
+          pagination={{
+            startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
+            endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
+            totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              listDivisionAPIResponse?.data?.totalRecords / pageDetails
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={{}}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: searchResponse?.data?.divisions,
+            showSearchCard: showSearchCard,
+            placeholderText: 'Search by Category Name, Category Code ....',
+            isLoading: searchResponse?.isLoading,
+          }}
+          iconViewColor={theme.table.linearGradient.primary}
+          extraJSXElements={
+            isZonoDigital &&
+            loggedInUserType === 'principal' && [
+              createCategoryPopup()
+            ]
+          }
+        />
+        <AppliedSmartFilterView />
+      </View>
+      <LinearGradientCard
+        cardStyle={{
+          borderRadius: 4,
+          zIndex: -1,
+          flex: 1,
+        }}
+      >
+        {categoriesResponse?.isLoading ? (
+          <View style={{ height: '83%' }}>
+            <TableSkeleton columnCount={5} />
+          </View>
+        ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
+          <CategoryList
+            data={categoriesList}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            sortBy={sortBy}
+            columnConfig={categoryColumnConfig}
+            loadData={getData}
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No Categories Available.'}
+            subHeader={''}
+            minHeight="83vh"
+          />
+        )}
+      </LinearGradientCard>
+    </LinearGradientCard>
+  );
+};
+
+const styles = StyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
+  headerContainer: {
+    marginVertical: 10,
+    paddingVertical: '1%',
+    borderRadius: 6,
+    flexDirection: 'row',
+  },
+  backIconStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerNavigation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontSize: 22,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1,
+    borderRadius: 4,
+    borderStyle: 'solid',
+  },
+  button2: {
+    height: 42,
+    width: '100%',
+    backgroundColor: '#fff',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonContainer: {
+    borderRadius: 6,
+    height: 42,
+    width: 364,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 12,
+  },
+  modelContainer: {
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 2, // This is for Android
+    display: 'flex',
+    flexDirection: 'column',
+    borderWidth: 1,
+    borderRadius: 6,
+    borderStyle: 'solid',
+    width: 392,
+    height: 'auto',
+    padding: 8,
+  }
+});

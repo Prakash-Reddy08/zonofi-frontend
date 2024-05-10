@@ -41,6 +41,7 @@ export * from './message';
 export * from './drawer-config';
 export * from './thread';
 export * from './zoey';
+export * from './category';
 export * from './sales';
 export * from './visits';
 export * from './bulk-import';

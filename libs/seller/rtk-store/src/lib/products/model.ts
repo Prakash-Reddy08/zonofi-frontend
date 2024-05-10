@@ -57,6 +57,7 @@ export interface ProductFormDetails {
   cfas?: Location[];
   manufacturingDate?: string;
   expiryDate: string;
+  category: string;
   warrentyInformation?: string;
 
   expiryBeforeAfter: DropdownInputProps;
@@ -222,7 +223,8 @@ export interface ProductVariants {
   margin: string;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
-
+  categoryName: string;
+  categoryCode: string;
   manufacturingDate: string;
   expiryDate: string;
   bestBeforeOrAfter: string;
@@ -262,6 +264,7 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeCategoryCodesList?: boolean;
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
@@ -308,6 +311,25 @@ export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
 }
+const nk =  {
+  "category": "Trail Packs",
+  "subCategory": {
+      "category": "Sufalam - Panipuri Masala",
+      "subCategory": {
+          "category": "Sufalam - Pav Bhaji Masala"
+      }
+  }
+}
+
+interface Categories {
+  category: string;
+  subCategory?: {
+      category: string;
+      subCategory?: {
+          category: string;
+      };
+  };
+}
 export interface CreateProductRequest {
   parentSku: string;
   name: string;
@@ -317,6 +339,7 @@ export interface CreateProductRequest {
     divisionCode: string;
     isActive: boolean;
   }[];
+  categories?: Categories[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }

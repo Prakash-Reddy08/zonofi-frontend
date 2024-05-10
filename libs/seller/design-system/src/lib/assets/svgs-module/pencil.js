@@ -9,8 +9,8 @@ export function PencilIcon(props) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
-      width={12}
-      height={12}
+      width={props?.width ?? 12}
+      height={props?.height ?? 12}
       viewBox="0 0 12 12"
       {...props}
     >
