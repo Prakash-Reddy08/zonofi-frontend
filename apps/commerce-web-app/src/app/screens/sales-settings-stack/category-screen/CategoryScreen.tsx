@@ -314,10 +314,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     );
   };
 
+  const isButtonEnabled =
+    categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
+
   const createCategoryPopup = () => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
+          open={popup}
           onOpen={() => setPopup(true)}
           onClose={() => setPopup(false)}
           icon={
@@ -481,9 +485,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                         description: description.value,
                       });
                     }}
-                    disabled={false}
+                    disabled={!isButtonEnabled}
                     style={styles.buttonContainer}
-                    gradientColors={Object.values(theme.gradientButton)}
+                    gradientColors={
+                      isButtonEnabled
+                        ? Object.values(theme.gradientButton)
+                        : ['#999', '#999']
+                    }
                     textStyle={[
                       styles.buttonText,
                       { fontFamily: theme.fontConfig.regular.fontFamily },
