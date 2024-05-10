@@ -7,9 +7,10 @@ import { ACTUAL_WIDTH } from '../../constants';
 interface Props {
   isOwn: boolean;
   text: string;
-  latestTimeToken: string;
+  latestTimeToken?: string;
   fname?: string;
   isEdit: boolean;
+  isShowTime?: boolean;
 }
 
 export const TextMessage: React.FC<Props> = ({
@@ -18,6 +19,7 @@ export const TextMessage: React.FC<Props> = ({
   fname,
   latestTimeToken,
   isEdit,
+  isShowTime = true,
 }) => {
   const part = isOwn ? 'right' : 'left';
 
@@ -50,15 +52,18 @@ export const TextMessage: React.FC<Props> = ({
       >
         {text}
       </Text>
-      <Text
-        style={[
-          globalStyles.ttHovesRegular14,
-          globalStyles.mT12,
-          { color: colors['lightTheme'].chat[part].time },
-        ]}
-      >
-        {displayDateTime(latestTimeToken || '0', 'short')}
-      </Text>
+      {isShowTime && (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            globalStyles.alignSelfFlexEnd,
+            globalStyles.mT12,
+            { color: colors['lightTheme'].chat[part].time },
+          ]}
+        >
+          {displayDateTime(latestTimeToken || '0', 'time')}
+        </Text>
+      )}
     </View>
   );
 };

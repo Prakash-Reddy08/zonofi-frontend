@@ -45,8 +45,8 @@ export const MessageList: React.FC = () => {
   const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
     groupMessagesByDay(messages)
   ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-    acc.push(k);
     acc.push(...v);
+    acc.push(k);
     return acc;
   }, []);
 
@@ -115,7 +115,7 @@ export const MessageList: React.FC = () => {
               },
             ]}
           >
-            {displayDateTime(item || '0', 'short')}
+            {displayDateTime(item || '0', 'date')}
           </Text>
         </View>
       );
@@ -129,12 +129,13 @@ export const MessageList: React.FC = () => {
     <FlashList
       data={groupedMessages}
       renderItem={renderItem}
-      stickyHeaderIndices={stickyHeaderIndices}
+      // stickyHeaderIndices={stickyHeaderIndices}
       getItemType={(item) => {
         // To achieve better performance, specify the type based on the item
         return typeof item === 'string' ? 'sectionHeader' : 'row';
       }}
-      estimatedItemSize={100}
+      inverted={true}
+      estimatedItemSize={300}
     />
   );
 };

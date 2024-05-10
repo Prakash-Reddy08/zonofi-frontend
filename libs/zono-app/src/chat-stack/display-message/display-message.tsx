@@ -12,6 +12,7 @@ import { TextMessage } from '../text-message';
 import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
 import { isOwnMessage } from '@zonofi/pubnub-common';
+import { MediaMessage } from '../media-message';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -30,6 +31,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const messageType = message.type;
   const isOwn = isOwnMessage(message.sId, currentChannel);
   const isReply = false;
+  const msgMedia = message?.media || [];
   const onOrderActionButton = () => {};
 
   const getMessageContents = () => {
@@ -38,6 +40,9 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     if (messageType === MessageType.REQUIREMENT)
       return MessageTemplates[MessageType.REQUIREMENT];
 
+    if (messageType === MessageType.MEDIA) {
+      return MessageTemplates[MessageType.MEDIA];
+    }
     return <Text>In Progres</Text>;
   };
 
@@ -108,6 +113,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         type={MessageType.REQUIREMENT}
         buttonIsLoading={{}}
         isReply={isReply}
+        latestTimeToken={latestTimeToken}
       />
     ),
     [MessageType.ORDER]: (
@@ -117,6 +123,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         buttonIsLoading={{}}
         isReply={isReply}
+        latestTimeToken={latestTimeToken}
       />
     ),
     // [MessageType.PAYMENT]: (
@@ -138,29 +145,24 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     //     buttonIsLoading={buttonIsLoading}
     //   />
     // ),
-    // [MessageType.MEDIA]: (
-    //   <MediaMessage
-    //     text={initialText}
-    //     media={media}
-    //     scrollToBottom={scrollToBottom}
-    //     className={className}
-    //     allowActions={allowActions}
-    //     isEdit={isEdit}
-    //     onRemoveMedia={(id) => setMediaIds([...mediaIds, id])}
-    //     onConfirm={onEditMessage}
-    //     onCancel={onCancelEdit}
-    //   />
-    // ),
-    // nonEditableMedia: (
-    //   <MediaMessage
-    //     text={initialText}
-    //     media={media}
-    //     scrollToBottom={scrollToBottom}
-    //     className={className}
-    //     isEdit={false}
-    //     allowActions={allowActions}
-    //   />
-    // ),
+    [MessageType.MEDIA]: (
+      <MediaMessage
+        text={initialText}
+        media={msgMedia}
+        isOwn={isOwn}
+        latestTimeToken={latestTimeToken}
+        fname={fName}
+      />
+    ),
+    nonEditableMedia: (
+      <MediaMessage
+        text={initialText}
+        media={msgMedia}
+        isOwn={isOwn}
+        latestTimeToken={latestTimeToken}
+        fname={fName}
+      />
+    ),
 
     // [MessageType.INVOICE_LIST]: (
     //   <InvoiceListMessage
