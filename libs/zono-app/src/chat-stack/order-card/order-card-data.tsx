@@ -2,11 +2,14 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
 import { getFormattedAmount } from '../../helpers';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import {
+  ChatActionType,
   InvoiceMessage,
   LoggedInUserType,
   OrderMessage,
+  getWorkspace,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 const pngUrl = {
@@ -52,8 +55,9 @@ const OrderCardData = (
   const str = order.text;
   const parts = str?.split('/n');
   const orderLines = order?.orderLines;
+  const workspace = useAppSelector(getWorkspace);
 
-  const sellerName = ''; // Implement seller name logic based on your use case
+  const sellerName = workspace.spaceName; // Implement seller name logic based on your use case
 
   return {
     addingItems: {
@@ -112,11 +116,7 @@ const OrderCardData = (
     approved: {
       title: '✅ Final Order Estimate',
       image: pngUrl.orderConfirmed,
-      subHeading: (
-        <Text style={[globalStyles.ttHovesRegular12]}>
-          Your order is confirmed!
-        </Text>
-      ),
+      subHeading: <Text style={styles.text}>Your order is confirmed!</Text>,
       infoSection1: [
         {
           key: '🛍️ Order No: ',
@@ -154,11 +154,7 @@ const OrderCardData = (
     invoice: {
       title: '💵 Invoice Details',
       image: pngUrl.invoiceCreated,
-      subHeading: (
-        <Text style={[globalStyles.ttHovesRegular12]}>
-          A new invoice is created!
-        </Text>
-      ),
+      subHeading: <Text style={styles.text}>A new invoice is created!</Text>,
       infoSection1: [
         {
           key: '🛍️ Order Id: ',
@@ -208,7 +204,7 @@ const OrderCardData = (
       image:
         'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
       subHeading: (
-        <Text style={[globalStyles.ttHovesRegular12]}>
+        <Text style={styles.text}>
           Your order has been modified. Here is the updated estimate.
         </Text>
       ),
@@ -250,7 +246,23 @@ const actionsButtons = (
     isLoading?: boolean;
   };
 } => ({
-  // Implement action buttons based on your requirements
+  viewOrder: {
+    text: 'View Order',
+    onClick: () => onActionButton(ChatActionType.VIEW_ORDER),
+  },
+  downloadInvoice: {
+    text: 'Download Invoice',
+    onClick: () => onActionButton(ChatActionType.DOWNLOAD_INVOICE),
+    isLoading: buttonIsLoading['downloadInvoice'],
+  },
+  viewInvoice: {
+    text: 'View Invoice',
+    onClick: () => onActionButton(ChatActionType.VIEW_INVOICE),
+  },
+  createInvoice: {
+    text: 'Upload Invoice',
+    onClick: () => onActionButton(ChatActionType.CREATE_INVOICE),
+  },
 });
 
 const getButtons = (
@@ -265,7 +277,10 @@ const getButtons = (
 
 const styles = StyleSheet.create({
   text: {
-    // Add your text styles here
+    color: colors['lightTheme'].black,
+    lineHeight: 19,
+    letterSpacing: -0.14,
+    ...globalStyles.ttHovesRegular14,
   },
   // Add more styles as needed
 });

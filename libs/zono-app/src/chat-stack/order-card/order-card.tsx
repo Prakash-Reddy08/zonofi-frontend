@@ -16,7 +16,8 @@ import _ from 'lodash';
 import OrderCardData from './order-card-data';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import { getOrderCardVariant } from '@zonofi/pubnub-common';
+import { displayDateTime, getOrderCardVariant } from '@zonofi/pubnub-common';
+import { ACTUAL_WIDTH } from '../../constants';
 
 interface OrderCardProps {
   data: OrderMessage | InvoiceMessage;
@@ -29,6 +30,7 @@ interface OrderCardProps {
   text?: string;
   actions?: MessageAction;
   isReply?: boolean;
+  latestTimeToken: string;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -39,6 +41,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   buttonIsLoading,
   actions = {},
   isReply = false,
+  latestTimeToken,
 }) => {
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
@@ -68,43 +71,100 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View style={styles.replyContainer}>
         <View style={styles.replyView}>
           <SVGS.MsgImage />
-          <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
+          <Text
+            style={[
+              styles.replyText,
+              globalStyles.ttHovesDemiBold14,
+              {
+                color: colors['lightTheme'].black,
+              },
+            ]}
+          >
             {`🏠 ${sellerName}`}
           </Text>
         </View>
         <View style={styles.dashedLine} />
-        <Text style={[styles.replyText, globalStyles.ttHovesDemiBold12]}>
-          {cardData?.title}...
+        <Text
+          style={[
+            styles.replyText,
+            globalStyles.ttHovesDemiBold14,
+            {
+              color: colors['lightTheme'].black,
+            },
+          ]}
+        >
+          {cardData?.title}
         </Text>
       </View>
     ) : (
       <View style={styles.msg}>
-        <View style={[styles.card, isOwn && styles.cardIsOwn]}>
+        <View
+          style={[
+            globalStyles.flex1,
+            styles.card,
+            isOwn && styles.cardIsOwn,
+            globalStyles.gap4,
+          ]}
+        >
           {cardData?.image && (
             <Image source={{ uri: cardData.image }} style={styles.image} />
           )}
-          <View style={styles.content}>
-            <Text style={[styles.headerText, globalStyles.ttHovesDemiBold12]}>
+          <View style={[styles.content, globalStyles.gap4]}>
+            <Text
+              style={[
+                styles.headerText,
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
               {`🏠 ${sellerName}`}
             </Text>
             <View style={styles.dashedLine} />
             {cardData?.title && (
-              <Text style={[globalStyles.ttHovesDemiBold12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
                 {cardData?.title}
               </Text>
             )}
             {cardData?.subHeading}
             {cardData?.subTitle && (
-              <Text style={[globalStyles.ttHovesDemiBold12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
                 {cardData?.subTitle}
               </Text>
             )}
             {cardData?.infoSection1 && (
-              <View style={[globalStyles.gap2]}>
+              <View style={[globalStyles.gap4]}>
                 {cardData?.infoSection1?.map(({ key, value }, index) => (
-                  <View key={index} style={[globalStyles.flexRow]}>
-                    <Text style={[globalStyles.ttHovesRegular12]}>{key}</Text>
-                    <Text style={[globalStyles.ttHovesDemiBold12]}>
+                  <View
+                    key={index}
+                    style={[globalStyles.flexRow, globalStyles.flexWrap]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesRegular14,
+                        { color: colors['lightTheme'].black },
+                      ]}
+                    >
+                      {key}
+                    </Text>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold14,
+                        {
+                          color: colors['lightTheme'].black,
+                          overflow: 'hidden',
+                        },
+                      ]}
+                    >
                       {value}
                     </Text>
                   </View>
@@ -113,11 +173,28 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             )}
 
             {cardData?.footerText && (
-              <Text style={[globalStyles.ttHovesRegular12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
                 {cardData?.footerText}
               </Text>
             )}
           </View>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              globalStyles.alignSelfFlexEnd,
+              globalStyles.mR16,
+              {
+                color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
+              },
+            ]}
+          >
+            {displayDateTime(latestTimeToken || '0', 'time')}
+          </Text>
           {cardData?.buttons?.length !== 0 && (
             <View style={styles.buttonContainer}>
               {cardData?.buttons?.map(
@@ -154,7 +231,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               styles.noteContainer,
             ]}
           >
-            <Text style={styles.noteText}>
+            <Text
+              style={[styles.noteText, { color: colors['lightTheme'].black }]}
+            >
               {
                 '💥📄Note: Copy and send this message to get instant estimate.\n Order would be created after your confirmation.💥'
               }
@@ -168,11 +247,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   msg: {
-    maxWidth: 300,
-    minWidth: 250,
+    maxWidth: ACTUAL_WIDTH * 0.7,
   },
   replyContainer: {
-    // Add styles for reply container
+    maxWidth: ACTUAL_WIDTH * 0.7,
   },
   replyView: {
     // Add styles for reply view
@@ -186,7 +264,6 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   card: {
-    borderWidth: 1,
     borderRadius: 12,
     backgroundColor: 'white',
     color: '#1d1d22',

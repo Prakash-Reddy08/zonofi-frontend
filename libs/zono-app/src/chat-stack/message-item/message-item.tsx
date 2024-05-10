@@ -4,21 +4,37 @@ import { globalStyles } from '../../styles';
 
 interface Props {
   title?: string;
-  index: number;
   children: JSX.Element;
+  isOwn: boolean;
 }
-export const MessageItem: React.FC<Props> = ({ title, index, children }) => {
-  const isOwn = index / 2 === 0 ? true : false;
+export const MessageItem: React.FC<Props> = ({ title, children, isOwn }) => {
   return (
     <View
       style={[
-        isOwn
-          ? globalStyles.flexRowAlFlexEndJcFlexStart
-          : globalStyles.flexRowAlFlexStart,
+        globalStyles.flexRow,
+        globalStyles.mV4,
+        globalStyles.mH12,
         globalStyles.gap4,
+        isOwn
+          ? {
+              justifyContent: 'flex-end',
+            }
+          : {
+              justifyContent: 'flex-start',
+            },
       ]}
     >
-      {isOwn && title && <Avatar title={title} size={34} />}
+      {!isOwn && title && (
+        <View
+          style={[
+            {
+              justifyContent: 'flex-end',
+            },
+          ]}
+        >
+          <Avatar title={title} size={34} styles={[{ marginLeft: 0 }]} />
+        </View>
+      )}
       {children}
     </View>
   );

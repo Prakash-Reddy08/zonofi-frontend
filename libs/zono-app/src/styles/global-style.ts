@@ -1249,17 +1249,17 @@ export const globalStyles = StyleSheet.create({
   lineHeight20: { lineHeight: 20 },
   lineHeight22: { lineHeight: 22 },
   lineHeight24: { lineHeight: 24 },
-  mBoxLeft: {
-    padding: 16,
+  chatBox: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+  },
+  chatBoxLeft: {
     borderBottomRightRadius: 16,
     backgroundColor: colors['lightTheme'].cloudedPearl,
   },
-  mBoxRight: {
-    padding: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+  chatBoxRight: {
     borderBottomLeftRadius: 16,
     backgroundColor: colors['lightTheme'].cerulean,
   },
