@@ -9,6 +9,7 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useCartSummaryMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -19,7 +20,6 @@ import {
 } from '@zonofi/shared';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';

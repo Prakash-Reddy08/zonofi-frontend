@@ -16,6 +16,7 @@ import {
   getSearchActive,
   getSearchKey,
   getConfigByTableKey,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   WorkspaceList,
@@ -25,7 +26,6 @@ import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface workspaceData {
@@ -57,7 +57,7 @@ export const WorkspaceScreen: React.FC = () => {
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
   const loggedInUserType = useGetLoggedInUserType();
-  const columnConfig = useAppSelector(getConfigByTableKey('workspace')) 
+  const columnConfig = useAppSelector(getConfigByTableKey('workspace'));
 
   React.useEffect(() => {
     setFilters({
@@ -87,7 +87,7 @@ export const WorkspaceScreen: React.FC = () => {
 
   const onCloseDrawer = () => {
     setOpen(false);
-    setSelectedData({id: '', title: ''})
+    setSelectedData({ id: '', title: '' });
   };
 
   const handleKeyEnter = () => {

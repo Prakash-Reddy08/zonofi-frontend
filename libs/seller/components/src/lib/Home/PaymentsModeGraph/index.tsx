@@ -8,7 +8,8 @@ import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { useLazyGetPaymentModeGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { currencyFormat } from '@zonofi/common';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;

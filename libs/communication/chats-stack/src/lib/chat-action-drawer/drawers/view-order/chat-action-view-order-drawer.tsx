@@ -13,6 +13,8 @@ import {
   useEditOrderMutation,
   OrderLine,
   showToast,
+  UpdateOrderRequest,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ErrorVariants,
@@ -24,19 +26,13 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
-
-
-
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
@@ -63,6 +59,10 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [
+    isEditOrderLevelDiscountInProgress,
+    setIsEditOrderLevelDiscountInProgress,
+  ] = useState<boolean>(false);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -154,8 +154,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     updatedLine: OrderDataLine,
     isPriceUpdated?: boolean
   ) => {
-    if (isZoAIScreen) {
-    }
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
@@ -177,6 +175,11 @@ export const ChatActionViewOrderDrawer: React.FC<{
         orderId: updatedLine?.orderId?.toString(),
       },
     });
+  };
+
+  const editOrderInParentDrawer = (data: UpdateOrderRequest) => {
+    setIsEditOrderLevelDiscountInProgress(true);
+    editOrder(data);
   };
 
   const onDelete = () => {
@@ -209,19 +212,14 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   const onCloseActionDrawer = () => {
-    console.log(
-      'IIIIIIIIIIIIIIIIIIIII============================================================================>'
-    );
-      dispatch(closeChatActionDrawer());
-      setData(undefined);
-      setEditLineId(-1);
-      setSearchActive(false);
-      setSearchKey('');
-      setSelectedPoLineId('');
-      console.log(
-        'IIIIIIIIIIIIIIIIIIIII============================================================================>'
-      );
-      onCloseOrderDetailsWindow && onCloseOrderDetailsWindow();
+    dispatch(closeChatActionDrawer());
+    setData(undefined);
+    setEditLineId(-1);
+    setSearchActive(false);
+    setSearchKey('');
+    setSelectedPoLineId('');
+
+    onCloseOrderDetailsWindow && onCloseOrderDetailsWindow();
   };
 
   const getOrder = async () => {
@@ -253,7 +251,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
-    console.log(orderId, open, actionDrawer, 'CHECKING ORDER ID');
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open]);
@@ -301,7 +298,14 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
-    if (editOrderResponse?.isSuccess) {
+    console.log(
+      'HOW IS EDIT 0',
+      editOrderResponse,
+      isEditOrderLevelDiscountInProgress
+    );
+
+    if (editOrderResponse?.isSuccess && !isEditOrderLevelDiscountInProgress) {
+      console.log('HOW IS EDIT 1');
       const formattedEditResponse = extractDataFromOrder(
         editOrderResponse?.data?.order
       );
@@ -362,6 +366,13 @@ export const ChatActionViewOrderDrawer: React.FC<{
       setShowWarningModal(false);
     } else if (!isEmpty(editOrderResponse?.data?.errors)) {
       getErrorMessages(editOrderResponse?.data?.errors);
+    } else if (
+      isEditOrderLevelDiscountInProgress &&
+      editOrderResponse?.isSuccess
+    ) {
+      console.log('HOW IS EDIT 2');
+
+      setIsEditOrderLevelDiscountInProgress(false);
     }
   }, [editOrderResponse]);
 
@@ -424,7 +435,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
   useEffect(() => {
     if (data?.lines?.length !== 0) {
       setFilteredData(data?.lines || []);
-      console.log('IM setting Filtered DATA', data?.lines);
     }
   }, [data]);
 
@@ -462,7 +472,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     return mainComponent;
   };
 
-  console.log(filteredData, 'THIS IS FILTERD DATA 1');
 
   const mainComponent = (
     <>
@@ -513,6 +522,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSelectedPoLineId={setSelectedPoLineId}
             isZoAIScreen={isZoAIScreen}
             onOrderAccept={onOrderAccept}
+            editOrderInParentDrawer={editOrderInParentDrawer}
           />
         )}
       </main>

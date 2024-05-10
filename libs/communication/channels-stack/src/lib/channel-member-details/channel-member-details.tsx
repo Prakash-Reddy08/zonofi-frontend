@@ -47,6 +47,11 @@ export default function ChannelMemberDetails(
 ) {
   const { onOpenAddChannelMembers } = props;
   const channelData = useAppSelector(getCurrentChannel);
+  const threadTypes = [
+    ChannelTypeEnum.CUSTOMERTHREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.THREAD,
+  ] as string[];
   const [selectedTab, setSelectedTab] = React.useState<string>('customer');
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredCustomers, setFilteredCustomers] = React.useState<
@@ -86,6 +91,8 @@ export default function ChannelMemberDetails(
       ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
       false);
 
+  const { role, ...restTeamConfig } = teamConfig || {};
+
   const allTabs: Tabs = React.useMemo(
     () => ({
       customer: {
@@ -105,7 +112,9 @@ export default function ChannelMemberDetails(
       teamMember: {
         title: 'Team Members',
         tabText: `${teamMembers?.length || ''} Team Members`,
-        tableConfig: teamConfig,
+        tableConfig: threadTypes.includes(channelData.type)
+          ? restTeamConfig
+          : teamConfig,
         addMoreText: 'Add/Modify Team',
         addMoreFunction: () => onOpenAddChannelMembers('teamMembers'),
         searchPlaceholder: 'Search by Name, and Mobile Number',

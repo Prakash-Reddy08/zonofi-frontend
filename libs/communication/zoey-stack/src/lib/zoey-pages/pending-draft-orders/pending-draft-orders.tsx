@@ -15,17 +15,13 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AllInclusiveTable,
   LoadingSpinner,
-  OrderStatusEnum,
-  OrderStatusTags,
   TableSkeleton,
   ThemeContext,
-  getFormattedAmount,
-  getOrderStatusText,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import _ from 'lodash';
 import './pending-draft-orders.scss';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const PendingDraftOrders: React.FC<any> = () => {
   const theme = useContext(ThemeContext).theme;

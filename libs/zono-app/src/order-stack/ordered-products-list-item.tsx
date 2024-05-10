@@ -3,23 +3,21 @@ import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import {
-  LineData,
-  POLines,
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { PromotionTag } from '../cart-stack';
-import { NewTag } from '../common';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { ProductPromotionApplied } from './product-promotion-applied';
+import Divider from '../common/divider';
 
 interface OrderedProductsListItemProps {
   code: string;
-  tag: string;
+  tag?: string;
   promotionId?: string[];
   name: string;
   promotionPrice?: number;
@@ -29,22 +27,26 @@ interface OrderedProductsListItemProps {
   variant?: string;
   gstPercent: number;
   gstPrice: number;
-  invoicedItems?: number;
   orderedAmt?: number;
   showDivider?: boolean;
   orderNumber?: string;
   coNumber?: string;
   orderSavings?: number;
   navigateToProduct?: () => void;
-  item?: LineData | POLines;
   index?: number;
+  uploadedProductName?: string;
+  linePrice?: string;
+  lineTax?: string;
+  discountedLinePrice?: string;
+
+  // invoice related details
+  invoicedItems?: number;
 }
 
 export const OrderedProductsListItem: React.FC<
   OrderedProductsListItemProps
 > = ({
   code,
-  item,
   tag,
   name,
   promotionPrice,
@@ -63,6 +65,10 @@ export const OrderedProductsListItem: React.FC<
   orderSavings,
   navigateToProduct,
   index,
+  uploadedProductName,
+  linePrice,
+  lineTax,
+  discountedLinePrice,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -118,16 +124,10 @@ export const OrderedProductsListItem: React.FC<
                       { color: colors['lightTheme'].textPrimaryGrey },
                     ]}
                   >
-                    {item?.sku?.toString()}
+                    {code}
                   </Text>
                 </Text>
-                {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                  <NewTag
-                    containerStyle={globalStyles.mL12}
-                    textFontStyle={globalStyles.segoeUIBold8}
-                  />
-                )}
-                {item?.uploadedProductName && (
+                {uploadedProductName && (
                   <View
                     style={[
                       globalStyles.pH4,
@@ -146,7 +146,7 @@ export const OrderedProductsListItem: React.FC<
                         { color: colors['lightTheme'].textPrimary },
                       ]}
                     >
-                      {item?.uploadedProductName}
+                      {uploadedProductName}
                     </Text>
                   </View>
                 )}
@@ -164,7 +164,7 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
-                {_.startCase(_.camelCase(item?.translations?.[0]?.name))}
+                {_.startCase(_.camelCase(name))}
               </Text>
             </View>
           }
@@ -185,7 +185,7 @@ export const OrderedProductsListItem: React.FC<
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {` ${getFormattedAmount(Number(item?.unitPrice))}`}
+                  {` ${getFormattedAmount(Number(pts))}`}
                 </Text>
               </View>
               <Icon
@@ -204,7 +204,7 @@ export const OrderedProductsListItem: React.FC<
                     { color: colors['lightTheme'].grass },
                   ]}
                 >
-                  {item?.quantity}
+                  {qty}
                 </Text>
               </View>
               <Icon
@@ -216,7 +216,7 @@ export const OrderedProductsListItem: React.FC<
               <View style={[globalStyles.flexRowAlBaselineJcStart]}>
                 <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
                   {Strings.GST}
-                  <Text>{`${item?.taxLines?.[0]?.taxRate ?? 0}% : `}</Text>
+                  <Text>{`${gstPercent}% : `}</Text>
                 </Text>
                 <Text
                   style={[
@@ -224,57 +224,83 @@ export const OrderedProductsListItem: React.FC<
                     { color: colors['lightTheme'].danger },
                   ]}
                 >
-                  {getFormattedAmount(Number(item?.lineTax ?? 0))}
+                  {getFormattedAmount(Number(lineTax ?? 0))}
                 </Text>
               </View>
             </View>
           }
           thirdSection={
-            <View style={[globalStyles.flexColumn]}>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mT12,
-                ]}
-              >
-                <View>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold18,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium14,
-                        { color: colors['lightTheme'].textSecondary },
-                      ]}
-                    >
-                      {`${Strings.TOTAL}: `}
-                    </Text>
-                    {`${getFormattedAmount(item?.unitPrice * item?.quantity)}`}
-                  </Text>
-                </View>
-
-                <Icon
-                  onPress={() => setMore(!more)}
-                  name={more ? 'down' : 'up'}
-                  type="antdesign"
-                  color={colors['lightTheme'].textFour}
-                  size={23}
-                  style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
-                />
-              </View>
-              {more && (
+            <>
+              <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+              <View style={[globalStyles.flexColumn]}>
                 <View
                   style={[
-                    globalStyles.borderRd10,
-                    globalStyles.mT14,
-                    globalStyles.p10,
-                    { backgroundColor: colors['lightTheme'].background },
+                    globalStyles.flexRowAlCenterJcSpaceBetn,
+                    globalStyles.mT12,
                   ]}
                 >
-                  {promotionId && schemeResponse?.data && (
+                  <View>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold18,
+                        { color: colors['lightTheme'].textPrimary },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium14,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {`${Strings.TOTAL}: `}
+                      </Text>
+                      {`${getFormattedAmount(Number(linePrice))}`}
+                    </Text>
+                  </View>
+
+                  <Icon
+                    onPress={() => setMore(!more)}
+                    name={more ? 'down' : 'up'}
+                    type="antdesign"
+                    color={colors['lightTheme'].textFour}
+                    size={23}
+                    style={{ ...globalStyles.pL4, ...globalStyles.mT3 }}
+                  />
+                </View>
+                {more && (
+                  <View
+                    style={[
+                      globalStyles.borderRd10,
+                      globalStyles.mT14,
+                      globalStyles.p10,
+                      { backgroundColor: colors['lightTheme'].background },
+                    ]}
+                  >
+                    {promotionId && schemeResponse?.data && (
+                      <Text
+                        style={[
+                          globalStyles.pV4,
+                          { backgroundColor: colors['lightTheme'].background },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            globalStyles.ttHovesBold14,
+                            { color: colors['lightTheme'].textPrimary },
+                          ]}
+                        >
+                          {`· `}
+                        </Text>
+                        {qty >= schemeResponse?.data?.minimumQty && (
+                          <ProductPromotionApplied
+                            scheme={schemeResponse?.data}
+                            savings={Number(discountedLinePrice)}
+                            unitPrice={String(pts)}
+                            linePrice={linePrice}
+                          />
+                        )}
+                      </Text>
+                    )}
                     <Text
                       style={[
                         globalStyles.pV4,
@@ -287,279 +313,63 @@ export const OrderedProductsListItem: React.FC<
                           { color: colors['lightTheme'].textPrimary },
                         ]}
                       >
-                        {`· `}
+                        ·
+                      </Text>{' '}
+                      <Text
+                        style={[
+                          globalStyles.ttHovesBold14,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {Strings.INVOICED_ITEMS}{' '}
                       </Text>
-                      {item?.quantity >= schemeResponse?.data?.minimumQty && (
-                        <ProductPromotionApplied
-                          scheme={schemeResponse?.data}
-                          savings={Number(item?.discountedLinePrice)}
-                          item={item}
-                        />
-                      )}
-                    </Text>
-                  )}
-                  <Text
-                    style={[
-                      globalStyles.pV4,
-                      { backgroundColor: colors['lightTheme'].background },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      ·
-                    </Text>{' '}
-                    <Text
-                      style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textSecondary },
-                      ]}
-                    >
-                      Invoiced Items:{' '}
+                      <Text
+                        style={[
+                          globalStyles.ttHovesBold14,
+                          { color: colors['lightTheme'].textPrimary },
+                        ]}
+                      >
+                        {invoicedItems}
+                      </Text>
                     </Text>
                     <Text
                       style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textPrimary },
+                        globalStyles.pV4,
+                        { backgroundColor: colors['lightTheme'].background },
                       ]}
                     >
-                      {item?.invoiceLineSummary?.invoicedItem}
+                      <Text
+                        style={[
+                          globalStyles.ttHovesBold14,
+                          { color: colors['lightTheme'].textPrimary },
+                        ]}
+                      >
+                        ·
+                      </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesBold14,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {' '}
+                        {Strings.INVOICED_AMOUNT}{' '}
+                      </Text>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesBold14,
+                          { color: colors['lightTheme'].textPrimary },
+                        ]}
+                      >
+                        {getFormattedAmount(Number(invoicedAmt))}
+                      </Text>
                     </Text>
-                  </Text>
-                  <Text
-                    style={[
-                      globalStyles.pV4,
-                      { backgroundColor: colors['lightTheme'].background },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      ·
-                    </Text>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textSecondary },
-                      ]}
-                    >
-                      {' '}
-                      Invoiced Amount:{' '}
-                    </Text>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesBold14,
-                        { color: colors['lightTheme'].textPrimary },
-                      ]}
-                    >
-                      {getFormattedAmount(
-                        item?.invoiceLineSummary?.totalAmount
-                      )}
-                    </Text>
-                  </Text>
-                </View>
-              )}
-            </View>
+                  </View>
+                )}
+              </View>
+            </>
           }
         />
-
-        {/* <View style={[globalStyles.flexRowAlCenter]}>
-          <Text
-            style={[
-              globalStyles.poppinMedium10,
-              { color: colors['lightTheme'].grey },
-            ]}
-          >
-            {orderDetails}
-          </Text>
-          {tag && (
-            <View
-              style={[
-                globalStyles.pH4,
-                globalStyles.pV1,
-                globalStyles.borderRd4,
-                globalStyles.mL4,
-                { backgroundColor: colors['lightTheme'].paleLavender },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].persianIndigo },
-                ]}
-              >
-                {tag}
-              </Text>
-            </View>
-          )}
-          {schemeResponse?.data && (
-            <View style={[globalStyles.mH4]}>
-              <PromotionTag
-                promotionType={schemeResponse?.data?.promotionType}
-                baseQty={Number(schemeResponse?.data?.minimumQty)}
-                freeQty={Number(schemeResponse?.data?.qtyY)}
-                discount={Number(schemeResponse?.data?.discountPercentage)}
-              />
-            </View>
-          )}
-        </View>
-        <Text
-          style={[
-            globalStyles.poppinSemiBold16,
-            globalStyles.mT2,
-            { color: colors['lightTheme'].crayolaBlue },
-          ]}
-          onPress={navigateToProduct}
-        >
-          {_.startCase(_.camelCase(name))}
-        </Text>
-        <View
-          style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}
-        >
-          <View
-            style={[globalStyles.flexColumn, { width: ACTUAL_WIDTH * 0.5 }]}
-          >
-            {promotionId && !_.isEmpty(promotionId) && (
-              <View style={[globalStyles.flexRowAlFlexStart]}>
-                <Icon name="dot-single" type="entypo" color="black" />
-                <PromotionItem
-                  scheme={schemeResponse?.data}
-                  savings={promotionPrice}
-                />
-              </View>
-            )}
-            {variant === OrderVariants.PO && (
-              <>
-                <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
-                  <Icon name="dot-single" type="entypo" color="black" />
-                  <Text
-                    style={[
-                      globalStyles.poppinMedium10,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                  >
-                    {Strings.CO_NUMBER}
-                    <Text
-                      style={[{ color: colors['lightTheme'].textSecondary }]}
-                    >
-                      {` ${coNumber ? coNumber : '-'}`}
-                    </Text>
-                  </Text>
-                </View>
-                <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
-                  <Icon name="dot-single" type="entypo" color="black" />
-                  <Text
-                    style={[
-                      globalStyles.poppinMedium10,
-                      { color: colors['lightTheme'].textPrimary },
-                    ]}
-                  >
-                    {Strings.ORDER_SAVINGS}
-                    <Text
-                      style={[{ color: colors['lightTheme'].textSecondary }]}
-                    >
-                      {` ${orderSavings ? orderSavings : 0}`}
-                    </Text>
-                  </Text>
-                </View>
-              </>
-            )}
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
-              <Icon name="dot-single" type="entypo" color="black" />
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {Strings.INVD_ITEMS}
-                <Text style={[{ color: colors['lightTheme'].textSecondary }]}>
-                  {` ${invoicedItems}`}
-                </Text>
-              </Text>
-            </View>
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
-              <Icon name="dot-single" type="entypo" color="black" />
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {Strings.INVD_AMT}
-                <Text style={[{ color: colors['lightTheme'].textSecondary }]}>
-                  {` ${getFormattedAmount(invoicedAmt)}`}
-                </Text>
-              </Text>
-            </View>
-          </View>
-          <View style={[globalStyles.flexColumn]}>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {UltimateConfig.APP === AppName.PHARMCONNECT
-                  ? Strings.PTS
-                  : Strings.PRICE}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  globalStyles.mL2,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {getFormattedAmount(pts)}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  globalStyles.mH4,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {`X ${Strings.QTY}`}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {qty}
-              </Text>
-            </View>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold16,
-                globalStyles.alignSelfFlexEnd,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {getFormattedAmount(orderedAmt)}
-            </Text>
-            <Text
-              style={[
-                globalStyles.poppinMedium8,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {Strings.GST_X_INC_COST_Y.replace(
-                'X',
-                gstPercent.toString()
-              ).replace('Y', gstPrice.toLocaleString())}
-            </Text>
-          </View>
-        </View> */}
       </View>
     </View>
   );

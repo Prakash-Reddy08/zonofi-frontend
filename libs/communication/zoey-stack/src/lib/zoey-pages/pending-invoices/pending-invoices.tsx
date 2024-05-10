@@ -15,13 +15,13 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import './pending-invoices.scss';
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { isNull } from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 enum PaymentCodes {
   All_Payments = '',

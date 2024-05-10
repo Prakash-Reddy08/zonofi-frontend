@@ -87,8 +87,8 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
     }
   }, [response, config]);
 
-  const renderItem = React.useCallback(({ item }) => {
-    return <InvoiceInfoCard item={item} />;
+  const renderItem = React.useCallback(({ item, index }) => {
+    return <InvoiceInfoCard key={index} item={item} />;
   }, []);
 
   return isEmpty(invoiceList) && config.loading ? (

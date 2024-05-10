@@ -8,6 +8,7 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -17,7 +18,6 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -31,7 +31,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { MiniCard } from './MiniCard';
 import './style.css';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface Props {
   principal: Principal;

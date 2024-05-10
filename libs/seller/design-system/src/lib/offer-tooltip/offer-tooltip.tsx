@@ -6,7 +6,6 @@ import {
   Tag,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Image, Text } from 'react-native';
@@ -18,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
 import _ from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {

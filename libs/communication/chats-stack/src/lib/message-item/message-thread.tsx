@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ChannelTypeEnum } from '@zonofi/shared';
-import { displayDateTime } from '@zonofi/comms-helpers';
+import { displayDateTime } from '@zonofi/pubnub-common';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface MessageThreadProps {

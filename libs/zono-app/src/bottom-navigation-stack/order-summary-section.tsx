@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
-import { getCalculatedAmount } from '../helpers';
+import { getCalculatedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { OrderSummaryCard } from './order-summary-card';
 

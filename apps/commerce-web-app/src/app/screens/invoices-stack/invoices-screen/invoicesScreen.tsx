@@ -7,13 +7,11 @@ import {
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
   InvoiceDownloadAction,
-} from '@zonofi/commerce-masters-stack';
-
+} from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -22,10 +20,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
 } from '@zonofi/shared';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
@@ -38,6 +33,7 @@ import {
   useLazyGetInvoiceListQuery,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {

@@ -4,14 +4,13 @@ import {
   SchemeTypes,
   ThemeContext,
   colors,
-  getFormattedAmount,
   globalStyles,
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { OrderDataLine } from './interface';
 import Icon from 'react-native-easy-icon';
-import { xml } from 'd3';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductCardProps {
   product: ProductVariants;

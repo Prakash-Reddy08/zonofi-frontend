@@ -4,11 +4,8 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import {
-  currencyFormat,
-  getFormattedAmount,
-  getSelectedFilterIds,
-} from '../helpers';
+import { getSelectedFilterIds } from '../helpers';
+import { currencyFormat, getFormattedAmount } from '@zonofi/common';
 import {
   useGetCustomerInvoicesMutation,
   getSelectedPrincipalAccount,

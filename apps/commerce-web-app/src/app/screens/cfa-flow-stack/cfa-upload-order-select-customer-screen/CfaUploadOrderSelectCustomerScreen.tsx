@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
-import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
+import { UploadOrderHeader } from '@zonofi/commerce-orders-stack';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -15,7 +15,7 @@ import {
 import {
   CustomerSearchCard,
   CustomersData,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-customers-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {

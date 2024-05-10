@@ -1,0 +1,141 @@
+import { FlashList } from '@shopify/flash-list/src';
+import {
+  displayDateTime,
+  groupMessagesByDay,
+  useMessageListCore,
+} from '@zonofi/pubnub-common';
+import { isEmpty } from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { MessageEnvelope } from '@zonofi/seller-rtk-store';
+import { DisplayMessage } from './display-message';
+
+export const MessageList: React.FC = () => {
+  const {
+    channel,
+    fetchHistory,
+    fetchingMessages,
+    messages,
+    prevChannel,
+    prevMessages,
+    pubnub,
+    scrolledBottom,
+    setScrolledBottom,
+    setUnreadMessages,
+    unreadMessages,
+    initMessagesLoaded,
+    isThread,
+    addReaction,
+    removeReaction,
+  } = useMessageListCore({ isZoey: false });
+
+  const [loadMore, setLoadMore] = useState(false);
+
+  async function fetchMoreHistory() {
+    await fetchHistory();
+    setLoadMore(false);
+  }
+
+  useEffect(() => {
+    if (!loadMore || !initMessagesLoaded[channel]) return;
+    fetchMoreHistory();
+  }, [initMessagesLoaded, channel, loadMore]);
+
+  const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
+    groupMessagesByDay(messages)
+  ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+    acc.push(...v);
+    acc.push(k);
+    return acc;
+  }, []);
+
+  const updateMetaData = async () => {
+    if (!isEmpty(channel) && !isEmpty(channel))
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: pubnub.getUUID(),
+          filter: `channel.id == "${channel}"`,
+          include: { customFields: true },
+        });
+
+        const currentMetadata = response.data[0];
+        currentMetadata.custom = currentMetadata?.custom || {};
+        currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
+
+        pubnub.objects.setMemberships({
+          uuid: pubnub.getUUID(),
+          channels: [
+            {
+              id: channel,
+              custom: currentMetadata.custom,
+            },
+          ],
+        });
+      } catch (error) {
+        console.error(error);
+      }
+  };
+
+  useEffect(() => {
+    if (prevChannel !== channel || prevMessages?.length !== messages.length)
+      updateMetaData();
+  }, [messages?.length, prevMessages?.length]);
+
+  const stickyHeaderIndices = groupedMessages
+    .map((item, index) => {
+      if (typeof item === 'string') {
+        return index;
+      } else {
+        return null;
+      }
+    })
+    .filter((item) => item !== null) as number[];
+
+  const renderItem = ({ item, index }) => {
+    if (typeof item === 'string') {
+      // Rendering header
+      return (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.justifyContentCenter,
+            globalStyles.mV8,
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium16,
+              globalStyles.pH16,
+              globalStyles.pV4,
+              globalStyles.borderRd16,
+              {
+                backgroundColor: colors['lightTheme'].background,
+                color: colors['lightTheme'].darkGrey,
+              },
+            ]}
+          >
+            {displayDateTime(item || '0', 'date')}
+          </Text>
+        </View>
+      );
+    } else {
+      // Render item
+      return <DisplayMessage messageEnvelope={item} index={index} />;
+    }
+  };
+
+  return (
+    <FlashList
+      data={groupedMessages}
+      renderItem={renderItem}
+      // stickyHeaderIndices={stickyHeaderIndices}
+      getItemType={(item) => {
+        // To achieve better performance, specify the type based on the item
+        return typeof item === 'string' ? 'sectionHeader' : 'row';
+      }}
+      inverted={true}
+      estimatedItemSize={300}
+    />
+  );
+};

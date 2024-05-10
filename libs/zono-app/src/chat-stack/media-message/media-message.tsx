@@ -1,0 +1,109 @@
+import { Media } from '@zonofi/seller-rtk-store';
+import { Image, Text, View } from 'react-native';
+import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../assets';
+import { TextMessage } from '../text-message';
+import { displayDateTime } from '@zonofi/pubnub-common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+
+interface Props {
+  text?: string;
+  media: Media[];
+  isOwn: boolean;
+  latestTimeToken: string;
+  fname: string;
+}
+
+export const MediaMessage: React.FC<Props> = ({
+  text,
+  media,
+  isOwn,
+  latestTimeToken,
+  fname,
+}) => {
+  const firstMedia = media?.[0];
+  const { path, name, _id, cntType } = firstMedia;
+  const part = isOwn ? 'right' : 'left';
+  return (
+    <View
+      style={[
+        globalStyles.gap4,
+        globalStyles.chatBox,
+        isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
+        {
+          maxWidth: ACTUAL_WIDTH * 0.8,
+        },
+      ]}
+    >
+      {!isOwn && fname && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].chat[part].headerName },
+          ]}
+        >
+          {fname}
+        </Text>
+      )}
+      <View>
+        {firstMedia.cntType.startsWith('image') ? (
+          <Image
+            source={{ uri: firstMedia.path || firstMedia.cUrl }}
+            width={ACTUAL_WIDTH * 0.7}
+            // height={ACTUAL_HEIGHT * 0.2}
+          />
+        ) : (
+          <View
+            style={[
+              globalStyles.borderRd4,
+              globalStyles.pH12,
+              globalStyles.pV16,
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap12,
+            ]}
+          >
+            {cntType === 'application/pdf' ? <SVGS.PdfIcon /> : null}
+            <View style={[globalStyles.gap4]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+              >
+                {name}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
+              </Text>
+            </View>
+          </View>
+        )}
+      </View>
+      {text.length ? (
+        <TextMessage
+          text={text}
+          isEdit={false}
+          isOwn={isOwn}
+          isShowTime={false}
+        />
+      ) : null}
+
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          globalStyles.mT12,
+          { color: colors['lightTheme'].chat[part].time },
+        ]}
+      >
+        {displayDateTime(latestTimeToken || '0', 'short')}
+      </Text>
+    </View>
+  );
+};

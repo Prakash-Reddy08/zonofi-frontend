@@ -39,14 +39,12 @@ import {
   updateColumnToggleState,
   updateAppliedFilters,
   updateListInputItem,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { Text, View } from 'react-native';
-import { SummaryCardHeader } from '@zonofi/commerce-masters-stack';
+import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
   CustomHeader,

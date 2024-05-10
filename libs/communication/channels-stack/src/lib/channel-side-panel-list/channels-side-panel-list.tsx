@@ -12,8 +12,8 @@ import {
   getSelectedPrincipalAccount,
   ChannelListRequest,
   getWorkspaceId,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';

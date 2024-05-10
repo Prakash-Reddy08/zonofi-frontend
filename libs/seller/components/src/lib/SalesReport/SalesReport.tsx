@@ -15,12 +15,12 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
   useLazyGetUserV2Query,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import { SalesReportHeader } from './SalesReportHeader';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
 

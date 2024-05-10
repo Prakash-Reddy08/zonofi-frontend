@@ -1,7 +1,6 @@
 import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { Platform, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { Platform } from 'react-native';
 import { SearchBar } from './search-bar';
 import _ from 'lodash';
 import {
@@ -22,6 +21,7 @@ interface AnimatedSearchBarProps {
   recentSearchType?: RecentSearchTypes;
   shadow?: boolean;
   hideCancel?: boolean;
+  showSearchIcon?: boolean;
 }
 const ICON_SIZE = 25;
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -31,6 +31,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   recentSearchType,
   shadow = true,
   hideCancel = false,
+  showSearchIcon = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -58,6 +59,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     >
       <SearchBar
         hideCancel={hideCancel}
+        showSearchIcon={showSearchIcon}
         crossIcon={true}
         onCancel={onPress}
         placeholder={placeholder}
@@ -68,7 +70,10 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
             ? [globalStyles.p12]
             : [{ backgroundColor: colors['lightTheme'].background }]
         }
-        placeHolderStyle={[globalStyles.ttHovesMedium14]}
+        placeHolderStyle={[
+          globalStyles.ttHovesMedium14,
+          { color: colors['lightTheme'].textSecondaryGRey },
+        ]}
         onChangeText={(text) => {
           if (!_.isUndefined(onChangeText)) {
             onChangeText(text);

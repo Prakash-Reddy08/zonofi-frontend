@@ -3,15 +3,13 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from './get-logged-in-user-type';
+import { useGetLoggedInUserType } from '../../../../rtk-store/src/lib/helpers/get-logged-in-user-type';
 
 export const UseTableConfigSelector = (screen: string) => {
-
   const loggedInUserType = useGetLoggedInUserType();
 
   const loginType =
-  
-   loggedInUserType === 'principal'
+    loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
       ? 'cfa'

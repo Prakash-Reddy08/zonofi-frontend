@@ -10,9 +10,10 @@ import {
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import { ALL_ROUTES, currencyFormat } from '@zonofi/shared';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
+import { currencyFormat } from '@zonofi/common';
 
 interface OrdersProps {
   latestOrderResponse: any;

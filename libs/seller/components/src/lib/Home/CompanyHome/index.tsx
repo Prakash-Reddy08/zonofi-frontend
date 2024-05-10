@@ -15,8 +15,8 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',

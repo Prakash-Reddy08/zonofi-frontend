@@ -30,7 +30,7 @@ import { TextInput } from '../text-input';
 import { ReplyingToMessage } from '../replying-to-message/replying-to-message';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { timeDiffIs24Hrs } from '@zonofi/comms-helpers';
+import { timeDiffIs24Hrs } from '@zonofi/pubnub-common';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */

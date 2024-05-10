@@ -71,7 +71,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
           </div>
           <div className="item__data" style={styles?.['itemValue']}>
             {getFormattedAmount(
-              Number(orderData?.totalWithTax) + Number(orderData?.discount)
+              Number(orderData?.totalWithTax) +
+                Number(orderData?.discount) -
+                Number(orderData?.tax)
             )}
           </div>
         </div>

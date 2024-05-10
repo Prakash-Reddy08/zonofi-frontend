@@ -1,11 +1,7 @@
 import React, { useContext, useMemo, useState, useEffect } from 'react';
 import {
-  Bar,
   BarChart,
-  Cell,
   ResponsiveContainer,
-  XAxis,
-  YAxis,
   CartesianGrid,
   Tooltip,
 } from 'recharts';
@@ -29,11 +25,11 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { getCalculatedAmount, getCalculatedValue } from '@zonofi/shared';
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface Data {
   name: string;

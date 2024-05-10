@@ -12,17 +12,16 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ProductVariants,
+  UpdateOrderRequest,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetIsUserPermitted,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';
@@ -53,6 +52,7 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer?: (data: UpdateOrderRequest) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -81,6 +81,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   setSelectedPoLineId,
   isZoAIScreen,
   onOrderAccept,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -467,6 +468,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           lineData={data}
           isZoAIScreen={isZoAIScreen}
           onOrderAccept={onOrderAccept}
+          editOrderInParentDrawer={editOrderInParentDrawer}
         />
       )}
     </>

@@ -11,7 +11,7 @@ import {
   useLogoutMutation,
   updateUserProfile,
   useTrackEventMutation,
-  TrackEventType,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   HoverablePopUp,
@@ -22,10 +22,8 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import { Hoverable } from 'react-native-web-hover';
-import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { AccountIcon } from '../../Icons';

@@ -6,9 +6,9 @@ import {
   getWorkspaceId,
   updatePrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const App = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);

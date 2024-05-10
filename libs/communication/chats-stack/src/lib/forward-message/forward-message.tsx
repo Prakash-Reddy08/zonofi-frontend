@@ -21,9 +21,9 @@ import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/comms-helpers';
 import { MessageItem } from '../message-item';
 import { ForwardOptions, ForwardSelectionList } from './forward-selection-list';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -54,7 +54,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const updateMessage = (channel?: string) => {
     const env = { ...envelope };
     if (message.media?.length) {
-      const updatedMedia: Media[] = env.message.media.map((x) => ({
+      const updatedMedia: Media[] = (env.message.media || [])?.map((x) => ({
         ...x,
         path: undefined,
       }));

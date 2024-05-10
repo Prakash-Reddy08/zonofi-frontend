@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
 import { usePubNub } from 'pubnub-react';
-import { useGetAllChannelsMetaData } from '@zonofi/shared';
+import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 import {
   dispatch,
   getAllThreads,

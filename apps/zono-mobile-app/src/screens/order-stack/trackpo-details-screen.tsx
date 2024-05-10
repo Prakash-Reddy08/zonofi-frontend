@@ -304,6 +304,8 @@ export const TrackPODetailsScreen: React.FC<
             promotionId={item.promotionIds}
             promotionPrice={Number(item.discountedLinePrice)}
             invoicedItems={item?.invoiceLineSummary?.totalQty}
+            linePrice={item?.linePrice}
+            discountedLinePrice={item?.discountedLinePrice}
           />
         )}
       />

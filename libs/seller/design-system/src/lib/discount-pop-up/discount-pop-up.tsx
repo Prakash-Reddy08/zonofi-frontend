@@ -1,4 +1,4 @@
-import { Button, Divider, IconButton, InputBase } from '@mui/material';
+import { Button, Divider } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Image } from 'react-native';

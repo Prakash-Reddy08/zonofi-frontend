@@ -11,11 +11,9 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetConnectedPOD,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
   colors,

@@ -1,9 +1,10 @@
 /* eslint-disable */
 export default {
-  displayName: 'commerce-schemes-stack',
+  displayName: '@zonofi/commerce-schemes-stack',
   preset: '../../../jest.preset.js',
   transform: {
-    '^.+\\.[tj]sx?$': 'babel-jest',
+    '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',
+    '^.+\\.[tj]sx?$': ['babel-jest', { presets: ['@nx/react/babel'] }],
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
   coverageDirectory: '../../../coverage/libs/commerce/schemes-stack',

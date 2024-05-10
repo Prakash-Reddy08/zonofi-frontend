@@ -103,16 +103,6 @@ export interface FileUploadOutput {
   type?: string;
 }
 
-export enum DocumentMimeTypes {
-  PDF = 'application/pdf',
-  JPEG = 'image/jpeg',
-  PNG = 'image/png',
-  XLS = 'application/vnd.ms-excel',
-  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  CSV = 'text/csv',
-  TXT = 'text/plain',
-}
-
 export interface ChannelMetadata {
   id: string;
   description?: string;
@@ -126,6 +116,10 @@ export interface ChannelMetadata {
   hasLatestPayment: boolean;
   hasPriceListEnquiry: boolean;
   latestWaMessageTimeToken?: string;
+}
+
+export interface ThreadListItem extends ChannelMetadata {
+  unreadCount: number;
 }
 
 export interface UnreadMessageCount {

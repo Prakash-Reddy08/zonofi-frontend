@@ -1,10 +1,10 @@
 import React, { useContext } from 'react';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   getUserData,
   useAppSelector,
   DocumentSubType,
   Workspace,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';

@@ -29,6 +29,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
 
 interface Props {
+  index?: number;
   data: CustomerAssignedDetail;
   onOpenCheckInModal: () => void;
   onPressHandle?: () => void;
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export const CustomerCard: React.FC<Props> = ({
+  index,
   data,
   onOpenCheckInModal,
   onPressHandle,
@@ -88,6 +90,7 @@ export const CustomerCard: React.FC<Props> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH24,
         containerStyle,
+        index === 0 && globalStyles.pT10,
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
@@ -115,7 +118,6 @@ export const CustomerCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              ,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
@@ -136,7 +138,10 @@ export const CustomerCard: React.FC<Props> = ({
           </Text>
           {data.DueAmount > 0 && (
             <Text
-              style={[globalStyles.ttHovesMedium12]}
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
             >{`${Strings.RUPEE_X.replace(
               'X',
               data.DueAmount.toLocaleString()
