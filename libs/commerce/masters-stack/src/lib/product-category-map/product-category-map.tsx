@@ -97,7 +97,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     }
   }, [mapProductCategoryResponse]);
 
-  const returnChilderData = (categoriesList: Categories[]) => {
+  const returnChildernData = (categoriesList: Categories[]) => {
     let categoriesObjData: CategoryItem = {};
     categoriesResponse?.data?.categories.forEach((item) => {
       categoriesObjData = {
@@ -167,7 +167,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       getCategoryByCodeResponse?.isSuccess &&
       !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
     ) {
-      returnChilderData(getCategoryByCodeResponse?.data?.categories);
+      returnChildernData(getCategoryByCodeResponse?.data?.categories);
     }
   }, [getCategoryByCodeResponse]);
 

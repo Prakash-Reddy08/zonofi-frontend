@@ -122,73 +122,69 @@ export const useDrawer = ({
     const tabHeading = tabDetails?.tabName;
     const tabSections = tabDetails?.sections;
 
-    const renderSubTypeDropdown = (subInputType, value) => {
+    const renderSubTypeDropdown = (subInputType: string, value: string) => {
       const textWidth = getTextWidth(value);
-
-      switch (subInputType) {
-        case 'division':
+      return (
+        <div
+        style={{
+          boxShadow:
+            '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: '#d5d5d4',
+          borderRadius: 4,
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'absolute',
+          zIndex: 97263726,
+          left: textWidth + 12,
+          marginTop: -25,
+          backgroundColor: colors.white.color,
+        }}
+      >
+        {dropdownOptions && dropdownOptions[subInputType].map((item, index) => {
           return (
             <div
               style={{
-                boxShadow:
-                  '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: '#d5d5d4',
-                borderRadius: 4,
+                paddingLeft: 15,
+                paddingRight: 15,
+                justifyContent: 'space-between',
                 display: 'flex',
-                flexDirection: 'column',
-                position: 'absolute',
-                zIndex: 97263726,
-                left: textWidth + 12,
-                marginTop: -25,
-                backgroundColor: colors.white.color,
+                height: 34,
+                alignItems: 'center',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={(e) => {
+                (e.target as HTMLDivElement).style.backgroundColor =
+                  '#f0f0f0';
+              }}
+              onMouseLeave={(e) => {
+                (e.target as HTMLDivElement).style.backgroundColor =
+                  'transparent';
+              }}
+              onClick={() => {
+                onChangeDropdown &&
+                  onChangeDropdown(item?.value, subInputType);
+                setSideDropdown({ show: false, id: '' });
+                setSideDropdownShow(false);
               }}
             >
-              {dropdownOptions[subInputType].map((item, index) => {
-                return (
-                  <div
-                    style={{
-                      paddingLeft: 15,
-                      paddingRight: 15,
-                      justifyContent: 'space-between',
-                      display: 'flex',
-                      height: 34,
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.target as HTMLDivElement).style.backgroundColor =
-                        '#f0f0f0';
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.target as HTMLDivElement).style.backgroundColor =
-                        'transparent';
-                    }}
-                    onClick={() => {
-                      onChangeDropdown &&
-                        onChangeDropdown(item?.value, subInputType);
-                      setSideDropdown({ show: false, id: '' });
-                      setSideDropdownShow(false);
-                    }}
-                  >
-                    <p
-                      style={{
-                        fontSize: 14,
-                        ...fontConfig.default.segoeRegular,
-                        color: theme.text.primary,
-                      }}
-                    >
-                      {item?.label}
-                    </p>
-                  </div>
-                );
-              })}
+              <p
+                style={{
+                  fontSize: 14,
+                  ...fontConfig.default.segoeRegular,
+                  color: theme.text.primary,
+                }}
+              >
+                {item?.label}
+              </p>
             </div>
           );
-        default:
-          return null;
-      }
+        })}
+      </div>
+      )
+           
+      
     };
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
@@ -604,7 +600,7 @@ export const useDrawer = ({
                         value={option?.value}
                         onClick={(e) => {
                           setSideDropdown({ show: true, id: option?.value });
-                          onOpenDropdown &&
+                          onOpenDropdown && drawerInput?.subInputType &&
                             onOpenDropdown[drawerInput?.subInputType] &&
                             onOpenDropdown[drawerInput?.subInputType](
                               option?.value
@@ -625,7 +621,7 @@ export const useDrawer = ({
                       {sideDropdown?.show &&
                         sideDropdown?.id === option?.value &&
                         renderSubTypeDropdown(
-                          drawerInput?.subInputType,
+                          drawerInput?.subInputType ?? '',
                           option?.label
                         )}
                     </div>
