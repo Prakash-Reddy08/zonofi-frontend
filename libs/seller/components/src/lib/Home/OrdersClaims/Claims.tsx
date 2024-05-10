@@ -8,14 +8,9 @@ import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  ThemeContext,
-  currencyFormat,
-  titleTruncate,
-  ALL_ROUTES_VARIABLES,
-} from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, titleTruncate } from '@zonofi/shared';
 import { createSearchParams, useNavigate } from 'react-router-dom';
+import { currencyFormat } from '@zonofi/common';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -581,7 +576,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           appId: `CLMAPP01`,
           mode: `new`,
         };
-        
+
         navigate({
           pathname: ALL_ROUTES.CLAIM_DETAILS_SCREEN?.path,
           search: `?${createSearchParams(params)}`,

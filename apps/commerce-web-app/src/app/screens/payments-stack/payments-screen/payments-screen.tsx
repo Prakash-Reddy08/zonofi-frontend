@@ -1,13 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, Platform } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
   PaymentsList,
   PaymentSummaryCardGroup,
   PaymentsSearchCard,
-} from '@zonofi/commerce-masters-stack';
-
+} from '@zonofi/commerce-payments-stack';
 import moment from 'moment-timezone';
 import { useNavigate, useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -20,15 +19,11 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
 } from '@zonofi/shared';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
   getSearchKey,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   updateColumnToggleState,
@@ -37,6 +32,7 @@ import {
   getWorkspaceId,
   PaymentList,
   useLazyGetPaymentDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {

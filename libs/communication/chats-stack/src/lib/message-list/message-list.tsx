@@ -1,23 +1,22 @@
-import {
-  COMMS_SVGS,
-  useMessageListCore,
-  usePrevious,
-} from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import backgroundImage from './chat-bg-image.svg';
 import './message-list.scss';
 import { MessageItem } from '../message-item';
-import { displayDateTime } from '@zonofi/comms-helpers';
 import {
-  MessageEnvelope,
+  displayDateTime,
+  groupMessagesByDay,
+  useMessageListCore,
+  usePrevious,
+} from '@zonofi/pubnub-common';
+import {
   dispatch,
   getIsScrollToBottom,
-  getWorkspaceTimezone,
   updateScrollToBottom,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ChatSkeleton, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { WelcomeMessage } from './welcome-message';
 import { useLocation } from 'react-router-dom';
 
@@ -53,7 +52,6 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const [loadMore, setLoadMore] = useState(false);
 
-  const timeZone = useAppSelector(getWorkspaceTimezone);
   const newMessageSent = useAppSelector(getIsScrollToBottom);
 
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
@@ -76,19 +74,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     fetchMoreHistory();
   }, [initMessagesLoaded, channel, loadMore]);
 
-  const groupedMessages = [...messages]
-    .reverse()
-    .reduce((acc: Record<string, MessageEnvelope[]>, message) => {
-      const date = new Date(
-        Number(message.timetoken) / 10000
-      ).toLocaleDateString('en-US', timeZone ? { timeZone } : {});
-      const dateKey = new Date(date).getTime() + '0000';
-      if (!acc[dateKey]) {
-        acc[dateKey] = [];
-      }
-      acc[dateKey].push(message);
-      return acc;
-    }, {});
+  const groupedMessages = groupMessagesByDay(messages);
 
   const handleScroll = () => {
     if (listRef.current) {
@@ -164,7 +150,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   ]);
 
   const scrollToItem = (key: string) => {
-    const item = listRef.current.querySelector(`[data-key="${key}"]`);
+    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
     if (item) {
       item.scrollIntoView({ behavior: 'smooth' });
     }
@@ -173,7 +159,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   return (
     <div
       style={{
-        backgroundImage: _.isEmpty(channel) ? null : `url(${backgroundImage})`,
+        backgroundImage: _.isEmpty(channel) ? '' : `url(${backgroundImage})`,
         backgroundRepeat: 'repeat',
         backgroundColor: _.isEmpty(channel) ? '#fff' : '#FCF9F3',
       }}

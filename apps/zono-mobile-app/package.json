@@ -105,7 +105,7 @@
     "react-table": "*",
     "@emotion/react": "*",
     "moment-timezone": "*",
-    "prop-types": "*",
-    "react-native-uuid": "*"
+    "react-native-uuid": "*",
+    "pubnub-react": "*"
   }
 }

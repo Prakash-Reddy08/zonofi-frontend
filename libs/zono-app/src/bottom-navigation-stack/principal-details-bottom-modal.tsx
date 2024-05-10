@@ -3,15 +3,13 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
-  TeamMember,
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { Linking, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Avatar, BlurBackground } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, fonts, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
 

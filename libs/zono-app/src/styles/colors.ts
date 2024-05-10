@@ -162,6 +162,10 @@ const common = {
   pinkLavender: '#F9D5FE',
   peachyBlush: '#FFE1D9',
   deepIndigo: '#44546F',
+  goldenBrown: '#A26D00',
+  buttercream: '#FDF7BC',
+  cerulean: '#DBE9FF',
+  cloudedPearl: '#F1F2F4',
 };
 
 const zonoDigitalColors = {
@@ -266,6 +270,20 @@ const zonoDigitalColors = {
       primary: common.black,
     },
   },
+  chat: {
+    left: {
+      headerName: '#986600',
+      background: common.cloudedPearl,
+      text: common.black,
+      time: '#758195',
+    },
+    right: {
+      headerName: '#091E42',
+      background: '#DBE9FF',
+      text: '#091E42',
+      time: '#758195',
+    },
+  },
   ...common,
 };
 
@@ -367,6 +385,20 @@ const pharmConnectColors = {
   cart: {
     button: {
       primary: common.deepSeaBlue,
+    },
+  },
+  chat: {
+    left: {
+      headerName: '#986600',
+      background: common.cloudedPearl,
+      text: common.black,
+      time: '#758195',
+    },
+    right: {
+      headerName: '#091E42',
+      background: '#DBE9FF',
+      text: '#091E42',
+      time: '#758195',
     },
   },
   ...common,

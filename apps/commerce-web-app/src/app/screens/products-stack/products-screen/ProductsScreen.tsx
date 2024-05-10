@@ -37,6 +37,7 @@ import {
   getNavigateFunctions,
   usePostProductDetailsMutation,
   getWorkspaceId,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -51,12 +52,9 @@ import {
   ProductSearchCard,
   ProductAddDrawer,
   ProductCategoryMap,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 import EStyleSheet from 'react-native-extended-stylesheet';

@@ -86,7 +86,6 @@ export * from './lib/add-action/add-action';
 export * from './lib/add-action-modal/add-action-modal';
 export * from './lib/tab-navigator/tab-navigator';
 export * from './lib/drawer-tab/drawer-tab';
-export * from './lib/pubnub';
 export * from './lib/switch/switch';
 export * from './lib/text-with-truncate/text-with-truncate';
 export * from './lib/hover-tool-tip/hover-tool-tip';

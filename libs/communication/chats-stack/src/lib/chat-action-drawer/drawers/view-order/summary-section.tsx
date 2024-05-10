@@ -1,6 +1,7 @@
 import React from 'react';
 import { OrderData } from './interface';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SummarySectionProps {
   data: OrderData;

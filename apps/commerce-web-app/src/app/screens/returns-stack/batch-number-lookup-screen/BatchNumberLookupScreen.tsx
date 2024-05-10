@@ -1,15 +1,13 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
   Strings,
-  ALL_ROUTES_VARIABLES,
-  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
 } from '@zonofi/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   UploadReturnFileResponse,
@@ -19,14 +17,13 @@ import {
   getSelectedCfa,
   getSelectedHeadDivision,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  BatchNumberLookupList,
-  ProductDetailsDrawer,
-} from '@zonofi/commerce-masters-stack';
+import { BatchNumberLookupList } from '@zonofi/commerce-returns-stack';
 import { useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface BatchNumberLookupScreenProps {
   mappingProducts: boolean;
@@ -56,7 +53,7 @@ export const BatchNumberLookupScreen: React.FC<
   const [selectedId, setSelectedId] = useState(0);
   const cfaView = useGetLoggedInUserType() === 'cfa';
   const distributorView = useGetLoggedInUserType() === 'distributor';
-  const selectedCategory = useAppSelector(getSelectedCategory)
+  const selectedCategory = useAppSelector(getSelectedCategory);
 
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeaderDivision = useAppSelector(getSelectedHeadDivision);
@@ -170,17 +167,17 @@ export const BatchNumberLookupScreen: React.FC<
                       }
                       , {!_.isEmpty(selectedCategory?.id) ? 'Category: ' : ''}
                       {
-                      <Text
-                      style={{
-                        ...theme.fontConfig.medium,
-                        color: theme.text.primary,
-                      }}
-                    >
-                      {selectedCategory?.name}
+                        <Text
+                          style={{
+                            ...theme.fontConfig.medium,
+                            color: theme.text.primary,
+                          }}
+                        >
+                          {selectedCategory?.name}
+                        </Text>
+                      }
+                      .
                     </Text>
-                    }.
-                    </Text>
-                   
                   ) : null}
                   {unMappedCount > 0 ? (
                     <View
@@ -249,8 +246,6 @@ export const BatchNumberLookupScreen: React.FC<
     </LinearGradient>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   contentContainer: {

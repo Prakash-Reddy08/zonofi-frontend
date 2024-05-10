@@ -13,7 +13,7 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';

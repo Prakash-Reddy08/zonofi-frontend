@@ -11,7 +11,7 @@ import {
   SortDirection,
   SortField,
   StringInputItemOptions,
-} from './enum';
+} from './model';
 import _ from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';

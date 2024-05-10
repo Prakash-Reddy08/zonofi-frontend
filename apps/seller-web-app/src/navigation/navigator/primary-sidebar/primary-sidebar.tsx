@@ -3,7 +3,6 @@ import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
 } from '../base-layout/base-layout-new';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
 import { Image, StyleSheet, View } from 'react-native';
@@ -14,6 +13,7 @@ import {
   getConfigValue,
 } from '@zonofi/shared';
 import './primary-sidebar.css';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;

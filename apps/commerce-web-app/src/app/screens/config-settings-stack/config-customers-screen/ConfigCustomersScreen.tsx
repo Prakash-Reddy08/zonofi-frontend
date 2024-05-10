@@ -24,7 +24,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 
 interface Data {
   id: string;

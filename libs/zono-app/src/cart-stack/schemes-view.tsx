@@ -36,6 +36,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { ImportSourceEnum } from '../types';
+import { ViewCart } from '../common/bottom-view-cart-card';
 
 interface SchemesViewProps {
   navigation: any;
@@ -209,86 +210,16 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         }
       />
       {totalManualSkuCounts > 0 && (
-        <LinearGradient
-          colors={['#FCFCFC00', '#FAFAFA', '#FAFAFA']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={[
-            {
-              position: 'absolute',
-              bottom: 0,
-              width: ACTUAL_WIDTH,
-              height: ACTUAL_HEIGHT * 0.15,
-            },
-            globalStyles.alignSelfCenter,
-            globalStyles.p12,
-            globalStyles.pL16,
-            globalStyles.pV14,
-          ]}
-        >
-          <LinearGradient
-            colors={['#2ABB7F', '#005532']}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 1, y: 1 }}
-            style={[
-              {
-                position: 'absolute',
-                bottom: 2,
-                width: ACTUAL_WIDTH * 0.95,
-                maxWidth: ACTUAL_WIDTH * 0.95,
-              },
-              globalStyles.alignSelfCenter,
-              globalStyles.p12,
-              globalStyles.borderRd10,
-              globalStyles.pL16,
-              globalStyles.pV14,
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-              <View style={[globalStyles.flexColumn]}>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white, fontSize: 14 },
-                    fonts.ttHovesMedium,
-                  ]}
-                >
-                  {`${totalManualSkuCounts} SKUs · ₹${totalManualOrderValue}`}
-                </Text>
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white, fontSize: 10 },
-                    fonts.ttHovesRegular,
-                  ]}
-                >
-                  <Text>Savings from scheme</Text>
-                  <Text style={[fonts.ttHovesBold]}>{` ₹${'0'}`}</Text>
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[globalStyles.flexRowAlCenterJcCenter]}
-                onPress={navigateToCart}
-              >
-                <Text
-                  style={[
-                    { color: colors['lightTheme'].white },
-                    globalStyles.ttHovesDemiBold16,
-                  ]}
-                >
-                  {Strings.VIEW_CART}
-                </Text>
-                <Icon
-                  type="antdesign"
-                  name="right"
-                  size={18}
-                  style={{
-                    color: colors['lightTheme'].white,
-                    marginLeft: globalStyles.mL8.marginLeft,
-                  }}
-                />
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        </LinearGradient>
+        <ViewCart
+          totalSkuCounts={totalManualSkuCounts}
+          totalOrderValue={totalManualOrderValue}
+          onPress={navigateToCart}
+          disabled={totalManualSkuCounts === 0}
+          buttonText={Strings.ADD_TO_CART}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+        />
       )}
     </>
   );

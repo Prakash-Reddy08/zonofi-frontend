@@ -8,16 +8,13 @@ import {
 } from '../helpers';
 
 export interface MessageEnvelope {
-  channel?: string;
+  channel: string;
   message: MessagePayload;
   timetoken: string | number;
   messageType?: string | number;
   publisher?: string;
   uuid?: string;
-  meta?: {
-    [key: string]: unknown;
-  };
-  actions?: MessageAction;
+  actions: MessageAction;
 }
 
 export interface MessageAction {
@@ -188,7 +185,6 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  text?: string;
   orderLines?: OrderLine[];
   isModified?: boolean;
 }
@@ -230,6 +226,7 @@ export interface InvoiceMessage {
   whatsappToken: string;
   orderDate: string;
   poFileId: string;
+  inviteId: string;
 }
 
 interface ErDetails {
@@ -321,6 +318,18 @@ export interface AddInfoChannelInfo {
 interface Notification {
   title: string;
   body: string;
+}
+
+export interface BatmanPriceEnquiry {
+  hasPriceListEnquiry: boolean;
+  productListForSelectedDivision: ProductListForSelectedDivision[];
+  isBatmanFlow: boolean;
+}
+
+export interface ProductListForSelectedDivision {
+  sku: string;
+  minOrderQty: number;
+  name: string;
 }
 
 export interface PriceListMessageItem {

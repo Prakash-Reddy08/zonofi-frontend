@@ -5,9 +5,11 @@ import React from 'react';
 import { isEmpty } from 'lodash';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { Tag } from '../common';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '../helpers';
-import { LoggedInUserType } from '../types';
+import {
+  getUserData,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 interface AvatarProps {
   onPress?: () => void;
@@ -30,10 +32,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
   const profilePicTag = React.useMemo(() => {
     let tag = userData?.workspaceRoles?.[0];
 
-    if (
-      userData?.workspaceRoles?.length > 1 &&
-      loggedInUserType === LoggedInUserType.CFA
-    ) {
+    if (userData?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa') {
       if (userData.workspaceRoles[0] === Strings.ADM) {
         tag = `${Strings.ADMIN}/${userData.workspaceRoles[1]}`;
       } else {

@@ -1,707 +1,892 @@
-import React, { useEffect, useState } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
-import Popup from 'reactjs-popup';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
+import {
+  colors,
+  ThemeContext,
+  titleTruncate,
+  AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
+  CustomPopUp,
+  SchemeTypes,
+  Tag,
+  KeyboardItemMetaData,
+  scrollToItem,
+  KeyboardAction,
+} from '@zonofi/shared';
 import {
   useAppSelector,
-  getOrder,
-  Product,
-  updateModifiedProductsList,
-  dispatch,
-  getModifiedProductsList,
-  ModifiedProducts,
+  ProductVariants,
+  getActivePOOrderLines,
+  POLineData,
+  getSearchActive,
+  EditLineData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  OfferTooltip,
+  ProtectedTouchableOpacity,
+} from '@zonofi/seller-design-system';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
+import { getFormattedAmount } from '@zonofi/common';
 
-interface ProductQnty {
-  id: number;
-  quantity: number;
-}
-
-interface ProductsListProps {
-  response?: Product[];
-  fromSchemes?: boolean;
-  deleteItem?: (id: number) => void;
-  allowSelection?: boolean;
+export interface ProductsListProps {
+  data: ProductVariants[];
+  onOpenDrawer: (id: number) => void;
+  selectedIds: number[];
+  setSelectedIds: (ids: number[]) => void;
+  selectedRows: any[];
+  setSelectedRows: (row: any) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  orderData?: EditLineData[];
+  setOrderData?: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData,
+    poFileLineId?: string,
+    addMultipleLines?: EditLineData[],
+    fromAddProduct?: boolean
+  ) => void;
+  editOrder?: boolean;
+  onClickEdit?: (id: number) => any;
+  onClickDisableEnable?: (selectedProductId: number) => any;
+  addingProductToOrder?: boolean;
+  categoryEdit?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
-  response,
-  fromSchemes = false,
-  allowSelection = true,
-  deleteItem,
+  data,
+  onOpenDrawer,
+  selectedIds,
+  setSelectedIds,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  selectedRows,
+  setSelectedRows,
+  columnConfig,
+  orderData,
+  setOrderData,
+  editOrder = false,
+  onClickEdit,
+  onClickDisableEnable,
+  addingProductToOrder,
+  categoryEdit,
 }) => {
-  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const order = getOrder(1);
-  const orderLine = order?.order?.orderLine ?? [];
-  const [focusedInputId, setFocusedInputId] = useState<number>();
-  const modifiedProducts = useAppSelector(getModifiedProductsList);
-  const modifiedIds =
-    modifiedProducts?.map((x: ModifiedProducts) => x.productVariantId) ?? [];
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [openLock, setOpenLock] = useState({
+    open: false,
+    id: 0,
+  });
+
+  const [keyboardItemMetaData, setKeyboardItemMetaData] =
+    useState<KeyboardItemMetaData>({
+      keyboardAction: KeyboardAction.null,
+      keyboardCallback: () => {},
+      keyboardActiveIndex: -1,
+      itemIndex: -1,
+    });
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  const isSearchActive = useAppSelector(getSearchActive);
+  const loggedInUserType = useGetLoggedInUserType();
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // Product list handler
+    const container = containerRef.current;
+
+    if (container) {
+      let newCurrentIndex = keyboardItemMetaData.keyboardActiveIndex;
+      if (event.shiftKey && event.code === 'Tab') {
+        event.preventDefault();
+        if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
+          newCurrentIndex = Math.max(
+            keyboardItemMetaData.keyboardActiveIndex - 1,
+            -1
+          );
+          setKeyboardItemMetaData((prevState) => {
+            return {
+              ...prevState,
+              keyboardActiveIndex: newCurrentIndex,
+              keyboardAction: KeyboardAction.null,
+            };
+          });
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+        }
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        newCurrentIndex = Math.min(
+          keyboardItemMetaData.keyboardActiveIndex + 1,
+          (data?.length ?? 0) - 1
+        );
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardActiveIndex: newCurrentIndex,
+            keyboardAction: KeyboardAction.null,
+          };
+        });
+        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardAction: KeyboardAction.Enter,
+          };
+        });
+      } else if (event.code === 'Delete') {
+        event.preventDefault();
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardAction: KeyboardAction.Delete,
+          };
+        });
+      }
+    }
+  };
 
   useEffect(() => {
-    const data = orderLine?.map((x) => {
-      return { productVariantId: x.productVariantId, quantity: x.quantity };
-    });
-    const addedProducts = _.unionBy(data, modifiedProducts, 'productVariantId');
-    response &&
-      response?.length > 0 &&
-      setProductQnty(
-        response?.map((product: Product) => {
-          return {
-            id: product?.productVariants[0]?.id,
-            quantity: !_.isUndefined(
-              addedProducts?.find(
-                (x) => x.productVariantId === product?.productVariants[0]?.id
-              )?.quantity
-            )
-              ? addedProducts?.find(
-                  (x) => x.productVariantId === product?.productVariants[0]?.id
-                )?.quantity ?? 1
-              : !_.isUndefined(product?.productVariants[0]?.minOrderQty) &&
-                product?.productVariants[0]?.minOrderQty !== 0
-              ? product?.productVariants[0]?.minOrderQty
-              : 1,
-          };
-        })
-      );
-    if (orderLine?.length > 0) {
-      dispatch(updateModifiedProductsList(addedProducts));
+    if (!isSearchActive && loggedInUserType !== 'principal') {
+      document.addEventListener('keydown', handleKeyDown);
     }
-  }, [response]);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [data, keyboardItemMetaData, isSearchActive]);
 
-  const updateQuantity = (
-    productId: number,
-    value: string,
-    minQty: number,
-    maxQty: number,
-    qntyMultiplier: number
-  ) => {
-    setProductQnty(
-      productQnty.map((x) => {
-        return x.id === productId
-          ? { ...x, quantity: value.length === 0 ? 0 : parseInt(value) }
-          : x;
-      })
+  const keyboardCallback = (keyCombination: string, itemIndex: number) => {
+    if (keyCombination === 'escape' || keyCombination === 'delete') {
+      setKeyboardItemMetaData((prevState) => {
+        return {
+          ...prevState,
+          keyboardAction: KeyboardAction.null,
+        };
+      });
+    }
+    scrollToItem(
+      containerRef,
+      listItemRefs,
+      keyboardItemMetaData.keyboardActiveIndex
     );
-    if (
-      value.length !== 0 &&
-      parseInt(value) >= minQty &&
-      maxQty >= parseInt(value) &&
-      parseInt(value) % qntyMultiplier === 0
-    ) {
-      const data = modifiedIds?.includes(productId)
-        ? modifiedProducts?.map((x) =>
-            x.productVariantId === productId
-              ? { ...x, quantity: parseInt(value) }
-              : x
-          )
-        : [
-            ...modifiedProducts,
-            { productVariantId: productId, quantity: parseInt(value) },
-          ];
-      dispatch(updateModifiedProductsList(data));
-    } else {
-      const data = modifiedProducts?.filter(
-        (x) => x.productVariantId !== productId
-      );
-      dispatch(updateModifiedProductsList(data));
-    }
   };
 
-  const updateSelection = (
-    id: number,
-    minQty: number,
-    maxQty: number,
-    qntyMultiplier: number
-  ) => {
-    const qnty = productQnty?.find((x) => x.id === id)?.quantity ?? 1;
-    if (fromSchemes) {
-      const data = modifiedIds?.includes(id)
-        ? modifiedProducts?.filter((x) => x.productVariantId !== id)
-        : [
-            ...modifiedProducts,
-            {
-              productVariantId: id,
-              quantity: qnty,
-            },
-          ];
-      dispatch(updateModifiedProductsList(data));
-    } else {
-      const data = modifiedIds?.includes(id)
-        ? modifiedProducts?.filter((x) => x.productVariantId !== id)
-        : qnty >= minQty && maxQty >= qnty && qnty % qntyMultiplier === 0
-        ? [
-            ...modifiedProducts,
-            {
-              productVariantId: id,
-              quantity: qnty,
-            },
-          ]
-        : modifiedProducts;
-      dispatch(updateModifiedProductsList(data));
-    }
-  };
-
-  const onDelete = (id: number) => {
-    const data = modifiedProducts?.filter((x) => x.productVariantId !== id);
-    dispatch(updateModifiedProductsList(data));
-    deleteItem && deleteItem(id);
-  };
-
-  const tableHeader = (headerText: string) => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          textAlign: 'left',
-          width: headerText === 'Title' ? '20vw' : '',
-        }}
-      >
-        <span
+  useEffect(() => {
+    setKeyboardItemMetaData((prevState) => {
+      return {
+        ...prevState,
+        keyboardCallback: keyboardCallback,
+        keyboardActiveIndex: 0,
+      };
+    });
+  }, []);
+  const renderLock = (id: number) => (
+    <CustomPopUp
+      icon={
+        <Icon
+          name="locked"
+          type="fontisto"
+          size={16}
+          color={openLock?.open && openLock?.id === id ? '#4481B4' : '#D8534E'}
+          style={{ marginBottom: 3 }}
+        />
+      }
+      open={openLock?.open && openLock?.id === id}
+      onOpen={() => setOpenLock({ open: true, id })}
+      onClose={() => setOpenLock({ open: false, id: 0 })}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <Text
           style={{
-            textAlign: 'left',
-            fontSize: '12px',
-            color: colors.lightGrey.color,
-            ...fontConfig.default.regular,
-            paddingLeft: headerText === 'Price' ? '6px' : '',
+            color: '#fff',
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
-          {headerText}
-          {headerText === 'Value' && ' (₹)'}
-        </span>
-      </div>
+          Locked for Order
+        </Text>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
+  const getProductTitle = (
+    name: string,
+    isActiveForOrder: boolean,
+    id: number
+  ) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <p
+        style={{
+          color:
+            loggedInUserType === 'cfa'
+              ? isActiveForOrder
+                ? theme.text.primary
+                : '#808285'
+              : theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+          marginRight: 5,
+        }}
+        id="generic-table-cell-text"
+      >
+        {name}
+      </p>
+      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
+    </View>
+  );
+
+  const getTag = (text: string, image: string, index: number) => {
+    return (
+      <Tag
+        key={index}
+        variant="small"
+        style={{
+          text: theme.text.primary,
+          borderColor: theme.disabledButton.background,
+          backgroundColor: theme.primary,
+          borderRadius: 4,
+        }}
+        label={text}
+        iconLeft={
+          <Image
+            source={{ uri: image }}
+            style={{
+              alignSelf: 'center',
+              height: 10,
+              width: 10,
+              padding: 3,
+            }}
+          />
+        }
+      />
     );
   };
-  const columns = [
-    {
-      id: 'sku',
-      Header: () => {
-        return tableHeader('SKU');
-      },
-      accessor: (data: Product) => {
-        const minOrderQty =
-          _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
-          data?.productVariants[0]?.minOrderQty === 0
-            ? 1
-            : data?.productVariants[0]?.minOrderQty;
-        const maxOrderQty =
-          _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
-          data?.productVariants[0]?.maxOrderQty === 0
-            ? 1000
-            : data?.productVariants[0]?.maxOrderQty;
-        const qtyMultiplier =
-          _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
-          data?.productVariants[0]?.qtyMultiplier === 0
-            ? 1
-            : data?.productVariants[0]?.qtyMultiplier ?? 1;
-        return (
-          <div
-            style={{
-              flexDirection: 'row',
-              display: 'flex',
-            }}
-          >
-            {allowSelection && (
-              <img
-                onClick={() => {
-                  updateSelection(
-                    data.productVariants[0]?.id,
-                    minOrderQty,
-                    maxOrderQty,
-                    qtyMultiplier
-                  );
-                }}
-                src={
-                  modifiedIds.includes(data.productVariants[0]?.id)
-                    ? SVGS.CheckBoxGreen
-                    : SVGS.CheckBox
+
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const getRowCellDataMap = (data: ProductVariants[]) => {
+    return data.map((product, index) => {
+      const productInACart =
+        orderLines.find(
+          (x: POLineData) => Number(x?.productVariantId) === product?.id
+        )?.quantity || 0;
+
+      const productInOrder = orderData?.find(
+        (line) => line?.productVariantId === product?.id
+      );
+      const promotion = product.promotions && product.promotions[0];
+
+      let allOffers = [
+        ...(product?.promotions ?? []),
+        ...(product?.collections ?? []),
+      ];
+
+      if (product.isSpecial) {
+        // allOffers = ['isSpecial', ...allOffers];
+      }
+
+      const additionalOffers = allOffers.slice(2);
+
+      //@ts-ignore
+      const disc = Number(product?.promotions[0]?.discount);
+      //@ts-ignore
+      const discType = product?.promotions[0]?.promotionType;
+      const cfaId = product?.cfas ? product?.cfas[0]?.cfaId : '';
+      const isActiveForOrder = product?.isActiveForOrderCfaIds
+        ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+        : true;
+
+      let discountedPrice;
+      if (disc) {
+        const orgPrice = product?.price / 100;
+        const discAmt = (orgPrice / 100) * disc;
+        discountedPrice = orgPrice - discAmt;
+      }
+
+      return {
+        id: product.id,
+        skuCode: categoryEdit
+          ? {
+              title: product.sku,
+              image: (
+                <TouchableOpacity
+                  onPress={() => {
+                    if (selectedIds?.includes(product?.productVariantId)) {
+                      setSelectedIds(
+                        selectedIds.filter(
+                          (x) => x !== product?.productVariantId
+                        )
+                      );
+                    } else {
+                      setSelectedIds([
+                        ...selectedIds,
+                        product?.productVariantId,
+                      ]);
+                    }
+                  }}
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                  }}
+                >
+                  <Image
+                    source={{
+                      uri: selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
+                    }}
+                    style={{
+                      height: 15,
+                      width: 15,
+                    }}
+                  />
+                </TouchableOpacity>
+              ),
+              isHyperLink: true,
+              navigate: () => {
+                onOpenDrawer(Number(product?.id));
+              },
+              textOverflowLimit: 50,
+            }
+          : product.sku,
+        skuCodeSelection: {
+          title: product.sku,
+          image: (
+            <ProtectedTouchableOpacity
+              permissions={['order_write']}
+              onPress={() => {
+                if (editOrder) {
+                  if (!productInOrder) {
+                    if (selectedIds?.includes(product?.id)) {
+                      setSelectedIds(
+                        selectedIds.filter((x) => x !== product?.id)
+                      );
+                      setSelectedRows(
+                        selectedRows.filter((x) => x?.id !== product?.id)
+                      );
+                    } else {
+                      setSelectedIds([...selectedIds, product?.id]);
+                      setSelectedRows([...selectedRows, product]);
+                    }
+                  }
+                } else if (productInACart === 0) {
+                  if (selectedIds?.includes(product?.id)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.id)
+                    );
+                    setSelectedRows(
+                      selectedRows.filter((x) => x?.id !== product?.id)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.id]);
+                    setSelectedRows([...selectedRows, product]);
+                  }
                 }
-                alt=""
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: editOrder
+                    ? !productInOrder
+                      ? selectedIds?.includes(product?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck
+                    : productInACart === 0
+                    ? selectedIds?.includes(product?.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
+                    : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
               />
-            )}
-            <div
-              style={{
-                textAlign: 'left',
-                fontSize: '14px',
-                ...fontConfig.default.regular,
-                marginLeft: allowSelection ? '20px' : 0,
-              }}
-            >
-              {data?.productVariants[0]?.sku ?? '-'}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'title',
-      Header: () => {
-        return tableHeader('Title');
-      },
-      accessor: (data: Product) => {
-        const skuName = data?.productVariants[0]?.name ?? '-';
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              flexDirection: 'row',
-              display: 'flex',
-              width: '20vw',
-              marginLeft: '2%',
-            }}
-          >
-            <p
-              style={{
-                textOverflow: 'ellipsis',
-                margin: 0,
-                overflow: 'hidden',
-                maxWidth: '250px',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {skuName}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'price',
-      Header: () => {
-        return tableHeader('Price');
-      },
-      accessor: (data: Product) => {
-        const price = data?.productVariants[0]?.price ?? 0;
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              marginLeft: '4%',
-            }}
-          >
-            <sup>₹</sup>
-            {(price / 100).toFixed(2)}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'quantity',
-      Header: () => {
-        return tableHeader('Quantity');
-      },
-      accessor: (data: Product) => {
-        const qnty =
-          productQnty?.find((x) => x.id === data.productVariants[0]?.id)
-            ?.quantity ?? 1;
-        const minOrderQty =
-          _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
-          data?.productVariants[0]?.minOrderQty === 0
-            ? 1
-            : data?.productVariants[0]?.minOrderQty;
-        const maxOrderQty =
-          _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
-          data?.productVariants[0]?.maxOrderQty === 0
-            ? 1000
-            : data?.productVariants[0]?.maxOrderQty;
-        const qtyMultiplier =
-          _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
-          data?.productVariants[0]?.qtyMultiplier === 0
-            ? 1
-            : data?.productVariants[0]?.qtyMultiplier ?? 1;
-        const isAllowedMultiplier =
-          minOrderQty > qnty ||
-          qnty > maxOrderQty ||
-          qnty % qtyMultiplier !== 0;
-        return (
-          <div
-            style={{
-              flexDirection: 'column',
-              justifyContent: 'center',
-              display: 'flex',
-              alignItems: 'flex-start',
-              marginLeft: '6%',
-            }}
-          >
+            </ProtectedTouchableOpacity>
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            onOpenDrawer(Number(product?.id));
+          },
+          textOverflowLimit: 50,
+        },
+        productTitle: [
+          product?.name && !_.isEmpty(product?.name) ? (
+            product?.name?.length < 30 ? (
+              getProductTitle(product?.name, isActiveForOrder, product?.id)
+            ) : (
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        color:
+                          loggedInUserType === 'cfa'
+                            ? isActiveForOrder
+                              ? theme.text.primary
+                              : '#808285'
+                            : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                        marginRight: 5,
+                      }}
+                      id="generic-table-cell-text"
+                    >
+                      {titleTruncate(product.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                      nativeID="generic-table-cell-text"
+                    >
+                      {product?.name}
+                    </Text>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+                {!isActiveForOrder &&
+                  loggedInUserType === 'cfa' &&
+                  renderLock(product?.id)}
+              </View>
+            )
+          ) : (
+            '-'
+          ),
+          !_.isEmpty(allOffers) ? (
             <div
               style={{
                 flexDirection: 'row',
-                justifyContent: 'flex-start',
                 display: 'flex',
-                alignItems: 'center',
+                marginLeft: -4,
               }}
             >
-              {isAllowedMultiplier && (
-                <div style={{ marginLeft: -30 }}>
-                  <Popup
-                    trigger={
-                      <img
-                        src={SVGS.infoOutlineIcon}
-                        style={{
-                          cursor: 'pointer',
-                          zIndex: 9999,
-                        }}
-                      />
-                    }
-                    on={['click']}
-                    position={['bottom center', 'top center']}
-                    closeOnDocumentClick
-                    contentStyle={{ zIndex: 99999 }}
-                    arrowStyle={{ color: '#34353e' }}
-                  >
-                    <div
+              {allOffers.slice(0, 2).map((item, index) => {
+                if (_.isString(item)) {
+                  return item === 'isSpecial'
+                    ? getTag('Special Product', SVGS.Special, index)
+                    : item.toLowerCase() === 'new'
+                    ? getTag(
+                        item,
+                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                        index
+                      )
+                    : null;
+                } else
+                  return (
+                    <OfferTooltip
+                      variant={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? 'Free Product'
+                          : 'Discount'
+                      }
+                      text={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? `Buy ${item.minQtyASC} Qty, get ${item.freeQtyASC} free`
+                          : `Buy ${item.minQtyASC} Qty, get ${item.discount} % off`
+                      }
+                      promotionId={item.id}
+                    />
+                  );
+              })}
+              {!_.isEmpty(additionalOffers) ? (
+                <CustomPopUp
+                  icon={
+                    <p
                       style={{
-                        backgroundColor: '#34353e',
-                        padding: '15px',
-                        borderRadius: '4px',
+                        fontSize: 14,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                        cursor: 'pointer',
                       }}
                     >
-                      <p
-                        style={{
-                          margin: 0,
-                          color: '#9295a5',
-                          fontSize: '10px',
-                          textTransform: 'uppercase',
-                          letterSpacing: '1px',
-                          fontFamily: 'Fira Sans',
-                        }}
-                      >
-                        INCORRECT Quantity
-                      </p>
-                      <p
-                        style={{
-                          margin: 0,
-                          color: '#fff',
-                          fontSize: '14px',
-                          paddingTop: '6px',
-                          fontFamily: 'Fira Sans',
-                        }}
-                      >
-                        {qnty % qtyMultiplier !== 0
-                          ? `Please enter a quantity in multipliers of
-                        ${qtyMultiplier}`
-                          : `Please enter a quantity between the range ${minOrderQty}
-                        - ${maxOrderQty}`}
-                      </p>
+                      {`+ ${additionalOffers.length}`}
+                    </p>
+                  }
+                  event="hover"
+                  content={
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        display: 'flex',
+                      }}
+                    >
+                      {additionalOffers.map((item, index) => {
+                        if (_.isString(item)) {
+                          return getTag(
+                            item,
+                            item === 'New' ? SVGS.New : SVGS.Folder,
+                            index
+                          );
+                        } else {
+                          return (
+                            <OfferTooltip
+                              variant={
+                                item.promotionType === SchemeTypes.BUYXGETY
+                                  ? 'Free Product'
+                                  : 'Discount'
+                              }
+                              promotionId={item.id}
+                            />
+                          );
+                        }
+                      })}
                     </div>
-                  </Popup>
-                </div>
-              )}
-              <input
-                className={
-                  modifiedIds?.includes(data.productVariants[0]?.id)
-                    ? 'editInputBoxSuccess'
-                    : isAllowedMultiplier
-                    ? 'editInputBoxFailed'
-                    : 'editInputBox'
-                }
-                style={{
-                  borderWidth: 2,
-                  borderStyle: 'solid',
-                  borderRadius: 8,
-                  width: 47,
-                  height: 30,
-                  fontSize: 14,
-                  padding: 3,
-                  color: colors.zonoWhite.color,
-                  marginRight: 4,
-                  textAlign: 'center',
-                  backgroundColor: colors.eerieBlack.primary,
-                  alignSelf: 'center',
-                  ...fontConfig.default.regular,
-                  marginLeft: isAllowedMultiplier ? 10 : 0,
-                }}
-                value={qnty}
-                onChange={(e) =>
-                  updateQuantity(
-                    data.productVariants[0]?.id,
-                    e.target.value,
-                    minOrderQty,
-                    maxOrderQty,
-                    qtyMultiplier
-                  )
-                }
-                onFocus={() => {
-                  setFocusedInputId(data.productVariants[0]?.id);
-                }}
-              />
-              <div
-                style={{
-                  textAlign: 'center',
-                  fontSize: '14px',
-                  color: colors.lightGrey.color,
-                  ...fontConfig.default.regular,
-                }}
-              >
-                {data?.productVariants[0]?.baseUom ?? 'PCS'}
-              </div>
+                  }
+                />
+              ) : null}
             </div>
-            {focusedInputId === data.productVariants[0]?.id && (
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  color: colors.lightGrey.color,
-                  fontFamily: 'Fira Sans',
-                  marginTop: 6,
-                  fontStyle: 'italic',
-                }}
-              >
-                Limit • {minOrderQty} - {maxOrderQty}
-              </div>
+          ) : null,
+        ],
+        status: (
+          <Tag
+            style={{
+              backgroundColor: product.enabled
+                ? theme.status.background.success
+                : theme.status.background.danger,
+              text: product.enabled
+                ? theme.status.success
+                : theme.status.danger,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={product.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
+        scheme: promotion?.promotion ?? '-',
+        pts: (
+          <View style={styles.ptsWrapper}>
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
+              <>
+                <Text>
+                  {getFormattedAmount(Number(discountedPrice?.toFixed(2)) ?? 0)}
+                </Text>
+                <Text
+                  style={[
+                    styles.strikedText,
+                    {
+                      // color: 'rgba(128,128,128,0.7)'
+                      color: theme.details.subheader,
+                    },
+                  ]}
+                >
+                  {getFormattedAmount((product.price ?? 0) / 100)}
+                </Text>
+              </>
+            ) : (
+              <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
             )}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'uom',
-      Header: () => {
-        return tableHeader('UOM Conversion');
-      },
-      accessor: (data: Product) => {
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              marginLeft: '8%',
-            }}
-          >
-            {data?.productVariants[0]?.packSize ?? '-'}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'value',
-      Header: () => {
-        return tableHeader('Value');
-      },
-      accessor: (data: Product) => {
-        const value = (
-          (productQnty?.find((x) => x.id === data.productVariants[0]?.id)
-            ?.quantity ?? 0) * (data?.productVariants[0]?.price / 100 ?? 0)
-        ).toFixed(2);
-        return (
-          <div
-            style={{
-              flexDirection: 'row',
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginLeft: '10%',
-            }}
-          >
-            <div
-              style={{
-                textAlign: 'left',
-                fontSize: '14px',
-                ...fontConfig.default.regular,
-              }}
-            >
-              <sup>₹</sup>
-              {value
-                ?.toString()
-                .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
-            </div>
+          </View>
+        ),
+        category: product.categoryName,
+        ptr: getFormattedAmount((product.PTR ?? 0) / 100),
+        currentStock: product.stock ?? '-',
+        cfaInventory: '-',
+        margin: product?.margin ? (
+          <View>
+            <Text style={styles.marginWrapper}>
+              {product?.PTR &&
+                getFormattedAmount((product?.PTR - product?.price) / 100)}
+            </Text>
+            {!_.isNaN(disc) && (
+              <Text
+                style={[
+                  styles.notStrikedText,
+                  {
+                    // color: 'rgba(128,128,128,0.7)'
+                    color: theme.details.subheader,
+                  },
+                ]}
+              >
+                {Math.ceil(
+                  parseFloat(
+                    product?.margin?.slice(0, product?.margin?.length - 1)
+                  ) * 100
+                ) /
+                  100 +
+                  '%'}
+              </Text>
+            )}
+          </View>
+        ) : (
+          '-'
+        ),
+        // product?.margin ?
+        //   Math.ceil(
+        //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
+        //     100
+        //   ) / 100 + '%' : '-',
+        packSize: product.packSize ?? '1',
+        taxCategory: product.taxCategory.name,
+        addToCart: {
+          ...product,
+          keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
+          defaultMOQ:
+            product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+        },
+        addToOrder: {
+          product: product,
+          productInOrder: productInOrder,
+          showDelete: orderData && orderData?.length > 1,
+          setOrderData: setOrderData,
+          editable: true,
+          fromAddProduct: true,
+          addingProductToOrder: addingProductToOrder,
+        },
+        action: (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
               trigger={
-                <img
-                  src={SVGS.DownloadCircle}
+                <span
                   style={{
+                    color: '#9295a5',
+                    fontSize: 24,
                     cursor: 'pointer',
-                    zIndex: 9999,
-                    marginRight: '30px',
-                  }}
-                />
-              }
-              position={'bottom right'}
-              on={'click'}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 99999 }}
-            >
-              <div
-                style={{
-                  backgroundColor: colors.darkGunmetal.color,
-                  borderRadius: 5,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 520,
-                  height: 120,
-                  padding: 10,
-                  boxShadow: '0px 0px 10px #00000040',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    backgroundColor: colors.gunMetal.teritiary,
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 480,
-                    height: 80,
-                    padding: 20,
                   }}
                 >
-                  <div
-                    style={{
-                      textAlign: 'center',
-                      fontSize: '12px',
-                      lineHeight: '18px',
-                      ...fontConfig.default.bold,
-                      color: colors.yellow.color,
-                    }}
-                  >
-                    Get 4 quantity free with 50
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      width: '100%',
-                      height: '100%',
-                    }}
-                  >
-                    <div
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: '40%',
-                        height: '100%',
-                        display: 'flex',
-                      }}
-                    >
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.metallicSilver.color,
-                        }}
-                      >
-                        Average Sales
-                      </span>
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.zonoWhite.color,
-                        }}
-                      >
-                        10
-                      </span>
-                    </div>
-                    <div
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: '40%',
-                        height: '100%',
-                        display: 'flex',
-                      }}
-                    >
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.metallicSilver.color,
-                        }}
-                      >
-                        Closing Stock
-                      </span>
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.zonoWhite.color,
-                        }}
-                      >
-                        50
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Popup>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'hsn',
-      Header: () => {
-        return tableHeader('HSN Code');
-      },
-      accessor: (data: Product) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div
-              style={{
-                textAlign: 'left',
-                fontSize: '14px',
-                ...fontConfig.default.regular,
-                marginLeft: '12%',
-              }}
+                  &#8942;
+                </span>
+              }
+              position={['bottom right']}
+              on={['click']}
+              closeOnDocumentClick
+              nested
             >
-              {data?.productVariants[0].hsnCode ?? '-'}
-            </div>
-            {deleteItem && (
-              <img
-                src={SVGS.Delete}
-                onClick={() => onDelete(data.productVariants[0]?.id)}
-                style={{ marginRight: '5%' }}
-              />
-            )}
-          </div>
-        );
-      },
-    },
-  ];
+              <View style={styles.popupContainer}>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() =>
+                        onClickDisableEnable &&
+                        onClickDisableEnable(product?.id)
+                      }
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        {`${product?.enabled ? 'Disable' : 'Enable'}`}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
+            </Popup>
+          </View>
+        ),
+      };
+    });
+  };
 
-  const requiredColumns = fromSchemes
-    ? columns.filter((x) =>
-        ['sku', 'title', 'price', 'uom', 'hsn'].includes(x.id)
-      )
-    : columns.filter((x) =>
-        ['sku', 'title', 'price', 'quantity', 'uom', 'value'].includes(x.id)
-      );
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      if (editOrder) {
+        const temp = data
+          ?.filter((x: ProductVariants) => !x?.productInOrder && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => !x?.productInOrder && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
+      } else {
+        const temp = data
+          ?.filter((x: ProductVariants) => x?.productInCart === 0 && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => x?.productInCart === 0 && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
+      }
+    },
+  };
+
+  // if (!isUserPermittedToCreateOrder) {
+  //   const newColumnConfigKeyValue: ColumnConfig = {
+  //     ...columnConfig.skuCodeSelection,
+  //     isCheckboxField: false,
+  //   };
+  //   const columnKey: CustomerProductColumnKey = 'skuCodeSelection';
+  //   columnConfig[columnKey] = newColumnConfigKeyValue;
+  // }
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    onOpenDrawer,
+    checkboxData
+  );
+
+  const tableParams = useMemo(() => {
+    if (loggedInUserType === 'principal') {
+      return {
+        containerRef: null,
+        currentActiveIndex: -1,
+        listItemRefs: undefined,
+      };
+    }
+    return {
+      containerRef: containerRef,
+      currentActiveIndex: keyboardItemMetaData.keyboardActiveIndex,
+      listItemRefs: listItemRefs,
+    };
+  }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
 
   return (
-    <ReactTable
-      data={response ?? []}
-      columns={requiredColumns}
-      padding={16}
-      isCustomer={false}
-      navigation={() => {}}
-      rowBorder={true}
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+      containerRef={tableParams.containerRef}
+      currentActiveIndex={tableParams.currentActiveIndex}
+      listItemRefs={tableParams.listItemRefs}
+      wrapperClassName="fixActionColumn"
+      maxHeight={'85.5vh'}
     />
   );
 };
 
+const styles = StyleSheet.create({
+  ptsWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+    padding: 0,
+  },
+  strikedText: {
+    fontSize: 12,
+    textDecorationLine: 'line-through',
+    opacity: 0.7,
+    textAlign: 'right',
+  },
+  notStrikedText: {
+    fontSize: 12,
+    // textDecorationLine: 'line-through',
+    marginLeft: 3,
+    opacity: 0.7,
+    textAlign: 'right',
+  },
+  marginWrapper: {
+    color: '#24118A',
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
+  },
+});
 export default ProductsList;

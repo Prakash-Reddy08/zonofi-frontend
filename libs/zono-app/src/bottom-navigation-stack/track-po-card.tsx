@@ -6,15 +6,11 @@ import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import {
-  FileTypeEnum,
-  getFormattedAmount,
-  getImportSource,
-  getOrderStatus,
-} from '../helpers';
+import { FileTypeEnum, getImportSource, getOrderStatus } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { ImportSourceEnum, OrderStatus } from '../types';
 import { DownloadButton } from '../common';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface TrackPOCardProps {
   onPress?: (id: string) => void;

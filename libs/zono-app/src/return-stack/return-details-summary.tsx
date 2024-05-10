@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
@@ -8,13 +8,13 @@ import { FetchReturnOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
   getReturnStatus,
   getReturnStyle,
   titleTruncate,
 } from '../helpers';
 import { Tag } from '../common';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ReturnDetailsSummaryProps {
   summary?: FetchReturnOrderDetailsResponse;

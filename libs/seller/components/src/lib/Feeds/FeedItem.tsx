@@ -19,11 +19,11 @@ import {
   updateSelectedPrincipal,
   updateCartTab,
   openCartModal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   titleTruncate,
-  currencyFormat,
   Theme,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -32,10 +32,8 @@ import {
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { currencyFormat } from '@zonofi/common';
 
 interface PaymentFeedItemProps {
   item: Event;

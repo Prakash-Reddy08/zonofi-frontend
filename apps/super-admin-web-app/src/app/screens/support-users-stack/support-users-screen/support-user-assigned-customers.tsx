@@ -38,11 +38,9 @@ import {
   useLazyGetCustomersQuery,
   useLazyGetUserSupportListQuery,
   useUpdateTeamMemberInviteMutation,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Modal } from 'react-native';
 import Popup from 'reactjs-popup';

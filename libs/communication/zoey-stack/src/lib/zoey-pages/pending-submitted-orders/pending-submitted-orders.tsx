@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
 import uuid from 'react-native-uuid';
-
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
   dispatch,
@@ -17,8 +16,6 @@ import {
   getChatActionDrawer,
   closeZoeyDrawer,
   useLogZoAIActionsMutation,
-  LogZoAIActionsRequest,
-  getUser,
   getUserData,
   getCurrentChannel,
   getZoeyChannel,
@@ -36,18 +33,13 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  getFormattedAmount,
-  getOrderStatusText,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import _ from 'lodash';
-import {
-  ChatActionCreateInvoiceDrawer,
-  ChatActionViewOrderDrawer,
-} from '@zonofi/communication-chats-stack';
-import { usePublishMessage } from '@zonofi/comms-helpers';
+import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 import { usePubNub } from 'pubnub-react';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (

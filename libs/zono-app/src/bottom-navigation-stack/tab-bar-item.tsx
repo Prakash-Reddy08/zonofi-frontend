@@ -37,8 +37,12 @@ const getSvg = (routeName, isFocused) => {
       : SVGS['ZonoGrey'],
     [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS['OfferIcon'],
     [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
-    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS['Customers'],
-    [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['Daybook'],
+    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: isFocused
+      ? SVGS['CustomersBlack']
+      : SVGS['Customers'],
+    [ZONOAPPROUTES.DAYBOOK_SCREEN]: isFocused
+      ? SVGS['DaybookBlack']
+      : SVGS['Daybook'],
     [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Settings'],
     [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
     [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
@@ -100,7 +104,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         accessibilityState={isFocused ? { selected: true } : {}}
         accessibilityLabel={options.tabBarAccessibilityLabel}
         testID={options.tabBarTestID}
-        onPress={label === 'Threads' ? null : onPress}
+        onPress={onPress}
         onLongPress={onLongPress}
         style={[
           globalStyles.flex1,
@@ -115,29 +119,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         ]}
       >
         <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-          {label === 'Threads' ? (
-            <View
-              style={{
-                backgroundColor: '#0000000F',
-                position: 'absolute',
-                top: -2,
-              }}
-            >
-              <Text
-                style={[
-                  globalStyles.padding1,
-                  globalStyles.p2,
-                  {
-                    fontSize: 8,
-                    ...fonts.ttHovesDemiBold,
-                    color: '#172B4D',
-                  },
-                ]}
-              >
-                COMING SOON
-              </Text>
-            </View>
-          ) : null}
           <SVG
             fill={
               !isFocused

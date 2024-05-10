@@ -11,6 +11,7 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
@@ -27,10 +28,7 @@ import {
 } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
 import _ from 'lodash';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   MultiToastType,

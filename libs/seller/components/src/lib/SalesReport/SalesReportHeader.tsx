@@ -8,9 +8,11 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { DropdownHeader } from './DropdownHeader';
-import { SelectedPrincipal } from '@zonofi/seller-rtk-store';
+import {
+  SelectedPrincipal,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface SalesReportHeaderProps {
   linkedWorkSpaces?: any[];
@@ -31,23 +33,20 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = ({
 
   const getListInputOptions = () => {
     if (loggedInUserType === 'distributor') {
-      return  [
-        ListInputItemOptions.cfa,
-        ListInputItemOptions.divisions,
-      ]
+      return [ListInputItemOptions.cfa, ListInputItemOptions.divisions];
     } else if (loggedInUserType === 'principal') {
-     return [
+      return [
         ListInputItemOptions.cfa,
         ListInputItemOptions.divisions,
-        ListInputItemOptions.distributors
-      ]
-    } else if  (loggedInUserType === 'cfa') {
-      return  [
+        ListInputItemOptions.distributors,
+      ];
+    } else if (loggedInUserType === 'cfa') {
+      return [
         ListInputItemOptions.divisions,
-        ListInputItemOptions.distributors
-      ]
-    } else return []
-  }
+        ListInputItemOptions.distributors,
+      ];
+    } else return [];
+  };
 
   return (
     <View style={styles.container}>

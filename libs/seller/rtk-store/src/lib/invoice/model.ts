@@ -18,6 +18,39 @@ export interface ListInvoices {
   endRecord: number;
 }
 
+export interface InvoiceLine {
+  erpOrderNumber: string;
+  refOrderNumber: string;
+  trackPONumber: string;
+  sku: string;
+  invoicedQuantity: number;
+  bouncedQuantity: number;
+  freeQuantity: null | number;
+  listPrice: number;
+  listPriceWithTax: number;
+  lineTotalWithTax: number;
+  SGSTAmount: number;
+  CGSTAmount: number;
+  IGSTAmount: number;
+  lineDiscount: number;
+  batchId: string;
+  name: string;
+  skuCode: string;
+  PTR: number;
+  expiryDate: string;
+  PTS: number;
+  MRP: number;
+  batchCode: string;
+  batchExpiryDate: string;
+  taxApplied: number;
+  orderedDate: string;
+  orderedQuantity?: number;
+  InvoiceMRP?: number;
+  InvoicePTR?: number;
+  productTitle?: string;
+  ptrDiscAmt?: number;
+}
+
 export interface Invoice {
   id: string;
   createdDate: string;
@@ -58,6 +91,11 @@ export interface Invoice {
   description?: string;
   refOrderNumbers?: string[];
   orderIds?: number[];
+}
+
+export interface InvoiceDetailsRequest {
+  workspaceId: string;
+  inviteId: string;
 }
 
 export interface CustomersEntity {

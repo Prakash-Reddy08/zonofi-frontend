@@ -1,12 +1,9 @@
-import { useRef, useEffect } from 'react';
 import {
   MessagePayload,
   MessageEnvelope,
   MessageAction,
   getUserData,
   ChannelDetails,
-  dispatch,
-  updateLastMessageTimeToken,
   store,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
@@ -24,7 +21,7 @@ export const getNameInitials = (name: string): string => {
 };
 
 export const getPredefinedColor = (uuid: string): string => {
-  if (!uuid || !uuid.length) return null;
+  if (!uuid || !uuid.length) return '';
   const colors = [
     '#80deea',
     '#9fa7df',
@@ -41,42 +38,9 @@ export const getPredefinedColor = (uuid: string): string => {
   return colors[sum % colors.length];
 };
 
-export const usePrevious = <T>(value: T): T | undefined => {
-  const ref = useRef<T>();
-  const isInitialRender = useRef(true);
-
-  useEffect(() => {
-    if (!isInitialRender.current) {
-      ref.current = value;
-    } else {
-      isInitialRender.current = false;
-    }
-  }, [value]);
-
-  return ref.current;
-};
-
 export function isFilePayload(message: MessagePayload): boolean {
   return (message as MessagePayload)?.media?.length !== 0;
 }
-
-export const setMessageDelivered = (
-  pubnub: Pubnub,
-  message: MessageEnvelope
-) => {
-  const pnuuid = pubnub.getUUID();
-  const msguuid = message.publisher || message.uuid;
-  const isDelivered = message.actions?.['status']?.['delivered']
-    ?.map(({ uuid }) => uuid)
-    ?.includes(pnuuid);
-  if (pnuuid !== msguuid && !isDelivered) {
-    pubnub.addMessageAction({
-      channel: message.channel,
-      messageTimetoken: message.timetoken as string,
-      action: { type: 'status', value: 'delivered' },
-    });
-  }
-};
 
 export const setMessageSeen = async (
   pubnub: Pubnub,
@@ -98,11 +62,18 @@ export const setMessageSeen = async (
     !isSeen &&
     currentChannel === message.channel
   ) {
-    pubnub.addMessageAction({
-      channel: message.channel,
-      messageTimetoken: message.timetoken as string,
-      action: { type: 'status', value: 'seen' },
-    });
+    pubnub.addMessageAction(
+      {
+        channel: message.channel,
+        messageTimetoken: message.timetoken as string,
+        action: { type: 'status', value: 'seen' },
+      },
+      (status, response) => {
+        if (status.error) {
+          console.error(response);
+        }
+      }
+    );
   }
 };
 
@@ -129,26 +100,19 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
   return null;
 }
 
-export const isOwnMessage = (uuid: string, channel?: ChannelDetails) => {
-  const userId = getUserData(store.getState()).id;
-  const memberIds: string[] = [];
-  if (channel && channel.type === ChannelTypeEnum.CUSTOMERTHREAD) {
-    channel.teamMembers?.forEach((x) => memberIds.push(x.userId));
-  }
-  return userId === uuid || memberIds.includes(uuid);
-};
-
 export const updateMessageForThread = (
   envelope: MessageEnvelope
 ): MessagePayload => {
   const { message, actions } = envelope;
-  const { text, type, media } = message;
+  const { text, type, media = [] } = message;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
   const deletedMedia = Object.keys(actions?.['deletedMedia'] || {}) || [];
 
-  const msgMedia = media?.filter((media) => !deletedMedia.includes(media._id));
+  const msgMedia = media.filter(
+    (media) => !deletedMedia.includes(media._id || '')
+  );
 
   const updatedMessage: MessagePayload = {
     ...message,

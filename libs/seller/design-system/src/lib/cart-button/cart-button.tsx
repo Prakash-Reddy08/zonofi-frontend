@@ -16,7 +16,6 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
-  getFormattedAmount,
   CUSTOMER_COMMERCE_APP_ROUTES,
   getConfigValue,
   Environment,
@@ -26,7 +25,7 @@ import React, { MutableRefObject, useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
-import LinearGradient from 'react-native-linear-gradient';
+import { getFormattedAmount } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */

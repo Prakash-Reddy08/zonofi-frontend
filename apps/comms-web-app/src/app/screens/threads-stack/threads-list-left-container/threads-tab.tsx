@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
 import {
-  ChannelMetadata,
   Theme,
   ThemeContext,
-  colors,
   globalStyles,
   titleTruncate,
 } from '@zonofi/shared';
@@ -18,8 +16,9 @@ import {
   useAppSelector,
   useLazyGetChannelDetailsQuery,
   closeChatActionDrawer,
+  ThreadListItem,
 } from '@zonofi/seller-rtk-store';
-import { displayDateTime } from '@zonofi/comms-helpers';
+import { displayDateTime } from '@zonofi/pubnub-common';
 import { Avatar } from '@zonofi/communication-chats-stack';
 import './styles.scss';
 import { ListItem, ListItemButton } from '@mui/material';
@@ -27,12 +26,8 @@ import PulseDot from 'react-pulse-dot';
 import 'react-pulse-dot/dist/index.css';
 import { Hoverable } from 'react-native-web-hover';
 
-interface ThreadTab extends ChannelMetadata {
-  unreadCount: number;
-}
-
 interface IThreadsTab {
-  tab: ThreadTab;
+  tab: ThreadListItem;
   index?: number;
 }
 

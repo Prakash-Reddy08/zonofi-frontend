@@ -8,7 +8,6 @@ import {
   colors,
   TableSkeleton,
 } from '@zonofi/shared';
-
 import {
   useAppSelector,
   getWorkspaceId,
@@ -18,20 +17,16 @@ import {
   getWorkspace,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useJsonToCsv } from 'react-json-csv';
-import {
-  CustomerSearchCard,
-  BulkUploadHeader,
-} from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
+import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 

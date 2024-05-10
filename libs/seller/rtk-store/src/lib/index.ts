@@ -45,3 +45,4 @@ export * from './category';
 export * from './sales';
 export * from './visits';
 export * from './bulk-import';
+export * from './helpers';

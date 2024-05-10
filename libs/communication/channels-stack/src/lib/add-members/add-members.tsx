@@ -19,6 +19,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
   getConfigByTableKey,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ChannelTypeEnum,
@@ -32,7 +33,6 @@ import {
 import _ from 'lodash';
 import React, { useMemo } from 'react';
 import { ShareModal } from '../share-modal/share-modal';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AddMembersTable } from './add-members-table';
 
 interface AddMembersProps {

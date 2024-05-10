@@ -1,4 +1,3 @@
-// import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';

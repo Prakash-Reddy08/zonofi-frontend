@@ -7,7 +7,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import { EmptyStateView } from './empty-state-view';
 import { Text } from 'react-native';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
