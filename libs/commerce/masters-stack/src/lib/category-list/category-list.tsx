@@ -536,10 +536,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
             </View> */}
           </View>
         ),
-        CategoryCode: item?.categoryCode,
-
+        code: item?.categoryCode,
         products: item?.productCount,
-        customers: '-',
         actions:
           loggedInUserType === 'principal' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

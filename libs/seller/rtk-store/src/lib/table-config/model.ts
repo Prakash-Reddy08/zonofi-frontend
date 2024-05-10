@@ -721,7 +721,6 @@ export type CategoryColumnKey =
  | 'code'
  | 'parentCategory'
  | 'products'
- | 'customers'
  | 'actions'  
 
 export type CustomerProductColumnKey =
