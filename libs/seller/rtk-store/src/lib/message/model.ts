@@ -185,7 +185,6 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  requirement?: string;
   orderLines?: OrderLine[];
   isModified?: boolean;
 }
@@ -227,6 +226,7 @@ export interface InvoiceMessage {
   whatsappToken: string;
   orderDate: string;
   poFileId: string;
+  inviteId: string;
 }
 
 interface ErDetails {

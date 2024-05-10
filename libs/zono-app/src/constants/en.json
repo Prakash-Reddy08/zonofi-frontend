@@ -636,5 +636,6 @@
   "ISSUES": "Issues",
   "GROUPS": "Groups",
   "EMPTY_CHANNEL_MESSAGE": "This is very beginning conversation with your buyer. Only two of you are in the Conversation.",
-  "TEAM_X": "Team X"
+  "TEAM_X": "Team X",
+  "YOUR_REQUIREMENT": "Your requirement is"
 }

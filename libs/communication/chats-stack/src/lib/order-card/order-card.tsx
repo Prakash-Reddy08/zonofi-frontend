@@ -1,13 +1,16 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useEffect } from 'react';
 import './order-card.scss';
-import { OrderCardData } from './order-card-data';
 import {
   InvoiceMessage,
   MessageAction,
+  OrderImportSourceEnum,
   OrderMessage,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspace,
+  updateChatActionDrawer,
   useAppSelector,
+  useDownloadOrderInvoiceMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -19,42 +22,98 @@ import {
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { getOrderCardVariant } from '@zonofi/pubnub-common';
+import { getOrderCardVariant, OrderCardData } from '@zonofi/pubnub-common';
 
 interface OrderCardProps {
-  data: OrderMessage | InvoiceMessage;
-  onActionButton?: (type: ChatActionType) => void;
+  data: string | OrderMessage | InvoiceMessage;
   type?: MessageType;
   isOwn: boolean;
-  buttonIsLoading: {
-    [key: string]: boolean;
-  };
-  text?: string;
   actions?: MessageAction;
   isReply?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
   data,
-  onActionButton,
   type,
   isOwn,
-  buttonIsLoading,
   actions = {},
   isReply = false,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const order = data as OrderMessage;
+  const invoice = data as InvoiceMessage;
+
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
-    if (
-      (data as OrderMessage)?.isModified &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    )
+    if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
       return 'modified';
-    return getOrderCardVariant(data?.status || '');
-  }, [data, type]);
+    return getOrderCardVariant(order?.status || '');
+  }, [order, type]);
+
   const workspace = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+    useDownloadOrderInvoiceMutation();
+
+  const loadingButton: Record<string, boolean> = {};
+
+  const onButtonClick = (buttonId: string) => {
+    switch (buttonId) {
+      case 'viewOrder':
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.VIEW_ORDER,
+            entityId:
+              order?.orderType === OrderImportSourceEnum.MANUAL
+                ? String(order?.orderId)
+                : order?.poFileId || order?.poNumber,
+            customerId: order?.inviteId || '',
+          })
+        );
+        break;
+      case 'viewInvoice':
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.VIEW_INVOICE,
+            entityId: invoice?.invoiceId,
+            customerId: invoice?.inviteId || '',
+          })
+        );
+
+        break;
+      case 'createInvoice':
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_INVOICE,
+            entityId:
+              order?.orderType === OrderImportSourceEnum.MANUAL
+                ? String(order?.orderId)
+                : order?.poFileId || order?.poNumber,
+            customerId: order?.inviteId || '',
+          })
+        );
+        break;
+      case 'downloadInvoice':
+        downloadInvoiceAPI({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspace?.id,
+          body: {
+            invoiceIds: [invoice?.invoiceId],
+            downloadFormat: 'text/csv',
+            includePayment: true,
+            includeHeaders: true,
+            startDate: '',
+            endDate: '',
+            downloadType: 'AIOCD',
+          },
+        });
+        break;
+      default:
+        break;
+    }
+  };
 
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -72,13 +131,29 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  const cardData = OrderCardData(
-    theme,
-    data,
-    onActionButton,
-    loggedInUserType,
-    buttonIsLoading
-  )[variant];
+  const cardData = OrderCardData(data)[variant];
+
+  useMemo(() => {
+    loadingButton['downloadInvoice'] = downloadInvoiceAPIResponse?.isLoading;
+  }, [downloadInvoiceAPIResponse]);
+
+  useEffect(() => {
+    if (
+      downloadInvoiceAPIResponse?.isSuccess &&
+      downloadInvoiceAPIResponse?.data
+    ) {
+      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
+        type: `text/csv`,
+      });
+      const filename = `${invoice?.invoiceNumber}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadInvoiceAPIResponse]);
 
   return cardData ? (
     isReply ? (
@@ -131,59 +206,87 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 {cardData?.title}
               </div>
             )}
-            {cardData?.subHeading}
-            {cardData?.subTitle && (
+            {cardData?.subHeading && (
               <div
                 className="text comms-font-size-regular"
-                style={theme.fontConfig.semiBoldRegFW}
+                style={theme.fontConfig.regular}
               >
-                {cardData?.subTitle}
+                {cardData?.subHeading}
               </div>
             )}
-            {cardData?.infoSection1 && (
+
+            {cardData?.requirement && (
               <div>
-                {cardData?.infoSection1?.map(({ key, value }, index) => (
+                <span
+                  className="text comms-font-size-medium"
+                  style={theme.fontConfig.semiBoldRegFW}
+                >
+                  {`Your requirement is`}
+                </span>
+                <br></br>
+                <div
+                  className="comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.regular,
+                    marginTop: 16,
+                    whiteSpace: 'pre-line',
+                  }}
+                >
+                  {cardData?.requirement}
+                </div>
+              </div>
+            )}
+
+            {cardData?.data && (
+              <div>
+                {cardData?.data?.map(({ key, value }, index) => (
                   <div className="item comms-font-size-regular" key={index}>
-                    <span style={theme.fontConfig.regular}>{key}</span>
-                    <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+                    <span style={theme.fontConfig.regular}>
+                      {key}
+                      <span style={theme.fontConfig.semiBoldRegFW}>
+                        {value}
+                      </span>
+                    </span>
                   </div>
                 ))}
               </div>
             )}
 
-            {cardData?.footerText && (
+            {(cardData?.data || [])?.length > 0 && (
               <div
                 className="text comms-font-size-regular"
                 style={theme.fontConfig.regular}
               >
                 <br />
-                {cardData?.footerText}
+                {`Team ${sellerName}`}
               </div>
             )}
           </div>
           {cardData?.buttons?.length !== 0 && (
             <div className="button-container">
               {cardData?.buttons?.map(
-                (
-                  { id, text, onClick, color = theme.secondary, isLoading },
-                  index
-                ) => (
-                  <Button
-                    variant="text"
-                    key={index}
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color,
-                      borderBottomWidth:
-                        index === cardData?.buttons?.length - 1 ? 0 : 1,
-                    }}
-                    onClick={onClick}
-                    className="comms-font-size-regular"
-                    disabled={isLoading || Object.keys(actions).includes(id)}
-                  >
-                    {isLoading ? 'Please Wait...' : text}
-                  </Button>
-                )
+                ({ id, text, color = theme.secondary }, index) => {
+                  const isLoading = loadingButton[id];
+                  return (
+                    <Button
+                      variant="text"
+                      key={index}
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color,
+                        borderBottomWidth:
+                          index === (cardData?.buttons || [])?.length - 1
+                            ? 0
+                            : 1,
+                      }}
+                      onClick={() => onButtonClick(id)}
+                      className="comms-font-size-regular"
+                      disabled={isLoading || Object.keys(actions).includes(id)}
+                    >
+                      {isLoading ? 'Please Wait...' : text}
+                    </Button>
+                  );
+                }
               )}
             </div>
           )}

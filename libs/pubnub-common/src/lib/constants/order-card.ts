@@ -30,14 +30,21 @@ export const OrderCardData = (
   return {
     requirement: {
       image: ImageUrl.requirement,
-      requirement: isString(data) ? data : '',
+      requirement: isString(data)
+        ? data
+            ?.split('/n')
+            .map((line, index) => `${index + 1}. ${line}`)
+            .join('\n')
+        : '',
     },
     addingItems: {
       title: '🛒 New Order Created 🎉',
       image: ImageUrl.orderCreated,
       subHeading:
         'Your order is ready for submission. Please review and submit',
-      requirement: order?.requirement,
+      requirement: order?.orderLines
+        ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
+        .join('\n'),
       data: [
         { key: '📦 Total SKU’s: ', value: order?.itemCount?.toString() || '-' },
       ],

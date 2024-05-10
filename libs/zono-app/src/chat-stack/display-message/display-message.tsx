@@ -1,6 +1,5 @@
 import {
-  AppId,
-  ChannelTypeEnum,
+  InvoiceMessage,
   MessageEnvelope,
   MessageType,
   OrderMessage,
@@ -32,16 +31,10 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const isOwn = isOwnMessage(message.sId, currentChannel);
   const isReply = false;
   const msgMedia = message?.media || [];
-  const onOrderActionButton = () => {};
 
   const getMessageContents = () => {
-    if (messageType === 'order') return MessageTemplates[MessageType.ORDER];
-    if (messageType === 'text') return MessageTemplates[MessageType.TEXT];
-    if (messageType === MessageType.REQUIREMENT)
-      return MessageTemplates[MessageType.REQUIREMENT];
-
-    if (messageType === MessageType.MEDIA) {
-      return MessageTemplates[MessageType.MEDIA];
+    if (Object.keys(MessageTemplates).includes(messageType)) {
+      return MessageTemplates[messageType];
     }
     return <Text>In Progres</Text>;
   };
@@ -107,11 +100,9 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     // ),
     [MessageType.REQUIREMENT]: (
       <OrderCard
-        data={{ ...data, text: initialText } as OrderMessage}
-        onActionButton={() => {}}
+        data={initialText}
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}
-        buttonIsLoading={{}}
         isReply={isReply}
         latestTimeToken={latestTimeToken}
       />
@@ -119,9 +110,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     [MessageType.ORDER]: (
       <OrderCard
         data={data as OrderMessage}
-        onActionButton={onOrderActionButton}
         isOwn={isOwn}
-        buttonIsLoading={{}}
         isReply={isReply}
         latestTimeToken={latestTimeToken}
       />
@@ -136,15 +125,14 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     //     actions={actions}
     //   />
     // ),
-    // [MessageType.INVOICE]: (
-    //   <OrderCard
-    //     data={data as InvoiceMessage}
-    //     onActionButton={onOrderActionButton}
-    //     type={MessageType.INVOICE}
-    //     isOwn={isOwn}
-    //     buttonIsLoading={buttonIsLoading}
-    //   />
-    // ),
+    [MessageType.INVOICE]: (
+      <OrderCard
+        data={data as InvoiceMessage}
+        type={MessageType.INVOICE}
+        isOwn={isOwn}
+        latestTimeToken={latestTimeToken}
+      />
+    ),
     [MessageType.MEDIA]: (
       <MediaMessage
         text={initialText}

@@ -22,7 +22,7 @@ import { Strings } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 
 interface OrderCardProps {
-  data: OrderMessage | InvoiceMessage;
+  data: string | OrderMessage | InvoiceMessage;
   type?: MessageType;
   isOwn: boolean;
   text?: string;
@@ -39,15 +39,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   isReply = false,
   latestTimeToken,
 }) => {
+  const order = data as OrderMessage;
+  const invoice = data as InvoiceMessage;
+
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
-    if (
-      (data as OrderMessage)?.isModified &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    )
+    if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
       return 'modified';
-    return getOrderCardVariant(data?.status || '');
-  }, [data, type]);
+    return getOrderCardVariant(order?.status || '');
+  }, [order, type]);
+
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
@@ -55,7 +56,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   }, [workspace]);
 
   const cardData = OrderCardData(data)[variant];
-  const [loadingButton, setLoadingButton] = useState('');
+  const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
+    {}
+  );
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
@@ -109,13 +112,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.flex1,
             styles.card,
             isOwn && styles.cardIsOwn,
-            globalStyles.gap4,
+            globalStyles.gap12,
           ]}
         >
           {cardData?.image && (
             <Image source={{ uri: cardData.image }} style={styles.image} />
           )}
-          <View style={[styles.content, globalStyles.gap4]}>
+          <View style={[styles.content, globalStyles.gap8]}>
             <Text
               style={[
                 styles.headerText,
@@ -137,10 +140,36 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               </Text>
             )}
             {cardData?.subHeading && (
-              <Text style={[globalStyles.ttHovesRegular12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
                 {cardData?.subHeading}
               </Text>
             )}
+            {cardData?.requirement && (
+              <>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {Strings.YOUR_REQUIREMENT}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {cardData?.requirement}
+                </Text>
+              </>
+            )}
+
             {cardData?.data && (
               <View style={[globalStyles.gap4]}>
                 {cardData?.data?.map(({ key, value }, index) => (
@@ -171,9 +200,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ))}
               </View>
             )}
-
             {cardData?.data?.length > 0 && (
-              <Text style={[globalStyles.ttHovesRegular12]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
                 {Strings.TEAM_X.replace('X', sellerName)}
               </Text>
             )}
@@ -197,7 +230,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   { id, text, color = colors['lightTheme'].aliceBlue },
                   index
                 ) => {
-                  const isLoading = loadingButton === id;
+                  const isLoading = loadingButton[id];
                   return (
                     <Button
                       key={index}
