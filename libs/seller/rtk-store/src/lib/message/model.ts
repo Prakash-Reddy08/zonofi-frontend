@@ -351,7 +351,7 @@ export interface SchemeListMessageItem {
 
 export interface ActionDrawer {
   open: boolean;
-  type: ChatActionType;
+  type: ChatActionType | null;
   suggestions?: string[];
   timetoken?: string;
   entityId?: string;
