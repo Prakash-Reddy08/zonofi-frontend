@@ -452,7 +452,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       {shouldApproveBeRendered && (
         <ApproveFooter
           orderSummaryDetails={{
-            netOrderValue: data?.total,
+            netOrderValue: data?.totalWithTax,
             schemeSavings: data?.discount,
           }}
           skuCount={Number(data?.skuCount || 0)}

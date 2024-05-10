@@ -60,6 +60,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   onSave,
   lineData,
   onOrderAccept,
+  isZoAIScreen,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -139,6 +140,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         actionPerformed: 'notified',
         entity: 'buyer',
       });
+
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -147,7 +149,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      // if (!isZoAIScreen) {
       onClose();
+      // }
     }
   }, [notifyToBuyerResponse]);
 
