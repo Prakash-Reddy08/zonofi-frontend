@@ -28,14 +28,14 @@ import {
   getWorkspaceId,
   useCreateCategoriesMutation,
   CreateCategoryDropDown,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { TextField } from '@mui/material';
 import {
-  DivisionSearchCard,
   CategoryList,
   CategoryObj,
-  CategoryItem
-} from '@zonofi/commerce-masters-stack';
+  CategoryItem,
+} from '@zonofi/commerce-products-stack';
 
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -44,22 +44,18 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
-import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
-
+import { DivisionSearchCard } from '@zonofi/commerce-divisions-stack';
 
 export interface CategoryProps {
-  setSelectedTab: React.Dispatch<number>,
-  selectedTab: number
-
+  setSelectedTab: React.Dispatch<number>;
+  selectedTab: number;
 }
-
 
 export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
-  selectedTab
+  selectedTab,
 }) => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
@@ -86,7 +82,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     errorType: '',
   });
 
-
   React.useEffect(() => {
     if (
       categoriesResponse?.data &&
@@ -101,7 +96,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             id: item?.id,
             categoryName: item?.translations[0]?.name,
             categoryCode: item?.translations[0]?.categoryCode,
-            productCount: item?.productVariants?.length
+            productCount: item?.productVariants?.length,
           },
         };
       });
@@ -175,15 +170,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     categoryName: categoryName,
     code: categoryCode,
     description: description,
-  }
+  };
 
   const inputMethods = {
     categoryName: setCategoryName,
     code: setCategoryCode,
     description: setDescription,
-  }
-
-
+  };
 
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -236,9 +229,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         error: false,
         value: '',
         errorType: '',
-      })
+      });
       setPopup(false);
-      getData()
+      getData();
     }
   }, [createCategoryResponse]);
 
@@ -321,8 +314,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     );
   };
 
-  const createCategoryPopup = (
-  ) => (
+  const createCategoryPopup = () => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
@@ -333,7 +325,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
               style={[
                 styles.buttonStyle,
                 {
-                  width:  135,
+                  width: 135,
                   backgroundColor:
                     hovered || popup
                       ? theme.enableEdit
@@ -370,7 +362,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                   fontFamily: theme.fontConfig.medium.fontFamily,
                 }}
               >
-                 Add Category
+                Add Category
               </Text>
             </View>
           }
@@ -392,11 +384,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           position={['bottom left', 'bottom right']}
           content={
             <View
-              style={[{
-                borderColor: colors.chineseWhite.primary,
-                backgroundColor: '#fff',
-               
-              }, styles.modelContainer]}
+              style={[
+                {
+                  borderColor: colors.chineseWhite.primary,
+                  backgroundColor: '#fff',
+                },
+                styles.modelContainer,
+              ]}
             >
               <Text
                 style={[
@@ -425,36 +419,32 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                         InputProps={{
                           sx: { borderRadius: '10px' },
                         }}
-                        label={
-                          item?.label
-                        }
+                        label={item?.label}
                         name={item?.name}
                         id={item?.name}
                         key={item?.id}
                         placeholder={item?.placeholder}
                         required={item?.required}
-                        onChange={(e) =>
-                          item.onChange(e?.target?.value)
-                        }
+                        onChange={(e) => item.onChange(e?.target?.value)}
                         value={inputItem[item?.name]?.value}
                         onBlur={() => {
                           const isEmpty = _.isEmpty(
                             inputItem[item?.name]?.value
                           );
                           const isInvalid =
-                          inputItem[item?.name]?.value?.length < 3;
+                            inputItem[item?.name]?.value?.length < 3;
                           const error = isEmpty || isInvalid;
                           const errorType = isEmpty
                             ? 'required'
                             : isInvalid
                             ? 'invalid'
                             : '';
-                            item?.name !== 'description' && 
+                          item?.name !== 'description' &&
                             inputMethods[item?.name]({
                               value: inputItem[item?.name]?.value,
                               error,
-                              errorType
-                            })
+                              errorType,
+                            });
                         }}
                         disabled={item?.disabled}
                         style={{
@@ -527,7 +517,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     >
       <View style={{ paddingHorizontal: 10 }}>
         <CustomHeader
-          left={['heading','tabs']}
+          left={['heading', 'tabs']}
           right={
             selectedTab === 0
               ? ['other']
@@ -563,9 +553,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           iconViewColor={theme.table.linearGradient.primary}
           extraJSXElements={
             isZonoDigital &&
-            loggedInUserType === 'principal' && [
-              createCategoryPopup()
-            ]
+            loggedInUserType === 'principal' && [createCategoryPopup()]
           }
         />
         <AppliedSmartFilterView />
@@ -687,5 +675,5 @@ const styles = StyleSheet.create({
     width: 392,
     height: 'auto',
     padding: 8,
-  }
+  },
 });

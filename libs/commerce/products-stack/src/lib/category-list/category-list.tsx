@@ -1,11 +1,11 @@
 import {
-  Categories,
   CreateCategoryDropDown,
   useCreateCategoriesMutation,
   useUpdateCategoriesMutation,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -23,13 +23,8 @@ import {
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ActivityIndicator } from 'react-native-paper';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
-import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
@@ -544,113 +539,113 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         products: item?.productCount,
         customers: '-',
         actions:
-          loggedInUserType === 'principal' ? (
-            // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            //   {createAndEditCategoryPopup(item, false)}
-            //   <Popup
-            //     trigger={
-            //       <View
-            //         style={[
-            //           {
-            //             borderRadius: 4,
-            //             marginLeft: 10,
-            //             borderWidth: 1,
-            //             borderColor: 'transparent',
-            //             width: 30,
-            //             height: 30,
-            //             flexDirection: 'row',
-            //             justifyContent: 'center',
-            //             alignItems: 'center',
-            //           },
-            //           selectedId === item?.id && {
-            //             ...theme.filterButton.selected,
-            //           },
-            //         ]}
-            //       >
-            //         <Icon
-            //           type={'entypo'}
-            //           name={'dots-three-vertical'}
-            //           size={16}
-            //           color={
-            //             selectedId === item?.id
-            //               ? theme.filterButton.selected.borderColor
-            //               : theme.filter.text
-            //           }
-            //         />
-            //       </View>
-            //     }
-            //     open={open}
-            //     onOpen={() => {
-            //       setSelectedId(item?.id);
-            //       setOpen(true);
-            //     }}
-            //     onClose={() => {
-            //       setSelectedId(0);
-            //       setOpen(false);
-            //     }}
-            //     arrowStyle={{
-            //       color: theme.enableEdit ? '#808285' : 'transparent',
-            //     }}
-            //     position={['bottom right', 'bottom left', 'top center']}
-            //   >
-            //     {selectedId === item?.id && (
-            //       <View
-            //         style={[
-            //           styles.popupContainer,
-            //           {
-            //             borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-            //             backgroundColor: theme.enableEdit
-            //               ? '#21222b'
-            //               : theme.primary,
-            //           },
-            //         ]}
-            //       >
-            //         <View style={styles.subContainer}>
-            //           {createAndEditCategoryPopup(item, true)}
-            //         </View>
+          loggedInUserType === 'principal'
+            ? // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              //   {createAndEditCategoryPopup(item, false)}
+              //   <Popup
+              //     trigger={
+              //       <View
+              //         style={[
+              //           {
+              //             borderRadius: 4,
+              //             marginLeft: 10,
+              //             borderWidth: 1,
+              //             borderColor: 'transparent',
+              //             width: 30,
+              //             height: 30,
+              //             flexDirection: 'row',
+              //             justifyContent: 'center',
+              //             alignItems: 'center',
+              //           },
+              //           selectedId === item?.id && {
+              //             ...theme.filterButton.selected,
+              //           },
+              //         ]}
+              //       >
+              //         <Icon
+              //           type={'entypo'}
+              //           name={'dots-three-vertical'}
+              //           size={16}
+              //           color={
+              //             selectedId === item?.id
+              //               ? theme.filterButton.selected.borderColor
+              //               : theme.filter.text
+              //           }
+              //         />
+              //       </View>
+              //     }
+              //     open={open}
+              //     onOpen={() => {
+              //       setSelectedId(item?.id);
+              //       setOpen(true);
+              //     }}
+              //     onClose={() => {
+              //       setSelectedId(0);
+              //       setOpen(false);
+              //     }}
+              //     arrowStyle={{
+              //       color: theme.enableEdit ? '#808285' : 'transparent',
+              //     }}
+              //     position={['bottom right', 'bottom left', 'top center']}
+              //   >
+              //     {selectedId === item?.id && (
+              //       <View
+              //         style={[
+              //           styles.popupContainer,
+              //           {
+              //             borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+              //             backgroundColor: theme.enableEdit
+              //               ? '#21222b'
+              //               : theme.primary,
+              //           },
+              //         ]}
+              //       >
+              //         <View style={styles.subContainer}>
+              //           {createAndEditCategoryPopup(item, true)}
+              //         </View>
 
-            //         <Hoverable>
-            //           {({ hovered }) => (
-            //             <TouchableOpacity
-            //               style={[
-            //                 styles.subContainer,
-            //                 {
-            //                   backgroundColor: hovered
-            //                     ? theme.enableEdit
-            //                       ? theme.input.label
-            //                       : '#4481B41A'
-            //                     : 'transparent',
-            //                 },
-            //               ]}
-            //               onPress={() => {}}
-            //             >
-            //               <CustomSvg
-            //                 svg={SVGS.DeleteIcon}
-            //                 colors={{
-            //                   fill: '#DD360C',
-            //                 }}
-            //               />
-            //               <Text
-            //                 style={[
-            //                   {
-            //                     fontSize: 16,
-            //                     marginLeft: 5,
-            //                     color: '#DD360C',
-            //                     ...theme.fontConfig.regular,
-            //                   },
-            //                 ]}
-            //               >
-            //                 Delete
-            //               </Text>
-            //             </TouchableOpacity>
-            //           )}
-            //         </Hoverable>
-            //       </View>
-            //     )}
-            //   </Popup>
-            // </View>
-            null
-          ) : null,
+              //         <Hoverable>
+              //           {({ hovered }) => (
+              //             <TouchableOpacity
+              //               style={[
+              //                 styles.subContainer,
+              //                 {
+              //                   backgroundColor: hovered
+              //                     ? theme.enableEdit
+              //                       ? theme.input.label
+              //                       : '#4481B41A'
+              //                     : 'transparent',
+              //                 },
+              //               ]}
+              //               onPress={() => {}}
+              //             >
+              //               <CustomSvg
+              //                 svg={SVGS.DeleteIcon}
+              //                 colors={{
+              //                   fill: '#DD360C',
+              //                 }}
+              //               />
+              //               <Text
+              //                 style={[
+              //                   {
+              //                     fontSize: 16,
+              //                     marginLeft: 5,
+              //                     color: '#DD360C',
+              //                     ...theme.fontConfig.regular,
+              //                   },
+              //                 ]}
+              //               >
+              //                 Delete
+              //               </Text>
+              //             </TouchableOpacity>
+              //           )}
+              //         </Hoverable>
+              //       </View>
+              //     )}
+              //   </Popup>
+              // </View>
+              null
+            : null,
       };
     });
   };
