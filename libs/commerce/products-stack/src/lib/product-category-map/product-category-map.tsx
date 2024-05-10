@@ -88,12 +88,11 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   React.useEffect(() => {
     if (
       mapProductCategoryResponse?.data &&
-      mapProductCategoryResponse?.isSuccess &&
-      mapProductCategoryResponse?.data?.productVariantsResult?.length > 0
+      mapProductCategoryResponse?.isSuccess
     ) {
+      fetchProducts();
       setSelectedIds([]);
       setSelectedRows([]);
-      fetchProducts();
     }
   }, [mapProductCategoryResponse]);
 
