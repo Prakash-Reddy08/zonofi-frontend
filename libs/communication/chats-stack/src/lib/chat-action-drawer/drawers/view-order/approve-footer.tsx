@@ -1,6 +1,7 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   DiscountType,
+  UpdateOrderRequest,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -45,6 +46,7 @@ interface ApproveFooterProps {
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -61,6 +63,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   lineData,
   onOrderAccept,
   isZoAIScreen,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -171,22 +174,24 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
       openDiscountPopup={openDiscountPopup}
       handleApplyDiscount={(payload) => {
         console.log(lineData, 'LINE DATA');
-        editOrder({
-          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          body: {
-            customerId: customerId,
-            lines: [
-              {
-                productVariantId: lineData.lines[0]?.productVariantId,
-                quantity: lineData.lines[0]?.quantity?.toString(),
-              },
-            ],
-            discount: payload.discount,
-            discountType: payload.discountType,
-            orderId: lineData.lines[0]?.orderId.toString(),
-          },
-        });
-        setOpenDiscountPopup(false);
+                setOpenDiscountPopup(false);
+
+                editOrderInParentDrawer({
+                  workspaceId:
+                    selectedPrincipal?.principalWorkspaceId || workspaceId,
+                  body: {
+                    customerId: customerId,
+                    lines: [
+                      {
+                        productVariantId: lineData.lines[0]?.productVariantId,
+                        quantity: lineData.lines[0]?.quantity?.toString(),
+                      },
+                    ],
+                    discount: payload.discount,
+                    discountType: payload.discountType,
+                    orderId: lineData.lines[0]?.orderId?.toString(),
+                  },
+                });
       }}
     >
       <footer>
