@@ -320,6 +320,18 @@ interface Notification {
   body: string;
 }
 
+export interface BatmanPriceEnquiry {
+  hasPriceListEnquiry: boolean;
+  productListForSelectedDivision: ProductListForSelectedDivision[];
+  isBatmanFlow: boolean;
+}
+
+export interface ProductListForSelectedDivision {
+  sku: string;
+  minOrderQty: number;
+  name: string;
+}
+
 export interface PriceListMessageItem {
   id: number;
   price: number;

@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
+  BatmanPriceEnquiry,
   InvoiceListMessageItem,
   InvoiceMessage,
   MessageAction,
@@ -198,7 +199,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     ),
     [MessageType.PRICE_LIST]: (
       <PriceListMessage
-        data={data as PriceListMessageItem[]}
+        data={
+          data?.isBatmanFlow
+            ? (data as BatmanPriceEnquiry)?.productListForSelectedDivision
+            : (data as PriceListMessageItem[])
+        }
         text={msgText}
         isOwn={isOwn}
         onProductDetails={onProductDetails}

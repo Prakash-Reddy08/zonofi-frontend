@@ -1,12 +1,15 @@
 import React from 'react';
 import { DataKeys, ListMessageWrapper } from './list-message-wrapper';
-import { PriceListMessageItem } from '@zonofi/seller-rtk-store';
+import {
+  PriceListMessageItem,
+  ProductListForSelectedDivision,
+} from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface PriceListMessageProps {
   isOwn?: boolean;
-  data: PriceListMessageItem[];
+  data: ProductListForSelectedDivision[] | PriceListMessageItem[];
   text: string;
   onProductDetails: (id: string) => void;
 }
@@ -27,7 +30,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
     { keyName: 'promotion' },
   ];
   return (
-    <ListMessageWrapper<PriceListMessageItem>
+    <ListMessageWrapper<PriceListMessageItem | ProductListForSelectedDivision>
       isOwn={isOwn}
       headerText={`Sent ${data.length} Products Price List`}
       title={'₹ Price List for:'}
