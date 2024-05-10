@@ -83,6 +83,7 @@ interface AllInclusiveTableProps {
   onScrollList?: any;
   overrideCellWidth?: boolean;
   isLastColumnFixed?: boolean;
+  includeHeader?: boolean;
 }
 
 export const AllInclusiveTable = ({
@@ -103,6 +104,7 @@ export const AllInclusiveTable = ({
   onScrollList,
   overrideCellWidth,
   isLastColumnFixed,
+  includeHeader = true
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -216,7 +218,8 @@ export const AllInclusiveTable = ({
           ...TableStyles,
         }}
       >
-        <thead
+        {includeHeader && (
+          <thead
           style={{
             position: 'sticky',
             top: 0,
@@ -254,6 +257,8 @@ export const AllInclusiveTable = ({
             </tr>
           ))}
         </thead>
+        )}
+        
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;

@@ -28,9 +28,10 @@ interface Category {
   id: number;
   categoryName: string;
   categoryCode: string;
+  productCount?: number;
 }
 
-type CategoryItem = {
+export type CategoryItem = {
   [key: string]: Category;
 };
 
@@ -38,6 +39,7 @@ export interface CategoryObj {
   id: number;
   categoryName: string;
   categoryCode: string;
+  productCount?: number;
   childrenData: Category[] | undefined;
   parentData: Category | null;
 }
@@ -46,6 +48,7 @@ interface ProductCategoryMapProps {
   selectedIds: number[];
   setSelectedIds: React.Dispatch<React.SetStateAction<any[]>>;
   setSelectedRows: React.Dispatch<React.SetStateAction<any[]>>;
+  fetchProducts: () => void
 }
 
 type ExtendedCategory = {
@@ -56,6 +59,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   selectedIds,
   setSelectedIds,
   setSelectedRows,
+  fetchProducts
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -89,6 +93,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     ) {
       setSelectedIds([]);
       setSelectedRows([]);
+      fetchProducts()
     }
   }, [mapProductCategoryResponse]);
 

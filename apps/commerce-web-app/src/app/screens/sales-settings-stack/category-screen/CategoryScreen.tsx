@@ -33,6 +33,8 @@ import { TextField } from '@mui/material';
 import {
   DivisionSearchCard,
   CategoryList,
+  CategoryObj,
+  CategoryItem
 } from '@zonofi/commerce-masters-stack';
 
 import { StyleSheet, Text, View } from 'react-native';
@@ -51,6 +53,7 @@ import { useLocation } from 'react-router-dom';
 export const CategoryScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
+  const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
 
@@ -71,6 +74,43 @@ export const CategoryScreen: React.FC = () => {
     error: false,
     errorType: '',
   });
+
+
+  React.useEffect(() => {
+    if (
+      categoriesResponse?.data &&
+      categoriesResponse?.isSuccess &&
+      !_.isEmpty(categoriesResponse?.data?.categories)
+    ) {
+      let categoriesObjData: CategoryItem = {};
+      categoriesResponse?.data?.categories.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+            productCount: item?.productVariants?.length
+          },
+        };
+      });
+
+      const categoriesRoots = categoriesResponse?.data?.categories.map(
+        (item) => ({
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+          productCount: item?.productVariants?.length,
+          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          parentData: categoriesObjData[item?.parent?.id] ?? null,
+        })
+      );
+      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+      setCategoriesList(rootCategories);
+    }
+  }, [categoriesResponse]);
 
   const categoryFileds: CreateCategoryDropDown = {
     categoryName: {
@@ -529,7 +569,7 @@ export const CategoryScreen: React.FC = () => {
           </View>
         ) : !_.isEmpty(categoriesResponse?.data?.categories) ? (
           <CategoryList
-            data={categoriesResponse?.data?.categories}
+            data={categoriesList}
             setSortBy={setSortBy}
             sortDirection={sortDirection}
             setSortDirection={setSortDirection}

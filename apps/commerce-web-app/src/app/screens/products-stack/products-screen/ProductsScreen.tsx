@@ -855,7 +855,12 @@ export const ProductsScreen: React.FC = () => {
           ) : null}
         </LinearGradientCard>
         {selectedTab === 0 && userType === 'principal' ? (
-          <ProductCategoryMap selectedIds={selectedIds} setSelectedIds={setSelectedIds} setSelectedRows={setSelectedIds} />
+          <ProductCategoryMap
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            setSelectedRows={setSelectedIds}
+            fetchProducts={getProducts}
+          />
         ) : (
           selectedTab === 0 &&
           toast && (

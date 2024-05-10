@@ -112,3 +112,42 @@ export interface MapProductCategoryResponse {
   productVariantIds: number[];
   productVariantsResult: ProductVariants[]
 }
+
+export interface UpdateCategoriesResponse {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: never[];
+  inheritFilters: boolean;
+  id: number;
+  channelId: number;
+  featuredAsset: any;
+  assets: any[];
+}
+
+interface Channel {
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  defaultLanguageCode: string;
+  currencyCode: string;
+  pricesIncludeTax: boolean;
+  applyTax: boolean;
+  id: number;
+  customFields: {
+    workspaceName: string;
+  };
+}
+
+export interface UpdateCategoriesRequest {
+  languageCode: string;
+  name: string;
+  categoryCode: string;
+  description: string;
+  categoryId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}

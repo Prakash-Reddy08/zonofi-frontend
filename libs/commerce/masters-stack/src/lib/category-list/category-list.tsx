@@ -2,6 +2,7 @@ import {
   Categories,
   CreateCategoryDropDown,
   useCreateCategoriesMutation,
+  useUpdateCategoriesMutation,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
@@ -32,10 +33,11 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
+import { CategoryObj } from '../product-category-map/product-category-map';
 
 /* eslint-disable-next-line */
 export interface CategoryListProps {
-  data: Categories[];
+  data: CategoryObj[];
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -43,6 +45,13 @@ export interface CategoryListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   onClickEdit?: (id: number) => any;
   loadData: () => void;
+}
+
+interface Category {
+  id: number;
+  categoryName: string;
+  categoryCode: string;
+  productCount?: number;
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -61,6 +70,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   const [selectedId, setSelectedId] = useState(0);
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
+  const [updateCategory, updateCategoryResponse] =
+    useUpdateCategoriesMutation();
+
+  const [extendedIds, setExtendedIds] = useState<number[]>([]);
   const [popup, setPopup] = useState(false);
   const [categoryName, setCategoryName] = useState({
     value: '',
@@ -85,7 +98,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
   React.useEffect(() => {
-    if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
+    const setOperations = () => {
       setCategoryName({
         error: false,
         value: '',
@@ -98,8 +111,14 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       });
       setPopup(false);
       loadData();
+    };
+    if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
+      setOperations();
     }
-  }, [createCategoryResponse]);
+    if (updateCategoryResponse?.data && updateCategoryResponse?.isSuccess) {
+      setOperations();
+    }
+  }, [createCategoryResponse, updateCategoryResponse]);
 
   const categoryFileds: CreateCategoryDropDown = {
     categoryName: {
@@ -169,60 +188,119 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     SVGS.SortIcon
   );
 
-  const createSubCategoryPopup = (
-    props: { name: string; label: string },
-    parentId?: number
-  ) => (
+  const createAndEditCategoryPopup = (item: CategoryObj, isEdit?: boolean) => (
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
+          onOpen={() => {
+            setPopup(true);
+            isEdit &&
+              setCategoryName({
+                ...categoryName,
+                value: item?.categoryName,
+              });
+            isEdit &&
+              setCategoryCode({
+                ...categoryCode,
+                value: item?.categoryCode,
+              });
+          }}
+          onClose={() => {
+            setPopup(false);
+            setCategoryName({
+              error: false,
+              value: '',
+              errorType: '',
+            });
+            setCategoryCode({
+              error: false,
+              value: '',
+              errorType: '',
+            });
+          }}
           icon={
-            <View
-              style={[
-                styles.buttonStyle,
-                {
-                  width: 165,
-                  backgroundColor:
-                    hovered || popup
+            isEdit ? (
+              <View
+                style={[
+                  styles.subContainer,
+                  {
+                    backgroundColor: hovered
                       ? theme.enableEdit
-                        ? 'rgb(33, 34, 43)'
+                        ? theme.input.label
                         : '#4481B41A'
                       : 'transparent',
-                  borderColor:
-                    hovered || popup
-                      ? theme.enableEdit
-                        ? '#474747'
-                        : '#4481B480'
-                      : 'transparent',
-                },
-              ]}
-            >
-              <View
-                style={{
-                  backgroundColor: '#4481B4',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 3,
-                  paddingBottom: 1.2,
-                  height: 20,
-                  width: 20,
-                }}
+                  },
+                ]}
               >
-                <span style={{ color: '#fff' }}>+</span>
+                <CustomSvg
+                  svg={SVGS.CreateIcon}
+                  colors={{
+                    fill: isPharmconnect
+                      ? colors.steelBlue.color
+                      : theme.secondary,
+                  }}
+                />
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      marginLeft: 5,
+                      color: isPharmconnect
+                        ? colors.steelBlue.color
+                        : theme.secondary,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
+                >
+                  Edit
+                </Text>
               </View>
-              <Text
-                style={{
-                  color: theme.enableEdit ? theme.input.label : '#4481B4',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                }}
+            ) : (
+              <View
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 165,
+                    backgroundColor:
+                      hovered || popup
+                        ? theme.enableEdit
+                          ? 'rgb(33, 34, 43)'
+                          : '#4481B41A'
+                        : 'transparent',
+                    borderColor:
+                      hovered || popup
+                        ? theme.enableEdit
+                          ? '#474747'
+                          : '#4481B480'
+                        : 'transparent',
+                  },
+                ]}
               >
-                Add Sub-Category
-              </Text>
-            </View>
+                <View
+                  style={{
+                    backgroundColor: '#4481B4',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 3,
+                    paddingBottom: 1.2,
+                    height: 20,
+                    width: 20,
+                  }}
+                >
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: theme.enableEdit ? theme.input.label : '#4481B4',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                  }}
+                >
+                  Add Sub-Category
+                </Text>
+              </View>
+            )
           }
           iconStyles={{
             padding: 10,
@@ -273,7 +351,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   },
                 ]}
               >
-                Add Sub-Category
+                {isEdit ? 'Edit Category' : 'Add Sub-Category'}
               </Text>
               <View style={{ flexDirection: 'column' }}>
                 {Object.keys(categoryFileds)?.map((key, index) => {
@@ -291,7 +369,9 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                         InputProps={{
                           sx: { borderRadius: '10px' },
                         }}
-                        label={item?.label}
+                        label={
+                          isEdit && index === 0 ? 'Category Name' : item?.label
+                        }
                         name={item?.name}
                         id={item?.name}
                         key={item?.id}
@@ -350,17 +430,27 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                 <View style={styles.button2}>
                   <Button
                     variant={'gradient'}
-                    text={'Add'}
+                    text={isEdit ? 'Save' : 'Add'}
                     onPress={() => {
-                      createCategory({
-                        workspaceId,
-                        sellerWorkspaceId,
-                        languageCode: 'en',
-                        name: categoryName.value,
-                        categoryCode: categoryCode.value,
-                        description: description.value,
-                        parentId: parentId,
-                      });
+                      isEdit
+                        ? updateCategory({
+                            languageCode: 'en',
+                            name: categoryName.value,
+                            categoryCode: categoryCode.value,
+                            description: description.value,
+                            categoryId: item?.id,
+                            workspaceId,
+                            sellerWorkspaceId,
+                          })
+                        : createCategory({
+                            workspaceId,
+                            sellerWorkspaceId,
+                            languageCode: 'en',
+                            name: categoryName.value,
+                            categoryCode: categoryCode.value,
+                            description: description.value,
+                            parentId: item?.id,
+                          });
                     }}
                     disabled={false}
                     style={styles.buttonContainer}
@@ -383,20 +473,76 @@ export const CategoryList: React.FC<CategoryListProps> = ({
 
   const loggedInUserType = useGetLoggedInUserType();
 
-  const getRowCellDataMap = (data: Categories[]) => {
-    return data.map((item: Categories, index) => {
+  const getSubRowCellDataMap = (data: Category[]) => {
+    return data.map((item: Category, index) => {
       return {
-        categories: item?.translations[0]?.name,
-        CategoryCode: item?.translations[0]?.categoryCode,
-        products: '-',
+        categories: item?.categoryName,
+        CategoryCode: item?.categoryCode,
+        products: item?.productCount,
+        customers: '-',
+        actions: null,
+      };
+    });
+  };
+
+  const getRowCellDataMap = (data: CategoryObj[]) => {
+    return data.map((item: CategoryObj, index) => {
+      return {
+        categories: (
+          <View style={{ flexDirection: 'column' }}>
+            <TouchableOpacity
+              style={{ flexDirection: 'row', alignItems: 'center' }}
+              onPress={() => {
+                if (item?.childrenData && item?.childrenData?.length > 0) {
+                  const isIncludes = extendedIds?.includes(item?.id);
+                  if (isIncludes) {
+                    setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
+                  }
+                  setExtendedIds([...extendedIds, item?.id]);
+                }
+              }}
+            >
+              {item?.childrenData && item?.childrenData?.length > 0 && (
+                <CustomSvg
+                  svg={
+                    extendedIds?.includes(item.id)
+                      ? SVGS.DropDownBottom
+                      : SVGS.DropDownRight
+                  }
+                  colors={{
+                    fill: '#B3B9C4',
+                  }}
+                  height={9}
+                  width={8}
+                />
+              )}
+              <Text
+                style={{
+                  marginLeft: 4,
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                }}
+              >
+                {item?.categoryName}
+              </Text>
+            </TouchableOpacity>
+            {extendedIds?.includes(item?.id) && (
+              <AllInclusiveTable
+                columns={columns}
+                data={getSubRowCellDataMap(data ?? [])}
+                includeHeader={false}
+              />
+            )}
+          </View>
+        ),
+        CategoryCode: item?.categoryCode,
+        products: item?.productCount,
         customers: '-',
         actions:
           loggedInUserType === 'principal' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {createSubCategoryPopup(
-                { name: 'subCategory', label: 'Add Sub-Category' },
-                item?.id
-              )}
+              {createAndEditCategoryPopup(item, false)}
               <Popup
                 trigger={
                   <View
@@ -455,6 +601,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                       },
                     ]}
                   >
+                    {createAndEditCategoryPopup(item, true)}
                     <Hoverable>
                       {({ hovered }) => (
                         <TouchableOpacity
@@ -468,54 +615,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                                 : 'transparent',
                             },
                           ]}
-                          onPress={() =>
-                            onClickEdit &&
-                            onClickEdit(item?.translations[0]?.id)
-                          }
-                        >
-                          <CustomSvg
-                            svg={SVGS.CreateIcon}
-                            colors={{
-                              fill: isPharmconnect
-                                ? colors.steelBlue.color
-                                : theme.secondary,
-                            }}
-                          />
-                          <Text
-                            style={[
-                              {
-                                fontSize: 16,
-                                marginLeft: 5,
-                                color: isPharmconnect
-                                  ? colors.steelBlue.color
-                                  : theme.secondary,
-                                ...theme.fontConfig.regular,
-                              },
-                            ]}
-                          >
-                            Edit
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </Hoverable>
-
-                    <Hoverable>
-                      {({ hovered }) => (
-                        <TouchableOpacity
-                          style={[
-                            styles.subContainer,
-                            {
-                              backgroundColor: hovered
-                                ? theme.enableEdit
-                                  ? theme.input.label
-                                  : '#4481B41A'
-                                : 'transparent',
-                            },
-                          ]}
-                          onPress={() =>
-                            onClickEdit &&
-                            onClickEdit(item?.translations[0]?.id)
-                          }
+                          onPress={() => {}}
                         >
                           <CustomSvg
                             svg={SVGS.DeleteIcon}
