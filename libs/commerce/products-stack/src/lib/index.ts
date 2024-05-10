@@ -6,3 +6,5 @@ export * from './product-details-drawer/product-details-drawer';
 export * from './product-other-details/product-other-details';
 export * from './product-search-card/product-search-card';
 export * from './products-list/products-list';
+export * from './category-list/category-list';
+export * from './product-category-map/product-category-map';
