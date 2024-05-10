@@ -170,14 +170,14 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     },
   };
 
-  const inputItem = {
-    categoryName: categoryName,
+  const inputItem: any = {
+    subCategoryName: categoryName,
     code: categoryCode,
     description: description,
   };
 
-  const inputMethods = {
-    categoryName: setCategoryName,
+  const inputMethods: any = {
+    subCategoryName: setCategoryName,
     code: setCategoryCode,
     description: setDescription,
   };
@@ -194,6 +194,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
+          open={popup}
           onOpen={() => {
             setSelectedPopupId(item?.id);
             setPopup(true);
@@ -369,11 +370,9 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                         value={inputItem[item?.name]?.value}
                         onBlur={() => {
                           const isEmpty = _.isEmpty(
-                            //@ts-ignore
                             inputItem[item?.name]?.value
                           );
                           const isInvalid =
-                            //@ts-ignore
                             inputItem[item?.name]?.value?.length < 3;
                           const error = isEmpty || isInvalid;
                           const errorType = isEmpty
@@ -382,9 +381,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                             ? 'invalid'
                             : '';
                           item?.name !== 'description' &&
-                            //@ts-ignore
                             inputMethods[item?.name]({
-                              //@ts-ignore
                               value: inputItem[item?.name]?.value,
                               error,
                               errorType,
@@ -545,111 +542,110 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         customers: '-',
         actions:
           loggedInUserType === 'principal' ? (
-            // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            //   {createAndEditCategoryPopup(item, false)}
-            //   <Popup
-            //     trigger={
-            //       <View
-            //         style={[
-            //           {
-            //             borderRadius: 4,
-            //             marginLeft: 10,
-            //             borderWidth: 1,
-            //             borderColor: 'transparent',
-            //             width: 30,
-            //             height: 30,
-            //             flexDirection: 'row',
-            //             justifyContent: 'center',
-            //             alignItems: 'center',
-            //           },
-            //           selectedId === item?.id && {
-            //             ...theme.filterButton.selected,
-            //           },
-            //         ]}
-            //       >
-            //         <Icon
-            //           type={'entypo'}
-            //           name={'dots-three-vertical'}
-            //           size={16}
-            //           color={
-            //             selectedId === item?.id
-            //               ? theme.filterButton.selected.borderColor
-            //               : theme.filter.text
-            //           }
-            //         />
-            //       </View>
-            //     }
-            //     open={open}
-            //     onOpen={() => {
-            //       setSelectedId(item?.id);
-            //       setOpen(true);
-            //     }}
-            //     onClose={() => {
-            //       setSelectedId(0);
-            //       setOpen(false);
-            //     }}
-            //     arrowStyle={{
-            //       color: theme.enableEdit ? '#808285' : 'transparent',
-            //     }}
-            //     position={['bottom right', 'bottom left', 'top center']}
-            //   >
-            //     {selectedId === item?.id && (
-            //       <View
-            //         style={[
-            //           styles.popupContainer,
-            //           {
-            //             borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-            //             backgroundColor: theme.enableEdit
-            //               ? '#21222b'
-            //               : theme.primary,
-            //           },
-            //         ]}
-            //       >
-            //         <View style={styles.subContainer}>
-            //           {createAndEditCategoryPopup(item, true)}
-            //         </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {createAndEditCategoryPopup(item, false)}
+              <Popup
+                trigger={
+                  <View
+                    style={[
+                      {
+                        borderRadius: 4,
+                        marginLeft: 10,
+                        borderWidth: 1,
+                        borderColor: 'transparent',
+                        width: 30,
+                        height: 30,
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                      selectedId === item?.id && {
+                        ...theme.filterButton.selected,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type={'entypo'}
+                      name={'dots-three-vertical'}
+                      size={16}
+                      color={
+                        selectedId === item?.id
+                          ? theme.filterButton.selected.borderColor
+                          : theme.filter.text
+                      }
+                    />
+                  </View>
+                }
+                open={open}
+                onOpen={() => {
+                  setSelectedId(item?.id);
+                  setOpen(true);
+                }}
+                onClose={() => {
+                  setSelectedId(0);
+                  setOpen(false);
+                }}
+                arrowStyle={{
+                  color: theme.enableEdit ? '#808285' : 'transparent',
+                }}
+                position={['bottom right', 'bottom left', 'top center']}
+              >
+                {selectedId === item?.id && (
+                  <View
+                    style={[
+                      styles.popupContainer,
+                      {
+                        borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                        backgroundColor: theme.enableEdit
+                          ? '#21222b'
+                          : theme.primary,
+                      },
+                    ]}
+                  >
+                    <View style={styles.subContainer}>
+                      {createAndEditCategoryPopup(item, true)}
+                    </View>
 
-            //         <Hoverable>
-            //           {({ hovered }) => (
-            //             <TouchableOpacity
-            //               style={[
-            //                 styles.subContainer,
-            //                 {
-            //                   backgroundColor: hovered
-            //                     ? theme.enableEdit
-            //                       ? theme.input.label
-            //                       : '#4481B41A'
-            //                     : 'transparent',
-            //                 },
-            //               ]}
-            //               onPress={() => {}}
-            //             >
-            //               <CustomSvg
-            //                 svg={SVGS.DeleteIcon}
-            //                 colors={{
-            //                   fill: '#DD360C',
-            //                 }}
-            //               />
-            //               <Text
-            //                 style={[
-            //                   {
-            //                     fontSize: 16,
-            //                     marginLeft: 5,
-            //                     color: '#DD360C',
-            //                     ...theme.fontConfig.regular,
-            //                   },
-            //                 ]}
-            //               >
-            //                 Delete
-            //               </Text>
-            //             </TouchableOpacity>
-            //           )}
-            //         </Hoverable>
-            //       </View>
-            //     )}
-            //   </Popup>
-            // </View>
-            null
+                    <Hoverable>
+                      {({ hovered }) => (
+                        <TouchableOpacity
+                          style={[
+                            styles.subContainer,
+                            {
+                              backgroundColor: hovered
+                                ? theme.enableEdit
+                                  ? theme.input.label
+                                  : '#4481B41A'
+                                : 'transparent',
+                            },
+                          ]}
+                          onPress={() => {}}
+                        >
+                          <CustomSvg
+                            svg={SVGS.DeleteIcon}
+                            colors={{
+                              fill: '#DD360C',
+                            }}
+                          />
+                          <Text
+                            style={[
+                              {
+                                fontSize: 16,
+                                marginLeft: 5,
+                                color: '#DD360C',
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            Delete
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </Hoverable>
+                  </View>
+                )}
+              </Popup>
+            </View>
           ) : null,
       };
     });

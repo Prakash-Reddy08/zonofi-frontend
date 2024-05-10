@@ -326,6 +326,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     <Hoverable>
       {({ hovered }) => (
         <CustomPopUp
+          open={popup}
           onOpen={() => setPopup(true)}
           onClose={() => setPopup(false)}
           icon={
