@@ -50,7 +50,8 @@ export type ZoeyPOListColumnKey =
   | 'poNo'
   | 'orderDate'
   | 'skuCount'
-  | 'orderedValue';
+  | 'orderedValue'
+  | 'action';
 
 export type ChatActionCreateInvoiceColumnKey =
   | 'skuCode'
