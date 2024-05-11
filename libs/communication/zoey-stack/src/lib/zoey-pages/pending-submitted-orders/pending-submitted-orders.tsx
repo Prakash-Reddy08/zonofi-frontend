@@ -242,6 +242,7 @@ export const PendingSubmittedOrders: React.FC<
                 }}
                 onClick={(e) => {
                   dispatch(closeZoeyDrawer());
+                  dispatch(updateZoeyScreen('chat'));
                   dispatch(
                     updateChatActionDrawer({
                       open: true,
