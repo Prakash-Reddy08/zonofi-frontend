@@ -497,7 +497,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                 }
               }}
             >
-              {item?.childrenData && item?.childrenData?.length > 0 && (
+              {/* {item?.childrenData && item?.childrenData?.length > 0 && (
                 <Icon
                   type={'antdesign'}
                   name={
@@ -507,7 +507,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   size={12}
                   style={{ marginRight: 4 }}
                 />
-              )}
+              )} */}
               <Text
                 style={{
                   marginLeft: 4,
@@ -531,9 +531,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
           </View>
         ),
         code: item?.categoryCode,
-
+        parentCategory: item?.parentData?.categoryName ?? '-',
         products: item?.productCount,
-        customers: '-',
         actions:
           loggedInUserType === 'principal' ? (
           //   <View style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -122,6 +122,7 @@ export interface CustomHeaderProps {
   extraMessage?: string;
   listItemsDropDownData?: ListItemsDropDown;
   toggleEdit?: () => void;
+  editEnable?: boolean;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -145,6 +146,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraMessage,
   listItemsDropDownData,
   toggleEdit,
+  editEnable,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -152,6 +154,56 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const [shareOpen, setShareOpen] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [popup, setPopup] = useState({
+    active: false,
+    id: '',
+  });
+
+  const getToolTip = (content: JSX.Element, title: string) => (
+    <CustomPopUp
+      icon={content}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      open={popup.active}
+      boxShadow={false}
+      onOpen={() => {
+        toggleEdit && toggleEdit();
+        setPopup({ id: title, active: true });
+      }}
+      onClose={() => {
+        setPopup({ id: '', active: false });
+      }}
+      content={
+        <span
+          style={{
+            backgroundColor: '#9399b0',
+            color: colors.white.color,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+            fontWeight: 600,
+            paddingLeft: 4,
+            paddingRight: 4,
+            paddingTop: 1.1,
+            paddingBottom: 1.8,
+            zIndex: 1000000,
+          }}
+        >
+          {title}
+        </span>
+      }
+      padding={'5px'}
+      borderRadius={6}
+      border={{
+        borderRadius: 6,
+      }}
+      containerStyles={{ borderRadius: 6, zIndex: 1000000 }}
+      arrowStyles={{ marginTop: 4 }}
+    />
+  );
+
+  const isEditActive =
+    popup.active || editEnable || popup.id === 'Edit Categories';
 
   const features = [
     {
@@ -284,20 +336,28 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'edit',
-      content: (
-        <TouchableOpacity
-          onPress={() => toggleEdit && toggleEdit()}
-          style={{ marginRight: 2 }}
+      content: getToolTip(
+        <View
+          style={[
+            styles.toolTip,
+            {
+              borderWidth: isEditActive ? 1.2 : 0,
+              ...(isEditActive ? { borderStyle: 'solid' } : {}),
+              backgroundColor: isEditActive ? '#e8f4fb' : 'transparent',
+              borderColor: isEditActive ? '#78c4ef' : 'transparent',
+            },
+          ]}
         >
           <CustomSvg
             svg={Z_SVGS.PencilLarge}
             colors={{
-              fill: theme.secondary,
+              fill: isEditActive ? '#33A7E8' : '#8691a3',
             }}
             height={25}
             width={25}
           />
-        </TouchableOpacity>
+        </View>,
+        'Edit Categories'
       ),
     },
     {
@@ -496,6 +556,15 @@ const styles = StyleSheet.create({
   },
   margin: {
     marginHorizontal: 6,
+  },
+  toolTip: {
+    height: 38,
+    marginRight: 2,
+    width: 38,
+    borderRadius: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

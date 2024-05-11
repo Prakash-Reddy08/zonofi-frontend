@@ -57,8 +57,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
   selectedTab,
 }) => {
-  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
-  const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
@@ -189,8 +187,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
   const [pageNo, setPageNo] = useState(1);
-  const pagination = useAppSelector(getPaginationKey);
-  const [pageDetails, setPageSize] = useState(pagination);
+  const [pageDetails, setPageSize] = useState(20);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -252,22 +249,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       workspaceId: workspaceId,
       searchKey: searchTerm,
     };
-
-    try {
-      if (searchTerm) {
-        if (eventType === 'searchTerm') {
-          await search(params);
-        } else {
-          // const res = await searchEnter(params);
-          // if (res?.data?.divisions) {
-          //   setIsSearchShow(true);
-          // }
-        }
-      }
-    } catch (error) {
-      // Handle any errors that occur during the search
-      console.error('Error occurred during search:', error);
-    }
   };
 
   useEffect(() => {
@@ -329,41 +310,37 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
               style={[
                 styles.buttonStyle,
                 {
-                  width: 135,
+                  width: 140,
                   backgroundColor:
                     hovered || popup
-                      ? theme.enableEdit
-                        ? 'rgb(33, 34, 43)'
-                        : '#4481B41A'
-                      : 'transparent',
+                      ?  '#e8f4fb' : 'transparent',
                   borderColor:
                     hovered || popup
-                      ? theme.enableEdit
-                        ? '#474747'
-                        : '#4481B480'
-                      : 'transparent',
+                      ?  '#78c4ef' : 'transparent',
                 },
               ]}
             >
               <View
                 style={{
-                  backgroundColor: '#4481B4',
+                  backgroundColor: '#33A7E8',
                   borderRadius: 15,
                   flexDirection: 'row',
                   justifyContent: 'center',
                   alignItems: 'flex-end',
-                  marginRight: 3,
-                  paddingBottom: 1.2,
-                  height: 20,
-                  width: 20,
+                  marginRight: 4,
+                  paddingBottom: 0.3,
+                  height: 18,
+                  width: 18,
                 }}
               >
                 <span style={{ color: '#fff' }}>+</span>
               </View>
               <Text
                 style={{
-                  color: theme.enableEdit ? theme.input.label : '#4481B4',
+                  color: '#33A7E8',
                   fontFamily: theme.fontConfig.medium.fontFamily,
+                  fontSize: 16,
+                  marginBottom: 3
                 }}
               >
                 Add Category
@@ -533,13 +510,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           }
           heading={{ text: 'Categories' }}
           pagination={{
-            startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
-            endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
-            totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
+            startRecord:  0,
+            endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
+            totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              listDivisionAPIResponse?.data?.totalRecords / pageDetails
+              categoriesResponse?.data?.categoriesCount / pageDetails
             ),
             setPageSize: onSelectPage,
             pageSize: pageDetails,
@@ -553,10 +530,10 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
-            searchData: searchResponse?.data?.divisions,
+            searchData: [],
             showSearchCard: showSearchCard,
             placeholderText: 'Search by Category Name, Category Code ....',
-            isLoading: searchResponse?.isLoading,
+            isLoading: false,
           }}
           iconViewColor={theme.table.linearGradient.primary}
           extraJSXElements={
@@ -645,7 +622,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     height: 38,
     width: 135,
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderRadius: 4,
     borderStyle: 'solid',
   },
