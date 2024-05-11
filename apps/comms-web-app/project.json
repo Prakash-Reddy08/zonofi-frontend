@@ -53,7 +53,7 @@
       "executor": "@nx/webpack:dev-server",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "hmr": false,
+        "hmr": true,
         "watch": true,
         "liveReload": false,
         "port": 4202
@@ -86,6 +86,9 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "comms-web-app:build",
+        "hmr": true,
+        "watch": true,
+        "liveReload": false,
         "port": 4202
       },
       "configurations": {
