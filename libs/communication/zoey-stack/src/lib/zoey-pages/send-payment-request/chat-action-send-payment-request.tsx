@@ -138,7 +138,13 @@ export const ChatActionSendPaymentRequest: React.FC<
           <div className="zoey-pending-invoices-header">
             <div
               className="zoey-pending-invoices-header-action"
-              onClick={() => dispatch(updateZoeyScreen('chat'))}
+              onClick={() => {
+                if (mode.view === 'select') {
+                  dispatch(updateZoeyScreen('chat'));
+                } else {
+                  setMode({ ...mode, view: 'select' });
+                }
+              }}
             >
               <COMMS_SVGS.RightArrow className="arrow" />
               <span
