@@ -37,6 +37,8 @@ export const PendingDraftOrders: React.FC<any> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const columnConfig = useAppSelector(getConfigByTableKey('zoeyPOList'));
 
+  console.log(columnConfig, 'DRAFT ORDER COLUMN CONFIG');
+
   const [pageNo, setPageNo] = useState(1);
   const [poOrderList, setPoOrderList] = useState<PoFile[]>([]);
 
@@ -46,8 +48,8 @@ export const PendingDraftOrders: React.FC<any> = () => {
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
   const [acceptedOrderIds, setAcceptedOrderIds] = useState<string[]>([]);
   const [selectedEntityId, setSelectedEntityId] = useState<string | number>(0);
-
   const columns = useReactTableCell(columnConfig);
+  console.log(columns, 'DRAFT COLUMNS DATA');
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {

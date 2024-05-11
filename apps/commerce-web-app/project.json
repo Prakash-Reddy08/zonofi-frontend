@@ -50,8 +50,8 @@
       "executor": "@nx/webpack:dev-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true,
-        "watch": true,
+        "hmr": false,
+        "watch": false,
         "liveReload": false,
         "port": 4201
       },
@@ -82,8 +82,8 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true,
-        "watch": true,
+        "hmr": false,
+        "watch": false,
         "liveReload": false,
         "port": 4201
       },
