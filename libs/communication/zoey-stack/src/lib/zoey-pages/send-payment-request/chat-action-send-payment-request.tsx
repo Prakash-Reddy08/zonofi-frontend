@@ -112,6 +112,7 @@ export const ChatActionSendPaymentRequest: React.FC<
     const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
       amount: item.invoiceAmount,
       inviteId: item.inviteId,
+      invoiceId: item.id,
     }));
 
     const data: SendPaymentRequestMessage = {
