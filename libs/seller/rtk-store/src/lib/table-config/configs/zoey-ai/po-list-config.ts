@@ -21,4 +21,7 @@ export const zoeyPOListConfig: Record<ZoeyPOListColumnKey, ColumnConfig> = {
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
+  action: {
+    name: '',
+  },
 };
