@@ -57,7 +57,7 @@ export interface ProductFormDetails {
   cfas?: Location[];
   manufacturingDate?: string;
   expiryDate: string;
-  category: string;
+  category: DropdownInputProps;
   warrentyInformation?: string;
 
   expiryBeforeAfter: DropdownInputProps;

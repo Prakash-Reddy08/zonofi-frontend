@@ -13,7 +13,7 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
@@ -42,6 +42,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
 
 import { Hoverable } from 'react-native-web-hover';
@@ -52,6 +53,12 @@ export interface CategoryProps {
   setSelectedTab: React.Dispatch<number>;
   selectedTab: number;
 }
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+}
 
 export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
@@ -60,6 +67,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
+  const [categoriesObjData, setCategoryObjectData] = useState<CategoryItem>();
+  const [extendedIds, setExtendedIds] = useState<number[]>([]);
+  const [categoryRootList, setCategoryRootList] = useState<CategoryObj[]>([]);
+  const [categoryChildList, setCategoryChildList] = useState<CategoryObj[]>([]);
+
   const tabs = ['Products', 'Categories'];
 
   const [createCategory, createCategoryResponse] =
@@ -80,41 +92,34 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     errorType: '',
   });
 
-  React.useEffect(() => {
-    if (
-      categoriesResponse?.data &&
-      categoriesResponse?.isSuccess &&
-      !_.isEmpty(categoriesResponse?.data?.categories)
-    ) {
-      let categoriesObjData: CategoryItem = {};
-      categoriesResponse?.data?.categories.forEach((item) => {
-        categoriesObjData = {
-          ...categoriesObjData,
-          [item?.id]: {
-            id: item?.id,
-            categoryName: item?.translations[0]?.name,
-            categoryCode: item?.translations[0]?.categoryCode,
-            productCount: item?.productVariants?.length,
-          },
-        };
-      });
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation();
+  const [popup, setPopup] = useState(false);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-      const categoriesRoots = categoriesResponse?.data?.categories.map(
-        (item) => ({
-          id: item?.id,
-          categoryName: item?.translations[0]?.name,
-          categoryCode: item?.translations[0]?.categoryCode,
-          productCount: item?.productVariants?.length,
-          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
-          parentData: categoriesObjData[item?.parent?.id] ?? null,
-        })
-      );
-      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
-        (x) => x?.parentData === null
-      );
-      setCategoriesList(rootCategories);
-    }
-  }, [categoriesResponse]);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+
+  const [pageNo, setPageNo] = useState(1);
+  const [pageDetails, setPageSize] = useState(20);
+  const searchTerm = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+
+  const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
+
 
   const categoryFileds: CreateCategoryDropDown = {
     categoryName: {
@@ -176,27 +181,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     description: setDescription,
   };
 
-  const [isSearchShow, setIsSearchShow] = useState(false);
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const loggedInUserType = useGetLoggedInUserType();
-  const location = useLocation();
-  const [popup, setPopup] = useState(false);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const sellerWorkspaceId = selectedPrincipal?.sellerId;
-
-  const [pageNo, setPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(20);
-  const searchTerm = useAppSelector(getSearchKey);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('');
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-
-  const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
   const getData = () => {
     getCategories({
@@ -209,6 +193,48 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       sortOrder: sortBy,
     });
   };
+
+  React.useEffect(() => {
+    if (
+      categoriesResponse?.data &&
+      categoriesResponse?.isSuccess &&
+      !_.isEmpty(categoriesResponse?.data?.categories)
+    ) {
+      let categoriesObjData: CategoryItem = {};
+      categoriesResponse?.data?.categories.forEach((item) => {
+        categoriesObjData = {
+          ...categoriesObjData,
+          [item?.id]: {
+            id: item?.id,
+            categoryName: item?.translations[0]?.name,
+            categoryCode: item?.translations[0]?.categoryCode,
+            productCount: item?.productVariants?.length,
+            childData: item?.children,
+          },
+        };
+      });
+      setCategoryObjectData(categoriesObjData);
+      const categoriesRoots = categoriesResponse?.data?.categories.map(
+        (item) => ({
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+          productCount: item?.productVariants?.length,
+          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          parentData: categoriesObjData[item?.parent?.id] ?? null,
+        })
+      );
+      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+      const childCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData !== null
+      );
+      setCategoriesList(rootCategories);
+      setCategoryChildList(childCategories);
+    }
+  }, [categoriesResponse]);
+
 
   useEffect(() => {
     if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
@@ -229,6 +255,12 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       });
       setPopup(false);
       getData();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Category Created Successfully',
+        title: ToastType.SUCCESS,
+      });
     }
   }, [createCategoryResponse]);
 
@@ -311,12 +343,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 styles.buttonStyle,
                 {
                   width: 140,
-                  backgroundColor:
-                    hovered || popup
-                      ?  '#e8f4fb' : 'transparent',
-                  borderColor:
-                    hovered || popup
-                      ?  '#78c4ef' : 'transparent',
+                  backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                 },
               ]}
             >
@@ -340,7 +368,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                   color: '#33A7E8',
                   fontFamily: theme.fontConfig.medium.fontFamily,
                   fontSize: 16,
-                  marginBottom: 3
+                  marginBottom: 3,
                 }}
               >
                 Add Category
@@ -510,7 +538,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           }
           heading={{ text: 'Categories' }}
           pagination={{
-            startRecord:  0,
+            startRecord: 0,
             endRecord: categoriesResponse?.data?.categoriesCount ?? 0,
             totalRecords: categoriesResponse?.data?.categoriesCount ?? 0,
             setPageNo: setPageNo,
@@ -562,7 +590,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSortDirection={setSortDirection}
             sortBy={sortBy}
             columnConfig={categoryColumnConfig}
+            categoriesObjData={categoriesObjData}
             loadData={getData}
+            setToastMsg={setToastMsg}
+            setExtendedIds={setExtendedIds}
+            extendedIds={extendedIds}
+            setCategoryRootList={setCategoryRootList}
+            categoryRootList={categoryRootList}
+            categoryChildList={categoryChildList}
           />
         ) : (
           <EmptyView
@@ -572,6 +607,15 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             minHeight="83vh"
           />
         )}
+        <Toast
+          open={toastMsg.toast}
+          setToast={() =>
+            setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+          }
+          title={toastMsg.title}
+          description={toastMsg.msg}
+          toastType={toastMsg.toastType}
+        />
       </LinearGradientCard>
     </LinearGradientCard>
   );

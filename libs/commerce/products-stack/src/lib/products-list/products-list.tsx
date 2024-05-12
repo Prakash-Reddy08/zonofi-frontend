@@ -333,18 +333,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               image: (
                 <TouchableOpacity
                   onPress={() => {
-                    if (selectedIds?.includes(product?.productVariantId)) {
-                      setSelectedIds(
-                        selectedIds.filter(
-                          (x) => x !== product?.productVariantId
-                        )
-                      );
-                    } else {
-                      setSelectedIds([
-                        ...selectedIds,
-                        product?.productVariantId,
-                      ]);
+                    if (_.isEmpty(product?.categoryCode)) {
+                      if (selectedIds?.includes(product?.productVariantId)) {
+                        setSelectedIds(
+                          selectedIds.filter(
+                            (x) => x !== product?.productVariantId
+                          )
+                        );
+                      } else {
+                        setSelectedIds([
+                          ...selectedIds,
+                          product?.productVariantId,
+                        ]);
+                      }
                     }
+                  
                   }}
                   style={{
                     paddingRight: 20,
@@ -353,14 +356,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 >
                   <Image
                     source={{
-                      uri: selectedIds?.includes(product?.productVariantId)
+                      uri:  selectedIds?.includes(product?.productVariantId)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
                     }}
-                    style={{
+                    style={[{
                       height: 15,
                       width: 15,
-                    }}
+                    }, !_.isEmpty(product?.categoryCode) && { backgroundColor: '#999' },]}
                   />
                 </TouchableOpacity>
               ),

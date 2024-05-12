@@ -4,6 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
   Categories,
+  Children,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
@@ -29,6 +30,7 @@ interface Category {
   categoryName: string;
   categoryCode: string;
   productCount?: number;
+  childData?:  Children[]
 }
 
 export type CategoryItem = {
@@ -37,10 +39,12 @@ export type CategoryItem = {
 
 export interface CategoryObj {
   id: number;
+  parentId?: number;
+  isSubChild?: boolean;
   categoryName: string;
   categoryCode: string;
-  productCount?: number;
-  childrenData: Category[] | undefined;
+  productCount?: number | undefined;
+  childrenData?: Category[] | undefined;
   parentData: Category | null;
 }
 
