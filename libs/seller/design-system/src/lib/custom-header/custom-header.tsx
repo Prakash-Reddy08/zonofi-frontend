@@ -168,7 +168,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       open={popup.active}
       boxShadow={false}
       onOpen={() => {
-        toggleEdit && toggleEdit();
         setPopup({ id: title, active: true });
       }}
       onClose={() => {
@@ -337,16 +336,21 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'edit',
       content: getToolTip(
-        <View
-          style={[
-            styles.toolTip,
-            {
-              borderWidth: isEditActive ? 1.2 : 0,
-              ...(isEditActive ? { borderStyle: 'solid' } : {}),
-              backgroundColor: isEditActive ? '#e8f4fb' : 'transparent',
-              borderColor: isEditActive ? '#78c4ef' : 'transparent',
-            },
-          ]}
+        <div
+          style={{
+            height: 38,
+            marginRight: 2,
+            width: 38,
+            borderRadius: 5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: isEditActive ? 1.2 : 0,
+            ...(isEditActive ? { borderStyle: 'solid' } : {}),
+            backgroundColor: isEditActive ? '#e8f4fb' : 'transparent',
+            borderColor: isEditActive ? '#78c4ef' : 'transparent',
+          }}
+          onClick={() => toggleEdit && toggleEdit()}
         >
           <CustomSvg
             svg={Z_SVGS.PencilLarge}
@@ -356,7 +360,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             height={25}
             width={25}
           />
-        </View>,
+        </div>,
         'Edit Categories'
       ),
     },
@@ -562,7 +566,7 @@ const styles = StyleSheet.create({
     marginRight: 2,
     width: 38,
     borderRadius: 5,
-    flexDirection: 'row',
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   },

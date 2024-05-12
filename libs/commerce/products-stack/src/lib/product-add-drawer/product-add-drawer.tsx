@@ -111,7 +111,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       },
       packSize: '',
       boxQty: '',
-      category: '',
+      category: {
+        value: '',
+        label: '',
+      },
       currentStock: '',
       cfaInventory: '',
       sales: '',
@@ -168,6 +171,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     {
       value: string;
       label: string;
+      child: boolean;
     }[]
   >([]);
 
@@ -327,9 +331,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       name: productDetails?.title,
       productVariants: [productVariant],
       customFields: {},
-      categories: [{
-        category: productDetails?.category
-      }],
+      categories: [
+        {
+          category: productDetails?.category?.label,
+        },
+      ],
       productAttributes: [
         {
           baseUom: productDetails?.uom?.value ?? '0',
@@ -459,16 +465,30 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       });
     }
     if (name === 'category') {
-      const categoryName = categoryOptions?.find((x) => x?.label === e)?.label
+      const category = categoryOptions?.find((x) => x?.value === e);
       setProductDetails((prevState) => {
         return {
           ...prevState,
-          category: categoryName ?? '',
-        }
-      })
+          category: {
+            label:  category?.label ?? '',
+            value: category?.value ?? '',
+          }
+        };
+      });
     }
 
-    
+    if (name === 'subCategory') {
+      const category = subCategariesOptions?.find((x) => x?.value === e);
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          category: {
+            label:  category?.label ?? '',
+            value: category?.value ?? '',
+          }
+        };
+      });
+    }
 
     if (name === 'division') {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
@@ -501,8 +521,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           };
         });
       }
-
-    
     }
 
     setFormEdited(true);
@@ -684,7 +702,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             `${details?.division?.[0]?.headDivision?.name} (${details?.division?.[0]?.name})` ??
             '',
         },
-        category: details?.categoryName,
+        category: {
+          label: details?.categoryName ?? '',
+          value: details?.categoryCode ?? '',
+        } ,
         collection: '',
         pts: details?.price
           ? isBulkEdit
@@ -847,6 +868,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           id: item?.id,
           categoryName: item?.translations[0]?.name,
           categoryCode: item?.translations[0]?.categoryCode,
+          childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
       );
@@ -855,7 +877,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       );
 
       const parentCategoriesList = parentCategories?.map((category) => {
-        return { label: category.categoryName, value: category.categoryCode };
+        return {
+          label: category.categoryName,
+          value: category.categoryCode,
+          child: category?.childrenData?.length > 0,
+        };
       });
       setCategoryOptions(parentCategoriesList);
     }

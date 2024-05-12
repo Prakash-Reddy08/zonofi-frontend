@@ -68,9 +68,9 @@ interface isOpenDrawerProps {
 
 interface TostMsg {
   toast: boolean;
-  toastType: ToastType,
-  msg: string,
-  title: string,
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -792,11 +792,11 @@ export const ProductsScreen: React.FC = () => {
                 pageSize: pageSize,
               }}
               tabs={{
-                setSelectedTab: (e) =>  {
-                 setSelectedIds([])
-                  setCategoryEdit(false)
-                  setSelectedTab(e)
-                } ,
+                setSelectedTab: (e) => {
+                  setSelectedIds([]);
+                  setCategoryEdit(false);
+                  setSelectedTab(e);
+                },
                 selectedTab: selectedTab,
                 tabContent: tabs,
               }}
@@ -972,7 +972,9 @@ export const ProductsScreen: React.FC = () => {
       />
       <Toast
         open={toastMsg.toast}
-        setToast={() => setToastMsg({ ...toastMsg, toast: true })}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}

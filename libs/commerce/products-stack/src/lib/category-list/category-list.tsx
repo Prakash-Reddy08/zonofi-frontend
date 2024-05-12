@@ -7,6 +7,7 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useGetLoggedInUserType,
+  useGetCategoriesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -15,24 +16,33 @@ import {
   ColumnKey,
   CustomPopUp,
   CustomSvg,
-  Environment,
   ThemeContext,
   colors,
   fontConfig,
-  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { TextField } from '@mui/material';
 import _ from 'lodash';
-import { CategoryObj } from '../product-category-map/product-category-map';
+import {
+  CategoryItem,
+  CategoryObj,
+} from '../product-category-map/product-category-map';
 
 /* eslint-disable-next-line */
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+}
+
 export interface CategoryListProps {
   data: CategoryObj[];
   setSortBy: (value: string) => void;
@@ -42,13 +52,13 @@ export interface CategoryListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   onClickEdit?: (id: number) => any;
   loadData: () => void;
-}
-
-interface Category {
-  id: number;
-  categoryName: string;
-  categoryCode: string;
-  productCount?: number;
+  categoriesObjData: CategoryItem;
+  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  setExtendedIds: React.Dispatch<React.SetStateAction<number[]>>;
+  extendedIds: number[];
+  setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
+  categoryRootList: CategoryObj[];
+  categoryChildList: CategoryObj[]
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -60,62 +70,142 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   columnConfig,
   onClickEdit,
   loadData,
+  categoriesObjData,
+  setToastMsg,
+  setExtendedIds,
+  extendedIds,
+  setCategoryRootList,
+  categoryRootList,
+  categoryChildList
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [open, setOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState(0);
+  const [popup_, setPopup_] = useState({
+    open: false,
+    id: '',
+  });
+  const [popup, setPopup] = useState({
+    open: false,
+    id: '',
+  });
+  const [editPopup, setEditPopup] = useState({
+    open: false,
+    id: '',
+  });
+
+  const [getCategoryByCode, getCategoryByCodeResponse] =
+    useGetCategoriesMutation();
+
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [updateCategory, updateCategoryResponse] =
     useUpdateCategoriesMutation();
   const [selectedRowId, setSelectedRowId] = useState(0);
-  const [selectedPopupId, setSelectedPopupId] = useState(0);
-
-  const [extendedIds, setExtendedIds] = useState<number[]>([]);
-  const [popup, setPopup] = useState(false);
-  const [categoryName, setCategoryName] = useState({
-    value: '',
-    error: false,
-    errorType: '',
-  });
-  const [categoryCode, setCategoryCode] = useState({
-    value: '',
-    error: false,
-    errorType: '',
-  });
-
-  const [description, setDescription] = useState({
-    error: false,
-    errorType: '',
-    value: '',
-  });
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
+  function findUncommon(list1: number[], list2: number[]) {
+    return [
+      ...list1.filter((num) => !list2.includes(num)),
+      ...list2.filter((num) => !list1.includes(num)),
+    ];
+  }
+
   React.useEffect(() => {
-    const setOperations = () => {
-      setCategoryName({
-        error: false,
-        value: '',
-        errorType: '',
-      });
-      setCategoryCode({
-        error: false,
-        value: '',
-        errorType: '',
-      });
-      setPopup(false);
-      loadData();
-    };
-    if (createCategoryResponse?.data && createCategoryResponse?.isSuccess) {
-      setOperations();
+    if (_.isEmpty(categoryRootList)) {
+      setCategoryRootList && setCategoryRootList(data);
+    } else {
+
+      const updatedCategoriesData_: CategoryObj[] = categoryRootList?.map(
+        (x) => {
+          const categoryName =
+            data?.find((y) => y?.id === x?.id)?.categoryName ?? '';
+          const categoryCode =
+            data?.find((y) => y?.id === x?.id)?.categoryCode ?? '';
+          if (_.isEmpty(categoryName)) {
+            return x;
+          } else {
+            const updatedObj = {
+              ...x,
+              categoryName,
+              categoryCode,
+            };
+            return updatedObj;
+          }
+        }
+      );
+
+      const updatedCategoriesData: CategoryObj[] = updatedCategoriesData_?.map(
+        (x) => {
+          const categoryName =
+          categoryChildList?.find((y) => y?.id === x?.id)?.categoryName ?? '';
+          const categoryCode =
+          categoryChildList?.find((y) => y?.id === x?.id)?.categoryCode ?? '';
+          if (_.isEmpty(categoryName)) {
+            return x;
+          } else {
+            const updatedObj = {
+              ...x,
+              categoryName,
+              categoryCode,
+            };
+            return updatedObj;
+          }
+        }
+      );
+
+      const list1 = updatedCategoriesData?.map((x) => x.id);
+      const list2 = data?.map((x) => x.id);
+
+      const newIds = findUncommon(list1, list2);
+      const newData = data?.filter((x) => newIds?.includes(x?.id));
+      setCategoryRootList([...newData, ...updatedCategoriesData]);
     }
-    if (updateCategoryResponse?.data && updateCategoryResponse?.isSuccess) {
-      setOperations();
+  }, [data]);
+
+  React.useEffect(() => {
+    if (createCategoryResponse?.data?.id && createCategoryResponse?.isSuccess) {
+      loadData();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Created Sub-Category Successfully',
+        title: ToastType.SUCCESS,
+      });
+    } else if (
+      createCategoryResponse?.isError ||
+      (createCategoryResponse?.isSuccess &&
+        _.isUndefined(createCategoryResponse?.data?.id))
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Somthing Went Wrong',
+        title: ToastType.ERROR,
+      });
+    }
+    if (updateCategoryResponse?.data?.id && updateCategoryResponse?.isSuccess) {
+      loadData();
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Category Updated Successfully',
+        title: ToastType.SUCCESS,
+      });
+    } else if (
+      updateCategoryResponse?.isError ||
+      (updateCategoryResponse?.isSuccess &&
+        _.isUndefined(updateCategoryResponse?.data?.id))
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.SUCCESS,
+        msg: 'Category Updated Successfully',
+        title: ToastType.SUCCESS,
+      });
     }
   }, [createCategoryResponse, updateCategoryResponse]);
 
@@ -128,12 +218,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       disabled: false,
       errorType: '',
       required: true,
-      onChange: (val) => {
-        setCategoryName({
-          ...categoryName,
-          value: val,
-        });
-      },
     },
     code: {
       id: 2,
@@ -143,12 +227,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       disabled: false,
       errorType: '',
       required: true,
-      onChange: (val) => {
-        setCategoryCode({
-          ...categoryCode,
-          value: val,
-        });
-      },
     },
     description: {
       id: 3,
@@ -158,25 +236,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       disabled: false,
       errorType: '',
       required: false,
-      onChange: (val) => {
-        setDescription({
-          ...description,
-          value: val,
-        });
-      },
     },
-  };
-
-  const inputItem: any = {
-    subCategoryName: categoryName,
-    code: categoryCode,
-    description: description,
-  };
-
-  const inputMethods: any = {
-    subCategoryName: setCategoryName,
-    code: setCategoryCode,
-    description: setDescription,
   };
 
   const columns = useReactTableCell(
@@ -187,284 +247,324 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     SVGS.SortIcon
   );
 
-  const createAndEditCategoryPopup = (item: CategoryObj, isEdit?: boolean) => (
-    <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => {
-            setSelectedPopupId(item?.id);
-            setPopup(true);
-            isEdit &&
+  const CreateAndEditCategoryPopup = ({ item, isEdit, defaultOpen }) => {
+    const [categoryName, setCategoryName] = useState({
+      value: '',
+      error: false,
+      errorType: '',
+    });
+    const [categoryCode, setCategoryCode] = useState({
+      value: '',
+      error: false,
+      errorType: '',
+    });
+    const [description, setDescription] = useState({
+      error: false,
+      errorType: '',
+      value: '',
+    });
+
+    const inputItem: any = {
+      subCategoryName: categoryName,
+      code: categoryCode,
+      description: description,
+    };
+
+    const inputMethods: any = {
+      subCategoryName: setCategoryName,
+      code: setCategoryCode,
+      description: setDescription,
+    };
+    const isButtonEnabled =
+      categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
+
+    React.useEffect(() => {
+      if (isEdit) {
+        setCategoryName({
+          ...categoryName,
+          value: item?.categoryName,
+        });
+        setCategoryCode({
+          ...categoryCode,
+          value: item?.categoryCode,
+        });
+      }
+    }, []);
+
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup?.id === item?.id?.toString() || defaultOpen}
+            onOpen={() => {
+              setPopup({
+                open: true,
+                id: item?.id?.toString(),
+              });
+            }}
+            onClose={() => {
+              setPopup({
+                open: false,
+                id: '',
+              });
+              setEditPopup({
+                open: false,
+                id: '',
+              });
               setCategoryName({
-                ...categoryName,
-                value: item?.categoryName,
+                error: false,
+                value: '',
+                errorType: '',
               });
-            isEdit &&
               setCategoryCode({
-                ...categoryCode,
-                value: item?.categoryCode,
+                error: false,
+                value: '',
+                errorType: '',
               });
-          }}
-          onClose={() => {
-            setSelectedPopupId(0);
-            setPopup(false);
-            setCategoryName({
-              error: false,
-              value: '',
-              errorType: '',
-            });
-            setCategoryCode({
-              error: false,
-              value: '',
-              errorType: '',
-            });
-          }}
-          icon={
-            isEdit ? (
+            }}
+            icon={
+              !defaultOpen ? (
+                <View
+                  style={[
+                    styles.buttonStyle,
+                    {
+                      width: 165,
+                      marginBottom: 1.5,
+                      backgroundColor:
+                        hovered || popup?.id === item?.id?.toString()
+                          ? '#e8f4fb'
+                          : 'transparent',
+                      borderColor:
+                        hovered || popup?.id === item?.id?.toString()
+                          ? '#78c4ef'
+                          : 'transparent',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{ color: '#33A7E8', fontSize: 26, marginRight: 3 }}
+                  >
+                    +
+                  </Text>
+                  <Text
+                    style={{
+                      color: '#33A7E8',
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                      fontSize: 14,
+                    }}
+                  >
+                    Add Sub-Category
+                  </Text>
+                </View>
+              ) : (
+                <View />
+              )
+            }
+            iconStyles={{
+              padding: isEdit ? 0 : 10,
+              marginHorizontal: isEdit ? 0 : 2,
+              marginVertical: isEdit ? 0 : 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
               <View
                 style={[
-                  styles.subContainer,
                   {
-                    backgroundColor:
-                      hovered && selectedPopupId === item?.id
-                        ? theme.enableEdit
-                          ? theme.input.label
-                          : '#4481B41A'
-                        : 'transparent',
+                    borderColor: colors.chineseWhite.primary,
                   },
+                  styles.modelContainer,
                 ]}
               >
-                <CustomSvg
-                  svg={SVGS.CreateIcon}
-                  colors={{
-                    fill: theme.secondary,
-                  }}
-                />
                 <Text
                   style={[
                     {
                       fontSize: 16,
-                      marginLeft: 5,
-                      color: theme.secondary,
-                      ...theme.fontConfig.regular,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      marginBottom: 16,
                     },
                   ]}
                 >
-                  Edit
+                  {isEdit ? 'Edit Category' : 'Add Sub-Category'}
                 </Text>
-              </View>
-            ) : (
-              <View
-                style={[
-                  styles.buttonStyle,
-                  {
-                    width: 165,
-                    backgroundColor:
-                      (hovered || popup) && selectedPopupId === item?.id
-                        ? theme.enableEdit
-                          ? 'rgb(33, 34, 43)'
-                          : '#4481B41A'
-                        : 'transparent',
-                    borderColor:
-                      (hovered || popup) && selectedPopupId === item?.id
-                        ? theme.enableEdit
-                          ? '#474747'
-                          : '#4481B480'
-                        : 'transparent',
-                  },
-                ]}
-              >
-                <View
-                  style={{
-                    backgroundColor: '#4481B4',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 3,
-                    paddingBottom: 1.2,
-                    height: 20,
-                    width: 20,
-                  }}
-                >
-                  <span style={{ color: '#fff' }}>+</span>
-                </View>
-                <Text
-                  style={{
-                    color: theme.enableEdit ? theme.input.label : '#4481B4',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                  }}
-                >
-                  Add Sub-Category
-                </Text>
-              </View>
-            )
-          }
-          iconStyles={{
-            padding: isEdit ? 0 : 10,
-            marginHorizontal: isEdit ? 0 : 2,
-            marginVertical: isEdit ? 0 : 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
-            backgroundColor: 'inherit',
-          }}
-          event="click"
-          arrow={false}
-          position={['bottom left', 'bottom right']}
-          content={
-            <View
-              style={[
-                {
-                  borderColor: colors.chineseWhite.primary,
-                },
-                styles.modelContainer,
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    marginBottom: 16,
-                  },
-                ]}
-              >
-                {isEdit ? 'Edit Category' : 'Add Sub-Category'}
-              </Text>
-              <View style={{ flexDirection: 'column' }}>
-                {Object.keys(categoryFileds)?.map((key, index) => {
-                  //@ts-ignore
-                  const item = categoryFileds[key];
-                  return (
-                    <View style={{ marginBottom: 16 }}>
-                      <TextField
-                        variant="outlined"
-                        inputProps={{
-                          style: { fontSize: 13 },
-                          maxLength: 100,
-                        }}
-                        InputLabelProps={{ style: { fontSize: 13 } }}
-                        InputProps={{
-                          sx: { borderRadius: '10px' },
-                        }}
-                        label={
-                          isEdit && index === 0 ? 'Category Name' : item?.label
-                        }
-                        name={item?.name}
-                        id={item?.name}
-                        key={item?.id}
-                        placeholder={item?.placeholder}
-                        required={item?.required}
-                        onChange={(e) => item.onChange(e?.target?.value)}
-                        //@ts-ignore
-                        value={inputItem[item?.name]?.value}
-                        onBlur={() => {
-                          const isEmpty = _.isEmpty(
-                            inputItem[item?.name]?.value
-                          );
-                          const isInvalid =
-                            inputItem[item?.name]?.value?.length < 3;
-                          const error = isEmpty || isInvalid;
-                          const errorType = isEmpty
-                            ? 'required'
-                            : isInvalid
-                            ? 'invalid'
-                            : '';
-                          item?.name !== 'description' &&
+                <View style={{ flexDirection: 'column' }}>
+                  {Object.keys(categoryFileds)?.map((key, index) => {
+                    //@ts-ignore
+                    const item = categoryFileds[key];
+                    return (
+                      <View style={{ marginBottom: 16 }}>
+                        <TextField
+                          variant="outlined"
+                          inputProps={{
+                            style: { fontSize: 13 },
+                            maxLength: 100,
+                          }}
+                          InputLabelProps={{ style: { fontSize: 13 } }}
+                          InputProps={{
+                            sx: { borderRadius: '10px' },
+                          }}
+                          label={
+                            isEdit && index === 0
+                              ? 'Category Name'
+                              : item?.label
+                          }
+                          name={item?.name}
+                          id={item?.name}
+                          key={item?.id}
+                          autoFocus={false}
+                          placeholder={item?.placeholder}
+                          required={item?.required}
+                          onChange={(e) =>
                             inputMethods[item?.name]({
-                              value: inputItem[item?.name]?.value,
-                              error,
-                              errorType,
-                            });
-                        }}
-                        disabled={item?.disabled}
-                        style={{
-                          flex: 1,
-                          marginLeft: 5,
-                          marginRight: 5,
-                          borderRadius: 6,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                        error={inputItem[item?.name]?.error}
-                        helperText={
-                          inputItem[item?.name]?.errorType === 'required'
-                            ? 'Required field'
-                            : inputItem[item?.name]?.errorType === 'invalid'
-                            ? 'Invalid'
-                            : null
-                        }
-                      />
-                    </View>
-                  );
-                })}
+                              ...inputItem[item?.name],
+                              value: e.target.value,
+                            })
+                          }
+                          value={inputItem[item?.name]?.value}
+                          onBlur={() => {
+                            const isEmpty = _.isEmpty(
+                              inputItem[item?.name]?.value
+                            );
+                            const isInvalid =
+                              inputItem[item?.name]?.value?.length < 3;
+                            const error = isEmpty || isInvalid;
+                            const errorType = isEmpty
+                              ? 'required'
+                              : isInvalid
+                              ? 'invalid'
+                              : '';
+                            item?.name !== 'description' &&
+                              inputMethods[item?.name]({
+                                value: inputItem[item?.name]?.value,
+                                error,
+                                errorType,
+                              });
+                          }}
+                          disabled={item?.disabled}
+                          style={{
+                            flex: 1,
+                            marginLeft: 5,
+                            marginRight: 5,
+                            borderRadius: 6,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          }}
+                          error={inputItem[item?.name]?.error}
+                          helperText={
+                            inputItem[item?.name]?.errorType === 'required'
+                              ? 'Required field'
+                              : inputItem[item?.name]?.errorType === 'invalid'
+                              ? 'Invalid'
+                              : null
+                          }
+                        />
+                      </View>
+                    );
+                  })}
 
-                <View style={styles.button2}>
-                  <Button
-                    variant={'gradient'}
-                    text={isEdit ? 'Save' : 'Add'}
-                    onPress={() => {
-                      isEdit
-                        ? updateCategory({
-                            languageCode: 'en',
-                            name: categoryName.value,
-                            categoryCode: categoryCode.value,
-                            description: description.value,
-                            categoryId: item?.id,
-                            workspaceId,
-                            sellerWorkspaceId,
-                          })
-                        : createCategory({
-                            workspaceId,
-                            sellerWorkspaceId,
-                            languageCode: 'en',
-                            name: categoryName.value,
-                            categoryCode: categoryCode.value,
-                            description: description.value,
-                            parentId: item?.id,
-                          });
-                    }}
-                    disabled={false}
-                    style={styles.buttonContainer}
-                    gradientColors={Object.values(theme.gradientButton)}
-                    textStyle={[
-                      styles.buttonText,
-                      { fontFamily: theme.fontConfig.regular.fontFamily },
-                    ]}
-                  />
+                  <View style={styles.button2}>
+                    <Button
+                      variant={'gradient'}
+                      text={isEdit ? 'Save' : 'Add'}
+                      onPress={() => {
+                        isEdit
+                          ? updateCategory({
+                              languageCode: 'en',
+                              name: categoryName.value,
+                              categoryCode: categoryCode.value,
+                              description: description.value,
+                              categoryId: item?.id,
+                              workspaceId,
+                              sellerWorkspaceId,
+                            })
+                          : createCategory({
+                              workspaceId,
+                              sellerWorkspaceId,
+                              languageCode: 'en',
+                              name: categoryName.value,
+                              categoryCode: categoryCode.value,
+                              description: description.value,
+                              parentId: item?.id,
+                            });
+                      }}
+                      disabled={false}
+                      style={styles.buttonContainer}
+                      gradientColors={
+                        isButtonEnabled
+                          ? Object.values(theme.gradientButton)
+                          : ['#999', '#999']
+                      }
+                      textStyle={[
+                        styles.buttonText,
+                        { fontFamily: theme.fontConfig.regular.fontFamily },
+                      ]}
+                    />
+                  </View>
                 </View>
               </View>
-            </View>
-          }
-        />
-      )}
-    </Hoverable>
-  );
+            }
+          />
+        )}
+      </Hoverable>
+    );
+  };
 
-  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-
-  const loggedInUserType = useGetLoggedInUserType();
-
-  const getSubRowCellDataMap = (data: Category[]) => {
-    return data.map((item: Category, index) => {
-      return {
-        categories: item?.categoryName,
-        CategoryCode: item?.categoryCode,
-        products: item?.productCount,
-        customers: '-',
-        actions: null,
-      };
+  const getCategoryByCodeData = async (id: number, code: string) => {
+    getCategoryByCode({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      toplevelOnly: false,
+      includeProductCount: true,
+      categoryCode: code,
     });
   };
-  // const fixedStyles = extendedIds?.includes(selectedRowId)
-  // ? { position: 'absolute', top: -40 }
-  // : {};
+
+  const returnChildernData = (categoriesList: Categories[]) => {
+    if (categoriesObjData) {
+      const children: CategoryObj[] = categoriesList[0]?.children?.map(
+        (item) => {
+          // childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          return {
+            ...categoriesObjData[item?.id],
+            parentData: categoriesObjData[categoriesList[0]?.id],
+            parentId: categoriesList[0]?.id,
+            isSubChild: true,
+            childrenData:
+              categoriesObjData[item?.id]?.childData?.map(
+                (x) => categoriesObjData[x?.id]
+              ) ?? [],
+          };
+        }
+      );
+      const index = categoryRootList?.map((x) => x?.id)?.indexOf(selectedRowId);
+      const indexPosition = index + 1;
+      const newList = categoryRootList
+        ?.slice(0, indexPosition)
+        ?.concat(children, categoryRootList.slice(indexPosition));
+      setCategoryRootList(newList);
+    }
+  };
+
+  React.useEffect(() => {
+    if (
+      getCategoryByCodeResponse?.data &&
+      getCategoryByCodeResponse?.isSuccess &&
+      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
+    ) {
+      returnChildernData(getCategoryByCodeResponse?.data?.categories);
+    }
+  }, [getCategoryByCodeResponse]);
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   const getRowCellDataMap = (data: CategoryObj[]) => {
     return data.map((item: CategoryObj, index) => {
@@ -474,13 +574,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
             style={{
               flexDirection: 'column',
               maxHeight: 40,
-
-              // marginBottom:
-              //   item?.childrenData &&
-              //   item?.childrenData?.length > 0 &&
-              //   extendedIds?.includes(item?.id)
-              //     ? item?.childrenData?.length * 40
-              //     : 0,
             }}
           >
             <TouchableOpacity
@@ -490,14 +583,19 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   if (extendedIds?.includes(item?.id)) {
                     setSelectedRowId(0);
                     setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
+                    const categoryList = categoryRootList?.filter(
+                      (x) => x?.parentId !== item?.id
+                    );
+                    setCategoryRootList(categoryList);
                   } else {
+                    getCategoryByCodeData(item?.id, item?.categoryCode);
                     setSelectedRowId(item?.id);
                     setExtendedIds([...extendedIds, item?.id]);
                   }
                 }
               }}
             >
-              {/* {item?.childrenData && item?.childrenData?.length > 0 && (
+              {item?.childrenData && item?.childrenData?.length > 0 ? (
                 <Icon
                   type={'antdesign'}
                   name={
@@ -507,139 +605,199 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                   size={12}
                   style={{ marginRight: 4 }}
                 />
-              )} */}
+              ) : (
+                <View style={{ width: 15, height: 13 }} />
+              )}
               <Text
                 style={{
                   marginLeft: 4,
                   fontSize: 14,
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
+                  fontWeight: '500',
+                  color: '#2C9AD9',
                 }}
               >
                 {item?.categoryName}
               </Text>
             </TouchableOpacity>
-            {/* <View style={{width: '568%'}}>
-              {extendedIds?.includes(item?.id) && (
-                <AllInclusiveTable
-                  columns={columns}
-                  data={getSubRowCellDataMap(item?.childrenData ?? [])}
-                  includeHeader={false}
-                />
-              )}
-            </View> */}
           </View>
         ),
         code: item?.categoryCode,
-        parentCategory: item?.parentData?.categoryName ?? '-',
+        parentCategory: item?.parentData?.categoryName ?? 'root',
         products: item?.productCount,
+
+        style: {
+          ...((editPopup?.id === item?.id?.toString() && editPopup.open) ||
+          popup?.id === item?.id?.toString() ||
+          extendedIds?.includes(item.id)
+            ? { backgroundColor: '#e5f5fc' }
+            : {}),
+        },
         actions:
           loggedInUserType === 'principal' ? (
-          //   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          //     {createAndEditCategoryPopup(item, false)}
-          //     <Popup
-          //       trigger={
-          //         <View
-          //           style={[
-          //             {
-          //               borderRadius: 4,
-          //               marginLeft: 10,
-          //               borderWidth: 1,
-          //               borderColor: 'transparent',
-          //               width: 30,
-          //               height: 30,
-          //               flexDirection: 'row',
-          //               justifyContent: 'center',
-          //               alignItems: 'center',
-          //             },
-          //             selectedId === item?.id && {
-          //               ...theme.filterButton.selected,
-          //             },
-          //           ]}
-          //         >
-          //           <Icon
-          //             type={'entypo'}
-          //             name={'dots-three-vertical'}
-          //             size={16}
-          //             color={
-          //               selectedId === item?.id
-          //                 ? theme.filterButton.selected.borderColor
-          //                 : theme.filter.text
-          //             }
-          //           />
-          //         </View>
-          //       }
-          //       open={open}
-          //       onOpen={() => {
-          //         setSelectedId(item?.id);
-          //         setOpen(true);
-          //       }}
-          //       onClose={() => {
-          //         setSelectedId(0);
-          //         setOpen(false);
-          //       }}
-          //       arrowStyle={{
-          //         color: theme.enableEdit ? '#808285' : 'transparent',
-          //       }}
-          //       position={['bottom right', 'bottom left', 'top center']}
-          //     >
-          //       {selectedId === item?.id && (
-          //         <View
-          //           style={[
-          //             styles.popupContainer,
-          //             {
-          //               borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-          //               backgroundColor: theme.enableEdit
-          //                 ? '#21222b'
-          //                 : theme.primary,
-          //             },
-          //           ]}
-          //         >
-          //           <View style={styles.subContainer}>
-          //             {createAndEditCategoryPopup(item, true)}
-          //           </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <CreateAndEditCategoryPopup
+                item={item}
+                isEdit={false}
+                defaultOpen={false}
+              />
 
-          //           <Hoverable>
-          //             {({ hovered }) => (
-          //               <TouchableOpacity
-          //                 style={[
-          //                   styles.subContainer,
-          //                   {
-          //                     backgroundColor: hovered
-          //                       ? theme.enableEdit
-          //                         ? theme.input.label
-          //                         : '#4481B41A'
-          //                       : 'transparent',
-          //                   },
-          //                 ]}
-          //                 onPress={() => {}}
-          //               >
-          //                 <CustomSvg
-          //                   svg={SVGS.DeleteIcon}
-          //                   colors={{
-          //                     fill: '#DD360C',
-          //                   }}
-          //                 />
-          //                 <Text
-          //                   style={[
-          //                     {
-          //                       fontSize: 16,
-          //                       marginLeft: 5,
-          //                       color: '#DD360C',
-          //                       ...theme.fontConfig.regular,
-          //                     },
-          //                   ]}
-          //                 >
-          //                   Delete
-          //                 </Text>
-          //               </TouchableOpacity>
-          //             )}
-          //           </Hoverable>
-          //         </View>
-          //       )}
-          //     </Popup>
-          //   </View>
-          null
+              {editPopup?.id === item?.id?.toString() && editPopup.open && (
+                <CreateAndEditCategoryPopup
+                  item={item}
+                  isEdit={true}
+                  defaultOpen={true}
+                />
+              )}
+              <Popup
+                open={popup_?.id === item?.id?.toString() && popup_.open}
+                onOpen={() => {
+                  setPopup_({
+                    open: true,
+                    id: item?.id?.toString(),
+                  });
+                }}
+                onClose={() => {
+                  setPopup_({
+                    open: false,
+                    id: '',
+                  });
+                }}
+                trigger={
+                  <View
+                    style={[
+                      {
+                        borderRadius: 4,
+                        marginLeft: 10,
+                        borderWidth: 1,
+                        borderColor: 'transparent',
+                        width: 30,
+                        height: 30,
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                      popup_?.id === item?.id?.toString() && {
+                        ...theme.filterButton.selected,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type={'entypo'}
+                      name={'dots-three-vertical'}
+                      size={16}
+                      color={
+                        popup_?.id === item?.id?.toString()
+                          ? theme.filterButton.selected.borderColor
+                          : theme.filter.text
+                      }
+                    />
+                  </View>
+                }
+                arrowStyle={{
+                  color: theme.enableEdit ? '#808285' : 'transparent',
+                }}
+                position={['bottom right', 'bottom left', 'top center']}
+              >
+                <View
+                  style={[
+                    styles.popupContainer,
+                    {
+                      borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                      backgroundColor: theme.enableEdit
+                        ? '#21222b'
+                        : theme.primary,
+                    },
+                  ]}
+                >
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.subContainer,
+                          {
+                            backgroundColor: hovered
+                              ? '#e8f4fb'
+                              : 'transparent',
+                            borderColor: hovered ? '#78c4ef' : 'transparent',
+                            paddingLeft: 21,
+                          },
+                        ]}
+                        onPress={() => {
+                          setPopup_({
+                            open: false,
+                            id: '',
+                          });
+                          setEditPopup({
+                            open: true,
+                            id: item?.id?.toString(),
+                          });
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SVGS.CreateIcon}
+                          colors={{
+                            fill: '#33A7E8',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              marginLeft: 5,
+                              color: '#33A7E8',
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          Edit
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.subContainer,
+                          {
+                            backgroundColor: hovered
+                              ? '#e8f4fb'
+                              : 'transparent',
+                          },
+                        ]}
+                        onPress={() => {}}
+                      >
+                        <CustomSvg
+                          svg={SVGS.DeleteIcon}
+                          colors={{
+                            fill: '#DD360C',
+                          }}
+                        />
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              marginLeft: 5,
+                              color: '#DD360C',
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          Delete
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                </View>
+              </Popup>
+            </View>
           ) : null,
       };
     });
@@ -649,8 +807,8 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     <View style={{ flex: 1 }}>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(data ?? [])}
-        // fixedStyles={fixedStyles}
+        wrapperClassName="fixActionColumn"
+        data={getRowCellDataMap(categoryRootList ?? [])}
       />
     </View>
   );
@@ -666,7 +824,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     height: 33,
     width: 117,
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderRadius: 4,
     borderStyle: 'solid',
     marginRight: 20,
@@ -692,7 +850,7 @@ const styles = StyleSheet.create({
   },
   popupContainer: {
     height: 88,
-    width: 191,
+    width: 160,
     borderRadius: 4,
     borderStyle: 'solid',
     borderWidth: 1,
@@ -708,10 +866,10 @@ const styles = StyleSheet.create({
   },
   subContainer: {
     flexDirection: 'row',
-    maxHeight: 35,
+    height: 35,
     width: '100%',
     alignItems: 'center',
-    paddingLeft: 10,
+    paddingLeft: 16,
   },
   linearGradient: {
     borderRadius: 5,
