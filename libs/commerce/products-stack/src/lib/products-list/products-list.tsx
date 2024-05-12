@@ -13,6 +13,7 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  CustomSvg,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -324,7 +325,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
-
       return {
         id: product.id,
         skuCode: categoryEdit
@@ -347,8 +347,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         ]);
                       }
                     }
-                  
                   }}
+                  disabled={!_.isEmpty(product?.categoryCode)}
                   style={{
                     paddingRight: 20,
                     paddingLeft: 5,
@@ -356,14 +356,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 >
                   <Image
                     source={{
-                      uri:  selectedIds?.includes(product?.productVariantId)
+                      uri: !_.isEmpty(product?.categoryCode)
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
                     }}
-                    style={[{
-                      height: 15,
-                      width: 15,
-                    }, !_.isEmpty(product?.categoryCode) && { backgroundColor: '#999' },]}
+                    style={[
+                      {
+                        height: 15,
+                        width: 15,
+                      },
+                    ]}
                   />
                 </TouchableOpacity>
               ),
