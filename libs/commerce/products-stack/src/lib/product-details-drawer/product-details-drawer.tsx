@@ -53,6 +53,8 @@ const emptyState = {
   taxCategory: 0,
   facets: [],
   taxCategoryName: '',
+  categoryName: '',
+  categoryCode: '',
   division: [],
   cfa: [],
   collections: [],
@@ -202,6 +204,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         minOrderQty: data?.minOrderQty ?? 0,
         maxOrderQty: data?.maxOrderQty ?? 0,
         qtyMultiplier: data?.qtyMultiplier ?? 0,
+        categoryName: data?.categoryName ?? '',
+        categoryCode: data?.categoryCode ?? '',
         warranty:
           data?.warrentyInformation !== ''
             ? data?.warrentyInformation

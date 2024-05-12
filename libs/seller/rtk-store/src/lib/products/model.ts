@@ -541,6 +541,8 @@ export interface ProductDetailsInputData {
   baseUom: any;
   packSize: number;
   grossWeight: number;
+  categoryName: string;
+  categoryCode: string;
   netWeight: number;
   volume: number;
   taxCategory: number;
