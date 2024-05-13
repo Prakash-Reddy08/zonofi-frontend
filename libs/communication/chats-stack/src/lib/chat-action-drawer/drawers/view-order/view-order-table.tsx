@@ -153,6 +153,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 discount: item?.discount,
                 newPrice: item?.newPrice,
                 quantity: item?.quantity,
+                lineDetails: item,
               }}
               promotionName={item?.promotionNames?.[0]}
               updateDiscount={({ discountType, discount }) => {
