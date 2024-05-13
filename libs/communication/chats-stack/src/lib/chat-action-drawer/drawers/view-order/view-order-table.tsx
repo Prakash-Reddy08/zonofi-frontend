@@ -344,7 +344,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         ...theme.fontConfig.regular,
                       }}
                       onClick={() => {
-                        setEditLineId(item.poFileLineId);
+                        setEditLineId(
+                          item?.productVariantId || item?.poFileLineId
+                        );
                         onReplace(
                           item?.productVariantId
                             ? item?.title

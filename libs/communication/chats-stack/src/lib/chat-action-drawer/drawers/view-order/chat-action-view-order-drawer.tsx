@@ -298,14 +298,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
-    console.log(
-      'HOW IS EDIT 0',
-      editOrderResponse,
-      isEditOrderLevelDiscountInProgress
-    );
-
     if (editOrderResponse?.isSuccess && !isEditOrderLevelDiscountInProgress) {
-      console.log('HOW IS EDIT 1');
       const formattedEditResponse = extractDataFromOrder(
         editOrderResponse?.data?.order
       );
@@ -351,15 +344,18 @@ export const ChatActionViewOrderDrawer: React.FC<{
         }
       } else {
         // Delete case
-        setData({
-          ...formattedEditResponse,
-          lines: [
-            ...filteredData?.filter(
-              (line) =>
-                line?.poFileLineId !== editLineId ||
-                line?.productVariantId !== Number(editLineId)
-            ),
-          ],
+        setData((prevState) => {
+          return {
+            ...prevState,
+            lines:
+              filteredData?.filter(
+                (line) =>
+                  !(
+                    line?.productVariantId === editLineId ||
+                    line?.poFileLineId === editLineId
+                  )
+              ) || [],
+          };
         });
       }
       setEditLineId(-1);
@@ -370,8 +366,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
       isEditOrderLevelDiscountInProgress &&
       editOrderResponse?.isSuccess
     ) {
-      console.log('HOW IS EDIT 2');
-
       setIsEditOrderLevelDiscountInProgress(false);
     }
   }, [editOrderResponse]);
@@ -472,7 +466,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     return mainComponent;
   };
 
-
   const mainComponent = (
     <>
       <main className="order-container">
@@ -485,7 +478,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         <SummarySection data={data} />
         {isLoading ? (
           <TableSkeleton columnCount={3} />
-        ) : fetchOrderResponse?.isError ? (
+        ) : fetchOrderResponse?.isError || fetchPoFileResponse?.isError ? (
           <span
             className="comms-font-size-medium"
             style={{ ...theme.fontConfig.regular, padding: 16 }}
