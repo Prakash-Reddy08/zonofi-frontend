@@ -36,8 +36,6 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     }
   };
 
-  console.log('summary: ', summary);
-
   const totalOrderValue =
     Number(summary?.totalWithTax) -
     Number(summary?.tax) +

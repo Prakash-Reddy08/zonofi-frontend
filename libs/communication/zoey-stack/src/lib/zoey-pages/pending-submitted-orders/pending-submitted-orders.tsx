@@ -372,8 +372,9 @@ export const PendingSubmittedOrders: React.FC<
         ) : (
           <>
             <ZoeyPageCustomHeader
-              heading={'10 Orders Pending Confirmation'}
+              heading={`${response?.data?.totalRecords} Orders Pending Confirmation`}
               subheading="Review and take actions on the below orders"
+              isLoading={response?.isLoading}
             />
             {response?.isLoading && pageNo === 1 ? (
               <div style={{ display: 'flex', overflow: 'hidden', flex: 1 }}>
