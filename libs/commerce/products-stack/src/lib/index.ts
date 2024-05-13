@@ -8,3 +8,4 @@ export * from './product-search-card/product-search-card';
 export * from './products-list/products-list';
 export * from './category-list/category-list';
 export * from './product-category-map/product-category-map';
+export * from './category-search-card/category-search-card';
