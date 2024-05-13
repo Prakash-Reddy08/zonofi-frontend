@@ -13,6 +13,35 @@ import { Svg } from 'react-native-svg';
 import { Button, SvgIcon } from '@mui/material';
 
 /* eslint-disable-next-line */
+ interface OrderDataLine {
+   sequence: string | number;
+   orderId?: number;
+   orderLineId?: number;
+   poFileLineId?: string;
+   skuCode: string;
+   title: string;
+   moq: number;
+   quantity: number;
+   price: number;
+   newPrice: number;
+   total: number;
+   newQty: number;
+   productVariantId: number;
+   deleted: boolean;
+   isEdited: boolean;
+   uploadedProductName?: string;
+   uploadedQty?: number;
+   uploadedQuantity?: number;
+   packSize?: number;
+   promotionNames: Array<string>;
+
+   discountedPrice: number;
+   discountedTotal: number;
+   promotionIds: string[];
+   // discountType?: DiscountType;
+   discount?: number;
+ }
+
 export interface SkuNameOrderDetailsProps {
   text: string;
   promotionId: number;
@@ -29,7 +58,8 @@ export interface DiscountDetails {
   oldPrice: number;
   newPrice: number;
   quantity: number;
-  discount: number;
+  discount: number | undefined;
+  lineDetails: OrderDataLine;
 }
 
 export interface DiscountPayloadData {
@@ -228,7 +258,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   const discountRender = () => {
     const isDiscountApplied = false;
     // if(Item.)
-    if (!isDiscountApplied)
+    if (discountDetails.lineDetails)
       return (
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <Button
@@ -275,6 +305,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           alignItems: 'center',
         }}
         className="comms-font-size-small"
+        onClick={handleClick}
       >
         <Svg
           viewBox={SHARED_SVGS.PromotionPurple}
@@ -287,7 +318,21 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
             // transform: 'translateY(1px)',
           }}
         />
-        10% Inline Discount applied
+        Inline Discount applied
+        <SvgIcon
+          viewBox={SHARED_SVGS.PromotionPurple}
+          color={'inherit'}
+          htmlColor="#5B3EF4"
+          style={{
+            height: 10,
+            fill: '#5B3EF4',
+            color: '#5B3EF4',
+            width: 10,
+            marginRight: 4,
+            // transform: 'translateY(1px)',
+          }}
+        />
+        Edit
       </span>
     );
   };
