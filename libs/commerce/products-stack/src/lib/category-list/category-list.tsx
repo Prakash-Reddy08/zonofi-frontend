@@ -58,7 +58,6 @@ export interface CategoryListProps {
   extendedIds: number[];
   setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
   categoryRootList: CategoryObj[];
-  categoryChildList: CategoryObj[]
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -76,7 +75,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   extendedIds,
   setCategoryRootList,
   categoryRootList,
-  categoryChildList
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -115,55 +113,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   }
 
   React.useEffect(() => {
-    if (_.isEmpty(categoryRootList)) {
-      setCategoryRootList && setCategoryRootList(data);
-    } else {
-
-      const updatedCategoriesData_: CategoryObj[] = categoryRootList?.map(
-        (x) => {
-          const categoryName =
-            data?.find((y) => y?.id === x?.id)?.categoryName ?? '';
-          const categoryCode =
-            data?.find((y) => y?.id === x?.id)?.categoryCode ?? '';
-          if (_.isEmpty(categoryName)) {
-            return x;
-          } else {
-            const updatedObj = {
-              ...x,
-              categoryName,
-              categoryCode,
-            };
-            return updatedObj;
-          }
-        }
-      );
-
-      const updatedCategoriesData: CategoryObj[] = updatedCategoriesData_?.map(
-        (x) => {
-          const categoryName =
-          categoryChildList?.find((y) => y?.id === x?.id)?.categoryName ?? '';
-          const categoryCode =
-          categoryChildList?.find((y) => y?.id === x?.id)?.categoryCode ?? '';
-          if (_.isEmpty(categoryName)) {
-            return x;
-          } else {
-            const updatedObj = {
-              ...x,
-              categoryName,
-              categoryCode,
-            };
-            return updatedObj;
-          }
-        }
-      );
-
-      const list1 = updatedCategoriesData?.map((x) => x.id);
-      const list2 = data?.map((x) => x.id);
-
-      const newIds = findUncommon(list1, list2);
-      const newData = data?.filter((x) => newIds?.includes(x?.id));
-      setCategoryRootList([...newData, ...updatedCategoriesData]);
-    }
+    setCategoryRootList(data);
   }, [data]);
 
   React.useEffect(() => {
@@ -629,7 +579,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         style: {
           ...((editPopup?.id === item?.id?.toString() && editPopup.open) ||
           popup?.id === item?.id?.toString() ||
-          extendedIds?.includes(item.id)
+          extendedIds?.includes(item?.id)
             ? { backgroundColor: '#e5f5fc' }
             : {}),
         },

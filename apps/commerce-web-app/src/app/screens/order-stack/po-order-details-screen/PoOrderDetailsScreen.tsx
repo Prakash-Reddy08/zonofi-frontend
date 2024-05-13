@@ -814,7 +814,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         // Delete case
         setFilteredData([
           ...filteredData?.filter(
-            (line) => line?.poFileLineId !== deletingLine?.poFileLineId
+            (line) => line?.productVariantId !== deletingLine?.productVariantId
           ),
         ]);
       }
@@ -1040,6 +1040,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ctrl.abort();
     };
   }, []);
+
+  console.log('filteredData: ', filteredData);
+  console.log('deletingLine: ', deletingLine);
 
   return (
     <LinearGradient

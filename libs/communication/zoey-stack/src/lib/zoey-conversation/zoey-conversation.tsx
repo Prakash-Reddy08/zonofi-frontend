@@ -92,7 +92,7 @@ export const ZoeyConversation: React.FC = () => {
           lName: userDetails?.lastName,
           fName: userDetails?.firstName,
           mbl: userDetails?.mobile,
-          email: userDetails?.email,
+          email: userDetails?.email || '',
           id: userDetails?.id,
         },
         chnType: channel_?.channelType,
@@ -103,10 +103,13 @@ export const ZoeyConversation: React.FC = () => {
       if (!isBot)
         await publishMessage(channelId, message, userId).then(() => {
           const messageTypeEventTypeConfig = {
-            [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
-            [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
-            [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
-            [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+            [MessageType.PRICE_LIST?.toString()]:
+              TrackEventType.SEND_PRICE_ENQUIRY,
+            [MessageType.INVOICE_LIST?.toString()]:
+              TrackEventType.SEND_INVOICES,
+            [MessageType.SCHEME_LIST?.toString()]: TrackEventType.SEND_SCHEMES,
+            [MessageType.PAYMENT?.toString()]:
+              TrackEventType.SEND_PAYMENT_REQUEST,
           };
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
@@ -122,10 +125,12 @@ export const ZoeyConversation: React.FC = () => {
         });
       else {
         const messageTypeEventTypeConfig = {
-          [MessageType.PRICE_LIST]: TrackEventType.SEND_PRICE_ENQUIRY,
-          [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
-          [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
-          [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          [MessageType.PRICE_LIST?.toString()]:
+            TrackEventType.SEND_PRICE_ENQUIRY,
+          [MessageType.INVOICE_LIST?.toString()]: TrackEventType.SEND_INVOICES,
+          [MessageType.SCHEME_LIST?.toString()]: TrackEventType.SEND_SCHEMES,
+          [MessageType.PAYMENT?.toString()]:
+            TrackEventType.SEND_PAYMENT_REQUEST,
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {

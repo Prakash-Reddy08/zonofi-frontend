@@ -778,9 +778,9 @@ export const ProductsScreen: React.FC = () => {
         {selectedTab === 0 && (
           <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
             <CustomHeader
-              left={['heading', 'tabs']}
+              left={['heading', 'newTabs']}
               right={headerRight}
-              heading={{ text: 'Products' }}
+              heading={{ text: '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
                 endRecord: activeResponse?.endRecord ?? 0,

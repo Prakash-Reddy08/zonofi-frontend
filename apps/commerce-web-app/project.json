@@ -51,7 +51,7 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "watch": false,
+        "watch": true,
         "liveReload": false,
         "port": 4201
       },
@@ -83,7 +83,7 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "watch": false,
+        "watch": true,
         "liveReload": false,
         "port": 4201
       },

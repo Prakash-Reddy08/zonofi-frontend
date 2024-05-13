@@ -46,10 +46,8 @@ export const WarningModal: React.FC<WarningModalProps> = ({
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
-        width: '32%',
-        paddingVertical: '5%',
-        paddingHorizontal: '3%',
-        borderRadius: 22,
+        width: '30%',
+        padding: '2%',
       }}
       modalContent={
         <div
