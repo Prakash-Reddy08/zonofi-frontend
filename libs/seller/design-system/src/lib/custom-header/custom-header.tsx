@@ -24,6 +24,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
+import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -34,6 +35,7 @@ import './custom-header.css';
 export type HeaderFeatures =
   | 'heading'
   | 'tabs'
+  | 'newTabs'
   | 'search'
   | 'filter'
   | 'columns'
@@ -263,6 +265,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           setSelectedTab={tabs.setSelectedTab}
           dropDownTabs={tabs.dropDownTabs ?? []}
           listItemsData={listItemsDropDownData}
+        />
+      ) : null,
+    },
+    {
+      id: 'newTabs',
+      content: tabs ? (
+        <NewSwitchTabs
+          tabs={tabs.tabContent}
+          selectedTab={tabs.selectedTab}
+          setSelectedTab={tabs.setSelectedTab}
         />
       ) : null,
     },
