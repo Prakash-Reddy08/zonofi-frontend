@@ -102,7 +102,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       // inviteId: channel?.customerId,
       invoiceStatus: 'P',
-      body: { invoiceIds: invoiceIds },
+      body: { invoiceIds: [] },
     };
     if (searchKey) payload.searchKey = searchKey;
     fetch(payload);
