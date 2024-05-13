@@ -615,36 +615,13 @@ export const useDrawer = ({
                         key={option?.value}
                         value={option?.value}
                         onClick={(e) => {
-                          if (drawerInput?.name === 'category') {
-                            if (option?.child) {
-                              setSideDropdown({
-                                show: true,
-                                id: option?.value,
-                              });
-                              onOpenDropdown &&
-                                drawerInput?.subInputType &&
-                                onOpenDropdown[drawerInput?.subInputType] &&
-                                onOpenDropdown[drawerInput?.subInputType](
-                                  option?.value
-                                );
-                            } else {
-                              onChangeDropdown &&
-                                onChangeDropdown(
-                                  option?.value,
-                                  drawerInput?.name
-                                );
-                              setSideDropdown({ show: false, id: '' });
-                              setSideDropdownShow({ show: false, id: '' });
-                            }
-                          } else {
-                            setSideDropdown({ show: true, id: option?.value });
-                            onOpenDropdown &&
-                              drawerInput?.subInputType &&
-                              onOpenDropdown[drawerInput?.subInputType] &&
-                              onOpenDropdown[drawerInput?.subInputType](
-                                option?.value
-                              );
-                          }
+                          setSideDropdown({ show: true, id: option?.value });
+                          onOpenDropdown &&
+                            drawerInput?.subInputType &&
+                            onOpenDropdown[drawerInput?.subInputType] &&
+                            onOpenDropdown[drawerInput?.subInputType](
+                              option?.value
+                            );
                         }}
                       >
                         {customOptionsComponent &&
