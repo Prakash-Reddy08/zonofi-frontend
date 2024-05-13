@@ -45,6 +45,8 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  Toast,
+  ToastType,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -62,6 +64,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 interface isOpenDrawerProps {
   open: boolean;
   type: 'edit' | 'details' | 'new';
+}
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -87,6 +96,7 @@ export const ProductsScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const [popup, setPopup] = useState(false);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -102,6 +112,12 @@ export const ProductsScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
   const [skuCode, setSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -374,38 +390,60 @@ export const ProductsScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
-  const CreateProductDropdown = () => {
+  const createProductDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
+            // open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 148,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Products&nbsp;
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    marginBottom: 3,
+                    fontSize: 16,
+                    marginRight: 3,
+                  }}
+                >
+                  Add Products
+                </Text>
+                <View style={{ marginTop: 2.5 }}>
                   <CustomSvg
                     svg={SVGS.SmallDropdown}
                     colors={{
                       fill: '#2C9AD9',
                     }}
                   />
-                </Text>
+                </View>
               </View>
             }
             iconStyles={{
@@ -419,7 +457,7 @@ export const ProductsScreen: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+              backgroundColor: 'inherit',
             }}
             event="click"
             arrow={false}
@@ -754,7 +792,11 @@ export const ProductsScreen: React.FC = () => {
                 pageSize: pageSize,
               }}
               tabs={{
-                setSelectedTab: setSelectedTab,
+                setSelectedTab: (e) => {
+                  setSelectedIds([]);
+                  setCategoryEdit(false);
+                  setSelectedTab(e);
+                },
                 selectedTab: selectedTab,
                 tabContent: tabs,
               }}
@@ -777,6 +819,7 @@ export const ProductsScreen: React.FC = () => {
               toggleEdit={() => {
                 setCategoryEdit(!categoryEdit);
               }}
+              editEnable={categoryEdit}
               search={{
                 searchData:
                   selectedTab === 0
@@ -792,7 +835,7 @@ export const ProductsScreen: React.FC = () => {
               iconViewColor={theme.table.linearGradient.primary}
               extraJSXElements={
                 isZonoDigital && userType === 'principal'
-                  ? [<CreateProductDropdown />]
+                  ? [createProductDropdown()]
                   : []
               }
             />
@@ -867,8 +910,9 @@ export const ProductsScreen: React.FC = () => {
           <ProductCategoryMap
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
-            setSelectedRows={setSelectedIds}
             fetchProducts={getProducts}
+            setCategoryEdit={setCategoryEdit}
+            setToastMsg={setToastMsg}
           />
         ) : (
           selectedTab === 0 &&
@@ -926,6 +970,15 @@ export const ProductsScreen: React.FC = () => {
         }
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </>
   );
 };
@@ -966,5 +1019,16 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1,
+    borderRadius: 4,
+    borderStyle: 'solid',
   },
 });

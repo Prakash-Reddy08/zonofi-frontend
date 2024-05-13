@@ -57,7 +57,7 @@ export interface ProductFormDetails {
   cfas?: Location[];
   manufacturingDate?: string;
   expiryDate: string;
-  category: string;
+  category: DropdownInputProps;
   warrentyInformation?: string;
 
   expiryBeforeAfter: DropdownInputProps;
@@ -541,6 +541,8 @@ export interface ProductDetailsInputData {
   baseUom: any;
   packSize: number;
   grossWeight: number;
+  categoryName: string;
+  categoryCode: string;
   netWeight: number;
   volume: number;
   taxCategory: number;

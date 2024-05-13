@@ -1,4 +1,4 @@
-import { Button, Divider } from '@mui/material';
+import { Button, Divider, Popover } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Image } from 'react-native';
@@ -12,11 +12,14 @@ import {
 export interface IDiscountPopupProps {
   test?: any;
   ref?: React.Ref<PopupActions>;
-  children: JSX.Element;
+  children?: JSX.Element;
   discountPopupOpen: boolean;
   setDiscountPopupOpen: (val: boolean) => void;
   handleApplyDiscount: (data: DiscountPayloadData) => void;
   discountDetails: DiscountDetails;
+  anchorEl: HTMLButtonElement | null;
+  id?: string;
+  handleClose: () => void;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
@@ -37,7 +40,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         Add Discount
       </div>
       <div
-        onClick={() => props.setDiscountPopupOpen(false)}
+        onClick={() => {
+          props.handleClose();
+          props.setDiscountPopupOpen(false);
+        }}
         style={{ cursor: 'pointer' }}
       >
         <Image
@@ -266,11 +272,19 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       </Button>
     </div>
   );
+
+  console.log('DISCOUNT IS RENDERING');
+
   return (
-    <Popup
-      position={'bottom left'}
+    <Popover
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'left',
+      }}
       open={props.discountPopupOpen}
-      trigger={props.children}
+      // trigger={props.children}
+      anchorEl={props.anchorEl}
+      id={props.id}
     >
       <div
         style={{
@@ -285,6 +299,6 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         {renderBody()}
         {applyBtn()}
       </div>
-    </Popup>
+    </Popover>
   );
 }

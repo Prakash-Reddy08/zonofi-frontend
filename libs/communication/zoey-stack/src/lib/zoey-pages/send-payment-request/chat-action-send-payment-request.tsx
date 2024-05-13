@@ -112,6 +112,7 @@ export const ChatActionSendPaymentRequest: React.FC<
     const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
       amount: item.invoiceAmount,
       inviteId: item.inviteId,
+      invoiceId: item.id,
     }));
 
     const data: SendPaymentRequestMessage = {
@@ -137,7 +138,13 @@ export const ChatActionSendPaymentRequest: React.FC<
           <div className="zoey-pending-invoices-header">
             <div
               className="zoey-pending-invoices-header-action"
-              onClick={() => dispatch(updateZoeyScreen('chat'))}
+              onClick={() => {
+                if (mode.view === 'select') {
+                  dispatch(updateZoeyScreen('chat'));
+                } else {
+                  setMode({ ...mode, view: 'select' });
+                }
+              }}
             >
               <COMMS_SVGS.RightArrow className="arrow" />
               <span

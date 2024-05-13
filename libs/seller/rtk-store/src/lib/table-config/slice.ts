@@ -95,6 +95,7 @@ import {
 
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
+import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -192,7 +193,7 @@ export const initialTableConfigState: TableConfig = {
     customerPayments: customerPaymentsConfig,
     cfaPayments: cfaPaymentsConfig,
     zoeyOrderList: zoeyOrderListConfig,
-    zoeyPOList: zoeyPOListConfig,
+    zoeyPOList: zoeyDraftListConfig,
     paymentRequest: paymentRequestConfig,
     category: categoryConfig,
   },

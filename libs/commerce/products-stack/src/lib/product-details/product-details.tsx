@@ -172,7 +172,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
             </View>
           )}
-          <View style={{ width: '100%' }}>
+          <View style={styles.row}>
             <DetailsItem
               heading={'Collections'}
               list={
@@ -182,6 +182,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                   )}
                 </View>
               }
+            />
+            <DetailsItem
+              heading={'Category'}
+              value={productDetails?.categoryName} 
             />
           </View>
         </View>

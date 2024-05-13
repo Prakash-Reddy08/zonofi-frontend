@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import React, { useContext, useRef, useState } from 'react';
+import React, { ReactElement, useContext, useRef, useState } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
   CustomPopUp,
@@ -10,7 +10,7 @@ import {
 } from '@zonofi/shared';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
 import { Svg } from 'react-native-svg';
-import { SvgIcon } from '@mui/material';
+import { Button, SvgIcon } from '@mui/material';
 
 /* eslint-disable-next-line */
 export interface SkuNameOrderDetailsProps {
@@ -50,6 +50,23 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+    null
+  );
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    console.log('click is happening', anchorEl);
+    setAnchorEl(event.currentTarget);
+    setDiscountPopupOpen(true);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+    setDiscountPopupOpen(false);
+  };
+  const open = Boolean(anchorEl);
+  const id = open ? 'simple-popover' : undefined;
+
   const { theme } = currentTheme;
   const productName = () => {
     return text?.length > textOverflowLimit ? (
@@ -213,37 +230,38 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
     // if(Item.)
     if (!isDiscountApplied)
       return (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            padding: 0,
-            margin: 0,
-            color: '#0067FF',
-            whiteSpace: 'nowrap',
-            display: 'flex',
-            alignItems: 'center',
-            cursor: 'pointer',
-          }}
-          className="comms-font-size-small"
-          onClick={() => {
-            setDiscountPopupOpen(!discountPopupOpen);
-          }}
-        >
-          <SvgIcon
-            viewBox={SHARED_SVGS.PromotionPurple}
-            color={'inherit'}
-            htmlColor="#5B3EF4"
+        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+          <Button
             style={{
-              height: 10,
-              fill: '#5B3EF4',
-              color: '#5B3EF4',
-              width: 10,
-              marginRight: 4,
-              // transform: 'translateY(1px)',
+              ...theme.fontConfig.regular,
+              padding: 0,
+              margin: 0,
+              color: '#0067FF',
+              whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+              justifyContent: 'flex-start',
             }}
-          />
-          Add Discount
-        </span>
+            className="comms-font-size-small"
+            onClick={handleClick}
+          >
+            <SvgIcon
+              viewBox={SHARED_SVGS.PromotionPurple}
+              color={'inherit'}
+              htmlColor="#5B3EF4"
+              style={{
+                height: 10,
+                fill: '#5B3EF4',
+                color: '#5B3EF4',
+                width: 10,
+                marginRight: 4,
+                // transform: 'translateY(1px)',
+              }}
+            />
+            Add Discount
+          </Button>
+        </div>
       );
     return (
       <span
@@ -284,14 +302,21 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   };
   return (
     <div ref={nameRef} style={{ display: 'flex', flexDirection: 'column' }}>
-      <DiscountPopupNew
-        setDiscountPopupOpen={setDiscountPopupOpen}
-        discountPopupOpen={discountPopupOpen}
-        handleApplyDiscount={handleApplyDiscount}
-        discountDetails={discountDetails}
-      >
-        {productVariantId ? productName() : productNameUnmapped()}
-      </DiscountPopupNew>
+      {productVariantId ? productName() : productNameUnmapped()}
+
+      {discountPopupOpen && (
+        <DiscountPopupNew
+          setDiscountPopupOpen={() => {
+            setDiscountPopupOpen(false);
+          }}
+          discountPopupOpen={discountPopupOpen}
+          handleClose={handleClose}
+          handleApplyDiscount={handleApplyDiscount}
+          discountDetails={discountDetails}
+          anchorEl={anchorEl}
+          id={id}
+        ></DiscountPopupNew>
+      )}
       {uploadedProductName && parsedText()}
       {promotionName && promotionNameRender()}
       {isEdit && discountRender()}
