@@ -309,6 +309,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
           whiteSpace: 'nowrap',
           display: 'flex',
           alignItems: 'center',
+          cursor: 'pointer',
         }}
         className="comms-font-size-small"
         onClick={handleClick}
