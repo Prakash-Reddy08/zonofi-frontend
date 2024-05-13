@@ -60,8 +60,16 @@ const InvoiceInitialState: InvoiceDataState[] = [
   },
 ];
 
-export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
-  ({ variant, triggerNavigation, isScrolled, getSelectedTabValue }, ref) => {
+export const InvoiceListCard = forwardRef(
+  (
+    {
+      variant,
+      triggerNavigation,
+      isScrolled,
+      getSelectedTabValue,
+    }: InvoiceListCardProps,
+    ref
+  ) => {
     const custInviteData = getCustomerInvite(store.getState());
     const [getNewInvoiceRequest, getNewInvoiceResponse] =
       useGetGuestInvoiceDetailsBySellerMutation();

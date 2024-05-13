@@ -2,7 +2,7 @@ import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import React, { useState } from 'react';
 import UserDetails from '../user-details/user-details';
 import OrderSummary from './order-summary';
-import { getFormattedAmount } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import OrderDetails from './order-details';
 import { OrderProductsList } from './order-products-list';
 import OrderHistory from './order-history';
