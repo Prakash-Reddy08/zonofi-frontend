@@ -295,7 +295,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
                 // transform: 'translateY(1px)',
               }}
             />
-            Add Discounts
+            Add Discount
           </Button>
         </div>
       );
