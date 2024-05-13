@@ -256,9 +256,15 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   };
 
   const discountRender = () => {
-    const isDiscountApplied = false;
-    // if(Item.)
-    if (discountDetails.lineDetails)
+    let isDiscountApplied = false;
+    console.log(discountDetails.lineDetails, 'LINE DETAILS');
+    if (
+      discountDetails.lineDetails.discountedPrice !==
+      discountDetails.lineDetails.price
+    ) {
+      isDiscountApplied = true;
+    }
+    if (!isDiscountApplied)
       return (
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <Button
@@ -289,7 +295,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
                 // transform: 'translateY(1px)',
               }}
             />
-            Add Discount
+            Add Discounts
           </Button>
         </div>
       );
