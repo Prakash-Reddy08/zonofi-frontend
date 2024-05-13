@@ -3,6 +3,7 @@ import React, { ReactElement, useContext, useRef, useState } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import {
   CustomPopUp,
+  CustomSvg,
   SHARED_SVGS,
   ThemeContext,
   colors,
@@ -13,34 +14,34 @@ import { Svg } from 'react-native-svg';
 import { Button, SvgIcon } from '@mui/material';
 
 /* eslint-disable-next-line */
- interface OrderDataLine {
-   sequence: string | number;
-   orderId?: number;
-   orderLineId?: number;
-   poFileLineId?: string;
-   skuCode: string;
-   title: string;
-   moq: number;
-   quantity: number;
-   price: number;
-   newPrice: number;
-   total: number;
-   newQty: number;
-   productVariantId: number;
-   deleted: boolean;
-   isEdited: boolean;
-   uploadedProductName?: string;
-   uploadedQty?: number;
-   uploadedQuantity?: number;
-   packSize?: number;
-   promotionNames: Array<string>;
+interface OrderDataLine {
+  sequence: string | number;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  newPrice: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
 
-   discountedPrice: number;
-   discountedTotal: number;
-   promotionIds: string[];
-   // discountType?: DiscountType;
-   discount?: number;
- }
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
+  // discountType?: DiscountType;
+  discount?: number;
+}
 
 export interface SkuNameOrderDetailsProps {
   text: string;
@@ -314,32 +315,28 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
         className="comms-font-size-small"
         onClick={handleClick}
       >
-        <Svg
-          viewBox={SHARED_SVGS.PromotionPurple}
-          color={'#5B3EF4'}
-          style={{
-            height: 10,
-            // fil: '#5B3EF4',
-            width: 10,
-            marginRight: 4,
-            // transform: 'translateY(1px)',
-          }}
+        <CustomSvg
+          svg={SHARED_SVGS.PromotionPurple}
+          colors={{ fill: '#5B3EF4' }}
+          height={10}
+          width={10}
         />
-        Inline Discount applied
-        <SvgIcon
-          viewBox={SHARED_SVGS.PromotionPurple}
-          color={'inherit'}
-          htmlColor="#5B3EF4"
+        <span style={{ marginLeft: 4 }}>Inline Discount applied</span>
+        <span
           style={{
-            height: 10,
-            fill: '#5B3EF4',
+            marginLeft: 6,
+            border: `1px solid #5B3EF4`,
+            ...theme.fontConfig.semiBold,
+            fontSize: 10,
+            borderRadius: 2,
             color: '#5B3EF4',
-            width: 10,
-            marginRight: 4,
-            // transform: 'translateY(1px)',
+            paddingLeft: 2,
+            paddingRight: 2,
           }}
-        />
-        Edit
+        >
+          {' '}
+          Edit{' '}
+        </span>
       </span>
     );
   };
