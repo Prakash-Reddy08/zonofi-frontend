@@ -251,7 +251,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         ?.filter((x) => x?.childrenData?.length > 0)
         ?.map((y) => y.id);
 
-      setCategoriesList(allCategories);
+      setCategoriesList(allCategories?.filter((x) => !_.isUndefined(x)));
       setCategoryChildList(childCategories);
       setExtendedIds([...extendedRootIds]);
     }
