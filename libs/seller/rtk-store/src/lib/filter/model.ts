@@ -8,30 +8,8 @@ export enum ListInputItemOptions {
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
-  activeStatus = 'Status ',
-  cfaStatus = 'CFA_Status',
-  states = 'States',
   cities = 'Cities',
-  groups = 'Groups',
-  customerStatus = 'Status',
-  onboardingStatus = 'Onboarding Status',
-  collections = 'Collections',
-  cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level',
-  cfa = 'CFAs',
   distributors = 'Distributors',
-  orderStatus = 'Order Status',
-  invoice = 'Invoice',
-  invoiceStatus = 'Invoice Status',
-  scheme = 'Scheme',
-  cfaCustomers = 'Customers ',
-  importSources = 'Import Sources',
-  returnStatus = 'Order Status ',
-  batchNumbers = 'Batch Numbers',
-  batchCategory = 'Return Category',
-  returnType = 'Return Type',
-  returnLineStatus = 'Return Line Status',
-  ledgerTransactionType = 'Transaction Type',
   outstandingTransactionType = 'OutstandingTransactionType',
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
@@ -47,6 +25,29 @@ export enum ListInputItemOptions {
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
+  activeStatus = 'Status ',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  groups = 'Groups',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
+  collections = 'Category',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level',
+  cfa = 'CFAs',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers ',
+  returnStatus = 'Order Status ',
+  returnType = 'Order Type',
+  importSources = 'Import Sources',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnLineStatus = 'Return Line Status',
+  ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
+  categories = 'Categories',
 }
 
 export enum StringInputItemOptions {
@@ -87,7 +88,7 @@ export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
 export interface ListSearchInputItem {
-  listInputItem: ListInputItem;
+  listInputItem: ListInputItem | object;
   searchTerm: string;
 }
 
@@ -139,4 +140,45 @@ export enum RecentSearchTypes {
   LEDGER = 'ledger',
   Invoice = 'invoice',
   CUTOMERS = 'customers',
+}
+
+export interface SortField {
+  field: string;
+  direction: SortDirection;
+}
+
+export interface Cfas {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isDefault: boolean;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  teamMemberId: string;
+  supplierName: string;
+  fulfillmentLocationId: string;
+}
+
+export interface Division_ {
+  name: string;
+  headDivisionId: string;
+  id: string;
+  createdDate: any;
+  updatedDate: any;
+  code: string;
+  stateId: null | any;
+  isDefault: boolean;
+  isActive: boolean;
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }

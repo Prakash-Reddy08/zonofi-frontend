@@ -42,12 +42,13 @@ export const productsApi = Api.injectEndpoints({
               const mapDataToInputItems = (
                 data: any,
                 idKey: any,
-                valueKey: any
+                valueKey: any,
+                selected?: any
               ) =>
                 data?.map((x: any) => ({
                   id: x[idKey],
                   value: x[valueKey],
-                  selected: false,
+                  selected: x[selected] ?? false,
                 }));
 
               const divisionInputItems = mapDataToInputItems(
@@ -70,6 +71,24 @@ export const productsApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: cfaInputItems,
                   key: ListInputItemOptions.cfa,
+                })
+              );
+              const categories = response?.data?.categoryCodes;
+              categories?.unshift({
+                categoryCode: '',
+                categoryName: 'All',
+                selected: true,
+              });
+              const categoryInputItems = mapDataToInputItems(
+                categories,
+                'categoryCode',
+                'categoryName',
+                'selected'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: categoryInputItems,
+                  key: ListInputItemOptions.categories,
                 })
               );
             }
@@ -106,7 +125,6 @@ export const productsApi = Api.injectEndpoints({
                   value: x[valueKey],
                   selected: false,
                 }));
-
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisionSummary,
                 'divisionId',

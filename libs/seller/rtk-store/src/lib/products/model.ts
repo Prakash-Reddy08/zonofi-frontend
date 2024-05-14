@@ -14,6 +14,7 @@ export interface Products {
   status?: string;
   statusCode?: number;
   input?: Input;
+  categoryCodes?: Category[];
 }
 
 interface DropdownInputProps {
@@ -279,6 +280,7 @@ export interface ProductsRequestBody {
   customerId?: string;
   cfaIds?: string[];
   schemeType?: string[];
+  categoryCodes: string[];
 }
 
 export interface ProductsRequestParams {
@@ -304,6 +306,7 @@ export interface FetchProductsParams {
     sortDirection: string;
     sortBy: string;
     customerId?: string;
+    includeCategoryCodesList?: boolean;
   };
   dispatchFilter: boolean;
 }
@@ -311,23 +314,14 @@ export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
 }
-const nk =  {
-  "category": "Trail Packs",
-  "subCategory": {
-      "category": "Sufalam - Panipuri Masala",
-      "subCategory": {
-          "category": "Sufalam - Pav Bhaji Masala"
-      }
-  }
-}
 
 interface Categories {
   category: string;
   subCategory?: {
+    category: string;
+    subCategory?: {
       category: string;
-      subCategory?: {
-          category: string;
-      };
+    };
   };
 }
 export interface CreateProductRequest {
@@ -731,4 +725,11 @@ export interface CollectionData {
   description: string;
   id: number;
   parentId: number;
+}
+
+export interface Category {
+  categoryCode: string;
+  categoryName: string;
+  selected?: boolean;
+  id?: string;
 }
