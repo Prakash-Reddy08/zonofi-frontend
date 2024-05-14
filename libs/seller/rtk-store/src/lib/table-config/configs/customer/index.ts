@@ -6,7 +6,7 @@ export * from './draft-return-details';
 export * from './return-details';
 export * from './returns-all-config';
 export * from './team-invites-config';
-export * from './order-details-default-config';
+export * from './order-details-view-config';
 export * from './track-po-config';
 export * from './track-po-details-config';
 export * from './invoice-config';

@@ -1,7 +1,7 @@
-import { ColumnConfig, CfaOrderDetailsDefaultColumnKey } from '../../model';
+import { ColumnConfig, OrderDetailsDefaultColumnKey } from '../model';
 
-export const cfaOrderDetailsDefaultConfig: Record<
-  CfaOrderDetailsDefaultColumnKey,
+export const OrderDetailsDefault: Record<
+  OrderDetailsDefaultColumnKey,
   ColumnConfig
 > = {
   skuCode: {
@@ -19,7 +19,6 @@ export const cfaOrderDetailsDefaultConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -47,21 +46,7 @@ export const cfaOrderDetailsDefaultConfig: Record<
     isAdditional: true,
     isVisible: false,
   },
-  // invoicedValue: {
-  //   name: 'Invoiced Value',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
-  // fulfilledOrderQuantity: {
-  //   name: 'Fullfilled Order Quantity',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
-  // fulFilledOrderValue: {
-  //   name: 'Fullfilled Order Value',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
+
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
     alignment: 'flex-end',
@@ -80,11 +65,6 @@ export const cfaOrderDetailsDefaultConfig: Record<
     isVisible: false,
     isComponent: true,
   },
-  // recommendedOrderValue: {
-  //   name: 'Recommended Order Value',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,
@@ -117,16 +97,6 @@ export const cfaOrderDetailsDefaultConfig: Record<
     isAdditional: true,
     isVisible: false,
   },
-  // numberOfFulfilledItems: {
-  //   name: 'Number Of Fulfilled Items',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
-  // valueOfFulfilledItems: {
-  //   name: 'Value Of Fulfilled Items',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
     alignment: 'flex-end',
@@ -138,9 +108,5 @@ export const cfaOrderDetailsDefaultConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
-  },
-  actions: {
-    name: '',
-    alignment: 'flex-end',
   },
 };

@@ -8,6 +8,7 @@ import {
   getConfigValue,
   Environment,
   LoadingSpinner,
+  Theme,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import {
@@ -17,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
@@ -47,19 +48,21 @@ export interface OrderDetailsListProps {
   isEditable?: boolean;
   setData: (value: LineData[]) => void;
   poFileId: string;
-  updateEditableData: (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData?: EditLineData
-  ) => void;
-  saveChangesResponse: any;
+  onSave: (updatedLine: {
+    orderId: string;
+    qty: string;
+    productVariantId: number;
+    price?: number;
+    orderLineId?: number;
+    poFileLineId?: string;
+  }) => any;
+  onDelete: (selectedLine: LineData) => any;
+  isLoading: boolean;
+  editingLineId: string;
+  replacingLine: LineData;
+  setReplacingLine: (val: LineData) => any;
 }
 
-export interface QuantityInfo {
-  uploadedQty: number;
-  orderedQty: number;
-  minOrderQty: number;
-}
 export interface activeEditLine {
   id: number;
   active: boolean;
@@ -92,7 +95,7 @@ const getFilteredObj = (line: LineData): EditLineData => ({
   moqError: line?.moqError,
 });
 
-export const getFilteredList = (lines: LineData[]): EditLineData[] => {
+const getFilteredList = (lines: LineData[]): EditLineData[] => {
   const filteredList = lines?.map((item: LineData) => getFilteredObj(item));
   return filteredList;
 };
@@ -112,13 +115,23 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   defaultSelectOrderItems,
   isEditable,
   setData,
-  updateEditableData,
   poFileId,
-  saveChangesResponse,
+  onSave,
+  onDelete,
+  isLoading,
+  editingLineId,
+  replacingLine,
+  setReplacingLine,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
+
+  const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
+    'price'
+  );
 
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [isActiveEditLine, setIsActiveEditLine] = useState<activeEditLine>({
@@ -126,6 +139,55 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     active: false,
     showCheckIcon: false,
   });
+
+  const keyboardHandler = (itemIndex: number, event: KeyboardEvent) => {
+    if (event.shiftKey && event.code === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'price' && itemIndex !== 0) {
+        const nextIndex = itemIndex - 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('quantity');
+      } else {
+        setActiveInputType('price');
+      }
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      if (activeInputType === 'quantity' && itemIndex !== data?.length - 1) {
+        const nextIndex = itemIndex + 1;
+        setActiveRow(nextIndex);
+        setActiveInputType('price');
+      } else {
+        setActiveInputType('quantity');
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (itemIndex === 0) {
+        return;
+      }
+      const nextIndex = itemIndex - 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (itemIndex === data?.length - 1) {
+        return;
+      }
+      const nextIndex = itemIndex + 1;
+      setActiveRow(nextIndex);
+    } else if (event.key === 'Delete') {
+      const item = data?.[activeRow];
+      onDelete(item);
+    } else if (event.code === 'KeyR') {
+      event.preventDefault();
+      setOpenReplaceDropdown(true);
+      const item = data?.[activeRow];
+      setReplacingLine(item);
+    } else if (event.ctrlKey && event.code === 'KeyF') {
+      event.preventDefault();
+
+      setActiveRow(-1);
+      setActiveInputType('price');
+    }
+  };
 
   const checkboxDisable = (item: any) => {
     if (loggedInUserType === 'principal') {
@@ -197,15 +259,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       />
     </ProtectedTouchableOpacity>
   );
-
-  React.useEffect(() => {
-    if (saveChangesResponse?.isSuccess) {
-      setIsActiveEditLine({ ...isActiveEditLine, showCheckIcon: true });
-      setTimeout(() => {
-        setIsActiveEditLine({ id: 0, active: false, showCheckIcon: false });
-      }, 2000);
-    }
-  }, [saveChangesResponse]);
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -297,7 +350,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     };
 
-    const lineData = orderItems.map((item) => {
+    return orderItems.map((item, index) => {
       let discount = false;
       const discountedPrice = Number(item?.discountedUnitPrice);
       if (Number(item?.unitPrice) !== discountedPrice) {
@@ -350,22 +403,43 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             textOverflowLimit={17}
           />
         ),
-        pts: discount ? (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-end',
-            }}
-          >
-            <span>{getFormattedAmount(discountedPrice || 0)}</span>
-            <span style={{ textDecorationLine: 'line-through', opacity: 0.7 }}>
-              {getFormattedAmount(Number(item?.unitPrice) || 0)}
+        pts:
+          item?.productVariant?.id === null ? (
+            <span>-</span>
+          ) : isEditable ? (
+            <InputField
+              prefix="₹ "
+              theme={theme}
+              initialVal={Number(item?.discountedUnitPrice) || 0}
+              onChange={(index, val) => {
+                onSave({
+                  qty: item?.quantity?.toString(),
+                  productVariantId: item?.productVariant?.id,
+                  price: val,
+                  orderId: item?.orderId?.toString() || '',
+                  poFileLineId: item?.poFileLineId,
+                });
+              }}
+              key={index}
+              disabled={isLoading && editingLineId === item?.poFileLineId}
+              itemIndex={index}
+              activeInput={activeRow === index && activeInputType === 'price'}
+              activeInputType={'price'}
+              setActiveInputType={setActiveInputType}
+              setActiveRow={setActiveRow}
+              keyboardHandler={keyboardHandler}
+            />
+          ) : (
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {getFormattedAmount(Number(item?.discountedUnitPrice))}
             </span>
-          </div>
-        ) : (
-          <span>{getFormattedAmount(Number(item?.unitPrice) || 0)}</span>
-        ),
+          ),
         tax: (
           <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
             <Text
@@ -397,33 +471,43 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? item.uploadedQty
             : '-'
           : '-',
-        orderedQty: {
-          product: orderLine,
-          productInOrder: orderLine,
-          setOrderData: (
-            actionType: string,
-            productVariantId: number,
-            updatedLineData?: EditLineData
-          ) => {
-            if (actionType === 'deleteLine') {
-              if (data?.length > 1) {
-                updateEditableData(
-                  actionType,
-                  productVariantId,
-                  updatedLineData
-                );
+        orderedQty:
+          item?.productVariant?.id === null ? (
+            <span>-</span>
+          ) : isEditable ? (
+            <InputField
+              theme={theme}
+              initialVal={Number(item?.quantity) || 0}
+              onChange={(index, val) => {
+                onSave({
+                  qty: val?.toString(),
+                  productVariantId: item?.productVariant?.id,
+                  orderId: item?.orderId?.toString() || '',
+                  poFileLineId: item?.poFileLineId,
+                });
+              }}
+              key={index}
+              disabled={isLoading && editingLineId === item?.poFileLineId}
+              itemIndex={index}
+              activeInput={
+                activeRow === index && activeInputType === 'quantity'
               }
-            } else {
-              updateEditableData(actionType, productVariantId, updatedLineData);
-            }
-          },
-          showDelete: false,
-          editable:
-            isEditable &&
-            isActiveEditLine?.id === item?.id &&
-            isActiveEditLine?.active,
-          showInfo: response?.data?.poFile?.importSource !== 'manual',
-        },
+              activeInputType={'quantity'}
+              setActiveInputType={setActiveInputType}
+              setActiveRow={setActiveRow}
+              keyboardHandler={keyboardHandler}
+            />
+          ) : (
+            <span
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.quantity}
+            </span>
+          ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -435,93 +519,67 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         invoicedValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
-        actions: isEditable ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {saveChangesResponse?.isLoading
-              ? isActiveEditLine?.id === item?.id && (
-                  <LoadingSpinner
-                    size={'small'}
-                    color={'#6BBE4D'}
-                    containerStyle={{ marginRight: 4 }}
-                  />
-                )
-              : isActiveEditLine?.id === item?.id &&
-                isActiveEditLine?.active &&
-                !isActiveEditLine?.showCheckIcon &&
-                item?.quantity !== item?.updatedQty &&
-                getEditStyles(() => {
-                  updateEditableData(
-                    'saveChangesLine',
-                    item?.productVariant?.id,
-                    orderLine
-                  );
-                })}
-
-            {saveChangesResponse?.isSuccess &&
-              isActiveEditLine?.id === item?.id &&
-              isActiveEditLine?.active &&
-              isActiveEditLine?.showCheckIcon && (
-                <Icon
-                  name="checkcircle"
-                  type="antdesign"
-                  size={20}
-                  color={theme?.enableEdit ? colors?.manatee.color : '#6BBE4D'}
-                  style={{ marginLeft: 0, marginRight: 4 }}
+        actions:
+          isLoading && editingLineId === item?.poFileLineId ? (
+            <div style={{ paddingTop: 2 }}>
+              <LoadingSpinner size={'small'} />
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                maxHeight: 30,
+              }}
+            >
+              {/* {renderConstance()}
+            {renderSuccess()} */}
+              {item?.poFileLineId && (
+                <ReplaceProduct
+                  currentLineData={orderLine}
+                  parentListData={getFilteredList(data)}
+                  poFileId={poFileId}
+                  updateEditableData={(
+                    actionType,
+                    productVariantId,
+                    updatedLineData,
+                    poFileLineId
+                  ) => {
+                    // onSave({
+                    //   qty: updatedLineData?.minOrderQty?.toString() || '0',
+                    //   productVariantId: updatedLineData?.productVariantId || 0,
+                    //   orderId: item?.orderId?.toString() || '',
+                    //   orderLineId: item?.id,
+                    //   poFileLineId: item?.poFileLineId,
+                    // });
+                  }}
+                  isMapped={
+                    item?.productVariant?.sku
+                      ? item?.productVariant?.sku?.length > 0
+                      : false
+                  }
+                  fromPODetails={true}
+                  openDropdown={
+                    replacingLine?.poFileLineId === item?.poFileLineId &&
+                    openReplaceDropdown
+                  }
+                  onCloseDropdown={() => setOpenReplaceDropdown(false)}
                 />
               )}
-            {isActiveEditLine?.id === item?.id && isActiveEditLine?.active ? (
-              <>
-                {response?.data?.poFile?.importSource !== 'manual' &&
-                  item?.poFileLineId && (
-                    <ReplaceProduct
-                      currentLineData={orderLine}
-                      parentListData={getFilteredList(data)}
-                      poFileId={poFileId}
-                      updateEditableData={updateEditableData}
-                    />
-                  )}
-                {data?.length > 1 && (
-                  <div
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => {
-                      updateEditableData(
-                        'deleteLine',
-                        item?.productVariant?.id,
-                        orderLine
-                      );
-                    }}
-                  >
-                    <Image
-                      source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
+
               <div
-                style={{ cursor: 'pointer', marginRight: 6 }}
+                style={{ cursor: 'pointer' }}
                 onClick={() => {
-                  setIsActiveEditLine({
-                    id: item?.id,
-                    active: true,
-                    showCheckIcon: false,
-                  });
-                  const resetData = data?.map((x) =>
-                    x?.id === item?.id ? { ...x, updatedQty: x?.quantity } : x
-                  );
-                  setData(resetData);
+                  onDelete(item);
                 }}
               >
-                <SVGS.Pencil />
+                <Image
+                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
               </div>
-            )}
-          </View>
-        ) : null,
+            </div>
+          ),
         fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
@@ -567,8 +625,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-',
       };
     });
-
-    return lineData;
   };
 
   const selectAllRows = () => {
@@ -615,6 +671,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     () => {},
     checkboxData
   );
+
   return (
     <View
       // @ts-ignore
@@ -628,6 +685,124 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         maxHeight={'72vh'}
       />
     </View>
+  );
+};
+
+const InputField = ({
+  initialVal,
+  prefix,
+  onChange,
+  theme,
+  itemIndex,
+  disabled,
+  activeInput,
+  activeInputType,
+  setActiveRow,
+  setActiveInputType,
+  keyboardHandler,
+}: {
+  initialVal: number;
+  prefix?: string;
+  onChange: (index: number, val: number) => void;
+  theme: Theme;
+  itemIndex: number;
+  disabled: boolean;
+  activeInput: boolean;
+  activeInputType: 'price' | 'quantity';
+  setActiveRow: (val: any) => any;
+  setActiveInputType: (val: any) => any;
+  keyboardHandler: (itemIndex: number, e: any) => any;
+}) => {
+  const [val, setVal] = useState(
+    initialVal !== undefined ? initialVal?.toString() : 0
+  );
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (activeInput) {
+      ref?.current?.focus();
+      ref?.current?.select();
+    }
+  }, [activeInput]);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: activeInput ? '#0067FF' : `${theme.secondary}80`,
+          borderStyle: 'solid',
+          minWidth: 40,
+          maxWidth: 80,
+          alignItems: 'center',
+        }}
+        onClick={() => {
+          setActiveRow(itemIndex);
+          setActiveInputType(activeInputType);
+        }}
+      >
+        {prefix && (
+          <span
+            style={{
+              padding: 6,
+              paddingRight: 0,
+              fontSize: 14,
+            }}
+          >
+            {prefix}
+          </span>
+        )}
+        <input
+          style={{
+            border: 'none',
+            textAlign: prefix ? 'left' : 'center',
+            width: '100%',
+            background: 'inherit',
+            padding: 4,
+            paddingTop: 6,
+            paddingBottom: 6,
+          }}
+          disabled={disabled}
+          ref={ref}
+          onChange={(e) => {
+            if (!_.isNaN(Number(e.target.value))) {
+              setVal(e?.target.value);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (
+              (e.shiftKey && e.code === 'Tab') ||
+              e.key === 'Tab' ||
+              e.key === 'Enter'
+            ) {
+              e.preventDefault();
+              const newVal = Number(val);
+              if (initialVal !== undefined && initialVal !== newVal) {
+                onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+              }
+            }
+            keyboardHandler(itemIndex, e);
+          }}
+          onBlur={() => {
+            setActiveRow(-1);
+            setActiveInputType(undefined);
+            const newVal = Number(val);
+            if (initialVal !== newVal) {
+              onChange(itemIndex, !_.isNaN(newVal) ? newVal : initialVal);
+            }
+          }}
+          value={val}
+          key={itemIndex}
+        />
+      </div>
+    </div>
   );
 };
 
