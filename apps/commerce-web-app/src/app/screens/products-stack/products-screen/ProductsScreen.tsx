@@ -48,6 +48,7 @@ import {
   HeaderFeatures,
   Toast,
   ToastType,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -137,7 +138,7 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  console.log('appliedFilters', appliedFilters)
+  console.log('appliedFilters', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -180,7 +181,7 @@ export const ProductsScreen: React.FC = () => {
       inventoryFilter: string;
       stockFilter: string;
       divisionIds: string[];
-      categoryCodes : string[]
+      categoryCodes: string[];
       cfaIds?: string[];
       statusFilter: string;
       collectionIds: string[];
@@ -527,6 +528,32 @@ export const ProductsScreen: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                
+                <Pressable onPress={() => {
+
+                }}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={Z_SVGS.PencilLarge}
+                      colors={{
+                        fill: theme.text.primary,
+                      }}
+                      height={25}
+                      width={25}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                     Assign Category
+                    </Text>
+                  </View>
+                </Pressable>
               </View>
             }
           />
@@ -767,7 +794,7 @@ export const ProductsScreen: React.FC = () => {
       : cfaView
       ? ['search', 'filter', 'pagination']
       : userType === 'principal'
-      ? ['search', 'filter', 'other', 'edit', 'break', 'pagination']
+      ? ['search', 'filter', 'other', 'break', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
@@ -824,10 +851,10 @@ export const ProductsScreen: React.FC = () => {
                 ],
                 sales: salesView || cfaView,
               }}
-              toggleEdit={() => {
-                setCategoryEdit(!categoryEdit);
-              }}
-              editEnable={categoryEdit}
+              // toggleEdit={() => {
+              //   setCategoryEdit(!categoryEdit);
+              // }}
+              // editEnable={categoryEdit}
               search={{
                 searchData:
                   selectedTab === 0
