@@ -5,6 +5,7 @@ import { ZoeyActionButton } from '../../zoey-components';
 import './zoey-reminder-card.scss';
 import {
   dispatch,
+  updateActiveZoAIMessageData,
   updateZoeyOrderStatus,
   updateZoeyScreen,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +34,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               btnText="View Invoices"
               btnIcon={<COMMS_SVGS.Eye />}
               onClick={() => {
+                dispatch(updateActiveZoAIMessageData(data));
                 dispatch(updateZoeyScreen('pendingInvoices'));
               }}
             />
@@ -45,6 +47,8 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               btnText="View Orders"
               btnIcon={<COMMS_SVGS.Eye />}
               onClick={() => {
+                dispatch(updateActiveZoAIMessageData(data));
+
                 if (data?.status === 'AddingItems') {
                   dispatch(updateZoeyScreen('pendingDraftOrders'));
                 } else {
