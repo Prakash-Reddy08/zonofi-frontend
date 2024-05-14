@@ -130,7 +130,7 @@ export const MediaMessage: React.FC<Props> = ({
           { color: colors['lightTheme'].chat[part].time },
         ]}
       >
-        {displayDateTime(latestTimeToken || '0', 'short')}
+        {displayDateTime(latestTimeToken || '0', 'time')}
       </Text>
     </View>
   );
