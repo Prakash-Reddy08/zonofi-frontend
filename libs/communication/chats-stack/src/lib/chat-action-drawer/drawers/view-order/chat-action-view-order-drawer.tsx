@@ -223,37 +223,39 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   const getOrder = async () => {
-    if (isPoFile) {
-      await fetchPoFile({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        body: {
-          includeInvoice: true,
-          includeTax: true,
-          pofileId: String(orderId),
-          sortBy: 'sequence',
-          sortDirection: 'ASC',
-        },
-      });
-    } else {
-      fetchOrder({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        orderId: Number(orderId),
-        dispatchFilters: false,
-        body: {
-          includeInvoice: true,
-          includeTax: true,
-          includeCustomer: true,
-          includePromotions: true,
-          customerId,
-        },
-      });
+    if (!isEditOrderLevelDiscountInProgress) {
+      if (isPoFile) {
+        await fetchPoFile({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          body: {
+            includeInvoice: true,
+            includeTax: true,
+            pofileId: String(orderId),
+            sortBy: 'sequence',
+            sortDirection: 'ASC',
+          },
+        });
+      } else {
+        fetchOrder({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          orderId: Number(orderId),
+          dispatchFilters: false,
+          body: {
+            includeInvoice: true,
+            includeTax: true,
+            includeCustomer: true,
+            includePromotions: true,
+            customerId,
+          },
+        });
+      }
     }
   };
 
   useEffect(() => {
     if (open) getOrder();
     else setData(undefined);
-  }, [orderId, open]);
+  }, [orderId, open, isEditOrderLevelDiscountInProgress]);
 
   useEffect(() => {
     if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
