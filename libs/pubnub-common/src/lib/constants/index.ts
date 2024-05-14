@@ -1,2 +1,2 @@
 export * from './image-url';
-export * from './order-card';
+export * from './message-card';
