@@ -46,6 +46,3 @@ export * from './reorder-bottom-sheet-header';
 export * from './orderSvg';
 export * from './ledger-payment-details';
 export * from './date-range-button';
-export * from './category-chip';
-export * from './category-chips-filter';
-export * from './sub-category-chip';

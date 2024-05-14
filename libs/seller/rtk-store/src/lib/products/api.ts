@@ -76,7 +76,7 @@ export const productsApi = Api.injectEndpoints({
                 })
               );
               const categories = response?.data?.categoryCodes;
-              Platform.OS === 'android' &&
+              Platform.OS !== 'web' &&
                 categories?.unshift({
                   categoryCode: '',
                   categoryId: 0,

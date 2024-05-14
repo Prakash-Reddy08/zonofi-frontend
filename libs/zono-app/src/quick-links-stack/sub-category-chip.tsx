@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Category } from '@zonofi/seller-rtk-store';
 import CategoryChip from './category-chip';
+import React from 'react';
 
 interface SubCategoryChipsProps {
   handleRightChipClick?: (item: any) => void;
@@ -23,7 +24,7 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
           filterText={i?.categoryName}
           isSelected={i?.selected}
           handleChipPress={() => null}
-          handleChipRemove={() => handleLeftChipRemove(index)}
+          handleChipRemove={() => handleLeftChipRemove?.(index)}
           showClear={true}
           chipStyles={{ opacity: index === 0 ? 1 : 0.6 }}
         />
@@ -42,7 +43,7 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
         <CategoryChip
           filterText={i?.categoryName}
           isSelected={i?.selected}
-          handleChipPress={() => handleRightChipClick(i)}
+          handleChipPress={() => handleRightChipClick?.(i)}
         />
       ))}
     </View>

@@ -88,7 +88,7 @@ export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
 export interface ListSearchInputItem {
-  listInputItem: ListInputItem | object;
+  listInputItem: ListInputItem;
   searchTerm: string;
 }
 
@@ -140,45 +140,4 @@ export enum RecentSearchTypes {
   LEDGER = 'ledger',
   Invoice = 'invoice',
   CUTOMERS = 'customers',
-}
-
-export interface SortField {
-  field: string;
-  direction: SortDirection;
-}
-
-export interface Cfas {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  isDefault: boolean;
-  supCode: any;
-  isActive: boolean;
-  startDate: any;
-  endDate: any;
-  workspaceId: string;
-  teamMemberId: string;
-  supplierName: string;
-  fulfillmentLocationId: string;
-}
-
-export interface Division_ {
-  name: string;
-  headDivisionId: string;
-  id: string;
-  createdDate: any;
-  updatedDate: any;
-  code: string;
-  stateId: null | any;
-  isDefault: boolean;
-  isActive: boolean;
-}
-
-export interface AssignedCustomer {
-  customerCode: string;
-  id: string;
-  name: string;
-  phone: string;
-  state: string;
-  teamMemberId: string;
 }

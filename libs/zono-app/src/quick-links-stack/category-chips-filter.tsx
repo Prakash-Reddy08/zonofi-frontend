@@ -1,5 +1,4 @@
 import { ScrollView, View } from 'react-native';
-import CategoryChip from './category-chip';
 import {
   ListInputItemOptions,
   dispatch,
@@ -7,6 +6,7 @@ import {
   updateListInputItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import CategoryChip from './category-chip';
 
 export const CategoriesComponent = () => {
   const CategoryList =

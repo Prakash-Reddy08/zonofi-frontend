@@ -8,6 +8,7 @@ import {
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Category } from '@zonofi/seller-rtk-store';
+import React from 'react';
 
 interface CategoryChipProps {
   filterText: string;
@@ -64,13 +65,13 @@ const CategoryChip: React.FC<CategoryChipProps> = ({
         </Text>
       </View>
       {showClear && (
-        <TouchableOpacity onPress={() => handleChipRemove(item)}>
+        <TouchableOpacity onPress={() => handleChipRemove?.(item)}>
           <Icon
             type="entypo"
             name="circle-with-cross"
             size={20}
             color={colors['lightTheme'].white}
-            onPress={() => handleChipRemove(item)}
+            onPress={() => handleChipRemove?.(item)}
           />
         </TouchableOpacity>
       )}
