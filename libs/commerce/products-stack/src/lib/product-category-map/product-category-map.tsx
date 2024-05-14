@@ -30,7 +30,7 @@ interface Category {
   categoryName: string;
   categoryCode: string;
   productCount?: number;
-  childData?:  Children[]
+  childData?: Children[];
 }
 
 export type CategoryItem = {
@@ -81,7 +81,9 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
-  const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>([]);
+  const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
+    []
+  );
   const [getCategoryByCode, getCategoryByCodeResponse] =
     useGetCategoriesMutation();
   const [extendCategoryList, setExtendCategoryList] =
@@ -104,7 +106,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       mapProductCategoryResponse?.data &&
       !_.isEmpty(mapProductCategoryResponse?.data) &&
       Object.keys(mapProductCategoryResponse?.data)?.includes(
-        'productVariantsResult'
+        'successfulRecords'
       );
     if (
       mapProductCategoryResponse?.data &&
@@ -119,7 +121,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: mapProductCategoryResponse?.data?.message,
+        msg: mapProductCategoryResponse?.data?.successfulRecords?.message,
         title: ToastType.SUCCESS,
       });
     } else if (mapProductCategoryResponse?.isError) {
@@ -133,7 +135,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: mapProductCategoryResponse?.data?.message,
+        msg: mapProductCategoryResponse?.data?.successfulRecords?.message,
         title: ToastType.ERROR,
       });
     }
@@ -275,7 +277,20 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   item?.childrenData && item?.childrenData?.length > 0 ? 0 : 16,
               }}
               alt=""
-              onClick={() => setSelectedCategoryCodes([...selectedCategoryCodes, item?.categoryCode])}
+              onClick={() => {
+                if (selectedCategoryCodes?.includes(item?.categoryCode)) {
+                  setSelectedCategoryCodes(
+                    selectedCategoryCodes?.filter(
+                      (x) => x !== item?.categoryCode
+                    )
+                  );
+                } else {
+                  setSelectedCategoryCodes([
+                    ...selectedCategoryCodes,
+                    item?.categoryCode,
+                  ]);
+                }
+              }}
             />
             <Text
               style={{
@@ -390,7 +405,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                           marginRight: 3,
                         }}
                       >
-                        Move
+                        Assign
                       </Text>
                       <Icon
                         type={'antdesign'}

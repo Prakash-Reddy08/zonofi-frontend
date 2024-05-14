@@ -4,7 +4,6 @@ import {
   ThemeContext,
   globalStyles,
   ChannelTypeEnum,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -21,6 +20,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 

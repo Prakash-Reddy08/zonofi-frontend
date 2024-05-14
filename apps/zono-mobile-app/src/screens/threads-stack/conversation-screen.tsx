@@ -17,6 +17,7 @@ export const ConversationScreen: React.FC = () => {
     dispatch(updateCurrentChannel(''));
     navigation.canGoBack && navigation.goBack();
   };
+
   return (
     <View style={globalStyles.flex1}>
       <TopHeader

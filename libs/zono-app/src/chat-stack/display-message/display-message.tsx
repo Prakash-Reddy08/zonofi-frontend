@@ -3,6 +3,7 @@ import {
   MessageEnvelope,
   MessageType,
   OrderMessage,
+  PaymentMesssage,
   getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -12,6 +13,8 @@ import { OrderCard } from '../order-card';
 import { Text } from 'react-native';
 import { isOwnMessage } from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
+import { PaymentCard } from '../payment-card';
+import { colors, globalStyles } from '../../styles';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -21,10 +24,9 @@ interface Props {
 export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const initialText = messageEnvelope.message?.text || '';
 
-  const { message, channel, timetoken } = messageEnvelope;
+  const { message, channel, timetoken, actions } = messageEnvelope;
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
-  const { type: channelType, appId } = currentChannel || {};
-  const latestTimeToken = timetoken ? String(timetoken) : '0';
+  const messageTimetoken = String(timetoken);
   const fName = message?.user?.fName || '';
   const data = message.data;
   const messageType = message.type;
@@ -36,7 +38,16 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
     }
-    return <Text>In Progres</Text>;
+    return (
+      <Text
+        style={[
+          globalStyles.ttHovesRegular14,
+          { color: colors['lightTheme'].black, fontStyle: 'italic' },
+        ]}
+      >
+        {'** This message cannot be displayed **'}
+      </Text>
+    );
   };
 
   const MessageTemplates: { [key: string]: JSX.Element } = {
@@ -48,7 +59,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
       <TextMessage
         text={initialText}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
         isEdit={false}
       />
@@ -57,7 +68,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
       <TextMessage
         text={initialText}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
         isEdit={false}
       />
@@ -66,7 +77,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
       <TextMessage
         text={initialText}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
         isEdit={false}
       />
@@ -77,7 +88,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
           'Looks like a new customer is trying to place an order. Please create a customer to start accepting the orders.'
         }
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
         isEdit={false}
       />
@@ -104,7 +115,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         isOwn={isOwn}
         type={MessageType.REQUIREMENT}
         isReply={isReply}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
       />
     ),
     [MessageType.ORDER]: (
@@ -112,25 +123,25 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         data={data as OrderMessage}
         isOwn={isOwn}
         isReply={isReply}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
       />
     ),
-    // [MessageType.PAYMENT]: (
-    //   <PaymentCard
-    //     isOwn={isOwn}
-    //     data={data as PaymentMesssage}
-    //     media={fileUrl}
-    //     messageId={message._id}
-    //     messageTimetoken={timetoken}
-    //     actions={actions}
-    //   />
-    // ),
+    [MessageType.PAYMENT]: (
+      <PaymentCard
+        isOwn={isOwn}
+        data={data as PaymentMesssage}
+        media={message?.fileUrl}
+        messageId={message._id}
+        messageTimetoken={messageTimetoken}
+        actions={actions}
+      />
+    ),
     [MessageType.INVOICE]: (
       <OrderCard
         data={data as InvoiceMessage}
         type={MessageType.INVOICE}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
       />
     ),
     [MessageType.MEDIA]: (
@@ -138,7 +149,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         text={initialText}
         media={msgMedia}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
       />
     ),
@@ -147,7 +158,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         text={initialText}
         media={msgMedia}
         isOwn={isOwn}
-        latestTimeToken={latestTimeToken}
+        latestTimeToken={messageTimetoken}
         fname={fName}
       />
     ),

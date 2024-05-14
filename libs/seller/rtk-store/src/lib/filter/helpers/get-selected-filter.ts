@@ -1,4 +1,4 @@
-import { FilterInputs } from '../types';
+import { FilterInputs } from '../model';
 
 export const getSelectedFilterIds = (
   appliedFilters: FilterInputs,

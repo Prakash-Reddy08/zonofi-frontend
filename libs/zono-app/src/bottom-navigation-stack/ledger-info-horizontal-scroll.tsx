@@ -11,8 +11,8 @@ import {
   useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { currencyFormat } from '../helpers';
 import moment from 'moment';
+import { currencyFormat } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
@@ -36,7 +36,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
 
   const getFormattedString = (value: number) => {
     return currencyFormat
-      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
+      ?.format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
       .toString();
   };
 

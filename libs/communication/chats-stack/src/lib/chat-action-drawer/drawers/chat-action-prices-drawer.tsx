@@ -10,7 +10,6 @@ import {
   AllInclusiveTable,
   ChatActionNoteOption,
   ChatActionViewVariant,
-  ListInputItemOptions,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -32,6 +31,7 @@ import {
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -437,7 +437,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         params: {
           pageNo: searchKey?.length ? 1 : pageNo,
           pageSize: pageSize,
-          customerId: customerId || '',
+          ...(customerId ? { customerId: customerId } : {}),
         },
         body: {
           searchKey: searchKey,

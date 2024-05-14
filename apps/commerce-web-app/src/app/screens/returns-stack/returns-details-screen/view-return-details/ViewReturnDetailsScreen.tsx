@@ -13,7 +13,6 @@ import {
   Strings,
   colors,
   ColumnConfig,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -28,6 +27,7 @@ import {
   getSelectedCategory,
   getSelectedPrincipalAccount,
   useGetLoggedInUserType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,

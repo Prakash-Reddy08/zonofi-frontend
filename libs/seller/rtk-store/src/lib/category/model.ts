@@ -105,11 +105,21 @@ export interface MapProductCategoryRequest {
   sellerWorkspaceId: string;
 }
 
-export interface MapProductCategoryResponse {
+interface SuccessfulRecords {
   message: string;
   categoryCodes: string[];
   productVariantIds: number[];
   productVariantsResult: ProductVariants[]
+}
+interface FailedRecords {
+  records: any[];
+  categoryCodes: string[];
+}
+
+
+export interface MapProductCategoryResponse {
+  successfulRecords : SuccessfulRecords;
+  failedRecords: FailedRecords;
 }
 
 export interface UpdateCategoriesResponse {

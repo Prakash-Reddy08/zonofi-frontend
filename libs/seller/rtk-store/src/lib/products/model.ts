@@ -1,11 +1,10 @@
 import { Location } from '../cfa';
 
-
-
 export interface CategoryFilterItem {
   categoryCode: string;
   categoryId: number;
   categoryName: string;
+  selected?: boolean;
 }
 export interface Products {
   total: number;
@@ -314,6 +313,7 @@ export interface FetchProductsParams {
     sortDirection: string;
     sortBy: string;
     customerId?: string;
+    includeCategoryCodesList?: boolean;
   };
   dispatchFilter: boolean;
 }
@@ -321,23 +321,14 @@ export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
 }
-const nk =  {
-  "category": "Trail Packs",
-  "subCategory": {
-      "category": "Sufalam - Panipuri Masala",
-      "subCategory": {
-          "category": "Sufalam - Pav Bhaji Masala"
-      }
-  }
-}
 
 interface Categories {
   category: string;
   subCategory?: {
+    category: string;
+    subCategory?: {
       category: string;
-      subCategory?: {
-          category: string;
-      };
+    };
   };
 }
 export interface CreateProductRequest {

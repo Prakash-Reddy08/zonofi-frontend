@@ -33,6 +33,9 @@ import {
   useLazySearchCustomerQuery,
   AssignedTeamMember as MemberList,
   useGetLoggedInUserType,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -40,9 +43,6 @@ import {
   CustomPopUp,
   CustomSvg,
   Environment,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
