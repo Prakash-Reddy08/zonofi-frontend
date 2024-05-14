@@ -87,13 +87,13 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const { type: channelType } = currentChannel || {};
-  const { inviteUserType } = userData || {};
+  const { inviteUserType = '' } = userData || {};
   const { text, type, _id, sId, template } = message;
   const isPrinicpalTeamMember =
     loggedInUser !== 'distributor' &&
     ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const isOwn = isOwnMessage(sId);
+  const isOwn = isOwnMessage(sId, currentChannel);
   const msgThreads = Object.values(actions?.['thread'] || {});
   const ownThread =
     msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
