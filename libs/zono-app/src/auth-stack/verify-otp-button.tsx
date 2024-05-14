@@ -162,7 +162,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         if (isSalesGuy) {
           // to store data related to sale's assigned cutomers in redux for home screen charts
           fetchAllAssignedCustomer({
-            inviteId: verifyUserResponse.data.inviteId,
+            teamMemberId: verifyUserResponse.data.inviteId,
             workspaceId: verifyUserResponse.data.workspaceId,
           });
         }

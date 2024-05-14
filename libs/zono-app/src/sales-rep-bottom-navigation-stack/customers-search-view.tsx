@@ -34,7 +34,7 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
     if (searchTerm.length > 2) {
       fetch({
         workspaceId: workspaceId,
-        inviteId: inviteId,
+        teamMemberId: inviteId,
         searchKey: searchTerm,
       });
     }
