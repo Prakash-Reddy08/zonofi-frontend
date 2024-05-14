@@ -1,7 +1,5 @@
 export * from './customer/track-po-config';
-export * from './order-details-config-upload';
 export * from './cart-config';
-export * from './cfa/track-po-details-config';
 export * from './customer';
 export * from './principal';
 export * from './cfa';
@@ -37,3 +35,4 @@ export * from './chat-actions';
 export * from './zoey-ai';
 export * from './payment-request-config';
 export * from './category-config';
+export * from './order-details-default';

@@ -359,8 +359,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               <LoadingSpinner size={'small'} />
             </div>
           ) : (
-            <View
+            <div
               style={{
+                display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
                 maxHeight: 30,
@@ -415,7 +416,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                   source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
                 />
               </div>
-            </View>
+            </div>
           ),
       };
     });

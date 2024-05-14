@@ -1,48 +1,29 @@
-import { ColumnConfig, CfaOrderDetailsUploadColumnKey_ } from '../../model';
+import { ColumnConfig, CfaOrderDetailsViewColumnKey } from '../../model';
 
-export const cfaOrderDetailsUpload: Record<
-  CfaOrderDetailsUploadColumnKey_,
+export const cfaOrderDetailsViewConfig: Record<
+  CfaOrderDetailsViewColumnKey,
   ColumnConfig
 > = {
-  sequence: {
-    name: 'sequence',
-    sortField: 'sequence',
-    alignment: 'flex-end',
-    field: 'checkboxNavigate',
-    isCheckboxField: true,
-  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
-  },
-  dtProductTitle: {
-    name: 'DT Product Title',
-    isComponent: true,
+    isCheckboxField: true,
   },
   productTitle: {
     name: 'Product Title',
     isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    field: 'addToOrder',
-  },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
   },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
     sortField: 'proratedLinePriceWithTax',
-  },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
-  multiMapping: {
-    name: 'Multi Mapping',
-    // sortField: 'multiMapping',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
@@ -65,6 +46,21 @@ export const cfaOrderDetailsUpload: Record<
     isAdditional: true,
     isVisible: false,
   },
+  // invoicedValue: {
+  //   name: 'Invoiced Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulfilledOrderQuantity: {
+  //   name: 'Fullfilled Order Quantity',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulFilledOrderValue: {
+  //   name: 'Fullfilled Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
     alignment: 'flex-end',
@@ -83,6 +79,11 @@ export const cfaOrderDetailsUpload: Record<
     isVisible: false,
     isComponent: true,
   },
+  // recommendedOrderValue: {
+  //   name: 'Recommended Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,
@@ -98,6 +99,11 @@ export const cfaOrderDetailsUpload: Record<
     isAdditional: true,
     isVisible: false,
   },
+  // cfaName: {
+  //   name: 'CFA Name',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   actualNumberOfPlacedItems: {
     name: 'Actual Number Of Placed Items',
     alignment: 'flex-end',
@@ -110,6 +116,16 @@ export const cfaOrderDetailsUpload: Record<
     isAdditional: true,
     isVisible: false,
   },
+  // numberOfFulfilledItems: {
+  //   name: 'Number Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // valueOfFulfilledItems: {
+  //   name: 'Value Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
     alignment: 'flex-end',

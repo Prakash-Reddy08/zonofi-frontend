@@ -51,6 +51,7 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "watch": true,
+        "liveReload": false,
         "port": 4201
       },
       "configurations": {

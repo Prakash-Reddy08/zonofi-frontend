@@ -36,7 +36,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
 
   const getFormattedString = (value: number) => {
     return currencyFormat
-      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
+      ?.format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
       .toString();
   };
 

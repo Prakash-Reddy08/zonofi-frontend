@@ -32,6 +32,7 @@ import {
   PaymentDetailsScreen,
   BulkUploadScreen,
   PaymentsScreen,
+  PrincipalOrderScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -217,7 +218,7 @@ export const AppNavigator = () => {
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
             loggedInUserType === 'cfa' || loggedInUserType === 'sales'
               ? CfaOrderScreen
-              : OrderScreen
+              : PrincipalOrderScreen
           ),
         }))
       )}
