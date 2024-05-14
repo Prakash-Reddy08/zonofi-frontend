@@ -1,4 +1,4 @@
-import { Button, Divider } from '@mui/material';
+import { Button, Divider, Popover } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Image } from 'react-native';
@@ -12,265 +12,291 @@ import {
 export interface IDiscountPopupProps {
   test?: any;
   ref?: React.Ref<PopupActions>;
-  children: JSX.Element;
+  children?: JSX.Element;
   discountPopupOpen: boolean;
   setDiscountPopupOpen: (val: boolean) => void;
   handleApplyDiscount: (data: DiscountPayloadData) => void;
   discountDetails: DiscountDetails;
+  anchorEl: HTMLButtonElement | null;
+  id?: string;
+  handleClose: () => void;
 }
 
 export default function DiscountPopupNew(props: IDiscountPopupProps) {
   const { theme } = React.useContext(ThemeContext);
   const [discountInputValue, setDiscountInputVaue] = React.useState(0);
-  const header = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
-        justifyContent: 'space-between',
-        marginBottom: 18,
-      }}
-    >
-      <div
-        style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold }}
-      >
-        Add Discount
-      </div>
-      <div
-        onClick={() => props.setDiscountPopupOpen(false)}
-        style={{ cursor: 'pointer' }}
-      >
-        <Image
-          resizeMode="contain"
-          source={{ uri: SHARED_SVGS.CrossIcon }}
-          style={{
-            height: 12,
-            width: 12,
-          }}
-        />{' '}
-      </div>
-    </div>
-  );
-  const discountInput = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
-        color: '#F7F8F9',
-        flexDirection: 'column',
-        marginBottom: 15,
-      }}
-    >
+    const [discountType, setDiscountType] = React.useState<
+      'percent' | 'direct'
+    >('percent');
+
+    const header = () => (
       <div
         style={{
-          ...theme.fontConfig.regular,
-          color: 'white',
-          fontSize: 12,
-          marginBottom: 4,
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'space-between',
+          marginBottom: 18,
         }}
       >
-        Please enter the discount value below
+        <div
+          style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold }}
+        >
+          Add Discount
+        </div>
+        <div
+          onClick={() => {
+            props.handleClose();
+            props.setDiscountPopupOpen(false);
+          }}
+          style={{ cursor: 'pointer' }}
+        >
+          <Image
+            resizeMode="contain"
+            source={{ uri: SHARED_SVGS.CrossIcon }}
+            style={{
+              height: 12,
+              width: 12,
+            }}
+          />{' '}
+        </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
-        <span
+    );
+    const discountInput = () => (
+      <div
+        style={{
+          display: 'flex',
+          width: '100%',
+          color: '#F7F8F9',
+          flexDirection: 'column',
+          marginBottom: 15,
+        }}
+      >
+        <div
           style={{
-            height: 28,
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            background: 'white',
-            borderTopLeftRadius: 4,
-            borderBottomLeftRadius: 4,
-            color: '#091E42',
-            justifyContent: 'center',
-            ...theme.fontConfig.bold,
-            fontSize: 14,
+            ...theme.fontConfig.regular,
+            color: 'white',
+            fontSize: 12,
+            marginBottom: 4,
           }}
         >
-          %
-        </span>
-        <input
-          style={{
-            height: 20,
-            borderLeft: '1px solid #DCDFE4',
-            flex: 10,
-            borderRight: 0,
-            borderTop: 0,
-            borderBottom: 0,
-            borderTopRightRadius: 4,
-            borderBottomRightRadius: 4,
-            color: '#091E42',
-            paddingTop: 4,
-            paddingBottom: 4,
-            ...theme.fontConfig.bold,
-            fontSize: 14,
-          }}
-          type="number"
-          value={discountInputValue}
-          max={100}
-          min={0}
-          onChange={(e) => {
-            if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
-              setDiscountInputVaue(Number(e.target.value));
-            }
-          }}
-        />
+          Please enter the discount value below
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
+          <span
+            style={{
+              height: 28,
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              background: 'white',
+              borderTopLeftRadius: 4,
+              borderBottomLeftRadius: 4,
+              color: '#091E42',
+              justifyContent: 'center',
+              ...theme.fontConfig.bold,
+              fontSize: 14,
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              if (discountType === 'percent') {
+                setDiscountType('direct');
+              } else {
+                setDiscountType('percent');
+              }
+            }}
+          >
+            {discountType === 'percent' ? '%' : '₹'}
+          </span>
+          <input
+            style={{
+              height: 20,
+              borderLeft: '1px solid #DCDFE4',
+              flex: 10,
+              borderRight: 0,
+              borderTop: 0,
+              borderBottom: 0,
+              borderTopRightRadius: 4,
+              borderBottomRightRadius: 4,
+              color: '#091E42',
+              paddingTop: 4,
+              paddingBottom: 4,
+              ...theme.fontConfig.bold,
+              fontSize: 14,
+            }}
+            type="number"
+            value={discountInputValue}
+            max={100}
+            min={0}
+            onChange={(e) => {
+              if (Number(e.target.value) > -1 && Number(e.target.value) < 101) {
+                setDiscountInputVaue(Number(e.target.value));
+              }
+            }}
+          />
+        </div>
       </div>
-    </div>
-  );
-  const renderBody = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
+    );
+    const renderBody = () => (
+      <div
+        style={{
+          display: 'flex',
+          width: '100%',
 
-        flexDirection: 'column',
-        color: 'white',
-      }}
-    >
-      <div
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: 10,
+          flexDirection: 'column',
           color: 'white',
-          marginBottom: 12,
         }}
       >
-        ESTIMATE:
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 10,
+            color: 'white',
+            marginBottom: 12,
+          }}
+        >
+          ESTIMATE:
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: '#F1F2F4',
+            marginBottom: 4,
+          }}
+        >
+          {' '}
+          <div>Old Price</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: '#F1F2F4',
+            marginBottom: 4,
+          }}
+        >
+          {' '}
+          <div>Discount</div> <div>{discountInputValue} %</div>{' '}
+        </div>
+        <Divider
+          sx={{
+            height: 1,
+            width: '100%',
+            color: 'white',
+            borderColor: 'white',
+            backgroundColor: 'white',
+            marginBottom: '10px',
+            marginTop: '10px',
+          }}
+          orientation="horizontal"
+        />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: '#F1F2F4',
+            marginBottom: 4,
+          }}
+        >
+          {' '}
+          <div>New Price</div>{' '}
+          <div>
+            {props.discountDetails?.oldPrice -
+              discountInputValue * 0.01 * props.discountDetails?.oldPrice}
+          </div>{' '}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: '#F1F2F4',
+            marginBottom: 4,
+          }}
+        >
+          {' '}
+          <div>Quantity</div> <div>{props.discountDetails?.quantity}</div>{' '}
+        </div>
+        <Divider
+          sx={{
+            height: 1,
+            width: '100%',
+            color: 'white',
+            borderColor: 'white',
+            backgroundColor: 'white',
+            marginBottom: '10px',
+            marginTop: '10px',
+          }}
+          orientation="horizontal"
+        />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: '#F1F2F4',
+            marginBottom: 4,
+          }}
+        >
+          {' '}
+          <div>Inline Total</div>{' '}
+          <div>
+            {(props.discountDetails?.oldPrice -
+              discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
+              props.discountDetails?.quantity}
+          </div>{' '}
+        </div>
       </div>
+    );
+    const applyBtn = () => (
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Old Price</div> <div>{props.discountDetails?.oldPrice}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Discount</div> <div>{discountInputValue} %</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
           width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
+          justifyContent: 'flex-end',
         }}
       >
-        {' '}
-        <div>New Price</div>{' '}
-        <div>
-          {props.discountDetails?.oldPrice -
-            discountInputValue * 0.01 * props.discountDetails?.oldPrice}
-        </div>{' '}
+        <Button
+          style={{
+            background: '#0067FF',
+            ...theme.fontConfig.semiBold,
+            fontSize: 14,
+            color: 'white',
+            cursor: 'pointer',
+            textTransform: 'none',
+          }}
+          onClick={() =>
+            props.handleApplyDiscount({
+              discount: discountInputValue,
+              discountType: discountType,
+            })
+          }
+        >
+          Apply
+        </Button>
       </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Quantity</div> <div>{props.discountDetails?.quantity}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Inline Total</div>{' '}
-        <div>
-          {(props.discountDetails?.oldPrice -
-            discountInputValue * 0.01 * props.discountDetails?.oldPrice) *
-            props.discountDetails?.quantity}
-        </div>{' '}
-      </div>
-    </div>
-  );
-  const applyBtn = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
-        justifyContent: 'flex-end',
-      }}
-    >
-      <Button
-        style={{
-          background: '#0067FF',
-          ...theme.fontConfig.semiBold,
-          fontSize: 14,
-          color: 'white',
-          cursor: 'pointer',
-          textTransform: 'none',
-        }}
-        onClick={() =>
-          props.handleApplyDiscount({
-            discount: discountInputValue,
-            discountType: 'percent',
-          })
-        }
-      >
-        Apply
-      </Button>
-    </div>
-  );
+    );
+
+  console.log('DISCOUNT IS RENDERING');
+
   return (
-    <Popup
-      position={'bottom left'}
+    <Popover
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'left',
+      }}
       open={props.discountPopupOpen}
-      trigger={props.children}
+      // trigger={props.children}
+      anchorEl={props.anchorEl}
+      id={props.id}
     >
       <div
         style={{
@@ -285,6 +311,6 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         {renderBody()}
         {applyBtn()}
       </div>
-    </Popup>
+    </Popover>
   );
 }

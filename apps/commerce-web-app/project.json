@@ -51,6 +51,8 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
+        "watch": true,
+        "liveReload": false,
         "port": 4201
       },
       "configurations": {
@@ -80,6 +82,9 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
+        "hmr": false,
+        "watch": true,
+        "liveReload": false,
         "port": 4201
       },
       "configurations": {

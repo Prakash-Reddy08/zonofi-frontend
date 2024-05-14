@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ProductVariants,
+  UpdateOrderRequest,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -51,6 +52,7 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer?: (data: UpdateOrderRequest) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -79,6 +81,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   setSelectedPoLineId,
   isZoAIScreen,
   onOrderAccept,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -226,6 +229,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const viewConfig = { ...rest };
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
 
+  console.log('columnConfig: ', columnConfig);
+
   const tabData: Record<string, JSX.Element> = {
     products: (
       <ViewOrderTable
@@ -259,7 +264,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       <OrderRawData
         poFileId={data?.poFileId}
         customerId={customerId}
-        lines={data?.lines}
+        lines={filteredData}
       />
     ),
     statusHistory: <div>Status History</div>,
@@ -410,7 +415,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 {productsList?.map((x) => (
                   <ProductCard
                     product={x}
-                    lines={data?.lines}
+                    lines={filteredData}
                     poFileLineId={selectedPoLineId}
                     onAddNewProduct={() => {
                       onAddNewProduct(x);
@@ -465,6 +470,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           lineData={data}
           isZoAIScreen={isZoAIScreen}
           onOrderAccept={onOrderAccept}
+          editOrderInParentDrawer={editOrderInParentDrawer}
         />
       )}
     </>

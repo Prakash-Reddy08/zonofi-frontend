@@ -13,6 +13,7 @@ import {
   useEditOrderMutation,
   OrderLine,
   showToast,
+  UpdateOrderRequest,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -32,9 +33,6 @@ import { SummarySection } from './summary-section';
 import { OrderDetails } from './order-details';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import { OrderEditKeyboardShortcutInfo } from './order-edit-keyboard-shortcut-info';
-
-
-
 
 export const ChatActionViewOrderDrawer: React.FC<{
   isWindowComponent?: boolean;
@@ -61,6 +59,10 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [
+    isEditOrderLevelDiscountInProgress,
+    setIsEditOrderLevelDiscountInProgress,
+  ] = useState<boolean>(false);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId: orderId, customerId } = actionDrawer;
@@ -152,8 +154,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     updatedLine: OrderDataLine,
     isPriceUpdated?: boolean
   ) => {
-    if (isZoAIScreen) {
-    }
     editOrder({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
@@ -175,6 +175,11 @@ export const ChatActionViewOrderDrawer: React.FC<{
         orderId: updatedLine?.orderId?.toString(),
       },
     });
+  };
+
+  const editOrderInParentDrawer = (data: UpdateOrderRequest) => {
+    setIsEditOrderLevelDiscountInProgress(true);
+    editOrder(data);
   };
 
   const onDelete = () => {
@@ -207,19 +212,14 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   const onCloseActionDrawer = () => {
-    console.log(
-      'IIIIIIIIIIIIIIIIIIIII============================================================================>'
-    );
-      dispatch(closeChatActionDrawer());
-      setData(undefined);
-      setEditLineId(-1);
-      setSearchActive(false);
-      setSearchKey('');
-      setSelectedPoLineId('');
-      console.log(
-        'IIIIIIIIIIIIIIIIIIIII============================================================================>'
-      );
-      onCloseOrderDetailsWindow && onCloseOrderDetailsWindow();
+    dispatch(closeChatActionDrawer());
+    setData(undefined);
+    setEditLineId(-1);
+    setSearchActive(false);
+    setSearchKey('');
+    setSelectedPoLineId('');
+
+    onCloseOrderDetailsWindow && onCloseOrderDetailsWindow();
   };
 
   const getOrder = async () => {
@@ -251,7 +251,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
-    console.log(orderId, open, actionDrawer, 'CHECKING ORDER ID');
     if (open) getOrder();
     else setData(undefined);
   }, [orderId, open]);
@@ -299,7 +298,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   };
 
   useEffect(() => {
-    if (editOrderResponse?.isSuccess) {
+    if (editOrderResponse?.isSuccess && !isEditOrderLevelDiscountInProgress) {
       const formattedEditResponse = extractDataFromOrder(
         editOrderResponse?.data?.order
       );
@@ -345,21 +344,29 @@ export const ChatActionViewOrderDrawer: React.FC<{
         }
       } else {
         // Delete case
-        setData({
-          ...formattedEditResponse,
-          lines: [
-            ...filteredData?.filter(
-              (line) =>
-                line?.poFileLineId !== editLineId ||
-                line?.productVariantId !== Number(editLineId)
-            ),
-          ],
+        setData((prevState) => {
+          return {
+            ...prevState,
+            lines:
+              filteredData?.filter(
+                (line) =>
+                  !(
+                    line?.productVariantId === editLineId ||
+                    line?.poFileLineId === editLineId
+                  )
+              ) || [],
+          };
         });
       }
       setEditLineId(-1);
       setShowWarningModal(false);
     } else if (!isEmpty(editOrderResponse?.data?.errors)) {
       getErrorMessages(editOrderResponse?.data?.errors);
+    } else if (
+      isEditOrderLevelDiscountInProgress &&
+      editOrderResponse?.isSuccess
+    ) {
+      setIsEditOrderLevelDiscountInProgress(false);
     }
   }, [editOrderResponse]);
 
@@ -422,7 +429,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
   useEffect(() => {
     if (data?.lines?.length !== 0) {
       setFilteredData(data?.lines || []);
-      console.log('IM setting Filtered DATA', data?.lines);
     }
   }, [data]);
 
@@ -460,8 +466,6 @@ export const ChatActionViewOrderDrawer: React.FC<{
     return mainComponent;
   };
 
-  console.log(filteredData, 'THIS IS FILTERD DATA 1');
-
   const mainComponent = (
     <>
       <main className="order-container">
@@ -474,7 +478,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
         <SummarySection data={data} />
         {isLoading ? (
           <TableSkeleton columnCount={3} />
-        ) : fetchOrderResponse?.isError ? (
+        ) : fetchOrderResponse?.isError || fetchPoFileResponse?.isError ? (
           <span
             className="comms-font-size-medium"
             style={{ ...theme.fontConfig.regular, padding: 16 }}
@@ -511,6 +515,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
             setSelectedPoLineId={setSelectedPoLineId}
             isZoAIScreen={isZoAIScreen}
             onOrderAccept={onOrderAccept}
+            editOrderInParentDrawer={editOrderInParentDrawer}
           />
         )}
       </main>
