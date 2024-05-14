@@ -1,32 +1,26 @@
 import {
   InvoiceMessage,
   OrderMessage,
+  PaymentMesssage,
+  getCurrentChannel,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { isString } from 'lodash';
+import { isString, min } from 'lodash';
 import { ImageUrl } from './image-url';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { MessageCardData } from '../types';
 
-interface OrderData {
-  title?: string;
-  image?: string;
-  subHeading?: string;
-  requirement?: string;
-  data?: { key: string; value: string }[];
-  buttons?: {
-    id: string;
-    text: string;
-    color?: string;
-  }[];
-}
-
-export const OrderCardData = (
-  data: string | OrderMessage | InvoiceMessage
-): Record<string, OrderData> => {
+export const MessageCard = (
+  data: string | OrderMessage | InvoiceMessage | PaymentMesssage,
+  image?: string
+): Record<string, MessageCardData> => {
   const loggedInUserType = useGetLoggedInUserType();
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
+  const payment = data as PaymentMesssage;
+  const channelName = useAppSelector(getCurrentChannel)?.channelName || '-';
   return {
     requirement: {
       image: ImageUrl.requirement,
@@ -177,6 +171,132 @@ export const OrderCardData = (
         { id: 'viewOrder', text: 'View Order' },
         { id: 'viewInvoice', text: 'View Invoice' },
         { id: 'downloadInvoice', text: 'Download Invoice' },
+      ],
+    },
+    snt: {
+      image: ImageUrl.paymentReceived,
+      title: 'Your Payment Details',
+      subHeading: `Thanks for making the payment! We'll confirm the receipt shortly!`,
+      data: [
+        ...(payment?.transactionDate
+          ? [
+              {
+                key: '🗓️ Date: ',
+                value: payment?.transactionDate,
+              },
+            ]
+          : []),
+        {
+          key: '💲Amount Received: ',
+          value: getFormattedAmount(Number(payment?.amountReceived) || 0),
+        },
+        ...(payment?.bankTransactionId
+          ? [
+              {
+                key: '🏛️ Bank Transaction Id: ',
+                value: payment?.bankTransactionId,
+                truncate: true,
+              },
+            ]
+          : []),
+        {
+          key: '🆔 UPI ID: ',
+          value: payment?.upiId || '-',
+        },
+        {
+          key: '🔁 UPI Transaction Id:',
+          value: payment?.paymentRefCode || '-',
+          truncate: true,
+        },
+      ],
+      buttons: [
+        {
+          id: 'confirmPayment',
+          text: 'Confirm Payment Received',
+        },
+        {
+          id: 'rejectPayment',
+          text: 'Payment Not Received',
+          color: '#EA0500',
+        },
+      ],
+    },
+    cnf: {
+      title: 'Payment Details Confirmed',
+      image: ImageUrl.paymentConfirmed,
+      subHeading: `Your payment has been received and confirmed! We'll update your ledger accordingly.`,
+      data: [
+        ...(payment.paymentDate
+          ? [
+              {
+                key: '🗓️ Date: ',
+                value: moment(payment?.paymentDate)
+                  .add(-5, 'hours')
+                  .add(-30, 'minutes')
+                  .format('DD/MM/YYYY, h:mm a'),
+              },
+            ]
+          : []),
+        {
+          key: '💲Amount Received: ',
+          value: getFormattedAmount(payment?.amountReceived || 0),
+        },
+        ...(payment?.bankTransactionId
+          ? [
+              {
+                key: '🏛️ Bank Transaction Id ',
+                value: payment?.bankTransactionId || '-',
+                truncate: true,
+              },
+            ]
+          : []),
+        {
+          key: '🆔 UPI ID: ',
+          value: payment?.upiId || '-',
+        },
+        {
+          key: '🔁 UPI Transaction Id:',
+          value: payment?.paymentRefCode || '-',
+          truncate: true,
+        },
+      ],
+    },
+    sendPaymentRequest: {
+      header: 'Sent Payment Request',
+      image: image,
+      title: '💳 Payment Request:',
+      data:
+        (payment?.invoice || [])?.length > 0
+          ? [
+              {
+                key: '🆔 Invoice Number: ',
+                value: `${payment?.invoice
+                  ?.map(({ docNumber }) => docNumber)
+                  .slice(0, 2)
+                  .join(', ')}${
+                  (payment?.invoice || [])?.length > 2 ? ', ...' : ''
+                }`,
+              },
+              {
+                key: '🗓️ Invoice Date: ',
+                value: moment(
+                  min(
+                    payment.invoice?.map(
+                      ({ invoiceDate }) => new Date(invoiceDate)
+                    )
+                  )
+                ).format('Do MMM YYYY'),
+              },
+              {
+                key: '💲 Amount Pending: ',
+                value: getFormattedAmount(payment?.amount),
+              },
+            ]
+          : [],
+      content: [
+        `Your Company, ${channelName}, has an outstanding amount `,
+        getFormattedAmount(payment?.amount),
+        'Please make the required payment as soon as possible. We appreciate your business with us 😊.',
       ],
     },
   };

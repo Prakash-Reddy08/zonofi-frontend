@@ -11,4 +11,8 @@ export const ImageUrl = {
     'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Requirement.png',
   orderModified:
     'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
+  paymentReceived:
+    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Payment+Received.png',
+  paymentConfirmed:
+    'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/paymentConfirmation.png',
 };

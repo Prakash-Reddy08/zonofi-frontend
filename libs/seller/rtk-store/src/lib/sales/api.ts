@@ -54,6 +54,9 @@ export const salesApi = Api.injectEndpoints({
         url: 'hub/reports/api/v1/sales-order-report/total-customer-orders',
         method: 'GET',
         params: arg,
+        headers: {
+          'Cache-control': 'no-cache'
+        }
       }),
     }),
     getSalesInvoicesReport: builder.mutation<
