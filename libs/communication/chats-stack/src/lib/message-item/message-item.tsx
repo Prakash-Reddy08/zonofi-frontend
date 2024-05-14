@@ -49,12 +49,14 @@ export const MessageItem: React.FC<MessageItemProps> = (props) => {
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
 
-  const isValidMessageType = Object.values(MessageType).includes(type);
-
-  if (!isValidMessageType) return null;
+  // const isValidMessageType = Object.values(MessageType).includes(type);
 
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
+
+  // if (!isValidMessageType) return <UnknownMessage />;
+
+  // if (isInvalidData(message)) return <div>Invalid Message Data</div>;
 
   return (
     <>

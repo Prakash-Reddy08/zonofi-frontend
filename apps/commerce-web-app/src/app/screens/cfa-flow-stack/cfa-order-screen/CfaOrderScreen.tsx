@@ -16,6 +16,7 @@ import {
   Environment,
   ListInputItemOptions,
   OrderStatusEnum,
+  OrderImportSourceEnum,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
@@ -129,8 +130,8 @@ export const CfaOrderScreen: React.FC = () => {
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
 
-  const handleNavigate = (
-    id: number,
+  const handleNavigateOrder = (
+    orderId: number,
     customerId?: string,
     importSource?: string
   ) => {
@@ -138,7 +139,7 @@ export const CfaOrderScreen: React.FC = () => {
     dispatch(updateSearchActive(false));
     navigate(
       `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-        id
+        orderId
       )}?customerId=${customerId}`,
       {
         state: { selectedTab, pageNo, pageSize, importSource },
@@ -146,26 +147,8 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const renderPoSearchCard = (item: any, searchKey: string) => {
-    return (
-      <PoorderSearchCard
-        poNo={highlight(item?.number?.toString() ?? '', searchKey)}
-        orderNo={item?.number}
-        date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        id={item?.id}
-        status={item?.orderState ?? ''}
-        skuCount={item?.skuCount}
-        orderedAmt={item?.total}
-        invoiceNo={item?.invoice?.invoices?.[0]?.invoiceNumber ?? '-'}
-        invoiceAmt={item.invoice?.totalAmount ?? 0}
-        enableDivider={true}
-        handleNavigate={() => handleNavigatePo(item?.id, item?.customerId)}
-      />
-    );
-  };
-
-  const handleNavigatePo = (id: string, customerId: string) => {
-    navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id), {
+  const handleNavigatePo = (poFileId: string, customerId: string) => {
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(poFileId), {
       state: {
         selectedTab,
         pageNo,
@@ -177,6 +160,19 @@ export const CfaOrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
+  };
+
+  const onNavigate = (
+    poFileId: string,
+    customerId: string,
+    orderId: number,
+    importSource: string
+  ) => {
+    if (importSource === OrderImportSourceEnum.MANUAL) {
+      handleNavigateOrder(orderId, customerId, importSource);
+    } else {
+      handleNavigatePo(poFileId, customerId);
+    }
   };
 
   useEffect(() => {
@@ -380,10 +376,11 @@ export const CfaOrderScreen: React.FC = () => {
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(
-            item?.id?.toString(),
+          onNavigate(
+            item?.poFile?.id,
             item?.customerId,
-            item?.poFile?.importSource
+            item?.id,
+            item?.importSource
           )
         }
         orderId={item?.id}
@@ -637,7 +634,6 @@ export const CfaOrderScreen: React.FC = () => {
             search={{
               showSearchCard: searchTerm?.length > 5 && searchActive,
               renderSearchCard: renderSearchCard,
-              // selectedTab === 2 ? renderPoSearchCard : renderSearchCard,
               searchData: filteredData,
               handleKeyEnter: () =>
                 searchTerm?.length > 5
@@ -673,82 +669,44 @@ export const CfaOrderScreen: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-
-        {
-          // selectedTab === 2 ? (
-          //   <View style={{ zIndex: -1, flex: 1 }}>
-          //     {responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-          //       <View style={{ height: '72vh' }}>
-          //         <TableSkeleton columnCount={5} />
-          //       </View>
-          //     ) : !_.isEmpty(responsePo.data?.files) ||
-          //       !_.isEmpty(poOrderEnterResponse?.data?.files) ? (
-          //       <PoOrdersList
-          //         navigate={navigate}
-          //         data={
-          //           isSearchShow
-          //             ? poOrderEnterResponse?.data?.files ?? []
-          //             : responsePo.data?.files ?? []
-          //         }
-          //         setSortBy={setSortBy}
-          //         sortDirection={sortDirection}
-          //         setSortDirection={setSortDirection}
-          //         columnConfig={trackPoColumnConfig}
-          //         handleNavigate={handleNavigatePo}
-          //       />
-          //     ) : (
-          //       <EmptyView
-          //         image={SVGS.NoProducts}
-          //         minHeight={'75vh'}
-          //         header={
-          //           filterEmptyPO
-          //             ? 'Sorry, we couldn’t find any Track PO’s.'
-          //             : 'No matching track PO’s for the applied filter'
-          //         }
-          //         subHeader={''}
-          //       />
-          //     )}
-          //   </View>
-          // ) :
-          <View style={{ zIndex: -1, flex: 1 }}>
-            {response?.isLoading ? (
-              <View
-                // @ts-ignore
-                style={{ height: '83vh' }}
-              >
-                <TableSkeleton
-                  // columnCount={Object?.keys(columnConfig)?.length}
-                  columnCount={5}
-                />
-              </View>
-            ) : !_.isEmpty(response?.data?.order) ? (
-              <OrdersList
-                data={response?.data?.order}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
-                // handleNavigate={handleNavigate}
-                handleNavigate={(id, customerId, importSource, poFileId) => {
-                  handleNavigatePo(poFileId, customerId);
-                }}
+        <View style={{ zIndex: -1, flex: 1 }}>
+          {response?.isLoading ? (
+            <View
+              // @ts-ignore
+              style={{ height: '83vh' }}
+            >
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
               />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                minHeight={'75vh'}
-                header={
-                  isSearchShow
-                    ? 'No matching orders for the applied filter.'
-                    : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
-                }
-                subHeader={''}
-              />
-            )}
-          </View>
-        }
+            </View>
+          ) : !_.isEmpty(response?.data?.order) ? (
+            <OrdersList
+              data={response?.data?.order}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              // handleNavigate={handleNavigate}
+              handleNavigate={(id, customerId, importSource, poFileId) => {
+                onNavigate(poFileId, customerId, id, importSource);
+              }}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              minHeight={'75vh'}
+              header={
+                isSearchShow
+                  ? 'No matching orders for the applied filter.'
+                  : filterEmpty
+                  ? 'Sorry, we couldn’t find any orders.'
+                  : 'No matching orders for the applied filter.'
+              }
+              subHeader={''}
+            />
+          )}
+        </View>
       </LinearGradientCard>
     </View>
   );
