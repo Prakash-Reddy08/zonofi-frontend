@@ -7,7 +7,7 @@ import {
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
   InvoiceDownloadAction,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';

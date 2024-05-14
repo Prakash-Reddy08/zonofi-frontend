@@ -17,7 +17,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { getCalculatedAmount } from '../helpers';
+import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);

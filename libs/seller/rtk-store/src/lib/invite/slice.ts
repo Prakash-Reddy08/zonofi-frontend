@@ -65,12 +65,17 @@ export const inviteSlice = createSlice({
       (state, action) =>
         inviteSlice.caseReducers.updateCustomerInviteDetails(state, action)
     );
+    builder.addMatcher(
+      inviteApi.endpoints.getInviteById.matchFulfilled,
+      (state, action) =>
+        inviteSlice.caseReducers.updateCustomerInviteDetails(state, action)
+    );
   },
 });
 
 export const inviteReducer = inviteSlice.reducer;
 
-export const { updateTeamInvites } = inviteSlice.actions;
+export const { updateTeamInvites, updateCustomerInviteDetails } = inviteSlice.actions;
 
 export const getInviteSliceState = (rootState: RootState): InviteState =>
   rootState[INVITE_FEATURE_KEY];

@@ -16,7 +16,6 @@ import moment from 'moment';
 import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
   getReturnStatus,
   titleTruncate,
@@ -25,6 +24,7 @@ import { Avatar, DownloadButton } from '../common';
 import _ from 'lodash';
 import UltimateConfig from 'react-native-ultimate-config';
 import { AppName } from '../types';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface LatestReturnCardProps {
   isLatest?: boolean;

@@ -1,7 +1,8 @@
 import React from 'react';
 import { DataKeys, ListMessageWrapper } from './list-message-wrapper';
 import { SchemeListMessageItem } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemeListMessageProps {
   data: SchemeListMessageItem[];

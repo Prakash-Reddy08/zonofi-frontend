@@ -13,7 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CheckBox } from '../common';
 import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import React, { useEffect, useState } from 'react';
 import { AddToCartVariant } from '../types';
 import _ from 'lodash';

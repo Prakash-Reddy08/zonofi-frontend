@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { useRoute } from '@react-navigation/native';

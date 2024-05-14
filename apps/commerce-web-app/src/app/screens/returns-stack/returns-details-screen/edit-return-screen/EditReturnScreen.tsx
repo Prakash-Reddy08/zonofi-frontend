@@ -1,10 +1,10 @@
 import {
   CreateReturnSearch,
-  HeadDivisionDropDown,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
   ReturnDraftList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
+import { HeadDivisionDropDown } from '@zonofi/commerce-common';
 import {
   BatchSearchRequest,
   CreateReturnData,

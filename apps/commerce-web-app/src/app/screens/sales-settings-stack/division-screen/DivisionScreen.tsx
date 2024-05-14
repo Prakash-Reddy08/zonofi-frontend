@@ -34,7 +34,7 @@ import {
   DivisionList,
   DivisionSearchCard,
   HeadDivisionList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-divisions-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,

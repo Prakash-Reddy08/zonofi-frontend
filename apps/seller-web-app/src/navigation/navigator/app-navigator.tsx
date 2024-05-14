@@ -44,7 +44,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
-import { OrdersCart } from '@zonofi/commerce-masters-stack';
+import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import {
   useGetConnectedPOD,
   useGlobalKeyboardEvents,

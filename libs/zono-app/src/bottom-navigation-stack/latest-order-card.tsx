@@ -8,16 +8,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import _, { camelCase, isEmpty, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
-  getFormattedAmount,
   getImportSource,
   getOrderStatus,
   getOrderStyle,
@@ -28,6 +26,7 @@ import { AppName } from '../types';
 import { SVGS } from '../assets';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;

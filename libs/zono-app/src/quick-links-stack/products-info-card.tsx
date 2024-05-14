@@ -6,7 +6,7 @@ import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { AddToCartVariant } from '../types';
 import _ from 'lodash';

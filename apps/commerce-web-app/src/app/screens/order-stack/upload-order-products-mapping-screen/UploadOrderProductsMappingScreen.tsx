@@ -24,7 +24,7 @@ import {
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
-import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
+import { UploadOrderHeader } from '@zonofi/commerce-orders-stack';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import EStyleSheet from 'react-native-extended-stylesheet';

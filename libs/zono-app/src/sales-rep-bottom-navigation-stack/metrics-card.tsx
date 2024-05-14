@@ -10,7 +10,7 @@ import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { getCalculatedAmount } from '../helpers';
+import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect } from '@react-navigation/native';

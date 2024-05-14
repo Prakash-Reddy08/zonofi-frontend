@@ -4,7 +4,7 @@ import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,

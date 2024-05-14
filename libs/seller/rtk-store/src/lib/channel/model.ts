@@ -219,3 +219,15 @@ export interface GetWhatsappTemplateResponse {
   category: string;
   id: string;
 }
+
+export interface LogZoAIActionsRequest {
+  body: LogZoAIActionsRequestBody;
+  userId: string;
+}
+
+interface LogZoAIActionsRequestBody {
+  action: 'start' | 'end' | 'accept';
+  entityName: 'order' | 'invoice';
+  entityIds?: number[] | string[];
+}
+

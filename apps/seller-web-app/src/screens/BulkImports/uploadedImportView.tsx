@@ -25,10 +25,8 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useJsonToCsv } from 'react-json-csv';
-import {
-  CustomerSearchCard,
-  BulkUploadHeader,
-} from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
+import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 

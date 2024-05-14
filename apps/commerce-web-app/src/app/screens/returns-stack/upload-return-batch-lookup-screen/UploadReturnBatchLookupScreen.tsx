@@ -27,7 +27,7 @@ import {
 import { UploadReturnScreen } from '../upload-return-screen/UploadReturnScreen';
 import { BatchNumberLookupScreen } from '../batch-number-lookup-screen/BatchNumberLookupScreen';
 import { useNavigate } from 'react-router-dom';
-import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
+import { UploadReturnHeader } from '@zonofi/commerce-returns-stack';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Toast } from '@zonofi/seller-design-system';

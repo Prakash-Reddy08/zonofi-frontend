@@ -21,7 +21,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   PaymentDetailsHeader,
   PaymentDetailsSummary,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-payments-stack';
 
 import LinearGradient from 'react-native-linear-gradient';
 import { View } from 'react-native';

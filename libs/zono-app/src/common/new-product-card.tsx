@@ -1,28 +1,22 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Tag } from './tag';
-import {
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  fonts,
-  getFormattedAmount,
-  globalStyles,
-} from '@zonofi/zono-app';
+import { getFormattedAmount } from '@zonofi/common';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import {
   Product,
-  ProductVariants,
   dispatch,
   getLinkedWorkspaces,
   getUserData,
+  getWorkspaceId,
   store,
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { colors, fonts, globalStyles } from '../styles';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 
 const IMAGE_SIZE = 50;
 
@@ -32,7 +26,7 @@ interface Props {
 
 export const NewProductCard: React.FC<Props> = ({ product }) => {
   const userName = useAppSelector(getUserData)?.firstName;
-  const workspaceId = product.workspaceId;
+  const workspaceId = getWorkspaceId(store.getState());
   const productVariant = product.productVariants?.[0];
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const navigation = useNavigation();

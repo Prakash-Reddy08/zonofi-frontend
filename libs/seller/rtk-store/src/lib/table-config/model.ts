@@ -716,8 +716,17 @@ export type CartColumnKey =
   | 'moq'
   | 'action';
 
+export type CategoryColumnKey = 
+ | 'categories'
+ | 'code'
+ | 'parentCategory'
+ | 'products'
+ | 'customers'
+ | 'actions'  
+
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
+  | 'category' 
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -747,6 +756,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
+  | 'category' 
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -770,6 +780,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
+  | 'category' 
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -968,6 +979,7 @@ export type TableKey =
   | 'zoeyOrderList'
   | 'zoeyPOList'
   | 'paymentRequest'
+  | 'category'
   ;
 
 export type BankAccountColumnKey =

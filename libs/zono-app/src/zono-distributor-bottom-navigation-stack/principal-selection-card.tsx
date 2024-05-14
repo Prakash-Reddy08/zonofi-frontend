@@ -20,8 +20,9 @@ import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
-import { getCalculatedAmount, getFormattedName } from '../helpers';
+import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';
+import { getCalculatedAmount } from '@zonofi/common';
 
 const IMAGE_DIMENTION = 60;
 interface Props {

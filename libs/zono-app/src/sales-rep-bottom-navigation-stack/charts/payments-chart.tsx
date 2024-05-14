@@ -1,29 +1,20 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
-import moment from 'moment';
 import {
   VictoryBar,
   VictoryChart,
   VictoryAxis,
-  VictoryGroup,
-  VictoryStack,
   VictoryLabel,
 } from 'victory-native';
 import { colors, globalStyles } from '../../styles';
 import { ChartLegend } from './commons';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import {
-  checkIfDateIsOfCurrentYear,
-  getCalculatedAmount,
-  getChartDateLabel,
-  getFormattedAmount,
-  getFormattedDate,
-} from '../../helpers';
+import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { SalesPaymentsReportRes } from '@zonofi/seller-rtk-store';
 import { LoadingChartView } from './commons/loading-chart-view';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { isEmpty } from 'lodash';
-
+import { getFormattedAmount } from '@zonofi/common';
 interface Props {
   isLoading: boolean;
   data: SalesPaymentsReportRes;

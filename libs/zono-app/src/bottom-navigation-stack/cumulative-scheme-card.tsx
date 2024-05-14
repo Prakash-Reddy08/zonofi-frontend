@@ -21,7 +21,7 @@ import moment from 'moment';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface Props {
   scheme: CumulativeScheme;

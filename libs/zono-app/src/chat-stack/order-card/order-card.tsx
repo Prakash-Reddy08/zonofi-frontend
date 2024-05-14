@@ -1,8 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper'; // Assuming you're using Paper for buttons
+import { Button } from 'react-native-paper';
 import {
-  ChatActionType,
   InvoiceMessage,
   MessageAction,
   MessageType,
@@ -10,23 +9,22 @@ import {
   OrderStatusEnum,
   getWorkspace,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import OrderCardData from './order-card-data';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import { displayDateTime, getOrderCardVariant } from '@zonofi/pubnub-common';
+import {
+  OrderCardData,
+  displayDateTime,
+  getOrderCardVariant,
+} from '@zonofi/pubnub-common';
+import { Strings } from '../../constants';
 import { ACTUAL_WIDTH } from '../../constants';
 
 interface OrderCardProps {
-  data: OrderMessage | InvoiceMessage;
-  onActionButton?: (type: ChatActionType) => void;
+  data: string | OrderMessage | InvoiceMessage;
   type?: MessageType;
   isOwn: boolean;
-  buttonIsLoading: {
-    [key: string]: boolean;
-  };
   text?: string;
   actions?: MessageAction;
   isReply?: boolean;
@@ -35,36 +33,47 @@ interface OrderCardProps {
 
 export const OrderCard: React.FC<OrderCardProps> = ({
   data,
-  onActionButton,
   type,
   isOwn,
-  buttonIsLoading,
   actions = {},
   isReply = false,
   latestTimeToken,
 }) => {
+  const order = data as OrderMessage;
+  const invoice = data as InvoiceMessage;
+
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
-    if (
-      (data as OrderMessage)?.isModified &&
-      data?.status === OrderStatusEnum.ADDING_ITEMS
-    )
+    if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
       return 'modified';
-    return getOrderCardVariant(data?.status || '');
-  }, [data, type]);
-  const loggedInUserType = useGetLoggedInUserType();
+    return getOrderCardVariant(order?.status || '');
+  }, [order, type]);
+
   const workspace = useAppSelector(getWorkspace);
 
   const sellerName = useMemo(() => {
     return workspace.spaceName;
   }, [workspace]);
 
-  const cardData = OrderCardData(
-    data,
-    onActionButton,
-    loggedInUserType,
-    buttonIsLoading
-  )[variant];
+  const cardData = OrderCardData(data)[variant];
+  const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
+    {}
+  );
+
+  const onButtonClick = (buttonId: string) => {
+    switch (buttonId) {
+      case 'viewOrder':
+        break;
+      case 'viewInvoice':
+        break;
+      case 'createInvoice':
+        break;
+      case 'downloadInvoice':
+        break;
+      default:
+        break;
+    }
+  };
 
   return cardData ? (
     isReply ? (
@@ -103,13 +112,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             globalStyles.flex1,
             styles.card,
             isOwn && styles.cardIsOwn,
-            globalStyles.gap4,
+            globalStyles.gap12,
           ]}
         >
           {cardData?.image && (
             <Image source={{ uri: cardData.image }} style={styles.image} />
           )}
-          <View style={[styles.content, globalStyles.gap4]}>
+          <View style={[styles.content, globalStyles.gap8]}>
             <Text
               style={[
                 styles.headerText,
@@ -130,20 +139,40 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 {cardData?.title}
               </Text>
             )}
-            {cardData?.subHeading}
-            {cardData?.subTitle && (
+            {cardData?.subHeading && (
               <Text
                 style={[
-                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].black },
                 ]}
               >
-                {cardData?.subTitle}
+                {cardData?.subHeading}
               </Text>
             )}
-            {cardData?.infoSection1 && (
+            {cardData?.requirement && (
+              <>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {Strings.YOUR_REQUIREMENT}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {cardData?.requirement}
+                </Text>
+              </>
+            )}
+
+            {cardData?.data && (
               <View style={[globalStyles.gap4]}>
-                {cardData?.infoSection1?.map(({ key, value }, index) => (
+                {cardData?.data?.map(({ key, value }, index) => (
                   <View
                     key={index}
                     style={[globalStyles.flexRow, globalStyles.flexWrap]}
@@ -171,15 +200,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ))}
               </View>
             )}
-
-            {cardData?.footerText && (
+            {cardData?.data?.length > 0 && (
               <Text
                 style={[
                   globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].black },
                 ]}
               >
-                {cardData?.footerText}
+                {Strings.TEAM_X.replace('X', sellerName)}
               </Text>
             )}
           </View>
@@ -199,26 +227,23 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <View style={styles.buttonContainer}>
               {cardData?.buttons?.map(
                 (
-                  {
-                    id,
-                    text,
-                    onClick,
-                    color = colors['lightTheme'].aliceBlue,
-                    isLoading,
-                  },
+                  { id, text, color = colors['lightTheme'].aliceBlue },
                   index
-                ) => (
-                  <Button
-                    key={index}
-                    style={[styles.button, { color }]}
-                    onPress={onClick}
-                    disabled={isLoading || Object.keys(actions).includes(id)}
-                    loading={isLoading}
-                    mode="text"
-                  >
-                    {isLoading ? 'Please Wait...' : text}
-                  </Button>
-                )
+                ) => {
+                  const isLoading = loadingButton[id];
+                  return (
+                    <Button
+                      key={index}
+                      style={[styles.button, { color }]}
+                      onPress={() => onButtonClick(id)}
+                      disabled={isLoading || Object.keys(actions).includes(id)}
+                      loading={isLoading}
+                      mode="text"
+                    >
+                      {isLoading ? 'Please Wait...' : text}
+                    </Button>
+                  );
+                }
               )}
             </View>
           )}

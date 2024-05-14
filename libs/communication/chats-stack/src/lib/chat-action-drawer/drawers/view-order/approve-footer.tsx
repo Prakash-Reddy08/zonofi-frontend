@@ -43,6 +43,8 @@ interface ApproveFooterProps {
   orderSummaryDetails: OrderSummaryDetails;
   lineData: OrderData;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -57,6 +59,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   orderSummaryDetails,
   onSave,
   lineData,
+  onOrderAccept,
+  isZoAIScreen,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -124,6 +128,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      onOrderAccept && onOrderAccept(orderId?.toString());
+
       onClose();
     }
   }, [approveOrderResponse, approvePoResponse]);
@@ -134,6 +140,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         actionPerformed: 'notified',
         entity: 'buyer',
       });
+
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -142,7 +149,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      // if (!isZoAIScreen) {
       onClose();
+      // }
     }
   }, [notifyToBuyerResponse]);
 

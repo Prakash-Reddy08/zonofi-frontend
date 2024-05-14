@@ -23,7 +23,7 @@ import {
   InvoiceDetailsList,
   InvoiceDetailsHeader,
   InvoiceDetailsSummary,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-invoices-stack';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CustomHeader } from '@zonofi/seller-design-system';
 

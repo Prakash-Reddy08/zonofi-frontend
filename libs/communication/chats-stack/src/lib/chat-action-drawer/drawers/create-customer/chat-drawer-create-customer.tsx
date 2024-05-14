@@ -10,12 +10,10 @@ import {
   colors,
 } from '@zonofi/shared';
 import { Avatar } from '../../../avatar';
-import dayjs from 'dayjs';
 
 import {
   CreateCustomerCfa,
   CreateCustomerDivisionCode,
-  CreateCustomerRequest,
   CustomerFormDetails,
   dispatch,
   getChatActionDrawer,
@@ -23,9 +21,7 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   getSelectedMessageData,
-  getUser,
   getUserData,
-  getWorkspace,
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
@@ -38,12 +34,11 @@ import {
 // import { ChatDrawerForCreateOrderInputText } from './chat-drawer-create-order-input-text';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useDrawer } from '@zonofi/seller-utilities';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import { CustomerDrawerDivisionSection } from 'libs/commerce/masters-stack/src/lib/customer-add-drawer/customer-drawer-division-section';
-import CustomerCfaDivisionTag from 'libs/commerce/masters-stack/src/lib/customer-details-drawer/customer-cfa-division-tag';
-import { CustomerDrawerCfaSection } from 'libs/commerce/masters-stack/src/lib/customer-add-drawer/customer-drawer-cfa-section';
-import { AnyAction } from 'redux';
+import {
+  CustomerDrawerDivisionSection,
+  CustomerDrawerCfaSection,
+} from '@zonofi/commerce-customers-stack';
 
 type TabType = 'UploadFile' | 'InputText';
 

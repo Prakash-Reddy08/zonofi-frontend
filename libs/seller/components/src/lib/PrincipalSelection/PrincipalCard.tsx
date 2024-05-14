@@ -1,14 +1,14 @@
 import _ from 'lodash';
-import React, { useContext } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { useContext } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import moment from 'moment';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
+import { colors } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import { currencyFormat } from '@zonofi/common';
 
 const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const imageChar = (name) => {

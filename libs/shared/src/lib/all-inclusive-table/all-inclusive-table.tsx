@@ -82,6 +82,9 @@ interface AllInclusiveTableProps {
   tableContainerStyles?: any;
   onScrollList?: any;
   overrideCellWidth?: boolean;
+  isLastColumnFixed?: boolean;
+  includeHeader?: boolean;
+  fixedStyles?: any;
 }
 
 export const AllInclusiveTable = ({
@@ -101,6 +104,9 @@ export const AllInclusiveTable = ({
   tableContainerStyles,
   onScrollList,
   overrideCellWidth,
+  isLastColumnFixed,
+  includeHeader = true,
+  fixedStyles,
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -214,7 +220,8 @@ export const AllInclusiveTable = ({
           ...TableStyles,
         }}
       >
-        <thead
+        {includeHeader && (
+          <thead
           style={{
             position: 'sticky',
             top: 0,
@@ -252,12 +259,21 @@ export const AllInclusiveTable = ({
             </tr>
           ))}
         </thead>
+        )}
+        
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
               isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
+            const fixedLastRowStyles = index ===
+              tableInstance.getRowModel().rows.length - 1 &&
+              isLastColumnFixed && {
+                position: 'sticky',
+                zIndex: 9999,
+                top: 35,
+              };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -268,7 +284,12 @@ export const AllInclusiveTable = ({
               <>
                 <tr
                   key={row.id}
-                  style={{ ...getRowStyle(evenRow, row), ...fixedRowStyles }}
+                  style={{
+                    ...getRowStyle(evenRow, row),
+                    ...fixedRowStyles,
+                    ...fixedLastRowStyles,
+                    ...fixedStyles
+                  }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }

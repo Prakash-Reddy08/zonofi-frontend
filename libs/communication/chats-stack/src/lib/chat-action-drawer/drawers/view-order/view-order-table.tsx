@@ -7,7 +7,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  getFormattedAmount,
   amountValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -16,6 +15,7 @@ import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;

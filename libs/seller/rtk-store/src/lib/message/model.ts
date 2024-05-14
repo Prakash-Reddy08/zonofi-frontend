@@ -185,7 +185,6 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  text?: string;
   orderLines?: OrderLine[];
   isModified?: boolean;
 }
@@ -227,6 +226,7 @@ export interface InvoiceMessage {
   whatsappToken: string;
   orderDate: string;
   poFileId: string;
+  inviteId: string;
 }
 
 interface ErDetails {
@@ -320,6 +320,18 @@ interface Notification {
   body: string;
 }
 
+export interface BatmanPriceEnquiry {
+  hasPriceListEnquiry: boolean;
+  productListForSelectedDivision: ProductListForSelectedDivision[];
+  isBatmanFlow: boolean;
+}
+
+export interface ProductListForSelectedDivision {
+  sku: string;
+  minOrderQty: number;
+  name: string;
+}
+
 export interface PriceListMessageItem {
   id: number;
   price: number;
@@ -351,7 +363,7 @@ export interface SchemeListMessageItem {
 
 export interface ActionDrawer {
   open: boolean;
-  type: ChatActionType;
+  type: ChatActionType | null;
   suggestions?: string[];
   timetoken?: string;
   entityId?: string;

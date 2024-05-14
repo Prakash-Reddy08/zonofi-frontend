@@ -10,7 +10,7 @@ on:
         options:
           - pharmConnect
           - zono-digital
-        default: pharmConnect
+        default: zono-digital
       env:
         type: choice
         description: 'Environment for deployment'

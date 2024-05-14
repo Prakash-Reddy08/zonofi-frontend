@@ -1,4 +1,4 @@
-export * from './currency-formatter';
+export * from './format-strings';
 export * from './getCurrentFinancialYearDates';
 export * from './filter-functions';
 export * from './get-import-source';

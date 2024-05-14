@@ -6,8 +6,7 @@ import {
   PaymentsList,
   PaymentSummaryCardGroup,
   PaymentsSearchCard,
-} from '@zonofi/commerce-masters-stack';
-
+} from '@zonofi/commerce-payments-stack';
 import moment from 'moment-timezone';
 import { useNavigate, useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';

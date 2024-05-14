@@ -2,10 +2,8 @@ import {
   CreateOrderDropdown,
   OrderSearchCard,
   OrdersList,
-  PoOrdersList,
   PoorderSearchCard,
-  SummaryCardHeader,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-orders-stack';
 import {
   LinearGradientCard,
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -19,7 +17,7 @@ import {
   ListInputItemOptions,
   OrderStatusEnum,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -54,6 +52,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import { SummaryCardHeader } from '@zonofi/commerce-common';
 
 export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
