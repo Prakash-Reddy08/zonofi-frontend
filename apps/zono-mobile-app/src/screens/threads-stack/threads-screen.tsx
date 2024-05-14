@@ -30,7 +30,6 @@ import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 
-const DUMMY_MESSAGE_COUNT = 12;
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
@@ -61,7 +60,7 @@ export const ThreadsScreen: React.FC<
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspace.id
+    isSalesRoleEnabled ? workspace.id : ''
   );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -107,7 +106,7 @@ export const ThreadsScreen: React.FC<
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         {
-          marginBottom: route?.params?.bottomInsets || 80,
+          marginBottom: route?.params?.bottomInsets,
         },
       ]}
     >
@@ -123,7 +122,11 @@ export const ThreadsScreen: React.FC<
         onSearchClick={() => {}}
         showSearch={true}
       />
-      <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
+      <TabView
+        selectedTab={selectedTab}
+        onSelectTab={onSelectTab}
+        isSales={isSalesRoleEnabled}
+      />
       <PagerView
         initialPage={0}
         ref={pagerViewRef}
@@ -153,12 +156,16 @@ export const ThreadsScreen: React.FC<
 interface TabViewProps {
   selectedTab: number;
   onSelectTab: (index: number) => void;
+  isSales: boolean;
 }
-
-const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
+const TabView: React.FC<TabViewProps> = ({
+  selectedTab,
+  onSelectTab,
+  isSales,
+}) => {
   const tabBarData = [
     {
-      headerText: Strings.CUSTOMERS,
+      headerText: isSales ? Strings.CUSTOMERS : Strings.SELLER,
     },
     {
       headerText: Strings.ISSUES,
@@ -194,21 +201,6 @@ const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
           >
             {item.headerText}
           </Text>
-          {/* {index === 0 && (
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                globalStyles.borderRd100,
-                globalStyles.p2,
-                {
-                  color: colors['lightTheme'].white,
-                  backgroundColor: colors['lightTheme'].cherryRed,
-                },
-              ]}
-            >
-              {DUMMY_MESSAGE_COUNT}
-            </Text>
-          )} */}
         </View>
       ))}
     </View>

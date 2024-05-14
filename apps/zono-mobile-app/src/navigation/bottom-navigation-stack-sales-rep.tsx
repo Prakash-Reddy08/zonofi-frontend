@@ -9,7 +9,7 @@ import {
   TabBar,
   ZONOAPPROUTES,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { StyleSheet } from 'react-native';
@@ -88,6 +88,7 @@ export const BottomNavigationSalesRepStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.THREAD_SCREEN}
         component={ThreadsScreen}
+        initialParams={{ bottomInsets: bottomInsets }}
         options={{
           headerShown: false,
           tabBarLabel: Strings.THREADS,

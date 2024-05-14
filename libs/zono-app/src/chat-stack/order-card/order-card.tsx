@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
   MessageAction,
@@ -14,7 +13,7 @@ import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import {
-  OrderCardData,
+  MessageCard,
   displayDateTime,
   getOrderCardVariant,
 } from '@zonofi/pubnub-common';
@@ -55,7 +54,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return workspace.spaceName;
   }, [workspace]);
 
-  const cardData = OrderCardData(data)[variant];
+  const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
     {}
   );
@@ -116,7 +115,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           ]}
         >
           {cardData?.image && (
-            <Image source={{ uri: cardData.image }} style={styles.image} />
+            <Image
+              source={{ uri: cardData.image }}
+              style={[styles.image, globalStyles.topBorderR12]}
+            />
           )}
           <View style={[styles.content, globalStyles.gap8]}>
             <Text
@@ -227,21 +229,32 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <View style={styles.buttonContainer}>
               {cardData?.buttons?.map(
                 (
-                  { id, text, color = colors['lightTheme'].aliceBlue },
+                  { id, text, color = colors['lightTheme'].lynxBlue },
                   index
                 ) => {
                   const isLoading = loadingButton[id];
                   return (
-                    <Button
+                    <TouchableOpacity
                       key={index}
-                      style={[styles.button, { color }]}
+                      style={[
+                        styles.button,
+                        globalStyles.pV4,
+                        globalStyles.alignItemsCenter,
+                      ]}
                       onPress={() => onButtonClick(id)}
                       disabled={isLoading || Object.keys(actions).includes(id)}
-                      loading={isLoading}
-                      mode="text"
                     >
-                      {isLoading ? 'Please Wait...' : text}
-                    </Button>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: color,
+                          },
+                        ]}
+                      >
+                        {isLoading ? 'Please Wait...' : text}
+                      </Text>
+                    </TouchableOpacity>
                   );
                 }
               )}
@@ -318,10 +331,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   button: {
-    borderWidth: 0,
-    borderBottomWidth: 1,
+    borderTopWidth: 1,
     borderColor: '#dfe0e0',
-    lineHeight: 1,
   },
   noteContainer: {
     marginTop: 4,

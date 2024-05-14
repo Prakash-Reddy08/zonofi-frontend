@@ -14,15 +14,16 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ModalMode,
-  PaymentCardData,
-  WarningModalData,
-} from './payment-card-data';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/pubnub-common';
+import {
+  MessageCard,
+  usePublishMessage,
+  ModalMode,
+  WarningModalData,
+} from '@zonofi/pubnub-common';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
@@ -55,13 +56,13 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     [data?.status]
   );
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { channelName, customerId } = currentChannel || {};
+  const { customerId = '', id } = currentChannel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
-  const [modalMode, setModalMode] = useState<ModalMode>();
+  const [modalMode, setModalMode] = useState<ModalMode>('confirm');
   const [warningModal, setWarningModal] = useState(false);
 
   const workspace = useAppSelector(getWorkspace);
@@ -79,6 +80,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
+  const loadingButton: Record<string, boolean> = {};
 
   const onButtonClick = (buttonId: string) => {
     switch (buttonId) {
@@ -96,7 +98,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             open: true,
             type: ChatActionType.REVIEW_PAYMENT_INVOICE,
             suggestions: data?.invoice?.map(({ id }) => id) || [],
-            customerId,
+            customerId: customerId || '',
           })
         );
         break;
@@ -108,12 +110,12 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
   const onModalAction = async () => {
     const botMsgData: PaymentActionMessage = {
       type: modalData?.actionType,
-      conversation: { id: currentChannel?.customerId },
-      channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId,
+      conversation: { id: customerId || '' },
+      channelId: id,
+      inviteId: customerId || '',
       workspaceId: sellerWorkspaceId,
       text: modalData?.heading,
-      paymentId: data?.paymentTransactionId,
+      paymentId: data?.paymentTransactionId || '',
     };
     const onSuccess = () => {
       pubnub.addMessageAction(
@@ -134,9 +136,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     setWarningModal(false);
   };
 
-  const cardData = PaymentCardData(
-    theme,
-    channelName,
+  const cardData = MessageCard(
     data,
     media
     // media?.cUrl || media?.path || ''
@@ -173,6 +173,14 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           {`🏠 ${sellerName}`}
         </span>
         <div className="dashed-line" />
+        {cardData?.subHeading && (
+          <div
+            className="text comms-font-size-regular"
+            style={theme.fontConfig.regular}
+          >
+            {cardData?.subHeading}
+          </div>
+        )}
         {cardData?.title && (
           <div
             className="text comms-font-size-medium"
@@ -181,50 +189,87 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             {cardData?.title}
           </div>
         )}
-        {cardData?.content}
-        {cardData?.infoSection && (
+        {(cardData?.content || [])?.length > 0 && (
+          <div
+            className="text comms-font-size-medium"
+            style={theme.fontConfig.regular}
+          >
+            {cardData?.content?.[0]}
+            <span style={theme.fontConfig.semiBoldRegFW}>
+              {cardData?.content?.[1]}
+            </span>
+            .
+          </div>
+        )}
+        {cardData?.data && (
           <div>
-            {cardData?.infoSection?.map(({ key, value }, index) => (
-              <div className="item comms-font-size-regular" key={index}>
+            {cardData?.data?.map(({ key, value, truncate }, index) => (
+              <div className="item comms-font-size-medium" key={index}>
                 <span style={theme.fontConfig.regular}>{key}</span>
-                <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+                {truncate ? (
+                  <CustomEllipsis
+                    customClass="item comms-font-size-medium"
+                    customTextStyle={theme.fontConfig.semiBoldRegFW}
+                    maxLength={18}
+                    content={value}
+                  />
+                ) : (
+                  <span style={theme.fontConfig.semiBoldRegFW}>{value}</span>
+                )}
               </div>
             ))}
           </div>
         )}
-        {cardData?.footerText && (
+        <div
+          className="text comms-font-size-medium"
+          style={theme.fontConfig.regular}
+        >
+          {cardData?.content?.[2]}
+        </div>
+        {data?.note && (
+          <div
+            className="text comms-font-size-medium"
+            style={{ ...theme.fontConfig.semiBoldRegFW, fontStyle: 'italic' }}
+          >
+            Note: {data?.note}
+          </div>
+        )}
+        {variant !== 'sendPaymentRequest' && (
           <div
             className="text comms-font-size-regular"
             style={theme.fontConfig.regular}
           >
             <br />
-            {cardData?.footerText}
+            Team {sellerName}
           </div>
-        )}
+        )}{' '}
       </div>
       {cardData?.buttons?.length !== 0 && (
         <div className="button-container">
           {cardData?.buttons?.map(
-            ({ id, text, color = theme.secondary, isLoading }, index) => (
-              <Button
-                variant="text"
-                key={index}
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  color,
-                  borderBottomWidth:
-                    index === cardData?.buttons?.length - 1 ? 0 : 1,
-                  ...(Object.keys(actions).includes(id)
-                    ? { color: theme.disabledButton.text }
-                    : {}),
-                }}
-                onClick={() => onButtonClick(id)}
-                className="comms-font-size-regular"
-                disabled={isLoading || Object.keys(actions).includes(id)}
-              >
-                {isLoading ? 'Please Wait...' : text}
-              </Button>
-            )
+            ({ id, text, color = theme.secondary }, index) => {
+              const isLoading = loadingButton[id];
+              return (
+                <Button
+                  variant="text"
+                  key={index}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color,
+                    borderBottomWidth:
+                      index === (cardData?.buttons || [])?.length - 1 ? 0 : 1,
+                    ...(Object.keys(actions).includes(id)
+                      ? { color: theme.disabledButton.text }
+                      : {}),
+                  }}
+                  onClick={() => onButtonClick(id)}
+                  className="comms-font-size-regular"
+                  disabled={isLoading || Object.keys(actions).includes(id)}
+                >
+                  {isLoading ? 'Please Wait...' : text}
+                </Button>
+              );
+            }
           )}
         </div>
       )}

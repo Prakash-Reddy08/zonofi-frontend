@@ -5,6 +5,8 @@ import { RefreshControl } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
+import { EmptyStateView } from '../common';
+import { SVGS } from '../assets';
 
 interface ThreadsListProps {
   threads: ThreadListItem[];
@@ -21,9 +23,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
       data={threads}
       estimatedItemSize={180}
       contentContainerStyle={{
-        paddingBottom: 10,
         backgroundColor: colors['lightTheme'].white,
-        paddingTop: 16,
+        paddingTop: threads.length && 16,
+        paddingBottom: threads.length && 10,
       }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item, index }) => <ThreadItem key={index} data={item} />}
@@ -36,6 +38,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
           refreshing={refreshing}
           onRefresh={() => updateRefresh(false)}
         />
+      }
+      ListEmptyComponent={
+        <EmptyStateView icon={<SVGS.Threads />} headerText="No Thread Found!" />
       }
     />
   );
