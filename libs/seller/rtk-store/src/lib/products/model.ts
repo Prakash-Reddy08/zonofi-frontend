@@ -1,11 +1,19 @@
 import { Location } from '../cfa';
 
+
+
+export interface CategoryFilterItem {
+  categoryCode: string;
+  categoryId: number;
+  categoryName: string;
+}
 export interface Products {
   total: number;
   startRecord: number;
   endRecord: number;
   products: Product[];
   facets: Facets[];
+  categoryCodes: CategoryFilterItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -207,6 +215,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
+  categories?: CategoryFilterItem[];
   MRP: number;
   PTR?: number;
   cfas?: Cfa[];
@@ -265,6 +274,7 @@ export interface ProductsRequestBody {
   includeCfas?: boolean;
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
+  categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];

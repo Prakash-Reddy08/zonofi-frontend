@@ -81,7 +81,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
-  const [selectedCategoryCode, setSelectedCategoryCode] = useState<string>('');
+  const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>([]);
   const [getCategoryByCode, getCategoryByCodeResponse] =
     useGetCategoriesMutation();
   const [extendCategoryList, setExtendCategoryList] =
@@ -262,8 +262,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             )}
             <img
               src={
-                selectedCategoryCode === item?.categoryCode &&
-                !_.isEmpty(selectedCategoryCode)
+                selectedCategoryCodes?.includes(item?.categoryCode) &&
+                !_.isEmpty(selectedCategoryCodes)
                   ? SVGS.Checked
                   : SVGS.DefaultCheck
               }
@@ -275,7 +275,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   item?.childrenData && item?.childrenData?.length > 0 ? 0 : 16,
               }}
               alt=""
-              onClick={() => setSelectedCategoryCode(item?.categoryCode)}
+              onClick={() => setSelectedCategoryCodes([...selectedCategoryCodes, item?.categoryCode])}
             />
             <Text
               style={{
@@ -478,13 +478,13 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               variant={'gradient'}
               text={'Save'}
               onPress={() => {
-                if (!_.isEmpty(selectedCategoryCode)) {
+                if (!_.isEmpty(selectedCategoryCodes)) {
                   mapProductCategory({
                     workspaceId,
                     sellerWorkspaceId:
                       selectedPrincipal.sellerId || workspaceId,
                     productVariantIds: selectedIds,
-                    categoryCode: selectedCategoryCode,
+                    categoryCodes: selectedCategoryCodes,
                   });
                 }
               }}
@@ -498,10 +498,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   style={{ marginRight: 10 }}
                 />
               }
-              disabled={_.isEmpty(selectedCategoryCode)}
+              disabled={_.isEmpty(selectedCategoryCodes)}
               style={styles['buttonContainer']}
               gradientColors={
-                _.isEmpty(selectedCategoryCode)
+                _.isEmpty(selectedCategoryCodes)
                   ? ['#999', '#999']
                   : Object.values(theme.gradientButton)
               }

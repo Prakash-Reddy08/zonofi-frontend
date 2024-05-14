@@ -690,6 +690,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
+              
             </View>
           ) : (
             <View style={styles.container3}>

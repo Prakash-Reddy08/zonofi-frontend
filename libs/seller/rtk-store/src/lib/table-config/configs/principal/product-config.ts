@@ -16,7 +16,7 @@ export const principalProductConfig: Record<
   },
   status: { name: 'Status' },
   productTitle: { name: 'Product Title', field: 'multiLine' },
-  category: {name: 'Category'},
+  categories: { name: 'Categories', field: 'component' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },

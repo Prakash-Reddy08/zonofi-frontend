@@ -562,7 +562,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         height: '100%',
       }}
     >
-      <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+      <View style={{ paddingVertical: 8, paddingRight: 12 }}>
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -635,6 +635,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             extendedIds={extendedIds}
             setCategoryRootList={setCategoryRootList}
             categoryRootList={categoryRootList}
+            setSelectedTab={setSelectedTab}
           />
         ) : (
           <EmptyView
