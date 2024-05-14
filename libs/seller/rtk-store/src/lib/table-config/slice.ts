@@ -166,6 +166,7 @@ export const initialTableConfigState: TableConfig = {
     commsCustomers: commsCustomerConfig,
     commsTeamMembers: commsTeamMembersConfig,
     cfaAddProductToOrder: cfaAddProductToOrderConfig,
+    principalAddProductToOrder: cfaAddProductToOrderConfig,
     commsDetailsCustomers: commsDetailsCustomerConfig,
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     bulkCustomerUpload: bulkCustomerUploadConfig,

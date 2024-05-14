@@ -1,10 +1,7 @@
-import {
-  ColumnConfig,
-  PrincipalOrderDetailsDefaultColumnKey,
-} from '../../model';
+import { ColumnConfig, PrincipalOrderDetailsEditColumnKey } from '../../model';
 
 export const principalOrderDetailsEditConfig: Record<
-  PrincipalOrderDetailsDefaultColumnKey,
+  PrincipalOrderDetailsEditColumnKey,
   ColumnConfig
 > = {
   skuCode: {
@@ -16,13 +13,18 @@ export const principalOrderDetailsEditConfig: Record<
     name: 'Product Title',
     isComponent: true,
   },
-  pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  pts: {
+    name: 'PTS',
+    sortField: 'pts',
+    alignment: 'flex-end',
+    field: 'component',
+  },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    field: 'addToOrder',
+    field: 'component',
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -141,5 +143,9 @@ export const principalOrderDetailsEditConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
+  },
+  actions: {
+    name: '',
+    alignment: 'flex-end',
   },
 };

@@ -13,8 +13,6 @@ import { View, Image } from 'react-native';
 import {
   EditLineData,
   POLines,
-  ColumnConfig,
-  ColumnKey,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';

@@ -959,7 +959,8 @@ export type TableKey =
   | 'zoeyOrderList'
   | 'zoeyPOList'
   | 'paymentRequest'
-  | 'category';
+  | 'category'
+  | 'principalAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'
