@@ -2,6 +2,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Invoice,
   InvoiceRequest,
+  getActiveZoAIMessageData,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -66,6 +67,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const activeZoAIMessageData = useAppSelector(getActiveZoAIMessageData);
 
   const columnConfig: Record<string, ColumnConfig> = {
     invoiceWithDate: {
@@ -102,7 +104,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       // inviteId: channel?.customerId,
       invoiceStatus: 'P',
-      body: { invoiceIds: [] },
+      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
     };
     if (searchKey) payload.searchKey = searchKey;
     fetch(payload);
