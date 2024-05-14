@@ -21,9 +21,8 @@ import {
   WarningModalData,
   displayDateTime,
 } from '@zonofi/pubnub-common';
-import { View, Text, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper';
-import { ACTUAL_WIDTH } from '../../constants';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { titleTruncate } from '../../helpers';
 
@@ -137,14 +136,14 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         globalStyles.flex1,
         styles.card,
         isOwn && styles.cardIsOwn,
-        globalStyles.gap12,
+        globalStyles.topBorderR12,
       ]}
     >
       {cardData?.header && (
         <View
           style={[
             { backgroundColor: colors['lightTheme'].lynxBlue },
-            globalStyles.p2,
+            globalStyles.p4,
             globalStyles.topBorderR12,
           ]}
         >
@@ -158,7 +157,10 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
           </Text>
         </View>
       )}
-      <Image source={{ uri: cardData?.image }} style={styles.image} />
+      <Image
+        source={{ uri: cardData?.image }}
+        style={[styles.image, !cardData?.header && globalStyles.borderRdTop16]}
+      />
       <View style={[styles.content, globalStyles.gap8]}>
         <Text
           style={[
@@ -267,16 +269,27 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             ({ id, text, color = colors['lightTheme'].lynxBlue }, index) => {
               const isLoading = loadingButton[id];
               return (
-                <Button
+                <TouchableOpacity
                   key={index}
-                  style={[styles.button, { color }]}
+                  style={[
+                    styles.button,
+                    globalStyles.pV4,
+                    globalStyles.alignItemsCenter,
+                  ]}
                   onPress={() => onButtonClick(id)}
                   disabled={isLoading || Object.keys(actions).includes(id)}
-                  loading={isLoading}
-                  mode="text"
                 >
-                  {isLoading ? 'Please Wait...' : text}
-                </Button>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      {
+                        color: color,
+                      },
+                    ]}
+                  >
+                    {isLoading ? 'Please Wait...' : text}
+                  </Text>
+                </TouchableOpacity>
               );
             }
           )}
@@ -321,8 +334,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#edf3fd',
   },
   image: {
-    width: '100%',
-    // aspectRatio: 300 / 144,
+    width: ACTUAL_WIDTH * 0.7,
+    height: ACTUAL_HEIGHT * 0.2,
   },
   content: {
     padding: 12,

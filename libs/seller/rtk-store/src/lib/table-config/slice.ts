@@ -11,11 +11,11 @@ import {
   cfaSchemeConfig,
   customerSchemeConfig,
   customerConfig,
-  orderDetailsUploadConfig,
-  cfaOrderDetailsUploadConfig,
-  cfaOrderDetailsDefaultConfig,
-  customerOrderDetailsDefaultConfig,
-  principalOrderDetailsDefaultConfig,
+  cfaOrderDetailsViewConfig,
+  cfaOrderDetailsEditConfig,
+  customerOrderDetailsViewConfig,
+  principalOrderDetailsViewConfig,
+  principalOrderDetailsEditConfig,
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
   cartConfig,
@@ -69,9 +69,7 @@ import {
   bulkHeadDivisionUploadConfig,
   paymentTransactionConfig,
   bulkProductUploadConfig,
-  cfaOrderDetailsUpload,
-  cfaOrderDetailsDefault,
-  cfaTrackPODetailsDefault,
+  cfaTrackPODetailsViewConfig,
   principalUserConfig,
   chatActionCreateInvoiceConfig,
   ledgerOutstandingConfig,
@@ -92,10 +90,10 @@ import {
   zoeyPOListConfig,
   paymentRequestConfig,
   categoryConfig,
-
 } from './configs';
-import { ColumnConfig, ColumnKey, TableKey } from './model';
+import { ColumnConfig, ColumnKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+import { TableKey } from '@zonofi/shared';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -114,16 +112,22 @@ export const initialTableConfigState: TableConfig = {
     cfaSchemes: cfaSchemeConfig,
     customerSchemes: customerSchemeConfig,
     customers: customerConfig,
-    orderDetailsUpload: orderDetailsUploadConfig,
-    cfaOrderDetailsUpload: cfaOrderDetailsUploadConfig,
-    cfaOrderDetailsDefault: cfaOrderDetailsDefaultConfig,
-    principalOrderDetailsDefault: principalOrderDetailsDefaultConfig,
-    customerOrderDetailsDefault: customerOrderDetailsDefaultConfig,
+
+    cfaOrderDetailsView: cfaOrderDetailsViewConfig,
+    cfaOrderDetailsEdit: cfaOrderDetailsEditConfig,
+
+    principalOrderDetailsView: principalOrderDetailsViewConfig,
+    principalOrderDetailsEdit: principalOrderDetailsEditConfig,
+
+    customerOrderDetailsView: customerOrderDetailsViewConfig,
+
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
+
     cfaTrackPODetailsEdit: cfaTrackPODetailsEditConfig,
-    cfaTrackPODetailsDefault: cfaTrackPODetailsDefault,
+    cfaTrackPODetailsView: cfaTrackPODetailsViewConfig,
+
     customerTrackPODetails: customerTrackPODetailsConfig,
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
@@ -174,8 +178,6 @@ export const initialTableConfigState: TableConfig = {
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
-    orderDetailsUploadCon: cfaOrderDetailsUpload,
-    orderDetailsDefault: cfaOrderDetailsDefault,
     principalUser: principalUserConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,

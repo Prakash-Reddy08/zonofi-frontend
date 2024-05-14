@@ -437,7 +437,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         params: {
           pageNo: searchKey?.length ? 1 : pageNo,
           pageSize: pageSize,
-          customerId: customerId || '',
+          ...(customerId ? { customerId: customerId } : {}),
         },
         body: {
           searchKey: searchKey,

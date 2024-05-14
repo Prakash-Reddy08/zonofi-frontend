@@ -100,16 +100,26 @@ export interface CreateCategoriesRequest {
 
 export interface MapProductCategoryRequest {
   productVariantIds: number[];
-  categoryCode: string;
+  categoryCodes: string[];
   workspaceId: string;
   sellerWorkspaceId: string;
 }
 
-export interface MapProductCategoryResponse {
+interface SuccessfulRecords {
   message: string;
-  categoryCode: string;
+  categoryCodes: string[];
   productVariantIds: number[];
   productVariantsResult: ProductVariants[]
+}
+interface FailedRecords {
+  records: any[];
+  categoryCodes: string[];
+}
+
+
+export interface MapProductCategoryResponse {
+  successfulRecords : SuccessfulRecords;
+  failedRecords: FailedRecords;
 }
 
 export interface UpdateCategoriesResponse {
@@ -149,4 +159,14 @@ export interface UpdateCategoriesRequest {
   categoryId: number;
   workspaceId: string;
   sellerWorkspaceId: string;
+}
+
+export interface assignCategoryToProductResponse {
+
+}
+export interface assignCategoryToProductRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  productVariantIds: number[];
+  categoryCodes: string[];
 }

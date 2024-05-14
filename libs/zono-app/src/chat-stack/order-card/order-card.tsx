@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   InvoiceMessage,
   MessageAction,
@@ -235,16 +234,27 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ) => {
                   const isLoading = loadingButton[id];
                   return (
-                    <Button
+                    <TouchableOpacity
                       key={index}
-                      style={[styles.button, { color }]}
+                      style={[
+                        styles.button,
+                        globalStyles.pV4,
+                        globalStyles.alignItemsCenter,
+                      ]}
                       onPress={() => onButtonClick(id)}
                       disabled={isLoading || Object.keys(actions).includes(id)}
-                      loading={isLoading}
-                      mode="text"
                     >
-                      {isLoading ? 'Please Wait...' : text}
-                    </Button>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium16,
+                          {
+                            color: color,
+                          },
+                        ]}
+                      >
+                        {isLoading ? 'Please Wait...' : text}
+                      </Text>
+                    </TouchableOpacity>
                   );
                 }
               )}
@@ -321,10 +331,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   button: {
-    borderWidth: 0,
-    borderBottomWidth: 1,
+    borderTopWidth: 1,
     borderColor: '#dfe0e0',
-    lineHeight: 1,
   },
   noteContainer: {
     marginTop: 4,

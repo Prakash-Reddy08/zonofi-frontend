@@ -1,11 +1,18 @@
 import { Location } from '../cfa';
 
+export interface CategoryFilterItem {
+  categoryCode: string;
+  categoryId: number;
+  categoryName: string;
+  selected?: boolean;
+}
 export interface Products {
   total: number;
   startRecord: number;
   endRecord: number;
   products: Product[];
   facets: Facets[];
+  categoryCodes: CategoryFilterItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -207,6 +214,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
+  categories?: CategoryFilterItem[];
   MRP: number;
   PTR?: number;
   cfas?: Cfa[];
@@ -265,6 +273,7 @@ export interface ProductsRequestBody {
   includeCfas?: boolean;
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
+  categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
@@ -304,6 +313,7 @@ export interface FetchProductsParams {
     sortDirection: string;
     sortBy: string;
     customerId?: string;
+    includeCategoryCodesList?: boolean;
   };
   dispatchFilter: boolean;
 }
@@ -311,23 +321,14 @@ export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
 }
-const nk =  {
-  "category": "Trail Packs",
-  "subCategory": {
-      "category": "Sufalam - Panipuri Masala",
-      "subCategory": {
-          "category": "Sufalam - Pav Bhaji Masala"
-      }
-  }
-}
 
 interface Categories {
   category: string;
   subCategory?: {
+    category: string;
+    subCategory?: {
       category: string;
-      subCategory?: {
-          category: string;
-      };
+    };
   };
 }
 export interface CreateProductRequest {

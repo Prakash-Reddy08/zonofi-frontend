@@ -76,12 +76,11 @@ export const ProductsDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'dropdownSubInput',
+                inputType: 'multiDropdownInput',
                 name: 'category',
                 label: 'Category',
                 required: false,
                 placeholder: 'Select',
-                subInputType: 'subCategory'
               },
             ],
           },

@@ -10,7 +10,7 @@ export const customerProductConfig: Record<
     isCheckboxField: true,
   },
   productTitle: { name: 'Product Title', field: 'multiLine' },
-  category: {name: 'Category'},
+  categories: { name: 'Categories', field: 'component' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
   ptr: { name: 'PTR', alignment: 'flex-end', isVisible: true },
   currentStock: { name: 'Current Stock', alignment: 'flex-end' },
