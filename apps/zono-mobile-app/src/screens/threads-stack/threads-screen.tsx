@@ -61,7 +61,7 @@ export const ThreadsScreen: React.FC<
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspace.id
+    isSalesRoleEnabled ? workspace.id : ''
   );
 
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
@@ -123,7 +123,11 @@ export const ThreadsScreen: React.FC<
         onSearchClick={() => {}}
         showSearch={true}
       />
-      <TabView selectedTab={selectedTab} onSelectTab={onSelectTab} />
+      <TabView
+        selectedTab={selectedTab}
+        onSelectTab={onSelectTab}
+        isSales={isSalesRoleEnabled}
+      />
       <PagerView
         initialPage={0}
         ref={pagerViewRef}
@@ -153,12 +157,16 @@ export const ThreadsScreen: React.FC<
 interface TabViewProps {
   selectedTab: number;
   onSelectTab: (index: number) => void;
+  isSales: boolean;
 }
-
-const TabView: React.FC<TabViewProps> = ({ selectedTab, onSelectTab }) => {
+const TabView: React.FC<TabViewProps> = ({
+  selectedTab,
+  onSelectTab,
+  isSales,
+}) => {
   const tabBarData = [
     {
-      headerText: Strings.CUSTOMERS,
+      headerText: isSales ? Strings.CUSTOMERS : Strings.SELLER,
     },
     {
       headerText: Strings.ISSUES,

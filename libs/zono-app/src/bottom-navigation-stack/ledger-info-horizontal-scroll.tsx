@@ -11,8 +11,8 @@ import {
   useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { currencyFormat } from '../helpers';
 import moment from 'moment';
+import { currencyFormat } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
