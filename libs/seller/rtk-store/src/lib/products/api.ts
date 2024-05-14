@@ -55,6 +55,20 @@ export const productsApi = Api.injectEndpoints({
                 'divisionId',
                 'name'
               );
+              
+              const categoryInputItems = mapDataToInputItems(
+                response?.data?.categoryCodes,
+                'categoryCode',
+                'categoryName'
+              )
+
+              dispatch(
+                addListInputItems({
+                  inputItems: categoryInputItems,
+                  key: ListInputItemOptions.categories,
+                })
+              )
+
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,

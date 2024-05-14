@@ -726,7 +726,7 @@ export type CategoryColumnKey =
 
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
-  | 'category' 
+  | 'categories' 
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -756,7 +756,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'category' 
+  | 'categories' 
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -780,7 +780,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'category' 
+  | 'categories' 
   | 'productTitle'
   | 'pts'
   | 'ptr'

@@ -8,6 +8,9 @@ import {
   getWorkspaceId,
   useGetLoggedInUserType,
   useGetCategoriesMutation,
+  dispatch,
+  updateListInputItem,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -16,11 +19,12 @@ import {
   ColumnKey,
   CustomPopUp,
   CustomSvg,
+  ListInputItemOptions,
   ThemeContext,
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -58,6 +62,7 @@ export interface CategoryListProps {
   extendedIds: number[];
   setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
   categoryRootList: CategoryObj[];
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -75,6 +80,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   extendedIds,
   setCategoryRootList,
   categoryRootList,
+  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -104,7 +110,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
-
 
   React.useEffect(() => {
     setCategoryRootList(data);
@@ -577,172 +582,241 @@ export const CategoryList: React.FC<CategoryListProps> = ({
             ? { backgroundColor: '#e5f5fc' }
             : {}),
         },
-        actions:
-          loggedInUserType === 'principal' ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-              }}
-            >
-              <CreateAndEditCategoryPopup
-                item={item}
-                isEdit={false}
-                defaultOpen={false}
-              />
-
-              {editPopup?.id === item?.id?.toString() && editPopup.open && (
-                <CreateAndEditCategoryPopup
-                  item={item}
-                  isEdit={true}
-                  defaultOpen={true}
-                />
-              )}
-              <Popup
-                open={popup_?.id === item?.id?.toString() && popup_.open}
-                onOpen={() => {
-                  setPopup_({
-                    open: true,
-                    id: item?.id?.toString(),
-                  });
-                }}
-                onClose={() => {
-                  setPopup_({
-                    open: false,
-                    id: '',
-                  });
-                }}
-                trigger={
+        actions: (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  onPress={() => {
+                    dispatch(
+                      updateListInputItem({
+                        value: [
+                          {
+                            id: item?.categoryCode,
+                            value: item?.categoryName,
+                            selected: true,
+                            icon: '',
+                            parentId: '',
+                            eitherOr: false,
+                          },
+                        ],
+                        key: ListInputItemOptions.categories,
+                      })
+                    );
+                    dispatch(updateAppliedFilters());
+                    setTimeout(() => {
+                      setSelectedTab(0);
+                    },600) 
+                  }}
+                >
                   <View
                     style={[
+                      styles.buttonStyle,
                       {
-                        borderRadius: 4,
-                        marginLeft: 10,
-                        borderWidth: 1,
-                        borderColor: 'transparent',
-                        width: 30,
-                        height: 30,
-                        flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      },
-                      popup_?.id === item?.id?.toString() && {
-                        ...theme.filterButton.selected,
+                        width: 165,
+                        marginBottom: 1.5,
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
                       },
                     ]}
                   >
                     <Icon
                       type={'entypo'}
-                      name={'dots-three-vertical'}
+                      name={'eye'}
                       size={16}
-                      color={
-                        popup_?.id === item?.id?.toString()
-                          ? theme.filterButton.selected.borderColor
-                          : theme.filter.text
-                      }
+                      color={'#33A7E8'}
+                      style={{
+                        marginTop: 4,
+                      }}
                     />
+                    <Text
+                      style={{
+                        color: '#33A7E8',
+                        fontFamily: theme.fontConfig.medium.fontFamily,
+                        fontSize: 14,
+                        marginLeft: 5,
+                      }}
+                    >
+                      View Products
+                    </Text>
                   </View>
-                }
-                arrowStyle={{
-                  color: theme.enableEdit ? '#808285' : 'transparent',
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+
+            {loggedInUserType === 'principal' ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
                 }}
-                position={['bottom right', 'bottom left', 'top center']}
               >
-                <View
-                  style={[
-                    styles.popupContainer,
-                    {
-                      borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-                      backgroundColor: theme.enableEdit
-                        ? '#21222b'
-                        : theme.primary,
-                    },
-                  ]}
+                <CreateAndEditCategoryPopup
+                  item={item}
+                  isEdit={false}
+                  defaultOpen={false}
+                />
+
+                {editPopup?.id === item?.id?.toString() && editPopup.open && (
+                  <CreateAndEditCategoryPopup
+                    item={item}
+                    isEdit={true}
+                    defaultOpen={true}
+                  />
+                )}
+                <Popup
+                  open={popup_?.id === item?.id?.toString() && popup_.open}
+                  onOpen={() => {
+                    setPopup_({
+                      open: true,
+                      id: item?.id?.toString(),
+                    });
+                  }}
+                  onClose={() => {
+                    setPopup_({
+                      open: false,
+                      id: '',
+                    });
+                  }}
+                  trigger={
+                    <View
+                      style={[
+                        {
+                          borderRadius: 4,
+                          marginLeft: 10,
+                          borderWidth: 1,
+                          borderColor: 'transparent',
+                          width: 30,
+                          height: 30,
+                          flexDirection: 'row',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        },
+                        popup_?.id === item?.id?.toString() && {
+                          ...theme.filterButton.selected,
+                        },
+                      ]}
+                    >
+                      <Icon
+                        type={'entypo'}
+                        name={'dots-three-vertical'}
+                        size={16}
+                        color={
+                          popup_?.id === item?.id?.toString()
+                            ? theme.filterButton.selected.borderColor
+                            : theme.filter.text
+                        }
+                      />
+                    </View>
+                  }
+                  arrowStyle={{
+                    color: theme.enableEdit ? '#808285' : 'transparent',
+                  }}
+                  position={['bottom right', 'bottom left', 'top center']}
                 >
-                  <Hoverable>
-                    {({ hovered }) => (
-                      <TouchableOpacity
-                        style={[
-                          styles.subContainer,
-                          {
-                            backgroundColor: hovered
-                              ? '#e8f4fb'
-                              : 'transparent',
-                            borderColor: hovered ? '#78c4ef' : 'transparent',
-                            paddingLeft: 21,
-                          },
-                        ]}
-                        onPress={() => {
-                          setPopup_({
-                            open: false,
-                            id: '',
-                          });
-                          setEditPopup({
-                            open: true,
-                            id: item?.id?.toString(),
-                          });
-                        }}
-                      >
-                        <CustomSvg
-                          svg={SVGS.CreateIcon}
-                          colors={{
-                            fill: '#33A7E8',
-                          }}
-                        />
-                        <Text
+                  <View
+                    style={[
+                      styles.popupContainer,
+                      {
+                        borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                        backgroundColor: theme.enableEdit
+                          ? '#21222b'
+                          : theme.primary,
+                      },
+                    ]}
+                  >
+                    <Hoverable>
+                      {({ hovered }) => (
+                        <TouchableOpacity
                           style={[
+                            styles.subContainer,
                             {
-                              fontSize: 16,
-                              marginLeft: 5,
-                              color: '#33A7E8',
-                              ...theme.fontConfig.regular,
+                              backgroundColor: hovered
+                                ? '#e8f4fb'
+                                : 'transparent',
+                              borderColor: hovered ? '#78c4ef' : 'transparent',
+                              paddingLeft: 21,
                             },
                           ]}
-                        >
-                          Edit
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </Hoverable>
-                  <Hoverable>
-                    {({ hovered }) => (
-                      <TouchableOpacity
-                        style={[
-                          styles.subContainer,
-                          {
-                            backgroundColor: hovered
-                              ? '#e8f4fb'
-                              : 'transparent',
-                          },
-                        ]}
-                        onPress={() => {}}
-                      >
-                        <CustomSvg
-                          svg={SVGS.DeleteIcon}
-                          colors={{
-                            fill: '#DD360C',
+                          onPress={() => {
+                            setPopup_({
+                              open: false,
+                              id: '',
+                            });
+                            setEditPopup({
+                              open: true,
+                              id: item?.id?.toString(),
+                            });
                           }}
-                        />
-                        <Text
+                        >
+                          <CustomSvg
+                            svg={SVGS.CreateIcon}
+                            colors={{
+                              fill: '#33A7E8',
+                            }}
+                          />
+                          <Text
+                            style={[
+                              {
+                                fontSize: 16,
+                                marginLeft: 5,
+                                color: '#33A7E8',
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            Edit
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </Hoverable>
+                    <Hoverable>
+                      {({ hovered }) => (
+                        <TouchableOpacity
                           style={[
+                            styles.subContainer,
                             {
-                              fontSize: 16,
-                              marginLeft: 5,
-                              color: '#DD360C',
-                              ...theme.fontConfig.regular,
+                              backgroundColor: hovered
+                                ? '#e8f4fb'
+                                : 'transparent',
                             },
                           ]}
+                          onPress={() => {}}
                         >
-                          Delete
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </Hoverable>
-                </View>
-              </Popup>
-            </View>
-          ) : null,
+                          <CustomSvg
+                            svg={SVGS.DeleteIcon}
+                            colors={{
+                              fill: '#DD360C',
+                            }}
+                          />
+                          <Text
+                            style={[
+                              {
+                                fontSize: 16,
+                                marginLeft: 5,
+                                color: '#DD360C',
+                                ...theme.fontConfig.regular,
+                              },
+                            ]}
+                          >
+                            Delete
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </Hoverable>
+                  </View>
+                </Popup>
+              </View>
+            ) : null}
+          </View>
+        ),
       };
     });
   };

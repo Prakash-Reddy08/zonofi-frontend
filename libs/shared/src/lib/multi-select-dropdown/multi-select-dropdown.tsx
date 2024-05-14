@@ -198,7 +198,7 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
-                      getTag(item.label, 12, theme?.enableEdit, isEditTM, () =>
+                      getTagItem(item.label, 12, theme?.enableEdit, isEditTM, () =>
                         disabled ? () => {} : onDelete(item.value)
                       )
                     )}
@@ -452,7 +452,7 @@ const getBackgrounds = (enableEdit: boolean) => {
       ];
 };
 
-export const getTag = (
+export const getTagItem = (
   mainText: string,
   truncate: number,
   enableEdit: boolean,
