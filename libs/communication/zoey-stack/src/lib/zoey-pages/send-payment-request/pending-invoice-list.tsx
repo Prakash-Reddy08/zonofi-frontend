@@ -116,7 +116,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       sortBy: 'createdDate',
       sortDirection: 'DESC',
       workspaceId: workspaceId,
-      invoiceStatus: 'P',
+      invoiceStatus: 'UP',
     });
   };
   useEffect(() => {
@@ -130,7 +130,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       // inviteId: channel?.customerId,
-      invoiceStatus: 'P',
+      invoiceStatus: 'UP',
       body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
     };
     if (searchKey) payload.searchKey = searchKey;
