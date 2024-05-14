@@ -30,7 +30,6 @@ import PagerView from 'react-native-pager-view';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/pubnub-common';
 
-const DUMMY_MESSAGE_COUNT = 12;
 export const ThreadsScreen: React.FC<
   ZonoDistributorBottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
@@ -202,21 +201,6 @@ const TabView: React.FC<TabViewProps> = ({
           >
             {item.headerText}
           </Text>
-          {/* {index === 0 && (
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                globalStyles.borderRd100,
-                globalStyles.p2,
-                {
-                  color: colors['lightTheme'].white,
-                  backgroundColor: colors['lightTheme'].cherryRed,
-                },
-              ]}
-            >
-              {DUMMY_MESSAGE_COUNT}
-            </Text>
-          )} */}
         </View>
       ))}
     </View>
