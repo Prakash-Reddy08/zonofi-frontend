@@ -116,7 +116,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           ]}
         >
           {cardData?.image && (
-            <Image source={{ uri: cardData.image }} style={styles.image} />
+            <Image
+              source={{ uri: cardData.image }}
+              style={[styles.image, globalStyles.topBorderR12]}
+            />
           )}
           <View style={[styles.content, globalStyles.gap8]}>
             <Text
@@ -227,7 +230,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <View style={styles.buttonContainer}>
               {cardData?.buttons?.map(
                 (
-                  { id, text, color = colors['lightTheme'].aliceBlue },
+                  { id, text, color = colors['lightTheme'].lynxBlue },
                   index
                 ) => {
                   const isLoading = loadingButton[id];

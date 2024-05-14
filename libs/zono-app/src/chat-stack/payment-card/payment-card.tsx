@@ -11,7 +11,6 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
@@ -20,6 +19,7 @@ import {
   usePublishMessage,
   ModalMode,
   WarningModalData,
+  displayDateTime,
 } from '@zonofi/pubnub-common';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
@@ -67,17 +67,9 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
 
   const workspace = useAppSelector(getWorkspace);
 
-  const loggedInUserType = useGetLoggedInUserType();
-
   const sellerName = useMemo(() => {
-    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
-      return workspace?.spaceName;
-    }
-    if (loggedInUserType === 'distributor') {
-      return selectedPrincipal?.spaceName;
-    }
-    return '';
-  }, [loggedInUserType, workspace, selectedPrincipal]);
+    return workspace.spaceName;
+  }, [workspace]);
 
   const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
   const loadingButton: Record<string, boolean> = {};
@@ -136,23 +128,35 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     setWarningModal(false);
   };
 
-  const cardData = MessageCard(
-    data,
-    media
-    // media?.cUrl || media?.path || ''
-  )[variant];
+  const cardData = MessageCard(data, media)[variant];
 
   return cardData ? (
-    <View style={styles.msg}>
+    <View
+      style={[
+        styles.msg,
+        globalStyles.flex1,
+        styles.card,
+        isOwn && styles.cardIsOwn,
+        globalStyles.gap12,
+      ]}
+    >
       {cardData?.header && (
-        <Text
+        <View
           style={[
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].white },
+            { backgroundColor: colors['lightTheme'].lynxBlue },
+            globalStyles.p2,
+            globalStyles.topBorderR12,
           ]}
         >
-          {cardData?.header}
-        </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].white },
+            ]}
+          >
+            {cardData?.header}
+          </Text>
+        </View>
       )}
       <Image source={{ uri: cardData?.image }} style={styles.image} />
       <View style={[styles.content, globalStyles.gap8]}>
@@ -165,6 +169,7 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
         >
           {`🏠 ${sellerName}`}
         </Text>
+        <View style={styles.dashedLine} />
         {cardData?.subHeading && (
           <Text
             style={[
@@ -185,17 +190,19 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             {cardData?.title}
           </Text>
         )}
-        {(cardData?.content || []).map((content, index) => (
+        {(cardData?.content || [])?.length > 0 && (
           <Text
-            key={index}
             style={[
               globalStyles.ttHovesRegular14,
               { color: colors['lightTheme'].black },
             ]}
           >
-            {content}
+            {cardData?.content?.[0]}
+            <Text style={[globalStyles.ttHovesDemiBold14]}>
+              {cardData?.content?.[1]}
+            </Text>
           </Text>
-        ))}
+        )}
         {cardData?.data &&
           cardData.data.map(({ key, value, truncate }, index) => (
             <View
@@ -241,24 +248,38 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
             Note: {data?.note}
           </Text>
         )}
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            globalStyles.alignSelfFlexEnd,
+            globalStyles.mR16,
+            {
+              color: colors['lightTheme'].chat[isOwn ? 'right' : 'left'].time,
+            },
+          ]}
+        >
+          {displayDateTime(messageTimetoken || '0', 'time')}
+        </Text>
       </View>
       {cardData?.buttons?.length !== 0 && (
-        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-          {cardData?.buttons?.map(({ id, text, color }, index) => {
-            const isLoading = loadingButton[id];
-            return (
-              <Button
-                key={index}
-                style={[styles.button, { color }]}
-                onPress={() => onButtonClick(id)}
-                disabled={isLoading || Object.keys(actions).includes(id)}
-                loading={isLoading}
-                mode="text"
-              >
-                {isLoading ? 'Please Wait...' : text}
-              </Button>
-            );
-          })}
+        <View style={styles.buttonContainer}>
+          {cardData?.buttons?.map(
+            ({ id, text, color = colors['lightTheme'].lynxBlue }, index) => {
+              const isLoading = loadingButton[id];
+              return (
+                <Button
+                  key={index}
+                  style={[styles.button, { color }]}
+                  onPress={() => onButtonClick(id)}
+                  disabled={isLoading || Object.keys(actions).includes(id)}
+                  loading={isLoading}
+                  mode="text"
+                >
+                  {isLoading ? 'Please Wait...' : text}
+                </Button>
+              );
+            }
+          )}
         </View>
       )}
     </View>
@@ -301,7 +322,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    aspectRatio: 300 / 144,
+    // aspectRatio: 300 / 144,
   },
   content: {
     padding: 12,
