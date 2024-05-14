@@ -211,7 +211,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       return {
         sequence: item?.sequence?.toString()
           ? getSequence(item?.sequence, orderItems)
-          : '-',
+          : index + 1,
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,

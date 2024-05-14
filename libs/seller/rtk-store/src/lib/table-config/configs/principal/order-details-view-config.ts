@@ -1,10 +1,7 @@
-import {
-  ColumnConfig,
-  PrincipalOrderDetailsDefaultColumnKey,
-} from '../../model';
+import { ColumnConfig, PrincipalOrderDetailsViewColumnKey } from '../../model';
 
 export const principalOrderDetailsViewConfig: Record<
-  PrincipalOrderDetailsDefaultColumnKey,
+  PrincipalOrderDetailsViewColumnKey,
   ColumnConfig
 > = {
   skuCode: {
@@ -22,7 +19,6 @@ export const principalOrderDetailsViewConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',

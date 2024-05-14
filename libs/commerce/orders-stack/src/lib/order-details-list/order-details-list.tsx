@@ -372,7 +372,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ? item?.sequence + 1
               : item?.sequence
               ? item?.sequence + 1
-              : '-',
+              : index + 1,
           image: renderImage(item),
           isHyperLink: false,
           alignment: 'flex-end',

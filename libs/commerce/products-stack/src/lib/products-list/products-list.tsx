@@ -52,7 +52,7 @@ export interface ProductsListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: Record<ColumnKey, ColumnConfig> | undefined;
   orderData?: EditLineData[];
   setOrderData?: (
     actionType: string,
@@ -241,7 +241,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     truncate: number,
     maxLimit: number
   ) => {
-    let limit = maxLimit
+    let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
       limit = itemsList?.length;
     }
@@ -311,9 +311,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           type={'antdesign'}
                           name={'caretup'}
                           size={14}
-                          color={
-                            '#A7C7EC'
-                          }
+                          color={'#A7C7EC'}
                           style={{ marginLeft: -15, zIndex: 58597 }}
                         />
                       ) : (
