@@ -195,6 +195,7 @@ export const MessageCard = (
               {
                 key: '🏛️ Bank Transaction Id: ',
                 value: payment?.bankTransactionId,
+                truncate: true,
               },
             ]
           : []),
@@ -205,6 +206,7 @@ export const MessageCard = (
         {
           key: '🔁 UPI Transaction Id:',
           value: payment?.paymentRefCode || '-',
+          truncate: true,
         },
       ],
       buttons: [
@@ -222,7 +224,7 @@ export const MessageCard = (
     cnf: {
       title: 'Payment Details Confirmed',
       image: ImageUrl.paymentConfirmed,
-      subHeading: `Your payment has been received and confirmedd! We'll update your ledger accordingly.`,
+      subHeading: `Your payment has been received and confirmed! We'll update your ledger accordingly.`,
       data: [
         ...(payment.paymentDate
           ? [
@@ -244,6 +246,7 @@ export const MessageCard = (
               {
                 key: '🏛️ Bank Transaction Id ',
                 value: payment?.bankTransactionId || '-',
+                truncate: true,
               },
             ]
           : []),
@@ -254,13 +257,14 @@ export const MessageCard = (
         {
           key: '🔁 UPI Transaction Id:',
           value: payment?.paymentRefCode || '-',
+          truncate: true,
         },
       ],
     },
     sendPaymentRequest: {
-      title: 'Sent Payment Request',
+      header: 'Sent Payment Request',
       image: image,
-      subHeading: '💳 Payment Request:',
+      title: '💳 Payment Request:',
       data:
         (payment?.invoice || [])?.length > 0
           ? [
@@ -290,10 +294,9 @@ export const MessageCard = (
             ]
           : [],
       content: [
-        `Your Company, ${channelName}, has an outstanding amount`,
+        `Your Company, ${channelName}, has an outstanding amount `,
         getFormattedAmount(payment?.amount),
         'Please make the required payment as soon as possible. We appreciate your business with us 😊.',
-        `Note: ${payment?.note}`,
       ],
     },
   };
