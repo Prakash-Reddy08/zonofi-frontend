@@ -6,7 +6,7 @@ import {
 } from '@zonofi/pubnub-common';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { MessageEnvelope } from '@zonofi/seller-rtk-store';
 import { DisplayMessage } from './display-message';
@@ -82,16 +82,6 @@ export const MessageList: React.FC = () => {
       updateMetaData();
   }, [messages?.length, prevMessages?.length]);
 
-  const stickyHeaderIndices = groupedMessages
-    .map((item, index) => {
-      if (typeof item === 'string') {
-        return index;
-      } else {
-        return null;
-      }
-    })
-    .filter((item) => item !== null) as number[];
-
   const renderItem = ({ item, index }) => {
     if (typeof item === 'string') {
       // Rendering header
@@ -125,7 +115,9 @@ export const MessageList: React.FC = () => {
     }
   };
 
-  return (
+  return fetchingMessages && isEmpty(messages) ? (
+    <ActivityIndicator />
+  ) : (
     <FlashList
       data={groupedMessages}
       renderItem={renderItem}
@@ -136,6 +128,11 @@ export const MessageList: React.FC = () => {
       }}
       inverted={true}
       estimatedItemSize={300}
+      onEndReached={() => {
+        setLoadMore(true);
+        console.warn('END');
+      }}
+      ListFooterComponent={loadMore ? <ActivityIndicator /> : null}
     />
   );
 };
