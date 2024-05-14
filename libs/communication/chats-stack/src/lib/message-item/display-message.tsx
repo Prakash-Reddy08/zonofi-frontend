@@ -38,6 +38,7 @@ import {
   SchemeListMessage,
 } from '../list-message.tsx';
 import { PaymentCard } from '../payment-card';
+import { UnknownMessage } from './unknown-message';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -313,6 +314,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const getMessageContents = () => {
+    if (!Object.values(MessageType).includes(messageType))
+      return <UnknownMessage />;
     switch (channelType) {
       case ChannelTypeEnum.APP:
         switch (appId) {
@@ -323,7 +326,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           case AppId.scheme:
             return MessageTemplates['productApp'];
           default:
-            return null;
+            return <UnknownMessage />;
         }
       case ChannelTypeEnum.CUSTOMERTHREAD:
         if (source === 'whatsapp')
