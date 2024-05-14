@@ -65,7 +65,6 @@ import {
   OrderDetailsSummary,
   OrdersDetailsSearchCard,
   OrderLogs,
-  getFilteredList,
 } from '@zonofi/commerce-orders-stack';
 import {
   Image,
@@ -92,6 +91,37 @@ import {
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+
+const getFilteredObj = (line: LineData): EditLineData => ({
+  sequence: line?.sequence,
+  skuCode: line?.productVariant?.sku,
+  uploadedProductName: line?.uploadedProductName,
+  productTitle: {
+    text: line?.productVariant?.translations[0]?.name,
+    promotionId: line?.promotionIds?.length ? Number(line?.promotionIds[0]) : 0,
+  },
+  pts: Number(line?.unitPrice),
+  uploadedQty: line?.uploadedQty,
+  multiMapping: line?.isMultiMappingAvailable?.toString(),
+  orderedAmt: Number(line?.proratedLinePriceWithTax),
+  productVariantId: line?.productVariant?.id,
+  id: line?.id,
+  newQty: line?.quantity,
+  orderLineId: line?.id,
+  poFileLineId: line?.poFileLineId,
+  isEdited: false,
+  divisionId: line?.divisionId,
+  divisionName: line?.divisionName,
+  minOrderQty: line?.minOrderQty || 1,
+  remapped: false,
+  deleted: false,
+  moqError: line?.moqError,
+});
+
+const getFilteredList = (lines: LineData[]): EditLineData[] => {
+  const filteredList = lines?.map((item: LineData) => getFilteredObj(item));
+  return filteredList;
+};
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -1589,6 +1619,25 @@ export const OrderDetailsScreen: React.FC = () => {
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}
               saveChangesResponse={saveChangesResponse}
+              onSave={function (updatedLine: {
+                orderId: string;
+                qty: string;
+                productVariantId: number;
+                price?: number;
+                orderLineId?: number;
+                poFileLineId?: string;
+              }) {
+                throw new Error('Function not implemented.');
+              }}
+              onDelete={function (selectedLine: LineData) {
+                throw new Error('Function not implemented.');
+              }}
+              isLoading={false}
+              editingLineId={''}
+              replacingLine={undefined}
+              setReplacingLine={function (val: LineData) {
+                throw new Error('Function not implemented.');
+              }}
             />
           ) : (
             <EmptyView

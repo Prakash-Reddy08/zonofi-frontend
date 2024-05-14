@@ -94,8 +94,9 @@ import {
   categoryConfig,
 
 } from './configs';
-import { ColumnConfig, ColumnKey, TableKey } from './model';
+import { ColumnConfig, ColumnKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+import { TableKey } from '@zonofi/shared';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
