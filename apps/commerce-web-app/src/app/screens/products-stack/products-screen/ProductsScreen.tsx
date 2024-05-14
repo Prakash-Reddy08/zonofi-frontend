@@ -480,80 +480,117 @@ export const ProductsScreen: React.FC = () => {
                   borderStyle: 'solid',
                 }}
               >
-                <Pressable
-                  onPress={() =>
-                    setIsOpenDrawer({
-                      open: true,
-                      type: 'new',
-                    })
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Icon
-                    type={'feather'}
-                    name={'plus-circle'}
-                    size={18}
-                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      marginLeft: 5,
-                    }}
-                  >
-                    Add Product
-                  </Text>
-                </Pressable>
-                <Pressable onPress={goToUploadProduct} style={[]}>
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.UploadIcon}
-                      colors={{ fill: theme.text.primary }}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
-                    >
-                      Bulk Upload
-                    </Text>
-                  </View>
-                </Pressable>
-                
-                <Pressable onPress={() => {
-
-                }}>
-                  <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={Z_SVGS.PencilLarge}
-                      colors={{
-                        fill: theme.text.primary,
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={() =>
+                        setIsOpenDrawer({
+                          open: true,
+                          type: 'new',
+                        })
+                      }
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                        alignItems: 'center',
                       }}
-                      height={25}
-                      width={25}
-                    />
-                    <Text
-                      style={[
-                        styles.listText,
-                        {
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        },
-                      ]}
                     >
-                     Assign Category
-                    </Text>
-                  </View>
-                </Pressable>
+                      <Icon
+                        type={'feather'}
+                        name={'plus-circle'}
+                        size={18}
+                        color={hovered ? '#33A7E8' : theme.text.primary}
+                        style={{
+                          marginTop: 2,
+                          fontWeight: 'bold',
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          marginLeft: 5,
+                          color: hovered ? '#33A7E8' : theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      onPress={goToUploadProduct}
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <CustomSvg
+                          svg={SVGS.UploadIcon}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                        />
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Bulk Upload
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <Pressable
+                      style={{
+                        backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                        borderColor: hovered ? '#78c4ef' : 'transparent',
+                      }}
+                      onPress={() => {
+                        setCategoryEdit(true)
+                      }}
+                    >
+                      <View style={[styles.listItem]}>
+                        <View style={{marginLeft: -3}}>
+                        <CustomSvg
+                          svg={Z_SVGS.PencilLarge}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                          height={25}
+                          width={25}
+                        />
+                        </View>
+                      
+                        <Text
+                          style={[
+                            styles.listText,
+                            {
+                              paddingLeft: 3,
+                              color: hovered ? '#33A7E8' : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            },
+                          ]}
+                        >
+                          Assign Category
+                        </Text>
+                      </View>
+                    </Pressable>
+                  )}
+                </Hoverable>
               </View>
             }
           />
