@@ -1,9 +1,10 @@
 import React, { useContext } from 'react';
 import './review-invoice.scss';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { DetailsItem } from '../common';
 import { Invoice } from '@zonofi/zono-money-store';
 import { max, sum } from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ReviewInvoiceSummaryProps {
   invoices: Invoice[];

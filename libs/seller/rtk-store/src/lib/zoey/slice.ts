@@ -9,11 +9,13 @@ interface initialZoeyState {
   zoeyDrawerIsOpen: boolean;
   currentActiveScreen: ZoeyScreens;
   zoeyOrderStatus?: OrderStatusEnum;
+  activeZoAIMessageData: any;
 }
 
 export const initialZoeyState: initialZoeyState = {
   zoeyDrawerIsOpen: false,
   currentActiveScreen: 'welcome',
+  activeZoAIMessageData: {},
 };
 
 export const zoeySlice = createSlice({
@@ -29,6 +31,9 @@ export const zoeySlice = createSlice({
     updateZoeyScreen(state, action: PayloadAction<ZoeyScreens>) {
       state.currentActiveScreen = action?.payload;
     },
+    updateActiveZoAIMessageData(state, action: PayloadAction<any>) {
+      state.activeZoAIMessageData = action?.payload;
+    },
     updateZoeyOrderStatus(
       state,
       action: PayloadAction<OrderStatusEnum | undefined>
@@ -43,6 +48,7 @@ export const {
   closeZoeyDrawer,
   updateZoeyScreen,
   updateZoeyOrderStatus,
+  updateActiveZoAIMessageData,
 } = zoeySlice.actions;
 
 export const getZoeySliceState = (rootState: RootState): initialZoeyState =>
@@ -61,4 +67,9 @@ export const getZoeyActiveScreen = createSelector(
 export const getZoeyOrderStatus = createSelector(
   getZoeySliceState,
   (state) => state.zoeyOrderStatus
+);
+
+export const getActiveZoAIMessageData = createSelector(
+  getZoeySliceState,
+  (state) => state.activeZoAIMessageData
 );

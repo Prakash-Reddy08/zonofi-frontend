@@ -83,8 +83,6 @@ interface AllInclusiveTableProps {
   onScrollList?: any;
   overrideCellWidth?: boolean;
   isLastColumnFixed?: boolean;
-  includeHeader?: boolean;
-  fixedStyles?: any;
 }
 
 export const AllInclusiveTable = ({
@@ -105,8 +103,6 @@ export const AllInclusiveTable = ({
   onScrollList,
   overrideCellWidth,
   isLastColumnFixed,
-  includeHeader = true,
-  fixedStyles,
 }: AllInclusiveTableProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
@@ -163,6 +159,7 @@ export const AllInclusiveTable = ({
         : evenRow
         ? theme.dropDown.background
         : theme.table.secondRow,
+      ...(row?.original?.style ? row?.original.style : {}),
     };
     return styleObj;
   };
@@ -220,7 +217,6 @@ export const AllInclusiveTable = ({
           ...TableStyles,
         }}
       >
-        {includeHeader && (
           <thead
           style={{
             position: 'sticky',
@@ -259,7 +255,6 @@ export const AllInclusiveTable = ({
             </tr>
           ))}
         </thead>
-        )}
         
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
@@ -288,7 +283,6 @@ export const AllInclusiveTable = ({
                     ...getRowStyle(evenRow, row),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
-                    ...fixedStyles
                   }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref

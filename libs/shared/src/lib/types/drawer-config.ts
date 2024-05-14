@@ -3,6 +3,7 @@ export type DrawerInputTypes =
   | 'dropdownInput'
   | 'dropdownSubInput'
   | 'checkboxDropdownInput'
+  | 'multiDropdownInput'
   | 'datePicker'
   ;
 

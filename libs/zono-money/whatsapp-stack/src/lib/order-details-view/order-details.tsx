@@ -1,13 +1,9 @@
-import {
-  Theme,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import './order-details.scss';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsProps {

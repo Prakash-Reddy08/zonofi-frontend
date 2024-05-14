@@ -8,7 +8,7 @@ interface Translations {
   description: string;
   id: number;
 }
-interface Children {
+export interface Children {
   createdAt: string;
   updatedAt: string;
   isRoot: boolean;
@@ -75,7 +75,7 @@ interface CategoryInputField {
   disabled: boolean;
   errorType: string;
   required: boolean;
-  onChange: (val: string) => void;
+  onChange?: (val: string) => void;
 }
 
 export interface CreateCategoryDropDown {
@@ -84,9 +84,8 @@ export interface CreateCategoryDropDown {
   description: CategoryInputField;
 }
 
-export interface CreateCategoriesResponse {
-  categories: Categories[];
-}
+export type CreateCategoriesResponse =  Categories
+
 
 export interface CreateCategoriesRequest {
   workspaceId: string;
@@ -101,14 +100,14 @@ export interface CreateCategoriesRequest {
 
 export interface MapProductCategoryRequest {
   productVariantIds: number[];
-  categoryCode: string;
+  categoryCodes: string[];
   workspaceId: string;
   sellerWorkspaceId: string;
 }
 
 export interface MapProductCategoryResponse {
   message: string;
-  categoryCode: string;
+  categoryCodes: string[];
   productVariantIds: number[];
   productVariantsResult: ProductVariants[]
 }
@@ -150,4 +149,14 @@ export interface UpdateCategoriesRequest {
   categoryId: number;
   workspaceId: string;
   sellerWorkspaceId: string;
+}
+
+export interface assignCategoryToProductResponse {
+
+}
+export interface assignCategoryToProductRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  productVariantIds: number[];
+  categoryCodes: string[];
 }

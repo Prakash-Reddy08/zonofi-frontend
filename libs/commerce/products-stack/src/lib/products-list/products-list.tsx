@@ -13,6 +13,9 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  getTagItem,
+  CustomSvg,
+  fontConfig,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -22,6 +25,7 @@ import {
   getSearchActive,
   EditLineData,
   useGetLoggedInUserType,
+  CategoryFilterItem,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -103,6 +107,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -229,6 +234,141 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     />
   );
 
+  const renderItems = (
+    itemsList: CategoryFilterItem[],
+    item: ProductVariants,
+    key: string,
+    truncate: number,
+    maxLimit: number
+  ) => {
+    let limit = maxLimit
+    if (item?.id === selectedCategoryId) {
+      limit = itemsList?.length;
+    }
+    return (
+      <View>
+        {itemsList?.length > 0 ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+            }}
+          >
+            {itemsList && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: 200,
+                }}
+              >
+                <View
+                  style={{
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    width: 'auto',
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      height: 'auto',
+                      flexWrap: 'wrap',
+                      width: 'auto',
+                      maxWidth: 200,
+                    }}
+                  >
+                    {itemsList
+                      ?.slice(0, limit)
+                      .map(
+                        (item: any) =>
+                          item &&
+                          getTagItem(
+                            item[key],
+                            truncate,
+                            theme?.enableEdit,
+                            false,
+                            () => null
+                          )
+                      )}
+                  </View>
+                  {itemsList?.length > maxLimit && (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedCategoryId(
+                          selectedCategoryId === item.id ? 0 : item.id
+                        );
+                      }}
+                      style={{
+                        minWidth: 25,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {selectedCategoryId === item.id ? (
+                        <Icon
+                          type={'antdesign'}
+                          name={'caretup'}
+                          size={14}
+                          color={
+                            '#A7C7EC'
+                          }
+                          style={{ marginLeft: -15, zIndex: 58597 }}
+                        />
+                      ) : (
+                        <View
+                          style={[
+                            {
+                              borderColor: theme.enableEdit
+                                ? colors.manatee.color
+                                : 'transparent',
+                              borderStyle: 'solid',
+                              borderWidth: 1,
+                              borderRadius: 4,
+                              backgroundColor: theme.enableEdit
+                                ? 'rgb(33, 34, 43)'
+                                : '#4481B41A',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              {
+                                fontSize: 13,
+                                padding: 3,
+                                ...fontConfig.default.regular,
+                                color: theme.enableEdit
+                                  ? colors.white.color
+                                  : '#4481B4',
+                              },
+                            ]}
+                          >
+                            {`+ ${itemsList?.length - maxLimit}`}
+                          </Text>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        ) : (
+          <Text
+            style={{
+              color: theme.enableEdit ? theme.input.label : '#4481B4',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            }}
+          >
+            -
+          </Text>
+        )}
+      </View>
+    );
+  };
+
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
@@ -324,7 +464,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
-
       return {
         id: product.id,
         skuCode: categoryEdit
@@ -333,19 +472,22 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               image: (
                 <TouchableOpacity
                   onPress={() => {
-                    if (selectedIds?.includes(product?.productVariantId)) {
-                      setSelectedIds(
-                        selectedIds.filter(
-                          (x) => x !== product?.productVariantId
-                        )
-                      );
-                    } else {
-                      setSelectedIds([
-                        ...selectedIds,
-                        product?.productVariantId,
-                      ]);
+                    if (_.isEmpty(product?.categoryCode)) {
+                      if (selectedIds?.includes(product?.productVariantId)) {
+                        setSelectedIds(
+                          selectedIds.filter(
+                            (x) => x !== product?.productVariantId
+                          )
+                        );
+                      } else {
+                        setSelectedIds([
+                          ...selectedIds,
+                          product?.productVariantId,
+                        ]);
+                      }
                     }
                   }}
+                  disabled={!_.isEmpty(product?.categoryCode)}
                   style={{
                     paddingRight: 20,
                     paddingLeft: 5,
@@ -353,14 +495,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 >
                   <Image
                     source={{
-                      uri: selectedIds?.includes(product?.productVariantId)
+                      uri: !_.isEmpty(product?.categoryCode)
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
                     }}
-                    style={{
-                      height: 15,
-                      width: 15,
-                    }}
+                    style={[
+                      {
+                        height: 15,
+                        width: 15,
+                      },
+                    ]}
                   />
                 </TouchableOpacity>
               ),
@@ -622,7 +768,24 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             )}
           </View>
         ),
-        category: product.categoryName,
+        categories: (
+          <View
+            style={{
+              maxWidth: 200,
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+            }}
+          >
+            {renderItems(
+              product?.categories ?? [],
+              product,
+              'categoryName',
+              20,
+              2
+            )}
+          </View>
+        ),
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',

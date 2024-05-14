@@ -12,6 +12,7 @@ import {
   SHARED_SVGS,
   emailValidate,
   fontConfig,
+  MultiSelectDropDown,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -50,13 +51,20 @@ interface useDrawerProps {
     icon: string;
     focused: string;
   }[];
-  onChangeDropdown?: (e: SelectChangeEvent<string>, name: string) => any;
+  onChangeDropdown?: (e: SelectChangeEvent<string> | any, name: string) => any;
   onChangeCheckboxDropdown?: (
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
   onChangeDate?: (e: any, name: string) => any;
   dropdownOptions?: Record<
+    any,
+    {
+      value: string | any;
+      label: string;
+    }[]
+  >;
+  selectedOptions?: Record<
     any,
     {
       value: string | any;
@@ -90,6 +98,7 @@ export const useDrawer = ({
   onOpenDropdown,
   dropdownLoading,
   disabledInputs,
+  selectedOptions,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -98,6 +107,10 @@ export const useDrawer = ({
   const [sideDropdown, setSideDropdown] = useState({ show: false, id: '' });
   const [sideDropdownShow, setSideDropdownShow] = useState({
     show: false,
+    id: '',
+  });
+  const [multiDropDown, setMultiDropDown] = useState({
+    open: false,
     id: '',
   });
 
@@ -636,6 +649,50 @@ export const useDrawer = ({
                 <FormHelperText>Required field</FormHelperText>
               ) : null}
             </FormControl>
+          );
+        case 'multiDropdownInput':
+          return (
+            <MultiSelectDropDown
+              data={
+                dropdownOptions
+                  ? dropdownOptions[drawerInput?.name]?.map((x) => ({
+                      value: x?.value,
+                      label: x?.label,
+                    }))
+                  : []
+              }
+              title={`${drawerInput?.label}${drawerInput?.required ? '*' : ''}`}
+              containerStyles={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                height: 51,
+              }}
+              isEditTM
+              disabled={false}
+              dropDownContainerStyles={{
+                width: 198,
+                borderColor: '#29346280',
+                zIndex: 420000000,
+              }}
+              showDropdown={multiDropDown}
+              setShowDropdown={(val) => {
+                setMultiDropDown(val);
+                onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]();
+              }}
+              optionList={
+                selectedOptions ? selectedOptions[drawerInput?.name] : []
+              }
+              multiSelect={true}
+              iconStyles={{ marginLeft: -10 }}
+              multiOption
+              changeSelectedOptions={(v: any) => {
+                onChangeDropdown && onChangeDropdown(v, drawerInput?.name);
+              }}
+              onOpen={() => {}}
+            />
           );
         default:
           return null;
