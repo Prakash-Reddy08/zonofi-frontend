@@ -22,7 +22,7 @@ import {
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { getOrderCardVariant, OrderCardData } from '@zonofi/pubnub-common';
+import { getOrderCardVariant, MessageCard } from '@zonofi/pubnub-common';
 
 interface OrderCardProps {
   data: string | OrderMessage | InvoiceMessage;
@@ -131,7 +131,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return '';
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
-  const cardData = OrderCardData(data)[variant];
+  const cardData = MessageCard(data)[variant];
 
   useMemo(() => {
     loadingButton['downloadInvoice'] = downloadInvoiceAPIResponse?.isLoading;

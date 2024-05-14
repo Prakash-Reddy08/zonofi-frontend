@@ -14,11 +14,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import {
-  ModalMode,
-  PaymentCardData,
-  WarningModalData,
-} from './payment-card-data';
+import { ModalMode, WarningModalData } from './payment-card-data';
 import _ from 'lodash';
 import { Button } from '@mui/material';
 import { usePubNub } from 'pubnub-react';

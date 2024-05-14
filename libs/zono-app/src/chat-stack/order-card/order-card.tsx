@@ -14,7 +14,7 @@ import _ from 'lodash';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import {
-  OrderCardData,
+  MessageCard,
   displayDateTime,
   getOrderCardVariant,
 } from '@zonofi/pubnub-common';
@@ -55,7 +55,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     return workspace.spaceName;
   }, [workspace]);
 
-  const cardData = OrderCardData(data)[variant];
+  const cardData = MessageCard(data)[variant];
   const [loadingButton, setLoadingButton] = useState<Record<string, boolean>>(
     {}
   );

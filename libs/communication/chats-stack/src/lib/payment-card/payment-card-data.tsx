@@ -79,7 +79,7 @@ export const PaymentCardData = (
               >
                 🆔 Invoice Number:
                 <span style={theme.fontConfig.semiBoldRegFW}>
-                  {` ${data.invoice
+                  {`${data.invoice
                     ?.map(({ docNumber }) => docNumber)
                     .slice(0, 2)
                     .join(', ')}${data.invoice?.length > 2 ? ', ...' : ''}`}

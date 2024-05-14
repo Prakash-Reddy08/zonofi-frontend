@@ -1,9 +1,5 @@
-import {
-  Theme,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import { formatDueDays } from '@zonofi/zono-money-helpers';
 import { Invoice } from '@zonofi/zono-money-store';
 import _ from 'lodash';
