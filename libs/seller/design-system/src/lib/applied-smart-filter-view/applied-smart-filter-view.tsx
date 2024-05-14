@@ -7,17 +7,14 @@ import {
   updateCalendarInputItem,
   updateStringInputItems,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  colors,
   ArithmeticOperatorInputItem,
   BooleanInputItem,
   ListInputItem,
   StringInputItem,
   CalendarInputItem,
   InputItem,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

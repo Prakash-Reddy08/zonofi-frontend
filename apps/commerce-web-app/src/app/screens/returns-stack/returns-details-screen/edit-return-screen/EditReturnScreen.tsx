@@ -23,6 +23,7 @@ import {
   showToast,
   getSelectedCategory,
   useGetLoggedInUserType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -37,7 +38,6 @@ import {
   Modal,
   Button,
   CategoryEnum,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';

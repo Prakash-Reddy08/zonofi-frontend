@@ -17,13 +17,13 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetCfaProductsListMutation,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   LinearGradientCard,
-  ListInputItemOptions,
   LoadingSpinner,
-  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,

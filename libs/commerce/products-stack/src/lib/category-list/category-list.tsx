@@ -11,6 +11,7 @@ import {
   dispatch,
   updateListInputItem,
   updateAppliedFilters,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -19,12 +20,11 @@ import {
   ColumnKey,
   CustomPopUp,
   CustomSvg,
-  ListInputItemOptions,
   ThemeContext,
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -612,7 +612,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                     dispatch(updateAppliedFilters());
                     setTimeout(() => {
                       setSelectedTab(0);
-                    },600) 
+                    }, 600);
                   }}
                 >
                   <View

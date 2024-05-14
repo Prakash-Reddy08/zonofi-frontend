@@ -1,14 +1,14 @@
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import React, { useState, useEffect, useContext } from 'react';
 import {
   LoadingSpinner,
   ThemeContext,
   LinearGradientCard,
   highlight,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  ListInputItemOptions,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useConfigSummaryMutation,

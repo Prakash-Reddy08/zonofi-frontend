@@ -10,15 +10,15 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
-  ListInputItemOptions,
-  StringInputItemOptions,
   ColumnConfig,
-  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getSelectedFilterIds,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -560,21 +560,21 @@ export const ProductsScreen: React.FC = () => {
                         borderColor: hovered ? '#78c4ef' : 'transparent',
                       }}
                       onPress={() => {
-                        setCategoryEdit(true)
+                        setCategoryEdit(true);
                       }}
                     >
                       <View style={[styles.listItem]}>
-                        <View style={{marginLeft: -3}}>
-                        <CustomSvg
-                          svg={Z_SVGS.PencilLarge}
-                          colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
-                          }}
-                          height={25}
-                          width={25}
-                        />
+                        <View style={{ marginLeft: -3 }}>
+                          <CustomSvg
+                            svg={Z_SVGS.PencilLarge}
+                            colors={{
+                              fill: hovered ? '#33A7E8' : theme.text.primary,
+                            }}
+                            height={25}
+                            width={25}
+                          />
                         </View>
-                      
+
                         <Text
                           style={[
                             styles.listText,

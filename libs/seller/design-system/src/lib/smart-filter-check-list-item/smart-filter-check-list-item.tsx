@@ -7,7 +7,8 @@ import {
   StyleProp,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, InputItem } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { InputItem } from '@zonofi/seller-rtk-store';
 
 interface CheckListItemProps {
   listItem: InputItem;
