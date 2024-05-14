@@ -13,6 +13,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   ColumnConfig,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -134,6 +135,9 @@ export const ProductsScreen: React.FC = () => {
 
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  console.log('appliedFilters', appliedFilters)
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -176,6 +180,7 @@ export const ProductsScreen: React.FC = () => {
       inventoryFilter: string;
       stockFilter: string;
       divisionIds: string[];
+      categoryCodes : string[]
       cfaIds?: string[];
       statusFilter: string;
       collectionIds: string[];
@@ -313,6 +318,7 @@ export const ProductsScreen: React.FC = () => {
         divisionIds: selectedDivisions
           ?.filter((x) => x.selected)
           .map((x) => x.id),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
@@ -334,6 +340,7 @@ export const ProductsScreen: React.FC = () => {
           stockFilter: '',
           divisionIds: [],
           cfaIds: [],
+          categoryCodes: [],
           statusFilter: '',
           collectionIds: [],
         },
@@ -776,7 +783,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         {selectedTab === 0 && (
-          <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+          <View style={{ paddingVertical: 8, paddingRight: 12 }}>
             <CustomHeader
               left={['heading', 'newTabs']}
               right={headerRight}
@@ -808,6 +815,7 @@ export const ProductsScreen: React.FC = () => {
                 listInputItemOptions: [
                   ListInputItemOptions.activeStatus,
                   ListInputItemOptions.divisions,
+                  ListInputItemOptions.categories,
                   // ListInputItemOptions.collections,
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,

@@ -8,6 +8,8 @@ import {
   MapProductCategoryResponse,
   UpdateCategoriesResponse,
   UpdateCategoriesRequest,
+  assignCategoryToProductResponse,
+  assignCategoryToProductRequest,
 } from './model';
 
 export const categoryApi = Api.injectEndpoints({
@@ -63,7 +65,22 @@ export const categoryApi = Api.injectEndpoints({
         const { workspaceId, ...remainParams } = arg;
         const { sellerWorkspaceId, ...body } = remainParams;
         return {
-          url: `hub/commerce-v2/category/map-products/${workspaceId}`,
+          url: `hub/commerce-v2/category/map-products-to-categories/${workspaceId}`,
+          body: body,
+          params: { sellerWorkspaceId },
+          method: 'POST',
+        };
+      },
+    }),
+    assignCategoryToProduct: builder.mutation<
+      assignCategoryToProductResponse,
+      assignCategoryToProductRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...remainParams } = arg;
+        const { sellerWorkspaceId, ...body } = remainParams;
+        return {
+          url: `hub/commerce-v2/category/modify-assignment-to-products/${workspaceId}`,
           body: body,
           params: { sellerWorkspaceId },
           method: 'POST',
@@ -78,4 +95,5 @@ export const {
   useCreateCategoriesMutation,
   useMapProductCategoryMutation,
   useUpdateCategoriesMutation,
+  useAssignCategoryToProductMutation,
 } = categoryApi;

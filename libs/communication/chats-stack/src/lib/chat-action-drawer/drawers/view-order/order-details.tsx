@@ -52,7 +52,7 @@ interface OrderDetailsProps {
   setSelectedPoLineId: (val: string) => void;
   isZoAIScreen?: boolean;
   onOrderAccept?: (id: string) => void;
-  editOrderInParentDrawer?: (data: UpdateOrderRequest) => void;
+  editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
