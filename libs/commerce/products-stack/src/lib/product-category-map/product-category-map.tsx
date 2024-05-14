@@ -405,7 +405,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                           marginRight: 3,
                         }}
                       >
-                        Move
+                        Assign
                       </Text>
                       <Icon
                         type={'antdesign'}
