@@ -1,7 +1,10 @@
-import { ColumnConfig, CfaOrderDetailsDefaultColumnKey_ } from '../../model';
+import {
+  ColumnConfig,
+  PrincipalOrderDetailsDefaultColumnKey,
+} from '../../model';
 
-export const cfaOrderDetailsDefault: Record<
-  CfaOrderDetailsDefaultColumnKey_,
+export const principalOrderDetailsEditConfig: Record<
+  PrincipalOrderDetailsDefaultColumnKey,
   ColumnConfig
 > = {
   skuCode: {
@@ -47,7 +50,21 @@ export const cfaOrderDetailsDefault: Record<
     isAdditional: true,
     isVisible: false,
   },
-
+  // invoicedValue: {
+  //   name: 'Invoiced Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulfilledOrderQuantity: {
+  //   name: 'Fullfilled Order Quantity',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulFilledOrderValue: {
+  //   name: 'Fullfilled Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
     alignment: 'flex-end',
@@ -66,6 +83,11 @@ export const cfaOrderDetailsDefault: Record<
     isVisible: false,
     isComponent: true,
   },
+  // recommendedOrderValue: {
+  //   name: 'Recommended Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,
@@ -98,6 +120,16 @@ export const cfaOrderDetailsDefault: Record<
     isAdditional: true,
     isVisible: false,
   },
+  // numberOfFulfilledItems: {
+  //   name: 'Number Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // valueOfFulfilledItems: {
+  //   name: 'Value Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
     alignment: 'flex-end',

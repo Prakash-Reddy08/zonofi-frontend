@@ -8,7 +8,8 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsUploadColumnKey
-  | CfaOrderDetailsDefaultColumnKey
+  | CfaOrderDetailsViewColumnKey
+  | CfaOrderDetailsEditColumnKey
   | PrincipalOrderDetailsDefaultColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
@@ -607,11 +608,13 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type CfaOrderDetailsDefaultColumnKey =
+export type CfaOrderDetailsViewColumnKey = CustomerOrderDetailsDefaultColumnKey;
+
+export type CfaOrderDetailsEditColumnKey =
   | CustomerOrderDetailsDefaultColumnKey
   | 'actions';
-export type CfaOrderDetailsDefaultColumnKey_ =
-  CustomerOrderDetailsDefaultColumnKey;
+
+export type OrderDetailsDefaultColumnKey = CustomerOrderDetailsDefaultColumnKey;
 
 export type PrincipalOrderDetailsDefaultColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
@@ -717,15 +720,16 @@ export type CartColumnKey =
   | 'moq'
   | 'action';
 
-export type CategoryColumnKey = 
- | 'categories'
- | 'code'
- | 'parentCategory'
- | 'products'
- | 'actions'  
+export type CategoryColumnKey =
+  | 'categories'
+  | 'code'
+  | 'parentCategory'
+  | 'products'
+  | 'actions';
 
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
+  | 'category'
   | 'categories' 
   | 'productTitle'
   | 'pts'
@@ -756,6 +760,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
+  | 'category'
   | 'categories' 
   | 'productTitle'
   | 'pts'
@@ -780,6 +785,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
+  | 'category'
   | 'categories' 
   | 'productTitle'
   | 'pts'
@@ -886,101 +892,6 @@ export type InvoiceDetailsColumnKey =
   | 'freeQuantity'
   | 'bouncedQuantity'
   | 'ptr';
-
-export type TableKey =
-  | 'cfaTrackPO'
-  | 'customerTrackPO'
-  | 'principalOrders'
-  | 'customerOrders'
-  | 'principalSchemes'
-  | 'customerSchemes'
-  | 'cfaSchemes'
-  | 'customers'
-  | 'orderDetailsUpload'
-  | 'cfaOrderDetailsUpload'
-  | 'cfaOrderDetailsDefault'
-  | 'principalOrderDetailsDefault'
-  | 'customerOrderDetailsDefault'
-  | 'cfaCustomers'
-  | 'cfaSelectCustomer'
-  | 'cfaOrders'
-  | 'cfaTrackPODetailsEdit'
-  | 'customerTrackPODetails'
-  | 'cart'
-  | 'customerProducts'
-  | 'cfaProducts'
-  | 'principalProducts'
-  | 'recommendedProducts'
-  | 'batchNumberLookupConfig'
-  | 'bankAccounts'
-  | 'upiIds'
-  | 'customerReturns'
-  | 'cfaReturns'
-  | 'principalReturns'
-  | 'principalReturnDetails'
-  | 'cfaReturnDetails'
-  | 'cfaDraftReturn'
-  | 'cfaManualReturn'
-  | 'customerReturnDetails'
-  | 'customerDraftReturn'
-  | 'customerManualReturn'
-  | 'principalTeamInvites'
-  | 'customerTeamInvites'
-  | 'cfaTeamInvites'
-  | 'ledger'
-  | 'returnsDraft'
-  | 'divisions'
-  | 'supportCustomers'
-  | 'productsMapping'
-  | 'invoiceDetails'
-  | 'principalProductsCfa'
-  | 'principalSchemesCfa'
-  | 'supportUser'
-  | 'assignedCustomers'
-  | 'supportUserManageAccess'
-  | 'commsCustomers'
-  | 'commsTeamMembers'
-  | 'cfaAddProductToOrder'
-  | 'commsDetailsCustomers'
-  | 'commsDetailsTeamMembers'
-  | 'bulkCustomerUpload'
-  | 'cfaAddProductToOrder'
-  | 'headDivisions'
-  | 'trackPoEdit'
-  | 'listCfaConfig'
-  | 'bulkCfaUpload'
-  | 'bulkUploadImportsConfig'
-  | 'bulkDivisionUpload'
-  | 'bulkHeadDivisionUpload'
-  | 'paymentTransaction'
-  | 'bulkProductUpload'
-  | 'orderDetailsUploadCon'
-  | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault'
-  | 'principalUser'
-  | 'chatActionCreateInvoice'
-  | 'chatActionSendPrices'
-  | 'chatActionSendPricesEdit'
-  | 'chatActionViewOrder'
-  | 'chatActionViewOrderEdit'
-  | 'chatActionSendInvoices'
-  | 'chatActionSendLedger'
-  | 'chatActionSendSchemes'
-  | 'principalInvoice'
-  | 'cfaInvoice'
-  | 'customerInvoice'
-  | 'ledgerOutstanding'
-  | 'workspace'
-  | 'chatActionViewInvoice'
-  | 'zoeyPendingInvoice'
-  | 'principalPayments'
-  | 'cfaPayments'
-  | 'customerPayments'
-  | 'zoeyOrderList'
-  | 'zoeyPOList'
-  | 'paymentRequest'
-  | 'category'
-  ;
 
 export type BankAccountColumnKey =
   | 'bankName'

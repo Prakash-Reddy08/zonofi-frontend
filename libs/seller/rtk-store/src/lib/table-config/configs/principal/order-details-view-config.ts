@@ -1,48 +1,33 @@
-import { ColumnConfig, CfaOrderDetailsUploadColumnKey } from '../../model';
+import {
+  ColumnConfig,
+  PrincipalOrderDetailsDefaultColumnKey,
+} from '../../model';
 
-export const cfaOrderDetailsUploadConfig: Record<
-  CfaOrderDetailsUploadColumnKey,
+export const principalOrderDetailsViewConfig: Record<
+  PrincipalOrderDetailsDefaultColumnKey,
   ColumnConfig
 > = {
-  sequence: {
-    name: 'sequence',
-    sortField: 'sequence',
-    alignment: 'flex-end',
-    field: 'checkboxNavigate',
-    isCheckboxField: true,
-  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
-  },
-  dtProductTitle: {
-    name: 'DT Product Title',
-    isComponent: true,
+    isCheckboxField: true,
   },
   productTitle: {
     name: 'Product Title',
     isComponent: true,
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
     field: 'addToOrder',
   },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-  },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
     sortField: 'proratedLinePriceWithTax',
-  },
-  multiMapping: {
-    name: 'Multi Mapping',
-    // sortField: 'multiMapping',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
@@ -156,9 +141,5 @@ export const cfaOrderDetailsUploadConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
-  },
-  actions: {
-    name: '',
-    alignment: 'flex-end',
   },
 };
