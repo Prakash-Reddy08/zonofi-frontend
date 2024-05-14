@@ -1,6 +1,6 @@
 import { ColumnConfig, CFATrackPODetailsDefaultKey } from '../../model';
 
-export const cfaTrackPODetailsDefault: Record<
+export const cfaTrackPODetailsViewConfig: Record<
   CFATrackPODetailsDefaultKey,
   ColumnConfig
 > = {

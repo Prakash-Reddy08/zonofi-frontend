@@ -16,6 +16,7 @@ import {
   ListInputItemOptions,
   OrderStatusEnum,
   CustomSvg,
+  TableKey,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -216,11 +217,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
     );
   }, [response, editOrderResponse]);
 
-  const columnKey =
+  const columnKey: TableKey =
     loggedInUserType === 'cfa'
       ? isEditable
         ? 'cfaTrackPODetailsEdit'
-        : 'cfaTrackPODetailsDefault'
+        : 'cfaTrackPODetailsView'
       : 'customerTrackPODetails';
 
   function findUniqueValues(array, key) {

@@ -8,7 +8,8 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsUploadColumnKey
-  | CfaOrderDetailsDefaultColumnKey
+  | CfaOrderDetailsViewColumnKey
+  | CfaOrderDetailsEditColumnKey
   | PrincipalOrderDetailsDefaultColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
@@ -607,11 +608,13 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type CfaOrderDetailsDefaultColumnKey =
+export type CfaOrderDetailsViewColumnKey = CustomerOrderDetailsDefaultColumnKey;
+
+export type CfaOrderDetailsEditColumnKey =
   | CustomerOrderDetailsDefaultColumnKey
   | 'actions';
-export type CfaOrderDetailsDefaultColumnKey_ =
-  CustomerOrderDetailsDefaultColumnKey;
+
+export type OrderDetailsDefaultColumnKey = CustomerOrderDetailsDefaultColumnKey;
 
 export type PrincipalOrderDetailsDefaultColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
@@ -717,16 +720,16 @@ export type CartColumnKey =
   | 'moq'
   | 'action';
 
-export type CategoryColumnKey = 
- | 'categories'
- | 'code'
- | 'parentCategory'
- | 'products'
- | 'actions'  
+export type CategoryColumnKey =
+  | 'categories'
+  | 'code'
+  | 'parentCategory'
+  | 'products'
+  | 'actions';
 
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
-  | 'category' 
+  | 'category'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -756,7 +759,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'category' 
+  | 'category'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -780,7 +783,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'category' 
+  | 'category'
   | 'productTitle'
   | 'pts'
   | 'ptr'

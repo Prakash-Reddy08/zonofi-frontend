@@ -48,12 +48,6 @@ export interface OrderDetailsListProps {
   isEditable?: boolean;
   setData: (value: LineData[]) => void;
   poFileId: string;
-  updateEditableData: (
-    actionType: string,
-    productVariantId: number,
-    updatedLineData?: EditLineData
-  ) => void;
-  saveChangesResponse: any;
   onSave: (updatedLine: {
     orderId: string;
     qty: string;
@@ -121,9 +115,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   defaultSelectOrderItems,
   isEditable,
   setData,
-  updateEditableData,
   poFileId,
-  saveChangesResponse,
   onSave,
   onDelete,
   isLoading,
@@ -267,15 +259,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       />
     </ProtectedTouchableOpacity>
   );
-
-  React.useEffect(() => {
-    if (saveChangesResponse?.isSuccess) {
-      setIsActiveEditLine({ ...isActiveEditLine, showCheckIcon: true });
-      setTimeout(() => {
-        setIsActiveEditLine({ id: 0, active: false, showCheckIcon: false });
-      }, 2000);
-    }
-  }, [saveChangesResponse]);
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -429,14 +412,13 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               theme={theme}
               initialVal={Number(item?.discountedUnitPrice) || 0}
               onChange={(index, val) => {
-                // onSave({
-                //   qty: item?.quantity?.toString() || '0',
-                //   productVariantId: item?.productVariant?.id || 0,
-                //   price: val,
-                //   orderId: item?.orderId?.toString() || '',
-                //   orderLineId: item?.orderLineId,
-                //   poFileLineId: item?.poFileLineId,
-                // });
+                onSave({
+                  qty: item?.quantity?.toString(),
+                  productVariantId: item?.productVariant?.id,
+                  price: val,
+                  orderId: item?.orderId?.toString() || '',
+                  poFileLineId: item?.poFileLineId,
+                });
               }}
               key={index}
               disabled={isLoading && editingLineId === item?.poFileLineId}
@@ -497,13 +479,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               theme={theme}
               initialVal={Number(item?.quantity) || 0}
               onChange={(index, val) => {
-                // onSave({
-                //   qty: val?.toString(),
-                //   productVariantId: item?.productVariantId || 0,
-                //   orderId: item?.orderId?.toString() || '',
-                //   orderLineId: item?.orderLineId,
-                //   poFileLineId: item?.poFileLineId,
-                // });
+                onSave({
+                  qty: val?.toString(),
+                  productVariantId: item?.productVariant?.id,
+                  orderId: item?.orderId?.toString() || '',
+                  poFileLineId: item?.poFileLineId,
+                });
               }}
               key={index}
               disabled={isLoading && editingLineId === item?.poFileLineId}

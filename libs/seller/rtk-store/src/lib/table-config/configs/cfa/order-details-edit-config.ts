@@ -1,23 +1,13 @@
-import { ColumnConfig, OrderDetailsUploadColumnKey } from '../model';
+import { ColumnConfig, CfaOrderDetailsEditColumnKey } from '../../model';
 
-export const orderDetailsUploadConfig: Record<
-  OrderDetailsUploadColumnKey,
+export const cfaOrderDetailsEditConfig: Record<
+  CfaOrderDetailsEditColumnKey,
   ColumnConfig
 > = {
-  sequence: {
-    name: 'sequence',
-    sortField: 'sequence',
-    alignment: 'flex-end',
-    field: 'checkboxNavigate',
-    isCheckboxField: true,
-  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
-  },
-  dtProductTitle: {
-    name: 'DT Product Title',
-    isComponent: true,
+    isCheckboxField: true,
   },
   productTitle: {
     name: 'Product Title',
@@ -25,15 +15,10 @@ export const orderDetailsUploadConfig: Record<
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    field: 'addToOrder',
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -152,5 +137,9 @@ export const orderDetailsUploadConfig: Record<
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
+  },
+  actions: {
+    name: '',
+    alignment: 'flex-end',
   },
 };

@@ -8,7 +8,6 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsUploadColumnKey
-  | CfaOrderDetailsDefaultColumnKey
   | PrincipalOrderDetailsDefaultColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
@@ -43,8 +42,8 @@ export type ZoeyOrderListColumnKey =
   | 'status'
   | 'coNumber'
   | 'action';
-  // | 'invoiceNo'
-  // | 'invoiceValue';
+// | 'invoiceNo'
+// | 'invoiceValue';
 
 export type ZoeyPOListColumnKey =
   | 'poNo'
@@ -606,12 +605,6 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type CfaOrderDetailsDefaultColumnKey =
-  | CustomerOrderDetailsDefaultColumnKey
-  | 'actions';
-export type CfaOrderDetailsDefaultColumnKey_ =
-  CustomerOrderDetailsDefaultColumnKey;
-
 export type PrincipalOrderDetailsDefaultColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
 
@@ -885,15 +878,16 @@ export type TableKey =
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetailsUpload'
-  | 'cfaOrderDetailsUpload'
-  | 'cfaOrderDetailsDefault'
-  | 'principalOrderDetailsDefault'
-  | 'customerOrderDetailsDefault'
+  | 'cfaOrderDetailsView'
+  | 'cfaOrderDetailsEdit'
+  | 'principalOrderDetailsView'
+  | 'principalOrderDetailsEdit'
+  | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
   | 'cfaTrackPODetailsEdit'
+  | 'cfaTrackPODetailsView'
   | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'
@@ -943,9 +937,6 @@ export type TableKey =
   | 'bulkHeadDivisionUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
-  | 'orderDetailsUploadCon'
-  | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
@@ -1049,14 +1040,14 @@ export type PaymentTransactionKey =
   | 'totalSettled'
   | 'totalPending';
 
-export type PaymentRequestKey = 
+export type PaymentRequestKey =
   | 'invoiceWithDate'
   | 'orderNumber'
   | 'status'
   | 'customerName'
   | 'dueDate'
   | 'invoiceAmount'
-  | 'action'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;
