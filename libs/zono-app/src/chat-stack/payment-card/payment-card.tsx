@@ -1,0 +1,330 @@
+import React, { useMemo, useState } from 'react';
+import {
+  BotMessage,
+  ChatActionType,
+  MessageAction,
+  PaymentMesssage,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  getWorkspaceId,
+  updateChatActionDrawer,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { usePubNub } from 'pubnub-react';
+import {
+  MessageCard,
+  usePublishMessage,
+  ModalMode,
+  WarningModalData,
+} from '@zonofi/pubnub-common';
+import { View, Text, Image, StyleSheet } from 'react-native';
+import { Button } from 'react-native-paper';
+import { ACTUAL_WIDTH } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { titleTruncate } from '../../helpers';
+
+interface PaymentRequestCardProps {
+  isOwn: boolean;
+  data: PaymentMesssage;
+  media?: string;
+  messageId: string;
+  messageTimetoken: string;
+  actions?: MessageAction;
+}
+
+interface PaymentActionMessage extends BotMessage {
+  paymentId: string;
+}
+
+export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
+  isOwn,
+  data,
+  media,
+  messageId,
+  messageTimetoken,
+  actions = {},
+}) => {
+  const pubnub = usePubNub();
+  const { publishBotMessage } = usePublishMessage(pubnub);
+
+  const variant = useMemo(
+    () => _.camelCase(data?.status || ''),
+    [data?.status]
+  );
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { customerId = '', id } = currentChannel || {};
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
+  const [modalMode, setModalMode] = useState<ModalMode>('confirm');
+  const [warningModal, setWarningModal] = useState(false);
+
+  const workspace = useAppSelector(getWorkspace);
+
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const sellerName = useMemo(() => {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      return workspace?.spaceName;
+    }
+    if (loggedInUserType === 'distributor') {
+      return selectedPrincipal?.spaceName;
+    }
+    return '';
+  }, [loggedInUserType, workspace, selectedPrincipal]);
+
+  const modalData = useMemo(() => WarningModalData[modalMode], [modalMode]);
+  const loadingButton: Record<string, boolean> = {};
+
+  const onButtonClick = (buttonId: string) => {
+    switch (buttonId) {
+      case 'confirmPayment':
+        setModalMode('confirm');
+        setWarningModal(true);
+        break;
+      case 'rejectPayment':
+        setModalMode('reject');
+        setWarningModal(true);
+        break;
+      case 'reviewInvoice':
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.REVIEW_PAYMENT_INVOICE,
+            suggestions: data?.invoice?.map(({ id }) => id) || [],
+            customerId: customerId || '',
+          })
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
+  const onModalAction = async () => {
+    const botMsgData: PaymentActionMessage = {
+      type: modalData?.actionType,
+      conversation: { id: customerId || '' },
+      channelId: id,
+      inviteId: customerId || '',
+      workspaceId: sellerWorkspaceId,
+      text: modalData?.heading,
+      paymentId: data?.paymentTransactionId || '',
+    };
+    const onSuccess = () => {
+      pubnub.addMessageAction(
+        {
+          channel: currentChannel.id,
+          messageTimetoken: messageTimetoken,
+          action: {
+            type: `${modalMode}Payment`,
+            value: messageId,
+          },
+        },
+        function (status, response) {
+          console.log(status, response);
+        }
+      );
+    };
+    await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    setWarningModal(false);
+  };
+
+  const cardData = MessageCard(
+    data,
+    media
+    // media?.cUrl || media?.path || ''
+  )[variant];
+
+  return cardData ? (
+    <View style={styles.msg}>
+      {cardData?.header && (
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].white },
+          ]}
+        >
+          {cardData?.header}
+        </Text>
+      )}
+      <Image source={{ uri: cardData?.image }} style={styles.image} />
+      <View style={[styles.content, globalStyles.gap8]}>
+        <Text
+          style={[
+            styles.headerText,
+            globalStyles.ttHovesDemiBold14,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {`🏠 ${sellerName}`}
+        </Text>
+        {cardData?.subHeading && (
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {cardData?.subHeading}
+          </Text>
+        )}
+        {cardData?.title && (
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {cardData?.title}
+          </Text>
+        )}
+        {(cardData?.content || []).map((content, index) => (
+          <Text
+            key={index}
+            style={[
+              globalStyles.ttHovesRegular14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {content}
+          </Text>
+        ))}
+        {cardData?.data &&
+          cardData.data.map(({ key, value, truncate }, index) => (
+            <View
+              key={index}
+              style={[globalStyles.flexRow, globalStyles.flexWrap]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {key}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  {
+                    color: colors['lightTheme'].black,
+                    overflow: 'hidden',
+                  },
+                ]}
+              >
+                {truncate ? titleTruncate(value, 15) : value}
+              </Text>
+            </View>
+          ))}
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {cardData?.content?.[2]}
+        </Text>
+        {data?.note && (
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            Note: {data?.note}
+          </Text>
+        )}
+      </View>
+      {cardData?.buttons?.length !== 0 && (
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          {cardData?.buttons?.map(({ id, text, color }, index) => {
+            const isLoading = loadingButton[id];
+            return (
+              <Button
+                key={index}
+                style={[styles.button, { color }]}
+                onPress={() => onButtonClick(id)}
+                disabled={isLoading || Object.keys(actions).includes(id)}
+                loading={isLoading}
+                mode="text"
+              >
+                {isLoading ? 'Please Wait...' : text}
+              </Button>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  ) : null;
+};
+
+const styles = StyleSheet.create({
+  msg: {
+    maxWidth: ACTUAL_WIDTH * 0.7,
+  },
+  replyContainer: {
+    maxWidth: ACTUAL_WIDTH * 0.7,
+  },
+  replyView: {
+    // Add styles for reply view
+  },
+  replyText: {
+    // Add styles for reply view
+  },
+  dashedLine: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#6b6c6d',
+    marginVertical: 2,
+  },
+  card: {
+    borderRadius: 12,
+    backgroundColor: 'white',
+    color: '#1d1d22',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 3,
+  },
+  cardIsOwn: {
+    backgroundColor: '#edf3fd',
+  },
+  image: {
+    width: '100%',
+    aspectRatio: 300 / 144,
+  },
+  content: {
+    padding: 12,
+  },
+  headerText: {
+    // Add styles for header text
+  },
+  buttonContainer: {
+    flexDirection: 'column',
+  },
+  button: {
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderColor: '#dfe0e0',
+    lineHeight: 1,
+  },
+  noteContainer: {
+    marginTop: 4,
+    padding: 16,
+  },
+  noteText: {
+    fontStyle: 'italic',
+    fontSize: 14,
+    letterSpacing: -0.14,
+  },
+});

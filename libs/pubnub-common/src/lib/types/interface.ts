@@ -12,11 +12,12 @@ export interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 }
 
 export interface MessageCardData {
+  header?: string;
   title?: string;
   image?: string;
   subHeading?: string;
   requirement?: string;
-  data?: { key: string; value: string }[];
+  data?: { key: string; value: string; truncate?: boolean }[];
   content?: string[];
   buttons?: {
     id: string;
