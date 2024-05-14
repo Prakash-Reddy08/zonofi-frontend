@@ -5,13 +5,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import {
-  InputItem,
-  LinearGradientCard,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  ThemeContext,
-} from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -19,6 +13,9 @@ import {
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,

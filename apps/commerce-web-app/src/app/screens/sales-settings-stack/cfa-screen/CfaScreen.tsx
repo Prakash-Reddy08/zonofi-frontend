@@ -23,13 +23,13 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetLocationDetailsByIdQuery,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   CustomSvg,
   Environment,
   LinearGradientCard,
-  ListInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,

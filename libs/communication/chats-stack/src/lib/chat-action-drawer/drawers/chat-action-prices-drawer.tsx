@@ -10,7 +10,6 @@ import {
   AllInclusiveTable,
   ChatActionNoteOption,
   ChatActionViewVariant,
-  ListInputItemOptions,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -32,6 +31,7 @@ import {
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
