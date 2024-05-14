@@ -22,6 +22,7 @@ import {
   AppliedFilters,
   ComingSoonPlaceholder,
   AppName,
+  CategoriesComponent,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -149,6 +150,10 @@ export const ProductsScreen: React.FC<
     );
   };
 
+  const CategoryComponent = () => {
+    return <CategoriesComponent />;
+  };
+
   const appliedFilterComponent = () => {
     return (
       <AppliedFilters
@@ -230,6 +235,7 @@ export const ProductsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
           appliedFilterComponent: appliedFilterComponent,
           handlePresentModalPress: handlePresentModalPress,
+          categoryComponent: CategoryComponent,
           handlePresentSearchModalPress: handlePresentSearchModalPress,
           showBack: true,
           showHeader: true,

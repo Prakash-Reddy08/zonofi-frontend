@@ -52,6 +52,7 @@ interface TabViewProps {
     belowTabBarComponent?: () => React.ReactNode;
     aboveTabBarComponent?: () => React.ReactNode;
     appliedFilterComponent?: () => React.ReactNode;
+    categoryComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
@@ -115,6 +116,11 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = getUserData(store.getState());
+  const [activeTab, setActiveTab] = React.useState(0);
+
+  const activeTabHandle = (index) => {
+    setActiveTab(index);
+  };
 
   const handler = usePagerScrollHandler(
     {
@@ -153,6 +159,11 @@ export const TabView: React.FC<TabViewProps> = ({
   const AppliedFilterComponent = React.memo(() =>
     tabBarConfig?.appliedFilterComponent?.()
   );
+
+  const CategoryFilterComponent = React.memo(() =>
+    tabBarConfig?.categoryComponent?.()
+  );
+
   const goBack = () => {
     navigation?.canGoBack() && navigation?.goBack();
   };
@@ -190,7 +201,6 @@ export const TabView: React.FC<TabViewProps> = ({
     onCalendarClick: tabBarConfig?.onCalendarClick,
     blurryBackground: false,
   };
-
   return (
     <SafeAreaView
       style={[
@@ -219,7 +229,6 @@ export const TabView: React.FC<TabViewProps> = ({
           );
         })}
       </AnimatedPagerView>
-
       <View
         onLayout={(event) => {
           if (event.nativeEvent.layout.height !== height) {
@@ -230,7 +239,7 @@ export const TabView: React.FC<TabViewProps> = ({
           globalStyles.posAbsolute,
           globalStyles.width100,
           {
-            backgroundColor: colors['lightTheme'].transparent,
+            backgroundColor: colors['lightTheme'].background,
             top: top,
           },
         ]}
@@ -265,6 +274,7 @@ export const TabView: React.FC<TabViewProps> = ({
             onTabSliderChange={(arg) => {
               onTabSliderChange?.(arg);
             }}
+            activeTabHandle={activeTabHandle}
             slider={scrollAnimatedSharedValue}
             texts={texts}
             containerStyle={tabBarConfig?.tabContainerStyle}
@@ -280,9 +290,13 @@ export const TabView: React.FC<TabViewProps> = ({
               pagerRef?.current?.setPage(index);
             }}
           />
-          <BelowTabBarComponent />
+          <View style={[globalStyles.pH10]}>
+            <AppliedFilterComponent />
+            {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN &&
+              activeTab === 0 && <CategoryFilterComponent />}
+            <BelowTabBarComponent />
+          </View>
         </View>
-        <AppliedFilterComponent />
       </View>
     </SafeAreaView>
   );
