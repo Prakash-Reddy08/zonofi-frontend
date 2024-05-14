@@ -32,8 +32,6 @@ export const CategoriesComponent = () => {
     );
   };
 
-  console.log('CategoryList', CategoryList);
-
   return (
     <View style={{ height: 'auto' }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>

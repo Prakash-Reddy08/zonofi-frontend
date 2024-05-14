@@ -17,6 +17,7 @@ import {
   CollectionData,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
+import { isWeb } from '@zonofi/shared';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -56,19 +57,6 @@ export const productsApi = Api.injectEndpoints({
                 'divisionId',
                 'name'
               );
-              
-              const categoryInputItems = mapDataToInputItems(
-                response?.data?.categoryCodes,
-                'categoryCode',
-                'categoryName'
-              )
-
-              dispatch(
-                addListInputItems({
-                  inputItems: categoryInputItems,
-                  key: ListInputItemOptions.categories,
-                })
-              )
 
               dispatch(
                 addListInputItems({
@@ -88,11 +76,13 @@ export const productsApi = Api.injectEndpoints({
                 })
               );
               const categories = response?.data?.categoryCodes;
-              categories?.unshift({
-                categoryCode: '',
-                categoryName: 'All',
-                selected: true,
-              });
+              !isWeb &&
+                categories?.unshift({
+                  categoryCode: '',
+                  categoryId: 0,
+                  categoryName: 'All',
+                  selected: true,
+                });
               const categoryInputItems = mapDataToInputItems(
                 categories,
                 'categoryCode',

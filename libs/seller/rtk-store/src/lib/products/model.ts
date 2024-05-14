@@ -1,11 +1,10 @@
 import { Location } from '../cfa';
 
-
-
 export interface CategoryFilterItem {
   categoryCode: string;
   categoryId: number;
   categoryName: string;
+  selected?: boolean;
 }
 export interface Products {
   total: number;
@@ -22,7 +21,6 @@ export interface Products {
   status?: string;
   statusCode?: number;
   input?: Input;
-  categoryCodes?: Category[];
 }
 
 interface DropdownInputProps {
@@ -290,7 +288,6 @@ export interface ProductsRequestBody {
   customerId?: string;
   cfaIds?: string[];
   schemeType?: string[];
-  categoryCodes: string[];
 }
 
 export interface ProductsRequestParams {
@@ -735,11 +732,4 @@ export interface CollectionData {
   description: string;
   id: number;
   parentId: number;
-}
-
-export interface Category {
-  categoryCode: string;
-  categoryName: string;
-  selected?: boolean;
-  id?: string;
 }
