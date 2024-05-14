@@ -107,7 +107,7 @@ export const ThreadsScreen: React.FC<
         globalStyles.flex1,
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         {
-          marginBottom: route?.params?.bottomInsets || 80,
+          marginBottom: route?.params?.bottomInsets,
         },
       ]}
     >
