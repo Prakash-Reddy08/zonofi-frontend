@@ -88,7 +88,7 @@ export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
 export interface ListSearchInputItem {
-  listInputItem: ListInputItem | object;
+  listInputItem: ListInputItem;
   searchTerm: string;
 }
 
