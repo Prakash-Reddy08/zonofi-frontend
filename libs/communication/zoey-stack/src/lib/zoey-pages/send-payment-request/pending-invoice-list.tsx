@@ -2,11 +2,13 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   Invoice,
   InvoiceRequest,
+  getActiveZoAIMessageData,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetAllInvoiceMutation,
+  useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -62,10 +64,16 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const channel = useAppSelector(getCurrentChannel);
-  const [fetch, response] = useGetAllInvoiceMutation();
+  const [fetchSomeInvoicesAPI, fetchSomeInvoicesAPIResponse] =
+    useGetAllInvoiceMutation();
+  const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
+    useLazyGetInvoiceListQuery();
+  const [response, setResponse] = useState({});
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const activeZoAIMessageData = useAppSelector(getActiveZoAIMessageData);
 
   const columnConfig: Record<string, ColumnConfig> = {
     invoiceWithDate: {
@@ -97,22 +105,48 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       alignment: 'center',
     },
   };
+
+  const fetchAllInvoices = () => {
+    fetchAllInvoicesAPI({
+      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      pageNo: 1,
+      pageSize: 20,
+      sortBy: 'createdDate',
+      sortDirection: 'DESC',
+      workspaceId: workspaceId,
+      invoiceStatus: 'P',
+    });
+  };
+  useEffect(() => {
+    if (fetchAllInvoicesAPIResponse.isSuccess) {
+      setResponse(fetchAllInvoicesAPIResponse);
+    } else {
+      setResponse(fetchSomeInvoicesAPIResponse);
+    }
+  }, [fetchSomeInvoicesAPI, fetchAllInvoicesAPIResponse]);
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       // inviteId: channel?.customerId,
       invoiceStatus: 'P',
-      body: { invoiceIds: [] },
+      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
     };
     if (searchKey) payload.searchKey = searchKey;
-    fetch(payload);
+    if (activeZoAIMessageData?.entityId?.length > 0) {
+      fetchSomeInvoicesAPI(payload);
+    } else {
+      fetchAllInvoices();
+    }
   }, [searchKey]);
 
   const checkboxData = {
     checkboxIcon:
       selectedInvoices.length === 0
         ? COMMS_SVGS.CheckboxUncheckedSVG
-        : selectedInvoices.length === response.data?.totalInvoices
+        : //@ts-ignore
+        selectedInvoices.length === response.data?.totalInvoices
         ? COMMS_SVGS.CheckboxCheckedSVG
         : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
@@ -286,7 +320,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       };
     });
 
-  return response.isLoading ? (
+  return fetchAllInvoicesAPIResponse?.isLoading ||
+    fetchSomeInvoicesAPIResponse.isLoading ? (
     <div
       style={{
         height: '70vh',
@@ -298,14 +333,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     >
       <LoadingSpinner />
     </div>
-  ) : response?.isError ? (
-    <span
-      className="comms-font-size-medium"
-      style={{ ...theme.fontConfig.regular, padding: 16 }}
-    >
-      Something went wrong!
-    </span>
-  ) : response?.data?.invoices?.length === 0 ? (
+  ) : //@ts-ignore
+  response?.data?.invoices?.length === 0 ? (
     <span
       className="comms-font-size-medium"
       style={{ ...theme.fontConfig.regular, padding: 16 }}
@@ -316,6 +345,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     <div className="pending-invoice-list">
       <AllInclusiveTable
         columns={columns}
+        //@ts-ignore
         data={getRowCellDataMap(response?.data?.invoices || []) || []}
         tableContainerStyles={{
           height: selectedInvoices.length === 0 ? '100%' : '90%',

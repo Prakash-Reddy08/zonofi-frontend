@@ -58,7 +58,7 @@ const styles = EStyleSheet.create({
   tabButtons: {
     flexDirection: 'row',
     paddingTop: 2.5,
-    paddingHorizontal: 20,
+    paddingRight: 20,
   },
   tabButton: {
     flexDirection: 'row',
