@@ -661,12 +661,12 @@ export const useDrawer = ({
                     }))
                   : []
               }
-              title={drawerInput?.label + drawerInput?.required ? '*' : ''}
+              title={`${drawerInput?.label}${drawerInput?.required ? '*' : ''}`}
               containerStyles={{
-                marginTop: 20,
-                marginRight: 18,
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
                 height: 51,
-                width: '100%',
               }}
               isEditTM
               disabled={false}

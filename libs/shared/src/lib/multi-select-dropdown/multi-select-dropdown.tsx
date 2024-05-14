@@ -12,14 +12,11 @@ import {
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  ThemeContext,
-  colors,
-  fontConfig,
-  hash,
-  textInputValidate,
-  titleTruncate,
-} from '@zonofi/shared';
+
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { titleTruncate, textInputValidate, hash } from '../helpers';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 
@@ -180,7 +177,7 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
                     {
                       flexDirection: 'row',
                       alignItems: 'center',
-                      width: 173,
+                      width: '100%',
                       marginBottom: 15,
                     },
                     multiSelectStyle,
@@ -231,7 +228,7 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
               <Icon
                 type="antdesign"
                 name={showDropdown?.open && !disabled ? 'caretup' : 'caretdown'}
-                size={15}
+                size={9}
                 color={theme.dropDown.arrow}
                 style={[styles['iconStyle'], iconStyles]}
               />
@@ -326,9 +323,8 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    marginBottom: '25rem',
-    marginTop: '-10rem',
-    position: 'relative',
+    flex: 1,
+    minHeight: 50,
   },
   dropDownContainer: {
     // borderColor: '#34353e',

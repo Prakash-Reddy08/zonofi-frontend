@@ -58,7 +58,6 @@ export interface CategoryListProps {
   extendedIds: number[];
   setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
   categoryRootList: CategoryObj[];
-  isSearchShow: boolean;
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -76,7 +75,6 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   extendedIds,
   setCategoryRootList,
   categoryRootList,
-  isSearchShow,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -107,43 +105,9 @@ export const CategoryList: React.FC<CategoryListProps> = ({
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
 
-  function findUncommon(list1: number[], list2: number[]) {
-    return [
-      ...list1.filter((num) => !list2.includes(num)),
-      ...list2.filter((num) => !list1.includes(num)),
-    ];
-  }
 
   React.useEffect(() => {
-    if (_.isEmpty(categoryRootList)) {
-      setCategoryRootList && setCategoryRootList(data);
-    } else {
-      const updatedCategoriesData: CategoryObj[] = categoryRootList?.map(
-        (x) => {
-          const categoryName =
-            data?.find((y) => y?.id === x?.id)?.categoryName ?? '';
-          const categoryCode =
-            data?.find((y) => y?.id === x?.id)?.categoryCode ?? '';
-          if (_.isEmpty(categoryName)) {
-            return x;
-          } else {
-            const updatedObj = {
-              ...x,
-              categoryName,
-              categoryCode,
-            };
-            return updatedObj;
-          }
-        }
-      );
-
-      const list1 = updatedCategoriesData?.map((x) => x.id);
-      const list2 = data?.map((x) => x.id);
-
-      const newIds = findUncommon(list1, list2);
-      const newData = data?.filter((x) => newIds?.includes(x?.id));
-      setCategoryRootList([...newData, ...updatedCategoriesData]);
-    }
+    setCategoryRootList(data);
   }, [data]);
 
   React.useEffect(() => {
@@ -788,7 +752,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       <AllInclusiveTable
         columns={columns}
         wrapperClassName="fixActionColumn"
-        data={getRowCellDataMap(isSearchShow ? data : categoryRootList ?? [])}
+        data={getRowCellDataMap(categoryRootList ?? [])}
       />
     </View>
   );

@@ -623,7 +623,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 ? categoriesList
                 : categorySearchEnterList
             }
-            isSearchShow={!_.isEmpty(categorySearchEnterList)}
             setSortBy={setSortBy}
             sortDirection={sortDirection}
             setSortDirection={setSortDirection}
