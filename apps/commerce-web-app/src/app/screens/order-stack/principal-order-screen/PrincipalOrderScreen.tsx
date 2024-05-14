@@ -662,9 +662,9 @@ export const PrincipalOrderScreen: React.FC = () => {
                 );
               },
             }}
-            extraJSXElements={
-              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
-            }
+            // extraJSXElements={
+            //   isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+            // }
           />
           <AppliedSmartFilterView />
         </View>
