@@ -86,7 +86,7 @@ export const CustomersScreen: React.FC<
     if (refreshing) {
       fetch({
         workspaceId: workspaceId,
-        inviteId: inviteId,
+        teamMemberId: inviteId,
       });
     }
   }, [refreshing]);
