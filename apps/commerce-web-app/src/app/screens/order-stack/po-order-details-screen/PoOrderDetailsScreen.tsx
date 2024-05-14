@@ -218,7 +218,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [response, editOrderResponse]);
 
   const columnKey: TableKey =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'principal'
       ? isEditable
         ? 'cfaTrackPODetailsEdit'
         : 'cfaTrackPODetailsView'
@@ -245,7 +245,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [response, unfilteredColumnConfig]);
 
   const poFileId =
-    loggedInUserType === 'cfa'
+    loggedInUserType === 'cfa' || loggedInUserType === 'principal'
       ? location?.pathname?.split('/')[4]
       : location?.pathname?.split('/')[6];
 
@@ -257,7 +257,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           state: location.state,
         }
       );
-    } else if (loggedInUserType === 'cfa') {
+    } else if (loggedInUserType === 'cfa' || loggedInUserType === 'principal') {
       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
         state: location.state,
       });
@@ -1032,7 +1032,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
     };
 
-    if (loggedInUserType === 'cfa') {
+    if (loggedInUserType === 'cfa' || loggedInUserType === 'principal') {
       fetchData();
     }
 
@@ -1063,7 +1063,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onDownload={onDownload}
         onSubmit={onSubmitOrder}
         showReOrderIcon={false}
-        isCfaView={loggedInUserType === 'cfa'}
+        isCfaView={
+          loggedInUserType === 'cfa' || loggedInUserType === 'principal'
+        }
         showOrderLogs={false}
         showAcknowledgeBtn={isEditable}
         showNotifyBtn={showNotifyBtn}

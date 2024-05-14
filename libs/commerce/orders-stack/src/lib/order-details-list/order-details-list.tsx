@@ -672,8 +672,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     checkboxData
   );
 
-  console.log('columnConfig: ', columnConfig);
-
   return (
     <View
       // @ts-ignore
