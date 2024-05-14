@@ -1,4 +1,5 @@
 import { Api } from '../api/root-api';
+import { Platform } from 'react-native';
 import {
   CreateProductRequest,
   CreateProductResponse,
@@ -17,7 +18,6 @@ import {
   CollectionData,
 } from './model';
 import { addListInputItems, ListInputItemOptions } from '../filter';
-import { isWeb } from '@zonofi/shared';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -76,7 +76,7 @@ export const productsApi = Api.injectEndpoints({
                 })
               );
               const categories = response?.data?.categoryCodes;
-              !isWeb &&
+              Platform.OS === 'android' &&
                 categories?.unshift({
                   categoryCode: '',
                   categoryId: 0,
