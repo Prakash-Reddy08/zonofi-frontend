@@ -10,7 +10,6 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
@@ -22,6 +21,7 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -48,6 +48,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile: (index: number) => any;
   currentOrder: CreateOrderResponse;
   uploadError: string;
+  isFileLoading: boolean;
 }> = ({
   invoiceDetails,
   onChange,
@@ -57,6 +58,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   handleRemoveFile,
   currentOrder,
   uploadError,
+  isFileLoading,
 }) => {
   const theme = useContext(ThemeContext).theme;
 
@@ -215,7 +217,81 @@ export const ChatActionCreateInvoiceForm: React.FC<{
     >
       <span
         style={{
+          ...theme.fontConfig.semiBold,
+        }}
+        className="comms-font-size-medium"
+      >
+        Upload Invoice*
+      </span>
+      {errorInput === 'uploadInvoice' && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          Please upload an invoice
+        </span>
+      )}
+      {uploadError?.length !== 0 && (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.persianRed.color,
+            marginTop: 5,
+          }}
+          className="comms-font-size-regular"
+        >
+          {uploadError}
+        </span>
+      )}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            border: '1px dashed #BFC0C2',
+            borderRadius: 5,
+            background: '#f7f9fd',
+            marginTop: 10,
+            marginRight: 10,
+            cursor: 'pointer',
+          }}
+          className="invoice-media-preview"
+          onClick={onUpload}
+        >
+          <img
+            src={SHARED_SVGS.UploadIcon}
+            style={{ flex: 1 }}
+            width={30}
+            height={30}
+            alt=""
+          />
+        </div>
+        {MediaPreview({
+          files: uploadedFiles,
+          theme: theme,
+          handleRemoveFile: handleRemoveFile,
+          isFileLoading: isFileLoading,
+        })}
+        {/* <MediaPreview
+          type={MessageType.MEDIA}
+          files={uploadedFiles}
+          handleRemoveFile={handleRemoveFile}
+        /> */}
+      </div>
+      <span
+        style={{
           marginBottom: 16,
+          marginTop: 16,
           ...theme.fontConfig.semiBold,
         }}
         className="comms-font-size-medium"
@@ -486,39 +562,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           }}
         />
       </div>
-      <span
-        style={{
-          marginBottom: 16,
-          ...theme.fontConfig.semiBold,
-        }}
-        className="comms-font-size-medium"
-      >
-        Upload Invoice*
-      </span>
-      {errorInput === 'uploadInvoice' && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-regular"
-        >
-          Please upload an invoice
-        </span>
-      )}
-      {uploadError?.length !== 0 && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            color: colors.persianRed.color,
-            marginTop: 5,
-          }}
-          className="comms-font-size-regular"
-        >
-          {uploadError}
-        </span>
-      )}
+
       {/* <div
         style={{
           display: 'flex',
@@ -540,45 +584,6 @@ export const ChatActionCreateInvoiceForm: React.FC<{
           size={18}
         />
       </div> */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            border: '1px dashed #BFC0C2',
-            borderRadius: 5,
-            background: '#f7f9fd',
-            marginTop: 10,
-            marginRight: 10,
-            cursor: 'pointer',
-          }}
-          className="invoice-media-preview"
-          onClick={onUpload}
-        >
-          <img
-            src={SHARED_SVGS.UploadIcon}
-            style={{ flex: 1 }}
-            width={30}
-            height={30}
-          />
-        </div>
-        {MediaPreview({
-          files: uploadedFiles,
-          theme: theme,
-          handleRemoveFile: handleRemoveFile,
-        })}
-        {/* <MediaPreview
-          type={MessageType.MEDIA}
-          files={uploadedFiles}
-          handleRemoveFile={handleRemoveFile}
-        /> */}
-      </div>
     </div>
   );
 };
@@ -587,10 +592,12 @@ const MediaPreview = ({
   files,
   theme,
   handleRemoveFile,
+  isFileLoading,
 }: {
   files: FileUploadOutput[];
   theme: any;
   handleRemoveFile: (index: number) => any;
+  isFileLoading: boolean;
 }) => {
   return files?.map((file, index) => {
     return (
@@ -610,15 +617,22 @@ const MediaPreview = ({
           onClick={() => handleRemoveFile(index)}
         />
         {file?.file?.type.startsWith('image') ? (
-          <img
-            src={file?.uri as string}
-            alt={file?.name}
-            width={'100%'}
-            height={'100%'}
+          <div
             style={{
+              backgroundImage: `url(${file?.uri})`,
+              height: '100%',
+              width: '100%',
               borderRadius: 5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundSize: 'cover',
             }}
-          />
+          >
+            <div style={{ marginTop: -20 }}>
+              {isFileLoading && <LoadingSpinner size={'small'} />}
+            </div>
+          </div>
         ) : (
           <div
             style={{

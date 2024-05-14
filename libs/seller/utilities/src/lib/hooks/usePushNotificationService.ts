@@ -6,7 +6,7 @@ import {
 } from 'firebase/messaging';
 import { getConfigValue } from '@zonofi/shared';
 import { triggerToast } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '../functions';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
@@ -45,6 +45,7 @@ interface CustomData {
   inviteId: string;
   orderDate: string;
   notificationType: any;
+  channelId: string;
 }
 
 export const usePushNotificationService = () => {
@@ -83,8 +84,6 @@ export const usePushNotificationService = () => {
       onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
         console.log(payload);
 
-        payload?.data?.notificationType;
-
         payload?.notification?.body &&
           payload?.notification?.title &&
           triggerToast({
@@ -95,6 +94,7 @@ export const usePushNotificationService = () => {
             inviteId: payload?.data?.inviteId,
             loggedInUserType: loggedInUserType,
             notificationType: payload?.data?.notificationType,
+            channelId: payload?.data?.channelId,
           });
       });
     }

@@ -1,7 +1,13 @@
 import React, { useContext, useEffect } from 'react';
 import { Text } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { Button, SHARED_SVGS, ThemeContext, colors, fontConfig } from '@zonofi/shared';
+import {
+  Button,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import { useMergeWorkspacesByGSTMutation } from '@zonofi/seller-rtk-store';
 import { Image } from 'react-native';
 
@@ -13,7 +19,6 @@ export const OnboardingMergeWorkspaces: React.FC<{
   onMergeSuccess: () => any;
   onError: (errMsg: string) => any;
 }> = ({ gstNumber, email, inviteId, phone, onMergeSuccess, onError }) => {
-
   const theme = useContext(ThemeContext).theme;
 
   const [mergeWorkspaces, mergeWorkspacesResponse] =
@@ -70,6 +75,7 @@ export const OnboardingMergeWorkspaces: React.FC<{
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
+    // @ts-ignore
     paddingHorizontal: '2rem',
     paddingVertical: 40,
     borderRadius: 10,

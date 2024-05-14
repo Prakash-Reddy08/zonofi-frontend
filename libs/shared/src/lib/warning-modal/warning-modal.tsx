@@ -1,165 +1,151 @@
-import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { SHARED_SVGS } from '../assets';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Modal } from '../modal/modal';
+import _ from 'lodash';
+import React from 'react';
+import { globalStyles } from '../styles/global-style';
 
-export const WarningModal = ({
-  show,
-  onClickClose,
-  btnLeftOnClick,
-  btnLeftText,
-  btnRightOnClick,
-  btnRightText,
-  description,
-  title = 'Warning!',
-}: {
-  show: boolean;
-  onClickClose: () => any;
-  title?: string;
-  description: string;
-  btnLeftText: string;
-  btnLeftOnClick: any;
-  btnRightText: string;
-  btnRightOnClick: any;
+/* eslint-disable-next-line */
+export interface WarningModalProps {
+  open: boolean;
+  onClose: () => void;
+  heading?: string;
+  headingStyle?: React.CSSProperties;
+  content?: string | JSX.Element;
+  contentStyle?: React.CSSProperties;
+  cancelButton: {
+    text: string;
+    onPress: () => void;
+  };
+  primaryButton: {
+    text: string;
+    onPress?: () => void;
+  };
+  primaryButtonColors?: string[];
+}
+
+export const WarningModal: React.FC<WarningModalProps> = ({
+  open,
+  onClose,
+  heading = '',
+  headingStyle,
+  content = '',
+  contentStyle,
+  cancelButton,
+  primaryButton,
+  primaryButtonColors,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const { theme } = React.useContext(ThemeContext);
+  const primaryButtonColours =
+    primaryButtonColors ?? Object.values(theme.gradientButton);
+  const gradientColor = `linear-gradient(90deg, ${primaryButtonColours[0]}, ${primaryButtonColours[1]})`;
   return (
     <Modal
-      open={show}
-      onClickClose={onClickClose}
-      modalContent={
-        <View>
-          <View style={styles.warningModalContentSectionOne}>
-            <View style={styles.warningModalIconContainer}>
-              <Image
-                source={{ uri: SHARED_SVGS.WarningSymbol }}
-                style={{
-                  height: 100,
-                  width: 100,
-                }}
-              />
-            </View>
-            <View style={[styles.warningModalTitleContainer]}>
-              <Text
-                style={[
-                  styles.warningModalTitle,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {title}
-              </Text>
-            </View>
-            <View style={[styles.warningModalDescriptionContainer, {}]}>
-              <Text
-                style={[
-                  styles.warningModalDescription,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {description}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.warningModalButtonContainer}>
-            <TouchableOpacity
-              style={[styles.warningModalReturnButton]}
-              onPress={btnLeftOnClick}
-            >
-              <Text
-                style={[
-                  styles.warningBtnRightText,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {btnLeftText}
-              </Text>
-            </TouchableOpacity>
-            <Button
-              variant={'gradient'}
-              text={btnRightText}
-              onPress={btnRightOnClick}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                {
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  color: colors.white.color,
-                },
-                { ...styles.warningModalButton },
-              ]}
-              outerStyle={styles.warningModalButtonOuterStyle}
-            />
-          </View>
-        </View>
-      }
+      open={open}
+      onClickClose={onClose}
+      customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
         width: '30%',
         padding: '2%',
       }}
-      customModalCloseButtonStyle={{
-        color: '#9295A5',
-      }}
+      modalContent={
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.WarningSymbol}
+            style={{
+              height: 100,
+              width: 100,
+              marginBottom: 50,
+            }}
+            alt=""
+          />
+          <div
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 20,
+              color: theme.text.primary,
+              ...headingStyle,
+            }}
+          >
+            {heading}
+          </div>
+          {_.isString(content) ? (
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: colors.gray.primary,
+                paddingTop: 12,
+                ...contentStyle,
+              }}
+            >
+              {content}
+            </div>
+          ) : (
+            content
+          )}
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              ...globalStyles.flex1,
+              ...globalStyles.width100,
+              ...globalStyles.mT24,
+              cursor: 'pointer',
+            }}
+          >
+            <div
+              style={{
+                width: '48%',
+                border: `1px solid ${theme.secondary}`,
+                ...globalStyles.pT12,
+                ...globalStyles.pB12,
+                ...globalStyles.borderRd6,
+              }}
+              onClick={cancelButton.onPress}
+            >
+              <div
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 16,
+                  color: theme.secondary,
+                }}
+              >
+                {cancelButton.text}
+              </div>
+            </div>
+            <div
+              style={{
+                width: '48%',
+                ...globalStyles.pT12,
+                ...globalStyles.pB12,
+                ...globalStyles.borderRd6,
+                cursor: 'pointer',
+                background: gradientColor,
+              }}
+              onClick={primaryButton.onPress}
+            >
+              <div
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 16,
+                  color: theme.primary,
+                }}
+              >
+                {primaryButton.text}
+              </div>
+            </div>
+          </div>
+        </div>
+      }
     />
   );
 };
 
-const styles = StyleSheet.create({
-  warningModalContentSectionOne: {
-    width: '80%',
-    marginHorizontal: 'auto',
-    alignItems: 'center',
-  },
-  warningModalIconContainer: {
-    marginVertical: '5%',
-  },
-  warningModalTitleContainer: {
-    marginVertical: '3%',
-  },
-  warningModalTitle: {
-    fontSize: 26,
-  },
-  warningModalDescriptionContainer: {
-    marginVertical: '8%',
-    textAlign: 'center',
-    justifyContent: 'center',
-  },
-  warningModalDescription: {
-    fontSize: 15,
-    marginBottom: '2%',
-  },
-  warningModalButtonContainer: {
-    marginVertical: '2%',
-    fontSize: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  warningModalReturnButton: {
-    width: '48%',
-    marginRight: '1%',
-    paddingVertical: '1%',
-    border: '1px solid #5281B0',
-    borderRadius: 10,
-    justifyContent: 'center',
-  },
-  warningModalButton: {
-    fontSize: 15,
-  },
-  warningModalButtonOuterStyle: {
-    width: '48%',
-  },
-  warningBtnRightText: {
-    color: '#5281B0',
-  },
-});
+export default WarningModal;

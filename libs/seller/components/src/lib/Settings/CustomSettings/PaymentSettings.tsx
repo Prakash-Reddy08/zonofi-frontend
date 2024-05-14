@@ -48,8 +48,6 @@ export const PaymentSettings: React.FC = () => {
     await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
 
-
-
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
       await update({
@@ -242,6 +240,7 @@ const styles = StyleSheet.create({
     marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWeb() ? 25 : 10,
+    // @ts-ignore
     width: '75vw',
     marginBottom: '2%',
   },

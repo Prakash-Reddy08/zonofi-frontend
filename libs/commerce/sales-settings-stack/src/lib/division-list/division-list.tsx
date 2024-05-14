@@ -232,7 +232,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, height: '76vh' }}>
+    <View
+      // @ts-ignore
+      style={{ flex: 1, height: '76vh' }}
+    >
       <ReactTable
         columns={columns}
         data={data ?? []}

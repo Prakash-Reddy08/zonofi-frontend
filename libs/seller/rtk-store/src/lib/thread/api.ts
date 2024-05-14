@@ -11,7 +11,7 @@ import {
   updateThreadTabNavigationValue,
   upsertChannel,
 } from '../channel';
-import { ChannelTypeEnum } from '@zonofi/shared';
+import { ChannelTypeEnum } from '../helpers';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({

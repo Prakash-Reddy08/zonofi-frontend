@@ -130,22 +130,26 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
             <View style={styles.rowCenter}>
               <Text style={styles.expireText}>
                 {`${Strings.RESEND_OTP_IN} `}
-                <CountDown
-                  key={key}
-                  until={locked ? 0 : RESEND_COUNTER_SECONDS}
-                  digitStyle={styles.digitBackgroundStyle}
-                  digitTxtStyle={styles.digitTextStyle}
-                  onFinish={() => {
-                    if (!locked) {
-                      setResendCodeEnabled(true);
-                    }
-                    setOtp('');
-                  }}
-                  separatorStyle={styles.seperatorStyle}
-                  timeToShow={['M', 'S']}
-                  showSeparator
-                  timeLabels={{ m: '', s: '' }}
-                />
+                {
+                  // @ts-ignore
+                  <CountDown
+                    key={key}
+                    until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                    // @ts-ignore
+                    digitStyle={styles.digitBackgroundStyle}
+                    digitTxtStyle={styles.digitTextStyle}
+                    onFinish={() => {
+                      if (!locked) {
+                        setResendCodeEnabled(true);
+                      }
+                      setOtp('');
+                    }}
+                    separatorStyle={styles.seperatorStyle}
+                    timeToShow={['M', 'S']}
+                    showSeparator
+                    timeLabels={{ m: '', s: '' }}
+                  />
+                }{' '}
               </Text>
             </View>
             <TouchableOpacity

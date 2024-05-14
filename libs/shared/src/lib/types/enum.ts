@@ -437,6 +437,10 @@ export const uomOptions = [
     label: 'BTL',
     value: 'BTL',
   },
+  {
+    label: 'LTR',
+    value: 'LTR',
+  },
 ];
 
 export enum Environment {
@@ -484,6 +488,7 @@ export enum OrderStatusEnum {
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
 }
 
 export enum ReturnStatusEnum {
@@ -598,11 +603,10 @@ export enum MessageType {
   INVOICE_LIST = 'invoiceList',
   SCHEME_LIST = 'schemeList',
   PAYMENT = 'payment',
-  CONFIRM_PAYMENT_RECEIVED = 'confirmPaymentReceived',
   INVOICE = 'invoice',
   REQUIREMENT = 'requirement',
   CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_CAMPAIGN = 'waCustomTemplate',
+  WHATSAPP_TEMPLATE = 'waCustomTemplate',
   ZOEY_ORDER_REPORT = 'orderReport',
   ZOEY_INVOICE_REPORT = 'invoiceReport',
 }

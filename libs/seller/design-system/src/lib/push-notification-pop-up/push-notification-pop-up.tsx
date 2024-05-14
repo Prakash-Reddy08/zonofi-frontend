@@ -14,6 +14,7 @@ import {
   EntityEnum,
   getSelectedPrincipalAccount,
   useAppSelector,
+  store,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
 import { Z_SVGS } from '../assets';
@@ -28,6 +29,7 @@ interface triggerToastProps {
   inviteId: string | undefined;
   loggedInUserType: string;
   notificationType: NotificationTypeEnum;
+  channelId: string | undefined;
 }
 
 const notificationColors = {
@@ -43,7 +45,17 @@ export const triggerToast = ({
   entityName,
   inviteId,
   notificationType,
+  channelId,
 }: triggerToastProps) => {
+  const currentChannelId = store.getState().commsData.currentChannelId;
+
+  console.log('currentChannelId: ', currentChannelId);
+  console.log('channelId: ', channelId);
+
+  if (currentChannelId === channelId) {
+    return;
+  }
+
   toast(
     <ToastContent
       title={title}

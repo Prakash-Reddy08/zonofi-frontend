@@ -1,0 +1,131 @@
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import Icon from 'react-native-easy-icon';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import React, { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { Strings } from '../constants';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+
+interface SearchBarProps {
+  placeholder: string;
+  placeHolderStyle?: Object[];
+  containerStyle?: Object[];
+  crossIcon?: boolean;
+  onCrossIconPress?: () => void;
+  onChangeText?: (text: string) => void;
+  value?: string;
+  onCancel?: () => void;
+  hideCancel?: boolean;
+  showSearchIcon?: boolean;
+}
+
+const ICON_SIZE = 18;
+export const SearchBar: React.FC<SearchBarProps> = ({
+  placeholder,
+  placeHolderStyle = [globalStyles.ttHovesMedium14],
+  containerStyle = [],
+  crossIcon = false,
+  onCrossIconPress,
+  onChangeText,
+  value,
+  onCancel,
+  hideCancel = false,
+  showSearchIcon = false,
+}) => {
+  const textInputRef = React.useRef<TextInput>(null);
+  React.useEffect(() => {
+    textInputRef?.current?.focus();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        textInputRef?.current?.clear();
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
+
+  return (
+    <>
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.borderRd8,
+          !hideCancel && globalStyles.mH12,
+          {
+            backgroundColor: colors['lightTheme'].secondary,
+            maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
+          },
+          ...containerStyle,
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.pH10]}>
+          {showSearchIcon && (
+            <Icon
+              type="octicon"
+              name="search"
+              color={colors['lightTheme'].textSecondaryGRey}
+              size={ICON_SIZE}
+              style={[globalStyles.mL2, globalStyles.mR4]}
+            />
+          )}
+          <TextInput
+            numberOfLines={1}
+            ref={textInputRef}
+            defaultValue={value}
+            placeholder={placeholder}
+            placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+            style={[
+              placeHolderStyle,
+              globalStyles.flex1,
+              { color: colors['lightTheme'].black },
+            ]}
+            onChangeText={(text) => {
+              dispatch(updateSearchKey(text));
+              if (!_.isUndefined(onChangeText)) {
+                onChangeText(text);
+              }
+            }}
+            placeholderTextColor={colors['lightTheme'].textPrimaryGrey}
+          />
+          {crossIcon && value && (
+            <TouchableOpacity
+              onPress={() => {
+                onCrossIconPress?.();
+                textInputRef?.current?.clear();
+              }}
+            >
+              <Icon
+                type="antdesign"
+                name="closecircle"
+                color={colors['lightTheme'].black}
+                size={ICON_SIZE}
+                style={[globalStyles.mL4, globalStyles.mR8]}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+      {!hideCancel && (
+        <TouchableOpacity
+          style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.mR4]}
+          onPress={onCancel}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesRegular16,
+              globalStyles.pR4,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.CANCEL}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </>
+  );
+};

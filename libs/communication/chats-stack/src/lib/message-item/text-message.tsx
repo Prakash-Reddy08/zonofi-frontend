@@ -24,6 +24,7 @@ interface TextMessageProps {
   channel?: string;
   timetoken?: string;
   actions?: MessageAction;
+  isReply?: boolean;
 }
 
 const TextMessage: React.FC<TextMessageProps> = ({
@@ -39,6 +40,7 @@ const TextMessage: React.FC<TextMessageProps> = ({
   message,
   actions,
   timetoken,
+  isReply,
 }) => {
   const [formattedText, setFormattedText] = useState<string>(text);
 
@@ -68,11 +70,11 @@ const TextMessage: React.FC<TextMessageProps> = ({
     />
   ) : text.length ? (
     <div
-      className={className + ' comms-message-bubble-text'}
+      className={(!isReply ? className : '') + ' comms-message-bubble-text'}
       style={{ ...theme.fontConfig.regular, ...customStyle }}
     >
       {Parser(formattedText)}
-      {action && (
+      {!isReply && action && (
         <ActionButton
           action={action}
           channel={channel}

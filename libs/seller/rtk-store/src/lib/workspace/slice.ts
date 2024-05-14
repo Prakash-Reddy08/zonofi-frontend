@@ -1,11 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Workspace, Principal } from './model';
-import { workspaceApi } from './api';
+import { Workspace, Principal, WorkSpaceBusinessDetails } from './model';
 import _ from 'lodash';
-import { kycApi } from '../kyc';
-import { KYCStatus } from '@zonofi/shared';
-import { invoiceApi } from '../invoice';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
@@ -15,6 +11,7 @@ export interface workspaceState {
   selectedPrincipal: Principal | undefined;
   browseProducts: boolean;
 }
+
 export const initialWorkspaceState: workspaceState = {
   workspace: {
     id: '',
@@ -83,6 +80,18 @@ export const workspaceSlice = createSlice({
     updateIsInZonoMoney(state, action: PayloadAction<boolean>) {
       state.workspace.isInZonoMoney = action.payload;
     },
+    updateSpaceName(state, action: PayloadAction<string>) {
+      state.workspace.spaceName = action.payload;
+    },
+    updateWorkspaceBusinessDetails(
+      state,
+      action: PayloadAction<WorkSpaceBusinessDetails>
+    ) {
+      state.workspace.businessDetails = {
+        ...state.workspace.businessDetails,
+        ...action.payload,
+      };
+    },
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
@@ -106,6 +115,8 @@ export const {
   selectWorkspace,
   updateBrowseProducts,
   clearWorkspaceData,
+  updateSpaceName,
+  updateWorkspaceBusinessDetails,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>

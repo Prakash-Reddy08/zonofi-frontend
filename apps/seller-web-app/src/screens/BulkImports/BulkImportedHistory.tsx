@@ -35,11 +35,9 @@ import {
   useAppSelector,
   useLazyGetBulkImportsQuery,
   useLazyGetuploadedFileDataQuery,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { useJsonToCsv } from 'react-json-csv';
 import { Pressable } from 'react-native';
@@ -837,6 +835,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     // paddingHorizontal: 20,
     width: '98.6%',
+    // @ts-ignore
     maxHeight: '89.5vh',
     height: '99%',
     borderRadius: 4,
@@ -851,6 +850,7 @@ const styles = StyleSheet.create({
   listItem: {
     paddingHorizontal: 14,
     paddingVertical: 10,
+    // @ts-ignore
     cursor: 'pointer',
     alignItems: 'center',
     flexDirection: 'row',

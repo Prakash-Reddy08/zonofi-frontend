@@ -1,11 +1,12 @@
 {
+  "name": "zono-money-design-system",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/design-system/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": [
@@ -14,21 +15,17 @@
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/zono-money/design-system"],
       "options": {
-        "jestConfig": "libs/zono-money/design-system/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/zono-money/design-system/jest.config.ts"
       }
     },
     "storybook": {
-      "executor": "@nrwl/storybook:storybook",
+      "executor": "@nx/storybook:storybook",
       "options": {
-        "uiFramework": "@storybook/react",
         "port": 4400,
-        "config": {
-          "configFolder": "libs/zono-money/design-system/.storybook"
-        }
+        "configDir": "libs/zono-money/design-system/.storybook"
       },
       "configurations": {
         "ci": {
@@ -37,14 +34,11 @@
       }
     },
     "build-storybook": {
-      "executor": "@nrwl/storybook:build",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@nx/storybook:build",
+      "outputs": ["{options.outputDir}"],
       "options": {
-        "uiFramework": "@storybook/react",
-        "outputPath": "dist/storybook/design-system",
-        "config": {
-          "configFolder": "libs/zono-money/design-system/.storybook"
-        }
+        "configDir": "libs/zono-money/design-system/.storybook",
+        "outputDir": "dist/storybook/design-system"
       },
       "configurations": {
         "ci": {

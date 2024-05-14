@@ -446,6 +446,8 @@ export interface CustomerListRequest {
   searchKey?: string;
   status?: boolean;
   isActive?: boolean;
+  dispatchFilter?: boolean;
+  eitherOr?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
@@ -760,6 +762,7 @@ export interface CustomerSummaryResponse {
   pendingDeliveryOrders: number;
   creationDate: string;
   code: string;
+  profilePic?: string;
   distributerCode?: string;
 }
 
@@ -870,4 +873,28 @@ export interface DeleteTeamMemberOrCustomerRequest {
   customerId: string;
   teamMemberId: string;
   workspaceId: string;
+}
+
+export interface AllCustomersAssignedResponse {
+  data?: CustomerAssignedDetail[] | null;
+  status: string;
+  statusCode: number;
+}
+export interface CustomerAssignedDetail {
+  id: string;
+  name: string;
+  DueAmount: number;
+  DueDate: string | null;
+  profile: string | null;
+  physicalAddress: {
+    address1: string;
+    address2: string;
+  };
+  isActive: boolean;
+  latestOrderDate: string | null;
+}
+export interface AllCustomersAssignedParams {
+  workspaceId: string;
+  inviteId: string;
+  searchKey?: string;
 }

@@ -3,13 +3,14 @@ import { View, Text } from 'react-native';
 import {
   CfaSelectionModal,
   CommonHeaderButtonDropdown,
-  ReturnsAllList,
   SummaryCardHeader,
+} from '@zonofi/commerce-common';
+import {
+  ReturnsAllList,
   ReturnorderSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
 import {
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
@@ -42,8 +43,8 @@ import {
   updateSelectedCfa,
   updateSelectedHeadDivision,
   getConfigByTableKey,
-  ReturnOrder,
   updateSelectedCategory,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -51,14 +52,12 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _, { cloneDeep } from 'lodash';
+import _ from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
-import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
@@ -506,6 +505,7 @@ export const ReturnsScreen: React.FC = () => {
         <SummaryCardHeader heading={'Returns'} cards={cards} />
       ) : (
         <View
+          // @ts-ignore
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -614,7 +614,10 @@ export const ReturnsScreen: React.FC = () => {
             </View>
             <View style={{ zIndex: -1, flex: 1 }}>
               {isLoading ? (
-                <View style={{ height: '72vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '72vh' }}
+                >
                   <TableSkeleton columnCount={5} />
                 </View>
               ) : !_.isEmpty(allReturns?.returnOrders) ? (

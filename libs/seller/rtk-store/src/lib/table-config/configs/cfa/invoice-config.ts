@@ -1,4 +1,4 @@
-import { ColumnConfig, CFAInvoiceColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFAInvoiceColumnKey } from '../../model';
 
 export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
   invoiceNumber: {

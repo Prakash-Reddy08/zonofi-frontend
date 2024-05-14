@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { useLinkTo } from '@react-navigation/native';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';

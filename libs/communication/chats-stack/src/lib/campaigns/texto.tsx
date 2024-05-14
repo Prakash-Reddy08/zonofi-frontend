@@ -107,7 +107,20 @@ export const Texto: React.FC<TextoProps> = ({
           />
         )}
       </Group>
-      {isSelected && <Transformer ref={trRef} flipEnabled={false} />}
+      {isSelected && (
+        <Transformer
+          ref={trRef}
+          flipEnabled={false}
+          anchorStroke={'#909194'}
+          anchorStrokeWidth={1}
+          anchorCornerRadius={10}
+          anchorFill={'#fff'}
+          anchorSize={12}
+          borderStroke={'#cc66c9'}
+          borderStrokeWidth={1.9}
+          rotateEnabled={false}
+        />
+      )}
     </>
   );
 };

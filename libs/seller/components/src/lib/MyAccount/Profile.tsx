@@ -2,7 +2,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ActionSheetForMobile } from '../Chats';
+// import { ActionSheetForMobile } from '../Chats';
 import {
   CustomPopUp,
   ThemeContext,
@@ -10,8 +10,8 @@ import {
   RemoveFromS3,
   imageTitle,
   isWeb,
+  imagePicker,
 } from '@zonofi/shared';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WarningModal } from './warningModal';
 import {
@@ -61,7 +61,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
 
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
     setDetails({ ...details, contentType: `${media[0]?.mime}` });
 
     await handleDeleteProfile();
@@ -363,7 +363,7 @@ export const Profile: React.FC<ProfileProps> = ({
         )
       )}
 
-      {isActionSheet && (
+      {/* {isActionSheet && (
         <ActionSheetForMobile
           isModalVisible={isActionSheet}
           onPressGallery={() => {
@@ -374,7 +374,7 @@ export const Profile: React.FC<ProfileProps> = ({
           }}
           onModalClose={() => setIsActionSheet(false)}
         />
-      )}
+      )} */}
       <WarningModal
         open={openWarningModal}
         warningText={actionType === ActionType.UPDATE ? '' : undefined}

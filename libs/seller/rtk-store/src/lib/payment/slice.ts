@@ -7,7 +7,7 @@ import {
   ReceivedPaymentsReponse,
 } from './model';
 import { RootState } from '../root';
-import { FormValue } from '@zonofi/shared';
+import { FormValue } from '../helpers';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 

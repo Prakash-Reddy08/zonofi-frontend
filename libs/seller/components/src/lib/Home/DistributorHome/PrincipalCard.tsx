@@ -21,7 +21,6 @@ import {
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -39,6 +38,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
+import { getFormattedAmount } from '@zonofi/common';
 interface Props {
   principal: Principal;
   selected?: number;
@@ -447,7 +447,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
     return (
       <Popup
         trigger={
-          <View style={{ width: '40%' }}>
+          <div style={{ width: '40%' }}>
             <LinearGradient
               colors={Object.values(theme.gradientFilter)}
               start={{ x: 0, y: 0.5 }}
@@ -478,7 +478,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
                 Place Order
               </Text>
             </LinearGradient>
-          </View>
+          </div>
         }
         on="click"
       >

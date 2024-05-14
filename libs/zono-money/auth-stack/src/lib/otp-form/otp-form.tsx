@@ -76,8 +76,9 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       if (otpResponse.data.otp) {
         setCode(otpResponse.data.otp.toString());
       }
-      //@ts-ignore
-      if (otpResponse.data.message &&  otpResponse.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
+      if (
+        otpResponse.data.message &&
+        otpResponse.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
       ) {
         navigateToOtpLockScreen();
       }
@@ -113,8 +114,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
         }
       } else if (
         userData.isError &&
-        //@ts-ignore
-        userData.error.status === 422 && userData.error.data && userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE) {
+        (userData.error as any).status === 422 &&
+        (userData.error as any).data &&
+        (userData.error as any).data.message.message ===
+          Strings.ACCOUNT_LOCKED_RESPONSE
+      ) {
         navigateToOtpLockScreen();
         setIsValid(false);
       }
@@ -268,6 +272,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             <View>
               <CountDown
                 until={THREE_MINUTES}
+                // @ts-ignore
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {

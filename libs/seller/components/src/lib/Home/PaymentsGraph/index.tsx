@@ -17,7 +17,8 @@ import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { useLazyGetCustomerTransactionsGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { currencyFormat } from '@zonofi/common';
 
 interface PaymentsGraphProps {
   workspaceID: string;
@@ -204,6 +205,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
         <ActivityIndicator
           color="#9295A5"
           size={'large'}
+          // @ts-ignore
           style={{
             height: '9.25vh',
             flex: 1,

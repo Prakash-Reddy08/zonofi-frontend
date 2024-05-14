@@ -1,0 +1,36 @@
+import React, { Suspense, useContext } from 'react';
+import { View } from 'react-native';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
+import { LoginOnBehalfModal } from '@zonofi/support';
+import RemoteApp from 'support-web-app/Module';
+
+const SupportWebApp: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      style={{ flex: 1 }}
+    >
+      <Suspense
+        fallback={
+          <View
+            // @ts-ignore
+            style={{ height: '100vh' }}
+          >
+            <LoadingSpinner size={'large'} />
+          </View>
+        }
+      >
+        <div style={{ display: 'none' }}>
+          <LoginOnBehalfModal />
+        </div>
+        <RemoteApp />
+      </Suspense>
+    </LinearGradient>
+  );
+};
+
+export default SupportWebApp;

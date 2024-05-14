@@ -1,10 +1,10 @@
 import {
   CreateReturnSearch,
-  HeadDivisionDropDown,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
   ReturnDraftList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
+import { HeadDivisionDropDown } from '@zonofi/commerce-common';
 import {
   BatchSearchRequest,
   CreateReturnData,
@@ -22,6 +22,7 @@ import {
   getSelectedHeadDivision,
   showToast,
   getSelectedCategory,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -39,12 +40,9 @@ import {
   ListInputItemOptions,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
 interface EditReturnScreenProps {
@@ -600,6 +598,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
           setIsEdit(false);
         }}
         modalContent={headDivisionCard()}
+        // @ts-ignore
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',
@@ -613,7 +612,9 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingHorizontal: 10, flex: 1, paddingBottom: 10 },
   cardContainer: {
     paddingVertical: 10,

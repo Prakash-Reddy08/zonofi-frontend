@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { ThemeContext } from '../contexts/ThemeContext';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';

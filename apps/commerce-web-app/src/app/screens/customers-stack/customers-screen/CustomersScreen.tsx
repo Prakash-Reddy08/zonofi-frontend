@@ -4,15 +4,13 @@ import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
-  CfaSelectionModal,
   CustomerAddDrawer,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -34,6 +32,7 @@ import {
   CustomerData,
   useLazySearchCustomerQuery,
   AssignedTeamMember as MemberList,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -51,11 +50,12 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
+import { SearchAndAddProductsHeader } from '@zonofi/commerce-orders-stack';
 import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
-import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
+import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import Icon from 'react-native-easy-icon';
+import { CfaSelectionModal } from '@zonofi/commerce-common';
 
 interface SortBy {
   sortBy: string;
@@ -688,7 +688,10 @@ const Customers: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
         {response?.isFetching ? (
-          <View style={{ height: '83vh' }}>
+          <View
+            // @ts-ignore
+            style={{ height: '83vh' }}
+          >
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}

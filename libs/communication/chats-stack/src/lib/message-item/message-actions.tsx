@@ -15,6 +15,7 @@ import {
   updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -26,11 +27,9 @@ import {
 } from '@zonofi/shared';
 import {
   COMMS_SVGS,
-  isOwnMessage,
   updateMessageForThread,
 } from '@zonofi/communication-components';
-import { usePublishMessage } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { isOwnMessage, usePublishMessage } from '@zonofi/pubnub-common';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -69,15 +68,17 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const loggedInUser = useGetLoggedInUserType();
 
   const { message, actions, channel, timetoken, uuid } = envelope;
-  const publishFunction = usePublishMessage(pubnub);
+  const { publishMessage } = usePublishMessage(pubnub);
 
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
 
-  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[
+    channel || ''
+  ];
   const unReadMessagesCount =
-    useAppSelector(getUnreadMesssageCount)?.[channel]?.count || 0;
+    useAppSelector(getUnreadMesssageCount)?.[channel || '']?.count || 0;
   const userData = useAppSelector(getUserData);
   const [createIssue, response] = useCreateIssueThreadMutation();
   const selectedPrincipalId = useAppSelector(
@@ -87,16 +88,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const { type: channelType } = currentChannel || {};
   const { inviteUserType } = userData || {};
-  const { text, type, _id, sId } = message;
+  const { text, type, _id, sId, template } = message;
   const isPrinicpalTeamMember =
     loggedInUser !== 'distributor' &&
     ['Member', 'CFA'].includes(inviteUserType);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const isOwn = isOwnMessage(sId);
   const msgThreads = Object.values(actions?.['thread'] || {});
-  const ownThread = msgThreads
-    .flatMap((x) => x)
-    .find((val) => isOwnMessage(val.uuid));
+  const ownThread =
+    msgThreads.flatMap((x) => x).find((val) => isOwnMessage(val.uuid)) || false;
 
   const onDeleteMessage = () => {
     try {
@@ -144,14 +144,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   };
 
   const createIssueThread = () => {
-    if (isPrinicpalTeamMember) onCreateThread();
-    else
+    if (loggedInUser === 'distributor')
       createIssue({
         sellerWorkspaceId: selectedPrincipalId || workspaceId,
         message: text || type,
         messageId: _id,
         channelId: channel,
       });
+    else onCreateThread();
   };
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
           const updatedMessage = updateMessageForThread(envelope);
-          publishFunction.publishMessage(threadId, updatedMessage, uuid);
+          publishMessage(threadId, updatedMessage, uuid);
           pubnub.addMessageAction({
             channel: channel,
             messageTimetoken: timetoken as string,
@@ -183,7 +183,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             onClick={() => handleCopy(editedText || text || '')}
           />
         ),
-        condition: (editedText || text)?.length !== 0,
+        condition:
+          [MessageType.TEXT, MessageType.MEDIA].includes(type) &&
+          (editedText || text)?.length !== 0,
       },
       edit: {
         tooltip: 'Edit Message',
@@ -193,12 +195,18 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       thread: {
         tooltip: 'Create Thread',
         icon: <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />,
-        condition: !ownThread,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMERTHREAD
+            ? currentChannel?.status && !ownThread
+            : !ownThread,
       },
       forward: {
         tooltip: 'Forward Message',
         icon: <COMMS_SVGS.ForwardArrow onClick={onForwardMessage} />,
-        condition: true,
+        condition:
+          channelType === ChannelTypeEnum.CUSTOMER ||
+          (channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+            !_.isUndefined(template)),
       },
       reply: {
         tooltip: 'Reply',
@@ -230,7 +238,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         ? ['copy', 'edit', 'forward', 'thread', 'delete']
         : ['copy', 'edit', 'forward', 'delete'],
       [ChannelTypeEnum.THREAD]: [],
-      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward'],
+      [ChannelTypeEnum.CUSTOMERTHREAD]: ['copy', 'reply', 'forward', 'thread'],
       [ChannelTypeEnum.ISSUETHREAD]: [
         'copy',
         'edit',
@@ -241,25 +249,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       [ChannelTypeEnum.ZOAI]: [],
     };
 
-    const msgActions: MessageActionKeys[] = channelActions[channelType].filter(
-      (x: MessageActionKeys) => {
-        let match = true;
-        if (![MessageType.TEXT, MessageType.MEDIA].includes(type)) {
-          match = match && x !== 'copy';
-        }
-        return match;
-      }
+    return (channelActions[channelType] as MessageActionKeys[]).map(
+      (action) => allActions[action]
     );
-
-    return msgActions.map((action) => allActions[action]);
   }, [
+    type,
+    editedText,
     text,
     isOwn,
     msgThreads.length,
-    ownThread,
-    type,
-    editedText,
     channelType,
+    currentChannel?.status,
+    ownThread,
+    template,
     isPrinicpalTeamMember,
   ]);
 
@@ -293,14 +295,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           )}
         </div>
         <WarningModal
-          show={openWarningModal}
-          title={'Warning'}
-          description={'Do you want to delete this message?'}
-          btnLeftText="Cancel"
-          btnLeftOnClick={() => setOpenWarningModal(false)}
-          btnRightText="Yes"
-          btnRightOnClick={onDeleteMessage}
-          onClickClose={() => setOpenWarningModal(false)}
+          open={openWarningModal}
+          heading={'Warning'}
+          content={'Do you want to delete this message?'}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setOpenWarningModal(false),
+          }}
+          primaryButton={{ text: 'Yes', onPress: onDeleteMessage }}
+          onClose={() => setOpenWarningModal(false)}
         />
       </>
     )

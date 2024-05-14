@@ -15,12 +15,10 @@ import {
   updateSearchKeyList,
   useAppSelector,
   useGetReturnDetailsMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  getGroupedReturnsData,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { getGroupedReturnsData } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,

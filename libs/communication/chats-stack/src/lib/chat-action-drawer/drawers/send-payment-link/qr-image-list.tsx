@@ -1,6 +1,6 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChannelMedia,
+  SignedUrlResponse,
   getWorkspaceId,
   useAppSelector,
   useLazyDeleteDocumentQuery,
@@ -14,14 +14,14 @@ import {
   UploadToS3,
   colors,
   getDocumentAsync,
+  WarningModal,
 } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import { QrCodeCard } from './qr-code-card';
-import { WarningModal } from '@zonofi/comms-channels-stack';
 import jsQR from 'jsqr';
 
-type ImageSelection = ChannelMedia & { id: string };
+type ImageSelection = SignedUrlResponse & { id: string };
 
 interface QrImageListProps {
   selected: ImageSelection;

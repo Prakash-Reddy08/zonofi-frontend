@@ -10,10 +10,9 @@ import './message-item.scss';
 import {
   COMMS_SVGS,
   findThreadIdByUUID,
-  isOwnMessage,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
-import { displayDateTime } from '@zonofi/comms-helpers';
+import { displayDateTime, isOwnMessage } from '@zonofi/pubnub-common';
 import { DisplayMessage } from './display-message';
 import { MessageType, ThemeContext } from '@zonofi/shared';
 import Pubnub from 'pubnub';
@@ -47,7 +46,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   envelope,
   isSubMessage = false,
   scrollToBottom,
-  allowActions,
+  allowActions = false,
   isEdit,
   onCloseEdit,
   messageActionsProps,
@@ -76,8 +75,6 @@ export const MessageContent: React.FC<MessageContentProps> = ({
 
   const myElementRef = useRef<any>();
 
-  const allowMessageActions =
-    allowActions && [MessageType.TEXT, MessageType.MEDIA].includes(type);
   const reaction = Object.entries(actions?.['reaction'] || {});
 
   const [chatBubbleWidth, setChatBubbleWidth] = useState(0);
@@ -133,7 +130,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
               style={theme.fontConfig.regular}
               className="username comms-font-size-small"
             >
-              {fName === 'bot' ? 'Zoey AI' : fName || '-'}
+              {fName === 'bot' ? 'ZöAI' : fName || '-'}
             </div>
           </div>
         )}
@@ -245,7 +242,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             </div>
           )}
         </div>
-        {allowMessageActions && (
+        {allowActions && (
           <MessageActions
             envelope={envelope}
             onForwardMessage={() =>

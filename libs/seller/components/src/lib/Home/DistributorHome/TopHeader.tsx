@@ -1,11 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {
-  Animated,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import {
   Environment,
   Strings,
@@ -19,16 +13,13 @@ import {
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
   getWorkspace,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { FeedDrawer } from '../../Feeds/FeedDrawer';
 import moment from 'moment';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { SVGS } from '../../Assets';
 import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
 import { HelpMenu } from '../../HelpMenu';
 import { FeedsButton } from '../../Feeds';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   scrollPosition: Animated.Value;
@@ -133,7 +124,7 @@ export const TopHeader: React.FC<Props> = ({
             {`${scrollValue === 0 ? `Hello, ` : ''}${
               companyName?.includes('.')
                 ? companyName
-                : _.startCase(_.camelCase(companyName))
+                : _.startCase(companyName)
             }`}
           </Animated.Text>
           {scrollValue === 0 && (

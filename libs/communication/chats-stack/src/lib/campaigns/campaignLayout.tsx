@@ -1,34 +1,36 @@
 import React, { useRef, useEffect, useContext, useState } from 'react';
 import SingleImage from './singleImage';
 import { CampaignHeader } from './campaignHeader';
-import {
-  Layer,
-  Stage,
-  Text,
-  Rect,
-  Group,
-  Transformer,
-  Image,
-} from 'react-konva';
+import { Layer, Stage, Text, Rect, Image } from 'react-konva';
 import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
 import { IndividualStickerData } from './IndividualStickerData';
 import { Texto } from './texto';
-import { CanvasBackground, StylesObj, StylesObject } from './campaigns';
-import Icon from 'react-native-easy-icon';
 import {
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+  CanvasBackground,
+  StylesObj,
+  StylesObject,
+  elementEnum,
+} from './campaigns';
+import Icon from 'react-native-easy-icon';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import {
   useUploadWorkspaceDocumentsMutation,
   useAppSelector,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { Button, ThemeContext, colors, fontConfig } from '@zonofi/shared';
+import {
+  Button,
+  ThemeContext,
+  colors,
+  fontConfig,
+  SHARED_SVGS,
+  CustomPopUp,
+  CustomSvg,
+  CustomFooter,
+} from '@zonofi/shared';
+import { SelectedSize } from './resize';
 import { Html } from 'react-konva-utils';
 import './konva.scss';
 import _ from 'lodash';
@@ -44,7 +46,6 @@ interface CampaignLayoutProps {
   setindexHistory: React.Dispatch<React.SetStateAction<number>>;
   setSelectedSidebar: React.Dispatch<React.SetStateAction<string>>;
   setTab: React.Dispatch<React.SetStateAction<string>>;
-  canvasAreaLayout: (textInput: any) => JSX.Element;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
   backgroundCanvasImage: CanvasBackground;
@@ -55,6 +56,10 @@ interface CampaignLayoutProps {
   entityId: string;
   setShowCanvas: React.Dispatch<React.SetStateAction<boolean>>;
   loadCanvasData: () => void;
+  setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
+  selectedElementType: elementEnum;
+  selectedSize: SelectedSize;
+  setSelectedSize: React.Dispatch<React.SetStateAction<SelectedSize>>;
 }
 
 export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
@@ -68,7 +73,6 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   setindexHistory,
   setSelectedSidebar,
   setTab,
-  canvasAreaLayout,
   selectedStyles,
   handleStyleChange,
   backgroundCanvasImage,
@@ -77,17 +81,36 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
   entityId,
   setShowCanvas,
   loadCanvasData,
+  setSelectedElementType,
+  selectedElementType,
+  selectedSize,
+  setSelectedSize,
 }) => {
   const stageRef = useRef(null);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const trRef = React.useRef() as any;
-  const windowWidth = useWindowDimensions().width;
   const [rectElement, setRectElement] = useState<StylesObj>();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [virtualWidth, setVirtualWidth] = useState(window.innerWidth - 600);
-  const [virtualHeight, setVirtualHeight] = useState(window.innerHeight - 200);
+  const [isCanvasHovered, setIsCanvasHovered] = useState(false);
+  const [isCanvasClicked, setIsCanvasClicked] = useState(false);
+
+  const [popup, setPopup] = useState({
+    id: '',
+    active: false,
+  });
+
+  const stageWidth = Math.round(
+    (selectedSize?.percentage / 100) * selectedSize?.width
+  );
+  const stageHeight = Math.round(
+    (selectedSize?.percentage / 100) * selectedSize?.height
+  );
+
+  const scaleX = stageWidth / selectedSize?.width;
+  const scaleY = stageHeight / selectedSize?.height;
+
+  const scale = selectedSize?.percentage / 100;
 
   const setArrayObject = (items) => {
     setArrayObjectsLayer(items);
@@ -113,6 +136,23 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
+  const removeItem = (selectedObject) => {
+    console.log('updateArrayhh', selectedObject)
+    if (selectedObject) {
+  
+      const updateArray = arrayObjectsLayer.filter(
+        (each) => each.id !== selectedObject.id
+      );
+
+      console.log('updateArray', updateArray)
+
+      setArrayObjectsLayer(updateArray);
+      setHistory((prevHistory) => prevHistory.concat([updateArray]));
+      setindexHistory((prevIndex) => prevIndex + 1);
+      setSelectedObject(null);
+    }
+  };
+
   const selectShape = (item, index = undefined) => {
     for (let i; i < arrayObjectsLayer.length; i++) {
       arrayObjectsLayer[i].textEditVisible = false;
@@ -131,7 +171,10 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     const data = stage.toJSON();
     const stageData = JSON.parse(data);
     stageData.preview = dataURL;
+    stageData.percentage = selectedSize?.percentage;
     stageData.entityId = entityId;
+    stageData.attrs.width = selectedSize?.width;
+    stageData.attrs.height = selectedSize?.height;
     const modifiedJson = JSON.stringify(stageData);
 
     const response = await upload({
@@ -159,12 +202,9 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory([]);
   };
 
-  const handleWidthChange = (event) => {
-    setVirtualWidth(event.target.value);
-  };
-
-  const handleHeightChange = (event) => {
-    setVirtualHeight(event.target.value);
+  const handlePercentageChange = (event) => {
+    const newPercentage = parseInt(event.target.value);
+    setSelectedSize({ ...selectedSize, percentage: newPercentage });
   };
 
   const onDownload = async () => {
@@ -213,6 +253,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         backgroundGradients: {
           fillLinearGradientStartPointX: newObj?.fillLinearGradientStartPointX,
           fillLinearGradientColorStops: newObj?.fillLinearGradientColorStops,
+          fillLinearGradientStartPointY: newObj?.fillLinearGradientStartPointY,
           fillPriority: newObj?.fillPriority,
         },
       });
@@ -226,13 +267,54 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     }
   };
 
+  const getToolTip = (content: JSX.Element, title: string) => (
+    <CustomPopUp
+      icon={content}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      open={popup.id === title && popup.active}
+      boxShadow={false}
+      onOpen={() => {
+        setPopup({ id: title, active: true });
+      }}
+      onClose={() => {
+        setPopup({ id: '', active: false });
+      }}
+      content={
+        <span
+          style={{
+            backgroundColor: '#9399B0',
+            color: colors.white.color,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+            fontWeight: 500,
+            paddingLeft: 4,
+            paddingRight: 4,
+            paddingTop: 0.7,
+            paddingBottom: 1.8,
+          }}
+        >
+          {title}
+        </span>
+      }
+      padding={'3.5px'}
+      borderRadius={6}
+      border={{
+        borderRadius: 6,
+      }}
+      containerStyles={{ borderRadius: 6 }}
+      arrowStyles={{ marginTop: 4 }}
+    />
+  );
+
+  const isCanvasSelected = isCanvasHovered || isCanvasClicked;
+
   useEffect(() => {
     if (
       !_.isUndefined(selectedCanvasLayout) &&
       !_.isEmpty(selectedCanvasLayout)
     ) {
-      setVirtualHeight(selectedCanvasLayout?.attrs?.height);
-      setVirtualWidth(selectedCanvasLayout?.attrs?.width);
       extractAttributes(selectedCanvasLayout);
     }
     setArrayObjectsLayer(results);
@@ -248,6 +330,15 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
     setHistory((prevHistory) => prevHistory.concat([arrayObjectsLayer]));
     setindexHistory((prevIndex) => prevIndex + 1);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        removeItem(selectedObject);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+  }, [selectedObject]);
 
   return (
     <View style={styles.container}>
@@ -316,27 +407,121 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         setTab={setTab}
         selectedStyles={selectedStyles}
         handleStyleChange={handleStyleChange}
+        backgroundCanvasImage={backgroundCanvasImage}
+        setSelectedElementType={setSelectedElementType}
+        selectedElementType={selectedElementType}
       />
       <View style={styles.separator} />
+
+      {arrayObjectsLayer &&
+        arrayObjectsLayer.map((item, index) => {
+          const scaledX = item.x * scaleX;
+          const scaledY = item.y * scaleY;
+          return (
+            item?.id === selectedObject?.id && (
+              <div
+                style={{
+                  ...styles.canvasToolTipContainer,
+                  ...{
+                    top: scaledY + 80,
+                    left: item?.x + 152 + item?.width / 2,
+                  },
+                }}
+              >
+                {getToolTip(
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setArrayObjectsLayer([
+                        ...arrayObjectsLayer,
+                        { ...item, y: 90, x: 90, id: uuidv4() },
+                      ]);
+                    }}
+                  >
+                    <Icon
+                      type="ionicon"
+                      name="duplicate-outline"
+                      color={theme.text.primary}
+                      size={22}
+                      style={{ marginRight: 10 }}
+                    />
+                  </div>,
+                  'Duplicate'
+                )}
+
+                {getToolTip(
+                  <div
+                    style={{
+                      ...styles.styleButton,
+                      ...{
+                        backgroundColor:
+                          popup.id === 'Trash' && popup.active
+                            ? '#f3f2f5'
+                            : 'transparent',
+                      },
+                    }}
+                    onClick={() => {
+                      removeItem(selectedObject);
+                    }}
+                  >
+                    <CustomSvg
+                      colors={{ fill: theme.text.primary }}
+                      width={23}
+                      height={23}
+                      svg={SHARED_SVGS.DeleteIcon}
+                    />
+                  </div>,
+                  'Delete'
+                )}
+                {getToolTip(
+                  <Icon
+                    type="entypo"
+                    name="dots-three-vertical"
+                    color={theme.text.primary}
+                    size={18}
+                    style={{ marginRight: 10, marginLeft: -2 }}
+                  />,
+                  'More'
+                )}
+              </div>
+            )
+          );
+        })}
+
       <Stage
         ref={stageRef}
-        width={virtualWidth}
-        height={virtualHeight}
+        width={stageWidth}
+        height={stageHeight}
+        onMouseUp={() => setIsCanvasClicked(false)}
+        onMouseEnter={() => {
+          setIsCanvasHovered(true);
+        }}
+        onMouseLeave={() => setIsCanvasHovered(false)}
+        style={{
+          ...styles.stageContainer,
+          ...{
+            borderColor: isCanvasSelected ? '#cc66c9' : '#d5d5d4',
+          },
+        }}
+        // onClick={()=> {
+        //   setSelectedElementType(elementEnum.BACKGROUND);
+        // }}
         onMouseDown={(e) => {
+          setIsCanvasClicked(true);
+          setSelectedElementType(elementEnum.BACKGROUND);
           const clickedOnEmpty = e.target === e.target.getStage();
           if (clickedOnEmpty) {
             setSelectedObject(null);
           }
         }}
-        style={styles.stageContainer}
       >
-        <Layer>
+        <Layer scaleX={scaleX} scaleY={scaleY}>
           {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
             <Image
               image={image_}
-              width={window.innerWidth - 600}
+              width={selectedSize?.width}
               zIndex={-1}
-              height={window.innerHeight}
+              height={selectedSize?.height}
               // draggable={true}
               src={backgroundCanvasImage?.backgroundImage}
               background
@@ -347,8 +532,8 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
           ) : (
             <Rect
               {...rectElement}
-              width={window.innerWidth}
-              height={window.innerHeight}
+              width={selectedSize?.width}
+              height={selectedSize?.height}
               zIndex={-1}
               fill={
                 !_.isEmpty(backgroundCanvasImage?.backgroundColor)
@@ -363,6 +548,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 : {})}
               // draggable
               onMouseDown={(e) => {
+                setSelectedElementType(elementEnum.BACKGROUND);
                 setSelectedObject(null);
               }}
             />
@@ -370,12 +556,16 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
 
           {arrayObjectsLayer &&
             arrayObjectsLayer.map((item, index) => {
-              return item.type === 'StickerImage' ? (
+              return item.type === 'StickerImage' ||
+                item.type === 'ShapeImage' ? (
                 <IndividualStickerData
                   imageProps={item}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
+                    item.type === 'ShapeImage'
+                      ? setSelectedElementType(elementEnum.SHAPE)
+                      : setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -385,10 +575,14 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 />
               ) : item.type === 'uploadImage' ? (
                 <SingleImage
-                  imageProps={{ ...item, image: item?.src || item?.image }}
+                  imageProps={{
+                    ...item,
+                    image: item?.src || item?.image,
+                  }}
                   isSelected={selectedObject && item.id === selectedObject.id}
                   onSelect={() => {
                     setSelectedObject(item);
+                    setSelectedElementType(elementEnum.IMAGE);
                   }}
                   onChange={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -400,6 +594,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                 <Texto
                   onSelect={() => {
                     selectShape(item, index + 1);
+                    setSelectedElementType(elementEnum.TEXT);
                   }}
                   shapeProps={item}
                   isSelected={selectedObject && item.id === selectedObject.id}
@@ -409,6 +604,7 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
                     const items = arrayObjectsLayer.slice();
                     items[index] = newAttrs;
                     setArrayObject(items);
+                    setSelectedElementType(elementEnum.TEXT);
                   }}
                   onChangeEvent={(newAttrs) => {
                     const items = arrayObjectsLayer.slice();
@@ -421,48 +617,60 @@ export const CampaignLayout: React.FC<CampaignLayoutProps> = ({
         </Layer>
       </Stage>
 
-      <div style={styles.flexCenter}>
-        <label
+      <div
+        style={{
+          zIndex: 999999,
+          top: '95%',
+          position: 'absolute',
+          bottom: 0,
+          width: '100%',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <div
           style={{
-            ...styles.rangerLabel,
-            ...{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginRight: 10,
-            },
+            width: '98%',
+            height: 35,
+            backgroundColor: theme.feed.background,
+            justifyContent: 'space-between',
+            paddingLeft: 10,
+            paddingRight: 10,
+            boxShadow:
+              '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: '#d5d5d4',
+            display: 'flex',
+            alignItems: 'center',
           }}
         >
-          Width:
-          <input
-            type="range"
-            min={100}
-            max={window.innerWidth - 600}
-            value={virtualWidth}
-            onChange={handleWidthChange}
-            style={{ marginTop: 4 }}
-          />
-          <span>{virtualWidth}px</span>
-        </label>
-
-        <label
-          style={{
-            ...styles.rangerLabel,
-            ...{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          }}
-        >
-          Height:
-          <input
-            type="range"
-            min={100}
-            max={window.innerHeight - 200}
-            value={virtualHeight}
-            onChange={handleHeightChange}
-          />
-          <span>{virtualHeight}px</span>
-        </label>
+          <div />
+          <div style={{ marginRight: 10 }}>
+            <label
+              style={{
+                ...styles.rangerLabel,
+                ...{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginRight: 12,
+                },
+              }}
+            >
+              <input
+                type="range"
+                min="0"
+                max="250"
+                value={selectedSize?.percentage}
+                onChange={(e) => {
+                  handlePercentageChange(e);
+                }}
+                className="range-input"
+              />
+              <span>{selectedSize?.percentage}%</span>
+            </label>
+          </div>
+        </div>
       </div>
     </View>
   );
@@ -485,12 +693,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 10,
     width: '100%',
-  },
-  flexCenter: {
-    display: 'flex',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginRight: 14,
   },
   headerIcons: {
     flexDirection: 'row',
@@ -517,15 +719,16 @@ const styles = StyleSheet.create({
   stageContainer: {
     position: 'absolute',
     top: 108,
-    marginTop: 50,
-    marginLeft: 108,
+    marginTop: 30,
+    alignSelf: 'center',
+    borderColor: '#d5d5d4',
+    borderStyle: 'solid',
+    bordereWidth: 3,
   },
   selectedText: {
     color: 'red',
   },
   rangerLabel: {
-    marginLeft: 10,
-    marginTop: 10,
     display: 'flex',
     alignItems: 'center',
     fontSize: 14,
@@ -554,5 +757,45 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     width: '100%',
     justifyContent: 'space-evenly',
+  },
+  canvasToolTipContainer: {
+    backgroundColor: colors.white.color,
+    width: 215,
+    height: 40,
+    position: 'absolute',
+    zIndex: 923932424242334,
+    elevation: 3, // Android elevation
+    boxShadow:
+      '0px 1px 2px rgba(0, 0, 0, 0.1), 0px -1px 2px rgba(0, 0, 0, 0.1)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#d5d5d4',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    borderRadius: 4,
+  },
+  styleButton: {
+    marginRight: 8,
+    padding: 3.4,
+    cursor: 'pointer',
+    height: 25,
+    width: 25,
+    justifyContent: 'center',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    borderRadius: 4,
+  },
+  activeStyleButton: {
+    backgroundColor: '#e2e5e6',
+    borderRadius: 4,
+    height: 25,
+    width: 25,
+    marginRight: 8,
+  },
+  iconImage: {
+    width: 24,
+    height: 24,
   },
 });

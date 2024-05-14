@@ -83,4 +83,6 @@ export interface SelectedPrincipal {
   spaceName?: string;
   workspaceId: string;
   referenceNumber?: number;
+  profilePic?: string | null;
+  customerCode?: string;
 }

@@ -1,11 +1,19 @@
 import { Location } from '../cfa';
 
+
+
+export interface CategoryFilterItem {
+  categoryCode: string;
+  categoryId: number;
+  categoryName: string;
+}
 export interface Products {
   total: number;
   startRecord: number;
   endRecord: number;
   products: Product[];
   facets: Facets[];
+  categoryCodes: CategoryFilterItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -57,6 +65,7 @@ export interface ProductFormDetails {
   cfas?: Location[];
   manufacturingDate?: string;
   expiryDate: string;
+  category: DropdownInputProps;
   warrentyInformation?: string;
 
   expiryBeforeAfter: DropdownInputProps;
@@ -206,6 +215,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
+  categories?: CategoryFilterItem[];
   MRP: number;
   PTR?: number;
   cfas?: Cfa[];
@@ -222,7 +232,8 @@ export interface ProductVariants {
   margin: string;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
-
+  categoryName: string;
+  categoryCode: string;
   manufacturingDate: string;
   expiryDate: string;
   bestBeforeOrAfter: string;
@@ -262,6 +273,8 @@ export interface ProductsRequestBody {
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;
+  includeCategoryCodesList?: boolean;
+  categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
@@ -284,9 +297,48 @@ export interface ProductsRequestParams {
   customerId?: string;
   sellerWorkspaceId?: number;
 }
+
+export interface FetchProductsParams {
+  workspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number | undefined;
+    customerId?: string;
+  };
+  body: {
+    searchKey?: string;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    customerId?: string;
+  };
+  dispatchFilter: boolean;
+}
 export interface FacetFilter {
   facetId: number;
   facetValueId: number[];
+}
+const nk =  {
+  "category": "Trail Packs",
+  "subCategory": {
+      "category": "Sufalam - Panipuri Masala",
+      "subCategory": {
+          "category": "Sufalam - Pav Bhaji Masala"
+      }
+  }
+}
+
+interface Categories {
+  category: string;
+  subCategory?: {
+      category: string;
+      subCategory?: {
+          category: string;
+      };
+  };
 }
 export interface CreateProductRequest {
   parentSku: string;
@@ -297,6 +349,7 @@ export interface CreateProductRequest {
     divisionCode: string;
     isActive: boolean;
   }[];
+  categories?: Categories[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -498,6 +551,8 @@ export interface ProductDetailsInputData {
   baseUom: any;
   packSize: number;
   grossWeight: number;
+  categoryName: string;
+  categoryCode: string;
   netWeight: number;
   volume: number;
   taxCategory: number;
@@ -676,4 +731,14 @@ export interface ProductLockRequest {
   cfaId: string;
   productVariantId: string;
   isActiveForOrder: boolean;
+}
+export interface CollectionData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+  parentId: number;
 }

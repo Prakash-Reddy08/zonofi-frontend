@@ -1,4 +1,3 @@
-import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -8,16 +7,13 @@ import {
   getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
-  updateChatActionDrawer,
   updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetConnectedPOD,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
   colors,
@@ -37,7 +33,10 @@ import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-sele
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
-import { PoweredBy } from '@zonofi/seller-design-system';
+import {
+  PoweredBy,
+  ProtectedTouchableOpacity,
+} from '@zonofi/seller-design-system';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -301,7 +300,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop, isPrincipalsSelected)}
             // permissions={prop.permissions}
-          ></ProtectedTouchableOpacity>
+          />
         </>
       );
     });

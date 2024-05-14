@@ -8,7 +8,6 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsUploadColumnKey
-  | CfaOrderDetailsDefaultColumnKey
   | PrincipalOrderDetailsDefaultColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
@@ -36,12 +35,15 @@ export type ZoeyPendingInvoiceColumnKey =
 
 export type ZoeyOrderListColumnKey =
   | 'orderNo'
-  | 'orderDate'
+  // | 'orderDate'
   | 'skuCount'
   | 'customerName'
   | 'netOrderValue'
-  | 'invoiceNo'
-  | 'invoiceValue';
+  | 'status'
+  | 'coNumber'
+  | 'action';
+// | 'invoiceNo'
+// | 'invoiceValue';
 
 export type ZoeyPOListColumnKey =
   | 'poNo'
@@ -603,12 +605,6 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type CfaOrderDetailsDefaultColumnKey =
-  | CustomerOrderDetailsDefaultColumnKey
-  | 'actions';
-export type CfaOrderDetailsDefaultColumnKey_ =
-  CustomerOrderDetailsDefaultColumnKey;
-
 export type PrincipalOrderDetailsDefaultColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
 
@@ -882,15 +878,16 @@ export type TableKey =
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetailsUpload'
-  | 'cfaOrderDetailsUpload'
-  | 'cfaOrderDetailsDefault'
-  | 'principalOrderDetailsDefault'
-  | 'customerOrderDetailsDefault'
+  | 'cfaOrderDetailsView'
+  | 'cfaOrderDetailsEdit'
+  | 'principalOrderDetailsView'
+  | 'principalOrderDetailsEdit'
+  | 'customerOrderDetailsView'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'cfaTrackPODetails'
+  | 'cfaTrackPODetailsEdit'
+  | 'cfaTrackPODetailsView'
   | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'
@@ -940,9 +937,6 @@ export type TableKey =
   | 'bulkHeadDivisionUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
-  | 'orderDetailsUploadCon'
-  | 'orderDetailsDefault'
-  | 'cfaTrackPODetailsDefault'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
@@ -963,7 +957,9 @@ export type TableKey =
   | 'cfaPayments'
   | 'customerPayments'
   | 'zoeyOrderList'
-  | 'zoeyPOList';
+  | 'zoeyPOList'
+  | 'paymentRequest'
+  | 'category';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1043,6 +1039,15 @@ export type PaymentTransactionKey =
   | 'amountCleared'
   | 'totalSettled'
   | 'totalPending';
+
+export type PaymentRequestKey =
+  | 'invoiceWithDate'
+  | 'orderNumber'
+  | 'status'
+  | 'customerName'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;

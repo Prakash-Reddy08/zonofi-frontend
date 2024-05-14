@@ -1,8 +1,10 @@
 import React, { useContext } from 'react';
-import { SummaryCard } from '@zonofi/commerce-masters-stack';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { SummaryCard } from '@zonofi/commerce-common';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface Props {
   toPay: number;
@@ -110,6 +112,7 @@ export const SummaryDetailCard: React.FC<Props> = ({
           }}
         >
           <View
+            // @ts-ignore
             style={{
               width: creditLimitUsedPercentage,
               borderRadius: 4,
@@ -143,7 +146,7 @@ export const SummaryDetailCard: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
     justifyContent: 'center',
     minWidth: 190,

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Chat,
   ChatActionDrawer,
@@ -7,16 +7,12 @@ import {
   MessageList,
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import {
-  ChannelDetailsTabs,
-  ChannelTypeEnum,
-  ChatActionType,
-} from '@zonofi/shared';
+import { ChannelTypeEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
-  openDetailsDrawer: (val: ChannelDetailsTabs) => void;
+  openDetailsDrawer: () => void;
   addCustomerModal?: () => void;
 }
 

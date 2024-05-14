@@ -4,7 +4,7 @@ import {
   CfaDetailsDrawer,
   CfaList,
   CfaSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-cfa-stack';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -417,7 +417,10 @@ export const CfaScreen: React.FC = () => {
         <AppliedSmartFilterView />
       </View>
       {response?.isLoading ? (
-        <View style={{ height: '83vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '83vh' }}
+        >
           <TableSkeleton columnCount={5} />
         </View>
       ) : response?.data?.totalRecords > 0 ? (

@@ -1,5 +1,5 @@
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import {

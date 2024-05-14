@@ -8,14 +8,11 @@ import {
   ColumnConfig,
   colors,
   titleTruncate,
-  hash,
   fontConfig,
   CustomPopUp,
-  Button,
   AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   useGetIsUserPermitted,
@@ -30,8 +27,8 @@ import {
   UserType,
   getUserData,
   AssignedCustomer,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
@@ -693,6 +690,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
+              
             </View>
           ) : (
             <View style={styles.container3}>

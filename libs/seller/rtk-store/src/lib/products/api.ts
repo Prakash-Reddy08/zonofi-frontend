@@ -14,9 +14,9 @@ import {
   UpdateRecommendedProductRequest,
   RecommendedProducts,
   ProductLockRequest,
+  CollectionData,
 } from './model';
-import { addListInputItems } from '../filter';
-import { ListInputItemOptions } from '@zonofi/shared';
+import { addListInputItems, ListInputItemOptions } from '../filter';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -30,7 +30,7 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/search/${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -55,6 +55,20 @@ export const productsApi = Api.injectEndpoints({
                 'divisionId',
                 'name'
               );
+              
+              const categoryInputItems = mapDataToInputItems(
+                response?.data?.categoryCodes,
+                'categoryCode',
+                'categoryName'
+              )
+
+              dispatch(
+                addListInputItems({
+                  inputItems: categoryInputItems,
+                  key: ListInputItemOptions.categories,
+                })
+              )
+
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
@@ -87,7 +101,7 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/search/customer/${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -142,7 +156,7 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/findById/${args.workspaceId}`,
+        url: `hub/commerce-v2/products/findById/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -160,7 +174,7 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/${args.workspaceId}`,
+        url: `hub/commerce-v2/products/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -177,7 +191,7 @@ export const productsApi = Api.injectEndpoints({
     getTaxCategory: builder.query<TaxCategoryResponse, string>({
       query(arg) {
         return {
-          url: `commerce-v2/taxation/category/${arg}`,
+          url: `hub/commerce-v2/taxation/category/${arg}?sellerWorkspaceId=${arg}`,
           method: 'GET',
         };
       },
@@ -193,7 +207,7 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/division/productVariants/add/${args.workspaceId}`,
+        url: `hub/commerce-v2/division/productVariants/add/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -207,7 +221,7 @@ export const productsApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `commerce-v2/recommended-products/${args.workspaceId}`,
+          url: `hub/commerce-v2/recommended-products/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: args.body,
         };
@@ -218,12 +232,11 @@ export const productsApi = Api.injectEndpoints({
       UpdateRecommendedProductRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/recommended-product/${args.workspaceId}`,
+        url: `hub/commerce-v2/recommended-product/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
     }),
-
     updateProductLockByCfa: builder.mutation<
       string,
       {
@@ -232,10 +245,30 @@ export const productsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/productVariant/cfa/edit/${args.workspaceId}`,
+        url: `hub/commerce-v2/productVariant/cfa/edit/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
+    }),
+    collectionList: builder.query<
+      { collections: CollectionData[] },
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (res: any) => {
+        return {
+          collections: res?.items?.map((x: any) =>
+            x?.translations?.map((y: any) => {
+              return { parentId: x?.id, ...y };
+            })
+          ),
+        };
+      },
     }),
   }),
 });
@@ -251,4 +284,5 @@ export const {
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
   useUpdateProductLockByCfaMutation,
+  useLazyCollectionListQuery,
 } = productsApi;

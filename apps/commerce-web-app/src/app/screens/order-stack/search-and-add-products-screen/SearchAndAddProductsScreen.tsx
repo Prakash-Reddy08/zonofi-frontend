@@ -19,6 +19,7 @@ import {
   useCartSummaryMutation,
   getCartSummary,
   useLazyListCartQuery,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -31,7 +32,7 @@ import {
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -45,8 +46,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   ProductsList,
-} from '@zonofi/commerce-masters-stack';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+} from '@zonofi/commerce-products-stack';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -505,7 +505,10 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           }}
         >
           {productsResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '100vh' }}
+            >
               <View
                 style={{
                   borderWidth: 1,
@@ -592,7 +595,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

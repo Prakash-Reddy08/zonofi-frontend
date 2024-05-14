@@ -47,12 +47,14 @@ import {
   Audit,
   UpdatePOStatusRequest,
   NotifyToBuyerRequest,
+  OrderFilterResponse,
+  OrderFilterRequest,
 } from './model';
-import { addListInputItems } from '../filter';
-import { updatePOFile, updatePOFileLine } from './slice';
+import { addListInputItems, ListInputItemOptions } from '../filter';
+import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
-import { ListInputItemOptions } from '@zonofi/shared';
+import { store } from '../root/store';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -61,7 +63,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -71,7 +73,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/additemtoorder/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -87,11 +89,166 @@ export const ordersApi = Api.injectEndpoints({
     }),
     listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
-        url: 'commerce-v2/orders',
+        url: `hub/commerce-v2/orders?sellerWorkspaceId=${args.params.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
       }),
+    }),
+    ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const appliedFilters =
+              store.getState()?.filtersData?.appliedFilters;
+
+            const mapDataToInputItems = (
+              data: any,
+              idKey: any,
+              valueKey: any,
+              name: string
+            ) => {
+              const selectedOptions: any[] = [];
+              const key = name as ListInputItemOptions;
+              if (
+                appliedFilters?.listInputItem &&
+                appliedFilters?.listInputItem?.[key] &&
+                appliedFilters?.listInputItem[key]?.length
+              ) {
+                const optionsArray = appliedFilters?.listInputItem
+                  ? appliedFilters?.listInputItem[key]
+                  : [];
+                optionsArray?.forEach((option) => {
+                  if (option?.selected) {
+                    selectedOptions.push(option?.id);
+                  }
+                });
+              }
+              return data?.map((x: any) => ({
+                id: x[idKey],
+                value: x[valueKey],
+                selected: selectedOptions?.includes(x[idKey]) ? true : false,
+              }));
+            };
+
+            const cfaInputItems = mapDataToInputItems(
+              response?.data?.fulfillments,
+              'cfaIds',
+              'cfaName',
+              ListInputItemOptions.cfa
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+
+            const divisionInputItems = mapDataToInputItems(
+              response?.data?.divisions,
+              'divisionId',
+              'divisionName',
+              ListInputItemOptions.divisions
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+
+            const headDivisionInputItems = mapDataToInputItems(
+              response?.data?.headDivisions,
+              'headDivisionId',
+              'headDivisionName',
+              ListInputItemOptions.headDivision
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: headDivisionInputItems,
+                key: ListInputItemOptions.headDivision,
+              })
+            );
+
+            const customerInputItems = mapDataToInputItems(
+              response?.data?.customers,
+              'customerId',
+              'customerName',
+              ListInputItemOptions.customers
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: customerInputItems,
+                key: ListInputItemOptions.customers,
+              })
+            );
+
+            const getStatus = (status: string) => {
+              switch (status) {
+                case 'SubmittedByCustomer':
+                  return 'Submitted';
+                case 'Approved':
+                  return 'Accepted';
+                case 'WaitingForCNF':
+                  return 'Waiting For CNF';
+                case 'AddingItems':
+                  return 'Draft';
+                default:
+                  return status;
+              }
+            };
+
+            const statuses = response.data.status;
+            const statusInputItems = () => {
+              return statuses
+                .map((value) => {
+                  let selected = false;
+
+                  if (
+                    appliedFilters?.listInputItem &&
+                    appliedFilters?.listInputItem[
+                      ListInputItemOptions.orderStatus
+                    ] &&
+                    appliedFilters?.listInputItem[
+                      ListInputItemOptions.orderStatus
+                    ]?.length
+                  ) {
+                    const optionsArray = appliedFilters?.listInputItem
+                      ? appliedFilters?.listInputItem[
+                          ListInputItemOptions.orderStatus
+                        ]
+                      : [];
+                    optionsArray?.forEach((option) => {
+                      if (option?.id === value?.status && option?.selected) {
+                        selected = true;
+                      }
+                    });
+                  }
+
+                  return {
+                    id: value?.status,
+                    value: getStatus(value?.status),
+                    selected: selected,
+                  };
+                })
+                .filter(
+                  (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
+                );
+            };
+            dispatch(
+              addListInputItems({
+                inputItems: statusInputItems(),
+                key: ListInputItemOptions.orderStatus,
+              })
+            );
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     listPoOrders: builder.mutation<
       PoListOrderResponse,
@@ -102,7 +259,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
+        url: `hub/commerce-v2/trackPoFiles/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -187,7 +344,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: PoListOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFiles/${args.workspaceId}`,
+        url: `hub/commerce-v2/poFiles/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'GET',
         params: args.body,
       }),
@@ -213,7 +370,7 @@ export const ordersApi = Api.injectEndpoints({
       { workspaceId: string; orderId: number }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true&includePromotionData=true`,
+        url: `hub/commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true&includePromotionData=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'GET',
       }),
     }),
@@ -227,7 +384,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&`,
+        url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: { ...args.body, includePromotionData: true },
       }),
@@ -268,7 +425,7 @@ export const ordersApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `commerce/customer/metadata/${args.workspaceId}`,
+          url: `commerce/customer/metadata/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'GET',
           params: args.params,
         };
@@ -279,7 +436,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: getProductsDetailsRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/productVariant/${args.workspaceId}`,
+        url: `hub/commerce-v2/productVariant/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -289,7 +446,7 @@ export const ordersApi = Api.injectEndpoints({
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}`,
+        url: `hub/commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
       providesTags: ['ActiveOrder'],
@@ -304,7 +461,7 @@ export const ordersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `commerce-v2/poFile/${args.inviteId}`,
+          url: `hub/commerce-v2/poFile/${args.inviteId}?sellerWorkspaceId=${args.body.workpsaceId}`,
           method: 'PUT',
           body: args.body,
         };
@@ -346,7 +503,7 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => {
         const { workspaceId, poFileImportSource, ...otherParams } = args;
         return {
-          url: `commerce-v2/poFile/${workspaceId}`,
+          url: `hub/commerce-v2/poFile/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'DELETE',
           body: otherParams,
         };
@@ -402,7 +559,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest[]; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -418,7 +575,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -442,6 +599,7 @@ export const ordersApi = Api.injectEndpoints({
                 .then((response) => {
                   if (response) {
                     dispatch(updatePOFile({ response }));
+                    dispatch(updateCurrentPoFile(response));
                   }
                 });
               dispatch(
@@ -491,7 +649,7 @@ export const ordersApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `commerce-v2/orders/deleteLines/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/deleteLines/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
         };
@@ -546,7 +704,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/checkout/${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/orders/checkout/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: {
           customerId: args.customerId,
@@ -581,7 +739,7 @@ export const ordersApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
         };
@@ -618,7 +776,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFile/upload/${args.principalWorkspaceId}`,
+        url: `hub/commerce-v2/poFile/upload/${args.principalWorkspaceId}?sellerWorkspaceId=${args.principalWorkspaceId}`,
         method: 'POST',
         params: args.params,
         body: args.body,
@@ -633,7 +791,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `/commerce-v2/poFile/map/${args.inviteId}`,
+        url: `/hub/commerce-v2/poFile/map/${args.inviteId}?sellerWorkspaceId=${args.body.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -646,7 +804,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `/commerce-v2/poFile/createMappingTicket/${args.sellerWorkspaceId}`,
+        url: `/hub/commerce-v2/poFile/createMappingTicket/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -656,7 +814,7 @@ export const ordersApi = Api.injectEndpoints({
       TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true`,
+        url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?includePromotionData=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: {
           ...args.body,
@@ -730,6 +888,10 @@ export const ordersApi = Api.injectEndpoints({
                 );
               }
             }
+
+            if (request.body.includeInCartItemsOnly) {
+              dispatch(updateCurrentPoFile(response?.data));
+            }
           })
           .catch((error) => console.log(error));
       },
@@ -741,7 +903,7 @@ export const ordersApi = Api.injectEndpoints({
       query(args) {
         const { workspaceId, ...otherParams } = args;
         return {
-          url: `poFile/download/${workspaceId}`,
+          url: `poFile/download/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'GET',
           params: otherParams,
           responseHandler: async (response) => {
@@ -759,7 +921,7 @@ export const ordersApi = Api.injectEndpoints({
       query(args) {
         const { workspaceId, ...otherParams } = args;
         return {
-          url: `commerce-v2/po-file/signed-url/${args.workspaceId}`,
+          url: `hub/commerce-v2/po-file/signed-url/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'GET',
           params: otherParams,
           responseHandler: (response) => response.text(),
@@ -772,7 +934,7 @@ export const ordersApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -784,7 +946,7 @@ export const ordersApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `invoiceservice/invoices/download/${args.workspaceId}`,
+          url: `invoiceservice/invoices/download/${args.workspaceId}&sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: args.body,
           responseHandler: (response) => response.text(),
@@ -808,7 +970,7 @@ export const ordersApi = Api.injectEndpoints({
       { sellerWorkspaceId: string; customerId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
+        url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'GET',
       }),
     }),
@@ -818,14 +980,14 @@ export const ordersApi = Api.injectEndpoints({
       OrderSchemeSummaryRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}`,
+        url: `/hub/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
     }),
     editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
       query: (args) => ({
-        url: `commerce-v2/orders/update/${args.workspaceId}`,
+        url: `hub/commerce-v2/orders/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -840,7 +1002,7 @@ export const ordersApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}`,
+        url: `hub/commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}&sellerWorkspaceId=${args.workspaceId}`,
         method: 'GET',
       }),
     }),
@@ -850,7 +1012,7 @@ export const ordersApi = Api.injectEndpoints({
       OrderLogsRequest
     >({
       query: (args) => ({
-        url: `commerce-v2/order-logs`,
+        url: `hub/commerce-v2/order-logs?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args,
       }),
@@ -920,7 +1082,7 @@ export const ordersApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, ...body } = arg;
         return {
-          url: `commerce-v2/poFile/order/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/poFile/order/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'PUT',
           body,
         };
@@ -930,7 +1092,7 @@ export const ordersApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, ...body } = arg;
         return {
-          url: `commerce-v2/orders/notify-to-buyer/${sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/notify-to-buyer/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           body,
         };
@@ -944,6 +1106,7 @@ export const {
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
   useListOrdersMutation,
+  useOrdersFiltersMutation,
   useLazyGetOrderDetailQuery,
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,

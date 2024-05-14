@@ -16,7 +16,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { useDispatch } from 'react-redux';

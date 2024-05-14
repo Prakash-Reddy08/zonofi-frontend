@@ -6,7 +6,8 @@ import { SVGS } from '../../Assets';
 import _ from 'lodash';
 import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
 import { useLazyGetInvoiceAgingGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
+import { currencyFormat } from '@zonofi/common';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
@@ -185,6 +186,7 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
         <ActivityIndicator
           color="#9295A5"
           size={'large'}
+          // @ts-ignore
           style={{
             height: '9.25vh',
             flex: 1,

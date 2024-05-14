@@ -1,4 +1,4 @@
-import { DrawerConfigValues, ProductDrawerKey } from '@zonofi/shared';
+import { DrawerConfigValues, ProductDrawerKey } from '../model';
 
 export const ProductsDrawerConfig: Record<
   ProductDrawerKey,
@@ -27,7 +27,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'description',
                 label: 'Description',
-                required: true,
+                required: false,
                 placeholder: 'Enter description',
               },
             ],
@@ -49,14 +49,14 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'upc',
                 label: 'UPC Code',
-                required: true,
+                required: false,
                 placeholder: 'Ex: DR394883F',
               },
               {
                 inputType: 'textInput',
                 name: 'hsn',
                 label: 'HSN Code',
-                required: true,
+                required: false,
                 placeholder: 'Ex: DR394883F',
               },
             ],
@@ -64,57 +64,22 @@ export const ProductsDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'dropdownInput',
+                inputType: 'dropdownSubInput',
                 name: 'headDivision',
-                label: 'Head Division',
+                label: 'Head Division (Division)',
+                required: true,
+                placeholder: 'Select',
+                subInputType: 'division'
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'multiDropdownInput',
+                name: 'category',
+                label: 'Category',
                 required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'division',
-                label: 'Division',
-                required: true,
-                placeholder: 'Select Division',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'datePicker',
-                name: 'manufacturingDate',
-                label: 'Manufacturing Date',
-                required: true,
-                placeholder: 'MM/YYYY',
-              },
-              {
-                inputType: 'datePicker',
-                name: 'expiryDate',
-                label: 'Expiry Date',
-                required: true,
-                placeholder: 'MM/YYYY',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'expiryBeforeAfter',
-                label: 'Expiry Before/After',
-                required: true,
-                placeholder: 'Select',
-              },
-              {
-                inputType: 'dropdownInput',
-                name: 'period',
-                label: 'Period',
-                required: true,
                 placeholder: 'Select',
               },
             ],
@@ -139,7 +104,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'ptr',
                 label: 'Selling Price',
-                required: true,
+                required: false,
                 placeholder: '0.00',
                 prefixType: 'currency',
                 inputValueType: 'integer',
@@ -152,7 +117,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'mrp',
                 label: 'MRP (Maximum Retail Price)',
-                required: true,
+                required: false,
                 placeholder: '0.00',
                 prefixType: 'currency',
                 inputValueType: 'integer',
@@ -161,7 +126,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'dropdownInput',
                 name: 'tax',
                 label: 'Tax Category',
-                required: true,
+                required: false,
               },
             ],
           },
@@ -176,7 +141,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'minOrderQty',
                 label: 'Min Order Quantity',
-                required: true,
+                required: false,
                 placeholder: 'Enter Min Order Quantity',
                 inputValueType: 'integer',
               },
@@ -184,7 +149,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'maxOrderQty',
                 label: 'Max Order Quantity',
-                required: true,
+                required: false,
                 placeholder: 'Enter Max Order Quantity',
                 inputValueType: 'integer',
               },
@@ -196,7 +161,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'dropdownInput',
                 name: 'uom',
                 label: 'Base Unit of Measurement',
-                required: true,
+                required: false,
                 placeholder: 'Ex: Pcs',
               },
               {
@@ -215,7 +180,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'packSize',
                 label: 'Pack Size',
-                required: true,
+                required: false,
                 placeholder: 'Ex: 1',
                 inputValueType: 'integer',
               },
@@ -223,7 +188,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'dropdownInput',
                 name: 'qtyMultiplier',
                 label: 'Quantity Multiplier',
-                required: true,
+                required: false,
                 placeholder: 'Select',
               },
             ],
@@ -235,6 +200,47 @@ export const ProductsDrawerConfig: Record<
   inventory: {
     tabName: 'Other Details',
     sections: [
+      {
+        sectionName: 'Batch Details',
+        blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'datePicker',
+                name: 'manufacturingDate',
+                label: 'Manufacturing Date',
+                required: false,
+                placeholder: 'MM/YYYY',
+              },
+              {
+                inputType: 'datePicker',
+                name: 'expiryDate',
+                label: 'Expiry Date',
+                required: false,
+                placeholder: 'MM/YYYY',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'expiryBeforeAfter',
+                label: 'Expiry Before/After',
+                required: false,
+                placeholder: 'Select',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'expiry period',
+                label: 'Expiry Period',
+                required: false,
+                placeholder: 'Select',
+              },
+            ],
+          },
+        ]
+      },
       {
         sectionName: 'Stock and Sales',
         blocks: [

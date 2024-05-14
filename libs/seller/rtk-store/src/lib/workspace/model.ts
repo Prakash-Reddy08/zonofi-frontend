@@ -1,5 +1,3 @@
-import { OldChannel } from '../channels';
-
 export interface Workspace {
   id: string;
   spaceName: string;
@@ -16,7 +14,7 @@ export interface Workspace {
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
   workspaceMembers: WorkspaceMember[];
-  channels: OldChannel[];
+  channels: any[];
   client: Client[];
   principal: Principal[];
   role: string;
@@ -56,6 +54,7 @@ export interface WorkSpaceBusinessDetails {
   isAutoInvoiceComm: boolean;
   communicationHierarchy: string;
   routeHierarchy: string;
+  spaceName?: string;
 }
 
 export interface PhysicalAddress {
@@ -66,7 +65,7 @@ export interface PhysicalAddress {
   state: string;
   country: string;
   postcode: string;
-  formatted: string;
+  formatted?: string;
 }
 
 export interface WorkspaceMember {
@@ -120,10 +119,16 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: OldChannel[];
+  channels: any[];
   inviteId: string;
   dlNumber: string;
   dlExpiry: string;
+  customerCode?: string;
+  teamMember?: {
+    name: string;
+    mobile: string;
+    profilePic: string;
+  };
 }
 
 export interface Channel2 {
@@ -191,7 +196,6 @@ export interface CreatePrincipalWorkspaceDetails extends WorkspacePostRequest {
   code: string;
   isSeller: boolean;
 }
-
 
 export interface SignedUrlResponse {
   filename: string;

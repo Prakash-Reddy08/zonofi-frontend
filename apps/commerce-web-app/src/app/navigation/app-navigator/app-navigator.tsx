@@ -1,10 +1,9 @@
-import React, { ReactNode, useEffect } from 'react';
+import React from 'react';
 import {
   Navigate,
   Route,
   Routes,
   useLocation,
-  useNavigate,
   useRoutes,
 } from 'react-router-dom';
 import {
@@ -33,6 +32,7 @@ import {
   PaymentDetailsScreen,
   BulkUploadScreen,
   PaymentsScreen,
+  PrincipalOrderScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -41,14 +41,15 @@ import {
   ALL_ROUTES,
   PERMISSIONS_LIST,
 } from '@zonofi/shared';
-import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserPermissions,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const AppNavigator = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-
   const userPermissions = useAppSelector(getUserPermissions);
   const permissionWrapper = (
     permissions: Array<string>,
@@ -217,7 +218,7 @@ export const AppNavigator = () => {
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
             loggedInUserType === 'cfa' || loggedInUserType === 'sales'
               ? CfaOrderScreen
-              : OrderScreen
+              : PrincipalOrderScreen
           ),
         }))
       )}

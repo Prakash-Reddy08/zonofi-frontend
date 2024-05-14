@@ -5,7 +5,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
-import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';

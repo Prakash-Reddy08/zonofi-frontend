@@ -1,11 +1,7 @@
 import React, { useContext } from 'react';
 import './invoice-summary-card.scss';
-import {
-  ThemeContext,
-  colors,
-  downloadFile,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { ThemeContext, colors, downloadFile } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import { Invoice } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { SVGS } from '@zonofi/zono-money-design-system';
@@ -101,7 +97,7 @@ export const InvoiceSummaryCard: React.FC<InvoiceSummaryCardProps> = ({
 const DownloadButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   return (
     <div className="download" onClick={onClick}>
-      <SVGS.DownloadIcon color="#fff" height={16} width={16} />
+      <img src={SVGS.DownloadIcon} alt="" style={{ height: 16, width: 16 }} />
     </div>
   );
 };

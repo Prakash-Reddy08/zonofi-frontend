@@ -1,16 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, View, Text, Linking } from 'react-native';
+import { View, Text, Linking } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
   ReturnDetailsSummary,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
 import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
   highlight,
-  getFormattedAmount,
   Strings,
   colors,
   ColumnConfig,
@@ -28,6 +27,7 @@ import {
   getWorkspaceId,
   getSelectedCategory,
   getSelectedPrincipalAccount,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -36,14 +36,13 @@ import {
 import {
   ReturndetailsSearchCard,
   ReturnsDetailsList,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-returns-stack';
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewReturnDetailsScreenProps {
   isEdit: boolean;
@@ -325,7 +324,10 @@ export const ViewReturnDetailsScreen: React.FC<
                 </Text>
               </View>
               {isLoading ? (
-                <View style={{ height: '100vh' }}>
+                <View
+                  // @ts-ignore
+                  style={{ height: '100vh' }}
+                >
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(filteredData) ? (
@@ -360,7 +362,7 @@ export const ViewReturnDetailsScreen: React.FC<
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   banner: {
     alignItems: 'center',
     justifyContent: 'center',

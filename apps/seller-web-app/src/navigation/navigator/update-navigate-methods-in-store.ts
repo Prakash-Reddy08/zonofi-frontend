@@ -4,8 +4,8 @@ import {
   useAppSelector,
   updateNavigateFunctions,
   getPrincipalWorkspaceDetails,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -51,7 +51,7 @@ export const useUpdateNavigateMethodsInStore = () => {
             selectedPrincipalName
           )
         );
-      } else if (userType === 'cfa') {
+      } else {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
           state: { parentPath: location.pathname },
         });

@@ -1,5 +1,10 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
-import { ProductQuantityInfo, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ProductQuantityInfo,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';
@@ -11,7 +16,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Image
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -28,6 +33,7 @@ interface AddToOrderProps {
     productVariantId: number,
     updatedLineData: EditLineData,
     poFileLineId?: string,
+    addMultipleLines?: EditLineData[],
     fromAddProduct?: boolean
   ) => void;
   showDelete?: boolean;
@@ -35,7 +41,8 @@ interface AddToOrderProps {
   fromPoDetails?: boolean;
   editable?: boolean;
   showInfo?: boolean;
-  fromAddProduct?: boolean
+  fromAddProduct?: boolean;
+  addingProductToOrder?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -48,6 +55,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   editable = false,
   showInfo = false,
   fromAddProduct = false,
+  addingProductToOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -115,6 +123,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         productInOrder?.productVariantId,
         newLineData,
         productInOrder?.poFileLineId,
+        [],
         fromAddProduct
       );
   };
@@ -143,6 +152,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       } else {
@@ -152,6 +162,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       }
@@ -167,10 +178,10 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   };
 
   useEffect(() => {
-   setTimeout(() => {
-    setJustMounted(false);
-   },1000)
-  },[])
+    setTimeout(() => {
+      setJustMounted(false);
+    }, 1000);
+  }, []);
 
   const onDelete = () => {
     setOrderData &&
@@ -179,6 +190,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         productInOrder?.productVariantId,
         productInOrder,
         productInOrder?.poFileLineId,
+        [],
         fromAddProduct
       );
   };
@@ -214,6 +226,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             productInOrder?.productVariantId,
             newLineData,
             productInOrder?.poFileLineId,
+            [],
             fromAddProduct
           );
       }
@@ -225,7 +238,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   }, [productInOrder?.newQty]);
 
   return (
-    <View style={{ alignItems: alignment}}>
+    <View style={{ alignItems: alignment }}>
       {productInOrder?.newQty ? (
         editable ? (
           <View style={styles.cartContainer}>
@@ -290,6 +303,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
               {moqError && (
                 <View
+                  // @ts-ignore
                   style={{
                     backgroundColor: theme.status.danger,
                     borderRadius: 4,
@@ -329,8 +343,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
                 <Image
-                    source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
-                  />
+                  source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -357,7 +371,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         )
       ) : fromPoDetails ? null : (
         <Pressable
-          onPress={onAdd}
+          onPress={addingProductToOrder ? null : onAdd}
           disabled={false}
           style={[{ padding: 10, alignItems: 'flex-end' }]}
         >
@@ -367,6 +381,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               {
                 fontSize: 14,
                 color: theme?.table.underline,
+                opacity: addingProductToOrder ? 0.5 : 1,
               },
             ]}
           >

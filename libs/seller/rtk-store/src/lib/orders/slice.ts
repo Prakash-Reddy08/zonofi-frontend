@@ -17,6 +17,8 @@ import {
   AddItemToActiveOrderRequest,
   PoOrderDetailsResponse,
   MappingEventData,
+  OrderData as OrderData1,
+  LineData,
 } from './model';
 import _ from 'lodash';
 
@@ -39,6 +41,10 @@ interface OrderData {
   defaultSelectOrderItems: boolean;
   cartSummary: cartSummary;
   pofilesDetailMap: Map<string, PoOrderDetailsResponse>;
+  currentPOFile?: PoOrderDetailsResponse;
+  latestOrder?: OrderData1;
+  reOrderProductsList: LineData[];
+  reOrderProductsSelectedList: LineData[];
 }
 
 export const initialOrderState: OrderData = {
@@ -74,6 +80,8 @@ export const initialOrderState: OrderData = {
     grossOrderNumber: 0,
   },
   pofilesDetailMap: new Map<string, PoOrderDetailsResponse>(),
+  reOrderProductsList: [],
+  reOrderProductsSelectedList: [],
 };
 
 export const ordersSlice = createSlice({
@@ -381,6 +389,21 @@ export const ordersSlice = createSlice({
 
       state.activePOOrder = activePOOrders;
     },
+    updateCurrentPoFile(state, action: PayloadAction<PoOrderDetailsResponse>) {
+      state.currentPOFile = action.payload;
+    },
+    updateLatestOrder(state, action: PayloadAction<OrderData1>) {
+      state.latestOrder = action.payload;
+    },
+    updateReOrderProductList(state, action: PayloadAction<LineData[]>) {
+      state.reOrderProductsList = action.payload;
+    },
+    updateReOrderProductsSelectedList(
+      state,
+      action: PayloadAction<LineData[]>
+    ) {
+      state.reOrderProductsSelectedList = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -446,6 +469,10 @@ export const {
   updatePOFile,
   updateCartSummary,
   updatePOFileLineByEvent,
+  updateCurrentPoFile,
+  updateLatestOrder,
+  updateReOrderProductList,
+  updateReOrderProductsSelectedList,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -459,6 +486,7 @@ export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.principalWorkspaceDetails
 );
+
 export const getOrderRequest = createSelector(
   getOrdersSliceState,
   (state) => state?.request
@@ -500,7 +528,7 @@ export const getCartSummary = createSelector(
   (state) => state?.cartSummary
 );
 
-export const getActivePOOrder = createSelector(
+export const getActivePoOrderFiles = createSelector(
   getOrdersSliceState,
   (state) => state?.activePOOrder?.files ?? emptyPOFileArray
 );
@@ -531,4 +559,24 @@ export const getSelectedCustomerDetails = createSelector(
 export const getPofilesDetailMap = createSelector(
   getOrdersSliceState,
   (state) => state.pofilesDetailMap
+);
+
+export const getCurrentPOFile = createSelector(
+  getOrdersSliceState,
+  (state) => state.currentPOFile
+);
+
+export const getLatestOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.latestOrder
+);
+
+export const getReOrderProductsList = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderProductsList
+);
+
+export const getReOrderProductsSelectedList = createSelector(
+  getOrdersSliceState,
+  (state) => state?.reOrderProductsSelectedList
 );

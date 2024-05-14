@@ -31,6 +31,7 @@ interface userPreferenceState {
   threadsLastRefreshedDateTime: number | null;
   channelsLastRefreshedDateTime: number | null;
   selectedPrincipalAccount: SelectedPrincipal;
+  isPrincipalDetailsModalOpen: boolean;
   selectedPreferences: SelectedPreferences;
   paymentPreferences: PaymentPreferences;
   toast: Toast;
@@ -141,6 +142,7 @@ export const initialUserPreferenceState: userPreferenceState = {
   homePageLastRefreshedDateTime: null,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
+  isPrincipalDetailsModalOpen: false,
   selectedPrincipalAccount: {
     customerName: '',
     id: '',
@@ -193,6 +195,9 @@ export const userPreferenceSlice = createSlice({
     },
     updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
       state.selectedPrincipalAccount = action.payload;
+    },
+    updatePrincipalDetailsModalOpen(state, action: PayloadAction<boolean>) {
+      state.isPrincipalDetailsModalOpen = action.payload;
     },
     updateSelectedPreferences(
       state,
@@ -250,6 +255,7 @@ export const {
   updateHomePageLastRefreshedDateTime,
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
+  updatePrincipalDetailsModalOpen,
   updateSelectedPreferences,
   updatePaymentPreferences,
   updateBankDetails,
@@ -293,4 +299,9 @@ export const getUserPreferencesState = createSelector(
 export const getAppVersion = createSelector(
   getUserPreferenceState,
   (state) => state.version
+);
+
+export const getIsPrincipalModalState = createSelector(
+  getUserPreferenceState,
+  (state) => state?.isPrincipalDetailsModalOpen
 );

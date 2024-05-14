@@ -70,7 +70,7 @@ const ExistingWorkspace = (props) => {
                   color: 'white',
                   fontSize: 18,
                   textAlign: 'center',
-                  marginTop: '25px',
+                  marginTop: 25,
                 },
               ]}
             >

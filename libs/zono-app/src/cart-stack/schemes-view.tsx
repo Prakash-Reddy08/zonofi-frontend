@@ -1,0 +1,226 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  Animated as RNAnimated,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { EmptyStateView } from '../common';
+import { SchemesInfoCard } from '../quick-links-stack';
+import { colors, fonts, globalStyles } from '../styles';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
+import {
+  Scheme,
+  clearAppliedFilter,
+  dispatch,
+  getActivePoOrderFiles,
+  getSelectedPrincipalAccount,
+  store,
+  useAppSelector,
+  useGetAllSchemesMutation,
+  useGetSchemesList,
+  useLazyListCartQuery,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { usePagination } from '../helpers';
+import { useFocusEffect } from '@react-navigation/native';
+import { SVGS } from '../assets';
+import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
+import { ImportSourceEnum } from '../types';
+import { ViewCart } from '../common/bottom-view-cart-card';
+
+interface SchemesViewProps {
+  navigation: any;
+  absoluteHeaderHeight?: number;
+  headerTransparentOnScroll?: RNAnimated.Value;
+}
+
+export const SchemesView: React.FC<SchemesViewProps> = ({
+  navigation,
+  absoluteHeaderHeight,
+  headerTransparentOnScroll,
+}) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    getCartList();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
+  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
+  const [fetchCart] = useLazyListCartQuery();
+  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
+
+  const selectedPrincipalAccount = getSelectedPrincipalAccount(
+    store.getState()
+  );
+
+  const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
+    (file) => file.importSource === ImportSourceEnum.MANUAL
+  );
+
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+
+  const totalManualSkuCounts = cartData?.reduce(
+    (totalSKU, currentPO) => totalSKU + (currentPO?.totalItemsCount ?? 0),
+    0
+  );
+
+  const totalManualOrderValue = cartData?.reduce(
+    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
+    0
+  );
+
+  const navigateToCart = () => {
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
+
+  const { schemesData } = useGetSchemesList({
+    fetchSchemes,
+    fetchSchemesResponse,
+    pageNo: pageNo,
+    resetPageNo: resetPageNo,
+  });
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipalAccount?.inviteId) &&
+      !_.isEmpty(selectedPrincipalAccount?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipalAccount?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (refreshing) {
+      resetPageNo();
+    }
+  }, [refreshing]);
+
+  const handleEndReached = () => {
+    if (!_.isEmpty(fetchSchemesResponse?.data?.promotions)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchSchemesResponse?.data
+    ) {
+      if (pageNo === 1) {
+        setSchemesList(schemesData);
+      } else {
+        setSchemesList((prevData) => [...prevData, ...schemesData]);
+      }
+    }
+  }, [schemesData]);
+
+  useEffect(() => {
+    paginate(
+      fetchSchemesResponse,
+      fetchSchemesResponse?.data?.promotions,
+      () => {}
+    );
+  }, [fetchSchemesResponse]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+
+  return config.loading ? (
+    <ActivityIndicator size={'large'} style={{ flex: 1 }} />
+  ) : (
+    <>
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <RNAnimated.FlatList
+        data={schemesList}
+        style={[globalStyles.mH12]}
+        onScroll={RNAnimated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: headerTransparentOnScroll,
+                },
+              },
+            },
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        contentContainerStyle={{
+          paddingBottom: globalStyles.pB100.paddingBottom,
+          paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
+          backgroundColor: colors['lightTheme'].background,
+        }}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <SchemesInfoCard
+            onPress={(id) => {
+              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
+                params: { id: id },
+              });
+            }}
+            schemeItem={item}
+          />
+        )}
+        keyExtractor={(item, index) => index.toString()}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.001}
+        ListFooterComponent={
+          config.paginatedLoading && <ActivityIndicator size={'large'} />
+        }
+        ListEmptyComponent={() => (
+          <EmptyStateView
+            icon={<SVGS.NoProduct />}
+            headerText={"Sorry! We coundn't find any schemes"}
+          />
+        )}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+      {totalManualSkuCounts > 0 && (
+        <ViewCart
+          totalSkuCounts={totalManualSkuCounts}
+          totalOrderValue={totalManualOrderValue}
+          onPress={navigateToCart}
+          disabled={totalManualSkuCounts === 0}
+          buttonText={Strings.ADD_TO_CART}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+        />
+      )}
+    </>
+  );
+};

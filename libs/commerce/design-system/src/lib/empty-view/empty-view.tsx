@@ -29,6 +29,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
 
   return (
     <View
+      // @ts-ignore
       style={{
         flex: 1,
         justifyContent: 'center',

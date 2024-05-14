@@ -37,7 +37,9 @@ export const LedgerDropDown: React.FC<LedgerDropDownProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',

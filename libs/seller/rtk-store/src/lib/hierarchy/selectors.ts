@@ -1,5 +1,5 @@
+import { store } from '../root';
 import { hierarchyAdapter } from './slice';
-import { RootState, store } from '@zonofi/seller-rtk-store';
 import { EntityId } from '@reduxjs/toolkit';
 
 export const hierarchySelectors = hierarchyAdapter.getSelectors(

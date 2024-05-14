@@ -43,7 +43,13 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
     icon?: any
   ) => {
     return (
-      <View style={[styles.detailsItem, { width: width }]}>
+      <View
+        style={[
+          styles.detailsItem,
+          // @ts-ignore
+          { width: width },
+        ]}
+      >
         <Text
           style={[
             styles.detailsHeading,
@@ -241,12 +247,15 @@ const styles = StyleSheet.create({
   logos: {
     flexDirection: 'row',
     justifyContent: 'center',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   logo1: {
+    // @ts-ignore
     marginRight: '2rem',
   },
   logo2: {
+    // @ts-ignore
     marginLeft: '2rem',
   },
   divider: {
@@ -261,23 +270,27 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   details: {
+    // @ts-ignore
     marginVertical: '2rem',
     alignItems: 'flex-start',
   },
   detailsRow1: {
     flexDirection: 'row',
     width: '100%',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   detailsRow2: {
     flexDirection: 'row',
     width: '100%',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   detailsRow3: {
     flexDirection: 'row',
     width: '100%',
     minHeight: 40,
+    // @ts-ignore
     marginBottom: '1rem',
   },
   detailsItem: {

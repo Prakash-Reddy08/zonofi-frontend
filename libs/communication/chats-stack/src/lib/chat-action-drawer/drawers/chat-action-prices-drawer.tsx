@@ -17,7 +17,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   PriceListMessageItem,
@@ -44,6 +43,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { isEmpty, isNaN } from 'lodash';
 import { DrawerWrapper } from '../drawer-wrapper';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductsList extends ProductVariants {
   newPrice?: string;
@@ -441,7 +441,7 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
         },
         body: {
           searchKey: searchKey,
-          customerId: customerId,
+          customerId: customerId || '',
           sortDirection: sortDirection,
           sortBy: sortBy,
           includeCfas: true,

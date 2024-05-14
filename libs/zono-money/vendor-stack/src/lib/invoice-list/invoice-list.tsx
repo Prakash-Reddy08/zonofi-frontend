@@ -32,7 +32,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { InvoiceNoRecordsFoundCard } from '@zonofi/zono-money-vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface

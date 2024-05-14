@@ -5,8 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
-import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
+import { ThemeContext, imagePicker, imageTitle, isWeb } from '@zonofi/shared';
 
 export default (props) => {
   const { workspaceData, updateWorkspaceDetails } = props;
@@ -16,7 +15,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const pickImage = async () => {
-    const media = await pickImagesWeb();
+    const media = await imagePicker();
     setImages(media);
     onUpload(media);
   };

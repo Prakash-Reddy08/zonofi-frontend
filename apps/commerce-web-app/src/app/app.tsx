@@ -1,20 +1,14 @@
 import React from 'react';
-import { Provider } from 'react-redux';
 import {
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  persistor,
-  store,
   updatePrincipalWorkspaceDetails,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
-import { fonts } from '../fonts';
-import { SafeAreaView } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const App = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -45,16 +39,7 @@ const App = () => {
     }
   }, [linkedWorkspace, loggedInUserType, selectedPrincipal, workspaceId]);
 
-  return (
-    <SafeAreaView style={{ height: '100%' }}>
-      <style type="text/css">{fonts}</style>
-      <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <AppNavigator />
-        </PersistGate>
-      </Provider>
-    </SafeAreaView>
-  );
+  return <AppNavigator />;
 };
 
 export default App;

@@ -7,13 +7,11 @@ import {
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
   InvoiceDownloadAction,
-} from '@zonofi/commerce-masters-stack';
-
+} from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -22,10 +20,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
 } from '@zonofi/shared';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getAppliedFilters,
@@ -38,6 +33,7 @@ import {
   useLazyGetInvoiceListQuery,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -160,12 +156,10 @@ export const InvoicesScreen: React.FC = () => {
       ...(invoiceStatus ? { invoiceStatus } : []),
       ...(inviteId ? { inviteId } : []),
       workspaceId: selectedPrincipal.sellerId,
-      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor' ?  { inviteId } : []),
+      ...(loggedInUserType === 'distributor'
+        ? { inviteId: selectedPrincipal.inviteId }
+        : []),
     };
-
-    // if (loggedInUserType === 'distributor') {
-    //   requestObject.inviteId = selectedPrincipal.inviteId;
-    // }
 
     if (invoiceStatus?.length > 0) {
       requestObject = {
@@ -235,7 +229,9 @@ export const InvoicesScreen: React.FC = () => {
     const payloadObj: searchInvoice = {
       workspaceId: selectedPrincipal.sellerId,
       searchKey: searchText,
-      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor' ?  { inviteId } : []),
+      ...(selectedPrincipal.inviteId && loggedInUserType === 'distributor'
+        ? { inviteId }
+        : []),
     };
 
     if (eventType === 'searchTerm') {
@@ -414,7 +410,10 @@ export const InvoicesScreen: React.FC = () => {
           }}
         >
           {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
-            <View style={{ height: '72vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

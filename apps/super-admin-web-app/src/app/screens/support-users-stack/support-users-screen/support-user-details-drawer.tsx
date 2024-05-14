@@ -6,13 +6,12 @@ import 'react-modern-drawer/dist/index.css';
 import { Modal, ScrollView } from 'react-native';
 import {
   TeamMember,
-  UserType,
+  useGetLoggedInUserType,
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SupportUserDetails } from './support-user-details';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ToastObj } from './supportUsersList';
 import TabNavigator from './TabNavigator';
 import DrawerHeader from './DrawerHeader';
@@ -106,7 +105,11 @@ export const SupportUserDetailsDrawer: React.FC<
             justifyContent: 'space-between',
           }}
         >
-          <ScrollView style={{ height: '84vh' }} contentContainerStyle={{}}>
+          <ScrollView
+            // @ts-ignore
+            style={{ height: '84vh' }}
+            contentContainerStyle={{}}
+          >
             <div>
               <SupportUserAssignedCustomers
                 teamInvitesList={teamInvitesList}

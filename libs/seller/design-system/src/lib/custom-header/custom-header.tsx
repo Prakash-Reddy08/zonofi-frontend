@@ -24,6 +24,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
+import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
@@ -34,6 +35,7 @@ import './custom-header.css';
 export type HeaderFeatures =
   | 'heading'
   | 'tabs'
+  | 'newTabs'
   | 'search'
   | 'filter'
   | 'columns'
@@ -43,6 +45,7 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
+  | 'edit'
   | 'msg'
   | 'customComponent'
   | 'allDivisions';
@@ -107,19 +110,21 @@ export interface CustomHeaderProps {
     isLoading?: boolean;
     placeholderText?: string;
     multipleKeys?: boolean;
-    custom?: React.ReactChild;
+    custom?: React.ReactNode;
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
   share?: JSX.Element;
-  extraJSXElements?: React.ReactChild[];
-  customComponents?: React.ReactChild[];
+  extraJSXElements?: React.ReactNode[];
+  customComponents?: React.ReactNode[];
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
   addMembersContent?: AddMembersContent;
   extraMessage?: string;
   listItemsDropDownData?: ListItemsDropDown;
+  toggleEdit?: () => void;
+  editEnable?: boolean;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -142,6 +147,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   addMembersContent,
   extraMessage,
   listItemsDropDownData,
+  toggleEdit,
+  editEnable,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -149,6 +156,55 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const [shareOpen, setShareOpen] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [popup, setPopup] = useState({
+    active: false,
+    id: '',
+  });
+
+  const getToolTip = (content: JSX.Element, title: string) => (
+    <CustomPopUp
+      icon={content}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      open={popup.active}
+      boxShadow={false}
+      onOpen={() => {
+        setPopup({ id: title, active: true });
+      }}
+      onClose={() => {
+        setPopup({ id: '', active: false });
+      }}
+      content={
+        <span
+          style={{
+            backgroundColor: '#9399b0',
+            color: colors.white.color,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+            fontWeight: 600,
+            paddingLeft: 4,
+            paddingRight: 4,
+            paddingTop: 1.1,
+            paddingBottom: 1.8,
+            zIndex: 1000000,
+          }}
+        >
+          {title}
+        </span>
+      }
+      padding={'5px'}
+      borderRadius={6}
+      border={{
+        borderRadius: 6,
+      }}
+      containerStyles={{ borderRadius: 6, zIndex: 1000000 }}
+      arrowStyles={{ marginTop: 4 }}
+    />
+  );
+
+  const isEditActive =
+    popup.active || editEnable || popup.id === 'Edit Categories';
 
   const features = [
     {
@@ -209,6 +265,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           setSelectedTab={tabs.setSelectedTab}
           dropDownTabs={tabs.dropDownTabs ?? []}
           listItemsData={listItemsDropDownData}
+        />
+      ) : null,
+    },
+    {
+      id: 'newTabs',
+      content: tabs ? (
+        <NewSwitchTabs
+          tabs={tabs.tabContent}
+          selectedTab={tabs.selectedTab}
+          setSelectedTab={tabs.setSelectedTab}
         />
       ) : null,
     },
@@ -278,6 +344,37 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         </View>
       ) : null,
+    },
+    {
+      id: 'edit',
+      content: getToolTip(
+        <div
+          style={{
+            height: 38,
+            marginRight: 2,
+            width: 38,
+            borderRadius: 5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: isEditActive ? 1.2 : 0,
+            ...(isEditActive ? { borderStyle: 'solid' } : {}),
+            backgroundColor: isEditActive ? '#e8f4fb' : 'transparent',
+            borderColor: isEditActive ? '#78c4ef' : 'transparent',
+          }}
+          onClick={() => toggleEdit && toggleEdit()}
+        >
+          <CustomSvg
+            svg={Z_SVGS.PencilLarge}
+            colors={{
+              fill: isEditActive ? '#33A7E8' : '#8691a3',
+            }}
+            height={25}
+            width={25}
+          />
+        </div>,
+        'Edit Categories'
+      ),
     },
     {
       id: 'calendar',
@@ -390,7 +487,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading ? '100' : '50';
+  const containerHeight = subHeading ? 100 : 50;
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>
@@ -442,6 +539,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // @ts-ignore
     maxWidth: '110vw',
     paddingVertical: 5,
   },
@@ -469,10 +567,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
+    // @ts-ignore
     cursor: 'pointer',
   },
   margin: {
     marginHorizontal: 6,
+  },
+  toolTip: {
+    height: 38,
+    marginRight: 2,
+    width: 38,
+    borderRadius: 5,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

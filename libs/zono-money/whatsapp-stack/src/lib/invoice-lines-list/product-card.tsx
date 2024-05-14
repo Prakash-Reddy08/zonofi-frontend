@@ -1,9 +1,5 @@
-import {
-  Theme,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import { InvoiceLine } from '@zonofi/zono-money-store';
 import React from 'react';
 import Icon from 'react-native-easy-icon';

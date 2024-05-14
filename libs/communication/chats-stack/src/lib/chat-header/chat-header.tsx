@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import {
@@ -9,20 +9,13 @@ import {
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ChannelDetailsTabs,
-  titleTruncate,
-  ChannelTypeEnum,
-  ThemeContext,
-} from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
+import { titleTruncate, ChannelTypeEnum, ThemeContext } from '@zonofi/shared';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { Tooltip } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface ChatHeaderProps {
-  openDetailsDrawer: (val: ChannelDetailsTabs) => void;
+  openDetailsDrawer: () => void;
 }
 
 function toTitleCase(str = '') {
@@ -34,7 +27,6 @@ function toTitleCase(str = '') {
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
-  const loggedInUserType = useGetLoggedInUserType();
   const channel = useAppSelector(getCurrentChannel);
   const uuid = useAppSelector(getUserData).id;
   const {
@@ -91,16 +83,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { theme } = useContext(ThemeContext);
 
   return (
-    <div
-      className="pn-header"
-      onClick={
-        isApp
-          ? () => {
-              openDetailsDrawer(ChannelDetailsTabs.ABOUT);
-            }
-          : null
-      }
-    >
+    <div className="pn-header">
       <div className="pn-header__left">
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
@@ -142,7 +125,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
-              openDetailsDrawer(ChannelDetailsTabs.ABOUT);
+              openDetailsDrawer();
             }}
             className="pn-header__right__button"
           >

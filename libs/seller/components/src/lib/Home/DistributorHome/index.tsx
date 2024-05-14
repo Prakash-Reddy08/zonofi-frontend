@@ -13,12 +13,7 @@ import {
   useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  getFormattedAmount,
-  getCalculatedAmount,
-  getConfigValue,
-} from '@zonofi/shared';
+import { ThemeContext, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -35,6 +30,7 @@ import PendingInvite from '../../PendingInvite/PendingInvite';
 import { AcceptInviteModal } from '../AcceptInviteModal';
 import MFAEnabledModal from '../MFAEnabledModal';
 import { KeyboardShortcutInfo } from '../../KeyboardShortcutInfo';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -98,6 +94,8 @@ export const DistributorHome: React.FC = () => {
 
     fetchCumulativeOrders({
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      sellerWorkspaceId:
+        linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
       params: {
         customerWorkspaceId: workspaceId,
       },
@@ -246,6 +244,7 @@ export const DistributorHome: React.FC = () => {
       colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
+      // @ts-ignore
       style={{
         flex: 1,
         maxHeight: '100vh',
@@ -404,6 +403,7 @@ export const DistributorHome: React.FC = () => {
 const styles = StyleSheet.create({
   videoContainer: {
     display: 'flex',
+    // @ts-ignore
     minHeight: '25vh',
     width: '100%',
     marginBottom: 10,

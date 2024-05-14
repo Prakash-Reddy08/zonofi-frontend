@@ -24,6 +24,7 @@ import {
   ListOrderRequest,
   useOrdersFiltersMutation,
   OrderFilterRequest,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -45,7 +46,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
-  useGetLoggedInUserType,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
@@ -56,9 +56,9 @@ import {
   CreateOrderDropdown,
   OrdersList,
   PoOrdersList,
-  SummaryCardHeader,
   PoorderSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-orders-stack';
+import { SummaryCardHeader } from '@zonofi/commerce-common';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -769,7 +769,10 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ height: '72vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '72vh' }}
+              >
                 <TableSkeleton
                   // columnCount={Object?.keys(columnConfig)?.length}
                   columnCount={5}
@@ -799,7 +802,10 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ height: '72vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

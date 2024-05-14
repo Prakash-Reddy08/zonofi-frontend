@@ -3,14 +3,15 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './message-item.scss';
 import { usePubNub } from 'pubnub-react';
-import { isOwnMessage } from '@zonofi/communication-components';
+import { setMessageSeen } from '@zonofi/communication-components';
 import { MessageType } from '@zonofi/shared';
 import { ForwardMessage } from '../forward-message';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from './message-content';
+import { isOwnMessage } from '@zonofi/pubnub-common';
 
 interface MessageItemProps {
   envelope: MessageEnvelope;
@@ -26,15 +27,8 @@ interface MessageItemProps {
   ) => void;
 }
 
-export const MessageItem: React.FC<MessageItemProps> = ({
-  envelope,
-  isSubMessage = false,
-  scrollToBottom,
-  allowActions = false,
-  scrollToItem,
-  addReaction,
-  removeReaction,
-}) => {
+export const MessageItem: React.FC<MessageItemProps> = (props) => {
+  const { envelope, scrollToItem, allowActions } = props;
   const pubnub = usePubNub();
 
   const [openForwardModal, setOpenForwardModal] = useState(false);
@@ -43,6 +37,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const { message, timetoken, actions } = envelope || {};
+
+  useEffect(() => {
+    setMessageSeen(pubnub, envelope, currentChannel.id);
+  }, []);
+
   const { type, sId, _id, rFor } = message || {};
 
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -50,15 +49,14 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
 
-  const isValidMessageType = Object.values(MessageType).includes(type);
-
-  if (!isValidMessageType) return null;
+  // const isValidMessageType = Object.values(MessageType).includes(type);
 
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(sId, currentChannel);
 
-  const allowMessageActions =
-    allowActions && ![MessageType.ORDER, MessageType.PRICE_LIST].includes(type);
+  // if (!isValidMessageType) return <UnknownMessage />;
+
+  // if (isInvalidData(message)) return <div>Invalid Message Data</div>;
 
   return (
     <>
@@ -66,16 +64,14 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         className={getElementClass('pn-msg', isOwn)}
         key={timetoken}
         data-key={_id}
-        onClick={() => scrollToItem(rFor)}
+        onClick={() => scrollToItem && scrollToItem(rFor)}
       >
         {isIssueThread && <div className="issue-thread-marker" />}
         <div className={getElementClass('message-container', isOwn)}>
           <MessageContent
+            {...props}
             pubnub={pubnub}
-            envelope={envelope}
-            isSubMessage={isSubMessage}
-            scrollToBottom={scrollToBottom}
-            allowActions={allowMessageActions}
+            allowActions={!isIssueThread && allowActions}
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
             messageActionsProps={{
@@ -83,8 +79,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               setAddThreadMembersDrawerOpen,
               setOpenForwardModal,
             }}
-            addReaction={addReaction}
-            removeReaction={removeReaction}
           />
         </div>
       </div>
@@ -99,7 +93,6 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         onClose={() => {
           setAddThreadMembersDrawerOpen(false);
         }}
-        tabSelection="customers"
         displayMessage={<MessageItem envelope={envelope} />}
       />
     </>

@@ -76,7 +76,11 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
           />
         </View>
         <View style={styles.container}>
-          <img src={PNGS.MFAEnabled} style={styles.img} />
+          <img
+            src={PNGS.MFAEnabled}
+            // @ts-ignore
+            style={styles.img}
+          />
           <Text style={[styles.title, { ...theme.fontConfig.bold }]}>
             {Strings.PRINCIPAL_MFA_ENABLED.replace('X', selectedInviteeName)}
           </Text>
@@ -162,6 +166,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
+    // @ts-ignore
     marginVertical: '2rem',
     justifyContent: 'center',
     alignItems: 'center',
@@ -170,6 +175,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     marginBottom: '2rem',
   },
   title: {

@@ -31,11 +31,11 @@ import {
   getWorkspace,
   useAppSelector,
   useGenerateOtifRecivedOrdersReportMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SortTerm } from './WrapperComponent';
 import { formatDate } from './OTIFChart';
 import { View } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCalculatedValue } from '@zonofi/shared';
 import _ from 'lodash';
 

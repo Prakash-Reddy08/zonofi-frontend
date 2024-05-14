@@ -86,7 +86,7 @@ export interface UnpaidItemInvoice {
 export interface DropDownOptions {
   mainText: any;
   subText?: string;
-  icon?: React.ReactChild;
+  icon?: React.ReactNode;
   id: string;
   slug?: any;
   textStyle?: StyleProp<TextStyle>;

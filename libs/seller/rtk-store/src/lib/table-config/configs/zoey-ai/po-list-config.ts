@@ -1,4 +1,4 @@
-import { ColumnConfig, ZoeyPOListColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ZoeyPOListColumnKey } from '../../model';
 
 export const zoeyPOListConfig: Record<ZoeyPOListColumnKey, ColumnConfig> = {
   poNo: {
@@ -20,5 +20,8 @@ export const zoeyPOListConfig: Record<ZoeyPOListColumnKey, ColumnConfig> = {
     field: 'orderedValue',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
+  },
+  action: {
+    name: '',
   },
 };

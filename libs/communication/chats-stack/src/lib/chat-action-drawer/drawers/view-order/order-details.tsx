@@ -12,17 +12,16 @@ import _ from 'lodash';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   ProductVariants,
+  UpdateOrderRequest,
   getConfigByTableKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  useGetIsUserPermitted,
   useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';
@@ -49,6 +48,11 @@ interface OrderDetailsProps {
   orderId: string;
   onCloseActionDrawer: () => void;
   notifyToBuyerFlag: boolean;
+  selectedPoLineId: string;
+  setSelectedPoLineId: (val: string) => void;
+  isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
 }
 
 export const OrderDetails: React.FC<OrderDetailsProps> = ({
@@ -73,6 +77,11 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   orderId,
   onCloseActionDrawer,
   notifyToBuyerFlag,
+  selectedPoLineId,
+  setSelectedPoLineId,
+  isZoAIScreen,
+  onOrderAccept,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
@@ -81,10 +90,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const [selectedTab, setSelectedTab] = useState('products');
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
   const [highlightBtn, setHighlightBtn] = useState<
     'approve' | 'notify' | undefined
   >(undefined);
+  const [activeRowInput, setActiveRowInput] = useState<number>(0);
+  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
+    'price'
+  );
+  const [deletedRowInput, setDeletedRowInput] = useState(-1);
 
   const columnConfigOrder = useAppSelector(
     getConfigByTableKey('chatActionViewOrder')
@@ -118,11 +131,6 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       }
     }
   };
-
-  const [activeRowInput, setActiveRowInput] = useState<number>(0);
-  const [activeInputType, setActiveInputType] = useState<'price' | 'quantity'>(
-    'price'
-  );
 
   const handleKeyPress = (
     itemIndex: number,
@@ -172,20 +180,23 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         setActiveInputType('quantity');
       }
     } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
       if (itemIndex === 0) {
         return;
       }
       const nextIndex = itemIndex - 1;
       setActiveRowInput(nextIndex);
     } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
       if (itemIndex === filteredData?.length - 1) {
         return;
       }
       const nextIndex = itemIndex + 1;
       setActiveRowInput(nextIndex);
     } else if (event.key === 'Delete') {
-      const item = data?.[itemIndex];
+      const item = filteredData?.[activeRowInput];
       setEditLineId(item?.productVariantId || item?.poFileLineId || '');
+      setDeletedRowInput(itemIndex);
       onDelete();
     } else if (event.code === 'KeyR') {
       event.preventDefault();
@@ -194,12 +205,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         let val = selectedLine?.productVariantId
           ? selectedLine?.title
           : selectedLine?.uploadedProductName;
-        let poFileLineId = selectedLine.poFileLineId || '';
         setSearchKey(val);
         setSearchActive(true);
         searchInputRef?.current?.focus();
-        setSelectedPoLineId(poFileLineId);
+        setSelectedPoLineId(selectedLine.poFileLineId || '');
         onSearchHandler(val);
+        setEditLineId(
+          selectedLine?.productVariantId || selectedLine?.poFileLineId || ''
+        );
       }
     } else if (event.ctrlKey && event.code === 'KeyF') {
       event.preventDefault();
@@ -215,6 +228,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   const { action, ...rest } = columnConfigOrder;
   const viewConfig = { ...rest };
   const columnConfig = allowEdit ? columnConfigOrder : viewConfig;
+
+  console.log('columnConfig: ', columnConfig);
 
   const tabData: Record<string, JSX.Element> = {
     products: (
@@ -232,7 +247,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         onSave={onSave}
         editLineId={editLineId}
         setEditLineId={setEditLineId}
-        onDelete={onDelete}
+        onDelete={() => {
+          setDeletedRowInput(activeRowInput);
+          onDelete();
+        }}
         saveLoading={saveLoading}
         isEdit={allowEdit}
         activeRowInput={activeRowInput}
@@ -246,7 +264,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       <OrderRawData
         poFileId={data?.poFileId}
         customerId={customerId}
-        lines={data?.lines}
+        lines={filteredData}
       />
     ),
     statusHistory: <div>Status History</div>,
@@ -296,25 +314,21 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     return false;
   }, [loggedInUser, data?.status, isCFAPermittedToCreateOrder, editLineId]);
 
-  // useEffect(() => {
-  //   const handleKeyEvents = (event) => {
-  //     if (event.shiftkey && event.key === 'Tab') {
-  //     } else if (event.key === 'Tab') {
-  //       event.preventDefault();
-  //       if (highlightBtn === 'approve') {
-  //         setHighlightBtn('notify');
-  //       } else if (highlightBtn === 'notify') {
-  //         setHighlightBtn(undefined);
-  //       }
-  //     }
-  //   };
-  //   if (highlightBtn !== undefined) {
-  //     document.addEventListener('keydown', handleKeyEvents);
-  //   }
-  //   return () => {
-  //     document.removeEventListener('keydown', handleKeyEvents);
-  //   };
-  // }, [highlightBtn]);
+  const showNotify = useMemo(() => {
+    return shouldApproveBeRendered && ['AddingItems'].includes(data?.status);
+  }, [shouldApproveBeRendered, data?.status]);
+
+  useEffect(() => {
+    if (deletedRowInput !== -1) {
+      if (deletedRowInput === filteredData?.length) {
+        setActiveRowInput(filteredData?.length - 1);
+      } else {
+        setActiveRowInput(deletedRowInput);
+      }
+      setActiveInputType('price');
+      setDeletedRowInput(-1);
+    }
+  }, [filteredData]);
 
   return _.isEmpty(data) ? (
     <section className="main-section">
@@ -401,7 +415,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
                 {productsList?.map((x) => (
                   <ProductCard
                     product={x}
-                    lines={data?.lines}
+                    lines={filteredData}
                     poFileLineId={selectedPoLineId}
                     onAddNewProduct={() => {
                       onAddNewProduct(x);
@@ -440,6 +454,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       </section>
       {shouldApproveBeRendered && (
         <ApproveFooter
+          orderSummaryDetails={{
+            netOrderValue: data?.totalWithTax,
+            schemeSavings: data?.discount,
+          }}
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
           orderId={orderId}
@@ -447,6 +465,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           notifyToBuyerFlag={notifyToBuyerFlag}
           highlightBtn={highlightBtn}
           keyboardHandler={handleKeyPress}
+          showNotify={showNotify}
+          onSave={onSave}
+          lineData={data}
+          isZoAIScreen={isZoAIScreen}
+          onOrderAccept={onOrderAccept}
+          editOrderInParentDrawer={editOrderInParentDrawer}
         />
       )}
     </>

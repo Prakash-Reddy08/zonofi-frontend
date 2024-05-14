@@ -24,7 +24,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 
 interface Data {
   id: string;
@@ -216,7 +216,10 @@ export const ConfigCustomersScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
-        <View style={{ height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
@@ -263,7 +266,9 @@ export const ConfigCustomersScreen: React.FC = () => {
 
 export default ConfigCustomersScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,

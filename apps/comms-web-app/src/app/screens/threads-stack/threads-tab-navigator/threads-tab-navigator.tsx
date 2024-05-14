@@ -7,11 +7,12 @@ import {
   closeChatActionDrawer,
   dispatch,
   getThreadTabNavigationValue,
+  updateCurrentChannel,
   updateThreadTabNavigationValue,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import './threads-tab-navigator.scss';
 
 const ThreadsTabNavigator: React.FC = () => {
@@ -77,7 +78,7 @@ const ThreadsTabNavigator: React.FC = () => {
       onChange={(e, newVal: ChannelTypeEnum) => {
         dispatch(updateThreadTabNavigationValue(newVal));
         dispatch(closeChatActionDrawer());
-        // setTabValue(newVal);
+        dispatch(updateCurrentChannel(''));
       }}
       sx={{
         '& .MuiTabs-flexContainer': {

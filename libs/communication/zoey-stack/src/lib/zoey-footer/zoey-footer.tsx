@@ -18,7 +18,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/comms-helpers';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 import { usePubNub } from 'pubnub-react';
 
 export const ZoeyFooter: React.FC = () => {
@@ -29,7 +29,8 @@ export const ZoeyFooter: React.FC = () => {
   const [loader, setLoader] = useState(false);
 
   const userDetails = useAppSelector(getUserData);
-  const zoeyChannel = useAppSelector(getZoeyChannel);
+  const userId = userDetails?.id;
+  const zoeyChannel = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
   const { publishMessage } = usePublishMessage(pubnub);
 
   const sendMessage = async () => {
@@ -52,6 +53,7 @@ export const ZoeyFooter: React.FC = () => {
           id: userDetails?.id,
         },
         chnType: 'zo.ai',
+        isZoey: true,
         _v: 2,
       } as MessagePayload;
       setLoader(true);

@@ -18,7 +18,7 @@ import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
 import { ShimmerText } from '@zonofi/shared';
 import { fontConfig, colors } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject } from '@zonofi/shared';
 
 const getStatusStyle = (paymentStatus: any) => {
   switch (paymentStatus) {

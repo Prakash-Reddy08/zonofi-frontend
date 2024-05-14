@@ -26,7 +26,7 @@ import {
   ResizeImages,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, WarningModal } from '@zonofi/shared';
 import {
   useLazyDeleteDocumentQuery,
   useUploadWorkspaceDocumentsMutation,
@@ -36,7 +36,6 @@ import {
   useLazyGetDocumentsQuery,
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
-import { WarningModal } from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -494,13 +493,17 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       </View>
       <WarningModal
         open={openWarningModal}
-        warningText={''}
-        warningMessage={renderWarningMessage}
-        buttonText={'Remove'}
-        onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() => {
-          handleDeleteDocument();
+        heading={''}
+        content={renderWarningMessage}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
         }}
+        primaryButton={{
+          text: 'Remove',
+          onPress: handleDeleteDocument,
+        }}
+        onClose={() => setOpenWarningModal(false)}
       />
     </>
   );

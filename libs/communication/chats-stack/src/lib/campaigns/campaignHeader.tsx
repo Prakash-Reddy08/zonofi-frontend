@@ -1,7 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomPopUp, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 
-import { StylesObj, StylesObject } from './campaigns';
+import {
+  StylesObj,
+  StylesObject,
+  elementEnum,
+  CanvasBackground,
+} from './campaigns';
 import {
   View,
   Text,
@@ -12,6 +17,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
+import _ from 'lodash';
 
 interface CampaignHeaderProps {
   setArrayObjectsLayer: React.Dispatch<React.SetStateAction<StylesObj[]>>;
@@ -24,6 +30,9 @@ interface CampaignHeaderProps {
   setTab: React.Dispatch<React.SetStateAction<string>>;
   selectedStyles: StylesObject;
   handleStyleChange: (selectedObject: StylesObj) => void;
+  setSelectedElementType: React.Dispatch<React.SetStateAction<elementEnum>>;
+  selectedElementType: elementEnum;
+  backgroundCanvasImage: CanvasBackground;
 }
 
 const alignments = ['left', 'right', 'center'];
@@ -39,6 +48,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setTab,
   selectedStyles,
   handleStyleChange,
+  setSelectedElementType,
+  selectedElementType,
+  backgroundCanvasImage,
 }) => {
   const [color, setColor] = useState('');
   const [fontSize, setFotSize] = useState(
@@ -52,6 +64,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const [colorsActive, setColorsActive] = useState(false);
   const [backgroundsActive, setBackgroundsActive] = useState(false);
   const [fontFamilyActive, setFontFamilyActive] = useState(false);
+  const [backgroundImageActive, setBackgroundImageActive] =  useState(false);
+  const [resizeActive, setResizeActive] = useState(false);
 
   const { theme } = currentTheme;
 
@@ -59,7 +73,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     id: '',
     active: false,
   });
-  
+
   let index;
   if (selectedObject) {
     index = arrayObjectsLayer.findIndex(
@@ -75,19 +89,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   useEffect(() => {
     setFotSize(Number(selectedObject?.fontSize ?? 16));
   }, [selectedStyles, selectedObject]);
-
-  const removeItem = () => {
-    if (selectedObject) {
-      const updateArray = arrayObjectsLayer.filter(
-        (each) => each.id !== selectedObject.id
-      );
-
-      setArrayObjectsLayer(updateArray);
-      setHistory((prevHistory) => prevHistory.concat([updateArray]));
-      setindexHistory((prevIndex) => prevIndex + 1);
-      setSelectedObject(null);
-    }
-  };
 
   const setUnderline = (underline) => {
     if (arrayObjectsLayer[index]) {
@@ -105,7 +106,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const ChangeFontSize = (fontText: string, fontSize_?: number) => {
     if (arrayObjectsLayer[index]) {
       const updateObject = { ...arrayObjectsLayer[index] };
-      const prev = updateObject.fontSize ?? fontSize;
+      const prev = updateObject.fontSize
+        ? Math.ceil(updateObject.fontSize)
+        : Math.ceil(fontSize);
       if (prev > 6 && fontText === 'Decrement') {
         updateObject.fontSize = prev - 2;
         setFotSize(prev - 2);
@@ -272,363 +275,460 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     />
   );
 
-  return (
-    <View style={styles.header}>
-      <Hoverable>
-        {({ hovered }) => (
-          <TouchableOpacity
-            style={{
-              ...styles.fontFamilyPicker,
-              ...{
-                backgroundColor: fontFamilyActive
-                  ? '#e2e5e6'
-                  : hovered
-                  ? '#f3f2f5'
-                  : 'transparent',
-              },
-            }}
-            onPress={() => {
-              setTab('TEXT');
-              setSelectedSidebar('');
-              setColorsActive(false);
-              setFontFamilyActive(!fontFamilyActive);
-              setBackgroundsActive(false);
-            }}
-          >
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-              }}
-            >
-              {selectedObject?.fontFamily ?? 'Arial'}
-            </Text>
-            <Icon name="down" type="antdesign" size={10} color="#10171a" />
-          </TouchableOpacity>
-        )}
-      </Hoverable>
-
-      <View style={[styles.fontSizeContainer]}>
-        {getToolTip(
+  const renderBackgroundColorTool = () =>
+    getToolTip(
+      <div
+        style={{
+          ...styles.styleButton,
+          ...(backgroundsActive
+            ? styles.activeStyleButton
+            : {
+                backgroundColor:
+                  popup.id === 'Background Colour' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              }),
+          ...{ height: 25, width: 25 },
+        }}
+        onClick={() => {
+          setTab('');
+          setBackgroundsActive(!backgroundsActive);
+          setBackgroundImageActive(false)
+          setResizeActive(false)
+          setSelectedSidebar('backgrounds');
+          setColorsActive(false);
+          setFontFamilyActive(false);
+          // handleColorChange(color);
+        }}
+      >
+        {!_.isEmpty(backgroundCanvasImage?.backgroundColor) ? (
           <div
-            onClick={() => ChangeFontSize('Decrement')}
             style={{
-              ...styles.fontSizeButton,
-              ...{
-                borderRightColor: '#cfd1d5',
-                borderRightStyle: 'solid',
-                borderRightWidth: 1,
-                borderTopLeftRadius: 5,
-                borderBottomLeftRadius: 5,
-                backgroundColor:
-                  popup.id === 'Decrease Font Size' && popup.active
-                    ? '#f3f2f5'
-                    : 'transparent',
-              },
+              ...styles.imageStyles,
+              ...{ backgroundColor: backgroundCanvasImage?.backgroundColor },
             }}
-          >
-            <Text style={{ fontSize: 18, marginTop: -2 }}>-</Text>
-          </div>,
-          'Decrease Font Size'
-        )}
-        {getToolTip(
-          <TextInput
-            style={[
-              styles.fontSizeText,
-              {
-                height: 30,
-                fontSize: 16,
-                fontFamily: theme.text.primary,
-                backgroundColor:
-                  popup.id === 'Font Size' && popup.active
-                    ? '#f3f2f5'
-                    : 'transparent',
-              },
-            ]}
-            value={fontSize?.toString()}
-            editable={true}
-            onChangeText={(text) => {
-              const filteredInput = text.replace(/\D/g, '');
-              const results =
-                Number(filteredInput) < 99 ? Number(filteredInput) : 98;
-              ChangeFontSize('Manual', results);
-            }}
-          />,
-          'Font Size'
-        )}
-        {getToolTip(
-          <div
-            onClick={() => ChangeFontSize('Increment')}
-            style={{
-              ...styles.fontSizeButton,
-              ...{
-                borderLeftColor: '#cfd1d5',
-                borderLeftStyle: 'solid',
-                borderLeftWidth: 1,
-                borderTopRightRadius: 5,
-                borderBottomRightRadius: 5,
-                backgroundColor:
-                  popup.id === 'Increase Font Size' && popup.active
-                    ? '#f3f2f5'
-                    : 'transparent',
-              },
-            }}
-          >
-            <Text style={{ fontSize: 18, marginTop: -2 }}>+</Text>
-          </div>,
-          'Increase Font Size'
-        )}
-      </View>
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...(backgroundsActive
-              ? styles.activeStyleButton
-              : {
-                  backgroundColor:
-                    popup.id === 'Backgrounds' && popup.active
-                      ? '#f3f2f5'
-                      : 'transparent',
-                }),
-            ...{ height: 25, width: 25 },
-          }}
-          onClick={() => {
-            setBackgroundsActive(!backgroundsActive);
-            setSelectedSidebar('backgrounds');
-            setColorsActive(false);
-            setFontFamilyActive(false);
-            // handleColorChange(color);
-          }}
-        >
-          <Icon
-            name="background-color"
-            type="foundation"
-            size={22}
-            color={theme.text.primary}
-            style={{ marginTop: -7 }}
           />
+        ) : !_.isEmpty(backgroundCanvasImage?.backgroundGradientString) ? (
           <div
             style={{
-              ...styles.colorContainer,
+              ...styles.imageStyles,
               ...{
-                background:
-                  'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
+                background: backgroundCanvasImage?.backgroundGradientString,
               },
             }}
           />
-        </div>,
-        'Backgrounds'
-      )}
-
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...(colorsActive
-              ? styles.activeStyleButton
-              : {
-                  backgroundColor:
-                    popup.id === 'Text Colour' && popup.active
-                      ? '#f3f2f5'
-                      : 'transparent',
-                }),
-            ...{ height: 25, width: 25 },
-          }}
-          onClick={() => {
-            setColorsActive(!colorsActive);
-            setBackgroundsActive(false);
-            setSelectedSidebar('colors');
-            setFontFamilyActive(false);
-            handleColorChange(color);
-          }}
-        >
+        ) : (
           <Image
-            source={{ uri: SHARED_SVGS.TextColor }}
-            style={{ width: 24, height: 18 }}
+            source={{ uri: SHARED_SVGS.ColorPicker }}
+            style={styles.imageStyles}
           />
-          {color?.length > 0 ? (
-            <View style={[styles.colorPreview, { backgroundColor: color }]} />
-          ) : (
-            <div
+        )}
+      </div>,
+      'Background Colour'
+    );
+
+  const renderPhotoEditTool = () =>
+    getToolTip(
+      <div
+        style={{
+          ...styles.styleButton,
+          ...(backgroundImageActive
+            ? styles.activeStyleButton
+            : {
+                backgroundColor:
+                  popup.id === 'Background Image' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              }),
+          ...{ height: 25, width: 25 },
+        }}
+        onClick={() => {
+          setTab('');
+          setBackgroundImageActive(!backgroundImageActive)
+          setBackgroundsActive(false);
+          setResizeActive(false)
+          setSelectedSidebar('backgroundImage');
+          setColorsActive(false);
+          setFontFamilyActive(false);
+        }}
+      >
+        {!_.isEmpty(backgroundCanvasImage?.backgroundImage) ? (
+          <img
+            style={styles.imageStyles}
+            src={backgroundCanvasImage?.backgroundImage}
+            alt=""
+          />
+        ) : (
+          <Image
+            source={{ uri: SHARED_SVGS.PhotoIcon }}
+            style={{height: 29, width: 29}}
+          />
+        )}
+      </div>,
+      'Background Image'
+    );
+
+  const renderResizeTool = () =>
+    getToolTip(
+      <div
+        style={{
+          ...styles.styleButton,
+          ...(resizeActive
+            ? styles.activeStyleButton
+            : {
+                backgroundColor:
+                  popup.id === 'Resize' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              }),
+          ...{ height: 25, width: 24 },
+        }}
+        onClick={() => {
+          setTab('');
+          setBackgroundsActive(false);
+          setSelectedSidebar('resize');
+          setColorsActive(false);
+          setFontFamilyActive(false);
+          setResizeActive(!resizeActive)
+
+        }}
+      >
+        <Icon
+          name="size-fullscreen"
+          type="simple-line-icon"
+          size={18}
+          color="#10171a"
+          style={{height: 26, width: 18 , display: 'flex', alignItems: 'center'}}
+        />
+      </div>,
+      'Resize'
+    );
+
+  const tools = {
+    [elementEnum.IMAGE]: null,
+    [elementEnum.TEXT]: (
+      <>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
               style={{
-                ...styles.colorContainer,
+                ...styles.fontFamilyPicker,
                 ...{
-                  background:
-                    'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
+                  backgroundColor: fontFamilyActive
+                    ? '#e2e5e6'
+                    : hovered
+                    ? '#f3f2f5'
+                    : 'transparent',
                 },
               }}
-            />
+              onPress={() => {
+                setTab('');
+                setSelectedSidebar('fontFamily');
+                setColorsActive(false);
+                setFontFamilyActive(!fontFamilyActive);
+                setBackgroundsActive(false);
+              }}
+            >
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                }}
+              >
+                {selectedObject?.fontFamily ?? 'Arial'}
+              </Text>
+              <Icon name="down" type="antdesign" size={10} color="#10171a" />
+            </TouchableOpacity>
           )}
-        </div>,
-        'Text Colour'
-      )}
+        </Hoverable>
 
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...(selectedObject?.fontStyle === 'bold'
-              ? styles.activeStyleButton
-              : {
+        <View style={[styles.fontSizeContainer]}>
+          {getToolTip(
+            <div
+              onClick={() => ChangeFontSize('Decrement')}
+              style={{
+                ...styles.fontSizeButton,
+                ...{
+                  borderRightColor: '#cfd1d5',
+                  borderRightStyle: 'solid',
+                  borderRightWidth: 1,
+                  borderTopLeftRadius: 5,
+                  borderBottomLeftRadius: 5,
                   backgroundColor:
-                    popup.id === 'Bold' && popup.active
+                    popup.id === 'Decrease Font Size' && popup.active
                       ? '#f3f2f5'
                       : 'transparent',
-                }),
-          }}
-          onClick={() => {
-            changeStyle(
-              selectedObject?.fontStyle === 'bold' ? 'normal' : 'bold'
-            );
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.BoldText }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Bold'
-      )}
-
-      {getToolTip(
-        <div
-          onClick={() =>
-            changeStyle(
-              arrayObjectsLayer[index] &&
-                arrayObjectsLayer[index].fontStyle === 'italic'
-                ? 'normal'
-                : 'italic'
-            )
-          }
-          style={{
-            ...styles.styleButton,
-            ...(arrayObjectsLayer[index] &&
-            arrayObjectsLayer[index].fontStyle === 'italic'
-              ? styles.activeStyleButton
-              : {
+                },
+              }}
+            >
+              <Text style={{ fontSize: 18, marginTop: -2 }}>-</Text>
+            </div>,
+            'Decrease Font Size'
+          )}
+          {getToolTip(
+            <TextInput
+              style={[
+                styles.fontSizeText,
+                {
+                  height: 30,
+                  fontSize: 16,
+                  fontFamily: theme.text.primary,
                   backgroundColor:
-                    popup.id === 'Italics' && popup.active
+                    popup.id === 'Font Size' && popup.active
                       ? '#f3f2f5'
                       : 'transparent',
-                }),
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.ItalicText }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Italics'
-      )}
-
-      {getToolTip(
-        <div
-          onClick={() =>
-            setUnderline(
-              arrayObjectsLayer[index] &&
-                arrayObjectsLayer[index].textDecoration === 'underline'
-                ? ''
-                : 'underline'
-            )
-          }
-          style={{
-            ...styles.styleButton,
-            ...(arrayObjectsLayer[index] &&
-            arrayObjectsLayer[index].textDecoration === 'underline'
-              ? styles.activeStyleButton
-              : {
+                },
+              ]}
+              value={Math.ceil(fontSize)?.toString()}
+              editable={true}
+              onChangeText={(text) => {
+                const filteredInput = text.replace(/\D/g, '');
+                const results =
+                  Number(filteredInput) < 99 ? Number(filteredInput) : 98;
+                ChangeFontSize('Manual', results);
+              }}
+            />,
+            'Font Size'
+          )}
+          {getToolTip(
+            <div
+              onClick={() => ChangeFontSize('Increment')}
+              style={{
+                ...styles.fontSizeButton,
+                ...{
+                  borderLeftColor: '#cfd1d5',
+                  borderLeftStyle: 'solid',
+                  borderLeftWidth: 1,
+                  borderTopRightRadius: 5,
+                  borderBottomRightRadius: 5,
                   backgroundColor:
-                    popup.id === 'Underline' && popup.active
+                    popup.id === 'Increase Font Size' && popup.active
                       ? '#f3f2f5'
                       : 'transparent',
-                }),
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.UnderLineText }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Underline'
-      )}
+                },
+              }}
+            >
+              <Text style={{ fontSize: 18, marginTop: -2 }}>+</Text>
+            </div>,
+            'Increase Font Size'
+          )}
+        </View>
+        {getToolTip(
+          <div
+            style={{
+              ...styles.styleButton,
+              ...(colorsActive
+                ? styles.activeStyleButton
+                : {
+                    backgroundColor:
+                      popup.id === 'Text Colour' && popup.active
+                        ? '#f3f2f5'
+                        : 'transparent',
+                  }),
+              ...{ height: 25, width: 25 },
+            }}
+            onClick={() => {
+              setTab('');
+              setColorsActive(!colorsActive);
+              setBackgroundsActive(false);
+              setSelectedSidebar('colors');
+              setFontFamilyActive(false);
+              handleColorChange(color);
+            }}
+          >
+            <Image
+              source={{ uri: SHARED_SVGS.TextColor }}
+              style={{ width: 24, height: 18 }}
+            />
+            {color?.length > 0 ? (
+              <View style={[styles.colorPreview, { backgroundColor: color }]} />
+            ) : (
+              <div
+                style={{
+                  ...styles.colorContainer,
+                  ...{
+                    background:
+                      'linear-gradient(to right, #e2361f, #fe8500, #faf800, #71fe24, #07f7fd, #0191ff, #0d3ee6)',
+                  },
+                }}
+              />
+            )}
+          </div>,
+          'Text Colour'
+        )}
 
-      {getToolTip(
-        <div
-          onClick={() =>
-            setUnderline(
-              arrayObjectsLayer[index] &&
-                arrayObjectsLayer[index].textDecoration === 'line-through'
-                ? ''
-                : 'line-through'
-            )
-          }
-          style={{
-            ...styles.styleButton,
-            ...(arrayObjectsLayer[index] &&
-            arrayObjectsLayer[index].textDecoration === 'line-through'
-              ? styles.activeStyleButton
-              : {
-                  backgroundColor:
-                    popup.id === 'Strikethrough' && popup.active
-                      ? '#f3f2f5'
-                      : 'transparent',
-                }),
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.StrikeThrough }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Strikethrough'
-      )}
+        {getToolTip(
+          <div
+            style={{
+              ...styles.styleButton,
+              ...(selectedObject?.fontStyle === 'bold'
+                ? styles.activeStyleButton
+                : {
+                    backgroundColor:
+                      popup.id === 'Bold' && popup.active
+                        ? '#f3f2f5'
+                        : 'transparent',
+                  }),
+            }}
+            onClick={() => {
+              changeStyle(
+                selectedObject?.fontStyle === 'bold' ? 'normal' : 'bold'
+              );
+            }}
+          >
+            <Image
+              source={{ uri: SHARED_SVGS.BoldText }}
+              style={styles.iconImage}
+            />
+          </div>,
+          'Bold'
+        )}
 
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...{
-              backgroundColor:
-                popup.id === 'Alignment' && popup.active
-                  ? '#f3f2f5'
-                  : 'transparent',
-            },
-          }}
-          onClick={() => {
-            alignText(alignment);
-          }}
-        >
-          {alignmentIcon}
-        </div>,
-        'Alignment'
-      )}
+        {getToolTip(
+          <div
+            onClick={() =>
+              changeStyle(
+                arrayObjectsLayer[index] &&
+                  arrayObjectsLayer[index].fontStyle === 'italic'
+                  ? 'normal'
+                  : 'italic'
+              )
+            }
+            style={{
+              ...styles.styleButton,
+              ...(arrayObjectsLayer[index] &&
+              arrayObjectsLayer[index].fontStyle === 'italic'
+                ? styles.activeStyleButton
+                : {
+                    backgroundColor:
+                      popup.id === 'Italics' && popup.active
+                        ? '#f3f2f5'
+                        : 'transparent',
+                  }),
+            }}
+          >
+            <Image
+              source={{ uri: SHARED_SVGS.ItalicText }}
+              style={styles.iconImage}
+            />
+          </div>,
+          'Italics'
+        )}
 
-      {getToolTip(
-        <div
-          style={{
-            ...styles.styleButton,
-            ...{
-              backgroundColor:
-                popup.id === 'Trash' && popup.active
-                  ? '#f3f2f5'
-                  : 'transparent',
-            },
-          }}
-          onClick={() => {
-            removeItem();
-          }}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.DeleteIcon }}
-            style={styles.iconImage}
-          />
-        </div>,
-        'Trash'
-      )}
-    </View>
-  );
+        {getToolTip(
+          <div
+            onClick={() =>
+              setUnderline(
+                arrayObjectsLayer[index] &&
+                  arrayObjectsLayer[index].textDecoration === 'underline'
+                  ? ''
+                  : 'underline'
+              )
+            }
+            style={{
+              ...styles.styleButton,
+              ...(arrayObjectsLayer[index] &&
+              arrayObjectsLayer[index].textDecoration === 'underline'
+                ? styles.activeStyleButton
+                : {
+                    backgroundColor:
+                      popup.id === 'Underline' && popup.active
+                        ? '#f3f2f5'
+                        : 'transparent',
+                  }),
+            }}
+          >
+            <Image
+              source={{ uri: SHARED_SVGS.UnderLineText }}
+              style={styles.iconImage}
+            />
+          </div>,
+          'Underline'
+        )}
+
+        {getToolTip(
+          <div
+            onClick={() =>
+              setUnderline(
+                arrayObjectsLayer[index] &&
+                  arrayObjectsLayer[index].textDecoration === 'line-through'
+                  ? ''
+                  : 'line-through'
+              )
+            }
+            style={{
+              ...styles.styleButton,
+              ...(arrayObjectsLayer[index] &&
+              arrayObjectsLayer[index].textDecoration === 'line-through'
+                ? styles.activeStyleButton
+                : {
+                    backgroundColor:
+                      popup.id === 'Strikethrough' && popup.active
+                        ? '#f3f2f5'
+                        : 'transparent',
+                  }),
+            }}
+          >
+            <Image
+              source={{ uri: SHARED_SVGS.StrikeThrough }}
+              style={styles.iconImage}
+            />
+          </div>,
+          'Strikethrough'
+        )}
+
+        {getToolTip(
+          <div
+            style={{
+              ...styles.styleButton,
+              ...{
+                backgroundColor:
+                  popup.id === 'Alignment' && popup.active
+                    ? '#f3f2f5'
+                    : 'transparent',
+              },
+            }}
+            onClick={() => {
+              alignText(alignment);
+            }}
+          >
+            {alignmentIcon}
+          </div>,
+          'Alignment'
+        )}
+      </>
+    ),
+    [elementEnum.BACKGROUND]: (
+      <>
+        {renderBackgroundColorTool()}
+        {renderPhotoEditTool()}
+        {renderResizeTool()}
+      </>
+    ),
+
+    [elementEnum.SHAPE]: <>{renderBackgroundColorTool()}</>,
+    [elementEnum.NONE]: null,
+  };
+
+  const renderTools = () => {
+    switch (selectedElementType) {
+      case elementEnum.IMAGE:
+        return tools[elementEnum.IMAGE];
+      case elementEnum.TEXT:
+        return tools[elementEnum.TEXT];
+      case elementEnum.BACKGROUND:
+        return tools[elementEnum.BACKGROUND];
+      case elementEnum.SHAPE:
+        return tools[elementEnum.SHAPE];
+      case elementEnum.NONE:
+        return tools[elementEnum.NONE];
+      default:
+        return null;
+    }
+  };
+
+  return <View style={styles.header}>{renderTools()}</View>;
 };
 
 const styles = StyleSheet.create({
@@ -646,6 +746,10 @@ const styles = StyleSheet.create({
     height: 5,
     width: 22,
     borderRadius: 5,
+  },
+  flexCenter: {
+    display: 'flex',
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -725,5 +829,10 @@ const styles = StyleSheet.create({
   iconImage: {
     width: 24,
     height: 24,
+  },
+  imageStyles: {
+    height: 24,
+    width: 24,
+    borderRadius: 4,
   },
 });

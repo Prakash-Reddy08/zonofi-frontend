@@ -6,7 +6,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AssignAction,
-  Modal,
   SHARED_SVGS,
   ThemeContext,
   WarningModal,
@@ -142,18 +141,22 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {isLoading ? <ActivityIndicator color={theme.secondary} /> : getAction()}
       <WarningModal
-        show={openWarningModal}
-        onClickClose={() => setOpenWarningModal(false)}
-        title={'Warning!'}
-        description={`are you sure you want to ${actionType.toLocaleLowerCase()} this ${
+        open={openWarningModal}
+        onClose={() => setOpenWarningModal(false)}
+        heading={'Warning!'}
+        content={`Are you sure you want to ${actionType.toLocaleLowerCase()} this ${
           type === AssignAction.TO_CUSTOMER ? 'customer' : 'team member'
         } from the list`}
-        btnLeftText={'Discard'}
-        btnLeftOnClick={() => setOpenWarningModal(false)}
-        btnRightText={actionType}
-        btnRightOnClick={() => {
-          onRemoveMember();
-          setOpenWarningModal(false);
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () => {
+            onRemoveMember();
+            setOpenWarningModal(false);
+          },
         }}
       />
     </div>

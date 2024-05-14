@@ -1,8 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
@@ -10,7 +7,6 @@ import {
   SHARED_SVGS,
   Theme,
   ThemeContext,
-  getFormattedAmount,
   amountValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -18,6 +14,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewOrderTableProps {
   columnConfig: Record<string, ColumnConfig>;
@@ -68,9 +66,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
       });
       onSave({
         ...updatedLine,
-        newQty:
-          Math.ceil(Number(updatedQuantity) / (updatedLine.moq || 1)) *
-          updatedLine.moq,
+        newQty: updatedQuantity,
         isEdited: true,
       });
     }
@@ -142,6 +138,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ),
           title: (
             <SkuNameOrderDetails
+              isEdit={isEdit}
               text={item?.title || item?.uploadedProductName || '-'}
               promotionId={
                 item?.promotionIds && !_.isEmpty(item?.promotionIds)
@@ -151,7 +148,30 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               textOverflowLimit={24}
               uploadedProductName={item?.uploadedProductName}
               productVariantId={item?.productVariantId}
+              discountDetails={{
+                oldPrice: item?.newPrice,
+                discount: item?.discount,
+                newPrice: item?.newPrice,
+                quantity: item?.quantity,
+                lineDetails: item,
+              }}
               promotionName={item?.promotionNames?.[0]}
+              updateDiscount={({ discountType, discount }) => {
+                setEditLineId(
+                  item?.productVariantId || item?.poFileLineId || ''
+                );
+                if (!_.isNaN(discount)) {
+                  const updatedLine = data?.find((line, i) => {
+                    return i === index;
+                  });
+                  onSave({
+                    ...updatedLine,
+                    discountType,
+                    discount,
+                    isEdited: true,
+                  });
+                }
+              }}
             />
           ),
           quantity: isEdit ? (
@@ -266,7 +286,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <span>{getFormattedAmount(item?.price || 0)}</span>
             ),
           total: (
-            <span className="comms-font-size-regular">
+            <span
+              className="comms-font-size-regular"
+              style={{ ...theme.fontConfig.bold }}
+            >
               {discount
                 ? getFormattedAmount(item?.discountedTotal)
                 : getFormattedAmount(item?.total) || 0}
@@ -295,6 +318,8 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                 closeOnDocumentClick
                 nested
                 arrow={false}
+                overlayStyle={{ zIndex: 99999999 }}
+                contentStyle={{ zIndex: 99999999 }}
               >
                 <div
                   style={{
@@ -319,7 +344,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
                         ...theme.fontConfig.regular,
                       }}
                       onClick={() => {
-                        setEditLineId(item.poFileLineId);
+                        setEditLineId(
+                          item?.productVariantId || item?.poFileLineId
+                        );
                         onReplace(
                           item?.productVariantId
                             ? item?.title
@@ -389,8 +416,10 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   );
 
   useEffect(() => {
-    const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
-    setData(sorted);
+    if (data.length > 0) {
+      const sorted = sortData(data || [], { by: sortBy, dir: sortDirection });
+      setData(sorted);
+    }
   }, [data, sortBy, sortDirection]);
 
   return (

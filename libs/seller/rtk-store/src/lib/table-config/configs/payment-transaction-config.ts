@@ -1,4 +1,4 @@
-import { ColumnConfig, PaymentTransactionKey } from '@zonofi/shared';
+import { ColumnConfig, PaymentTransactionKey } from '../model';
 
 export const paymentTransactionConfig: Record<
   PaymentTransactionKey,

@@ -1,10 +1,12 @@
 {
   "presets": [
     [
-      "@nrwl/web/babel",
+      "@nx/react/babel",
       {
+        "runtime": "automatic",
         "useBuiltIns": "usage"
       }
     ]
-  ]
+  ],
+  "plugins": []
 }

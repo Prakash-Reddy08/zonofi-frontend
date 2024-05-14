@@ -1,0 +1,272 @@
+import React from 'react';
+import {
+  ActivityIndicator,
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { HeaderWithSub } from './header-with-sub';
+import { Strings } from '../constants';
+import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
+import moment from 'moment';
+import { camelCase, isEmpty, startCase } from 'lodash';
+import { OrderData } from '@zonofi/seller-rtk-store';
+import {
+  FileTypeEnum,
+  getImportSource,
+  getOrderStatus,
+  getOrderStyle,
+} from '../helpers';
+import { getOrderSvg } from '../common';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
+import { SVGS } from '../assets';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
+import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
+
+interface LatestOrderCardProps {
+  orderItem?: OrderData;
+  isLatest: boolean;
+  onPress?: (id: number, customerId?: string) => void;
+  onLatestPress?: () => void;
+  isLoading?: boolean;
+  onDownloadPress?: () => void;
+  showShadow?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
+  isShowCustomerName?: boolean;
+}
+
+const ICON_SIZE = 15;
+const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
+  orderItem,
+  isLatest = true,
+  onPress,
+  onLatestPress,
+  isLoading = false,
+  onDownloadPress,
+  showShadow = true,
+  containerStyles = [],
+  isShowCustomerName = false,
+}) => {
+  const importSource =
+    orderItem?.userType === Strings.UPC_SALES
+      ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
+      : getImportSource(orderItem?.poFile?.importSource, FileTypeEnum.ORDER);
+
+  const isZonoDigital = UltimateConfig.APP === AppName.ZONO_DIGITAL;
+  const orderStyle = getOrderStyle(orderItem?.status);
+  return isLoading ? (
+    <View
+      style={[
+        globalStyles.pH12,
+        globalStyles.pV16,
+        globalStyles.mV12,
+        globalStyles.borderRd8,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+        },
+      ]}
+    >
+      <ActivityIndicator />
+    </View>
+  ) : (
+    <ThreeVerticalSectionsCard
+      containerStyles={containerStyles}
+      showShadow={true}
+      onPress={() => onPress(orderItem?.id, orderItem?.customerId)}
+      isShowDefaultContainerStyle={false}
+      firstSection={
+        <>
+          {isLatest && (
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pH12,
+                globalStyles.topBorderR16,
+                globalStyles.borderSolidBottomWidth1,
+                {
+                  backgroundColor: '#F7F8F9',
+                  borderBottomColor: colors['lightTheme'].chineseWhite,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  isZonoDigital
+                    ? globalStyles.ttHovesDemiBold12
+                    : globalStyles.poppinBlack16,
+                  isZonoDigital && globalStyles.lineHeight18,
+                  isZonoDigital && globalStyles.letterSpaceOneAndtwoTenth,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
+              >
+                {Strings.LATEST_ORDER}
+              </Text>
+              <TouchableOpacity
+                onPress={onLatestPress}
+                style={[globalStyles.flexRowAlCenterJcCenter, globalStyles.p16]}
+              >
+                <Text
+                  style={[
+                    isZonoDigital
+                      ? globalStyles.ttHovesDemiBold14
+                      : globalStyles.poppinSemiBold12,
+                    {
+                      color: colors['lightTheme'].textFour,
+                    },
+                  ]}
+                >
+                  {Strings.VIEW_ALL}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mT12,
+              globalStyles.pH12,
+            ]}
+          >
+            <View style={[globalStyles.flexRow, globalStyles.gap12]}>
+              <View style={[globalStyles.flexColumn]}>
+                <View>
+                  <SVGS.LatestOrder />
+                </View>
+                <View
+                  style={[
+                    {
+                      position: 'absolute',
+                      bottom: 8,
+                      right: 0,
+                      backgroundColor: colors['lightTheme'].white,
+                      width: 18,
+                      height: 18,
+                    },
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.borderRd4,
+                  ]}
+                >
+                  {getOrderSvg(importSource?.text)}
+                </View>
+              </View>
+              <View>
+                <Text
+                  style={[globalStyles.ttHovesMedium16, { color: '#091E42' }]}
+                >
+                  {orderItem?.orderMetaData?.refOrderNumber ||
+                    Strings.NOT_AVAILABLE}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.lineHeight24,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {isShowCustomerName
+                    ? startCase(camelCase(orderItem?.customerName || ''))
+                    : importSource.text}
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.mT2,
+                globalStyles.pH8,
+                globalStyles.pV2,
+                globalStyles.borderRd4,
+                globalStyles.flexWrap,
+                {
+                  maxWidth: SCREEN_WIDTH * 0.3,
+                  color: orderStyle.text,
+                  backgroundColor: !isEmpty(orderItem?.status)
+                    ? orderStyle.backgroundColor
+                    : 'tranparent',
+                },
+              ]}
+            >
+              {getOrderStatus(orderItem?.status)}
+            </Text>
+          </View>
+        </>
+      }
+      secondSection={
+        <>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginHorizontal: 16,
+            }}
+          />
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pV12,
+            ]}
+          >
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDERED_DATE}
+              sub={
+                moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-'
+              }
+              alignContents="flex-start"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.SKU_COUNT}
+              sub={orderItem?.skucount?.toString()}
+              alignContents="center"
+            />
+            <HeaderWithSub
+              headerFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium12
+                  : globalStyles.poppinMedium12
+              }
+              subFontStyle={
+                isZonoDigital
+                  ? globalStyles.ttHovesMedium14
+                  : globalStyles.poppinMedium16
+              }
+              header={Strings.ORDER_AMOUNT}
+              sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
+              alignContents="flex-start"
+              isAmount={true}
+            />
+          </View>
+        </>
+      }
+    />
+  );
+};
+
+export const LatestOrderCard = React.memo(LatestOrderCardView);

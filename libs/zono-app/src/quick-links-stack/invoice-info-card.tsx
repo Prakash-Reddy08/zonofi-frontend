@@ -1,0 +1,176 @@
+import { Invoice } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { View, Text } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
+import {
+  HeaderWithSub,
+  ThreeVerticalSectionsCard,
+} from '../bottom-navigation-stack';
+import { SVGS } from '../assets';
+import { Tag } from '../common';
+import { Divider } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
+
+interface InvoiceInfoCardProps {
+  item: Invoice;
+}
+
+export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
+  const navigation = useNavigation();
+  const invoiceStatus = {
+    PD: {
+      color: colors['lightTheme'].limeGreen,
+      text: Strings.PAID,
+      background: colors['lightTheme'].roseQuartz,
+    },
+    PP: {
+      color: colors['lightTheme'].tangerine,
+      text: Strings.PARTIALLY_PAID,
+      background: colors['lightTheme'].tangerineOpacity10,
+    },
+    P: {
+      color: colors['lightTheme'].goldenBrown,
+      text: Strings.PENDING,
+      background: colors['lightTheme'].buttercream,
+    },
+    UD: {
+      color: colors['lightTheme'].tangerine,
+      text: Strings.UNPAID,
+      background: colors['lightTheme'].tangerineOpacity10,
+    },
+    OD: {
+      color: colors['lightTheme'].cherryRed,
+      text: Strings.OVERDUE,
+      background: colors['lightTheme'].cherryRedOpacity10,
+    },
+    C: {
+      color: colors['lightTheme'].cherryRed,
+      text: Strings.CANCELLED,
+      background: colors['lightTheme'].cherryRedOpacity10,
+    },
+    '': {
+      color: colors['lightTheme'].limeGreen,
+      text: 'All Payments',
+      background: colors['lightTheme'].roseQuartz,
+    },
+  };
+
+  const getInvoiceIcon = (status: string) => {
+    if (invoiceStatus[status]?.text === Strings.PAID)
+      return <SVGS.InvoiceCleared />;
+    if (invoiceStatus[status]?.text === Strings.PENDING)
+      return <SVGS.InvoicePending />;
+
+    return <SVGS.LatestInvoice />;
+  };
+
+  const onPress = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+      params: {
+        id: item?.id,
+      },
+    });
+  };
+  return (
+    <ThreeVerticalSectionsCard
+      onPress={onPress}
+      firstSection={
+        <>
+          <View
+            style={[
+              { backgroundColor: colors['lightTheme'].secondary },
+              globalStyles.pH12,
+              globalStyles.borderRd8,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+            ]}
+          >
+            <View style={[globalStyles.gap24, globalStyles.flexRow]}>
+              {getInvoiceIcon(item?.invoiceStatus)}
+              <View>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {item?.docNumber || ''}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].textSecondary },
+                  ]}
+                >
+                  {Strings.INVOICE_NUMBER}
+                </Text>
+              </View>
+            </View>
+
+            <Tag
+              text={invoiceStatus[item?.invoiceStatus]?.text}
+              backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
+              textColor={invoiceStatus[item?.invoiceStatus]?.color}
+            />
+          </View>
+          <Divider
+            style={{
+              height: 1,
+              backgroundColor: colors['lightTheme'].background,
+              marginTop: 20,
+            }}
+          />
+        </>
+      }
+      secondSection={
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT20]}
+        >
+          <HeaderWithSub
+            header={Strings.INVOICE_AMOUNT}
+            sub={getFormattedAmount(item?.invoiceAmount)}
+            containerStyle={globalStyles.flex1}
+          />
+          <HeaderWithSub
+            header={Strings.INVOICE_DATE}
+            sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
+            containerStyle={globalStyles.flex1}
+          />
+          <HeaderWithSub
+            header={Strings.DUE_DATE}
+            sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
+            containerStyle={globalStyles.flex1}
+          />
+        </View>
+      }
+      thirdSection={
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV20]}
+        >
+          <HeaderWithSub
+            header={Strings.AMOUNT_PAID}
+            sub={getFormattedAmount(item?.paidAmount)}
+            subColor={colors['lightTheme'].limeGreen}
+            containerStyle={globalStyles.flex1}
+          />
+          <HeaderWithSub
+            header={Strings.BAlANCE_AMOUNT}
+            sub={getFormattedAmount(
+              (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+            )}
+            subColor={colors['lightTheme'].orange}
+            containerStyle={globalStyles.flex1}
+          />
+          <HeaderWithSub
+            header={Strings.PAYMENT_ID}
+            sub={'-'}
+            containerStyle={globalStyles.flex1}
+          />
+        </View>
+      }
+    />
+  );
+};

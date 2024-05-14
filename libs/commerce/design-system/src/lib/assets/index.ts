@@ -131,6 +131,11 @@ import LocationBlue from './svgs/locationBlue.svg';
 import ExtendIcon from './svgs/extended';
 import UpArrow from './svgs/upArrow.svg';
 import Pencil from './svgs/pencil';
+import SendIcon from './svgs/sendIcon.svg';
+import DropDownRight from './svgs/dropdownRight.svg';
+import DropDownBottom from './svgs/dropdownBottom.svg';
+import DataList from './svgs/dataList.svg';
+import CheckBoxGrey from './svgs/checkboxGrey.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -258,7 +263,12 @@ export const SVGS = {
   LocationBlue: LocationBlue,
   ExtendIcon: ExtendIcon,
   UpArrow: UpArrow,
-  Pencil: Pencil
+  Pencil: Pencil,
+  SendIcon: SendIcon,
+  DropDownRight: DropDownRight,
+  DropDownBottom: DropDownBottom,
+  DataList: DataList,
+  CheckBoxGrey: CheckBoxGrey,
 };
 
 export const PNGS = {

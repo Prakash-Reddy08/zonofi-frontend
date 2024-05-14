@@ -5,7 +5,6 @@ import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
-import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { getAppVersion, updateAppVersion } from '../user-preference';
@@ -21,7 +20,6 @@ const persistConfig = {
   whitelist: [
     userSlice.name,
     workspaceSlice.name,
-    channelsSlice.name,
     mediaSlice.name,
     kycSlice.name,
     inviteSlice.name,

@@ -1,9 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
-
 import _ from 'lodash';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-
 import { NotificationItem } from './NotificationItem';
 import {
   useAppSelector,
@@ -14,8 +12,8 @@ import {
   NotificationType,
   AppId,
   Notification_,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const NotificationSettings: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -51,16 +49,19 @@ export const NotificationSettings: React.FC = () => {
     }
   };
 
-  const notifications_ = APP_IDS.map((appId) => ({
-    notificationType: getNotificationType(appId),
-    appId: appId,
-    isSelected: true,
-    emailSelected: true,
-    webSelected: true,
-    smsSelected: true,
-    appSelected: true,
-    isDisabled: false,
-  }));
+  const notifications_ = APP_IDS.map(
+    (appId) =>
+      ({
+        notificationType: getNotificationType(appId),
+        appId: appId,
+        isSelected: true,
+        emailSelected: true,
+        webSelected: true,
+        smsSelected: true,
+        appSelected: true,
+        isDisabled: false,
+      } as Notification_)
+  );
 
   const [buyerNotifications, setBuyerNotifications] =
     useState<Notification_[]>(notifications_);
@@ -304,6 +305,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 20,
     width: '98.6%',
+    // @ts-ignore
     maxHeight: '89.5vh',
     height: '99%',
     borderRadius: 4,

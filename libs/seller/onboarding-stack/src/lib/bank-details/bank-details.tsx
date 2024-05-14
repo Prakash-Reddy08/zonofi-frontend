@@ -5,8 +5,8 @@ import {
   getWorkspaceId,
   showToast,
   useUpdateBankDetailsMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   bankAccountNumberValidate,
   bankIFSCValidate,
@@ -27,7 +27,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import { BankConfirmModal } from '../bank-confirm-modal/bank-confirm-modal';
+// import { BankConfirmModal } from '../bank-confirm-modal/bank-confirm-modal';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 /* eslint-disable-next-line */
 export interface BankDetailsProps {
@@ -150,11 +150,11 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
         disabled={!(isBankAccountValid && isIfscValid)}
         onPress={presentModal}
       />
-      <BankConfirmModal
+      {/* <BankConfirmModal
         ref={bottomSheetModalRef}
         onCancel={closeModal}
         onConfirm={onSubmit}
-      />
+      /> */}
     </View>
   );
 };

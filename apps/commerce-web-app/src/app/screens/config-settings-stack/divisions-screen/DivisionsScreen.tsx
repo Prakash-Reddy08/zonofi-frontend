@@ -29,7 +29,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { DivisionSearchCard } from '@zonofi/commerce-masters-stack';
+import { DivisionSearchCard } from '@zonofi/commerce-divisions-stack';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -182,7 +182,10 @@ export const DivisionsScreen: React.FC = () => {
       style={{ flex: 1 }}
     >
       {isLoading ? (
-        <View style={{ height: '100vh' }}>
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
@@ -246,7 +249,9 @@ export const DivisionsScreen: React.FC = () => {
 
 export default DivisionsScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginTop: 10,

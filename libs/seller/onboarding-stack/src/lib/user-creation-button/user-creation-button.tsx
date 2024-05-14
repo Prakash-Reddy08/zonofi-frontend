@@ -5,14 +5,14 @@ import {
   getUserData,
   showToast,
   useCreateUserMutation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   ErrorVariants,
+  FormValue,
   Strings,
   UserCreationInfoFormKeys,
 } from '@zonofi/shared';
-import { getValueFromKey } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
@@ -21,6 +21,11 @@ import { useDispatch } from 'react-redux';
 export interface UserCreationButtonProps {
   navigate: () => void;
 }
+
+const getValueFromKey = (key: string, formValues: FormValue[]) => {
+  const value = formValues.find((value) => value.key === key);
+  return value;
+};
 
 export const UserCreationButton: React.FC<UserCreationButtonProps> = ({
   navigate,

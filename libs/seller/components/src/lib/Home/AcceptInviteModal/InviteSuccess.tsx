@@ -136,11 +136,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   message: {
+    // @ts-ignore
     marginBottom: '5rem',
     width: '90%',
   },
   heading: {
     fontSize: 23,
+    // @ts-ignore
     marginVertical: '2rem',
   },
   info: {
@@ -155,6 +157,7 @@ const styles = StyleSheet.create({
   homeButton: {
     width: '48%',
     paddingVertical: 16,
+    // @ts-ignore
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'space-between',

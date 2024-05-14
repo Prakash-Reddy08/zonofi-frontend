@@ -1,10 +1,10 @@
+import { getFormattedAmount } from '@zonofi/common';
 import {
   Environment,
   Tag,
   ThemeContext,
   colors,
   getConfigValue,
-  getFormattedAmount,
   globalStyles,
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
@@ -27,7 +27,7 @@ export const ProductAppMsg: React.FC<ProductAppMsg> = () => {
       value: getFormattedAmount(70),
     },
     {
-      header: isPharmConnect ? 'PTR': 'Selling Price',
+      header: isPharmConnect ? 'PTR' : 'Selling Price',
       value: getFormattedAmount(75),
     },
     {

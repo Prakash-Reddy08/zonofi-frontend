@@ -90,7 +90,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
   const userId = useAppSelector(getUser).id;
@@ -188,8 +188,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
             getUserPermissions();
+          } else {
+            fetchWorkspaces();
           }
-          fetchWorkspaces();
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -273,8 +274,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
-      if (!_.isEmpty(workspaces.data)) {
+    if (workspacesResponse.isSuccess && workspacesResponse.data) {
+      if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
       } else {
         getTeamInvites()
@@ -293,7 +294,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           });
       }
     }
-  }, [workspaces]);
+  }, [workspacesResponse]);
 
   useEffect(() => {
     if (
@@ -319,7 +320,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
+      if (
+        event.key === 'Enter' &&
+        !isOTPInputEmpty &&
+        !locked &&
+        !verifyUserResponse?.isLoading &&
+        !workspacesResponse?.isFetching &&
+        !getUserPermissionsResponse?.isFetching
+      ) {
         onSubmit();
       }
     };
@@ -327,7 +335,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     return () => {
       document.removeEventListener('keydown', submitOnEnter);
     };
-  }, [isOTPInputEmpty, locked]);
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyUserResponse,
+    workspacesResponse,
+    getUserPermissionsResponse,
+  ]);
 
   const onSubmit = () => {
     isMobile === true
@@ -366,13 +380,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [otpFromStore, emailOtpFromStore]);
 
+  useEffect(() => {
+    if (getUserPermissionsResponse?.isSuccess) {
+      fetchWorkspaces();
+    }
+  }, [getUserPermissionsResponse]);
+
   const isBtnDisabled = useMemo(() => {
     return (
       isOTPInputEmpty ||
       locked ||
       verifyUserResponse?.isLoading ||
-      workspaces?.isLoading ||
-      workspaces?.isFetching ||
+      workspacesResponse?.isLoading ||
+      workspacesResponse?.isFetching ||
       getUserPermissionsResponse?.isLoading ||
       getUserPermissionsResponse?.isFetching
     );
@@ -380,7 +400,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     isOTPInputEmpty,
     locked,
     verifyUserResponse,
-    workspaces,
+    workspacesResponse,
     getUserPermissionsResponse,
   ]);
 
@@ -399,6 +419,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
             src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            // @ts-ignore
             style={{
               ...styles.brandLogo,
               width: isPharmConnect ? '15vw' : '8vw',
@@ -493,22 +514,26 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={styles.expireText}>
               {`${Strings.RESEND_OTP_IN} `}
-              <CountDown
-                key={key}
-                until={locked ? 0 : RESEND_COUNTER_SECONDS}
-                digitStyle={styles.digitBackgroundStyle}
-                digitTxtStyle={styles.digitTextStyle}
-                onFinish={() => {
-                  if (!locked) {
-                    setResendCodeEnabled(true);
-                  }
-                  setOtp('');
-                }}
-                separatorStyle={styles.seperatorStyle}
-                timeToShow={['M', 'S']}
-                showSeparator
-                timeLabels={{ m: '', s: '' }}
-              />
+              {
+                // @ts-ignore
+                <CountDown
+                  key={key}
+                  until={locked ? 0 : RESEND_COUNTER_SECONDS}
+                  // @ts-ignore
+                  digitStyle={styles.digitBackgroundStyle}
+                  digitTxtStyle={styles.digitTextStyle}
+                  onFinish={() => {
+                    if (!locked) {
+                      setResendCodeEnabled(true);
+                    }
+                    setOtp('');
+                  }}
+                  separatorStyle={styles.seperatorStyle}
+                  timeToShow={['M', 'S']}
+                  showSeparator
+                  timeLabels={{ m: '', s: '' }}
+                />
+              }{' '}
             </Text>
           </View>
           <TouchableOpacity
@@ -586,11 +611,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    // @ts-ignore
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
     maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
@@ -697,6 +724,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    // @ts-ignore
     width: '15vw',
   },
 });

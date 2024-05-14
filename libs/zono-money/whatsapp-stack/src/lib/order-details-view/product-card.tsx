@@ -1,10 +1,4 @@
-import {
-  Tag,
-  Theme,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Tag, Theme, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { POLine } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -12,6 +6,7 @@ import React from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductCardProps {
   orderline: POLine;
@@ -89,7 +84,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 label="OFFER APPLIED"
                 style={tagStyle}
                 fontSize={8}
-                iconLeft={<SVGS.DoubleTick height={12} width={12} />}
+                iconLeft={
+                  <img
+                    src={SVGS.DoubleTick}
+                    alt=""
+                    style={{ height: 12, width: 12 }}
+                  />
+                }
               />
             )}
           </div>

@@ -3,7 +3,7 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
-} from '@zonofi/commerce-masters-stack';
+} from '@zonofi/commerce-schemes-stack';
 import {
   Button,
   colors,
@@ -34,13 +34,11 @@ import {
   POLineData,
   getActiveManualPOOrderLines,
   getNavigateFunctions,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { View, StyleSheet, Text, Pressable } from 'react-native';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { View, Text, Pressable } from 'react-native';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -563,9 +561,9 @@ export const SchemesScreen: React.FC = () => {
             }}
             extraJSXElements={
               isZonoDigital && userType === 'principal'
-              ? []
-                // ? [<CreateSchemeDropdown />]
-                : []
+                ? []
+                : // ? [<CreateSchemeDropdown />]
+                  []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -579,7 +577,10 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <View style={{ height: '82vh' }}>
+            <View
+              // @ts-ignore
+              style={{ height: '82vh' }}
+            >
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}
@@ -654,7 +655,9 @@ export const SchemesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

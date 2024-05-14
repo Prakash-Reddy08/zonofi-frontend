@@ -20,13 +20,12 @@ import {
   getWorkspace,
   getPrincipalWorkspaceDetails,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 interface OrderFulfilmentData {
   color: string;
   value: number;
@@ -100,7 +99,7 @@ export const GaugeChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
-        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+        !_.isUndefined(companyCodeMap?.[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {
       fetchOrderFulfilmentData({
@@ -191,7 +190,6 @@ export const GaugeChart = (props) => {
         style={{
           flexDirection: 'row',
           justifyContent: 'center',
-          // @ts-ignore
           gap: 20,
           alignItems: 'center',
           height: '100%',
@@ -212,14 +210,14 @@ export const GaugeChart = (props) => {
             {' '}
             Fulfilment Rate
           </Text>
-          <PieChart
+          {/* <PieChart
             data={orderFulfilmentRate}
             value={
               orderFulfilmentRate?.length > 0
                 ? orderFulfilmentRate[0]?.value
                 : 0
             }
-          />
+          /> */}
         </View>
         <View>
           <Text
@@ -233,12 +231,12 @@ export const GaugeChart = (props) => {
             {' '}
             Bounced Rate
           </Text>
-          <PieChart
+          {/* <PieChart
             data={orderBouncedRate}
             value={
               orderBouncedRate?.length > 0 ? orderBouncedRate[0]?.value : 0
             }
-          />
+          /> */}
         </View>
       </View>
     );

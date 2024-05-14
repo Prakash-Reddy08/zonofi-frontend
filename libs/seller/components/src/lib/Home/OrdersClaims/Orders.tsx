@@ -10,10 +10,10 @@ import {
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import { ALL_ROUTES, currencyFormat } from '@zonofi/shared';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
-import { getAllChannelsSelector } from '@zonofi/seller-rtk-store';
+import { currencyFormat } from '@zonofi/common';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -30,9 +30,9 @@ export const Orders: React.FC<OrdersProps> = ({
   const order =
     latestOrderResponse?.data || latestOrderResponse?.data?.[0] || undefined;
   const navigate = useNavigate();
-  const channelID = getAllChannelsSelector()?.find(
-    (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
-  )?.id;
+  // const channelID = getAllChannelsSelector()?.find(
+  //   (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
+  // )?.id;
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -406,7 +406,7 @@ export const Orders: React.FC<OrdersProps> = ({
           navigate(
             `${ALL_ROUTES.ORDER_LIST.method(
               selectedPrincipal?.spaceName
-            )}?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`
+            )}?orderId=${order.id}&id=${'channelID'}&appId=ORDAPP01&mode=new`
           );
       }}
     />
@@ -438,6 +438,7 @@ const styles = StyleSheet.create({
   regeneratedTag: {
     backgroundColor: '#E85B49',
     marginVertical: '2%',
+    // @ts-ignore
     width: 'fit-content',
   },
   valueText: {

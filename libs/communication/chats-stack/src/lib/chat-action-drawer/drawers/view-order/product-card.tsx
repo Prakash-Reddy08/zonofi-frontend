@@ -4,14 +4,13 @@ import {
   SchemeTypes,
   ThemeContext,
   colors,
-  getFormattedAmount,
   globalStyles,
 } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { OrderDataLine } from './interface';
 import Icon from 'react-native-easy-icon';
-import { xml } from 'd3';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductCardProps {
   product: ProductVariants;
@@ -45,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         isEdited: true,
         moq: product.minOrderQty,
         newQty: 0,
-        sequence: 0,
+        sequence: '0',
         quantity: 0,
         price: product.price / 100,
         newPrice: product.price / 100,
@@ -125,13 +124,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div className="product-search-card">
       <div>
         <div
-          className="name"
+          className="name comms-font-size-regular"
           style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
         >
           {product.name}
         </div>
         <div
-          className="sub-text"
+          className="sub-text comms-font-size-small"
           style={{ ...theme.fontConfig.regular, color: colors.gray.primary }}
         >
           {`PTS: ${getFormattedAmount(product?.price / 100)} | MOQ: ${
@@ -180,7 +179,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <span
-            className="add"
+            className="add comms-font-size-small"
             style={{ ...theme.fontConfig.bold, color: theme.secondary }}
             onClick={isEmpty(poFileLineId) ? onAddNewProduct : onReplace}
           >
@@ -195,7 +194,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         )}
         {moqError && (
-          <div className="moq-error" style={theme.fontConfig.semiBold}>
+          <div
+            className="moq-error comms-font-size-small"
+            style={theme.fontConfig.semiBold}
+          >
             Qty can’t be below product MOQ
           </div>
         )}

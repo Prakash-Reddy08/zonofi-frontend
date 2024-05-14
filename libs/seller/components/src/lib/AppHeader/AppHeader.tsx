@@ -9,6 +9,7 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useCartSummaryMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -19,12 +20,11 @@ import {
 } from '@zonofi/shared';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
 import Icon from 'react-native-easy-icon';
-import './AppHeader.css'
+import './AppHeader.css';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -147,6 +147,7 @@ export const AppHeader = ({
     >
       <View
         style={[
+          // @ts-ignore
           {
             flexDirection: 'row',
             borderRadius: 4,

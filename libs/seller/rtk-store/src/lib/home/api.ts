@@ -10,6 +10,12 @@ import {
   CumulativeOrderRequest,
   CumulativeReturnResponse,
   CumulativeReturnsRequest,
+  CumulativeCampaignsReq,
+  CumulativeCampaignsRes,
+  AllProductsRes,
+  AllProductsReq,
+  CumulativeSchemesRes,
+  CumulativeSchemesReq,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -42,7 +48,7 @@ export const homeApi = Api.injectEndpoints({
       query(params: OrderRequest) {
         const { workspaceId, ...otherParams } = params;
         return {
-          url: `commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}?sellerWorkspaceId=${otherParams.sellerWorkspaceId}`,
           method: 'GET',
           params: otherParams,
         };
@@ -57,7 +63,7 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/orders/cumulative/${arg.principalWorkspaceId}`,
+          url: `hub/commerce-v2/orders/cumulative/${arg.principalWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.body,
@@ -77,6 +83,45 @@ export const homeApi = Api.injectEndpoints({
         };
       },
     }),
+    getCumulativeCampaigns: builder.query<
+      CumulativeCampaignsRes,
+      CumulativeCampaignsReq
+    >({
+      query(arg) {
+        return {
+          url: `campaigns/cumulative/${arg.workspaceId}`,
+          method: 'GET',
+          headers: {
+            defaultbypass: 'true',
+          },
+        };
+      },
+    }),
+    getAllProducts: builder.mutation<AllProductsRes, AllProductsReq>({
+      query(arg: AllProductsReq) {
+        return {
+          url: `hub/commerce-v2/allProducts/search/${arg.workspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          // headers: {
+          //   defaultbypass: true,
+          // },
+        };
+      },
+    }),
+    getCumulativeSchemes: builder.mutation<
+      CumulativeSchemesRes,
+      CumulativeSchemesReq
+    >({
+      query(arg: CumulativeSchemesReq) {
+        return {
+          url: `hub/commerce-v2/scheme/cumulative/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -86,4 +131,7 @@ export const {
   useLazyGetLatestOrderQuery,
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
+  useLazyGetCumulativeCampaignsQuery,
+  useGetAllProductsMutation,
+  useGetCumulativeSchemesMutation,
 } = homeApi;

@@ -8,12 +8,12 @@ import { dispatch, getMessageById, mediaApi } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNubService } from '@zonofi/seller-utilities';
 import { isWeb } from '@zonofi/shared';
-import { BottomSheetView } from '@gorhom/bottom-sheet';
+// import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useBottomSheet } from '@gorhom/bottom-sheet';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
+// import { useBottomSheet } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 /* eslint-disable-next-line */
 export interface ForwardChatProps {

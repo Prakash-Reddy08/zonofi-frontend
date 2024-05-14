@@ -1,4 +1,4 @@
-import { ColumnConfig, SupportUserManageAccessColumnKey } from '@zonofi/shared';
+import { ColumnConfig, SupportUserManageAccessColumnKey } from '../model';
 
 export const supportUserManageAccessConfig: Record<
   SupportUserManageAccessColumnKey,

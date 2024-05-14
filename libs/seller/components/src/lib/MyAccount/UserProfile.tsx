@@ -1,4 +1,4 @@
-import React, { useEffect, useContext } from 'react';
+import React, { useContext } from 'react';
 import {
   getUserData,
   useAppSelector,
@@ -6,8 +6,8 @@ import {
   getLinkedWorkspaces,
   getWorkspace,
   getSelectedPrincipal,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
 import { View, Text } from 'react-native';
 import FloatingTextInput from '../FloatingTextInput';

@@ -5,7 +5,6 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
-  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -24,6 +23,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { DrawerWrapper } from '../drawer-wrapper';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (type: MessageType, data: any[], text?: string) => void;

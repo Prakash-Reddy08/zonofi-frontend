@@ -1,4 +1,4 @@
-import { MultiToastType, actionToastContent } from '@zonofi/shared';
+import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -15,10 +15,9 @@ import {
   AcceptChannelInviteRequest,
   GetChannelNameRequest,
   RemoveChannelMemberRequest,
-  ChannelMedia,
-  AllMediaRequest,
   GetWhatsappTemplateRequest,
   GetWhatsappTemplateResponse,
+  LogZoAIActionsRequest,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 import { MessagePayload } from '../message';
@@ -291,9 +290,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(updateChannelMemberRoleLoader(false));
-        });
+        queryFulfilled
+          .then(() => {
+            dispatch(updateChannelMemberRoleLoader(false));
+          })
+          .catch((e) => console.error(e));
       },
     }),
     leaveChannel: builder.mutation<void, LeaveChannelRequest>({
@@ -334,14 +335,14 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getAllMedia: builder.query<ChannelMedia[], AllMediaRequest>({
-      query(arg) {
-        return { url: `/signUrl/list`, method: 'GET', params: arg };
-      },
-    }),
     publishMessage: builder.mutation<
       void,
-      { sellerWorkspaceId: string; channelId: string; message: MessagePayload }
+      {
+        sellerWorkspaceId: string;
+        channelId?: string;
+        inviteIds?: string[];
+        message: MessagePayload;
+      }
     >({
       query(arg) {
         return {
@@ -375,6 +376,27 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    forwardToCustomer: builder.mutation<
+      void,
+      { sellerWorkspaceId: string; inviteId: string[]; message: MessagePayload }
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/forward',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    logZoAIActions: builder.mutation<any, LogZoAIActionsRequest>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/zoai-actions/${arg.userId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -394,8 +416,9 @@ export const {
   useMoveFolderMutation,
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
-  useLazyGetAllMediaQuery,
   usePublishMessageMutation,
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
+  useForwardToCustomerMutation,
+  useLogZoAIActionsMutation,
 } = communicationApi;

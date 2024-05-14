@@ -2,7 +2,7 @@ import {
   EventType,
   MessageAdditionalInfo,
   PaymentAdditionalInfo,
-} from '@zonofi/seller-rtk-store';
+} from '../types';
 import { PnGcmMessageType } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 

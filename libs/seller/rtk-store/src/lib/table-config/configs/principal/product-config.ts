@@ -1,4 +1,4 @@
-import { ColumnConfig, PrincipalProductColumnKey } from '@zonofi/shared';
+import { ColumnConfig, PrincipalProductColumnKey } from '../../model';
 
 export const principalProductConfig: Record<
   PrincipalProductColumnKey,
@@ -16,6 +16,7 @@ export const principalProductConfig: Record<
   },
   status: { name: 'Status' },
   productTitle: { name: 'Product Title', field: 'multiLine' },
+  categories: { name: 'Categories', field: 'component' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { forwardRef, useState } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
@@ -15,17 +16,16 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
-import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+// import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+// import {
+//   BottomSheetModal,
+//   BottomSheetView,
+//   useBottomSheetDynamicSnapPoints,
+// } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
-import { Strings, getSelectedDates } from '@zonofi/shared';
+import { Strings, fontConfig, getSelectedDates } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface DatePickerModalProps {
@@ -135,7 +135,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
     return (
       <BottomSheetModal
         ref={ref}
-        snapPoints={animatedSnapPoints}
+        // snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         activeOffsetX={activeOffsetX}

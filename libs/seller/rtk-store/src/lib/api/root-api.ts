@@ -13,11 +13,10 @@ import {
   getToken,
   logOut,
   onRefreshToken,
-  useAppSelector,
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '../helpers/get-config-value';
 
 interface RefreshTokenResponse {
   refreshToken: string;

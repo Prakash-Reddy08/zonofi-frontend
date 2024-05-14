@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaProductColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaProductColumnKey } from '../../model';
 
 export const cfaProductConfig: Record<CfaProductColumnKey, ColumnConfig> = {
   skuCode: {
@@ -7,6 +7,7 @@ export const cfaProductConfig: Record<CfaProductColumnKey, ColumnConfig> = {
   },
   status: { name: 'Status' },
   productTitle: { name: 'Product Title', field: 'multiLine' },
+  categories: { name: 'Categories', field: 'component' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category', alignment: 'center' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },

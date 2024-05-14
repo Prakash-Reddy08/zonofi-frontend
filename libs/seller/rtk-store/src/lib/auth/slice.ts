@@ -114,13 +114,6 @@ export const userSlice = createSlice({
       state.refreshToken = action.payload;
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
-      console.log('auth success is happening on login on behalf', action);
-      console.log(action);
-      // dispatch(
-      //   userApi.endpoints.trackEvent.initiate({
-      //     eventType: TrackEventType.LOG_IN,
-      //   })
-      // );
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -199,13 +192,16 @@ export const userSlice = createSlice({
     updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
       state.userData = { ...state.userData, ...action.payload };
     },
+    updateUserName(state, action: PayloadAction<{ firstName: string }>) {
+      state.userData = { ...state.userData, ...action.payload };
+    },
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
-    updateUserRoles(state, action: any) {
+    updateUserRoles(state, action: PayloadAction<string[]>) {
       state.userRoles = action.payload;
     },
-    updateOtp(state, action: any) {
+    updateOtp(state, action: PayloadAction<string>) {
       state.otp = action.payload;
     },
     updatePushNotificationToken(state, action: PayloadAction<string>) {
@@ -328,6 +324,7 @@ export const {
   updateRefreshToken,
   addToken,
   updateUser,
+  updateUserName,
   updateIsInvite,
   updateUserRoles,
   updateOtpValue,
@@ -423,4 +420,3 @@ export const getPushNotificationToken = createSelector(
   getUserAuthState,
   (state) => state.pushNotificationToken
 );
-

@@ -1,9 +1,8 @@
-import { ChatActionType, ThemeContext } from '@zonofi/shared';
+import { ChatActionType, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useMemo, useState } from 'react';
 import './payment-card.scss';
 import {
   BotMessage,
-  Media,
   MessageAction,
   PaymentMesssage,
   dispatch,
@@ -13,6 +12,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   ModalMode,
@@ -21,15 +21,13 @@ import {
 } from './payment-card-data';
 import _ from 'lodash';
 import { Button } from '@mui/material';
-import { WarningModal } from '@zonofi/comms-channels-stack';
 import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { usePublishMessage } from '@zonofi/pubnub-common';
 
 interface PaymentRequestCardProps {
   isOwn: boolean;
   data: PaymentMesssage;
-  media?: Media;
+  media?: string;
   messageId: string;
   messageTimetoken: string;
   actions?: MessageAction;
@@ -140,7 +138,8 @@ export const PaymentCard: React.FC<PaymentRequestCardProps> = ({
     theme,
     channelName,
     data,
-    media?.cUrl || media?.path || ''
+    media
+    // media?.cUrl || media?.path || ''
   )[variant];
 
   return cardData ? (

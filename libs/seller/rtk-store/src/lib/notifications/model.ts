@@ -34,7 +34,7 @@ export enum NotificationType {
   TICKETS_UPDATES = 'Ticket Updates',
 }
 
-export enum AppId {
+enum AppId {
   order = 'ORDAPP01',
   claim = 'CLMAPP01',
 }

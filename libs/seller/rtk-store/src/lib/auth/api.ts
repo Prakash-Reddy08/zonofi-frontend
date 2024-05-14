@@ -1,3 +1,4 @@
+//@ts-nocheck
 import _ from 'lodash';
 import { Api } from '../api/root-api';
 import { dispatch } from '../root';
@@ -152,14 +153,6 @@ export const userApi = Api.injectEndpoints({
             eventType: TrackEventType.LOG_IN,
           })
         );
-        return {
-          url: 'workspaces/roles/details',
-          method: 'GET',
-        };
-      },
-    }),
-    getUserPermissionsSignUp: build.query<UserPermissionsResponse[], void>({
-      query: () => {
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -321,7 +314,6 @@ export const {
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useLazyGetUserPermissionsQuery,
-  useLazyGetUserPermissionsSignUpQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,

@@ -11,7 +11,7 @@ import {
   useLogoutMutation,
   updateUserProfile,
   useTrackEventMutation,
-  TrackEventType,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
   HoverablePopUp,
@@ -22,10 +22,8 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import { Hoverable } from 'react-native-web-hover';
-import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { AccountIcon } from '../../Icons';
@@ -207,7 +205,10 @@ export const LogoutMenu: React.FC<Props> = ({
               >
                 {`+${user?.mobile?.slice(1, 3)} ${user?.mobile?.slice(3)}`}
               </Text>
-              <View style={{ marginTop: 8, width: 'fit-content' }}>
+              <View
+                // @ts-ignore
+                style={{ marginTop: 8, width: 'fit-content' }}
+              >
                 <Tag
                   style={{
                     backgroundColor: '#DFFBEF',
@@ -275,9 +276,8 @@ export const LogoutMenu: React.FC<Props> = ({
               text={'Logout'}
               onPress={() => {
                 if (!isLoggedInOnBehalf) {
-                 
                   logout();
-                   
+
                   dispatch(logOut());
 
                   navigate('/login');

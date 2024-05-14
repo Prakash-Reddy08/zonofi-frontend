@@ -37,10 +37,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import { getConfigValue, shareFile } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useDispatch } from 'react-redux';
-import {
-  ErrorVariants,
-  SELLER_NATIVE_APP_ROUTES,
-} from '@zonofi/zono-money-helpers';
+import { ErrorVariants, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const statusType = [
   { name: 'Active', type: 'A' },

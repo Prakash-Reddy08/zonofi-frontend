@@ -1,0 +1,243 @@
+import {
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import {
+  ImageBackground,
+  StatusBar,
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { SVGS } from '../assets';
+import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
+import { CartCountButton } from '../cart-stack';
+import { ACTUAL_WIDTH } from '../constants';
+import { colors, fonts, globalStyles } from '../styles';
+import { PNGS } from '../../../../apps/zono-mobile-app/src/assets/pngs/index';
+
+export interface TopHeaderProps {
+  // Navigation
+  onNavigateToFeeds?: (() => void) | false;
+  onGoBack?: (() => void) | false;
+
+  // Header content
+  headerText?: string;
+  subHeaderText?: string | React.JSX.Element;
+
+  // Menu and actions
+  onOpenMenuDrawer?: (() => void) | false;
+  onWhatsAppClick?: (() => void) | false;
+  onCartClick?: (() => void) | false;
+  onFilterClick?: (() => void) | false;
+  onSearchClick?: (() => void) | false;
+  onCalendarClick?: (() => void) | false;
+  onDownloadClick?: (() => void) | false;
+  onMenuOptionClick?: (() => void) | false;
+  onReorderClick?: (() => void) | false;
+  onEditClick?: (() => void) | false;
+  onCheckIconClick?: (() => void) | false;
+  // Display options
+  showSearch?: boolean;
+  showFilter?: boolean;
+  showMenuOptions?: boolean;
+  showReorder?: boolean;
+  showCalender?: boolean;
+  showEditIcon?: boolean;
+  showCheckIcon?: boolean;
+  // Additional styles
+  containerStyles?: StyleProp<ViewStyle>;
+  blurryBackground?: boolean;
+}
+
+export const TopHeader: React.FC<TopHeaderProps> = ({
+  onNavigateToFeeds,
+  onGoBack,
+  headerText,
+  subHeaderText,
+  onOpenMenuDrawer,
+  onWhatsAppClick,
+  onEditClick,
+  onCartClick,
+  onFilterClick,
+  onSearchClick,
+  onCalendarClick,
+  onDownloadClick,
+  onMenuOptionClick,
+  onReorderClick,
+  showFilter = false,
+  showSearch = false,
+  showMenuOptions = false,
+  showReorder = false,
+  showCalender = false,
+  showEditIcon = false,
+  showCheckIcon = false,
+  onCheckIconClick,
+  containerStyles,
+  blurryBackground = true,
+}) => {
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
+  const getSubHeaderText = () => {
+    if (!subHeaderText) return;
+    return typeof subHeaderText === 'string' ? (
+      <Text
+        style={[
+          {
+            ...fonts.ttHovesRegular,
+            fontSize: 12,
+            color: colors['lightTheme'].grey,
+            letterSpacing: -0.12,
+          },
+        ]}
+      >
+        {subHeaderText}
+      </Text>
+    ) : (
+      subHeaderText
+    );
+  };
+
+  return (
+    <ImageBackground
+      source={blurryBackground ? PNGS.HeaderBackgroundSmall : ''}
+      resizeMode="stretch"
+    >
+      <StatusBar translucent backgroundColor={'transparent'} />
+      <View
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH16,
+          globalStyles.pV20,
+          blurryBackground && globalStyles.pT50,
+          {
+            backgroundColor: colors['lightTheme'].transparent,
+          },
+          containerStyles,
+        ]}
+      >
+        {/* left section */}
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+          {onOpenMenuDrawer && (
+            <TouchableOpacity onPress={() => onOpenMenuDrawer?.()}>
+              <SVGS.MenuDrawerIcon />
+            </TouchableOpacity>
+          )}
+          {onGoBack && (
+            <TouchableOpacity onPress={() => onGoBack?.()}>
+              <SVGS.BackIcon />
+            </TouchableOpacity>
+          )}
+          <View>
+            <Text
+              style={[
+                {
+                  ...fonts.ttHovesDemiBold,
+                  fontSize: 20,
+                  color: colors['lightTheme'].textPrimary,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                },
+              ]}
+            >
+              {headerText}
+            </Text>
+            {getSubHeaderText()}
+          </View>
+        </View>
+        {/* right section */}
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
+          {showEditIcon && (
+            <TouchableOpacity onPress={() => onEditClick && onEditClick?.()}>
+              <Icon
+                name="pencil"
+                type="octicon"
+                size={22}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {showCheckIcon && (
+            <TouchableOpacity
+              onPress={() => onCheckIconClick && onCheckIconClick?.()}
+            >
+              <Icon
+                name="check"
+                type="feather"
+                size={26}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {onWhatsAppClick && (
+            <TouchableOpacity onPress={() => onWhatsAppClick?.()}>
+              <SVGS.WhatsAppIcon />
+            </TouchableOpacity>
+          )}
+          {showSearch && (
+            <TouchableOpacity
+              onPress={() => onSearchClick && onSearchClick?.()}
+            >
+              <SVGS.SearchIconBold />
+            </TouchableOpacity>
+          )}
+          {showCalender && (
+            <TouchableOpacity
+              onPress={() => onCalendarClick && onCalendarClick?.()}
+            >
+              <Icon
+                name="calendar"
+                type="antdesign"
+                size={25}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {showFilter && (
+            <TouchableOpacity
+              onPress={() => onFilterClick && onFilterClick?.()}
+            >
+              <SVGS.FilterIconBold />
+            </TouchableOpacity>
+          )}
+          {showReorder && (
+            <TouchableOpacity
+              onPress={() => onReorderClick && onReorderClick?.()}
+            >
+              <SVGS.Reorder />
+            </TouchableOpacity>
+          )}
+          {showMenuOptions && (
+            <TouchableOpacity
+              onPress={() => onMenuOptionClick && onMenuOptionClick?.()}
+            >
+              <SVGS.MenuList />
+            </TouchableOpacity>
+          )}
+          {onCartClick && (
+            <CartCountButton onCartPress={() => onCartClick?.()} />
+          )}
+          {onDownloadClick && (
+            <TouchableOpacity onPress={onDownloadClick}>
+              <Icon
+                name="download"
+                type="feather"
+                size={28}
+                color={colors['lightTheme'].black}
+              />
+            </TouchableOpacity>
+          )}
+          {onNavigateToFeeds && (
+            <NofiticationBell
+              onPress={() => onNavigateToFeeds?.()}
+              selectedPrincipalAccount={selectedPrincipalAccount}
+            />
+          )}
+        </View>
+      </View>
+    </ImageBackground>
+  );
+};

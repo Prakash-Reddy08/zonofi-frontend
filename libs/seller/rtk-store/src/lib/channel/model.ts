@@ -2,7 +2,7 @@ export interface AddChannelMemberRequest {
   userId: string;
   workspaceId: string;
   channelId: string;
-  customerIds: string[];
+  customerIds?: string[];
   members?: { id: string; role: string }[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
@@ -151,6 +151,7 @@ export interface ChannelDetails {
   hasLatestPayment?: boolean;
   hasPriceListEnquiry?: boolean;
   latestWaMessageTimeToken?: string;
+  status?: boolean;
 }
 
 export interface ChannelCustomer {
@@ -198,18 +199,6 @@ export interface DeleteChannelV2Request {
   sellerWorkspaceId: string;
 }
 
-export interface AllMediaRequest {
-  id: string;
-  destination: string;
-  path: string;
-}
-
-export interface ChannelMedia {
-  filename: string;
-  type: string;
-  file: string;
-}
-
 export interface GetWhatsappTemplateRequest {
   sellerWorkspaceId: string;
 }
@@ -230,3 +219,15 @@ export interface GetWhatsappTemplateResponse {
   category: string;
   id: string;
 }
+
+export interface LogZoAIActionsRequest {
+  body: LogZoAIActionsRequestBody;
+  userId: string;
+}
+
+interface LogZoAIActionsRequestBody {
+  action: 'start' | 'end' | 'accept';
+  entityName: 'order' | 'invoice';
+  entityIds?: number[] | string[];
+}
+

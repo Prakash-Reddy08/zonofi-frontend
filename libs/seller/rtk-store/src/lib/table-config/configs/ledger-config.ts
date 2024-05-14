@@ -1,4 +1,4 @@
-import { ColumnConfig, LedgerColumnKey } from '@zonofi/shared';
+import { ColumnConfig, LedgerColumnKey } from '../model';
 
 export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   documentNumber: {

@@ -1,4 +1,4 @@
-import { BulkDivisionColumnkey, ColumnConfig } from '@zonofi/shared';
+import { BulkDivisionColumnkey, ColumnConfig } from '../model';
 
 export const bulkDivisionUploadConfig: Record<
   BulkDivisionColumnkey,

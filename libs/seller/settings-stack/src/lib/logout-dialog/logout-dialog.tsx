@@ -6,7 +6,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
 import { logOut } from '@zonofi/seller-rtk-store';
 

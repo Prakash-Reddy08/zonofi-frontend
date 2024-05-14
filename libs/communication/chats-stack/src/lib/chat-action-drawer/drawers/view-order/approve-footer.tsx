@@ -1,10 +1,13 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  DiscountType,
+  UpdateOrderRequest,
   dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateActionToastData,
   useAppSelector,
+  useEditOrderMutation,
   useNotifyToBuyerMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -15,9 +18,15 @@ import {
   ThemeContext,
   actionToastContent,
 } from '@zonofi/shared';
+import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { OrderData, OrderDataLine } from './interface';
 
+export interface OrderSummaryDetails {
+  netOrderValue: number;
+  schemeSavings: number;
+}
 interface ApproveFooterProps {
   skuCount: number;
   customerId: string;
@@ -31,6 +40,13 @@ interface ApproveFooterProps {
     e: any,
     toggleBtn: boolean
   ) => any;
+  showNotify: boolean;
+  orderSummaryDetails: OrderSummaryDetails;
+  lineData: OrderData;
+  onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
+  isZoAIScreen?: boolean;
+  onOrderAccept?: (id: string) => void;
+  editOrderInParentDrawer: (data: UpdateOrderRequest) => void;
 }
 
 export const ApproveFooter: React.FC<ApproveFooterProps> = ({
@@ -41,6 +57,13 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   notifyToBuyerFlag,
   highlightBtn,
   keyboardHandler,
+  showNotify,
+  orderSummaryDetails,
+  onSave,
+  lineData,
+  onOrderAccept,
+  isZoAIScreen,
+  editOrderInParentDrawer,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -49,6 +72,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
+  const [editOrder, editOrderResponse] = useEditOrderMutation();
+  // const [openDiscountPopup, setOpenDiscountPopup] = useState(false);
 
   const approveBtnRef = useRef(null);
   const notifyBtnRef = useRef(null);
@@ -106,6 +131,8 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      onOrderAccept && onOrderAccept(orderId?.toString());
+
       onClose();
     }
   }, [approveOrderResponse, approvePoResponse]);
@@ -116,6 +143,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         actionPerformed: 'notified',
         entity: 'buyer',
       });
+
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -124,7 +152,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      // if (!isZoAIScreen) {
       onClose();
+      // }
     }
   }, [notifyToBuyerResponse]);
 
@@ -139,28 +169,137 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   }, [highlightBtn]);
 
+  const [discountPopupOpen, setDiscountPopupOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+    null
+  );
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    console.log('click is happening', anchorEl);
+    setAnchorEl(event.currentTarget);
+    setDiscountPopupOpen(true);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+    setDiscountPopupOpen(false);
+  };
+  const open = Boolean(anchorEl);
+  const id = open ? 'simple-popover' : undefined;
+
   return (
     <footer>
-      <div>
-        <span
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: theme.text.primary,
-            ...grandientText,
+      {discountPopupOpen && (
+        <OrderLevelDiscount
+          openDiscountPopup={discountPopupOpen}
+          handleClose={handleClose}
+          handleApplyDiscount={(payload) => {
+            console.log(lineData, 'LINE DATA');
+            //  setOpenDiscountPopup(false);
+            setDiscountPopupOpen(false);
+            editOrderInParentDrawer({
+              workspaceId:
+                selectedPrincipal?.principalWorkspaceId || workspaceId,
+              body: {
+                customerId: customerId,
+                lines: [
+                  {
+                    productVariantId: lineData.lines[0]?.productVariantId,
+                    quantity: lineData.lines[0]?.quantity?.toString(),
+                  },
+                ],
+                discount: payload.discount,
+                discountType: payload.discountType,
+                orderId: lineData.lines[0]?.orderId?.toString(),
+              },
+            });
           }}
-          className="comms-font-size-heading-large"
-        >
-          {skuCount}
-        </span>
+          anchorEl={anchorEl}
+          id={id}
+        />
+      )}
+      <div style={{ paddingTop: 8 }}>
+        {/* <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: theme.text.primary,
+              ...grandientText,
+            }}
+            className="comms-font-size-heading-large"
+          >
+            {skuCount}
+          </span> */}
+        {/* <span
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+            }}
+            className="comms-font-size-regular"
+          >
+            {'  '}
+            {`Product${skuCount > 1 ? 's' : ''}`}
+          </span> */}
         <span
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.primary,
+            display: 'flex',
+            flexDirection: 'column',
           }}
-          className="comms-font-size-regular"
         >
-          {'  '}
-          {`Product${skuCount > 1 ? 's' : ''}`}
+          <span style={{}}>
+            <span
+              style={{
+                ...theme.fontConfig.bold,
+                color: theme.text.primary,
+
+                fontSize: 14,
+              }}
+            >
+              {`₹${orderSummaryDetails?.netOrderValue?.toLocaleString() || 0}`}
+            </span>
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+
+                fontSize: 10,
+                marginLeft: 4,
+              }}
+            >
+              Net Order Value
+            </span>
+          </span>
+          <span>
+            <span
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: '#2ABB7F',
+
+                fontSize: 10,
+                fontStyle: 'italic',
+              }}
+            >
+              {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
+                 Scheme Savings •`}
+            </span>
+
+            <button
+              style={{
+                color: '#0067FF',
+                ...theme.fontConfig.semiBold,
+
+                fontSize: 10,
+              }}
+              onClick={(e) => {
+                handleClick(e);
+                setDiscountPopupOpen(true);
+                //  setOpenDiscountPopup(true);
+              }}
+            >
+              + add discount
+            </button>
+          </span>
         </span>
       </div>
       <div className="button-container">
@@ -173,7 +312,9 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             backgroundColor: 'white',
             color: '#4481B4',
             borderRadius: 16,
-            border: '2px solid #4481B4',
+            border: '1px solid #4481B4',
+            borderWidth: highlightBtn === 'approve' ? 2 : 1,
+            padding: highlightBtn === 'approve' ? 7 : 8,
             boxShadow:
               highlightBtn === 'approve'
                 ? '#4481b4c2 0px 0px 10px 1px'
@@ -185,26 +326,34 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           className="comms-font-size-regular"
         >
           <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
-          Approve
+          Accept
         </button>
-        <button
-          style={{
-            backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
-            borderRadius: 16,
-            color: '#FFFFFF',
-            cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
-            border: notifyToBuyerFlag ? '2px solid #4481B4' : '2px solid grey',
-            boxShadow:
-              highlightBtn === 'notify' ? '#4481b4c2 0px 0px 10px 1px' : 'none',
-          }}
-          onClick={handleNotifyToBuyer}
-          ref={notifyBtnRef}
-          onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-          className="comms-font-size-regular"
-        >
-          <COMMS_SVGS.SendIcon />
-          Notify Buyer
-        </button>
+        {showNotify ? (
+          <button
+            style={{
+              backgroundColor: notifyToBuyerFlag ? '#4481B4' : 'grey',
+              borderRadius: 16,
+              color: '#FFFFFF',
+              cursor: notifyToBuyerFlag ? 'pointer' : 'not-allowed',
+              border: notifyToBuyerFlag
+                ? '1px solid #4481B4'
+                : '1px solid grey',
+              borderWidth: highlightBtn === 'notify' ? 2 : 1,
+              padding: highlightBtn === 'notify' ? 7 : 8,
+              boxShadow:
+                highlightBtn === 'notify'
+                  ? '#4481b4c2 0px 0px 10px 1px'
+                  : 'none',
+            }}
+            onClick={handleNotifyToBuyer}
+            ref={notifyBtnRef}
+            onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
+            className="comms-font-size-regular"
+          >
+            <COMMS_SVGS.SendIcon />
+            Notify Buyer
+          </button>
+        ) : null}
       </div>
     </footer>
   );

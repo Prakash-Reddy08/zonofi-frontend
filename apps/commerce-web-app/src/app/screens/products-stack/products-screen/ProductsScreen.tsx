@@ -6,16 +6,18 @@ import {
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
-  ComingSoon,
   getConfigValue,
   Environment,
   CustomSvg,
   CustomPopUp,
   ListInputItemOptions,
   StringInputItemOptions,
+  ColumnConfig,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
+import { CategoryScreen } from '../../sales-settings-stack';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -36,32 +38,41 @@ import {
   getNavigateFunctions,
   usePostProductDetailsMutation,
   getWorkspaceId,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  Toast,
+  ToastType,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
-  RecommendedProducts,
   ProductAddDrawer,
-} from '@zonofi/commerce-masters-stack';
+  ProductCategoryMap,
+} from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
-import {
-  UseTableConfigSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface isOpenDrawerProps {
   open: boolean;
   type: 'edit' | 'details' | 'new';
+}
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
 }
 
 export const ProductsScreen: React.FC = () => {
@@ -83,9 +94,11 @@ export const ProductsScreen: React.FC = () => {
   const salesView = selectedPrincipal?.type === 'S';
   const userType = useGetLoggedInUserType();
   const cfaView = selectedPrincipal.isCfa || userType === 'sales';
+
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const [popup, setPopup] = useState(false);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -101,11 +114,18 @@ export const ProductsScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
   const [skuCode, setSkuCode] = useState('');
   const [compositionKey, setCompositionKey] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const [categoryEdit, setCategoryEdit] = useState(false);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -114,20 +134,27 @@ export const ProductsScreen: React.FC = () => {
   );
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
-  const tabs =
-    userType !== 'distributor' || isZonoDigital
-      ? ['All']
-      : ['All', 'Recommended'];
+  const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  console.log('appliedFilters', appliedFilters);
 
   const columnConfig = useMemo(() => {
-    if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = productsConfig;
-      return rest;
+    if (userType === 'principal' && categoryEdit) {
+      const modifiedConfig: Record<any, ColumnConfig> = {
+        ...productsConfig,
+        skuCode: {
+          ...productsConfig.skuCode,
+          isCheckboxField: true,
+          field: 'checkboxNavigate',
+        },
+      };
+      return modifiedConfig;
     } else {
       return productsConfig;
     }
-  }, [isZonoDigital]);
+  }, [categoryEdit]);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -154,6 +181,7 @@ export const ProductsScreen: React.FC = () => {
       inventoryFilter: string;
       stockFilter: string;
       divisionIds: string[];
+      categoryCodes: string[];
       cfaIds?: string[];
       statusFilter: string;
       collectionIds: string[];
@@ -177,6 +205,7 @@ export const ProductsScreen: React.FC = () => {
               includeFacets: true,
               includeDivisions: true,
               includeCfas: true,
+              includeCategoryCodesList: true,
               skuCode: skuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
@@ -196,6 +225,7 @@ export const ProductsScreen: React.FC = () => {
               searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
+              includeCategoryCodesList: true,
               includeCfas: true,
               skuCode: skuCode,
               sortDirection: sortDirection,
@@ -289,6 +319,7 @@ export const ProductsScreen: React.FC = () => {
         divisionIds: selectedDivisions
           ?.filter((x) => x.selected)
           .map((x) => x.id),
+        categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
@@ -310,6 +341,7 @@ export const ProductsScreen: React.FC = () => {
           stockFilter: '',
           divisionIds: [],
           cfaIds: [],
+          categoryCodes: [],
           statusFilter: '',
           collectionIds: [],
         },
@@ -351,6 +383,7 @@ export const ProductsScreen: React.FC = () => {
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
+        includeCategoryCodesList: true,
         includeCFAs: true,
       },
     };
@@ -365,38 +398,60 @@ export const ProductsScreen: React.FC = () => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
-  const CreateProductDropdown = () => {
+  const createProductDropdown = () => {
     return (
       <Hoverable>
         {({ hovered }) => (
           <CustomPopUp
+            // open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
             icon={
               <View
-                style={{
-                  backgroundColor: '#E8F4FA',
-                  borderWidth: 2,
-                  borderColor: '#2C9AD9',
-                  borderRadius: 4,
-                  borderStyle: 'solid',
-                  padding: 8,
-                }}
+                style={[
+                  styles.buttonStyle,
+                  {
+                    width: 148,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  },
+                ]}
               >
-                <Text
+                <View
                   style={{
-                    color: '#2C9AD9',
-                    fontSize: 15,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    backgroundColor: '#33A7E8',
+                    borderRadius: 15,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'flex-end',
+                    marginRight: 4,
+                    paddingBottom: 0.3,
+                    height: 18,
+                    width: 18,
                   }}
                 >
-                  + Add Products&nbsp;
+                  <span style={{ color: '#fff' }}>+</span>
+                </View>
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    marginBottom: 3,
+                    fontSize: 16,
+                    marginRight: 3,
+                  }}
+                >
+                  Add Products
+                </Text>
+                <View style={{ marginTop: 2.5 }}>
                   <CustomSvg
                     svg={SVGS.SmallDropdown}
                     colors={{
                       fill: '#2C9AD9',
                     }}
                   />
-                </Text>
+                </View>
               </View>
             }
             iconStyles={{
@@ -410,7 +465,7 @@ export const ProductsScreen: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+              backgroundColor: 'inherit',
             }}
             event="click"
             arrow={false}
@@ -473,6 +528,32 @@ export const ProductsScreen: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                
+                <Pressable onPress={() => {
+
+                }}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={Z_SVGS.PencilLarge}
+                      colors={{
+                        fill: theme.text.primary,
+                      }}
+                      height={25}
+                      width={25}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                     Assign Category
+                    </Text>
+                  </View>
+                </Pressable>
               </View>
             }
           />
@@ -504,6 +585,7 @@ export const ProductsScreen: React.FC = () => {
                 searchKey: searchKey,
                 includeFacets: true,
                 includeDivisions: true,
+                includeCategoryCodesList: true,
                 includeCollections: true,
                 includeCfas: true,
               },
@@ -519,6 +601,7 @@ export const ProductsScreen: React.FC = () => {
               includeFacets: true,
               includeDivisions: true,
               includeCollections: true,
+              includeCategoryCodesList: true,
               includeCfas: true,
             },
           });
@@ -654,6 +737,7 @@ export const ProductsScreen: React.FC = () => {
       body: {
         includeFacets: true,
         includeDivisions: true,
+        includeCategoryCodesList: true,
         includeCfas: true,
         productVariantId: selectedProductId,
       },
@@ -674,7 +758,6 @@ export const ProductsScreen: React.FC = () => {
         );
       }
     );
-    console.log('selectedProduct: ', selectedProduct);
     disableEnableProduct({
       workspaceId,
       body: {
@@ -710,6 +793,8 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
+      : userType === 'principal'
+      ? ['search', 'filter', 'other', 'break', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
@@ -724,61 +809,75 @@ export const ProductsScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-          <CustomHeader
-            left={['heading', userType === 'distributor' ? 'tabs' : null]}
-            right={headerRight}
-            heading={{ text: 'Products' }}
-            pagination={{
-              startRecord: activeResponse?.startRecord ?? 0,
-              endRecord: activeResponse?.endRecord ?? 0,
-              totalRecords: activeResponse?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(activeResponse?.total / pageSize),
-              setPageSize: onSelectPage,
-              pageSize: pageSize,
-            }}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            filter={{
-              stringInputItemOptions: [
-                StringInputItemOptions.skuCode,
-                // StringInputItemOptions.composition,
-              ],
-              listInputItemOptions: [
-                ListInputItemOptions.activeStatus,
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.collections,
-                // ListInputItemOptions.cfaInventory,
-                // ListInputItemOptions.stockLevel,
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.schemeType,
-              ],
-              sales: salesView || cfaView,
-            }}
-            search={{
-              searchData:
-                selectedTab === 0 ? productSearchResponse?.data?.products : [],
-              handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
-              renderSearchCard: renderSearchCard,
-              showSearchCard: selectedTab === 0 ? showSearchCard : false,
-              isLoading: productSearchResponse?.isLoading,
-              placeholderText: 'Search by Product Name, SKU Code',
-              searchKeyboardHandler: true,
-            }}
-            iconViewColor={theme.table.linearGradient.primary}
-            extraJSXElements={
-              isZonoDigital && userType === 'principal'
-                ? [<CreateProductDropdown />]
-                : []
-            }
-          />
-          <AppliedSmartFilterView />
-        </View>
+        {selectedTab === 0 && (
+          <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+            <CustomHeader
+              left={['heading', 'newTabs']}
+              right={headerRight}
+              heading={{ text: '' }}
+              pagination={{
+                startRecord: activeResponse?.startRecord ?? 0,
+                endRecord: activeResponse?.endRecord ?? 0,
+                totalRecords: activeResponse?.total ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(activeResponse?.total / pageSize),
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
+              }}
+              tabs={{
+                setSelectedTab: (e) => {
+                  setSelectedIds([]);
+                  setCategoryEdit(false);
+                  setSelectedTab(e);
+                },
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }}
+              filter={{
+                stringInputItemOptions: [
+                  StringInputItemOptions.skuCode,
+                  // StringInputItemOptions.composition,
+                ],
+                listInputItemOptions: [
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.categories,
+                  // ListInputItemOptions.collections,
+                  // ListInputItemOptions.cfaInventory,
+                  // ListInputItemOptions.stockLevel,
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.schemeType,
+                ],
+                sales: salesView || cfaView,
+              }}
+              // toggleEdit={() => {
+              //   setCategoryEdit(!categoryEdit);
+              // }}
+              // editEnable={categoryEdit}
+              search={{
+                searchData:
+                  selectedTab === 0
+                    ? productSearchResponse?.data?.products
+                    : [],
+                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
+                renderSearchCard: renderSearchCard,
+                showSearchCard: selectedTab === 0 ? showSearchCard : false,
+                isLoading: productSearchResponse?.isLoading,
+                placeholderText: 'Search by Product Name, SKU Code',
+                searchKeyboardHandler: true,
+              }}
+              iconViewColor={theme.table.linearGradient.primary}
+              extraJSXElements={
+                isZonoDigital && userType === 'principal'
+                  ? [createProductDropdown()]
+                  : []
+              }
+            />
+            <AppliedSmartFilterView />
+          </View>
+        )}
+
         <LinearGradientCard
           cardStyle={{
             borderRadius: 4,
@@ -788,7 +887,10 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <View style={{ height: '83vh' }}>
+              <View
+                // @ts-ignore
+                style={{ height: '83vh' }}
+              >
                 <TableSkeleton
                   // columnCount={Object?.keys(columnConfig)?.length}
                   columnCount={5}
@@ -799,6 +901,7 @@ export const ProductsScreen: React.FC = () => {
               <ProductsList
                 data={productsData ?? []}
                 onOpenDrawer={onOpenDrawer}
+                categoryEdit={categoryEdit}
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}
                 selectedRows={selectedRows}
@@ -829,46 +932,60 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : isProdEnv ? (
-            <ComingSoon featureName="Recommended order" />
-          ) : (
-            <RecommendedProducts />
-          )}
+          ) : selectedTab === 1 ? (
+            <CategoryScreen
+              setSelectedTab={setSelectedTab}
+              selectedTab={selectedTab}
+            />
+          ) : null}
         </LinearGradientCard>
-        {selectedTab === 0 && toast && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                }}
-              >{`${selectedIds.length} Products Selected`}</Text>
-            }
-            right={
-              <Button
-                variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={postAddToCartItems}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={cartResponse?.isLoading}
-              />
-            }
+        {selectedTab === 0 &&
+        userType === 'principal' &&
+        selectedIds.length > 0 ? (
+          <ProductCategoryMap
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            fetchProducts={getProducts}
+            setCategoryEdit={setCategoryEdit}
+            setToastMsg={setToastMsg}
           />
+        ) : (
+          selectedTab === 0 &&
+          toast && (
+            <CustomFooter
+              left={
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  }}
+                >{`${selectedIds.length} Products Selected`}</Text>
+              }
+              right={
+                <Button
+                  variant={'gradient'}
+                  text={'Add to Cart'}
+                  onPress={postAddToCartItems}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  textStyle={[
+                    styles.buttonText,
+                    { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  ]}
+                  style={styles.button}
+                  icon={
+                    <Icon
+                      type={'font-awesome'}
+                      name={'arrow-circle-right'}
+                      color={'white'}
+                      size={16}
+                      style={{ marginLeft: 8, marginTop: 3 }}
+                    />
+                  }
+                  isLoading={cartResponse?.isLoading}
+                />
+              }
+            />
+          )
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
@@ -888,11 +1005,20 @@ export const ProductsScreen: React.FC = () => {
         }
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   listItem: {
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -928,5 +1054,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
+  },
+  buttonStyle: {
+    flexDirection: 'row',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 38,
+    width: 135,
+    borderWidth: 1,
+    borderRadius: 4,
+    borderStyle: 'solid',
   },
 });

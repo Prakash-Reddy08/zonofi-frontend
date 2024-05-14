@@ -1,14 +1,7 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import {
-  CreateGroupsLayout,
-  CreateHierarchyLayout,
-  HierarchyGroupLayout,
-  HierarchyListLayout,
-  HierarchySegmentationLayout,
-  ImportLayout,
   SentTeamInviteListLayout,
   SettingsLayout,
-  AppsSubscriptionLayout,
   BulkImports,
   WhatsAppOnboardingScreen,
 } from '../../../screens';
@@ -44,11 +37,11 @@ const settingsRoutes = [
     element: SentTeamInviteListLayout,
     permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
-  {
-    value: ALL_ROUTES.IMPORTS.path,
-    element: ImportLayout,
-    permissions: ALL_ROUTES.IMPORTS.permissions,
-  },
+  // {
+  //   value: ALL_ROUTES.IMPORTS.path,
+  //   element: ImportLayout,
+  //   permissions: ALL_ROUTES.IMPORTS.permissions,
+  // },
   {
     value: ALL_ROUTES.BULK_IMPORTS.path,
     element: BulkImports,

@@ -1,4 +1,4 @@
-import { ColumnConfig, ReturnsDraftColumnKey } from '@zonofi/shared';
+import { ColumnConfig, ReturnsDraftColumnKey } from '../model';
 
 export const returnsDraftConfig: Record<ReturnsDraftColumnKey, ColumnConfig> = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },

@@ -14,7 +14,7 @@ import {
   CheckListItem,
   Accordion,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -34,7 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+// import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { useDispatch } from 'react-redux';
 
 interface PaymentFilterProps {

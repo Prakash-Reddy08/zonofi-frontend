@@ -13,12 +13,8 @@ import {
   useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  getFormattedAmount,
-  getCalculatedAmount,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { getFormattedAmount, getCalculatedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -100,6 +96,8 @@ export const ZonoDigitalHome: React.FC = () => {
 
     fetchCumulativeOrders({
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      sellerWorkspaceId:
+        linkedWorkspaces?.[0]?.principalWorkspaceId ?? workspaceId,
       params: {
         customerWorkspaceId: workspaceId,
       },
@@ -365,6 +363,7 @@ export const ZonoDigitalHome: React.FC = () => {
 const styles = StyleSheet.create({
   videoContainer: {
     display: 'flex',
+    // @ts-ignore
     minHeight: '25vh',
     width: '100%',
     marginBottom: 10,

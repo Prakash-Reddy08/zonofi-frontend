@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import { HeaderSubheader } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';

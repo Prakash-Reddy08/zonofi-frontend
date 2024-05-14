@@ -34,6 +34,7 @@ export const UpiQrCodeVerificationCountdown: React.FC<
   return (
     <CountDown
       until={300}
+      // @ts-ignore
       digitStyle={styles.digitBackgroundStyle}
       digitTxtStyle={styles.digitTextStyle}
       onFinish={() => {

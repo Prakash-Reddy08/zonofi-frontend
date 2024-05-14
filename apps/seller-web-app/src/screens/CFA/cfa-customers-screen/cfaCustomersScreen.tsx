@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
-import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-customers-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { useRoute } from '@react-navigation/native';
@@ -343,7 +343,10 @@ const CFACustomers: React.FC = () => {
       <View style={{ height: '92%', zIndex: -1 }}>
         <AppliedSmartFilterView />
         {response?.isFetching ? (
-          <View style={{ flex: 1, height: '100vh' }}>
+          <View
+            // @ts-ignore
+            style={{ flex: 1, height: '100vh' }}
+          >
             <ActivityIndicator
               color={'#9295A5'}
               animating

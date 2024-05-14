@@ -1,23 +1,20 @@
+import { OrderLine } from '../orders';
 import {
   ChatActionType,
   MessageType,
   OrderImportSourceEnum,
   OrderStatusEnum,
   PnGcmMessageType,
-} from '@zonofi/shared';
-import { OrderLine } from '../orders';
+} from '../helpers';
 
 export interface MessageEnvelope {
-  channel?: string;
+  channel: string;
   message: MessagePayload;
   timetoken: string | number;
   messageType?: string | number;
   publisher?: string;
   uuid?: string;
-  meta?: {
-    [key: string]: unknown;
-  };
-  actions?: MessageAction;
+  actions: MessageAction;
 }
 
 export interface MessageAction {
@@ -118,7 +115,8 @@ export interface MessagePayload {
   pn_gcm?: PnGcm;
   source?: string;
   template?: TemplateFormat;
-  poFileId?: string;
+  fileUrl?: string;
+  isZoey?: boolean;
 }
 
 export interface Media {
@@ -187,7 +185,6 @@ export interface OrderMessage {
   orderDate: string;
   totalWithTax?: number;
   tax?: number;
-  text?: string;
   orderLines?: OrderLine[];
   isModified?: boolean;
 }
@@ -229,6 +226,7 @@ export interface InvoiceMessage {
   whatsappToken: string;
   orderDate: string;
   poFileId: string;
+  inviteId: string;
 }
 
 interface ErDetails {
@@ -322,6 +320,18 @@ interface Notification {
   body: string;
 }
 
+export interface BatmanPriceEnquiry {
+  hasPriceListEnquiry: boolean;
+  productListForSelectedDivision: ProductListForSelectedDivision[];
+  isBatmanFlow: boolean;
+}
+
+export interface ProductListForSelectedDivision {
+  sku: string;
+  minOrderQty: number;
+  name: string;
+}
+
 export interface PriceListMessageItem {
   id: number;
   price: number;
@@ -353,11 +363,12 @@ export interface SchemeListMessageItem {
 
 export interface ActionDrawer {
   open: boolean;
-  type: ChatActionType;
+  type: ChatActionType | null;
   suggestions?: string[];
   timetoken?: string;
   entityId?: string;
   customerId?: string;
+  isRedirectFromZoAI?: boolean;
 }
 
 export interface BotMessage {

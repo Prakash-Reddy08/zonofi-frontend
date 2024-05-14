@@ -8,7 +8,7 @@ import { colors } from '../colors/colors';
 interface AccordionProps {
   list: {
     title: string;
-    // icon?: React.ReactChild;
+    // icon?: React.ReactNode;
     icon?: JSX.Element;
     contents: React.ReactNode;
     selectedIcon?: JSX.Element;

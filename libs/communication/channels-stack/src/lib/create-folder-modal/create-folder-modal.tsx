@@ -230,8 +230,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
                       size={18}
                       style={{
                         position: 'absolute',
-                        left: '8px',
-                        top: '7px',
+                        left: 8,
+                        top: 7,
                       }}
                     />
                   </View>
@@ -404,7 +404,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       {createButton()}
     </div>
   );
-  
+
   return (
     <Modal
       open={props.createModalOpen}

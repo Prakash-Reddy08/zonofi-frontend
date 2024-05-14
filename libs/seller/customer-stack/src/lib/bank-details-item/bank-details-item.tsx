@@ -7,7 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject } from '@zonofi/shared';
 import { ShimmerText } from '@zonofi/shared';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {

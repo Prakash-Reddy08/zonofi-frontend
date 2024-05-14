@@ -1,13 +1,9 @@
-import {
-  Theme,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { PoOrderDetailsResponse } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import './order-details.scss';
+import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsProps {
@@ -71,7 +67,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderData }) => {
           </div>
           <div className="item__data" style={styles?.['itemValue']}>
             {getFormattedAmount(
-              Number(orderData?.totalWithTax) + Number(orderData?.discount)
+              Number(orderData?.totalWithTax) +
+                Number(orderData?.discount) -
+                Number(orderData?.tax)
             )}
           </div>
         </div>

@@ -19,20 +19,15 @@ import {
   updateHeaderVisible,
   useAppSelector,
   useUploadOrderFileMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
-import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { UploadOrderHeader } from '@zonofi/commerce-orders-stack';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import EStyleSheet from 'react-native-extended-stylesheet';
 interface fileData {
   uri: string;
   type: string;
@@ -148,7 +143,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
- 
+
   const renderUploadErrorModal = () => {
     return (
       <View>
@@ -334,7 +329,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   warningModalContentSectionOne: {
     width: '80%',
     marginHorizontal: 'auto',

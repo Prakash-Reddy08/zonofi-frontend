@@ -22,7 +22,7 @@ import {
   getOverDueDays,
   ShimmerRefObject,
   ShimmerTextRefObject,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import {
   ShimmerText,
   ShimmerView,

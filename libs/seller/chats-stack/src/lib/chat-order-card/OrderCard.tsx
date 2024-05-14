@@ -11,7 +11,7 @@ import {
   isWeb,
 } from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 
@@ -204,7 +204,7 @@ export const OrderCard = (props) => {
                     : currentMessage?.data?.status === 'WaitingForCNF'
                     ? 'waiting for Confirmation'
                     : ''}
-                    {/* currentMessage?.data?.status */}
+                  {/* currentMessage?.data?.status */}
                 </Text>
               </View>
             </View>

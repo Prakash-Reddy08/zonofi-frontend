@@ -7,7 +7,7 @@ import {
   SignalEvent,
   StatusEvent,
 } from 'pubnub';
-import { RetryOptions, Themes, UserEntity } from '../types';
+import { RetryOptions, Themes } from '../types';
 import {
   dispatch,
   useAppSelector,
@@ -16,6 +16,7 @@ import {
   updateChannelListForUnread,
   getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
+import { UserEntity } from '@zonofi/pubnub-common';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -132,16 +133,5 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     }
   }, [isUnreadSwitchEnabled, unReadMessagesCount]);
 
-  return (
-    <div
-      style={{
-        flex: 1,
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 };
