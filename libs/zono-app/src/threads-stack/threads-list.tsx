@@ -5,7 +5,6 @@ import { RefreshControl } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreadItem } from './thread-item';
-import { EmptyCard } from '../bottom-navigation-stack';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 
@@ -26,6 +25,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
       contentContainerStyle={{
         backgroundColor: colors['lightTheme'].white,
         paddingTop: threads.length && 16,
+        paddingBottom: threads.length && 10,
       }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item, index }) => <ThreadItem key={index} data={item} />}
@@ -40,10 +40,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({ threads }) => {
         />
       }
       ListEmptyComponent={
-        <EmptyStateView
-          icon={<SVGS.Threads />}
-          headerText="No Thread Found!"
-        />
+        <EmptyStateView icon={<SVGS.Threads />} headerText="No Thread Found!" />
       }
     />
   );
