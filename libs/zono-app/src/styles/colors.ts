@@ -196,9 +196,9 @@ const zonoDigitalColors = {
     thirdColor: '#67C3F7',
   },
   secondaryGradient: {
-    primary: '#CC3334',
-    secondary: '#8546DB',
-    tertiary: '#2B9AD9',
+    primary: '#000000',
+    secondary: '#000000',
+    tertiary: '#000000',
   },
   authScreenColors: {
     one: common.white,

@@ -20,6 +20,7 @@ import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
 import UltimateConfig from 'react-native-ultimate-config';
+import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -219,47 +220,34 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       ref={scrollViewRef}
       onKeyboardDidShow={handleKeyboardDidShow}
       style={[globalStyles.pH36]}
-      contentContainerStyle={[
-        globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.gap24,
-      ]}
+      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
       keyboardShouldPersistTaps={'handled'}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
-        <SVGS.LogoWithName height={69} width={161} />
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            globalStyles.mT10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.DIGITAL_SUPPLY_CHAIN}
-        </Text>
+      <View style={[globalStyles.alignSelfFlexStart, globalStyles.mT80]}>
+        <SVGS.LogoWithName height={70} width={110} />
       </View>
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+      <View style={[globalStyles.alignSelfFlexStart]}>
         <Text
           style={[
-            globalStyles.poppinBold20,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.ttHovesBold24,
+            globalStyles.mT50,
+            { color: colors['lightTheme'].black },
           ]}
         >
-          {Strings.LOG_IN}
+          {Strings.LETS_GET_STARTED}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
-            globalStyles.mT4,
-            globalStyles.mB24,
-            { color: colors['lightTheme'].grey },
+            globalStyles.ttHovesMedium14,
+            globalStyles.pT10,
+            globalStyles.pB40,
+            {
+              color: colors['lightTheme'].textSecondary,
+              width: SCREEN_WIDTH * 0.71,
+            },
           ]}
         >
-          {Strings.ACCESS_X_CONNECT.replace(
-            'X',
-            UltimateConfig.APP === AppName.PHARMCONNECT
-              ? Strings.PHARM_CONNECT
-              : Strings.ZONO_DIGITAL
-          )}
+          {Strings.ENTER_MOBILE_FOR_CODE}
         </Text>
         <AnimatedTextInput
           ref={inputRef}
@@ -344,17 +332,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
               </View>
             ))}
         </View>
-        <Text
-          style={[
-            globalStyles.poppinMedium12,
-            globalStyles.pT10,
-            globalStyles.textAlignCenter,
-            globalStyles.mH20,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {Strings.FOUR_DIGIT_CODE}
-        </Text>
       </View>
       <GradientButton
         onPress={onSubmit}
@@ -362,6 +339,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         disabled={!isValid || error.disabled}
         isLoading={response?.isLoading}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+        containerStyle={[
+          globalStyles.alignItemsCenter,
+          globalStyles.borderRd10,
+          globalStyles.pV16,
+          globalStyles.mT80,
+        ]}
       />
       <PoweredBy />
     </KeyboardAwareScrollView>

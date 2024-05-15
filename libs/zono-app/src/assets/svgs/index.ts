@@ -185,6 +185,9 @@ import NeonGreenCheck from './neonGreenCheck.svg';
 import BlackCheckmark from './blackCheckmark.svg';
 import { ReactComponent as MsgImage } from './msgImage.svg';
 import PdfIcon from './pdf.svg';
+import ZoTokLogo from './ZoTok_Logo.svg';
+import ZoLogoSmall from './ZoLogoSmall.svg';
+import ZoLogoSmallGrey from './ZoLogoSmallGrey.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -214,7 +217,7 @@ export const SVGS = {
   Comment: Comment,
   PharmarackLogo: PharmarackLogo,
   HorizontalLogo:
-    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZonoHorizontal,
+    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZoTokLogo,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
@@ -255,7 +258,7 @@ export const SVGS = {
   Payments: Config.APP === AppName.PHARMCONNECT ? Payments : PaymentsZono,
   PharmConnectLogo: PharmConnectLogo,
   LogoWithName:
-    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZonoLogo,
+    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZoTokLogo,
   PharmConnectName: PharmConnectName,
   SliderImage1: SliderImage1,
   SliderImage2: SliderImage2,
@@ -365,4 +368,7 @@ export const SVGS = {
   InvoicePending: InvoicePending,
   MsgImage: MsgImage,
   PdfIcon: PdfIcon,
+  ZoTokLogo: ZoTokLogo,
+  ZonoLogoSmall: ZoLogoSmall,
+  ZonoLogoSmallGrey: ZoLogoSmallGrey,
 };
