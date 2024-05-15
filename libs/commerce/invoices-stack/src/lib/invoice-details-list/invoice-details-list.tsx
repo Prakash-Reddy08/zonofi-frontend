@@ -1,14 +1,9 @@
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  ThemeContext,
-  AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
-} from '@zonofi/shared';
+import { ThemeContext, AllInclusiveTable } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { InvoiceLine } from '@zonofi/seller-rtk-store';
+import { InvoiceLine, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { InvoiceDetailsDrawer } from '../invoice-details-drawer/invoice-details-drawer';
 import { getFormattedAmount } from '@zonofi/common';

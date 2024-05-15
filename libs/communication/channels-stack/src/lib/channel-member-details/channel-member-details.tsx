@@ -1,16 +1,12 @@
 import * as React from 'react';
-import {
-  ColumnConfig,
-  ThemeContext,
-  globalStyles,
-  ChannelTypeEnum,
-} from '@zonofi/shared';
+import { ThemeContext, globalStyles, ChannelTypeEnum } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import {
+  ColumnConfig,
   ChannelCustomer,
   ChannelTeamMember,
   dispatch,

@@ -9,11 +9,11 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useGetAllInvoiceMutation,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,

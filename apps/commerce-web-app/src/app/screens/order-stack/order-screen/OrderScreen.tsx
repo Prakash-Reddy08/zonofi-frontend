@@ -27,6 +27,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  TableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -34,7 +35,6 @@ import {
   ThemeContext,
   useComponentDidUpdate,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
   getConfigValue,

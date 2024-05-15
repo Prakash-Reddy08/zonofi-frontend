@@ -9,7 +9,6 @@ import React, {
 import {
   AllInclusiveTable,
   ChatActionNoteOption,
-  ChatActionViewVariant,
   MessageType,
   SHARED_SVGS,
   SchemeTypes,
@@ -18,6 +17,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  ChatActionViewVariant,
   PriceListMessageItem,
   ProductVariants,
   closeChatActionDrawer,

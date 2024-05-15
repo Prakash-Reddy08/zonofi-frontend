@@ -4,8 +4,6 @@ import {
   ThemeContext,
   Avatar,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   colors,
   titleTruncate,
   fontConfig,
@@ -28,6 +26,8 @@ import {
   getUserData,
   AssignedCustomer,
   useGetLoggedInUserType,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -690,7 +690,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
-              
             </View>
           ) : (
             <View style={styles.container3}>

@@ -1,4 +1,4 @@
-import { ColumnConfig, PaymentRequestKey } from '@zonofi/shared';
+import { ColumnConfig, PaymentRequestKey } from '../model';
 
 export const paymentRequestConfig: Record<PaymentRequestKey, ColumnConfig> = {
   invoiceWithDate: {

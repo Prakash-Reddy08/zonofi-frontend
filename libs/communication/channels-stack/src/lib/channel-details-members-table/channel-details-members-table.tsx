@@ -1,13 +1,9 @@
+import { AllInclusiveTable, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import React, { useEffect, useState } from 'react';
 import {
-  AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  SHARED_SVGS,
-  WarningModal,
-} from '@zonofi/shared';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
   upsertChannel,
   dispatch,
   getCurrentChannel,

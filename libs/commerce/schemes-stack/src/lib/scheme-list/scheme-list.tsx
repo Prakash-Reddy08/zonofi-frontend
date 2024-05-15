@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
   SchemeTypes,
-  ColumnConfig,
-  ColumnKey,
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
+  ColumnKey,
   Scheme,
   useAppSelector,
   getSearchActive,

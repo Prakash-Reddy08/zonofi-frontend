@@ -14,9 +14,9 @@ import {
   getConfigValue,
   OrderStatusEnum,
   CustomSvg,
-  TableKey,
 } from '@zonofi/shared';
 import {
+  TableKey,
   getSelectedFilterIds,
   ListInputItemOptions,
   getPrincipalWorkspaceDetails,

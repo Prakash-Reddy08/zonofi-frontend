@@ -5,8 +5,6 @@ import {
   ThemeContext,
   titleTruncate,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   CustomPopUp,
   SchemeTypes,
   Tag,
@@ -14,10 +12,11 @@ import {
   scrollToItem,
   KeyboardAction,
   getTagItem,
-  CustomSvg,
   fontConfig,
 } from '@zonofi/shared';
 import {
+  ColumnKey,
+  ColumnConfig,
   useAppSelector,
   ProductVariants,
   getActivePOOrderLines,

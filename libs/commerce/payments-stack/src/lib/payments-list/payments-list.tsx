@@ -1,27 +1,16 @@
-import React, {
-  useContext,
-  useState,
-  Dispatch,
-  SetStateAction,
-  useRef,
-} from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   colors,
   fontConfig,
-  getMapOfPaymentsModeCode,
   PaymentStatusCode,
 } from '@zonofi/shared';
-import { SVGS, ToastType } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { PaymentList } from '@zonofi/seller-rtk-store';
+import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
-import Popup from 'reactjs-popup';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -50,15 +39,15 @@ const getTag = (mainText: string, background: string, color: string) => (
 const getStatusName = (status: string) => {
   switch (status) {
     case PaymentStatusCode.PAID:
-      return 'PAID'
+      return 'PAID';
     case PaymentStatusCode.Settled:
-      return 'SETTLED'
+      return 'SETTLED';
     case PaymentStatusCode.CONFIRMED:
-    return 'CONFIRMED'
+      return 'CONFIRMED';
     default:
       return '';
   }
-}
+};
 
 export const getPaymentStatus = (status: string, theme: any) => {
   switch (status) {
@@ -68,7 +57,7 @@ export const getPaymentStatus = (status: string, theme: any) => {
         theme.orderStatusTags.submitted.backgroundColor,
         theme.orderStatusTags.submitted.text
       );
-    case PaymentStatusCode.SENT :
+    case PaymentStatusCode.SENT:
       return getTag(
         'SENT',
         theme.orderStatusTags.submitted.backgroundColor,
