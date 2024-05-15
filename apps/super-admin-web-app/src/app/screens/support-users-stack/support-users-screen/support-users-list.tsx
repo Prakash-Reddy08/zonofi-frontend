@@ -1,17 +1,12 @@
 import {
   MappedWorskpaceForSupportResponse,
-  WorkspaceRoleEntry,
   dispatch,
   updateSelectedSupportUser,
-} from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';

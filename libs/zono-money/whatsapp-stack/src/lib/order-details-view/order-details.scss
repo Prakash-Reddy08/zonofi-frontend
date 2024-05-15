@@ -34,9 +34,9 @@
       letter-spacing: 1.2px;
       text-transform: uppercase;
 
-      &__addingItems,
+      &__draft,
       &__submitted,
-      &__approved,
+      &__accepted,
       &__confirmed {
         background: var(--tag-green__background);
         color: var(--tag-green__text);

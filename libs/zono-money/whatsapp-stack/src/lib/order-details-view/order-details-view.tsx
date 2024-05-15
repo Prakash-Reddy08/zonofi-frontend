@@ -15,16 +15,16 @@ interface OrderDetailsViewProps {
 export const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
   orderData,
 }) => {
-  const [selectedTab, setSelectedTab] = useState('details');
+  const [selectedTab, setSelectedTab] = useState('products');
 
   const tabs: Record<string, JSX.Element> = {
-    details: <OrderDetails orderData={orderData} />,
     products: (
       <OrderProductsList
         poLines={orderData?.lines || []}
         showPrice={orderData?.showPrice}
       />
     ),
+    details: <OrderDetails orderData={orderData} />,
     history: <OrderHistory orderId={orderData?.lines[0]?.orderId || 0} />,
   };
 

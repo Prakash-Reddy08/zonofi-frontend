@@ -9,12 +9,12 @@ import {
   useAppSelector,
   useGetAllInvoiceMutation,
   useLazyGetInvoiceListQuery,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,

@@ -13,8 +13,6 @@ import {
   ThemeContext,
   Avatar,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   colors,
   CustomSvg,
   AvatarNameStatus,
@@ -24,6 +22,8 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
+  ColumnKey,
+  ColumnConfig,
   CustomerData,
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
