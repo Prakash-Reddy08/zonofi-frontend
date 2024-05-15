@@ -21,7 +21,8 @@ export type ColumnKey =
   | CustomerProductColumnKey
   | AssignedCustomersColumnKey
   | OrderEditColumnKey
-  | CFATrackPODetailsColumnKey
+  | CFATrackPODetailsEditKey
+  | CFATrackPODetailsViewKey
   | CustomerTrackPODetailsColumnKey
   | ChatActionCreateInvoiceColumnKey
   | ChatActionSendPricesColumnKey
@@ -682,14 +683,14 @@ export type CustomerTrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
-export type CFATrackPODetailsColumnKey =
+export type CFATrackPODetailsEditKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
   | 'dtProductTitle'
   | 'uploadedQty'
   | 'actions';
-export type CFATrackPODetailsDefaultKey =
+export type CFATrackPODetailsViewKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
