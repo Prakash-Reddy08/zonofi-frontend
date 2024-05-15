@@ -39,6 +39,7 @@ import {
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
+  getFilters,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -137,8 +138,9 @@ export const ProductsScreen: React.FC = () => {
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  // const filterInputs = useAppSelector(getFilters);
 
-  console.log('appliedFilters', appliedFilters);
+  // console.log('filterInputs', filterInputs,'------', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -973,6 +975,7 @@ export const ProductsScreen: React.FC = () => {
             <CategoryScreen
               setSelectedTab={setSelectedTab}
               selectedTab={selectedTab}
+              categoryFilters={productsResponse?.data?.categoryCodes}
             />
           ) : null}
         </LinearGradientCard>

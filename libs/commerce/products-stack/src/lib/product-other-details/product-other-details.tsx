@@ -2,9 +2,10 @@
 import { View, StyleSheet, ScrollView } from 'react-native';
 import React from 'react';
 import { colors, DetailsItem } from '@zonofi/shared';
-import DetailsSection from '../../../../common/src/lib/details-section/details-section';
+// import DetailsSection from '../../../../common/src/lib/details-section/details-section';
+import { DetailsSection } from '@zonofi/commerce-common';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-
+import EStyleSheet from 'react-native-extended-stylesheet';
 export interface ProductOtherDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
@@ -150,7 +151,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+
 
 const styles = EStyleSheet.create({
   container: {

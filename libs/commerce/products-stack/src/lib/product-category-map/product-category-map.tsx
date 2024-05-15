@@ -43,6 +43,7 @@ export interface CategoryObj {
   isSubChild?: boolean;
   categoryName: string;
   categoryCode: string;
+  description?: string;
   productCount?: number | undefined;
   childrenData?: Category[] | undefined;
   parentData: Category | null;
@@ -215,7 +216,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     }
   }, [getCategoryByCodeResponse]);
 
-  const getOption = (item: CategoryObj, marginLeft: number, parent: string) => {
+  const getOption = (item: CategoryObj, marginLeft: number) => {
     return (
       <Hoverable>
         {({ hovered }) => (
@@ -262,36 +263,37 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 style={{ marginRight: 4 }}
               />
             )}
-            <img
-              src={
-                selectedCategoryCodes?.includes(item?.categoryCode) &&
-                !_.isEmpty(selectedCategoryCodes)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
-              }
-              style={{
-                height: 15,
-                width: 15,
-                zIndex: 932432424,
-                marginLeft:
-                  item?.childrenData && item?.childrenData?.length > 0 ? 0 : 16,
-              }}
-              alt=""
-              onClick={() => {
-                if (selectedCategoryCodes?.includes(item?.categoryCode)) {
-                  setSelectedCategoryCodes(
-                    selectedCategoryCodes?.filter(
-                      (x) => x !== item?.categoryCode
-                    )
-                  );
-                } else {
-                  setSelectedCategoryCodes([
-                    ...selectedCategoryCodes,
-                    item?.categoryCode,
-                  ]);
+            {_.isEmpty(item?.childrenData) && (
+              <img
+                src={
+                  selectedCategoryCodes?.includes(item?.categoryCode) &&
+                  !_.isEmpty(selectedCategoryCodes)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
                 }
-              }}
-            />
+                style={{
+                  height: 15,
+                  width: 15,
+                  zIndex: 932432424,
+                }}
+                alt=""
+                onClick={() => {
+                  if (selectedCategoryCodes?.includes(item?.categoryCode)) {
+                    setSelectedCategoryCodes(
+                      selectedCategoryCodes?.filter(
+                        (x) => x !== item?.categoryCode
+                      )
+                    );
+                  } else {
+                    setSelectedCategoryCodes([
+                      ...selectedCategoryCodes,
+                      item?.categoryCode,
+                    ]);
+                  }
+                }}
+              />
+            )}
+
             <Text
               style={{
                 fontSize: 14,
@@ -305,6 +307,22 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           </TouchableOpacity>
         )}
       </Hoverable>
+    );
+  };
+
+  const renderOptionsRecursively = (
+    category: CategoryObj,
+    indentLevel: number
+  ): JSX.Element => {
+    return (
+      <>
+        {getOption(category, indentLevel)}
+        {extendedIds.includes(category.id) &&
+          extendCategoryList[category.id] &&
+          extendCategoryList[category.id].map((subCategory: CategoryObj) =>
+            renderOptionsRecursively(subCategory, indentLevel + 20)
+          )}
+      </>
     );
   };
 
@@ -337,18 +355,9 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           contentContainerStyle={{ flexDirection: 'column' }}
           showsVerticalScrollIndicator={true}
         >
-          {categoriesList?.map((item) => {
-            return (
-              <>
-                {getOption(item, 0, 'category')}
-                {extendedIds?.includes(item?.id) &&
-                  extendCategoryList[item?.id] &&
-                  extendCategoryList[item?.id]?.map((subItem) =>
-                    getOption(subItem, 25, 'subCategory')
-                  )}
-              </>
-            );
-          })}
+          {categoriesList?.map((category) =>
+            renderOptionsRecursively(category, 0)
+          )}
         </ScrollView>
       </View>
     );

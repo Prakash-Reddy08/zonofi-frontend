@@ -29,6 +29,7 @@ import {
   useCreateCategoriesMutation,
   CreateCategoryDropDown,
   useGetLoggedInUserType,
+  CategoryFilterItem,
 } from '@zonofi/seller-rtk-store';
 import { TextField } from '@mui/material';
 import {
@@ -52,6 +53,7 @@ import { useLocation } from 'react-router-dom';
 export interface CategoryProps {
   setSelectedTab: React.Dispatch<number>;
   selectedTab: number;
+  categoryFilters: CategoryFilterItem[]
 }
 interface TostMsg {
   toast: boolean;
@@ -63,6 +65,7 @@ interface TostMsg {
 export const CategoryScreen: React.FC<CategoryProps> = ({
   setSelectedTab,
   selectedTab,
+  categoryFilters
 }) => {
   const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
 
@@ -211,6 +214,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             categoryName: item?.translations[0]?.name,
             categoryCode: item?.translations[0]?.categoryCode,
             productCount: item?.productVariants?.length,
+            description: item?.translations[0]?.description,
             childData: item?.children,
           },
         };
@@ -223,6 +227,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           categoryCode: item?.translations[0]?.categoryCode,
           productCount: item?.productVariants?.length,
           childrenData: item?.children?.map((x) => categoriesObjData[x?.id]),
+          description: item?.translations[0]?.description,
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
       );
@@ -636,6 +641,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setCategoryRootList={setCategoryRootList}
             categoryRootList={categoryRootList}
             setSelectedTab={setSelectedTab}
+            categoryFilters={categoryFilters}
           />
         ) : (
           <EmptyView
