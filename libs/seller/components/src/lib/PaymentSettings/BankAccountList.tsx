@@ -1,12 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import {
-  AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
-  ThemeContext,
-} from '@zonofi/shared';
-import { BankAccount } from '@zonofi/seller-rtk-store';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { BankAccount, ColumnConfig, ColumnKey } from '@zonofi/seller-rtk-store';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
@@ -65,7 +60,7 @@ export const BankAccountList: React.FC<BankAccountListProps> = ({
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={editAccount}>
-              <Z_SVGS.PencilIcon color='#808285' />
+              <Z_SVGS.PencilIcon color="#808285" />
             </TouchableOpacity>
             <TouchableOpacity onPress={removeAccount}>
               <Image
@@ -134,7 +129,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    
   },
 });
 

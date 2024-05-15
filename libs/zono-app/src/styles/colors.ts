@@ -166,6 +166,7 @@ const common = {
   buttercream: '#FDF7BC',
   cerulean: '#DBE9FF',
   cloudedPearl: '#F1F2F4',
+  breeze: '#B6D4FF',
 };
 
 const zonoDigitalColors = {
@@ -273,12 +274,14 @@ const zonoDigitalColors = {
   chat: {
     left: {
       headerName: '#986600',
+      headerBg: common.grey50Opacity,
       background: common.cloudedPearl,
       text: common.black,
       time: '#758195',
     },
     right: {
       headerName: '#091E42',
+      headerBg: common.breeze,
       background: '#DBE9FF',
       text: '#091E42',
       time: '#758195',
@@ -390,12 +393,14 @@ const pharmConnectColors = {
   chat: {
     left: {
       headerName: '#986600',
+      headerBg: common.breeze,
       background: common.cloudedPearl,
       text: common.black,
       time: '#758195',
     },
     right: {
       headerName: '#091E42',
+      headerBg: common.grey50Opacity,
       background: '#DBE9FF',
       text: '#091E42',
       time: '#758195',

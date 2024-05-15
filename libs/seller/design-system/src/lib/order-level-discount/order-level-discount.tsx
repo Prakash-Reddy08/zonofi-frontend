@@ -137,120 +137,11 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           }}
         />
         {applyBtn()}
+        {cancelBtn()}
       </div>
     </div>
   );
-  const renderBody = () => (
-    <div
-      style={{
-        display: 'flex',
-        width: '100%',
 
-        flexDirection: 'column',
-        color: 'white',
-      }}
-    >
-      <div
-        style={{
-          ...theme.fontConfig.regular,
-          fontSize: 10,
-          color: 'white',
-          marginBottom: 12,
-        }}
-      >
-        ESTIMATE:
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Old Price</div> <div>{73}</div>{' '}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>10% Discount</div> <div>{73}</div>{' '}
-      </div>
-      <Divider
-        sx={{
-          height: 1,
-          width: '100%',
-          color: 'white',
-          borderColor: 'white',
-          backgroundColor: 'white',
-          marginBottom: '10px',
-          marginTop: '10px',
-        }}
-        orientation="horizontal"
-      />
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          ...theme.fontConfig.regular,
-          fontSize: 12,
-          color: '#F1F2F4',
-          marginBottom: 4,
-        }}
-      >
-        {' '}
-        <div>Inline Total</div> <div>{73}</div>{' '}
-      </div>
-    </div>
-  );
   const applyBtn = () => (
     <div
       style={{
@@ -278,12 +169,38 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
               discountType: discountType,
               discount: discountInputValue,
             });
-                        props.handleClose();
-
+            props.handleClose();
           }
         }}
       >
         Apply
+      </Button>
+    </div>
+  );
+  const cancelBtn = () => (
+    <div
+      style={{
+        display: 'flex',
+        // justifyContent: 'flex-end',
+      }}
+    >
+      <Button
+        style={{
+          background: 'white',
+          ...theme.fontConfig.semiBold,
+          fontSize: 14,
+          height: 28,
+          color: theme.text.primary,
+          cursor: 'pointer',
+          textTransform: 'none',
+          marginLeft: 6,
+          border: '1px solid #0067FF',
+        }}
+        onClick={() => {
+          props.handleClose();
+        }}
+      >
+        Cancel
       </Button>
     </div>
   );

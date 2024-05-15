@@ -2,7 +2,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   LoadingSpinner,
   SHARED_SVGS,
   Theme,
@@ -14,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
 import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType, ColumnConfig } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ViewOrderTableProps {

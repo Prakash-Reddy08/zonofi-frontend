@@ -238,21 +238,34 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 
   useEffect(() => {
     if (searchKey?.length && (customerId || poCustomerId)) {
-      productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageSize: pageSize,
-          customerId: customerId || poCustomerId,
-        },
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          includeCollections: true,
-          searchKey: searchKey,
-          customerId: customerId || poCustomerId,
-        },
-      });
+      if (loggedInUserType === 'principal') {
+        productSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            searchKey: searchKey,
+          },
+        });
+      } else {
+        productSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            includeCollections: true,
+            searchKey: searchKey,
+            customerId: customerId || poCustomerId,
+          },
+        });
+      }
     }
   }, [searchKey]);
 

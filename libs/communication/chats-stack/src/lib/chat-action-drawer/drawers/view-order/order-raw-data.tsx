@@ -3,10 +3,10 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetSignedUrlListQuery,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   TableSkeleton,
   ThemeContext,
   colors,

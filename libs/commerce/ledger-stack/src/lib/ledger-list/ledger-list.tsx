@@ -3,15 +3,11 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   PartyAccountBook,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import {
-  AllInclusiveTable,
-  colors,
   ColumnConfig,
   ColumnKey,
-  ThemeContext,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { AllInclusiveTable, colors, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';

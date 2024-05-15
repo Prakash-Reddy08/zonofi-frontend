@@ -3,8 +3,6 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
-  ColumnConfig,
-  ColumnKey,
   DropDownOptions,
   Modal,
   ModalType,
@@ -21,7 +19,8 @@ import dayjs from 'dayjs';
 import {
   CustomerWorkspace,
   MappedWorskpaceForSupportResponse,
-  WorkspaceRoleEntry,
+  ColumnConfig,
+  ColumnKey,
   dispatch,
   getSelectedSupportUser,
   updateSelectedSupportUser,
