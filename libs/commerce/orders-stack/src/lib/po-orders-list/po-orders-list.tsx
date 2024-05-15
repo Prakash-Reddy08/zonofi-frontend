@@ -5,11 +5,11 @@ import {
   PoFile,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   ThemeContext,
   OrderStatusTags,
 } from '@zonofi/shared';

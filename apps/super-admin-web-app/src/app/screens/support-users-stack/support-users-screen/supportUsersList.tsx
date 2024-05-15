@@ -4,8 +4,6 @@ import {
   ThemeContext,
   Avatar,
   AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
   colors,
   titleTruncate,
   hash,
@@ -23,6 +21,8 @@ import {
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useGetLoggedInUserType,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 import './style.css';

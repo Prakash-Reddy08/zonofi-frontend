@@ -1,8 +1,11 @@
-import { Division, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import {
-  AllInclusiveTable,
+  Division,
+  useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
+} from '@zonofi/seller-rtk-store';
+import {
+  AllInclusiveTable,
   CustomSvg,
   Environment,
   ThemeContext,
@@ -12,7 +15,6 @@ import {
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ActivityIndicator } from 'react-native-paper';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   colors,
   ColumnFilter,
-  ColumnKey,
   CustomPopUp,
   CustomSvg,
   KeyboardItemMetaData,
@@ -22,6 +21,7 @@ import {
   useAppSelector,
   ListInputItemOptions,
   StringInputItemOptions,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import NewSwitchTabs from '../new-switch-tabs/new-switch-tabs';

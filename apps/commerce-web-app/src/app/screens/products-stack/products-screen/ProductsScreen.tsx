@@ -10,12 +10,12 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
-  ColumnConfig,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  ColumnConfig,
   ListInputItemOptions,
   StringInputItemOptions,
   getSelectedFilterIds,

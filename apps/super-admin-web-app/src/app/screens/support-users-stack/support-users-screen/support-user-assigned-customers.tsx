@@ -5,8 +5,6 @@ import {
   AllInclusiveTable,
   Avatar,
   Button,
-  ColumnConfig,
-  ColumnKey,
   CustomPopUp,
   DropDownOptions,
   LoadingSpinner,
@@ -27,6 +25,8 @@ import { Popper } from '@mui/material';
 import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  ColumnConfig,
+  ColumnKey,
   TeamMember,
   getRolesList,
   getUserData,

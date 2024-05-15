@@ -1,10 +1,13 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Location, UpdateProps } from '@zonofi/seller-rtk-store';
+import {
+  Location,
+  UpdateProps,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ThemeContext,
   colors,
   titleTruncate,

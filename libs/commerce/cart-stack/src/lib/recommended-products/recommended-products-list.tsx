@@ -5,11 +5,11 @@ import {
   showToast,
   useAppSelector,
   useUpdateRecommendedProductMutation,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   DropDownOptions,
   ErrorVariants,
   Strings,
