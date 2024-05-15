@@ -274,14 +274,14 @@ const zonoDigitalColors = {
   chat: {
     left: {
       headerName: '#986600',
-      headerBg: common.breeze,
+      headerBg: common.grey50Opacity,
       background: common.cloudedPearl,
       text: common.black,
       time: '#758195',
     },
     right: {
       headerName: '#091E42',
-      headerBg: common.grey50Opacity,
+      headerBg: common.breeze,
       background: '#DBE9FF',
       text: '#091E42',
       time: '#758195',
@@ -410,7 +410,7 @@ const pharmConnectColors = {
 };
 
 export const colors = {
-lightTheme:
+  lightTheme:
     Config.APP === AppName.PHARMCONNECT
       ? pharmConnectColors
       : zonoDigitalColors,

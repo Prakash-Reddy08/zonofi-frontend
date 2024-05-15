@@ -1,9 +1,12 @@
 import {
+  InvoiceListMessageItem,
   InvoiceMessage,
   MessageEnvelope,
   MessageType,
   OrderMessage,
   PaymentMesssage,
+  PriceListMessageItem,
+  SchemeListMessageItem,
   getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -15,6 +18,13 @@ import { isOwnMessage } from '@zonofi/pubnub-common';
 import { MediaMessage } from '../media-message';
 import { PaymentCard } from '../payment-card';
 import { colors, globalStyles } from '../../styles';
+import { View } from 'react-native';
+import { ACTUAL_WIDTH } from '../../constants';
+import {
+  InvoiceListMessage,
+  PriceListMessage,
+  SchemeListMessage,
+} from '../list-message';
 
 interface Props {
   messageEnvelope: MessageEnvelope;
@@ -27,26 +37,42 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   const { message, channel, timetoken, actions } = messageEnvelope;
   const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const messageTimetoken = String(timetoken);
-  const fName = message?.user?.fName || '';
+  const fname = message?.user?.fName || '';
   const data = message.data;
   const messageType = message.type;
   const isOwn = isOwnMessage(message.sId, currentChannel);
   const isReply = false;
   const msgMedia = message?.media || [];
 
+  // To Do
+  const onProductDetails = (id: string) => {
+    //  open modal to show product details related to id
+  };
+
   const getMessageContents = () => {
     if (Object.keys(MessageTemplates).includes(messageType)) {
       return MessageTemplates[messageType];
     }
     return (
-      <Text
+      <View
         style={[
-          globalStyles.ttHovesRegular14,
-          { color: colors['lightTheme'].black, fontStyle: 'italic' },
+          globalStyles.gap4,
+          globalStyles.chatBox,
+          isOwn ? globalStyles.chatBoxRight : globalStyles.chatBoxLeft,
+          {
+            maxWidth: ACTUAL_WIDTH * 0.8,
+          },
         ]}
       >
-        {'** This message cannot be displayed **'}
-      </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular14,
+            { color: colors['lightTheme'].black, fontStyle: 'italic' },
+          ]}
+        >
+          {'** This message cannot be displayed **'}
+        </Text>
+      </View>
     );
   };
 
@@ -60,7 +86,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         text={initialText}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
         isEdit={false}
       />
     ),
@@ -69,7 +95,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         text={initialText}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
         isEdit={false}
       />
     ),
@@ -78,7 +104,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         text={initialText}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
         isEdit={false}
       />
     ),
@@ -89,26 +115,30 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         }
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
         isEdit={false}
       />
     ),
-    // [MessageType.PRICE_LIST]: (
-    //   <PriceListMessage
-    //     data={data as PriceListMessageItem[]}
-    //     text={msgText}
-    //     isOwn={isOwn}
-    //     onProductDetails={onProductDetails}
-    //   />
-    // ),
-    // [MessageType.SCHEME_LIST]: (
-    //   <SchemeListMessage
-    //     data={data as SchemeListMessageItem[]}
-    //     text={msgText}
-    //     isOwn={isOwn}
-    //     onProductDetails={onProductDetails}
-    //   />
-    // ),
+    [MessageType.PRICE_LIST]: (
+      <PriceListMessage
+        data={data as PriceListMessageItem[]}
+        text={initialText}
+        isOwn={isOwn}
+        fname={fname}
+        onProductDetails={onProductDetails}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
+    [MessageType.SCHEME_LIST]: (
+      <SchemeListMessage
+        data={data as SchemeListMessageItem[]}
+        text={initialText}
+        isOwn={isOwn}
+        fname={fname}
+        onProductDetails={onProductDetails}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
     [MessageType.REQUIREMENT]: (
       <OrderCard
         data={initialText}
@@ -150,7 +180,7 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         media={msgMedia}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
       />
     ),
     nonEditableMedia: (
@@ -159,16 +189,18 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
         media={msgMedia}
         isOwn={isOwn}
         latestTimeToken={messageTimetoken}
-        fname={fName}
+        fname={fname}
       />
     ),
 
-    // [MessageType.INVOICE_LIST]: (
-    //   <InvoiceListMessage
-    //     data={data as InvoiceListMessageItem[]}
-    //     isOwn={isOwn}
-    //   />
-    // ),
+    [MessageType.INVOICE_LIST]: (
+      <InvoiceListMessage
+        data={data as InvoiceListMessageItem[]}
+        isOwn={isOwn}
+        fname={fname}
+        latestTimeToken={messageTimetoken}
+      />
+    ),
 
     // [MessageType.WHATSAPP_TEMPLATE]: (
     //   <TemplateMessage
@@ -181,6 +213,6 @@ export const DisplayMessage: React.FC<Props> = ({ messageEnvelope, index }) => {
   };
 
   return (
-    <MessageItem children={getMessageContents()} isOwn={isOwn} title={fName} />
+    <MessageItem children={getMessageContents()} isOwn={isOwn} title={fname} />
   );
 };
