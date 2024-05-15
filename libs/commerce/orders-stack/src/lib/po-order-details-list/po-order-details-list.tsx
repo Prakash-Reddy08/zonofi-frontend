@@ -380,6 +380,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                     updatedLineData,
                     poFileLineId
                   ) => {
+                    setReplacingLine(item);
                     onSave({
                       qty: updatedLineData?.minOrderQty?.toString() || '0',
                       productVariantId: updatedLineData?.productVariantId || 0,
