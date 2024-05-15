@@ -189,11 +189,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     }
   };
 
-  const checkboxDisable = (item: any) => {
-    if (loggedInUserType === 'principal') {
-      return true;
-    }
-    if (isZonoDigital && loggedInUserType === 'cfa' && item?.erpOrderNumber) {
+  const checkboxDisable = (item: LineData) => {
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      item?.erpOrderNumber
+    ) {
       return true;
     }
     return false;
@@ -628,11 +628,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   };
 
   const selectAllRows = () => {
-    if (loggedInUserType === 'principal') {
-      return;
-    }
     let temp = [];
-    if (isZonoDigital && loggedInUserType === 'cfa') {
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
       temp = data?.filter((y) => !y.erpOrderNumber)?.map((x: any) => x?.id);
     } else {
       temp = data?.map((x: any) => x?.id);

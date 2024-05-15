@@ -1,7 +1,7 @@
-import { ColumnConfig, CFATrackPODetailsColumnKey } from '../../model';
+import { ColumnConfig, CFATrackPODetailsEditKey } from '../../model';
 
 export const cfaTrackPODetailsEditConfig: Record<
-  CFATrackPODetailsColumnKey,
+  CFATrackPODetailsEditKey,
   ColumnConfig
 > = {
   sequence: {

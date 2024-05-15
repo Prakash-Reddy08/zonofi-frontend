@@ -67,6 +67,12 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.dterp,
     },
+    [OrderImportSourceEnum.WHATSAPP]: {
+      label: `WhatsApp ${category}`,
+      svg: SHARED_SVGS.UploadFile,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.upload,
+    },
   };
 
   const config = orderTypeConfig[type];

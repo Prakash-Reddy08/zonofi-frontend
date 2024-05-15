@@ -10,12 +10,21 @@ import {
   Theme,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
-import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  POLines,
+  ColumnConfig,
+  ColumnKey,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
-import { TextWithOffer } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
 
@@ -44,6 +53,8 @@ export interface PoOrderDetailsListProps {
   editingLineId: string;
   replacingLine: POLines;
   setReplacingLine: (val: POLines) => any;
+  selectedIds: string[];
+  setSelectedIds: (ids: string[]) => void;
 }
 
 const getPoFilteredObj = (line: POLines): EditLineData => ({
@@ -117,9 +128,12 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   editingLineId,
   replacingLine,
   setReplacingLine,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [openReplaceDropdown, setOpenReplaceDropdown] = useState(false);
   const [activeRow, setActiveRow] = useState<number>(0);
@@ -176,15 +190,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     }
   };
 
-  const columns = useReactTableCell(
-    columnConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.SortIcon,
-    handleNavigate
-  );
-
   const renderStatus = (status: string) => {
     if (status === 'MAPPED' || status === 'MAPPING') {
       return 'MAPPED';
@@ -192,6 +197,47 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       return status;
     }
   };
+
+  const checkboxDisable = (item: POLines) => {
+    if (
+      (loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      item?.erpOrderNumber
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const renderImage = (item: POLines) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.poFileLineId ?? '')
+          ? setSelectedIds(
+              selectedIds.filter((x) => x !== item?.poFileLineId ?? '')
+            )
+          : setSelectedIds([...selectedIds, item?.poFileLineId ?? '']);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+        opacity: checkboxDisable(item) ? 0.5 : 1,
+      }}
+      disabled={checkboxDisable(item)}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.poFileLineId ?? '')
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
 
   const getSequence = (sequenceNumber: any, array: POLines[]) => {
     const sequence = Number(sequenceNumber);
@@ -208,10 +254,24 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ...getPoFilteredObj(item),
       };
 
+      const sequenceNumber = (
+        item?.sequence === 0
+          ? item?.sequence + 1
+          : item?.sequence
+          ? item?.sequence + 1
+          : index + 1
+      )?.toString();
+
       return {
-        sequence: item?.sequence?.toString()
-          ? getSequence(item?.sequence, orderItems)
-          : '-',
+        sequence:
+          loggedInUserType === 'distributor' || isEditable
+            ? sequenceNumber
+            : {
+                title: sequenceNumber,
+                image: renderImage(item),
+                isHyperLink: false,
+                alignment: 'flex-end',
+              },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           isHyperLink: true,
@@ -421,6 +481,44 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       };
     });
   };
+
+  const selectAllRows = () => {
+    let temp = [];
+    if (loggedInUserType === 'principal' || loggedInUserType === 'cfa') {
+      temp = data
+        ?.filter((y) => !y.erpOrderNumber)
+        ?.map((x) => x?.poFileLineId || '');
+    } else {
+      temp = data?.map((x) => x?.poFileLineId || '');
+    }
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
+
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      selectAllRows();
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    handleNavigate,
+    checkboxData
+  );
 
   return (
     <View
