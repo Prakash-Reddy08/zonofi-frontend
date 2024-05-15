@@ -2,16 +2,15 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import {
-  ColumnConfig,
-  ColumnKey,
-  ThemeContext,
-  AllInclusiveTable,
-} from '@zonofi/shared';
+import { ThemeContext, AllInclusiveTable } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { WorkspaceConfigList } from '@zonofi/seller-rtk-store';
+import {
+  WorkspaceConfigList,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 
 export interface WorkspaceListProps {
   onOpenDrawer: (data: WorkspaceConfigList) => void;

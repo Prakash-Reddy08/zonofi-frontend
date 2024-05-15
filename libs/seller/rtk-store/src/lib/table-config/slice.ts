@@ -91,9 +91,8 @@ import {
   paymentRequestConfig,
   categoryConfig,
 } from './configs';
-import { ColumnConfig, ColumnKey } from './model';
+import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
-import { TableKey } from '@zonofi/shared';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -166,6 +165,7 @@ export const initialTableConfigState: TableConfig = {
     commsCustomers: commsCustomerConfig,
     commsTeamMembers: commsTeamMembersConfig,
     cfaAddProductToOrder: cfaAddProductToOrderConfig,
+    principalAddProductToOrder: cfaAddProductToOrderConfig,
     commsDetailsCustomers: commsDetailsCustomerConfig,
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     bulkCustomerUpload: bulkCustomerUploadConfig,

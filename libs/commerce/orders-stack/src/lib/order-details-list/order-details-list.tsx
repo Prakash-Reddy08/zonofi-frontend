@@ -1,8 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   colors,
   ThemeContext,
   getConfigValue,
@@ -15,10 +13,12 @@ import {
   EditLineData,
   LineData,
   useGetLoggedInUserType,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import _, { isArray } from 'lodash';
+import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {
   ProtectedTouchableOpacity,
@@ -372,7 +372,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ? item?.sequence + 1
               : item?.sequence
               ? item?.sequence + 1
-              : '-',
+              : index + 1,
           image: renderImage(item),
           isHyperLink: false,
           alignment: 'flex-end',

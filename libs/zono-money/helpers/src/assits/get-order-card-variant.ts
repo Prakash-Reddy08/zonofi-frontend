@@ -4,11 +4,11 @@ export const getOrderCardVariant = (status: string) => {
   switch (status) {
     case OrderStatusEnum.ADDING_ITEMS:
     case OrderStatusEnum.CREATED:
-      return 'addingItems';
+      return 'draft';
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
       return 'submitted';
     case OrderStatusEnum.APPROVED:
-      return 'approved';
+      return 'accepted';
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
       return 'waitingForCNF';
     case OrderStatusEnum.CONFIRMED:

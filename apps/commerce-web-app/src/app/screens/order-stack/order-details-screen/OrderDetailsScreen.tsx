@@ -5,7 +5,6 @@ import {
   OrderStatusEnum,
   ThemeContext,
   highlight,
-  getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   TableSkeleton,
@@ -16,9 +15,10 @@ import {
   SHARED_SVGS,
   MultiToastType,
   MultiToast,
-  ListInputItemOptions,
 } from '@zonofi/shared';
 import {
+  getSelectedFilterIds,
+  ListInputItemOptions,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetOrderDetailsMutation,
@@ -181,7 +181,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
-  const [deletingLine, setDeletingLine] = useState<LineData | EditLineData>();
+  const [deletingLine, setDeletingLine] = useState<
+    LineData | EditLineData | any
+  >();
   const [editingLineId, setEditingLineId] = useState<string>();
   const [replacingLine, setReplacingLine] = useState<LineData>();
 
@@ -245,6 +247,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onDelete = () => {
+    console.log('deletingLine: ', deletingLine);
     editOrder({
       workspaceId: workspaceId,
       body: {
@@ -252,12 +255,12 @@ export const OrderDetailsScreen: React.FC = () => {
         lines: [
           {
             quantity: '0',
-            // @ts-ignore
-            productVariantId: deletingLine?.productVariant?.id,
-            poFileLineId: deletingLine?.poFileLineId,
+            productVariantId:
+              deletingLine?.productVariantId ||
+              deletingLine?.productVariant?.id,
           },
         ],
-        orderId: deletingLine?.orderId?.toString(),
+        orderId: orderId?.toString(),
         poFileId: response?.data?.poFile?.id,
       },
     });
@@ -270,7 +273,7 @@ export const OrderDetailsScreen: React.FC = () => {
         {
           quantity: selectedProduct?.minOrderQty,
           productVariantId: selectedProduct?.productVariantId,
-          unitPrice: selectedProduct?.unitPrice * 100,
+          unitPrice: Number((selectedProduct?.unitPrice * 100)?.toFixed(2)),
         },
       ],
       orderId: orderId,
@@ -381,10 +384,9 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   const isEditable =
-    (getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
-      getStatus(orderDetailsSummary?.status) ===
-        OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
-    loggedInUserType === 'cfa';
+    getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
+    getStatus(orderDetailsSummary?.status) ===
+      OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -1172,12 +1174,13 @@ export const OrderDetailsScreen: React.FC = () => {
         title: 'Warning',
         description: 'Are you sure, you want to delete this product?',
         singleBtn: false,
-        btnLeftText: 'Remove',
+        btnLeftText: editOrderResponse?.isLoading ? 'Please Wait...' : 'Remove',
         btnLeftOnClick: () => {
-          setShowWarningModal(false);
+          onDelete();
         },
         btnRightText: 'Cancel',
         btnRightOnClick: () => {
+          setDeletingLine(undefined);
           setShowWarningModal(false);
         },
       });
@@ -1246,7 +1249,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       editOrderResponse?.isSuccess &&
-      _.isEmpty(editOrderResponse?.data?.errors)
+      editOrderResponse?.data?.errors?.length === 0
     ) {
       const updatedLine = editOrderResponse?.data?.order?.lines?.[0];
       const updatedLine2 = editOrderResponse?.data?.orderLines?.[0];
@@ -1314,12 +1317,17 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       } else {
         // Delete case
+        console.log('filteredData: ', filteredData);
         setFilteredData([
-          ...filteredData?.filter(
-            (line) =>
-              //@ts-ignore
-              line?.productVariant?.id !== deletingLine?.productVariant?.id
-          ),
+          ...filteredData
+            ?.filter(
+              (line) =>
+                line?.productVariant?.id !== deletingLine?.productVariantId
+            )
+            ?.filter(
+              (line) =>
+                line?.productVariant?.id !== deletingLine?.productVariant?.id
+            ),
         ]);
       }
 
@@ -1359,6 +1367,20 @@ export const OrderDetailsScreen: React.FC = () => {
           })
         );
       }
+    } else if (
+      editOrderResponse?.isSuccess &&
+      editOrderResponse?.data?.errors?.length !== 0
+    ) {
+      let errorMsg = editOrderResponse?.data?.errors?.[0]?.msg;
+      console.log('errorMsg: ', errorMsg);
+      dispatch(
+        showToast({
+          message: errorMsg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [editOrderResponse]);
 
@@ -1551,7 +1573,11 @@ export const OrderDetailsScreen: React.FC = () => {
               isEditable={isEditable}
               poFileId={response?.data?.poFile?.id}
               onSave={onSave}
-              onDelete={onDelete}
+              onDelete={(selectedLine: LineData) => {
+                setDeletingLine(selectedLine);
+                setActiveModalType('deleteLine');
+                setShowWarningModal(true);
+              }}
               isLoading={false}
               editingLineId={editingLineId}
               replacingLine={replacingLine}
@@ -1598,6 +1624,7 @@ export const OrderDetailsScreen: React.FC = () => {
             });
           }
           if (actionType === 'deleteLine') {
+            console.log('updatedLineData: ', updatedLineData);
             setDeletingLine(updatedLineData);
             setActiveModalType('deleteLine');
             setShowWarningModal(true);
@@ -1608,6 +1635,8 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         setSelectedId={setSelectedId}
         setIsOpen={setIsOpenProductDetails}
+        poCustomerId={response?.data?.customerId}
+        addingProductToOrder={editOrderResponse?.isLoading}
       />
       <ProductDetailsDrawer
         open={isOpenProductDetails}

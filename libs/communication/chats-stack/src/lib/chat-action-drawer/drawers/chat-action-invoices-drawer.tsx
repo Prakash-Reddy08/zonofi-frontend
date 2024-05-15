@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveTable,
-  ChatActionViewVariant,
   LoadingSpinner,
   MessageType,
   SHARED_SVGS,
@@ -10,6 +9,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  ChatActionViewVariant,
   Invoice,
   closeChatActionDrawer,
   dispatch,

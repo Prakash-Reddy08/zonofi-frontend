@@ -3,8 +3,6 @@ import {
   Tooltip,
   TexWithImage,
   ThemeContext,
-  ColumnConfig,
-  ColumnKey,
   colors,
   AvatarNameStatus,
   CustomerListStatusTag,
@@ -32,7 +30,12 @@ import {
 import Icon from 'react-native-easy-icon';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
-import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserPermissions,
+  useAppSelector,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
 

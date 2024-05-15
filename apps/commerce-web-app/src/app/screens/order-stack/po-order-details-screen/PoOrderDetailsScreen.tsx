@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   LinearGradientCard,
   ThemeContext,
-  getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
@@ -13,12 +12,13 @@ import {
   colors,
   SHARED_SVGS,
   getConfigValue,
-  ListInputItemOptions,
   OrderStatusEnum,
   CustomSvg,
-  TableKey,
 } from '@zonofi/shared';
 import {
+  TableKey,
+  getSelectedFilterIds,
+  ListInputItemOptions,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   dispatch,
@@ -575,7 +575,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (searchKey.length !== 0) {
+    if (searchKey.length !== 0 && !isOpenAddProduct) {
       let searchTerm = searchKey?.toLowerCase();
       setFilteredData(
         response?.data?.lines?.filter((item) => {
@@ -772,10 +772,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ) {
         if (
           filteredData?.find((line) => {
-            return editingLineId && line.poFileLineId
+            return editingLineId && line?.poFileLineId
               ? line?.poFileLineId === editingLineId &&
-                  line?.productVariantId === updatedLine.productVariant.id
-              : line?.productVariantId === updatedLine.productVariant.id;
+                  line?.productVariantId === updatedLine?.productVariant?.id
+              : line?.productVariantId === updatedLine?.productVariant?.id;
           })
         ) {
           // Update case
@@ -785,6 +785,30 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 ? line?.poFileLineId === editingLineId
                 : line.productVariantId === updatedLine.productVariant.id;
               if (orderlineUpdateCondition) {
+                return {
+                  ...updatedLine,
+                  listPrice: updatedLine?.listPrice?.toString(),
+                  status: line?.status,
+                  packSize: updatedLine?.productVariant?.packSize,
+                  productVariantId: updatedLine?.productVariant?.id,
+                  uploadedProductName: line?.uploadedProductName,
+                  uploadedQty: line?.uploadedQty,
+                  quantity: updatedLine2?.quantity,
+                };
+              }
+              return line;
+            }) || []),
+          ]);
+        } else if (
+          replacingLine &&
+          filteredData?.find(
+            (line) => line?.poFileLineId === replacingLine?.poFileLineId
+          )
+        ) {
+          // Replace case
+          setFilteredData([
+            ...(filteredData?.map((line) => {
+              if (line?.poFileLineId === replacingLine?.poFileLineId) {
                 return {
                   ...updatedLine,
                   listPrice: updatedLine?.listPrice?.toString(),
@@ -1043,7 +1067,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, []);
 
   console.log('filteredData: ', filteredData);
-  console.log('deletingLine: ', deletingLine);
 
   return (
     <LinearGradient

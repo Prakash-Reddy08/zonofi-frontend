@@ -206,6 +206,7 @@ export interface PaymentMesssage {
     docNumber: string;
     id: string;
     invoiceDate: string;
+    invoiceId?: string;
   }[];
   note?: string;
 }

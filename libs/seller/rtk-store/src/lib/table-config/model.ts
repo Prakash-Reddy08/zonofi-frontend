@@ -10,7 +10,8 @@ export type ColumnKey =
   | OrderDetailsUploadColumnKey
   | CfaOrderDetailsViewColumnKey
   | CfaOrderDetailsEditColumnKey
-  | PrincipalOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsViewColumnKey
+  | PrincipalOrderDetailsEditColumnKey
   | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
@@ -616,8 +617,12 @@ export type CfaOrderDetailsEditColumnKey =
 
 export type OrderDetailsDefaultColumnKey = CustomerOrderDetailsDefaultColumnKey;
 
-export type PrincipalOrderDetailsDefaultColumnKey =
+export type PrincipalOrderDetailsViewColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsEditColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
+  | 'actions';
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -729,7 +734,7 @@ export type CategoryColumnKey =
 
 export type CustomerProductColumnKey =
   | 'skuCodeSelection'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -759,7 +764,7 @@ export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -783,7 +788,7 @@ export type CfaAddProductToOrderConfig =
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
-  | 'categories' 
+  | 'categories'
   | 'productTitle'
   | 'pts'
   | 'ptr'
@@ -890,6 +895,99 @@ export type InvoiceDetailsColumnKey =
   | 'bouncedQuantity'
   | 'ptr';
 
+export type TableKey =
+  | 'cfaTrackPO'
+  | 'customerTrackPO'
+  | 'principalOrders'
+  | 'customerOrders'
+  | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
+  | 'customers'
+  | 'cfaOrderDetailsView'
+  | 'cfaOrderDetailsEdit'
+  | 'principalOrderDetailsView'
+  | 'principalOrderDetailsEdit'
+  | 'customerOrderDetailsView'
+  | 'cfaCustomers'
+  | 'cfaSelectCustomer'
+  | 'cfaOrders'
+  | 'cfaTrackPODetailsEdit'
+  | 'cfaTrackPODetailsView'
+  | 'customerTrackPODetails'
+  | 'cart'
+  | 'customerProducts'
+  | 'cfaProducts'
+  | 'principalProducts'
+  | 'recommendedProducts'
+  | 'batchNumberLookupConfig'
+  | 'bankAccounts'
+  | 'upiIds'
+  | 'customerReturns'
+  | 'cfaReturns'
+  | 'principalReturns'
+  | 'principalReturnDetails'
+  | 'cfaReturnDetails'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerDraftReturn'
+  | 'customerManualReturn'
+  | 'principalTeamInvites'
+  | 'customerTeamInvites'
+  | 'cfaTeamInvites'
+  | 'ledger'
+  | 'returnsDraft'
+  | 'divisions'
+  | 'supportCustomers'
+  | 'productsMapping'
+  | 'invoiceDetails'
+  | 'principalProductsCfa'
+  | 'principalSchemesCfa'
+  | 'supportUser'
+  | 'assignedCustomers'
+  | 'supportUserManageAccess'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'bulkCustomerUpload'
+  | 'cfaAddProductToOrder'
+  | 'headDivisions'
+  | 'trackPoEdit'
+  | 'listCfaConfig'
+  | 'bulkCfaUpload'
+  | 'bulkUploadImportsConfig'
+  | 'bulkDivisionUpload'
+  | 'bulkHeadDivisionUpload'
+  | 'paymentTransaction'
+  | 'bulkProductUpload'
+  | 'principalUser'
+  | 'chatActionCreateInvoice'
+  | 'chatActionSendPrices'
+  | 'chatActionSendPricesEdit'
+  | 'chatActionViewOrder'
+  | 'chatActionViewOrderEdit'
+  | 'chatActionSendInvoices'
+  | 'chatActionSendLedger'
+  | 'chatActionSendSchemes'
+  | 'principalInvoice'
+  | 'cfaInvoice'
+  | 'customerInvoice'
+  | 'ledgerOutstanding'
+  | 'workspace'
+  | 'chatActionViewInvoice'
+  | 'zoeyPendingInvoice'
+  | 'principalPayments'
+  | 'cfaPayments'
+  | 'customerPayments'
+  | 'zoeyOrderList'
+  | 'zoeyPOList'
+  | 'paymentRequest'
+  | 'category'
+  | 'principalAddProductToOrder';
+
 export type BankAccountColumnKey =
   | 'bankName'
   | 'accountNumber'
@@ -968,6 +1066,15 @@ export type PaymentTransactionKey =
   | 'amountCleared'
   | 'totalSettled'
   | 'totalPending';
+
+export type PaymentRequestKey =
+  | 'invoiceWithDate'
+  | 'orderNumber'
+  | 'status'
+  | 'customerName'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;

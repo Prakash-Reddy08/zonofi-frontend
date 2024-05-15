@@ -231,3 +231,5 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
     </RNAnimated.ScrollView>
   );
 };
+
+export default ProductOtherDetailsTab;

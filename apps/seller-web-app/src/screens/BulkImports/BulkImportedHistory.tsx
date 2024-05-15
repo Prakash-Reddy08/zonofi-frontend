@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
 import {
   ALL_ROUTES_VARIABLES,
   AllInclusiveTable,
@@ -8,20 +7,19 @@ import {
   CustomPopUp,
   CustomSvg,
   LinearGradientCard,
-  ListInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
-  getSelectedFilterIds,
 } from '@zonofi/shared';
 import _, { capitalize } from 'lodash';
-
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  getSelectedFilterIds,
   BulkImport,
   BulkImportEntityType,
   BulkImportResponse,

@@ -10,6 +10,7 @@ import {
   Products,
   dispatch,
   getAppliedFilters,
+  getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -17,13 +18,14 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetCfaProductsListMutation,
+  useGetLoggedInUserType,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   LinearGradientCard,
-  ListInputItemOptions,
   LoadingSpinner,
-  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -66,7 +68,10 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const columnConfig = UseTableConfigSelector('AddProductToOrder');
+  const loggedInUserType = useGetLoggedInUserType();
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('cfaAddProductToOrder')
+  );
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -184,23 +189,39 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 
   useEffect(() => {
     if ((customerId || poCustomerId) && open) {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId: customerId || poCustomerId,
-        },
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          customerId: customerId || poCustomerId,
-        },
-      });
+      if (loggedInUserType === 'principal') {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+          },
+        });
+      } else {
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            customerId: customerId || poCustomerId,
+          },
+        });
+      }
     }
   }, [
     customerId,
@@ -217,21 +238,34 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 
   useEffect(() => {
     if (searchKey?.length && (customerId || poCustomerId)) {
-      productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageSize: pageSize,
-          customerId: customerId || poCustomerId,
-        },
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          includeCollections: true,
-          searchKey: searchKey,
-          customerId: customerId || poCustomerId,
-        },
-      });
+      if (loggedInUserType === 'principal') {
+        productSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            searchKey: searchKey,
+          },
+        });
+      } else {
+        productSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageSize: pageSize,
+            customerId: customerId || poCustomerId,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            includeCollections: true,
+            searchKey: searchKey,
+            customerId: customerId || poCustomerId,
+          },
+        });
+      }
     }
   }, [searchKey]);
 
@@ -417,7 +451,6 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   setSortDirection={setSortDirection}
                   orderData={editableData}
                   setOrderData={updateEditableData}
-                  //@ts-ignore
                   columnConfig={columnConfig}
                   editOrder={true}
                   addingProductToOrder={addingProductToOrder}

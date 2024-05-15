@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ThemeContext, ListInputItemOptions } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   addListInputItems,
   dispatch,
@@ -16,6 +16,7 @@ import {
   useLazyGetFilterDivisionsQuery,
   useLazyGetUserV2Query,
   useGetLoggedInUserType,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';

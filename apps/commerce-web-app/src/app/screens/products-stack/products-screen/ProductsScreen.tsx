@@ -10,15 +10,15 @@ import {
   Environment,
   CustomSvg,
   CustomPopUp,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  ColumnConfig,
-  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  ColumnConfig,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getSelectedFilterIds,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -39,6 +39,7 @@ import {
   usePostProductDetailsMutation,
   getWorkspaceId,
   useGetLoggedInUserType,
+  getFilters,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, Pressable } from 'react-native';
@@ -137,8 +138,9 @@ export const ProductsScreen: React.FC = () => {
   const tabs = ['Products', 'Categories'];
   const productsConfig = UseTableConfigSelector('Products');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  // const filterInputs = useAppSelector(getFilters);
 
-  console.log('appliedFilters', appliedFilters);
+  // console.log('filterInputs', filterInputs,'------', appliedFilters);
 
   const columnConfig = useMemo(() => {
     if (userType === 'principal' && categoryEdit) {
@@ -560,21 +562,21 @@ export const ProductsScreen: React.FC = () => {
                         borderColor: hovered ? '#78c4ef' : 'transparent',
                       }}
                       onPress={() => {
-                        setCategoryEdit(true)
+                        setCategoryEdit(true);
                       }}
                     >
                       <View style={[styles.listItem]}>
-                        <View style={{marginLeft: -3}}>
-                        <CustomSvg
-                          svg={Z_SVGS.PencilLarge}
-                          colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
-                          }}
-                          height={25}
-                          width={25}
-                        />
+                        <View style={{ marginLeft: -3 }}>
+                          <CustomSvg
+                            svg={Z_SVGS.PencilLarge}
+                            colors={{
+                              fill: hovered ? '#33A7E8' : theme.text.primary,
+                            }}
+                            height={25}
+                            width={25}
+                          />
                         </View>
-                      
+
                         <Text
                           style={[
                             styles.listText,
@@ -973,6 +975,7 @@ export const ProductsScreen: React.FC = () => {
             <CategoryScreen
               setSelectedTab={setSelectedTab}
               selectedTab={selectedTab}
+              categoryFilters={productsResponse?.data?.categoryCodes}
             />
           ) : null}
         </LinearGradientCard>

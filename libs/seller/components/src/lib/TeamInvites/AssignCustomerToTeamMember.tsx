@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  AssignedCustomer,
   CustomerData,
   getAppliedFilters,
   getSearchKey,
@@ -8,15 +7,14 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   AssignAction,
-  InputItem,
   LinearGradientCard,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -28,10 +26,9 @@ import {
   HeaderFeatures,
   SearchCard,
   Z_PNGS,
-  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 interface AssignCustomerToTeamMemberProps {
