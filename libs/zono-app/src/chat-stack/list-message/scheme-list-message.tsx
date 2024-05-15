@@ -2,6 +2,7 @@ import React from 'react';
 import { DataKeys, ListMessageWrapper } from './list-mesage-wrapper';
 import { SchemeListMessageItem } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import { Strings } from '../../constants';
 
 interface SchemeListMessageProps {
   data: SchemeListMessageItem[];
@@ -42,7 +43,7 @@ export const SchemeListMessage: React.FC<SchemeListMessageProps> = ({
       fname={fname}
       //   onItemClick={onProductDetails}
       latestTimeToken={latestTimeToken}
-      extraText={`Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.`}
+      extraText={Strings.EXTRA_SCHEME_TEXT}
     />
   );
 };

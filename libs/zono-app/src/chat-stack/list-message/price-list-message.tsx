@@ -5,6 +5,7 @@ import {
   ProductListForSelectedDivision,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
+import { Strings } from '../../constants';
 
 interface PriceListMessageProps {
   isOwn?: boolean;
@@ -42,7 +43,7 @@ export const PriceListMessage: React.FC<PriceListMessageProps> = ({
       fname={fname}
       onItemClick={onProductDetails}
       latestTimeToken={latestTimeToken}
-      extraText={`Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.`}
+      extraText={Strings.EXTRA_PRODUCT_TEXT}
     />
   );
 };
