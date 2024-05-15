@@ -8,6 +8,8 @@ import {
   getSelectedCategory,
   showToast,
   useAppSelector,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
@@ -20,8 +22,6 @@ import {
 import {
   AllInclusiveTable,
   CategoryEnum,
-  ColumnConfig,
-  ColumnKey,
   ReturnOrderLineStatusEnum,
   ReturnTypeEnum,
   ThemeContext,

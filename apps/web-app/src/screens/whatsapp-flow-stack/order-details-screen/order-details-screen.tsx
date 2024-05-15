@@ -18,7 +18,7 @@ import {
   useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import '../whatsapp-flow.scss';
 
 export const OrderDetailsScreen: React.FC = () => {
@@ -28,6 +28,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const [isEdit, setIsEdit] = useState(false);
+
+  const { height } = Dimensions.get('window');
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
@@ -71,7 +73,10 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   return (
-    <div className="screen" style={{ background: colors.cultured.color }}>
+    <div
+      className="screen"
+      style={{ background: colors.cultured.color, height }}
+    >
       {response?.isUninitialized || response?.isLoading ? (
         <LoadingSpinner />
       ) : orderData?.orderState === OrderStatusEnum.ADDING_ITEMS ? (

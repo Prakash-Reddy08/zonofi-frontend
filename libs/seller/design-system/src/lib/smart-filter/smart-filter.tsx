@@ -102,6 +102,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       selected: false,
       eitherOr: true,
     },
+    {
+      id: 'whatsapp',
+      value: 'WhatsApp Order',
+      selected: false,
+      eitherOr: true,
+    },
     ...(isPharmConnect
       ? [
           {

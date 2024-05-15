@@ -12,9 +12,9 @@ import {
   highlight,
   Strings,
   colors,
-  ColumnConfig,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
   useAppSelector,
   getSearchKey,
   getAppliedFilters,

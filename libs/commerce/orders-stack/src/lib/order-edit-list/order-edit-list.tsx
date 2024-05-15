@@ -2,8 +2,6 @@ import React, { useContext } from 'react';
 import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   CustomPopUp,
   ThemeContext,
   colors,
@@ -11,7 +9,11 @@ import {
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { EditLineData } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { TexWithTruncate } from '@zonofi/shared';
 import { TextWithOffer } from '@zonofi/seller-design-system';

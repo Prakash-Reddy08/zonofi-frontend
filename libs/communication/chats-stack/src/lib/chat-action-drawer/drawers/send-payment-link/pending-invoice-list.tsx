@@ -9,11 +9,12 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useGetAllInvoiceMutation,
+  useLazyGetInvoiceListQuery,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  ColumnConfig,
   LoadingSpinner,
   PaymentStatusTag,
   ThemeContext,
@@ -48,6 +49,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useGetAllInvoiceMutation();
+  // const [fetchInvoiceList, fetchInvoiceListResponse] = useLazyGetInvoiceListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
@@ -73,7 +75,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: channel.customerId,
-      invoiceStatus: 'P',
+      invoiceStatus: 'UP',
       body: { invoiceIds: invoiceIds },
     };
     if (searchKey) payload.searchKey = searchKey;

@@ -2,15 +2,18 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ThemeContext,
   OrderStatusTags,
   LoadingSpinner,
   Theme,
 } from '@zonofi/shared';
 import { View, Image } from 'react-native';
-import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
+import {
+  EditLineData,
+  POLines,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
@@ -380,6 +383,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                     updatedLineData,
                     poFileLineId
                   ) => {
+                    setReplacingLine(item);
                     onSave({
                       qty: updatedLineData?.minOrderQty?.toString() || '0',
                       productVariantId: updatedLineData?.productVariantId || 0,

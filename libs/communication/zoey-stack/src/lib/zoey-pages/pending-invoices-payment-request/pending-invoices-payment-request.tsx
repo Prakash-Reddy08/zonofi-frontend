@@ -134,26 +134,22 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   return (
     <ZoeyPageContainer>
-      <main className="send-payment chat-drawer-main">
-        <div className="zoey-pending-invoices">
-          <div className="zoey-pending-invoices-header">
-            <div
-              className="zoey-pending-invoices-header-action"
-              onClick={() => {
-                if (mode.view === 'select') {
-                  dispatch(updateZoeyScreen('chat'));
-                } else {
-                  setMode({ ...mode, view: 'select' });
-                }
-              }}
-            >
-              <COMMS_SVGS.RightArrow className="arrow" />
-              <span
-                style={{ ...theme.fontConfig.semiBold, ...{ fontSize: 16 } }}
-              >
-                Back
-              </span>
-            </div>
+      <div className="zoey-pending-invoices">
+        <div className="zoey-pending-invoices-header">
+          <div
+            className="zoey-pending-invoices-header-action"
+            onClick={() => {
+              if (mode.view === 'select') {
+                dispatch(updateZoeyScreen('chat'));
+              } else {
+                setMode({ ...mode, view: 'select' });
+              }
+            }}
+          >
+            <COMMS_SVGS.RightArrow className="arrow" />
+            <span style={{ ...theme.fontConfig.semiBold, ...{ fontSize: 16 } }}>
+              Back
+            </span>
           </div>
         </div>
         {mode.view === 'select' ? (
@@ -232,7 +228,7 @@ export const ChatActionSendPaymentRequest: React.FC<
             </div>
           </div>
         )}
-      </main>
+      </div>
     </ZoeyPageContainer>
   );
 };

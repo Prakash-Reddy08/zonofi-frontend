@@ -1,13 +1,15 @@
 import React, { useContext, useState } from 'react';
 import {
   AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
   ReturnOrderLineStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
-import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import {
+  CreateReturnData,
+  ColumnConfig,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import {
   getReturnRowStyle,
   getReturnType,

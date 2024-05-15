@@ -12,15 +12,14 @@ import {
   updateListInputItem,
   updateAppliedFilters,
   ListInputItemOptions,
-  getFilters,
   CategoryFilterItem,
   addListInputItems,
+  ColumnConfig,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Button,
-  ColumnConfig,
-  ColumnKey,
   CustomPopUp,
   CustomSvg,
   ThemeContext,
@@ -271,7 +270,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         setDescription({
           ...description,
           value: item?.description,
-        })
+        });
       }
     }, []);
 

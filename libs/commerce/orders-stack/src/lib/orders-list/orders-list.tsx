@@ -3,13 +3,10 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  OrderStatusTags,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { AllInclusiveTable, OrderStatusTags } from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';

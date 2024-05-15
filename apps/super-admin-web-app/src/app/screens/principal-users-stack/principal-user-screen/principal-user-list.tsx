@@ -1,15 +1,14 @@
 import {
   CustomerWorkspace as PrincipalWorkspace,
-  PrincipalUser,
-  useAppSelector,
+  ColumnConfig,
+  ColumnKey,
   useLazyGenerateWorkspaceAuthQuery,
+  useLazyGetWorkspaceAuthDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   Button,
-  ColumnConfig,
-  ColumnKey,
   LoadingSpinner,
   Theme,
   ThemeContext,
@@ -17,10 +16,8 @@ import {
 } from '@zonofi/shared';
 import { ClientModal } from './client-model';
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import { useLazyGetWorkspaceAuthDetailsQuery } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 interface PrincipaltUserList {
@@ -76,14 +73,14 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   const [generateWorkspace, generateWorkspaceResponse] =
     useLazyGenerateWorkspaceAuthQuery();
 
-
-
   useEffect(() => {
-    if (generateWorkspaceResponse?.data && generateWorkspaceResponse?.isSuccess) {
-      getWorkspaceAuth({workspaceId: selectedId})
+    if (
+      generateWorkspaceResponse?.data &&
+      generateWorkspaceResponse?.isSuccess
+    ) {
+      getWorkspaceAuth({ workspaceId: selectedId });
     }
-
-  },[generateWorkspaceResponse])  
+  }, [generateWorkspaceResponse]);
 
   const getAuthTokenPopup = (id: string) => {
     const isWorkspaceAuthExist =
@@ -164,7 +161,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
           style={{
             display: 'flex',
             justifyContent: 'center',
-            marginRight: -50
+            marginRight: -50,
           }}
         >
           <Popup
