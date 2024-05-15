@@ -298,6 +298,9 @@ export const MessageCard = (
         getFormattedAmount(payment?.amount),
         'Please make the required payment as soon as possible. We appreciate your business with us 😊.',
       ],
+      buttons: payment.invoice
+        ? [{ id: 'reviewInvoice', text: 'Review Invoices' }]
+        : [],
     },
   };
 };

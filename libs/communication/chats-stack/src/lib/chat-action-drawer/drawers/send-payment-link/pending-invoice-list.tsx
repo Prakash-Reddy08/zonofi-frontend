@@ -30,6 +30,7 @@ interface PendingInvoiceListProps {
       docNumber: string;
       invoiceAmount: number;
       invoiceDate: string;
+      inviteId: string;
     }[]
   ) => void;
   invoiceIds?: string[];
@@ -266,11 +267,18 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               onContinue &&
               onContinue(
                 selectedInvoices.map(
-                  ({ id, docNumber, invoiceAmount, invoiceDate }) => ({
+                  ({
                     id,
                     docNumber,
                     invoiceAmount,
                     invoiceDate,
+                    inviteId,
+                  }) => ({
+                    id,
+                    docNumber,
+                    invoiceAmount,
+                    invoiceDate,
+                    inviteId,
                   })
                 )
               )
