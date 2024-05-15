@@ -24,7 +24,6 @@ import {
   Toast,
   colors,
   formatDateTimeWithYearCheck,
-  getFormattedAmount,
   globalStyles
 } from '@zonofi/zono-app';
 import _, { startCase } from 'lodash';
@@ -34,6 +33,7 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>

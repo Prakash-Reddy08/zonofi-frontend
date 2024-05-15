@@ -8,7 +8,6 @@ import {
   SchemesListItem,
   HeaderWithSub,
   SalesTag,
-  getFormattedAmount,
   HeaderWithInfo,
   PromotionTag,
   AddToCart,
@@ -34,6 +33,7 @@ import {
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import UltimateConfig from 'react-native-ultimate-config';
+import { getFormattedAmount } from '@zonofi/common';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>

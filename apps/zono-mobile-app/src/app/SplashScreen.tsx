@@ -183,7 +183,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           <ProgressBar
             progress={0.5}
             indeterminate
-            color={colors['lightTheme'].primary}
+            color={colors['lightTheme'].black}
             style={[globalStyles.borderRd8]}
           />
         </View>
