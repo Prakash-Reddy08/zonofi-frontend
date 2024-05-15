@@ -12,6 +12,9 @@ import {
   updateListInputItem,
   updateAppliedFilters,
   ListInputItemOptions,
+  getFilters,
+  CategoryFilterItem,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -24,7 +27,7 @@ import {
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -63,6 +66,7 @@ export interface CategoryListProps {
   setCategoryRootList: React.Dispatch<React.SetStateAction<CategoryObj[]>>;
   categoryRootList: CategoryObj[];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  categoryFilters: CategoryFilterItem[];
 }
 
 export const CategoryList: React.FC<CategoryListProps> = ({
@@ -81,6 +85,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
   setCategoryRootList,
   categoryRootList,
   setSelectedTab,
+  categoryFilters,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -96,6 +101,32 @@ export const CategoryList: React.FC<CategoryListProps> = ({
     open: false,
     id: '',
   });
+
+  const mapDataToInputItems = (
+    data: any,
+    idKey: any,
+    valueKey: any,
+    selected?: any
+  ) =>
+    data?.map((x: any) => ({
+      id: x[idKey],
+      value: x[valueKey],
+      selected: selected ?? false,
+    }));
+  const categoryInputItems = mapDataToInputItems(
+    categoryFilters,
+    'categoryCode',
+    'categoryName'
+  );
+
+  useEffect(() => {
+    dispatch(
+      addListInputItems({
+        inputItems: categoryInputItems,
+        key: ListInputItemOptions.categories,
+      })
+    );
+  }, []);
 
   const [getCategoryByCode, getCategoryByCodeResponse] =
     useGetCategoriesMutation();
@@ -237,6 +268,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
           ...categoryCode,
           value: item?.categoryCode,
         });
+        setDescription({
+          ...description,
+          value: item?.description,
+        })
       }
     }, []);
 
@@ -445,7 +480,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
                               parentId: item?.id,
                             });
                       }}
-                      disabled={false}
+                      disabled={!isButtonEnabled}
                       style={styles.buttonContainer}
                       gradientColors={
                         isButtonEnabled
@@ -594,25 +629,24 @@ export const CategoryList: React.FC<CategoryListProps> = ({
               {({ hovered }) => (
                 <TouchableOpacity
                   onPress={() => {
+                    const newValue = categoryInputItems?.map((each: any) => {
+                      if (each?.id === item?.categoryCode) {
+                        return {
+                          ...each,
+                          selected: true,
+                        };
+                      } else {
+                        return each;
+                      }
+                    });
                     dispatch(
                       updateListInputItem({
-                        value: [
-                          {
-                            id: item?.categoryCode,
-                            value: item?.categoryName,
-                            selected: true,
-                            icon: '',
-                            parentId: '',
-                            eitherOr: false,
-                          },
-                        ],
+                        value: newValue,
                         key: ListInputItemOptions.categories,
                       })
                     );
                     dispatch(updateAppliedFilters());
-                    setTimeout(() => {
-                      setSelectedTab(0);
-                    }, 600);
+                    setSelectedTab(0);
                   }}
                 >
                   <View
