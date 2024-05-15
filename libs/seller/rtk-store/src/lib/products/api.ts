@@ -75,6 +75,26 @@ export const productsApi = Api.injectEndpoints({
                   key: ListInputItemOptions.cfa,
                 })
               );
+              const categories = response?.data?.categoryCodes;
+              Platform.OS !== 'web' &&
+                categories?.unshift({
+                  categoryCode: '',
+                  categoryId: 0,
+                  categoryName: 'All',
+                  selected: true,
+                });
+              const categoryInputItems = mapDataToInputItems(
+                categories,
+                'categoryCode',
+                'categoryName',
+                'selected'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: categoryInputItems,
+                  key: ListInputItemOptions.categories,
+                })
+              );
             }
           })
           .catch((error) => console.log(error));
