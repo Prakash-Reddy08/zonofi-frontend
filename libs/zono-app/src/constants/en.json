@@ -638,5 +638,7 @@
   "GROUPS": "Groups",
   "EMPTY_CHANNEL_MESSAGE": "This is very beginning conversation with your buyer. Only two of you are in the Conversation.",
   "TEAM_X": "Team X",
-  "YOUR_REQUIREMENT": "Your requirement is"
+  "YOUR_REQUIREMENT": "Your requirement is",
+  "EXTRA_SCHEME_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.",
+  "EXTRA_PRODUCT_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order."
 }

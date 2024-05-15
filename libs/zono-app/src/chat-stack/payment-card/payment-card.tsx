@@ -347,10 +347,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   button: {
-    borderWidth: 0,
-    borderBottomWidth: 1,
+    borderTopWidth: 1,
     borderColor: '#dfe0e0',
-    lineHeight: 1,
   },
   noteContainer: {
     marginTop: 4,
