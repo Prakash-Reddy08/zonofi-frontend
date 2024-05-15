@@ -363,6 +363,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     );
   };
 
+  
   return (
     <CustomFooter
       left={

@@ -9,6 +9,7 @@ import {
   ErrorVariants,
   ThemeContext,
   WarningModal,
+  colors,
   expiryBeforeAfterOptions,
   periodOptions,
   qtyMultiplierOptions,
@@ -34,11 +35,22 @@ import {
   usePostProductDetailsMutation,
   getWorkspaceId,
   useAssignCategoryToProductMutation,
+  Categories,
 } from '@zonofi/seller-rtk-store';
 import { Switch } from 'react-native-paper';
 import { isArray, isObject } from 'lodash';
 import _ from 'lodash';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  CategoryItem,
+  CategoryObj,
+} from '../product-category-map/product-category-map';
+import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
 
+type ExtendedCategory = {
+  [key: string]: CategoryObj[];
+};
 interface isOpenDrawerProps {
   open: boolean;
   type: 'edit' | 'details' | 'new';
@@ -76,8 +88,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     useLazyGetHeadDivisionsQuery();
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
+  const [getCategoryByCode, getCategoryByCodeResponse] =
+    useGetCategoriesMutation();
+  const [extendCategoryList, setExtendCategoryList] =
+    useState<ExtendedCategory>({});
   const [assignCategoriesToProduct, assignCategoriesToProductResponse] =
-  useAssignCategoryToProductMutation();
+    useAssignCategoryToProductMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [categoriesList, setCategoriesList] = useState<CategoryObj[]>([]);
+  const [extendedIds, setExtendedIds] = useState<number[]>([]);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -176,10 +196,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }[]
   >([]);
   const [categorySelectedOptions, setCategorySelectedOptions] = useState<
-  {
-    value: string;
-    label: string;
-  }[]
+    {
+      value: string;
+      label: string;
+    }[]
   >([]);
 
   const [formEdited, setFormEdited] = useState(false);
@@ -218,6 +238,55 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
     return false;
   };
+
+  React.useEffect(() => {
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+  }, []);
+
+  const returnChildernData = (categoriesList: Categories[]) => {
+    let categoriesObjData: CategoryItem = {};
+    listCategoriesAPIResponse?.data?.categories.forEach((item) => {
+      categoriesObjData = {
+        ...categoriesObjData,
+        [item?.id]: {
+          id: item?.id,
+          categoryName: item?.translations[0]?.name,
+          categoryCode: item?.translations[0]?.categoryCode,
+        },
+      };
+    });
+    const children = categoriesList[0]?.children?.map((item) => {
+      const selected = listCategoriesAPIResponse?.data?.categories?.find(
+        (x) => x?.id === item?.id
+      );
+      return {
+        id: item?.id,
+        categoryName: categoriesObjData[item?.id]?.categoryName,
+        categoryCode: categoriesObjData[item?.id]?.categoryCode,
+        childrenData: selected?.children?.map((x) => categoriesObjData[x?.id]),
+        parentData: null,
+      };
+    });
+    setExtendCategoryList({
+      ...extendCategoryList,
+      [categoriesList[0].id]: children,
+    });
+  };
+
+  React.useEffect(() => {
+    if (
+      getCategoryByCodeResponse?.data &&
+      getCategoryByCodeResponse?.isSuccess &&
+      !_.isEmpty(getCategoryByCodeResponse?.data?.categories)
+    ) {
+      returnChildernData(getCategoryByCodeResponse?.data?.categories);
+    }
+  }, [getCategoryByCodeResponse]);
 
   const getCfas = () => {
     let divisionCFACodes: any[] = [];
@@ -464,17 +533,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         };
       });
     }
-    if (name === 'category') {
-      setCategorySelectedOptions(e)
-      assignCategoriesToProduct({
-        workspaceId: workspaceId_,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        productVariantIds: [productDetails?.productVariantId ?? 0],
-        categoryCodes: e
-      })
-
-    }
-
 
     if (name === 'division') {
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
@@ -520,18 +578,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const onOpenHeadDivisionDropdown = () => {
     listHeadDivisionAPI(selectedPrincipal.sellerId);
-  };
-
-  const onOpenCategoryDropdown = () => {
-    listCategoriesAPI({
-      workspaceId: workspaceId_,
-      sellerWorkspaceId: selectedPrincipal.sellerId,
-      pageSize: 100,
-      pageNo: 1,
-      toplevelOnly: false,
-      includeProductCount: true,
-      sortOrder: 'ASC',
-    });
   };
 
   const onOpenDivisionDropdown = (headDivision?: string) => {
@@ -587,6 +633,165 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
+  const getOption = (item: CategoryObj, marginLeft: number) => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <TouchableOpacity
+            style={[
+              {
+                flexDirection: 'row',
+                height: 35,
+                alignItems: 'center',
+                paddingLeft: 10,
+                width: '100%',
+                marginLeft,
+                backgroundColor: hovered
+                  ? theme.enableEdit
+                    ? theme.input.label
+                    : '#4481B41A'
+                  : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              if (item?.childrenData && item?.childrenData?.length > 0) {
+                if (extendedIds?.includes(item?.id)) {
+                  setExtendedIds(extendedIds?.filter((x) => x !== item?.id));
+                } else {
+                  setExtendedIds([...extendedIds, item?.id]);
+                  getCategoryByCode({
+                    workspaceId,
+                    sellerWorkspaceId:
+                      selectedPrincipal.sellerId || workspaceId,
+                    toplevelOnly: false,
+                    includeProductCount: true,
+                    categoryCode: item?.categoryCode,
+                  });
+                }
+              }
+            }}
+          >
+            {item?.childrenData && item?.childrenData?.length > 0 && (
+              <Icon
+                type={'antdesign'}
+                name={
+                  extendedIds?.includes(item.id) ? 'caretdown' : 'caretright'
+                }
+                color={'#B3B9C4'}
+                size={12}
+                style={{ marginRight: 4 }}
+              />
+            )}
+            {_.isEmpty(item?.childrenData) && (
+              <img
+                src={
+                  categorySelectedOptions
+                    ?.map((x) => x?.value)
+                    ?.includes(item?.categoryCode) &&
+                  !_.isEmpty(categorySelectedOptions?.map((x) => x?.value))
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
+                }
+                style={{
+                  height: 15,
+                  width: 15,
+                  zIndex: 932432424,
+                }}
+                alt=""
+                onClick={() => {
+                  if (
+                    categorySelectedOptions
+                      ?.map((x) => x?.value)
+                      ?.includes(item?.categoryCode)
+                  ) {
+                    setCategorySelectedOptions(
+                      categorySelectedOptions?.filter(
+                        (x) => x?.value !== item?.categoryCode
+                      )
+                    );
+                  } else {
+                    setCategorySelectedOptions([
+                      ...categorySelectedOptions,
+                      { label: item?.categoryName, value: item?.categoryCode },
+                    ]);
+                  }
+                }}
+              />
+            )}
+
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                marginLeft: 4,
+              }}
+            >
+              {item?.categoryName}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
+    );
+  };
+
+  const renderOptionsRecursively = (
+    category: CategoryObj,
+    indentLevel: number
+  ): JSX.Element => {
+    return (
+      <>
+        {getOption(category, indentLevel)}
+        {extendedIds.includes(category.id) &&
+          extendCategoryList[category.id] &&
+          extendCategoryList[category.id].map((subCategory: CategoryObj) =>
+            renderOptionsRecursively(subCategory, indentLevel + 20)
+          )}
+      </>
+    );
+  };
+
+  const renderCategoriesOptions = () => {
+    return (
+      <View
+        style={[
+          //@ts-ignore
+          {
+            borderColor: colors.chineseWhite.primary,
+            backgroundColor: theme.dropDown.background,
+            borderRadius: 4,
+            borderStyle: 'solid',
+            borderWidth: 1,
+            elevation: 3,
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+            paddingVertical: 8,
+            width: '32vw',
+            height: 378,
+            // position: 'absolute',
+            zIndex: 420000,
+            marginTop: -8,
+          },
+        ]}
+      >
+        <ScrollView
+          style={{ height: 378, width: '100%' }}
+          contentContainerStyle={{ flexDirection: 'column' }}
+          showsVerticalScrollIndicator={true}
+        >
+          {categoriesList?.map((category) =>
+            renderOptionsRecursively(category, 0)
+          )}
+        </ScrollView>
+      </View>
+    );
+  };
+
   const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
@@ -607,16 +812,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     ],
     dropdownOptions: dropdownOptions,
     selectedOptions: {
-       category: categorySelectedOptions,
+      category: categorySelectedOptions,
     },
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
-      category: onOpenCategoryDropdown,
-
     },
     onChangeDropdown: onChangeDropdown,
-
+    customDropdown: {
+      category: renderCategoriesOptions(),
+    },
     onChangeDate: onChangeDate,
     customSectionComponent: {
       cfaLink: (
@@ -633,7 +838,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
-      category: listCategoriesAPIResponse?.isLoading,
     },
     disabledInputs: {
       title: productDetails?.id ? true : false,
@@ -682,7 +886,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         category: {
           label: details?.categoryName ?? '',
           value: details?.categoryCode ?? '',
-        } ,
+        },
         collection: '',
         pts: details?.price
           ? isBulkEdit
@@ -824,11 +1028,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   useEffect(() => {
     if (
+      listCategoriesAPIResponse?.data &&
       listCategoriesAPIResponse?.isSuccess &&
-      listCategoriesAPIResponse?.data?.categories &&
       !_.isEmpty(listCategoriesAPIResponse?.data?.categories)
     ) {
-      let categoriesObjData: any = {};
+      let categoriesObjData: CategoryItem = {};
       listCategoriesAPIResponse?.data?.categories.forEach((item) => {
         categoriesObjData = {
           ...categoriesObjData,
@@ -849,17 +1053,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           parentData: categoriesObjData[item?.parent?.id] ?? null,
         })
       );
-
-      const parentCategoriesList = categoriesRoots?.map((category) => {
-        return {
-          label: category.categoryName,
-          value: category.categoryCode,
-        };
-      });
-      setCategoryOptions(parentCategoriesList);
+      const rootCategories: CategoryObj[] = categoriesRoots?.filter(
+        (x) => x?.parentData === null
+      );
+      setCategoriesList(rootCategories);
     }
   }, [listCategoriesAPIResponse]);
-
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {

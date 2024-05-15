@@ -71,6 +71,7 @@ interface useDrawerProps {
       label: string;
     }[]
   >;
+  customDropdown?: Record<any, JSX.Element>;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
   customSectionHeaderComponent?: Record<any, JSX.Element>;
@@ -99,6 +100,7 @@ export const useDrawer = ({
   dropdownLoading,
   disabledInputs,
   selectedOptions,
+  customDropdown,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -652,47 +654,139 @@ export const useDrawer = ({
           );
         case 'multiDropdownInput':
           return (
-            <MultiSelectDropDown
-              data={
-                dropdownOptions
-                  ? dropdownOptions[drawerInput?.name]?.map((x) => ({
-                      value: x?.value,
-                      label: x?.label,
-                    }))
-                  : []
-              }
-              title={`${drawerInput?.label}${drawerInput?.required ? '*' : ''}`}
-              containerStyles={{
+            <FormControl
+              style={{
                 flex: 1,
                 marginLeft: 5,
                 marginRight: 5,
-                height: 51,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-              isEditTM
-              disabled={false}
-              dropDownContainerStyles={{
-                width: 198,
-                borderColor: '#29346280',
-                zIndex: 420000000,
-              }}
-              showDropdown={multiDropDown}
-              setShowDropdown={(val) => {
-                setMultiDropDown(val);
-                onOpenDropdown &&
+              required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
+            >
+              <InputLabel id="select-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              {/* <p
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 14,
+                  position: 'absolute',
+                  marginLeft: 15,
+                }}
+              >
+                {'selected'}
+              </p> */}
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]?.value}
+                onOpen={() =>
+                  onOpenDropdown &&
                   onOpenDropdown[drawerInput?.name] &&
-                  onOpenDropdown[drawerInput?.name]();
-              }}
-              optionList={
-                selectedOptions ? selectedOptions[drawerInput?.name] : []
-              }
-              multiSelect={true}
-              iconStyles={{ marginLeft: -10 }}
-              multiOption
-              changeSelectedOptions={(v: any) => {
-                onChangeDropdown && onChangeDropdown(v, drawerInput?.name);
-              }}
-              onOpen={() => {}}
-            />
+                  onOpenDropdown[drawerInput?.name]()
+                }
+                onChange={(e) =>
+                  onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                      minHeight: 378,
+                      maxHeight: 378,
+                    },
+                  }, 
+                }}
+
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+                style={{
+                  borderRadius: '10px',
+                }}
+              >
+                {customDropdown && customDropdown[drawerInput?.name]}
+              </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
+            </FormControl>
+
+            // <MultiSelectDropDown
+            //   data={
+            //     dropdownOptions
+            //       ? dropdownOptions[drawerInput?.name]?.map((x) => ({
+            //           value: x?.value,
+            //           label: x?.label,
+            //         }))
+            //       : []
+            //   }
+            //   title={`${drawerInput?.label}${drawerInput?.required ? '*' : ''}`}
+            //   containerStyles={{
+            //     flex: 1,
+            //     marginLeft: 5,
+            //     marginRight: 5,
+            //     height: 51,
+            //   }}
+            //   isEditTM
+            //   disabled={false}
+            //   dropDownContainerStyles={{
+            //     borderColor: '#29346280',
+            //     zIndex: 420000000,
+            //   }}
+            //   showDropdown={multiDropDown}
+            //   setShowDropdown={(val) => {
+            //     setMultiDropDown(val);
+            //     onOpenDropdown &&
+            //       onOpenDropdown[drawerInput?.name] &&
+            //       onOpenDropdown[drawerInput?.name]();
+            //   }}
+            //   optionList={
+            //     selectedOptions ? selectedOptions[drawerInput?.name] : []
+            //   }
+            //   customDropDownComponent={customDropdown && customDropdown[drawerInput?.name] }
+            //   multiSelect={true}
+            //   iconStyles={{ marginLeft: -10 }}
+            //   customDropDown
+
+            //   multiOption
+            //   changeSelectedOptions={(v: any) => {
+            //     onChangeDropdown && onChangeDropdown(v, drawerInput?.name);
+            //   }}
+            //   onOpen={() => {}}
+            // />
           );
         default:
           return null;
