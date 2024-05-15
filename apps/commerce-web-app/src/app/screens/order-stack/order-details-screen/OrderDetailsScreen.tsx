@@ -143,7 +143,6 @@ export const OrderDetailsScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
@@ -384,7 +383,8 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   const isEditable =
-    getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED ||
+    ((loggedInUserType === 'cfa' || loggedInUserType === 'principal') &&
+      getStatus(orderDetailsSummary?.status) === OrderStatusEnum.SUBMITTED) ||
     getStatus(orderDetailsSummary?.status) ===
       OrderStatusEnum.SUBMITTED_BY_CUSTOMER;
 
@@ -531,7 +531,7 @@ export const OrderDetailsScreen: React.FC = () => {
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
-      ...(cfaView ? { includeCustomer: true } : {}),
+      ...(loggedInUserType === 'cfa' ? { includeCustomer: true } : {}),
       includePromotions: true,
       sortDirection,
       sortBy,
@@ -1394,7 +1394,6 @@ export const OrderDetailsScreen: React.FC = () => {
         goBack={goBack}
         status={getStatus(orderDetailsSummary?.status)}
         tagRequired={true}
-        isCfaView={cfaView}
         onSubmit={onSubmitOrder}
         onDownload={onDownloadOrder}
         invoices={
@@ -1433,6 +1432,7 @@ export const OrderDetailsScreen: React.FC = () => {
           summaryResponse?.data?.customers[0]
         }
         isDivisionCredit={showCreditLimit}
+        showAcknowledgeBtn={isEditable}
       />
       <MultiToast
         toastsInfoList={[
@@ -1459,7 +1459,7 @@ export const OrderDetailsScreen: React.FC = () => {
       />
       <OrderDetailsSummary
         summary={orderDetailsSummary}
-        isCfaView={cfaView}
+        isCfaView={loggedInUserType === 'cfa'}
         showCreditLimit={showCreditLimit}
         creditLimit={creditLimit}
       />
