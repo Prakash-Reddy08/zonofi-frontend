@@ -124,7 +124,7 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
 
   const translateY = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [34, 10] 
+    outputRange: [34, 10],
   });
 
   const _returnAnimatedTitleStyles = () => {
@@ -162,16 +162,15 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
                   // _returnAnimatedTitleStyles(),
 
                   {
-                    transform: [{ translateY }] ,
+                    transform: [{ translateY }],
                     marginLeft: 10,
                   },
                   isFieldActive
                     ? {
-                      // marginTop: -31,
-                      //   fontSize: 12,
+                        // marginTop: -31,
+                        //   fontSize: 12,
                         backgroundColor: colors.white.color,
                         color: colors.black.opacity80,
-
                       }
                     : {
                         ...fontConfig.default.segoeRegular,
@@ -492,7 +491,7 @@ export const getTagItem = (
           borderColor: 'transparent',
         },
         styles['tagContainer'],
-        { width: 'auto', height: 18 },
+        { width: 'auto', height: 18, zIndex: 98997989987 },
       ]}
     >
       {mainText?.length < 17 ? (
@@ -528,7 +527,7 @@ export const getTagItem = (
       )}
       {isEdit && (
         <TouchableOpacity
-          style={styles['circle']}
+          style={[styles['circle'], { zIndex: 99997989987 }]}
           onPress={() => {
             onDelete && onDelete();
           }}

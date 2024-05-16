@@ -79,7 +79,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const workspaceId_ = useAppSelector(getWorkspaceId);
 
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
@@ -184,12 +183,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }[]
   >([]);
   const [divisionOptions, setDivisionOptions] = useState<
-    {
-      value: string;
-      label: string;
-    }[]
-  >([]);
-  const [categoryOptions, setCategoryOptions] = useState<
     {
       value: string;
       label: string;
@@ -400,11 +393,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       name: productDetails?.title,
       productVariants: [productVariant],
       customFields: {},
-      categories: [
-        {
-          category: productDetails?.category?.label,
-        },
-      ],
       productAttributes: [
         {
           baseUom: productDetails?.uom?.value ?? '0',
@@ -421,6 +409,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         divisionCFACodes: cfas,
       };
     }
+
+    assignCategoriesToProduct({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
+      productVariantIds: productDetails?.productVariantId
+        ? [productDetails?.productVariantId]
+        : [],
+      categoryCodes: categorySelectedOptions?.map((item) => item?.value),
+    });
+
     createProduct({
       workspaceId: selectedPrincipal?.sellerId,
       body: createBody,
@@ -596,7 +594,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const dropdownOptions = {
     headDivision: headDivisionOptions,
     division: divisionOptions,
-    category: categoryOptions,
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
@@ -699,6 +696,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 }}
                 alt=""
                 onClick={() => {
+                  setFormEdited(true);
                   if (
                     categorySelectedOptions
                       ?.map((x) => x?.value)
@@ -814,6 +812,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     selectedOptions: {
       category: categorySelectedOptions,
     },
+    onChangeSelectedOptions: {
+      category: setCategorySelectedOptions,
+    },
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
@@ -852,6 +853,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
+
+      const options = details?.categories?.map((x) => ({
+        label: x?.categoryName,
+        value: x?.categoryCode,
+      }));
+      setCategorySelectedOptions(options ?? []);
       setDivisionOptions([
         {
           value: details?.division?.[0]?.divisionCode ?? '',
