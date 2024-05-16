@@ -12,7 +12,7 @@ import {
   AuthErrorStateRefObject,
   InputKeyboardType,
 } from '../types';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton } from '../common';
@@ -20,7 +20,6 @@ import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
 import UltimateConfig from 'react-native-ultimate-config';
-import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -243,7 +242,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             globalStyles.pB40,
             {
               color: colors['lightTheme'].textSecondary,
-              width: SCREEN_WIDTH * 0.71,
+              width: ACTUAL_WIDTH * 0.71,
             },
           ]}
         >
