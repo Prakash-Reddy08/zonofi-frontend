@@ -100,6 +100,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       toplevelOnly: false,
       includeProductCount: true,
     });
+    setSelectedCategoryCodes([])
   }, []);
 
   React.useEffect(() => {
