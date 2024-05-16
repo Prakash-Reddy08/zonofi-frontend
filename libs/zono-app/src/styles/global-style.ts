@@ -360,6 +360,7 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT50: { marginTop: 50 },
   mT60: { marginTop: 60 },
   mT80: { marginTop: 80 },
   mT100: { marginTop: 100 },

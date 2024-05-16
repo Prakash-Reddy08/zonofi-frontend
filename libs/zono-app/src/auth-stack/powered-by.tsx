@@ -16,15 +16,22 @@ export const PoweredBy: React.FC<PoweredByProps> = ({
   textStyle = [
     UltimateConfig.APP === AppName.PHARMCONNECT
       ? globalStyles.poppinRegular14
-      : globalStyles.poppinRegular10,
-    { color: colors['lightTheme'].textPrimary },
+      : globalStyles.ttHovesRegular12,
+    globalStyles.mB3,
+    globalStyles.mR4,
+    {
+      color:
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? colors['lightTheme'].textPrimary
+          : colors['lightTheme'].primaryTextBlack,
+    },
   ],
 }) => {
   return (
-    <View style={[containerStyle, globalStyles.mV4]}>
+    <View style={[containerStyle]}>
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text style={textStyle}>{Strings.POWERED_BY} </Text>
-        <SVGS.HorizontalLogo />
+        <SVGS.HorizontalLogo height={60} width={60} />
       </View>
     </View>
   );
