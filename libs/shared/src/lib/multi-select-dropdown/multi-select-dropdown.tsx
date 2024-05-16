@@ -40,7 +40,7 @@ interface selectDropDownProps {
   changeSelected?: (value: string) => void;
   onOpen?: () => void;
   multiOption?: boolean;
-  changeSelectedOptions?: (value:  { value: any; label: string }[]) => void;
+  changeSelectedOptions?: (value: { value: any; label: string }[]) => void;
   containerStyles?: StyleProp<ViewStyle>;
   dropDownContainerStyles?: StyleProp<ViewStyle>;
   disabled?: boolean;
@@ -53,6 +53,8 @@ interface selectDropDownProps {
   iconStyles?: StyleProp<ViewStyle>;
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
+  customDropDown?: true;
+  customDropDownComponent?: JSX.Element;
 }
 
 export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
@@ -78,12 +80,15 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
   multiOption,
   isEditTM,
   multiSelectStyle,
+  customDropDown,
+  customDropDownComponent,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const position = useRef(new Animated.Value(0)).current;
   const popupRef = useRef() as any;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
+  const [animatedValue] = useState(new Animated.Value(0));
 
   const [options, setOptions] = useState<
     {
@@ -117,15 +122,20 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
     }
   };
 
+  const translateY = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [34, 10],
+  });
+
   const _returnAnimatedTitleStyles = () => {
-    selectedValue && selectedValue?.length > 0 && handleFocus();
     return {
       top: position.interpolate({
         inputRange: [0, 1],
-        outputRange: [30, 7],
+        outputRange: [34, 10],
       }),
-      fontSize: isFieldActive ? 12 : 14,
-      color: theme.text.primary,
+      fontSize: isFieldActive ? 10 : 14,
+      color: isFieldActive ? '#999' : theme.text.primary,
+      fontfamily: theme.fontConfig.regular.fontFamily,
     };
   };
 
@@ -149,22 +159,21 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
             <View style={{ width: '94%' }}>
               <Animated.Text
                 style={[
-                  _returnAnimatedTitleStyles(),
-                  styles['dropDownTextInputStyle'],
+                  // _returnAnimatedTitleStyles(),
+
                   {
-                    color: theme.input.placeHolder,
+                    transform: [{ translateY }],
+                    marginLeft: 10,
                   },
-                  labelStyles,
-                  isFieldActive || !_.isEmpty(options)
+                  isFieldActive
                     ? {
-                        ...fontConfig.default.segoeBold,
-                        fontSize: 12,
+                        // marginTop: -31,
+                        //   fontSize: 12,
                         backgroundColor: colors.white.color,
                         color: colors.black.opacity80,
                       }
                     : {
                         ...fontConfig.default.segoeRegular,
-                        fontSize: 14,
                         backgroundColor: colors.transparent.color,
                       },
                 ]}
@@ -198,8 +207,12 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
-                      getTagItem(item.label, 12, theme?.enableEdit, isEditTM, () =>
-                        disabled ? () => {} : onDelete(item.value)
+                      getTagItem(
+                        item.label,
+                        12,
+                        theme?.enableEdit,
+                        isEditTM,
+                        () => (disabled ? () => {} : onDelete(item.value))
                       )
                     )}
                   </ScrollView>
@@ -245,76 +258,84 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
         }}
         on={['click']}
         arrowStyle={{ color: theme.enableEdit ? '#808285' : 'transparent' }}
-        position={['bottom left', 'bottom right', 'bottom center']}
+        position={['bottom center', 'bottom center']}
         contentStyle={{ zIndex: 4250000 }}
       >
-        {showDropdown && !disabled && (
-          <ScrollView
-            showsHorizontalScrollIndicator={true}
-            keyboardShouldPersistTaps="always"
-            nestedScrollEnabled={true}
-            style={[
-              styles['dropDown'],
-              !_.isUndefined(dropDownContainerStyles) &&
-                dropDownContainerStyles,
-              {
-                backgroundColor: theme.enableEdit
-                  ? theme.linearGradient.primary
-                  : theme.primary,
-                borderColor: theme.enableEdit
-                  ? theme.input.border
-                  : '#C9CCD680',
-              },
-            ]}
-          >
-            {data.map((item, index) => {
-              return (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles['dropDownListStyle'],
-                    {
-                      backgroundColor:
-                        selectedValue === item?.value ||
-                        optionList?.map(x => x?.value).includes(item?.value)
-                          ? '#eef4fc'
-                          : 'transparent',
-                    },
-                  ]}
-                  onPress={() => {
-                    if (multiSelect) {
-                      const isIncludes = optionList?.map(x => x?.value).includes(item?.value);
-                      if (isIncludes) {
-                        setOptions(options.filter((x) => x !== item?.value));
-                        changeSelectedOptions &&
-                          changeSelectedOptions(
-                            options?.filter((x) => x !== item?.value)
-                          );
-                      } else {
-                        changeSelectedOptions &&
-                          changeSelectedOptions(
-                            [...options, {label: item?.label, value: item?.value}]
-                          );
-                      }
-                    } else {
-                      changeSelected && changeSelected(item?.value);
-                    }
-                    !multiOption && setShowDropdown({ open: false, id: '' });
-                  }}
-                >
-                  <Text
+        {customDropDown ? (
+          <View style={{ flex: 1 }}>{customDropDownComponent}</View>
+        ) : (
+          showDropdown &&
+          !disabled && (
+            <ScrollView
+              showsHorizontalScrollIndicator={true}
+              keyboardShouldPersistTaps="always"
+              nestedScrollEnabled={true}
+              style={[
+                styles['dropDown'],
+                !_.isUndefined(dropDownContainerStyles) &&
+                  dropDownContainerStyles,
+                {
+                  backgroundColor: theme.enableEdit
+                    ? theme.linearGradient.primary
+                    : theme.primary,
+                  borderColor: theme.enableEdit
+                    ? theme.input.border
+                    : '#C9CCD680',
+                },
+              ]}
+            >
+              {data.map((item, index) => {
+                return (
+                  <TouchableOpacity
+                    key={index}
                     style={[
-                      styles['textStyle'],
-                      fontConfig.default.segoeRegular,
-                      { color: theme.text.primary },
+                      styles['dropDownListStyle'],
+                      {
+                        backgroundColor:
+                          selectedValue === item?.value ||
+                          optionList?.map((x) => x?.value).includes(item?.value)
+                            ? '#eef4fc'
+                            : 'transparent',
+                      },
                     ]}
+                    onPress={() => {
+                      if (multiSelect) {
+                        const isIncludes = optionList
+                          ?.map((x) => x?.value)
+                          .includes(item?.value);
+                        if (isIncludes) {
+                          setOptions(options.filter((x) => x !== item?.value));
+                          changeSelectedOptions &&
+                            changeSelectedOptions(
+                              options?.filter((x) => x !== item?.value)
+                            );
+                        } else {
+                          changeSelectedOptions &&
+                            changeSelectedOptions([
+                              ...options,
+                              { label: item?.label, value: item?.value },
+                            ]);
+                        }
+                      } else {
+                        changeSelected && changeSelected(item?.value);
+                      }
+                      !multiOption && setShowDropdown({ open: false, id: '' });
+                    }}
                   >
-                    {item?.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                    <Text
+                      style={[
+                        styles['textStyle'],
+                        fontConfig.default.segoeRegular,
+                        { color: theme.text.primary },
+                      ]}
+                    >
+                      {item?.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )
         )}
       </Popup>
     </View>
@@ -323,8 +344,9 @@ export const MultiSelectDropDown: React.FC<selectDropDownProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    flex: 1,
     minHeight: 50,
+    maxHeight: 50,
+    width: '100%',
   },
   dropDownContainer: {
     // borderColor: '#34353e',
@@ -335,9 +357,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
     borderStyle: 'solid',
     paddingTop: '20rem',
+    maxHeight: 50,
     position: 'relative',
     zIndex: 420000,
   },
@@ -469,7 +491,7 @@ export const getTagItem = (
           borderColor: 'transparent',
         },
         styles['tagContainer'],
-        { width: 'auto', height: 18 },
+        { width: 'auto', height: 18, zIndex: 98997989987 },
       ]}
     >
       {mainText?.length < 17 ? (
@@ -505,7 +527,7 @@ export const getTagItem = (
       )}
       {isEdit && (
         <TouchableOpacity
-          style={styles['circle']}
+          style={[styles['circle'], { zIndex: 99997989987 }]}
           onPress={() => {
             onDelete && onDelete();
           }}
