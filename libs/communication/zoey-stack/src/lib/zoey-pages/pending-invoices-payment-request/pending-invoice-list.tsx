@@ -122,7 +122,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         sortDirection: 'DESC',
         workspaceId: workspaceId,
         invoiceStatus: 'UD',
-        searchKey: searchKey,
       });
     } else {
       fetchAllInvoicesAPI({
