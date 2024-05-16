@@ -65,7 +65,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
-    useLazyGetInvoiceListQuery();
+  useGetAllInvoiceMutation();
   const [response, setResponse] = useState({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
