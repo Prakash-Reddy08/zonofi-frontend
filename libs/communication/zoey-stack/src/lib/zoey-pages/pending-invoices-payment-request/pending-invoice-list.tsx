@@ -65,7 +65,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
-  useGetAllInvoiceMutation();
+    useGetAllInvoiceMutation();
   const [response, setResponse] = useState({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -111,19 +111,33 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   }, [fetchAllInvoicesAPIResponse]);
 
   useEffect(() => {
-    fetchAllInvoicesAPI({
-      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      pageNo: 1,
-      pageSize: 20,
-      sortBy: 'createdDate',
-      sortDirection: 'DESC',
-      workspaceId: workspaceId,
-      invoiceStatus: 'UD',
-      searchKey: searchKey
-    });
-    
+    if (searchKey?.length === 0) {
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+        searchKey: searchKey,
+      });
+    } else {
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+        searchKey: searchKey,
+      });
+    }
   }, [searchKey]);
 
   const checkboxData = {
