@@ -43,6 +43,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const order = data as OrderMessage;
   const invoice = data as InvoiceMessage;
 
+  console.log('order: ', order);
+
   const variant = useMemo(() => {
     if (!_.isUndefined(type)) return type;
     if (order?.isModified && order?.status === OrderStatusEnum.ADDING_ITEMS)
@@ -88,10 +90,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_INVOICE,
-            entityId:
-              order?.orderType === OrderImportSourceEnum.MANUAL
-                ? String(order?.orderId)
-                : order?.poFileId || order?.poNumber,
+            entityId: String(order?.orderId),
             customerId: order?.inviteId || '',
           })
         );
