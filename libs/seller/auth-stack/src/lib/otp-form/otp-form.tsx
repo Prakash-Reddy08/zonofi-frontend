@@ -187,7 +187,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions();
+            getUserPermissions()?.then((res) => {
+              fetchWorkspaces();
+            });
           } else {
             fetchWorkspaces();
           }
@@ -379,12 +381,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setOtp(emailOtpFromStore);
     }
   }, [otpFromStore, emailOtpFromStore]);
-
-  useEffect(() => {
-    if (getUserPermissionsResponse?.isSuccess) {
-      fetchWorkspaces();
-    }
-  }, [getUserPermissionsResponse]);
 
   const isBtnDisabled = useMemo(() => {
     return (
