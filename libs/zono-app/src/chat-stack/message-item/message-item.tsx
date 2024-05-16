@@ -1,20 +1,17 @@
-import {
-  FlatList,
-  LayoutChangeEvent,
-  Modal,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
-import { Avatar } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import React from 'react';
-import { SVGS } from '../../assets';
-import { TouchableOpacity } from 'react-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { Vibration } from 'react-native';
-import { Media, MessageType } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { Media, MessageType } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import {
+  LayoutChangeEvent,
+  Pressable,
+  Vibration,
+  View
+} from 'react-native';
+import { SVGS } from '../../assets';
+import { Avatar } from '../../common';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { MessageTooltip } from './message-tooltip';
 interface Props {
   title?: string;
   children: JSX.Element;
@@ -27,7 +24,6 @@ interface Props {
 
 const YOffSet = 100;
 const XOffSet = 16;
-const TOOL_ITEM_HEIGHT = 45;
 export const MessageItem: React.FC<Props> = ({
   title,
   children,
@@ -172,113 +168,12 @@ export const MessageItem: React.FC<Props> = ({
         )}
         {children}
       </Pressable>
-      <Modal
-        transparent={true}
-        visible={showToolTip}
-        onRequestClose={onHideTooltip}
-      >
-        <TooltipContent
-          position={{
-            x: tooltipPosition.x,
-            y: tooltipPosition.y,
-          }}
-          onHideTooltip={onHideTooltip}
-          tooltipItems={filteredTooltipItems}
-        />
-      </Modal>
+      <MessageTooltip
+        showToolTip={showToolTip}
+        onClose={onHideTooltip}
+        tooltipPosition={tooltipPosition}
+        tooltipItems={filteredTooltipItems}
+      />
     </>
-  );
-};
-
-interface TooltipContentProps {
-  position: {
-    x: number;
-    y: number;
-  };
-  onHideTooltip: () => void;
-  tooltipItems: {
-    name: string;
-    icon: JSX.Element;
-    color?: string;
-    onPress: () => void;
-  }[];
-}
-const TooltipContent: React.FC<TooltipContentProps> = ({
-  position,
-  onHideTooltip,
-  tooltipItems,
-}) => {
-  // max height of each item is 45
-  const itemListHeight = TOOL_ITEM_HEIGHT * tooltipItems.length;
-
-  const calCaculateTopPosition = () => {
-    let positionY = position.y;
-
-    // suppose height of top header + statusbar is  100
-    if (position.y < YOffSet) {
-      positionY = YOffSet;
-    }
-
-    if (position.y + itemListHeight + YOffSet > ACTUAL_HEIGHT) {
-      positionY = ACTUAL_HEIGHT - (itemListHeight + YOffSet);
-    }
-    return positionY;
-  };
-
-  const renderItem = ({ item }) => {
-    const onLayout = (e: LayoutChangeEvent) => {};
-
-    return (
-      <TouchableOpacity
-        onPress={item.onPress}
-        onLayout={onLayout}
-        style={[
-          globalStyles.flexRowAlCenter,
-          globalStyles.pV8,
-          globalStyles.gap4,
-        ]}
-      >
-        {item.icon}
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            { color: item?.color || colors['lightTheme'].primaryTextBlack },
-          ]}
-        >
-          {' '}
-          {item.name}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-  return (
-    <Pressable style={[{ height: ACTUAL_HEIGHT }]} onPressOut={onHideTooltip}>
-      <View
-        style={[
-          globalStyles.borderRd16,
-          globalStyles.pV4,
-          globalStyles.shadowGrey90Effect,
-          {
-            backgroundColor: colors['lightTheme'].white,
-            top: calCaculateTopPosition(),
-            left: position.x,
-            maxWidth: ACTUAL_WIDTH * 0.5,
-          },
-        ]}
-      >
-        <FlatList
-          contentContainerStyle={{
-            paddingLeft: 16,
-            paddingRight: 20,
-            borderRadius: 16,
-          }}
-          directionalLockEnabled={true}
-          data={tooltipItems}
-          renderItem={renderItem}
-          keyExtractor={(_, index) => index.toString()}
-          scrollEnabled={false}
-        />
-      </View>
-    </Pressable>
   );
 };
