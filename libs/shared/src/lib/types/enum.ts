@@ -2,6 +2,7 @@ export enum NotificationTypeEnum {
   REMINDER = 'REMINDER',
   TRANSACTION = 'TRANSACTION',
   CUSTOMERTHREAD = 'CUSTOMERTHREAD',
+  TEXT = 'TEXT',
 }
 
 export enum ThreadTypesEnum {

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   ChatActionType,
   MultiToast,
@@ -15,15 +15,23 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   getChatActionDrawer,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import './threads-list-screen.scss';
 import { ChatActionViewOrderDrawer } from '@zonofi/communication-chats-stack';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const location = useLocation();
+
+  console.log('location: ', location);
+
+  const [searchParams] = useSearchParams();
+  const paramChannelId = searchParams.get('channelId');
 
   const openChannelDetails = () => {
     setDetailsDrawerState(true);
@@ -38,13 +46,19 @@ export const ThreadsListScreen: React.FC = () => {
     );
   }, [actionDrawer]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     //  updating root css variables value  as per env
     document.documentElement.style.setProperty(
       '--chat--light__hover--1',
       theme.secondary
     );
   }, []);
+
+  useEffect(() => {
+    if (paramChannelId) {
+      dispatch(updateCurrentChannel(paramChannelId));
+    }
+  }, [paramChannelId]);
 
   return (
     <div className="threads-root">
