@@ -109,15 +109,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       setResponse(fetchAllInvoicesAPIResponse);
     }
   }, [fetchAllInvoicesAPIResponse]);
-  useEffect(() => {
-    const payload: InvoiceRequest = {
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      // inviteId: channel?.customerId,
-      invoiceStatus: 'UP',
-      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
-    };
-    if (searchKey) payload.searchKey = searchKey;
 
+  useEffect(() => {
     fetchAllInvoicesAPI({
       endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
@@ -127,7 +120,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       sortBy: 'createdDate',
       sortDirection: 'DESC',
       workspaceId: workspaceId,
-      invoiceStatus: 'UP',
+      invoiceStatus: 'UD',
+      searchKey: searchKey
     });
     
   }, [searchKey]);
