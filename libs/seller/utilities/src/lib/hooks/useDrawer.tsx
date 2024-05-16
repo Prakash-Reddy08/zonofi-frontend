@@ -71,7 +71,7 @@ interface useDrawerProps {
   selectedOptions?: Record<
     any,
     {
-      value: string | any;
+      value: number | any;
       label: string;
     }[]
   >;
@@ -80,7 +80,7 @@ interface useDrawerProps {
     React.Dispatch<
       React.SetStateAction<
         {
-          value: string;
+          value: number | any;
           label: string;
         }[]
       >

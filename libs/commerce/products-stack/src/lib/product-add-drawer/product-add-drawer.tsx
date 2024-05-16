@@ -190,7 +190,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   >([]);
   const [categorySelectedOptions, setCategorySelectedOptions] = useState<
     {
-      value: string;
+      value: number;
       label: string;
     }[]
   >([]);
@@ -416,7 +416,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       productVariantIds: productDetails?.productVariantId
         ? [productDetails?.productVariantId]
         : [],
-      categoryCodes: categorySelectedOptions?.map((item) => item?.value),
+      categoryIds: categorySelectedOptions?.map((item) => item?.value),
     });
 
     createProduct({
@@ -684,7 +684,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                 src={
                   categorySelectedOptions
                     ?.map((x) => x?.value)
-                    ?.includes(item?.categoryCode) &&
+                    ?.includes(item?.id) &&
                   !_.isEmpty(categorySelectedOptions?.map((x) => x?.value))
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
@@ -700,17 +700,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                   if (
                     categorySelectedOptions
                       ?.map((x) => x?.value)
-                      ?.includes(item?.categoryCode)
+                      ?.includes(item?.id)
                   ) {
                     setCategorySelectedOptions(
                       categorySelectedOptions?.filter(
-                        (x) => x?.value !== item?.categoryCode
+                        (x) => x?.value !== item?.id
                       )
                     );
                   } else {
                     setCategorySelectedOptions([
                       ...categorySelectedOptions,
-                      { label: item?.categoryName, value: item?.categoryCode },
+                      { label: item?.categoryName, value: item?.id },
                     ]);
                   }
                 }}
@@ -856,7 +856,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
       const options = details?.categories?.map((x) => ({
         label: x?.categoryName,
-        value: x?.categoryCode,
+        value: x?.categoryId,
       }));
       setCategorySelectedOptions(options ?? []);
       setDivisionOptions([
