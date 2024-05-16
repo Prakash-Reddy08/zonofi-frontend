@@ -106,6 +106,7 @@ export const ChatActionSendPaymentLink: React.FC<
       inviteId: item.inviteId,
       invoiceId: item.id,
       docNumber: item.docNumber,
+      invoiceDate: item.invoiceDate,
     }));
     const data: SendPaymentRequestMessage = {
       type: MessageType.PAYMENT,
