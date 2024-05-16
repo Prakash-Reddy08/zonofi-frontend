@@ -58,6 +58,7 @@ const emptyState = {
   division: [],
   cfa: [],
   collections: [],
+  categories: [],
   MRP: '',
   packingInfo: '',
   isActiveForOrder: true,
@@ -206,6 +207,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         qtyMultiplier: data?.qtyMultiplier ?? 0,
         categoryName: data?.categoryName ?? '',
         categoryCode: data?.categoryCode ?? '',
+        categories: data?.categories ?? [],
         warranty:
           data?.warrentyInformation !== ''
             ? data?.warrentyInformation
