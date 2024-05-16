@@ -319,7 +319,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         x?.categoryName?.toLowerCase()?.includes(searchKey) ||
         x?.categoryCode?.toLowerCase()?.includes(searchKey) ||
         x?.parentData?.categoryName?.toLowerCase()?.includes(searchKey) ||
-        x?.parentData?.categoryCode.toLowerCase()?.includes(searchKey)
+        x?.parentData?.categoryCode?.toLowerCase()?.includes(searchKey)
     );
     if (key === 'Enter' && searchKey?.length > 2) {
       setCategorySearchEnterList(filteredList);
