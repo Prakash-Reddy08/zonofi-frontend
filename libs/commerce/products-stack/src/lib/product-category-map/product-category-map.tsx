@@ -100,6 +100,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       toplevelOnly: false,
       includeProductCount: true,
     });
+    setSelectedCategoryCodes([])
   }, []);
 
   React.useEffect(() => {
@@ -363,6 +364,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     );
   };
 
+  
   return (
     <CustomFooter
       left={
