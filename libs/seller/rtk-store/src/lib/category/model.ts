@@ -168,5 +168,5 @@ export interface assignCategoryToProductRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   productVariantIds: number[];
-  categoryCodes: string[];
+  categoryIds: number[];
 }
