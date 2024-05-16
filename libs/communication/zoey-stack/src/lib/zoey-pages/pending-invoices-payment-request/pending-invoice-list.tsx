@@ -20,6 +20,7 @@ import {
   ThemeContext,
   colors,
   TexWithTruncate,
+  TableSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -63,9 +64,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
-  const channel = useAppSelector(getCurrentChannel);
-  const [fetchSomeInvoicesAPI, fetchSomeInvoicesAPIResponse] =
-    useGetAllInvoiceMutation();
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
     useLazyGetInvoiceListQuery();
   const [response, setResponse] = useState({});
@@ -106,7 +104,20 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     },
   };
 
-  const fetchAllInvoices = () => {
+  useEffect(() => {
+    if (fetchAllInvoicesAPIResponse.isSuccess) {
+      setResponse(fetchAllInvoicesAPIResponse);
+    }
+  }, [fetchAllInvoicesAPIResponse]);
+  useEffect(() => {
+    const payload: InvoiceRequest = {
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      // inviteId: channel?.customerId,
+      invoiceStatus: 'UP',
+      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
+    };
+    if (searchKey) payload.searchKey = searchKey;
+
     fetchAllInvoicesAPI({
       endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
@@ -118,27 +129,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       workspaceId: workspaceId,
       invoiceStatus: 'UP',
     });
-  };
-  useEffect(() => {
-    if (fetchAllInvoicesAPIResponse.isSuccess) {
-      setResponse(fetchAllInvoicesAPIResponse);
-    } else {
-      setResponse(fetchSomeInvoicesAPIResponse);
-    }
-  }, [fetchSomeInvoicesAPI, fetchAllInvoicesAPIResponse]);
-  useEffect(() => {
-    const payload: InvoiceRequest = {
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      // inviteId: channel?.customerId,
-      invoiceStatus: 'UP',
-      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
-    };
-    if (searchKey) payload.searchKey = searchKey;
-    if (activeZoAIMessageData?.entityId?.length > 0) {
-      fetchSomeInvoicesAPI(payload);
-    } else {
-      fetchAllInvoices();
-    }
+    
   }, [searchKey]);
 
   const checkboxData = {
@@ -320,19 +311,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       };
     });
 
-  return fetchAllInvoicesAPIResponse?.isLoading ||
-    fetchSomeInvoicesAPIResponse.isLoading ? (
-    <div
-      style={{
-        height: '70vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '100%',
-      }}
-    >
-      <LoadingSpinner />
-    </div>
+  return fetchAllInvoicesAPIResponse?.isLoading ? (
+    <TableSkeleton columnCount={5} />
   ) : //@ts-ignore
   response?.data?.invoices?.length === 0 ? (
     <span
