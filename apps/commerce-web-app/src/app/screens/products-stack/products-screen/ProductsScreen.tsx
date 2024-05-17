@@ -832,8 +832,6 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : userType === 'principal'
-      ? ['search', 'filter', 'other', 'break', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
@@ -849,11 +847,21 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         {selectedTab === 0 && (
-          <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+          <View
+            style={{
+              paddingVertical: 8,
+              paddingRight: 12,
+              paddingLeft: userType === 'distributor' ? 12 : 0,
+            }}
+          >
             <CustomHeader
-              left={['heading', 'newTabs']}
+              left={
+                userType === 'distributor'
+                  ? ['heading']
+                  : ['heading', 'newTabs']
+              }
               right={headerRight}
-              heading={{ text: '' }}
+              heading={{ text: userType === 'distributor' ? 'Products' : '' }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
                 endRecord: activeResponse?.endRecord ?? 0,

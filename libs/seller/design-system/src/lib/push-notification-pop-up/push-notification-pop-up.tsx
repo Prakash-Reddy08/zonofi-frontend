@@ -3,6 +3,8 @@ import { Pressable } from 'react-native';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import {
+  ALL_ROUTES,
+  Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   NotificationTypeEnum,
@@ -15,6 +17,9 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   store,
+  useGetLoggedInUserType,
+  dispatch,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
 import { Z_SVGS } from '../assets';
@@ -25,11 +30,11 @@ interface triggerToastProps {
   title: string;
   body: string;
   orderId: string | undefined;
-  entityName: string | undefined;
   inviteId: string | undefined;
-  loggedInUserType: string;
   notificationType: NotificationTypeEnum;
   channelId: string | undefined;
+  poFileId: string | undefined;
+  orderType: string | undefined;
 }
 
 const notificationColors = {
@@ -42,15 +47,13 @@ export const triggerToast = ({
   title,
   body,
   orderId,
-  entityName,
   inviteId,
   notificationType,
   channelId,
+  poFileId,
+  orderType,
 }: triggerToastProps) => {
   const currentChannelId = store.getState().commsData.currentChannelId;
-
-  console.log('currentChannelId: ', currentChannelId);
-  console.log('channelId: ', channelId);
 
   if (currentChannelId === channelId) {
     return;
@@ -61,13 +64,16 @@ export const triggerToast = ({
       title={title}
       body={body}
       orderId={orderId}
-      entityName={entityName}
       inviteId={inviteId}
       notificationType={notificationType}
+      channelId={channelId}
+      poFileId={poFileId}
+      orderType={orderType}
     />,
     {
       className:
-        notificationType === NotificationTypeEnum.CUSTOMERTHREAD
+        notificationType === NotificationTypeEnum.CUSTOMERTHREAD ||
+        notificationType === NotificationTypeEnum.TEXT
           ? 'customer_thread'
           : notificationType === NotificationTypeEnum.REMINDER
           ? 'reminder'
@@ -80,16 +86,59 @@ export const ToastContent: React.FC<any> = ({
   title,
   body,
   orderId,
-  entityName,
   inviteId,
-  loggedInUserType,
   notificationType,
+  channelId,
+  poFileId,
+  orderType,
 }: triggerToastProps) => {
   const theme = useContext(ThemeContext).theme;
+  const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipalName =
     useAppSelector(getSelectedPrincipalAccount).spaceName ?? '';
 
   console.log('notificationType: ', notificationType);
+
+  const openOrderDetails = () => {
+    if (orderType !== 'manual' && poFileId) {
+      if (loggedInUserType === 'distributor') {
+        window.open(
+          CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
+            poFileId,
+            selectedPrincipalName
+          )
+        );
+      } else if (
+        loggedInUserType === 'cfa' ||
+        loggedInUserType === 'principal'
+      ) {
+        window.open(
+          `${CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(
+            poFileId
+          )}?customerId=${inviteId}`
+        );
+      }
+    } else {
+      if (loggedInUserType === 'distributor') {
+        window.open(
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+            Number(orderId),
+            selectedPrincipalName
+          )
+        );
+      } else if (
+        loggedInUserType === 'cfa' ||
+        loggedInUserType === 'principal'
+      ) {
+        window.open(
+          `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+            Number(orderId)
+          )}?customerId=${inviteId}`
+        );
+      }
+    }
+  };
+
   return (
     <div
       style={{
@@ -98,7 +147,8 @@ export const ToastContent: React.FC<any> = ({
       }}
     >
       <div>
-        {notificationType === NotificationTypeEnum.CUSTOMERTHREAD ? (
+        {notificationType === NotificationTypeEnum.CUSTOMERTHREAD ||
+        notificationType === NotificationTypeEnum.TEXT ? (
           <img src={Z_SVGS.NotificationThreadIcon} />
         ) : notificationType === NotificationTypeEnum.REMINDER ? (
           <img src={Z_SVGS.NotificationZoeyIcon} />
@@ -133,44 +183,64 @@ export const ToastContent: React.FC<any> = ({
         >
           {body}
         </span>
-        {entityName === EntityEnum.ORDER && orderId && (
-          <Pressable
-            onPress={() => {
-              if (loggedInUserType === 'distributor') {
-                window.open(
-                  CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
-                    Number(orderId),
-                    selectedPrincipalName
-                  )
-                );
-              } else if (loggedInUserType === 'cfa') {
-                window.open(
-                  `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-                    Number(orderId)
-                  )}?customerId=${inviteId}`
-                );
-              } else if (loggedInUserType === 'principal') {
-                window.open(
-                  CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
-                    Number(orderId),
-                    selectedPrincipalName
-                  )
-                );
-              }
-            }}
-          >
-            <span
+        {notificationType === NotificationTypeEnum.TRANSACTION &&
+          (orderId || poFileId) && (
+            <div style={{ display: 'flex' }}>
+              <div
+                style={{
+                  background: '#404040',
+                  borderRadius: 7,
+                  border: 'none',
+                  padding: '4px 13px',
+                  cursor: 'pointer',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: colors.white.color,
+                    ...theme.fontConfig.regular,
+                  }}
+                  onClick={openOrderDetails}
+                >
+                  View
+                </span>
+              </div>
+            </div>
+          )}
+        {notificationType === NotificationTypeEnum.TEXT && channelId && (
+          <div style={{ display: 'flex' }}>
+            <div
               style={{
-                fontSize: 12,
-                textDecorationLine: 'underline',
-                textDecorationStyle: 'solid',
-                color: colors.blue.color,
-                ...theme.fontConfig.regular,
+                background: '#404040',
+                borderRadius: 7,
+                border: 'none',
+                padding: '4px 13px',
+                cursor: 'pointer',
               }}
             >
-              View
-            </span>
-          </Pressable>
+              <span
+                style={{
+                  fontSize: 12,
+                  color: colors.white.color,
+                  ...theme.fontConfig.regular,
+                }}
+                onClick={() => {
+                  if (
+                    loggedInUserType === 'distributor' ||
+                    loggedInUserType === 'cfa' ||
+                    loggedInUserType === 'principal'
+                  ) {
+                    window.open(
+                      `${ALL_ROUTES.THREAD_BASE_ROUTE.path}?channelId=${channelId}`
+                    );
+                  }
+                }}
+              >
+                View
+              </span>
+            </div>
+          </div>
         )}
       </div>
     </div>

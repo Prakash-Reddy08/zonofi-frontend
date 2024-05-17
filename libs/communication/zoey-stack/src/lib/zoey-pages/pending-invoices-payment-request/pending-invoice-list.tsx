@@ -20,6 +20,7 @@ import {
   ThemeContext,
   colors,
   TexWithTruncate,
+  TableSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -63,11 +64,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
-  const channel = useAppSelector(getCurrentChannel);
-  const [fetchSomeInvoicesAPI, fetchSomeInvoicesAPIResponse] =
-    useGetAllInvoiceMutation();
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
-    useLazyGetInvoiceListQuery();
+    useGetAllInvoiceMutation();
   const [response, setResponse] = useState({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -106,38 +104,38 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     },
   };
 
-  const fetchAllInvoices = () => {
-    fetchAllInvoicesAPI({
-      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      pageNo: 1,
-      pageSize: 20,
-      sortBy: 'createdDate',
-      sortDirection: 'DESC',
-      workspaceId: workspaceId,
-      invoiceStatus: 'UP',
-    });
-  };
   useEffect(() => {
     if (fetchAllInvoicesAPIResponse.isSuccess) {
       setResponse(fetchAllInvoicesAPIResponse);
-    } else {
-      setResponse(fetchSomeInvoicesAPIResponse);
     }
-  }, [fetchSomeInvoicesAPI, fetchAllInvoicesAPIResponse]);
+  }, [fetchAllInvoicesAPIResponse]);
+
   useEffect(() => {
-    const payload: InvoiceRequest = {
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      // inviteId: channel?.customerId,
-      invoiceStatus: 'UP',
-      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
-    };
-    if (searchKey) payload.searchKey = searchKey;
-    if (activeZoAIMessageData?.entityId?.length > 0) {
-      fetchSomeInvoicesAPI(payload);
+    if (searchKey?.length === 0) {
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+      });
     } else {
-      fetchAllInvoices();
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+        searchKey: searchKey,
+      });
     }
   }, [searchKey]);
 
@@ -320,19 +318,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       };
     });
 
-  return fetchAllInvoicesAPIResponse?.isLoading ||
-    fetchSomeInvoicesAPIResponse.isLoading ? (
-    <div
-      style={{
-        height: '70vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '100%',
-      }}
-    >
-      <LoadingSpinner />
-    </div>
+  return fetchAllInvoicesAPIResponse?.isLoading ? (
+    <TableSkeleton columnCount={5} />
   ) : //@ts-ignore
   response?.data?.invoices?.length === 0 ? (
     <span
