@@ -71,8 +71,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       setCheckinsData(
         data.sort(
           (a, b) =>
-            new Date(b.updatedDate).getTime() -
-            new Date(a.updatedDate).getTime()
+            new Date(b?.updatedDate)?.getTime() -
+            new Date(a?.updatedDate).getTime()
         )
       );
     }
