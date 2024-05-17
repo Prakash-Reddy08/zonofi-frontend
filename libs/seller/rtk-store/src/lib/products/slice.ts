@@ -23,6 +23,7 @@ export interface ProductsState {
   categoriesList: CategoryObj[];
   selectedCategory: CategoryObj | null;
   subCategoriesList: CategoryObj[];
+  defaultCategory: CategoryObj | null;
 }
 
 export const initialProductsState: ProductsState = {
@@ -37,6 +38,13 @@ export const initialProductsState: ProductsState = {
   categoriesList: [],
   subCategoriesList: [],
   selectedCategory: {
+    id: 0,
+    categoryName: 'All',
+    categoryCode: '',
+    childrenData: [],
+    parentData: null,
+  },
+  defaultCategory: {
     id: 0,
     categoryName: 'All',
     categoryCode: '',
@@ -126,6 +134,11 @@ export const getSelectedChipCategory = createSelector(
 export const getSubCategoryChipList = createSelector(
   getProductsSliceState,
   (state) => state.subCategoriesList
+);
+
+export const getDefaultCategory = createSelector(
+  getProductsSliceState,
+  (state) => state.defaultCategory
 );
 
 export const getCreateProduct = createSelector(

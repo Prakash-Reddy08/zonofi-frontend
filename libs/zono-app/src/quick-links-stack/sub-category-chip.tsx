@@ -32,8 +32,6 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
     );
   };
 
-  console.log('rightChips', rightChips);
-
   return (
     <View style={[globalStyles.flexRowAlCenter]}>
       {leftChips?.map((i, index) => (

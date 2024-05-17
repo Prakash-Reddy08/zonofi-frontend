@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 import {
   dispatch,
   getCategoriesList,
+  getDefaultCategory,
   getSelectedChipCategory,
   getSubCategoryChipList,
   updateSelectedChipCategory,
@@ -18,6 +19,8 @@ export const CategoriesComponent = () => {
   const getSelectedCategory = useAppSelector(getSelectedChipCategory);
 
   const subCategoriesList = useAppSelector(getSubCategoryChipList);
+
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const scrollRef = useRef(null);
 
@@ -45,11 +48,7 @@ export const CategoriesComponent = () => {
 
     return [
       {
-        id: 0,
-        categoryName: 'All',
-        categoryCode: '',
-        childrenData: [],
-        parentData: null,
+        ...defaultAllCategory,
       },
       ...childrenData,
     ];
@@ -60,11 +59,7 @@ export const CategoriesComponent = () => {
       dispatch(updateSubCategoriesChipList([]));
       dispatch(
         updateSelectedChipCategory({
-          id: 0,
-          categoryName: 'All',
-          categoryCode: '',
-          childrenData: [],
-          parentData: null,
+          ...defaultAllCategory,
         })
       );
     } else {

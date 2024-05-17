@@ -16,6 +16,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePoOrderFiles,
+  getDefaultCategory,
   getSelectedChipCategory,
   getSelectedPrincipalAccount,
   getSubCategoryChipList,
@@ -86,6 +87,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [getCategories, categoriesResponse] = useGetCategoriesMutation();
 
   const selectedCategory = useAppSelector(getSelectedChipCategory);
+
+  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const subCategoriesList = useAppSelector(getSubCategoryChipList);
 
@@ -237,16 +240,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         (x) => x?.parentData === null
       );
       dispatch(
-        updateCategoriesChipList([
-          {
-            id: 0,
-            categoryName: 'All',
-            categoryCode: '',
-            childrenData: [],
-            parentData: null,
-          },
-          ...rootCategories,
-        ])
+        updateCategoriesChipList([{ ...defaultAllCategory }, ...rootCategories])
       );
     }
   }, [categoriesResponse]);
@@ -329,15 +323,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         dispatch(clearAppliedFilter());
         dispatch(updateCategoriesChipList([]));
         dispatch(updateSubCategoriesChipList([]));
-        dispatch(
-          updateSelectedChipCategory({
-            id: 0,
-            categoryName: 'All',
-            categoryCode: '',
-            childrenData: [],
-            parentData: null,
-          })
-        );
+        dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
       };
     }, [])
   );
