@@ -9,7 +9,9 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useMessageInputCore } from '@zonofi/pubnub-common';
-import { Text } from 'react-native';
+import { getReplyingToMessage, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ReplyMessageView } from './reply-message-view';
+import { isEmpty } from 'lodash';
 
 interface MessageInputProps {
   hidden?: boolean;
@@ -35,12 +37,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     disabled,
   } = useMessageInputCore();
 
-  const isReply = true;
   const inputDisabled = useMemo(
     () => loader || disabled || !isValidInputText(),
     [disabled, isValidInputText, loader]
   );
 
+  const replyToMessage = useAppSelector(getReplyingToMessage);
+  const isReplyMessageExist = !isEmpty(getReplyingToMessage);
   const handleSendClick = () => {
     sendMessage();
   };
@@ -57,8 +60,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   ) : (
     <View
       style={[
-        globalStyles.flexColAlCenterJcFlexStart,
-        globalStyles.pV16,
+        globalStyles.pB16,
+        globalStyles.pT16,
+        isReplyMessageExist && globalStyles.pT2,
         globalStyles.borderRdTop16,
         globalStyles.shadowEffect,
         {
@@ -66,35 +70,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         },
       ]}
     >
+      {isReplyMessageExist && <ReplyMessageView message={replyToMessage} />}
       <View
-        style={[
-          globalStyles.flexRowAlCenterJcFlexStart,
-          {
-            borderLeftWidth: 2,
-            borderLeftColor: colors['lightTheme'].verdelite,
-          },
-        ]}
+        style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH16]}
       >
-        <View style={[]}>
-          <Text
-            style={
-              (globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].verdelite })
-            }
-          >
-            Bhaskar Mukherjee
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              { color: colors['lightTheme'].darkGrey },
-            ]}
-          >
-            This is very beginning conversation with your buyer...
-          </Text>
-        </View>
-      </View>
-      <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH16]}>
         <Icon
           type="antdesign"
           name="pluscircle"
