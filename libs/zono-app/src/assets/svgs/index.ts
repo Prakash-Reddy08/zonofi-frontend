@@ -189,6 +189,13 @@ import ZoTokLogo from './ZoTok_Logo.svg';
 import ZoLogoSmall from './ZoLogoSmall.svg';
 import ZoLogoSmallGrey from './ZoLogoSmallGrey.svg';
 import Airplane from './airplane.svg';
+import Copy from './copy.svg';
+import Delete from './delete.svg';
+import EditGrey from './edit_grey.svg';
+import Forward from './forward.svg';
+import Pin from './pin.svg';
+import Reply from './reply.svg';
+import Star from './star.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -373,4 +380,11 @@ export const SVGS = {
   ZonoLogoSmall: ZoLogoSmall,
   ZonoLogoSmallGrey: ZoLogoSmallGrey,
   Airplane,
+  Copy: Copy,
+  Delete: Delete,
+  EditGrey: EditGrey,
+  Forward: Forward,
+  Pin: Pin,
+  Reply: Reply,
+  Star: Star,
 };

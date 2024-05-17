@@ -128,6 +128,7 @@ export const MessageList: React.FC = () => {
       }}
       inverted={true}
       estimatedItemSize={300}
+      keyExtractor={(_, index) => index.toString()}
       onEndReached={() => {
         setLoadMore(true);
         console.warn('END');
