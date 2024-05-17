@@ -65,7 +65,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const [fetchAllInvoicesAPI, fetchAllInvoicesAPIResponse] =
-    useLazyGetInvoiceListQuery();
+    useGetAllInvoiceMutation();
   const [response, setResponse] = useState({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -109,27 +109,34 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       setResponse(fetchAllInvoicesAPIResponse);
     }
   }, [fetchAllInvoicesAPIResponse]);
-  useEffect(() => {
-    const payload: InvoiceRequest = {
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      // inviteId: channel?.customerId,
-      invoiceStatus: 'UP',
-      body: { invoiceIds: activeZoAIMessageData?.entityId || [] },
-    };
-    if (searchKey) payload.searchKey = searchKey;
 
-    fetchAllInvoicesAPI({
-      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      pageNo: 1,
-      pageSize: 20,
-      sortBy: 'createdDate',
-      sortDirection: 'DESC',
-      workspaceId: workspaceId,
-      invoiceStatus: 'UP',
-    });
-    
+  useEffect(() => {
+    if (searchKey?.length === 0) {
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+      });
+    } else {
+      fetchAllInvoicesAPI({
+        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: 'createdDate',
+        sortDirection: 'DESC',
+        workspaceId: workspaceId,
+        invoiceStatus: 'UD',
+        searchKey: searchKey,
+      });
+    }
   }, [searchKey]);
 
   const checkboxData = {

@@ -95,6 +95,7 @@ const common = {
   darkGrey: '#626F86',
   red: 'rgba(255, 0, 0, 1)',
   red10Opacity: 'rgba(255, 0, 0, 0.1)',
+  red70Opacity: '#DD360C',
   steelBlueOpacity20: '#4481B433',
   steelBlue: '#4481B4',
   chineseWhite: 'rgba(223, 224, 224, 0.5)',

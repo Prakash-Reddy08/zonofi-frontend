@@ -645,5 +645,13 @@
   "TEAM_X": "Team X",
   "YOUR_REQUIREMENT": "Your requirement is",
   "EXTRA_SCHEME_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.",
-  "EXTRA_PRODUCT_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order."
+  "EXTRA_PRODUCT_TEXT": "Note: Copy this message and paste in the chat box and add text “Qty: ex:10” for each product to create order.",
+  "REPLY": "Reply",
+  "FORWARD": "Forward",
+  "EDIT": "Edit",
+  "STAR": "Star",
+  "PIN": "Pin",
+  "COPY": "Copy",
+  "DELETE": "Delete",
+  "ALL": "All"
 }
